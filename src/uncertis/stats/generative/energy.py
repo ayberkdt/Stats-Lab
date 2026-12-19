@@ -38,6 +38,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import (
@@ -86,6 +88,11 @@ class EnergyModel:
     activation: str = "tanh"
     network: MLP | None = field(init=False, repr=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the settings and build the network.
 
@@ -111,6 +118,7 @@ class EnergyModel:
         object.__setattr__(self, "network", network)
 
     @property
+    @_equation("EQ-GEN-EBM-001")
     def quadratic_parameter_count(self) -> int:
         """Return ``d + d (d + 1) / 2``, the size of ``(mu, L)``.
 
@@ -122,6 +130,7 @@ class EnergyModel:
         return d + d * (d + 1) // 2
 
     @property
+    @_equation("EQ-GEN-EBM-001")
     def parameter_count(self) -> int:
         """Return the total number of parameters.
 
@@ -132,6 +141,8 @@ class EnergyModel:
         extra = 0 if self.network is None else self.network.parameter_count
         return self.quadratic_parameter_count + extra
 
+    @_equation("EQ-GEN-EBM-001")
+    @_equation("EQ-NN-GLOROT-001")
     def initial_parameters(
         self, seed: int | RandomStream = 0, data: object | None = None
     ) -> tuple[float, ...]:
@@ -180,6 +191,11 @@ class EnergyModel:
             )
         return (*center, *triangle, *network_parameters)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check(self, parameters: Sequence[Any]) -> None:
         """Raise unless ``parameters`` has the model's length.
 
@@ -197,6 +213,7 @@ class EnergyModel:
                 f"got {len(parameters)}"
             )
 
+    @_equation("EQ-GEN-EBM-001")
     def _cholesky_factor(self, parameters: Sequence[Any]) -> list[list[Any]]:
         """Return ``L`` (lower triangular, positive diagonal) of any numeric kind.
 
@@ -214,6 +231,8 @@ class EnergyModel:
                 offset += 1
         return factor
 
+    @_equation("EQ-GEN-EBM-001")
+    @_equation("EQ-NN-MLP-001")
     def energy(self, parameters: Sequence[Any], x: Sequence[Any]) -> Any:
         """Return ``E(x)`` for floats, tape variables, or Laplacian jets.
 
@@ -249,6 +268,8 @@ class EnergyModel:
             total = total + self.network.forward(network_parameters, list(x))[0]
         return total
 
+    @_equation("EQ-GEN-EBM-001")
+    @_equation("EQ-GEN-EBM-003")
     def precision(self, parameters: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         """Return the precision ``L L'`` of the quadratic part.
 
@@ -270,6 +291,7 @@ class EnergyModel:
             for i in range(d)
         )
 
+    @_equation("EQ-GEN-EBM-001")
     def center(self, parameters: Sequence[float]) -> Point:
         """Return the center ``mu`` of the quadratic part.
 
@@ -283,6 +305,8 @@ class EnergyModel:
         self._check(parameters)
         return tuple(float(v) for v in parameters[: self.dimension])
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-GEN-EBM-001")
     def energy_gradient(self, parameters: Sequence[float], x: object) -> Point:
         """Return ``grad_x E(x)`` by reverse mode.
 
@@ -297,6 +321,8 @@ class EnergyModel:
         values = tuple(float(v) for v in parameters)
         return reverse_gradient(lambda y: self.energy(values, y), point)
 
+    @_equation("EQ-GEN-EBM-002")
+    @_source("REF-HYVARINEN-2005", where="Equation 1", relation="background")
     def score(self, parameters: Sequence[float], x: object) -> Point:
         """Return the model score ``grad_x log p(x) = -grad_x E(x)``.
 
@@ -309,6 +335,8 @@ class EnergyModel:
         """
         return tuple(-value for value in self.energy_gradient(parameters, x))
 
+    @_equation("EQ-AD-FOR-001")
+    @_equation("EQ-GEN-EBM-002")
     def energy_laplacian(self, parameters: Sequence[float], x: object) -> float:
         """Return ``Laplacian_x E(x)`` from the exact forward-over-reverse Hessian.
 
@@ -326,6 +354,7 @@ class EnergyModel:
         )
         return math.fsum(hessian[i][i] for i in range(self.dimension))
 
+    @_equation("EQ-GEN-EBM-001")
     def quadratic_terms(
         self, parameters: Sequence[Any]
     ) -> tuple[list[Any], list[list[Any]], Any]:
@@ -357,6 +386,8 @@ class EnergyModel:
             trace = trace + precision[i][i]
         return list(parameters[:d]), precision, trace
 
+    @_equation("EQ-GEN-EBM-005")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
     def jet(
         self,
         parameters: Sequence[Any],
@@ -423,6 +454,8 @@ class EnergyModel:
         return LaplacianJet(value, tuple(gradient), second)
 
 
+@_equation("EQ-GEN-EBM-002")
+@_equation("EQ-GEN-EBM-005")
 def _implicit_term(
     model: EnergyModel,
     parameters: Sequence[Any],
@@ -442,6 +475,9 @@ def _implicit_term(
     return 0.5 * total - jet.laplacian
 
 
+@_equation("EQ-AD-FOR-001")
+@_equation("EQ-GEN-EBM-002")
+@_source("REF-HYVARINEN-2005", where="Equation 4", relation="background")
 def score_matching_objective(
     model: EnergyModel, parameters: Sequence[float], data: object
 ) -> float:
@@ -481,6 +517,8 @@ def score_matching_objective(
     return math.fsum(terms) / len(terms)
 
 
+@_equation("EQ-GEN-EBM-004")
+@_source("REF-VINCENT-2011", where="Equations 9-10", relation="background")
 def _denoising_term(
     model: EnergyModel,
     parameters: Sequence[Any],
@@ -507,6 +545,8 @@ def _denoising_term(
     return 0.5 * total
 
 
+@_equation("EQ-GEN-EBM-004")
+@_source("REF-VINCENT-2011", where="Section 4.2", relation="background")
 def denoising_score_matching_objective(
     model: EnergyModel,
     parameters: Sequence[float],
@@ -577,6 +617,7 @@ class EnergyFit:
     iterations: int
     batch_size: int
 
+    @_equation("EQ-GEN-EBM-001")
     def energy(self, x: object) -> float:
         """Return the fitted energy at one point.
 
@@ -590,6 +631,7 @@ class EnergyFit:
         point = as_point(x, self.model.dimension)
         return float(self.model.energy(self.parameters, point))
 
+    @_equation("EQ-GEN-EBM-001")
     def log_unnormalized_density(self, x: object) -> float:
         """Return ``-E(x)``, the log-density up to its normalizing constant.
 
@@ -602,6 +644,7 @@ class EnergyFit:
         """
         return -self.energy(x)
 
+    @_equation("EQ-GEN-EBM-002")
     def score(self, x: object) -> Point:
         """Return the fitted score ``-grad E(x)``.
 
@@ -614,6 +657,9 @@ class EnergyFit:
         """
         return self.model.score(self.parameters, x)
 
+    @_equation("EQ-GEN-LANG-001")
+    @_equation("EQ-GEN-LANG-002")
+    @_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
     def sample_langevin(
         self,
         initial: object,
@@ -670,6 +716,12 @@ class EnergyFit:
         )
 
 
+@_equation("EQ-GEN-EBM-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _prepare(
     data: object,
     model: EnergyModel | None,
@@ -703,6 +755,10 @@ def _prepare(
     return points, model, steps, size, start
 
 
+@_equation("EQ-GEN-EBM-002")
+@_equation("EQ-GEN-EBM-005")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-HYVARINEN-2005", where="Theorem 1", relation="background")
 def fit_score_matching(
     data: object,
     model: EnergyModel | None = None,
@@ -795,6 +851,9 @@ def fit_score_matching(
     )
 
 
+@_equation("EQ-GEN-EBM-004")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-VINCENT-2011", where="Section 4.2", relation="background")
 def fit_denoising_score_matching(
     data: object,
     model: EnergyModel | None = None,

@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector, as_vector, norm
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
 from uncertis.numerics.optimize.results import OptimizationResult
@@ -19,6 +21,17 @@ _DIVERGENCE_FACTOR = 1.0 / _EPS
 _MAX_RESTARTS = 3
 
 
+@_equation("EQ-OPT-BOX-001")
+@_equation("EQ-OPT-NM-001")
+@_source("REF-JAMES-ROOS-1975", where=None, relation="background")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 9.5, pp. 238-241",
+    review="equation_read",
+    relation="background",
+    note="Gives simplex reflection, expansion, contraction, and shrink steps.",
+)
 def minimize_nelder_mead(
     function: ScalarFunction,
     x0: Sequence[float],
@@ -179,6 +192,8 @@ def minimize_nelder_mead(
         restarts += 1
 
 
+@_equation("EQ-OPT-NM-001")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
 def _initial_simplex(centre: Vector, step: float) -> list[Vector]:
     """Return the axis-aligned starting simplex around ``centre``.
 
@@ -196,6 +211,7 @@ def _initial_simplex(centre: Vector, step: float) -> list[Vector]:
     return simplex
 
 
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
 def _unconfirmed_message(
     same_value: bool, value_change: float, displacement: float, restarts: int
 ) -> str:
@@ -219,6 +235,8 @@ def _unconfirmed_message(
     )
 
 
+@_equation("EQ-OPT-NM-001")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
 def _iterate(
     f: ScalarFunction,
     counter: list[int],

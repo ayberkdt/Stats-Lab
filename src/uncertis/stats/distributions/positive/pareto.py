@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -52,6 +54,8 @@ class Pareto(ContinuousDistribution):
     scale: float = 1.0
     shape: float = 1.0
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def __post_init__(self) -> None:
         """Validate scale and shape.
 
@@ -71,6 +75,7 @@ class Pareto(ContinuousDistribution):
         )
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def support(self) -> RealSupport:
         """Return ``[x_m, inf)``.
 
@@ -80,6 +85,7 @@ class Pareto(ContinuousDistribution):
         """
         return RealSupport(self.scale, None, lower_closed=True)
 
+    @_equation("EQ-DIST-PARETO-001")
     def _log_ratio(self, x: float) -> float:
         """Return ``log(x / x_m)``, or ``-inf`` below the support.
 
@@ -92,6 +98,8 @@ class Pareto(ContinuousDistribution):
             return -math.inf
         return admath.log(point / self.scale)
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def _log_growth(self, x: float) -> float:
         """Return ``log(x / x_m)`` without rounding the quotient.
 
@@ -126,6 +134,8 @@ class Pareto(ContinuousDistribution):
             return admath.log(point) - admath.log(self.scale)
         return admath.log(ratio)
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log(alpha / x_m) - (alpha + 1) log(x / x_m)``.
 
@@ -141,6 +151,8 @@ class Pareto(ContinuousDistribution):
             return -math.inf
         return admath.log(self.shape / self.scale) - (self.shape + 1.0) * ratio
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def pdf(self, x: float) -> float:
         """Return the Pareto density.
 
@@ -154,6 +166,8 @@ class Pareto(ContinuousDistribution):
         value = self.log_pdf(x)
         return math.exp(value) if value > -745.2 else 0.0
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def log_sf(self, x: float) -> float:
         """Return ``-alpha log(x / x_m)`` (``0`` below the support).
 
@@ -167,6 +181,8 @@ class Pareto(ContinuousDistribution):
         growth = self._log_growth(x)
         return 0.0 if growth == -math.inf else -self.shape * growth
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def sf(self, x: float) -> float:
         """Return ``(x_m / x)^alpha``.
 
@@ -179,6 +195,8 @@ class Pareto(ContinuousDistribution):
         """
         return math.exp(self.log_sf(x))
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``-expm1(-alpha log(x / x_m))`` using :meth:`_log_growth`.
 
@@ -191,6 +209,8 @@ class Pareto(ContinuousDistribution):
         """
         return -math.expm1(self.log_sf(x))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-h))`` as ``log h`` for ``h = alpha log(x/x_m)``.
 
@@ -219,6 +239,8 @@ class Pareto(ContinuousDistribution):
             math.log1p((x - self.scale) / self.scale)
         )
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``x_m exp(-log(1 - p) / alpha)``.
 
@@ -235,6 +257,9 @@ class Pareto(ContinuousDistribution):
         exponent = -math.log1p(-p) / self.shape
         return self.scale * math.exp(exponent) if exponent < 709.0 else math.inf
 
+    @_equation("EQ-DIST-ISF-001")
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def isf(self, probability: float) -> float:
         """Return ``x_m q^(-1/alpha)``.
 
@@ -252,6 +277,8 @@ class Pareto(ContinuousDistribution):
         return self.scale * math.exp(exponent) if exponent < 709.0 else math.inf
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def mean(self) -> float:
         """Return ``alpha x_m / (alpha - 1)`` or ``inf`` for ``alpha <= 1``.
 
@@ -267,6 +294,8 @@ class Pareto(ContinuousDistribution):
         return self.shape * self.scale / (self.shape - 1.0)
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def variance(self) -> float:
         """Return ``x_m^2 alpha / ((alpha - 1)^2 (alpha - 2))`` or ``inf``.
 
@@ -289,6 +318,8 @@ class Pareto(ContinuousDistribution):
         return finite_or_overflow(unit * unit * (a / (a - 2.0)), "Pareto", "variance")
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def std(self) -> float:
         """Return ``x_m sqrt(alpha / (alpha - 2)) / (alpha - 1)`` or ``inf``.
 
@@ -312,6 +343,8 @@ class Pareto(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def skewness(self) -> float:
         """Return the skewness ``2 (1 + a)/(a - 3) sqrt((a - 2)/a)`` for ``a > 3``.
 
@@ -328,6 +361,8 @@ class Pareto(ContinuousDistribution):
         return math.inf if a > 2.0 else math.nan
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-JKB-1994", where="Chapter 20", relation="background")
     def kurtosis(self) -> float:
         """Return ``6 (a^3 + a^2 - 6 a - 2) / (a (a - 3)(a - 4))`` for ``a > 4``.
 
@@ -344,6 +379,8 @@ class Pareto(ContinuousDistribution):
         return math.inf if a > 2.0 else math.nan
 
     @property
+    @_equation("EQ-DIST-PARETO-002")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return ``log(x_m / alpha) + 1/alpha + 1``.
 
@@ -356,6 +393,8 @@ class Pareto(ContinuousDistribution):
         """
         return math.log(self.scale / self.shape) + 1.0 / self.shape + 1.0
 
+    @_equation("EQ-DIST-PARETO-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

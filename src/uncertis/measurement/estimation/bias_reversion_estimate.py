@@ -58,6 +58,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.bias_dynamics import MeanRevertingBiasModel
 from uncertis.numerics.linalg import inverse_spd
@@ -93,6 +94,7 @@ class _Dual:
 
     __slots__ = ("g", "v")
 
+    @_equation("EQ-MEAS-FUS-103")
     def __init__(self, v: float, g: tuple[float, float, float]) -> None:
         """Store the value and the gradient.
 
@@ -107,6 +109,7 @@ class _Dual:
         self.v = v
         self.g = g
 
+    @_equation("EQ-MEAS-FUS-103")
     def __add__(self, other: _Dual | float) -> _Dual:
         """Return the sum.
 
@@ -131,6 +134,7 @@ class _Dual:
 
     __radd__ = __add__
 
+    @_equation("EQ-MEAS-FUS-103")
     def __neg__(self) -> _Dual:
         """Return the negative.
 
@@ -143,6 +147,7 @@ class _Dual:
         """
         return _Dual(-self.v, (-self.g[0], -self.g[1], -self.g[2]))
 
+    @_equation("EQ-MEAS-FUS-103")
     def __sub__(self, other: _Dual | float) -> _Dual:
         """Return the difference.
 
@@ -158,6 +163,7 @@ class _Dual:
         """
         return self + (-other)
 
+    @_equation("EQ-MEAS-FUS-103")
     def __rsub__(self, other: float) -> _Dual:
         """Return a constant minus this number.
 
@@ -173,6 +179,7 @@ class _Dual:
         """
         return (-self) + other
 
+    @_equation("EQ-MEAS-FUS-103")
     def __mul__(self, other: _Dual | float) -> _Dual:
         """Return the product.
 
@@ -200,6 +207,7 @@ class _Dual:
 
     __rmul__ = __mul__
 
+    @_equation("EQ-MEAS-FUS-103")
     def __truediv__(self, other: _Dual | float) -> _Dual:
         """Return the quotient.
 
@@ -226,6 +234,7 @@ class _Dual:
             (self.g[0] / other, self.g[1] / other, self.g[2] / other),
         )
 
+    @_equation("EQ-MEAS-FUS-103")
     def __rtruediv__(self, other: float) -> _Dual:
         """Return a constant divided by this number.
 
@@ -244,6 +253,7 @@ class _Dual:
         return _Dual(q, (self.g[0] * s, self.g[1] * s, self.g[2] * s))
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _chain(x: _Dual, value: float, slope: float) -> _Dual:
     """Return the dual number of ``F(x)`` given ``F(x.v)`` and ``F'(x.v)``.
 
@@ -262,6 +272,7 @@ def _chain(x: _Dual, value: float, slope: float) -> _Dual:
     return _Dual(value, (slope * x.g[0], slope * x.g[1], slope * x.g[2]))
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _exp(x: _Dual | float) -> _Dual | float:
     """Return ``exp(x)`` for a float or a dual number.
 
@@ -281,6 +292,7 @@ def _exp(x: _Dual | float) -> _Dual | float:
     return math.exp(x)
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _expm1(x: _Dual | float) -> _Dual | float:
     """Return ``exp(x) - 1`` for a float or a dual number.
 
@@ -299,6 +311,7 @@ def _expm1(x: _Dual | float) -> _Dual | float:
     return math.expm1(x)
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _log(x: _Dual | float) -> _Dual | float:
     """Return ``log(x)`` for a float or a dual number.
 
@@ -317,6 +330,7 @@ def _log(x: _Dual | float) -> _Dual | float:
     return math.log(x)
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _value(x: _Dual | float) -> float:
     """Return the value of a float or a dual number.
 
@@ -333,6 +347,8 @@ def _value(x: _Dual | float) -> float:
     return x.v if isinstance(x, _Dual) else x
 
 
+@_equation("EQ-MEAS-FUS-014")
+@_equation("EQ-MEAS-FUS-102")
 def _kalman_loglik(
     gaps: Sequence[float],
     residuals: Sequence[float],
@@ -381,6 +397,7 @@ def _kalman_loglik(
     return total
 
 
+@_equation("EQ-MEAS-FUS-102")
 def _checked(
     times: Sequence[float],
     readings: Sequence[float],
@@ -428,6 +445,7 @@ def _checked(
     return gaps, tuple(a - b for a, b in zip(y, ref, strict=True)), r
 
 
+@_equation("EQ-MEAS-FUS-102")
 def _positive(value: float, name: str) -> float:
     """Return ``value`` if it is finite and positive.
 
@@ -451,6 +469,8 @@ def _positive(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-FUS-014")
+@_equation("EQ-MEAS-FUS-102")
 def reversion_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -497,6 +517,7 @@ def reversion_log_likelihood(
     return float(_value(_kalman_loglik(gaps, z, r, mu, math.log(tau), math.log(sd))))
 
 
+@_equation("EQ-MEAS-FUS-103")
 def reversion_score(
     times: Sequence[float],
     readings: Sequence[float],
@@ -540,6 +561,7 @@ def reversion_score(
     return _score_at(gaps, z, r, (mu, math.log(tau), math.log(sd)))
 
 
+@_equation("EQ-MEAS-FUS-103")
 def _score_at(
     gaps: Sequence[float],
     residuals: Sequence[float],
@@ -570,6 +592,8 @@ def _score_at(
     return out.v, out.g
 
 
+@_equation("EQ-MEAS-FUS-082")
+@_equation("EQ-MEAS-FUS-102")
 def reversion_model(
     first_time: float,
     noise_variance: float,
@@ -675,6 +699,7 @@ class ReversionFit:
     iterations: int
 
 
+@_equation("EQ-MEAS-FUS-104")
 def _start(
     gaps: Sequence[float],
     z: Sequence[float],
@@ -722,6 +747,9 @@ def _start(
     return out
 
 
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-103")
+@_equation("EQ-MEAS-FUS-104")
 def fit_bias_reversion(
     times: Sequence[float],
     readings: Sequence[float],
@@ -847,6 +875,7 @@ def fit_bias_reversion(
     )
 
 
+@_equation("EQ-MEAS-FUS-104")
 def _wide_exp(x: float) -> float:
     """Return ``exp(x)``, infinite instead of overflowing.
 
@@ -865,6 +894,7 @@ def _wide_exp(x: float) -> float:
     return math.exp(x)
 
 
+@_equation("EQ-MEAS-FUS-104")
 def _assemble(
     theta: Sequence[float],
     free: Sequence[int],
@@ -961,6 +991,8 @@ def _assemble(
     )
 
 
+@_equation("EQ-MEAS-FUS-082")
+@_equation("EQ-MEAS-FUS-102")
 def simulate_bias_readings(
     times: Sequence[float],
     noise_variance: float,
@@ -1051,6 +1083,8 @@ class ReversionStudy:
     stationary_sd_coverage: float
 
 
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-104")
 def bias_reversion_study(
     times: Sequence[float],
     noise_variance: float,

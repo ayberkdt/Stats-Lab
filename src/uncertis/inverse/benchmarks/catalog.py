@@ -44,6 +44,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
@@ -101,6 +103,7 @@ class InverseBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_equation("EQ-INV-BENCH-001")
 def _noise(
     exact: Vector, relative_level: float, stream: RandomStream
 ) -> tuple[Vector, float, float]:
@@ -125,6 +128,17 @@ def _noise(
     return data, sigma, sigma * math.hypot(*draws)
 
 
+@_equation("EQ-INV-BENCH-001")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.4, Eqs. (2.15)-(2.20)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Picard and singular-value diagnostics illustrated by the "
+        "diagonal benchmark. The selected spectrum and truth are local."
+    ),
+)
 def diagonal_spectrum_benchmark(
     size: int = 32,
     *,
@@ -197,6 +211,7 @@ def diagonal_spectrum_benchmark(
     )
 
 
+@_equation("EQ-INV-BENCH-001")
 def _gaussian_kernel(width: float, spacing: float) -> list[float]:
     """Return normalized Gaussian blur weights of standard deviation ``width``.
 
@@ -212,6 +227,7 @@ def _gaussian_kernel(width: float, spacing: float) -> list[float]:
     return [w / total for w in weights]
 
 
+@_equation("EQ-INV-BENCH-001")
 def _piecewise_truth(s: float) -> float:
     """Piecewise-constant truth on ``[0, 1]`` with three jumps.
 
@@ -228,6 +244,7 @@ def _piecewise_truth(s: float) -> float:
     return 0.8
 
 
+@_equation("EQ-INV-BENCH-001")
 def _smooth_truth(s: float) -> float:
     """Smooth truth ``exp(-60 (s - 0.4)^2) + 0.5 exp(-120 (s - 0.75)^2)``.
 
@@ -238,6 +255,9 @@ def _smooth_truth(s: float) -> float:
     return math.exp(-60.0 * (s - 0.4) ** 2) + 0.5 * math.exp(-120.0 * (s - 0.75) ** 2)
 
 
+@_equation("EQ-INV-BENCH-001")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def deconvolution_benchmark(
     size: int = 64,
     *,
@@ -319,6 +339,8 @@ def deconvolution_benchmark(
     )
 
 
+@_equation("EQ-INV-BENCH-001")
+@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
 def sparse_sensing_benchmark(
     observations: int = 20,
     unknowns: int = 50,
@@ -386,6 +408,8 @@ def sparse_sensing_benchmark(
     )
 
 
+@_equation("EQ-INV-BENCH-001")
+@_source("REF-STUART-2010", where=None, relation="background")
 def correlated_gaussian_benchmark(
     size: int = 20,
     observations: int = 12,

@@ -11,6 +11,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -51,6 +53,7 @@ _PANEL_DEPTH = 8
 _PANEL_TOLERANCE = 1e-13
 
 
+@_equation("EQ-DIST-TRUNC-001")
 def _linear_difference_ok(big: float, small: float) -> bool:
     """Return whether ``big - small`` is accurate when formed from probabilities.
 
@@ -69,6 +72,7 @@ def _linear_difference_ok(big: float, small: float) -> bool:
     return big >= _LINEAR_FLOOR and big - small >= _CANCELLATION * big
 
 
+@_equation("EQ-DIST-BASE-006")
 def _log_cdf_of(law: Any, x: float) -> float:
     """Return ``log F(x)`` from ``law.log_cdf`` or ``log law.cdf``.
 
@@ -93,6 +97,7 @@ def _log_cdf_of(law: Any, x: float) -> float:
     return safe_log(float(law.cdf(x)))
 
 
+@_equation("EQ-DIST-BASE-006")
 def _log_sf_of(law: Any, x: float) -> float:
     """Return ``log S(x)`` from ``law.log_sf`` or ``log`` of its survival function.
 
@@ -117,6 +122,7 @@ def _log_sf_of(law: Any, x: float) -> float:
     return safe_log(_sf(law, x))
 
 
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _log_density_integral(law: Any, lower: float, upper: float) -> float | None:
     """Return ``log int_lower^upper f`` by adaptive Gauss-Kronrod (7, 15) panels.
 
@@ -246,6 +252,7 @@ class Truncated(ContinuousDistribution):
     _log_z: float = field(init=False, repr=False, compare=False)
     _z_direct: bool = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-TRUNC-001")
     def __post_init__(self) -> None:
         """Validate the bounds and the retained probability mass.
 
@@ -299,6 +306,7 @@ class Truncated(ContinuousDistribution):
         object.__setattr__(self, "_log_z", log_mass)
 
     @property
+    @_equation("EQ-DIST-TRUNC-001")
     def _lower_cdf(self) -> float:
         """Return ``F(lower)``.
 
@@ -309,6 +317,7 @@ class Truncated(ContinuousDistribution):
         return self._tails[0]
 
     @property
+    @_equation("EQ-DIST-TRUNC-001")
     def _lower_sf(self) -> float:
         """Return ``S(lower)``.
 
@@ -319,6 +328,7 @@ class Truncated(ContinuousDistribution):
         return self._tails[1]
 
     @property
+    @_equation("EQ-DIST-TRUNC-001")
     def _upper_side(self) -> bool:
         """Return whether the interval lies in the upper half (``F(lower) > 1/2``).
 
@@ -329,6 +339,8 @@ class Truncated(ContinuousDistribution):
         return self._lower_cdf > 0.5
 
     @property
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _mass(self) -> float:
         """Return ``Z = P(lower <= X <= upper)``.
 
@@ -343,6 +355,10 @@ class Truncated(ContinuousDistribution):
             return self._tails[1] - self._tails[3]
         return self._tails[2] - self._tails[0]
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
     def _log_window(self, lower: float, upper: float) -> float:
         """Return ``log P(lower < X < upper)`` of the base law without cancellation.
 
@@ -398,6 +414,11 @@ class Truncated(ContinuousDistribution):
         allowance = 64.0 * 2.0**-52 * max(1.0, abs(big)) / fraction + 1e-12
         return integral if abs(integral - difference) <= allowance else difference
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _inside(self, x: float) -> float:
         """Validate ``x`` and return it.
 
@@ -408,6 +429,8 @@ class Truncated(ContinuousDistribution):
         """
         return _finite_point(x)
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log f(x) - log Z`` inside the bounds, ``-inf`` outside.
 
@@ -423,6 +446,8 @@ class Truncated(ContinuousDistribution):
             return -math.inf
         return _log_pdf(self.base, point) - self._log_z
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def pdf(self, x: float) -> float:
         """Return ``f(x) / Z`` inside the bounds, ``0`` outside.
 
@@ -441,6 +466,8 @@ class Truncated(ContinuousDistribution):
             return math.exp(log_density) if log_density > -745.2 else 0.0
         return float(self.base.pdf(point)) / self._mass
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``(F(x) - F(lower)) / Z`` clipped to ``[0, 1]``.
 
@@ -470,6 +497,8 @@ class Truncated(ContinuousDistribution):
             return min(max(value, 0.0), 1.0)
         return self._probability_from_log(self._log_window(self.lower, point))
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def sf(self, x: float) -> float:
         """Return ``(F(upper) - F(x)) / Z`` clipped to ``[0, 1]``.
 
@@ -499,6 +528,8 @@ class Truncated(ContinuousDistribution):
             return min(max(value, 0.0), 1.0)
         return self._probability_from_log(self._log_window(point, self.upper))
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _probability_from_log(self, log_window: float) -> float:
         """Return ``exp(log_window - log Z)`` clipped to ``[0, 1]``.
 
@@ -518,6 +549,9 @@ class Truncated(ContinuousDistribution):
         value = log_window - self._log_z
         return min(math.exp(value), 1.0) if value > -745.2 else 0.0
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F_T(x)`` from the log-space window mass.
 
@@ -541,6 +575,9 @@ class Truncated(ContinuousDistribution):
             return 0.0
         return min(self._log_window(self.lower, x) - self._log_z, 0.0)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S_T(x)`` from the log-space window mass.
 
@@ -564,6 +601,8 @@ class Truncated(ContinuousDistribution):
             return 0.0
         return min(self._log_window(x, self.upper) - self._log_z, 0.0)
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``Q(F(lower) + p Z)`` (or ``isf(S(lower) - p Z)``), clamped.
 
@@ -600,6 +639,9 @@ class Truncated(ContinuousDistribution):
             value = float(self.base.quantile(min(target, 1.0)))
         return min(max(value, self.lower), self.upper)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def isf(self, probability: float) -> float:
         """Return the truncated inverse survival function ``Q_T(1 - q)``.
 
@@ -630,6 +672,9 @@ class Truncated(ContinuousDistribution):
             return min(max(value, self.lower), self.upper)
         return self.quantile(1.0 - q)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def _invert(self, probability: float, *, upper_tail: bool) -> float:
         """Solve ``F_T(x) = probability`` (or ``S_T(x) = probability``) for ``x``.
 
@@ -731,6 +776,8 @@ class Truncated(ContinuousDistribution):
         return point(t)
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def mean(self) -> float:
         """Return ``E[X | lower <= X <= upper]`` by quantile-space quadrature.
 
@@ -744,6 +791,8 @@ class Truncated(ContinuousDistribution):
         return _quantile_integral(self, lambda x: x, 1.0)
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def variance(self) -> float:
         """Return the truncated variance by quantile-space quadrature.
 
@@ -759,6 +808,8 @@ class Truncated(ContinuousDistribution):
             return math.nan
         return _quantile_integral(self, lambda x: (x - mean) ** 2, 1.0)
 
+    @_equation("EQ-DIST-TRUNC-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

@@ -58,6 +58,8 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import (
@@ -91,6 +93,12 @@ _EPS = 2.0**-52
 _METHODS = ("auto", "kkt", "schur", "nullspace")
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matvec(matrix: Matrix, vector: Sequence[float]) -> Vector:
     """Return ``A x`` with compensated sums.
 
@@ -135,6 +143,7 @@ class KKTResidual:
     lagrangian: float
 
 
+@_equation("EQ-OPT-QP-001")
 def kkt_residual(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],
@@ -318,6 +327,11 @@ class EqualityQPResult:
     backward_error: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _nonneg(value: object, name: str) -> float:
     """Validate a finite non-negative real.
 
@@ -334,6 +348,7 @@ def _nonneg(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-LINALG-KKT-003")
 def _reduced_hessian(
     h: Matrix, basis: tuple[Vector, ...]
 ) -> tuple[Matrix, tuple[Vector, ...]]:
@@ -352,6 +367,11 @@ def _reduced_hessian(
     )
 
 
+@_equation("EQ-LINALG-KKT-001")
+@_equation("EQ-LINALG-KKT-002")
+@_equation("EQ-LINALG-KKT-003")
+@_equation("EQ-LINALG-KKT-004")
+@_equation("EQ-OPT-QP-001")
 def solve_equality_qp(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],
@@ -748,6 +768,7 @@ def solve_equality_qp(
     )
 
 
+@_equation("EQ-OPT-QP-001")
 def _unscale(multipliers: Vector, factors: Vector) -> Vector:
     """Map multipliers of the row-scaled system back: ``lambda = T lambda_hat``.
 
@@ -758,6 +779,8 @@ def _unscale(multipliers: Vector, factors: Vector) -> Vector:
     return tuple(f * m for f, m in zip(factors, multipliers, strict=True))
 
 
+@_equation("EQ-LINALG-KKT-003")
+@_equation("EQ-OPT-QP-001")
 def _nullspace_route(
     shifted: Matrix,
     q: Vector,

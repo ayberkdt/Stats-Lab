@@ -15,6 +15,8 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.numerics.linalg import Vector
 from uncertis.numerics.optimize import minimize_bfgs
@@ -23,6 +25,11 @@ from uncertis.uq.modeling import standard_normal_cdf, standard_normal_quantile
 _LOG_PARAMETER_LIMIT = 50.0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive(value: float, *, name: str) -> float:
     """Validate a positive finite real number.
 
@@ -46,6 +53,8 @@ def _require_positive(value: float, *, name: str) -> float:
     return result
 
 
+@_equation("EQ-DIST-NORM-002")
+@_source("REF-NIST-DLMF", where="Equation 7.12.1", relation="background")
 def _log_standard_normal_cdf(z: float) -> float:
     """Return ``ln Phi(z)`` without underflow in the lower tail.
 
@@ -89,6 +98,7 @@ class LognormalFragility:
     median: float
     dispersion: float
 
+    @_source("REF-BAKER-2015", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -106,6 +116,8 @@ class LognormalFragility:
             self, "dispersion", _require_positive(self.dispersion, name="dispersion")
         )
 
+    @_equation("EQ-RISK-FRAG-001")
+    @_source("REF-BAKER-2015", where=None, relation="background")
     def probability(self, intensity: float) -> float:
         """Return ``P(failure | IM = intensity)``.
 
@@ -127,6 +139,8 @@ class LognormalFragility:
             return 0.0
         return standard_normal_cdf(math.log(a / self.median) / self.dispersion)
 
+    @_equation("EQ-RISK-FRAG-001")
+    @_source("REF-BAKER-2015", where=None, relation="background")
     def intensity_at(self, probability: float) -> float:
         """Return the intensity with a given conditional failure probability.
 
@@ -176,6 +190,11 @@ class FragilityFit:
     evaluations: int
 
 
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-RISK-FRAG-001")
+@_equation("EQ-RISK-FRAG-MLE-001")
+@_source("REF-BAKER-2015", where=None, relation="background")
+@_source("REF-SHINOZUKA-ETAL-2000", where=None, relation="background")
 def fit_lognormal_fragility(
     intensities: Iterable[float],
     failures: Iterable[int | bool],
@@ -284,6 +303,7 @@ def fit_lognormal_fragility(
     )
 
 
+@_source("REF-BAKER-2015", where=None, relation="background")
 def _binary_outcome(value: object, index: int) -> int:
     """Validate one binary failure indicator.
 
@@ -308,6 +328,11 @@ def _binary_outcome(value: object, index: int) -> int:
     raise ValueError(f"failures[{index}] must be 0, 1, False, or True")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count(value: object, name: str, *, minimum: int = 0) -> int:
     """Validate a non-negative integer count.
 
@@ -352,6 +377,8 @@ class HazardConvolution:
     tail_contribution: float
 
     @property
+    @_equation("EQ-RISK-RP-001")
+    @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
     def return_period(self) -> float:
         """Return ``1 / lambda_F`` (``inf`` when the frequency is zero).
 
@@ -367,6 +394,9 @@ class HazardConvolution:
         return 1.0 / self.annual_frequency
 
 
+@_equation("EQ-RISK-CONV-001")
+@_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
+@_source("REF-CORNELL-ETAL-2002", where=None, relation="background")
 def annual_failure_frequency(
     fragility: LognormalFragility | Callable[[float], float],
     hazard: Sequence[tuple[float, float]],
@@ -443,6 +473,8 @@ def annual_failure_frequency(
     return HazardConvolution(total, contributions, tail)
 
 
+@_equation("EQ-RISK-CONV-002")
+@_source("REF-CORNELL-ETAL-2002", where=None, relation="background")
 def power_law_failure_frequency(
     k0: float, k: float, fragility: LognormalFragility
 ) -> float:

@@ -23,12 +23,23 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk import ConformityResult, NormalValueOfInformation
 from uncertis.measurement import HoldoutCheck, IndicationTable, StraightLineFit
 from uncertis.measurement.design import RunPlan, order_level_correlation
 from uncertis.uq import SourceGraph
 
 
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 7.2.6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Advises retaining at most two significant uncertainty digits in "
+        "general and rounding the estimate consistently."
+    ),
+)
 def round_to_uncertainty(
     value: float, uncertainty: float, *, mode: str = "nearest"
 ) -> tuple[str, str]:
@@ -115,6 +126,7 @@ class CalibrationReport:
     notes: tuple[str, ...] = ()
 
     @property
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
     def failures(self) -> tuple[str, ...]:
         """Return the checks that did not pass, as sentences.
 
@@ -137,6 +149,7 @@ class CalibrationReport:
             out.append("run order not randomized: levels are confounded with time")
         return tuple(out)
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-compatible mapping at full precision.
 
@@ -240,6 +253,7 @@ class CalibrationReport:
             }
         return data
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def to_json(self) -> str:
         """Return the report as indented JSON text.
 
@@ -252,6 +266,7 @@ class CalibrationReport:
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True, allow_nan=False)
 
+    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
     def to_markdown(self) -> str:
         """Return a human-readable Markdown summary.
 
@@ -354,6 +369,26 @@ class CalibrationReport:
         return "\n".join(lines)
 
 
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 7.2.2-7.2.3 and 7.2.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "These sections state the reporting requirements relevant to the "
+        "report; its software schema is separate."
+    ),
+)
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide defines individual conformance concepts; an exact source for "
+        "this report assembly and schema was not located."
+    ),
+)
 def calibration_report(
     title: str,
     *,

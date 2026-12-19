@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.stats.inference.testing.confidence import (
     ConfidenceInterval,
@@ -30,6 +32,7 @@ from uncertis.stats.inference.testing.parametric import _table, binomial_test
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
 
 
+@_source("REF-AGRESTI-2013", where="Chapter 2", relation="background")
 def _two_by_two(table: Iterable[Iterable[object]]) -> tuple[int, int, int, int]:
     """Validate a 2 x 2 table of non-negative integer counts.
 
@@ -70,6 +73,7 @@ def _two_by_two(table: Iterable[Iterable[object]]) -> tuple[int, int, int, int]:
     return a, b, c, d
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
 def _critical(confidence: float) -> float:
     """Return the two-sided standard-normal critical value.
 
@@ -125,6 +129,11 @@ class TwoByTwoMeasures:
     confidence: float
 
 
+@_equation("EQ-INF-CT-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
+@_source("REF-KATZ-ETAL-1978", where=None, relation="background")
+@_source("REF-NEWCOMBE-1998", where=None, relation="background")
+@_source("REF-WOOLF-1955", where=None, relation="background")
 def two_by_two_measures(
     table: Iterable[Iterable[object]], *, confidence: float = 0.95
 ) -> TwoByTwoMeasures:
@@ -234,6 +243,9 @@ class McNemarResult:
     odds_ratio: float
 
 
+@_equation("EQ-INF-CT-002")
+@_source("REF-AGRESTI-2013", where="Chapter 11", relation="background")
+@_source("REF-MCNEMAR-1947", where=None, relation="background")
 def mcnemar_test(
     table: Iterable[Iterable[object]],
     *,
@@ -314,6 +326,7 @@ class ContingencyResiduals:
     row_proportions: tuple[tuple[float, ...], ...]
     column_proportions: tuple[tuple[float, ...], ...]
 
+    @_source("REF-HABERMAN-1973", where=None, relation="background")
     def largest_adjusted(self) -> tuple[int, int, float]:
         """Return ``(row, column, residual)`` of the largest ``|adjusted|``.
 
@@ -329,6 +342,9 @@ class ContingencyResiduals:
         return best
 
 
+@_equation("EQ-INF-CT-003")
+@_source("REF-AGRESTI-2013", where="Chapter 2", relation="background")
+@_source("REF-HABERMAN-1973", where=None, relation="background")
 def contingency_residuals(table: Iterable[Iterable[object]]) -> ContingencyResiduals:
     """Return expected counts, Pearson and adjusted residuals, and proportions.
 

@@ -64,6 +64,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential.betting import BettingSequence
@@ -100,6 +102,7 @@ _CONVEX_TOLERANCE = 1e-9
 # ------------------------------------------------------------ validation
 
 
+@_equation("EQ-MEAS-PLAN-070")
 def _target_weights(weights: Sequence[float] | None, d: int) -> tuple[float, ...]:
     """Return the target convex weights ``theta_d`` of ``d`` portions.
 
@@ -130,6 +133,7 @@ def _target_weights(weights: Sequence[float] | None, d: int) -> tuple[float, ...
     return out
 
 
+@_equation("EQ-MEAS-PLAN-070")
 def _tilt_value(tilt: float) -> float:
     """Return the tilt ``eta`` checked to be finite and non-negative.
 
@@ -152,6 +156,7 @@ def _tilt_value(tilt: float) -> float:
     return eta
 
 
+@_equation("EQ-MEAS-PLAN-070")
 def _checked_portions(
     portions: Sequence[tuple[float, float]], m: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -192,6 +197,7 @@ def _checked_portions(
 # ------------------------------------------------------------ recursion
 
 
+@_equation("EQ-MEAS-PLAN-070")
 def _step_log(
     weights: Sequence[float], bets: Sequence[float], v: float, m: float
 ) -> float:
@@ -216,6 +222,8 @@ def _step_log(
     return math.log(total) if total > 0.0 else _LOG_ZERO
 
 
+@_equation("EQ-MEAS-PLAN-064")
+@_equation("EQ-MEAS-PLAN-070")
 def _rebalanced_path(
     x: tuple[float, ...],
     ms: Sequence[float],
@@ -253,6 +261,7 @@ def _rebalanced_path(
     return path
 
 
+@_equation("EQ-MEAS-PLAN-070")
 def _tilted(
     theta: Sequence[float],
     paths: Sequence[Sequence[float]],
@@ -290,6 +299,8 @@ def _tilted(
     return tuple(s / norm for s in scaled)
 
 
+@_equation("EQ-MEAS-PLAN-064")
+@_equation("EQ-MEAS-PLAN-070")
 def _portfolio_path(
     x: tuple[float, ...],
     m: float,
@@ -345,6 +356,9 @@ def _portfolio_path(
     return path, used
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_equation("EQ-MEAS-PLAN-061")
+@_equation("EQ-MEAS-PLAN-070")
 def _spec_series(
     x: tuple[float, ...], specs: tuple[BetSpec, ...]
 ) -> Callable[[Sequence[float], Sequence[int]], list[list[float]]]:
@@ -383,6 +397,8 @@ def _spec_series(
     return build
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_equation("EQ-MEAS-PLAN-070")
 def _grid_series(
     g: int,
 ) -> Callable[[Sequence[float], Sequence[int]], list[list[float]]]:
@@ -421,6 +437,18 @@ def _grid_series(
 # ------------------------------------------------------------ public
 
 
+@_equation("EQ-MEAS-PLAN-064")
+@_equation("EQ-MEAS-PLAN-070")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Appendix B.6 describes diversification; a matching per-step rebalanced "
+        "strategy and wealth update were not located."
+    ),
+)
 def srp_log_capital(
     observations: Sequence[float],
     m: float,
@@ -471,6 +499,18 @@ def srp_log_capital(
     return tuple(path)
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_equation("EQ-MEAS-PLAN-070")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Appendix B.6 averages funded grid capitals. The per-step "
+        "self-financing rebalanced grid strategy was not located."
+    ),
+)
 def srp_grid_log_capital(
     observations: Sequence[float],
     m: float,
@@ -514,6 +554,17 @@ def srp_grid_log_capital(
     return tuple(path)
 
 
+@_equation("EQ-MEAS-PLAN-070")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.8, equation (48)",
+    review="pending",
+    relation="background",
+    note=(
+        "The manuscript provides equal-capital diversification, but an exact "
+        "rule for these predictable power-tilted weights was not located."
+    ),
+)
 def srp_weights(
     observations: Sequence[float],
     m: float,
@@ -555,6 +606,17 @@ def srp_weights(
     return tuple(used)
 
 
+@_equation("EQ-MEAS-PLAN-070")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.8, equation (48)",
+    review="pending",
+    relation="background",
+    note=(
+        "No matching arbitrary predictable rule for reallocating capital "
+        "among bets was located in the manuscript."
+    ),
+)
 def srp_log_capital_from_rule(
     observations: Sequence[float],
     m: float,
@@ -612,6 +674,19 @@ def srp_log_capital_from_rule(
     return tuple(_rebalanced_path(x, ms, kinds, portions))
 
 
+@_equation("EQ-MEAS-PLAN-064")
+@_equation("EQ-MEAS-PLAN-070")
+@_equation("EQ-MEAS-PLAN-071")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Theorem 3 supplies hedged capital inversion. A matching self-financing "
+        "rebalanced strategy and its confidence sequence were not located."
+    ),
+)
 def srp_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,

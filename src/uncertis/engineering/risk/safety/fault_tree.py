@@ -27,6 +27,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.core._checks import nonblank_string as _require_name
 
@@ -52,6 +54,8 @@ class BasicEvent:
     probability: float
     description: str = ""
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the name and probability.
 
@@ -93,6 +97,7 @@ class Gate:
     k: int | None = None
     description: str = ""
 
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the gate type, inputs, and vote threshold.
 
@@ -124,6 +129,8 @@ class Gate:
             raise ValueError("k is only valid for k_of_n gates")
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def and_gate(name: str, *inputs: BasicEvent | Gate) -> Gate:
     """Return a gate that fails when every input fails.
 
@@ -144,6 +151,8 @@ def and_gate(name: str, *inputs: BasicEvent | Gate) -> Gate:
     return Gate(name, "and", tuple(inputs))
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def or_gate(name: str, *inputs: BasicEvent | Gate) -> Gate:
     """Return a gate that fails when at least one input fails.
 
@@ -164,6 +173,13 @@ def or_gate(name: str, *inputs: BasicEvent | Gate) -> Gate:
     return Gate(name, "or", tuple(inputs))
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Section 3.10.7, Eq. (3.5)",
+    review="locator_checked",
+    relation="background",
+)
 def k_of_n_gate(name: str, k: int, *inputs: BasicEvent | Gate) -> Gate:
     """Return a voting gate that fails when at least ``k`` inputs fail.
 
@@ -185,6 +201,13 @@ def k_of_n_gate(name: str, k: int, *inputs: BasicEvent | Gate) -> Gate:
     return Gate(name, "k_of_n", tuple(inputs), k)
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Section 3.10.7, Eq. (3.5)",
+    review="locator_checked",
+    relation="background",
+)
 def _at_least_k(probabilities: Iterable[float], k: int) -> float:
     """Return ``P(at least k of independent events occur)``.
 
@@ -209,6 +232,8 @@ def _at_least_k(probabilities: Iterable[float], k: int) -> float:
     return min(1.0, math.fsum(distribution[k:]))
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def _gate_probability(
     node: BasicEvent | Gate, probabilities: Mapping[str, float]
 ) -> float:
@@ -237,6 +262,15 @@ def _gate_probability(
     return _at_least_k(children, node.k)
 
 
+@_equation("EQ-RISK-FT-GATE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.expm1, math.fsum",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def _independent_union(probabilities: Iterable[float]) -> float:
     """Return ``1 - prod(1 - p_i)`` without cancellation for rare events.
 
@@ -306,6 +340,8 @@ class FaultTree:
     _repeated: tuple[str, ...] = field(init=False, repr=False, compare=False)
     _cut_sets: tuple[frozenset[str], ...] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-RISK-FT-MOCUS-001")
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def __post_init__(self) -> None:
         """Index events, detect repeated events, and compute cut sets.
 
@@ -362,6 +398,7 @@ class FaultTree:
         object.__setattr__(self, "_cut_sets", _mocus(self.top))
 
     @property
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def basic_events(self) -> Mapping[str, BasicEvent]:
         """Return the read-only name-to-event index.
 
@@ -372,6 +409,12 @@ class FaultTree:
         return self._events
 
     @property
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 3.6.4 and 3.6.5, pp. 103–105",
+        review="locator_checked",
+        relation="background",
+    )
     def repeated_events(self) -> tuple[str, ...]:
         """Return names of basic events occurring more than once.
 
@@ -382,6 +425,14 @@ class FaultTree:
         return self._repeated
 
     @property
+    @_equation("EQ-RISK-FT-MOCUS-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 3.6.4 and 3.6.5, pp. 103–105",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def minimal_cut_sets(self) -> tuple[frozenset[str], ...]:
         """Return minimal cut sets sorted by order, then by names.
 
@@ -394,6 +445,8 @@ class FaultTree:
         """
         return self._cut_sets
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def _probabilities(self, overrides: Mapping[str, float] | None) -> dict[str, float]:
         """Merge validated probability overrides into the event table.
 
@@ -417,6 +470,16 @@ class FaultTree:
             table[name] = require_probability(value, name=f"P({name})")
         return table
 
+    @_equation("EQ-RISK-FT-GATE-001")
+    @_equation("EQ-RISK-FT-IE-001")
+    @_equation("EQ-RISK-FT-SHANNON-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 4.5.2 (pivotal decomposition)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def top_event_probability(
         self,
         probabilities: Mapping[str, float] | None = None,
@@ -452,6 +515,8 @@ class FaultTree:
             return _inclusion_exclusion(self._cut_sets, table)
         raise ValueError("method must be 'shannon' or 'inclusion_exclusion'")
 
+    @_equation("EQ-RISK-FT-BOUND-001")
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def cut_set_probability(
         self,
         cut_set: Iterable[str],
@@ -479,6 +544,14 @@ class FaultTree:
         table = self._probabilities(probabilities)
         return math.prod(table[name] for name in cut_set)
 
+    @_equation("EQ-RISK-FT-BOUND-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eqs. (4.61)–(4.62), pp. 171–172",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def rare_event_approximation(
         self, probabilities: Mapping[str, float] | None = None
     ) -> float:
@@ -502,6 +575,13 @@ class FaultTree:
             math.prod(table[name] for name in cut) for cut in self._cut_sets
         )
 
+    @_equation("EQ-RISK-FT-BOUND-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eq. (4.63), p. 171",
+        review="locator_checked",
+        relation="background",
+    )
     def min_cut_upper_bound(
         self, probabilities: Mapping[str, float] | None = None
     ) -> float:
@@ -525,6 +605,9 @@ class FaultTree:
             math.prod(table[name] for name in cut) for cut in self._cut_sets
         )
 
+    @_equation("EQ-RISK-FT-IMP-001")
+    @_source("REF-BIRNBAUM-1969", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def importance(
         self, probabilities: Mapping[str, float] | None = None
     ) -> Mapping[str, ImportanceMeasures]:
@@ -571,6 +654,8 @@ class FaultTree:
         return MappingProxyType(result)
 
 
+@_equation("EQ-RISK-FT-IMP-001")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 def _ratio(numerator: float, denominator: float) -> float:
     """Return a ratio with explicit infinite and undefined cases.
 
@@ -591,6 +676,14 @@ def _ratio(numerator: float, denominator: float) -> float:
     return math.inf if numerator > 0.0 else math.nan
 
 
+@_equation("EQ-RISK-FT-MOCUS-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Sections 3.6.4 and 3.6.5, pp. 103–105",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def _mocus(top: Gate) -> tuple[frozenset[str], ...]:
     """Return minimal cut sets by Boolean expansion with absorption.
 
@@ -680,6 +773,13 @@ def _mocus(top: Gate) -> tuple[frozenset[str], ...]:
     return tuple(minimal)
 
 
+@_equation("EQ-RISK-FT-SHANNON-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Section 4.5.2 (pivotal decomposition)",
+    review="locator_checked",
+    relation="background",
+)
 def _shannon(
     top: Gate,
     table: Mapping[str, float],
@@ -721,6 +821,13 @@ def _shannon(
     return min(1.0, max(0.0, math.fsum(total)))
 
 
+@_equation("EQ-RISK-FT-SHANNON-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Eq. (4.57), pp. 170–172",
+    review="locator_checked",
+    relation="background",
+)
 def _union_probability(
     cut_sets: tuple[frozenset[str], ...], table: Mapping[str, float], limit: int
 ) -> float:
@@ -756,6 +863,13 @@ def _union_probability(
     return tree.top_event_probability()
 
 
+@_equation("EQ-RISK-FT-IE-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Eq. (4.57), pp. 170–172",
+    review="locator_checked",
+    relation="background",
+)
 def _inclusion_exclusion(
     cut_sets: tuple[frozenset[str], ...],
     table: Mapping[str, float],

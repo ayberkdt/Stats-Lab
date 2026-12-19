@@ -13,6 +13,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.information import (
     InformationUnit,
     conditional_entropy,
@@ -35,6 +37,10 @@ from uncertis.visualization.theme import (
 
 
 @themed
+@_equation("EQ-INFO-KLE-001")
+@_equation("EQ-INFO-KSG-001")
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_estimator_check(
     parameters: Sequence[float],
     replicates: Sequence[Sequence[float]],
@@ -139,6 +145,11 @@ def plot_estimator_check(
 
 
 @themed
+@_equation("EQ-INFO-H-001")
+@_equation("EQ-INFO-H-002")
+@_equation("EQ-INFO-MI-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 2", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_entropy_decomposition(
     joint: Sequence[Sequence[float]],
     *,

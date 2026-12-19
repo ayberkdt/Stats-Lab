@@ -6,6 +6,8 @@ import math
 from fractions import Fraction
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import clamp_probability as _clamp_probability
 from uncertis.numerics.special._double_double import (
     LOG_SQRT_TWO_PI,
@@ -429,6 +431,8 @@ _TEMME_COEFFICIENTS = (
     ),
 )
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def stirling_error(a: float) -> float:
     """Return ``lgamma(a) - [(a - 1/2) log a - a + log sqrt(2 pi)]``.
 
@@ -456,6 +460,8 @@ def stirling_error(a: float) -> float:
     return stirling_error_float(a)
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
 def log1pmx(t: float) -> float:
     """Return ``log(1 + t) - t`` without cancellation for small ``|t|``.
 
@@ -494,6 +500,10 @@ def log1pmx(t: float) -> float:
     return 2.0 * series - t * y
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def log_gamma_kernel(a: float, x: float, rate: float = 1.0) -> float:
     """Return ``a log y - y - lgamma(a)`` at ``y = rate x``, accurately for large ``a``.
 
@@ -537,6 +547,8 @@ def log_gamma_kernel(a: float, x: float, rate: float = 1.0) -> float:
     return core + 0.5 * math.log(a) - _LOG_SQRT_TWO_PI - stirling_error(a)
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def log_gamma_ratio(a: float, b: float) -> float:
     """Return ``lgamma(a + b) - lgamma(a)`` accurately when ``a`` is large.
 
@@ -569,6 +581,10 @@ def log_gamma_ratio(a: float, b: float) -> float:
     )
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def log_beta_kernel(
     a: float,
     b: float,
@@ -645,6 +661,8 @@ def log_beta_kernel(
     )
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 5.11 and 5.12", relation="background")
 def log_beta_function(a: float, b: float) -> float:
     """Return ``log B(a, b)`` with Stirling differences for large arguments.
 
@@ -691,6 +709,8 @@ _PREFACTOR_UNDERFLOW = -760.0
 _SAFE_RANGE = (1e-280, 1e280)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def _in_safe_range(*values: float) -> bool:
     """Return whether every value lies in the double-double safe range.
 
@@ -708,6 +728,11 @@ def _in_safe_range(*values: float) -> bool:
     return all(low <= value <= high for value in values)
 
 
+@_equation("EQ-NUM-GAMMA-003")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-DIDONATO-MORRIS-1986", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def gamma_prefactor(a: float, x: float) -> float:
     """Return ``x^a exp(-x) / Gamma(a)`` with a double-double exponent.
 
@@ -745,6 +770,11 @@ def gamma_prefactor(a: float, x: float) -> float:
     return dd_exp(dd_add(exponent, (-LOG_SQRT_TWO_PI[0], -LOG_SQRT_TWO_PI[1])))
 
 
+@_equation("EQ-NUM-BETA-003")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def beta_prefactor(a: float, b: float, x: float, complement: float) -> float:
     """Return ``x^a (1 - x)^b / B(a, b)`` with a double-double exponent.
 
@@ -797,6 +827,15 @@ def beta_prefactor(a: float, b: float, x: float, complement: float) -> float:
     return dd_exp(dd_add(exponent, (-LOG_SQRT_TWO_PI[0], -LOG_SQRT_TWO_PI[1])))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-GAMMA-003")
+@_equation("EQ-NUM-GAMMA-004")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Sections 8.2, 8.9, and 8.12",
+    relation="background",
+)
+@_source("REF-TEMME-1979", where=None, relation="background")
 def regularized_gamma_p(a: float, x: float) -> float:
     """Return the lower regularized incomplete gamma function ``P(a, x)``.
 
@@ -837,6 +876,15 @@ def regularized_gamma_p(a: float, x: float) -> float:
     return _clamp_probability(1.0 - _gamma_continued_fraction_q(shape, point))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-GAMMA-003")
+@_equation("EQ-NUM-GAMMA-004")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Sections 8.2, 8.9, and 8.12",
+    relation="background",
+)
+@_source("REF-TEMME-1979", where=None, relation="background")
 def regularized_gamma_q(a: float, x: float) -> float:
     """Return the upper regularized incomplete gamma function ``Q(a, x)``.
 
@@ -907,6 +955,8 @@ _ZETA_VALUES = (
 )
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _log_gamma_one_plus(a: float) -> float:
     """Return ``lgamma(1 + a)`` for ``0 < a <= 1/10`` without rounding ``1 + a``.
 
@@ -937,6 +987,8 @@ def _log_gamma_one_plus(a: float) -> float:
     return a * (a * tail - _EULER_GAMMA)
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 8.2 and 8.7", relation="background")
 def _gamma_upper_direct(a: float, x: float) -> float:
     """Return ``Q(a, x)`` for small ``a`` and ``x < a + 1`` without ``1 - P``.
 
@@ -980,6 +1032,9 @@ def _gamma_upper_direct(a: float, x: float) -> float:
     raise ArithmeticError("regularized-gamma upper series did not converge")
 
 
+@_equation("EQ-NUM-GAMMA-004")
+@_source("REF-DIDONATO-MORRIS-1986", where=None, relation="background")
+@_source("REF-TEMME-1979", where=None, relation="background")
 def _use_temme(a: float, x: float) -> bool:
     """Return whether Temme's uniform expansion should evaluate ``P, Q``.
 
@@ -1000,6 +1055,11 @@ def _use_temme(a: float, x: float) -> bool:
     return a >= _TEMME_MIN_SHAPE and abs(x - a) <= _TEMME_MAX_OFFSET * a
 
 
+@_equation("EQ-NUM-DD-003")
+@_equation("EQ-NUM-GAMMA-004")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.12", relation="background")
+@_source("REF-TEMME-1979", where=None, relation="background")
 def _gamma_temme(a: float, x: float) -> tuple[float, float]:
     """Evaluate ``(P(a, x), Q(a, x))`` by Temme's uniform asymptotic expansion.
 
@@ -1058,6 +1118,9 @@ def _gamma_temme(a: float, x: float) -> tuple[float, float]:
     return _clamp_probability(lower), _clamp_probability(upper)
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.9", relation="background")
 def _gamma_series_p(a: float, x: float) -> float:
     """Evaluate ``P(a, x)`` through its convergent power series.
 
@@ -1085,6 +1148,9 @@ def _gamma_series_p(a: float, x: float) -> float:
     return _clamp_probability(gamma_series_sum(a, x) * gamma_prefactor(a, x))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-LOGTAIL-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.9", relation="background")
 def gamma_series_sum(a: float, x: float) -> float:
     """Return ``sum_n x^n / (a (a+1) ... (a+n))``, the series factor of ``P(a, x)``.
 
@@ -1123,6 +1189,8 @@ def gamma_series_sum(a: float, x: float) -> float:
     raise ArithmeticError("regularized-gamma series did not converge")
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.9", relation="background")
 def _gamma_continued_fraction_q(a: float, x: float) -> float:
     """Evaluate ``Q(a, x)`` with a stabilized continued fraction.
 
@@ -1146,6 +1214,9 @@ def _gamma_continued_fraction_q(a: float, x: float) -> float:
     return _clamp_probability(gamma_prefactor(a, x) * gamma_continued_fraction(a, x))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-LOGTAIL-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.9", relation="background")
 def gamma_continued_fraction(a: float, x: float) -> float:
     """Return the continued-fraction factor of ``Q(a, x)``.
 
@@ -1199,6 +1270,15 @@ def gamma_continued_fraction(a: float, x: float) -> float:
     raise ArithmeticError("regularized-gamma continued fraction did not converge")
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-BETA-003")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="DLMF 8.17.4 and 8.17.22-8.17.23",
+    review="equation_read",
+    relation="background",
+    note="Complement relation and continued fraction.",
+)
 def regularized_beta(x: float, a: float, b: float) -> float:
     """Return the regularized incomplete beta function ``I_x(a, b)``.
 
@@ -1233,6 +1313,15 @@ def regularized_beta(x: float, a: float, b: float) -> float:
     return regularized_beta_pair(point, 1.0 - point, a, b)
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-BETA-003")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="DLMF 8.17.4 and 8.17.22-8.17.23",
+    review="equation_read",
+    relation="background",
+    note="Complement relation and continued fraction.",
+)
 def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> float:
     """Return ``I_x(a, b)`` when ``x`` and ``1 - x`` are both supplied.
 
@@ -1299,6 +1388,9 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
         return _beta_density_quadrature(point, other, first_shape, second_shape)
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-BETA-003")
+@_source("REF-NIST-DLMF-BETA", where="Sections 8.17 and 8.18", relation="background")
 def _beta_expansions(
     point: float, other: float, first_shape: float, second_shape: float
 ) -> float:
@@ -1392,6 +1484,8 @@ _STIRLING_COEFFICIENTS = (
 )
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 5.5 and 5.11", relation="background")
 def _log_gamma_difference(a: float, b: float) -> float:
     """Return ``lgamma(a + b) - lgamma(a)`` accurately for a small increment.
 
@@ -1435,6 +1529,13 @@ def _log_gamma_difference(a: float, b: float) -> float:
     return b * math.log(z) - b + (z + b - 0.5) * shift + remainder - lift
 
 
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Sections 8.17(ii) and 8.17.7",
+    relation="background",
+)
 def _beta_small_shape_complement(a: float, b: float, y: float) -> float | None:
     """Return ``I_(1-y)(a, b) = 1 - I_y(b, a)`` for small ``b`` and ``y``.
 
@@ -1501,6 +1602,8 @@ _QUADRATURE_CONDITION_FACTOR = 64.0
 
 
 @cache
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the nodes and weights of the ``order``-point Gauss-Legendre rule.
 
@@ -1543,6 +1646,10 @@ def _gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ..
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-NUM-BETA-003")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _beta_density_exponent(a: float, b: float, offset: float) -> float:
     """Return ``a log(t/m) + b log((1-t)/(1-m))`` for ``t - m = offset``.
 
@@ -1574,6 +1681,10 @@ def _beta_density_exponent(a: float, b: float, offset: float) -> float:
     return a * log1pmx(first) + b * log1pmx(second)
 
 
+@_equation("EQ-NUM-BETA-003")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def _beta_density_integral(
     a: float,
     b: float,
@@ -1637,6 +1748,10 @@ def _beta_density_integral(
     return constant * sigma * math.fsum(pieces)
 
 
+@_equation("EQ-NUM-BETA-003")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _beta_density_quadrature(x: float, complement: float, a: float, b: float) -> float:
     """Return ``I_x(a, b)`` by integrating the smaller tail of the density.
 
@@ -1726,6 +1841,8 @@ def _beta_density_quadrature(x: float, complement: float, a: float, b: float) ->
     return tail if lower else _clamp_probability(1.0 - tail)
 
 
+@_equation("EQ-NUM-BETA-003")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _quadrature_length(
     a: float,
     b: float,
@@ -1785,6 +1902,9 @@ _BETA_SERIES_MAX_POINT = -math.expm1(-1.0)
 _log_sinhc_cache: list[float] = []
 
 
+@_equation("EQ-NUM-BETA-002")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _beta_large_shape(a: float, b: float, x: float, y: float) -> float | None:
     """Return ``I_x(a, b)`` from the large-shape gamma series when it applies.
 
@@ -1849,6 +1969,8 @@ def _beta_large_shape(a: float, b: float, x: float, y: float) -> float | None:
     return _clamp_probability(upper_side if a >= b else lower_side)
 
 
+@_equation("EQ-NUM-BETA-002")
+@_source("REF-NIST-DLMF", where="Sections 4.19 and 24.2", relation="background")
 def _log_sinhc_coefficients() -> list[float]:
     """Return ``l_k = B_(2k) / (2k (2k)!)``, the series of ``log(sinh(v/2)/(v/2))``.
 
@@ -1884,6 +2006,11 @@ def _log_sinhc_coefficients() -> list[float]:
     return _log_sinhc_cache
 
 
+@_equation("EQ-NUM-BETA-002")
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _beta_gamma_series(
     large: float, small: float, point: float, complement: float, *, upper: bool
 ) -> float | None:
@@ -1972,6 +2099,14 @@ def _beta_gamma_series(
     return _clamp_probability(math.exp(log_prefactor) * total)
 
 
+@_equation("EQ-NUM-BETA-001")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="DLMF 8.17.22-8.17.23",
+    review="equation_read",
+    relation="background",
+    note="Continued fraction and its alternating coefficients.",
+)
 def _beta_continued_fraction(
     a: float, b: float, x: float, complement: float | None = None
 ) -> float:
@@ -2048,6 +2183,9 @@ def _beta_continued_fraction(
     raise ArithmeticError("regularized-beta continued fraction did not converge")
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-LOGTAIL-002")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def beta_continued_fraction(
     a: float, b: float, x: float, complement: float | None = None
 ) -> float:
@@ -2083,6 +2221,11 @@ def beta_continued_fraction(
 _ENTROPY_ASYMPTOTIC_SHAPE = 15.0
 
 
+@_equation("EQ-INFO-DH-003")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 5.2 and 5.11", relation="background")
 def beta_entropy_nats(a: float, b: float) -> float:
     """Return the ``Beta(a, b)`` differential entropy in nats.
 

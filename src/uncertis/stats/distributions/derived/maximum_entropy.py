@@ -43,6 +43,8 @@ import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -126,6 +128,7 @@ class _Map:
     scale: float
 
     @property
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
     def t_range(self) -> tuple[float, float]:
         """Return the ``t`` interval of the map.
 
@@ -141,6 +144,7 @@ class _Map:
             "real": (-1.0, 1.0),
         }[self.kind]
 
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
     def x_and_jacobian(self, t: float) -> tuple[float, float]:
         """Return ``(phi(t), phi'(t))``.
 
@@ -164,6 +168,7 @@ class _Map:
             self.scale * (1.0 + t * t) / (gap * gap),
         )
 
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
     def inverse(self, x: float) -> float:
         """Return ``t = phi^-1(x)`` for a point of the support.
 
@@ -202,6 +207,7 @@ class _Basis:
     centre: float
     scale: float
 
+    @_equation("EQ-DIST-MAXENT-002")
     def to_reported(self, internal: Sequence[float]) -> tuple[float, ...]:
         """Map centred-basis coefficients to raw-monomial coefficients.
 
@@ -221,6 +227,7 @@ class _Basis:
         )
         return head + tuple(internal[order:])
 
+    @_equation("EQ-DIST-MAXENT-002")
     def to_internal(self, reported: Sequence[float]) -> tuple[float, ...]:
         """Map raw-monomial coefficients to centred-basis coefficients.
 
@@ -240,6 +247,7 @@ class _Basis:
         )
         return head + tuple(reported[order:])
 
+    @_equation("EQ-DIST-MAXENT-002")
     def residuals_to_reported(self, internal: Sequence[float]) -> tuple[float, ...]:
         """Map ``E[z^k] - mu_k`` to ``E[X^j] - m_j``.
 
@@ -306,6 +314,7 @@ class MaximumEntropy(ContinuousDistribution):
     _variance: float = field(repr=False)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def support(self) -> RealSupport:
         """Return the support interval ``K``.
 
@@ -320,6 +329,7 @@ class MaximumEntropy(ContinuousDistribution):
             upper_closed=math.isfinite(self.upper),
         )
 
+    @_equation("EQ-DIST-MAXENT-001")
     def _exponent(self, x: float) -> float:
         """Return ``sum_m lambda_m (g_m(x) - h_m)`` at a support point.
 
@@ -334,6 +344,8 @@ class MaximumEntropy(ContinuousDistribution):
             )
         )
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-JAYNES-1957", where=None, relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log f(x)``, ``-inf`` outside the support.
 
@@ -349,6 +361,8 @@ class MaximumEntropy(ContinuousDistribution):
             return -math.inf
         return self._shift - self._exponent(point) - self._log_mass
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-JAYNES-1957", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return the density ``f(x)``.
 
@@ -362,6 +376,7 @@ class MaximumEntropy(ContinuousDistribution):
         value = self.log_pdf(x)
         return math.exp(value) if value > -math.inf else 0.0
 
+    @_equation("EQ-DIST-MAXENT-001")
     def _t_density(self, t: float) -> float:
         """Return the density in the ``t`` coordinate, ``f(phi(t)) phi'(t)``.
 
@@ -375,6 +390,8 @@ class MaximumEntropy(ContinuousDistribution):
         log_value = self._shift - self._exponent(x) - self._log_mass
         return math.exp(log_value) * jacobian if log_value > -745.0 else 0.0
 
+    @_equation("EQ-NUM-GK15-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
     def _partial(self, panel: int, t: float) -> float:
         """Return the probability of ``[t_panel, t]`` by adaptive quadrature.
 
@@ -389,6 +406,7 @@ class MaximumEntropy(ContinuousDistribution):
             self._t_density, start, t, abs_tol=self._floor(panel), rel_tol=1e-13
         ).value
 
+    @_equation("EQ-DIST-MAXENT-001")
     def _locate(self, x: float) -> tuple[int, float]:
         """Return the panel index and ``t`` coordinate of a support point.
 
@@ -400,6 +418,8 @@ class MaximumEntropy(ContinuousDistribution):
         panel = bisect.bisect_right(self._edges, t) - 1
         return min(max(panel, 0), len(self._edges) - 2), t
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.2", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F(x)`` by panel sums and adaptive quadrature in one panel.
 
@@ -419,6 +439,8 @@ class MaximumEntropy(ContinuousDistribution):
         value = self._cumulative[panel] + self._split(panel, t)[0]
         return min(max(value, 0.0), 1.0)
 
+    @_equation("EQ-NUM-GK15-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
     def _floor(self, panel: int) -> float:
         """Return the absolute quadrature target ``64 eps`` times the panel mass.
 
@@ -432,6 +454,8 @@ class MaximumEntropy(ContinuousDistribution):
         """
         return max(64.0 * _EPS * self._pieces[panel], 1e-300)
 
+    @_equation("EQ-NUM-GK15-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
     def _split(self, panel: int, t: float) -> tuple[float, float]:
         """Return the probabilities of the panel left and right of ``t``.
 
@@ -457,6 +481,8 @@ class MaximumEntropy(ContinuousDistribution):
         )
         return max(piece - right, 0.0), right
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.2", relation="background")
     def sf(self, x: float) -> float:
         """Return ``1 - F(x)`` summed from the upper end (no cancellation).
 
@@ -476,6 +502,8 @@ class MaximumEntropy(ContinuousDistribution):
         value = self._upper_tail[panel + 1] + self._split(panel, t)[1]
         return min(max(value, 0.0), 1.0)
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``x`` with ``F(x) = p`` by Brent's method inside one panel.
 
@@ -517,6 +545,8 @@ class MaximumEntropy(ContinuousDistribution):
 
         return self._root_in_panel(residual, panel)
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def isf(self, probability: float) -> float:
         """Return ``x`` with ``1 - F(x) = q``, solved on the upper-tail sums.
 
@@ -575,6 +605,7 @@ class MaximumEntropy(ContinuousDistribution):
 
         return self._root_in_panel(residual, panel)
 
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def _root_in_panel(self, residual: Callable[[float], float], panel: int) -> float:
         """Solve an increasing ``residual(t) = 0`` inside one panel; return ``x``.
 
@@ -597,6 +628,8 @@ class MaximumEntropy(ContinuousDistribution):
         x, _ = self._map.x_and_jacobian(t)
         return min(max(x, self.lower), self.upper)
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
     def expect(self, function: Callable[[float], float]) -> float:
         """Return ``E[function(X)]`` by adaptive G7-K15 quadrature on the panels.
 
@@ -641,6 +674,8 @@ class MaximumEntropy(ContinuousDistribution):
             ) from None
 
     @property
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 12", relation="background")
     def mean(self) -> float:
         """Return ``E[X]``.
 
@@ -654,6 +689,8 @@ class MaximumEntropy(ContinuousDistribution):
         return self._mean
 
     @property
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 12", relation="background")
     def variance(self) -> float:
         """Return ``Var[X]``.
 
@@ -667,6 +704,8 @@ class MaximumEntropy(ContinuousDistribution):
         return self._variance
 
     @property
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def skewness(self) -> float:
         """Return ``E[(X - mu)^3] / sigma^3`` by adaptive quadrature.
 
@@ -681,6 +720,8 @@ class MaximumEntropy(ContinuousDistribution):
         return self.expect(lambda x: (x - mu) ** 3) / math.pow(self._variance, 1.5)
 
     @property
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``E[(X - mu)^4] / sigma^4 - 3``.
 
@@ -695,6 +736,8 @@ class MaximumEntropy(ContinuousDistribution):
         return self.expect(lambda x: (x - mu) ** 4) / self._variance**2 - 3.0
 
     @property
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 12", relation="background")
     def entropy(self) -> float:
         """Return ``-E[log f(X)] = lambda_0 + sum_m lambda_m E[g_m(X)]`` in nats.
 
@@ -716,6 +759,8 @@ class MaximumEntropy(ContinuousDistribution):
             )
         )
 
+    @_equation("EQ-DIST-MAXENT-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -747,6 +792,9 @@ class MaximumEntropy(ContinuousDistribution):
         return tuple(draws)
 
 
+@_equation("EQ-NUM-GK15-001")
+@_equation("EQ-NUM-QAG-001")
+@_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
 def _panel_integral(
     function: Callable[[float], float], edges: Sequence[float]
 ) -> tuple[float, float, tuple[float, ...]]:
@@ -816,6 +864,8 @@ class _Grid:
     outer: tuple[tuple[int, ...], ...]
 
 
+@_equation("EQ-NUM-GK15-001")
+@_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.2", relation="background")
 def _build_grid(
     mapping: _Map,
     panels: int,
@@ -888,6 +938,8 @@ class _DualState:
     hessian: tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-MEAD-PAPANICOLAOU-1984", where=None, relation="background")
 def _dual(grid: _Grid, multipliers: Sequence[float], *, second: bool) -> _DualState:
     """Evaluate ``Gamma(lambda)``, its gradient ``-r`` and Hessian ``Cov[g]``.
 
@@ -934,6 +986,7 @@ def _dual(grid: _Grid, multipliers: Sequence[float], *, second: bool) -> _DualSt
     return _DualState(math.log(total) - shift, shift, probabilities, residual, hessian)
 
 
+@_equation("EQ-DIST-MAXENT-001")
 def _relative_residual(
     residual: Sequence[float], hessian: Sequence[Sequence[float]]
 ) -> float:
@@ -970,6 +1023,7 @@ class _DegenerateDensity(ArithmeticError):
     """
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.4", relation="background")
 def _newton_step(state: _DualState) -> tuple[float, ...]:
     """Solve ``Cov[g] delta = r`` with Jacobi scaling and a ridge if needed.
 
@@ -1012,6 +1066,9 @@ def _newton_step(state: _DualState) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-MEAD-PAPANICOLAOU-1984", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.1", relation="background")
 def _newton(
     grid: _Grid, start: Sequence[float], *, tolerance: float, max_iterations: int
 ) -> tuple[tuple[float, ...], _DualState, int, bool, str]:
@@ -1089,6 +1146,8 @@ def _newton(
     return multipliers, state, max_iterations, converged, message
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _bfgs(
     grid: _Grid, start: Sequence[float], *, tolerance: float, max_iterations: int
 ) -> tuple[tuple[float, ...], _DualState, int, bool, str]:
@@ -1135,6 +1194,7 @@ def _bfgs(
     return multipliers, state, result.iterations, converged, result.message
 
 
+@_equation("EQ-DIST-MAXENT-002")
 def _standardized_moments(
     raw: Sequence[float], centre: float, scale: float
 ) -> list[float]:
@@ -1154,6 +1214,8 @@ def _standardized_moments(
     return moments
 
 
+@_equation("EQ-DIST-MAXENT-002")
+@_source("REF-SCHMUDGEN-2017", where=None, relation="background")
 def _positive_definite(matrix: Sequence[Sequence[float]]) -> bool:
     """Return whether the smallest eigenvalue is clearly positive.
 
@@ -1168,6 +1230,9 @@ def _positive_definite(matrix: Sequence[Sequence[float]]) -> bool:
     return eigenvalues[0] > _FEASIBILITY_TOLERANCE * max(largest, 1.0)
 
 
+@_equation("EQ-DIST-MAXENT-002")
+@_source("REF-KREIN-NUDELMAN-1977", where=None, relation="background")
+@_source("REF-SCHMUDGEN-2017", where=None, relation="background")
 def _check_moment_space(raw: Mapping[int, float], lower: float, upper: float) -> None:
     """Reject raw moments ``1..K`` outside the interior of the moment space.
 
@@ -1246,6 +1311,9 @@ def _check_moment_space(raw: Mapping[int, float], lower: float, upper: float) ->
             )
 
 
+@_equation("EQ-DIST-MAXENT-002")
+@_source("REF-BHATIA-DAVIS-2000", where=None, relation="background")
+@_source("REF-WILKINS-1944", where=None, relation="background")
 def _raw_moment_targets(
     lower: float,
     upper: float,
@@ -1329,6 +1397,7 @@ def _raw_moment_targets(
     return raw, central4
 
 
+@_equation("EQ-DIST-MAXENT-001")
 def _power(order: int) -> Feature:
     """Return the monomial ``x -> x^order``.
 
@@ -1339,6 +1408,7 @@ def _power(order: int) -> Feature:
     return lambda x: x**order
 
 
+@_equation("EQ-DIST-MAXENT-001")
 def _centred_feature(feature: Feature, target: float) -> Feature:
     """Return ``x -> g(x) - h``.
 
@@ -1349,6 +1419,7 @@ def _centred_feature(feature: Feature, target: float) -> Feature:
     return lambda x: feature(x) - target
 
 
+@_equation("EQ-DIST-MAXENT-002")
 def _centred_power(order: int, centre: float, scale: float) -> Feature:
     """Return the centred monomial ``x -> ((x - centre) / scale)^order``.
 
@@ -1359,6 +1430,8 @@ def _centred_power(order: int, centre: float, scale: float) -> Feature:
     return lambda x: ((x - centre) / scale) ** order
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 12", relation="background")
 def _initial_multipliers(
     kind: str,
     lower: float,
@@ -1414,6 +1487,12 @@ class _Problem:
     basis: _Basis
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_equation("EQ-DIST-MAXENT-002")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 12", relation="background")
+@_source("REF-JAYNES-1957", where=None, relation="background")
+@_source("REF-JUNK-2000", where=None, relation="background")
+@_source("REF-MEAD-PAPANICOLAOU-1984", where=None, relation="background")
 def maximum_entropy(
     lower: float = -math.inf,
     upper: float = math.inf,
@@ -1615,6 +1694,8 @@ def maximum_entropy(
     return _solve(mapping, problem, start, method, tolerance, iterations_limit)
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-JUNK-2000", where=None, relation="background")
 def _odd_top_moment(
     a: float,
     b: float,
@@ -1687,6 +1768,8 @@ def _odd_top_moment(
     )
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-JUNK-2000", where=None, relation="background")
 def _decays_beyond_grid(
     mapping: _Map, grid: _Grid, problem: _Problem, multipliers: Sequence[float]
 ) -> bool:
@@ -1757,6 +1840,9 @@ def _decays_beyond_grid(
     return True
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-MEAD-PAPANICOLAOU-1984", where=None, relation="background")
+@_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
 def _solve(
     mapping: _Map,
     problem: _Problem,
@@ -1853,6 +1939,8 @@ def _solve(
         panels *= 2
 
 
+@_equation("EQ-DIST-MAXENT-001")
+@_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.3", relation="background")
 def _assemble(
     mapping: _Map,
     grid: _Grid,

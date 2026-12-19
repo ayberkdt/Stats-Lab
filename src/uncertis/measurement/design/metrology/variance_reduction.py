@@ -96,6 +96,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -143,6 +145,7 @@ _MAX_DIMENSION = 1024
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-036")
 def _count(value: object, name: str, *, minimum: int) -> int:
     """Return an integer at least ``minimum``.
 
@@ -156,6 +159,7 @@ def _count(value: object, name: str, *, minimum: int) -> int:
     return checked
 
 
+@_equation("EQ-MEAS-DES-036")
 def _dimension(value: object) -> int:
     """Return a dimension between 1 and 1024.
 
@@ -169,6 +173,7 @@ def _dimension(value: object) -> int:
     return checked
 
 
+@_equation("EQ-MEAS-DES-036")
 def _callable(function: object, name: str) -> None:
     """Raise ``TypeError`` unless ``function`` is callable.
 
@@ -180,6 +185,7 @@ def _callable(function: object, name: str) -> None:
         raise TypeError(f"{name} must be callable")
 
 
+@_equation("EQ-MEAS-DES-036")
 def _value(function: Integrand, point: tuple[float, ...]) -> float:
     """Return a finite integrand value.
 
@@ -190,6 +196,7 @@ def _value(function: Integrand, point: tuple[float, ...]) -> float:
     return require_finite_real(function(point), name="integrand value")
 
 
+@_equation("EQ-MEAS-DES-036")
 def _standard_normal_draws(
     stream: RandomStream, samples: int, dimension: int
 ) -> list[tuple[float, ...]]:
@@ -205,6 +212,7 @@ def _standard_normal_draws(
     ]
 
 
+@_equation("EQ-MEAS-DES-036")
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the standard error ``sd / sqrt(N)`` of a sample.
 
@@ -217,6 +225,7 @@ def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     return mean, statistics.stdev(values) / math.sqrt(count)
 
 
+@_equation("EQ-MEAS-DES-038")
 def _vector_argument(
     value: float | Sequence[float], dimension: int, name: str
 ) -> Vector:
@@ -267,6 +276,8 @@ class GainIntegrand:
     readings: int
 
 
+@_equation("EQ-MEAS-DES-012")
+@_equation("EQ-MEAS-DES-039")
 def gain_integrand(
     rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -410,6 +421,17 @@ class NormalMeanEstimate:
     replicate_estimates: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-DES-036")
+@_source(
+    "REF-OWEN-2013",
+    where="Sections 2.1-2.2, pp. 15-20",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the independent sample-average estimator and its variance and "
+        "estimated standard error."
+    ),
+)
 def plain_normal_mean(
     function: Integrand,
     dimension: int,
@@ -448,6 +470,8 @@ def plain_normal_mean(
     return NormalMeanEstimate(mean, error, "monte-carlo", n, ())
 
 
+@_equation("EQ-MEAS-DES-036")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def randomized_qmc_normal_mean(
     function: Integrand,
     dimension: int,
@@ -543,6 +567,17 @@ class OptimalControlVariate:
     variance_ratio: float
 
 
+@_equation("EQ-MEAS-DES-037")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.9, Eq. (8.31), pp. 29-31",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Minimization of the adjusted variance gives the covariance-based "
+        "coefficient and residual variance."
+    ),
+)
 def optimal_control_variate(
     variance: float,
     cross: Sequence[float],
@@ -615,6 +650,17 @@ class ControlVariateMean:
     samples: int
 
 
+@_equation("EQ-MEAS-DES-037")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.9, Eqs. (8.30)-(8.31)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Establishes adjustment by the centered controls and their "
+        "least-squares calibration."
+    ),
+)
 def control_variate_normal_mean(
     function: Integrand,
     controls: Sequence[Integrand],
@@ -734,6 +780,18 @@ class ImportanceSamplingMean:
     samples: int
 
 
+@_equation("EQ-MEAS-DES-038")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eq. (9.3) and Theorem 9.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the arithmetic average of the forward outputs times the "
+        "target-to-proposal ratio, with normal densities in this "
+        "implementation."
+    ),
+)
 def importance_sampling_normal_mean(
     function: Integrand,
     dimension: int,
@@ -862,6 +920,7 @@ class ReductionErrorStudy:
     rows: tuple[ReductionErrorRow, ...]
     exact: float
 
+    @_equation("EQ-MEAS-DES-040")
     def row(self, name: str) -> ReductionErrorRow:
         """Return the row of an estimator by name.
 
@@ -883,6 +942,7 @@ class ReductionErrorStudy:
                 return item
         raise KeyError(name)
 
+    @_equation("EQ-MEAS-DES-040")
     def rmse_ratio(self, numerator: str, denominator: str) -> float:
         """Return ``rmse(numerator) / rmse(denominator)``.
 
@@ -908,6 +968,18 @@ class ReductionErrorStudy:
         return self.row(numerator).rmse / bottom
 
 
+@_equation("EQ-MEAS-DES-040")
+@_source(
+    "REF-OWEN-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The source discusses Monte Carlo error and variance reductions, but a "
+        "source passage for this exact-reference multi-estimator study was not "
+        "found."
+    ),
+)
 def reduction_error_study(
     estimators: Mapping[str, Callable[[RandomStream], tuple[float, float]]],
     exact: float,

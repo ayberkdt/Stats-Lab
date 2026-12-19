@@ -50,6 +50,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import Any, Protocol, runtime_checkable
 
+from uncertis._scimeta import source as _source
+
 
 @runtime_checkable
 class CovarianceOperator(Protocol):
@@ -61,6 +63,7 @@ class CovarianceOperator(Protocol):
     """
 
     @property
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def dimension(self) -> int:
         """Return the number of components ``n``.
 
@@ -70,6 +73,7 @@ class CovarianceOperator(Protocol):
         """
         ...
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def apply(self, vector: Sequence[float]) -> Sequence[float]:
         """Return the product ``Sigma v`` for a vector of length ``n``.
 
@@ -95,6 +99,7 @@ class CovarianceLike(CovarianceOperator, Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def diagonal(self) -> Sequence[float]:
         """Return the variances ``Sigma_ii``.
 
@@ -104,6 +109,7 @@ class CovarianceLike(CovarianceOperator, Protocol):
         """
         ...
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def to_dense(self) -> Sequence[Sequence[float]]:
         """Return the full symmetric matrix ``Sigma`` as rows.
 
@@ -126,6 +132,7 @@ class SolvableCovariance(CovarianceOperator, Protocol):
 
     """
 
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve(self, vector: Sequence[float]) -> Sequence[float]:
         """Return ``Sigma^-1 v``.
 
@@ -145,6 +152,7 @@ class SolvableCovariance(CovarianceOperator, Protocol):
         """
         ...
 
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -168,6 +176,7 @@ class SubsettableCovariance(CovarianceOperator, Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def subset(self, indices: Sequence[int]) -> CovarianceOperator:
         """Return the covariance of the components ``indices``, in that order.
 
@@ -193,6 +202,7 @@ class ObservationLikelihood(Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def log_likelihood(self, data: Any, prediction: Any, /) -> float:
         """Return the normalized ``log p(data | prediction)``.
 
@@ -219,6 +229,7 @@ class ObservationSimulator(Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def simulate(self, prediction: Any, /, *args: Any, **kwargs: Any) -> Any:
         """Return simulated data for ``prediction``.
 
@@ -256,6 +267,7 @@ class ScoredObservationModel(ObservationModel, Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def score(self, data: Any, prediction: Any, /) -> Sequence[float]:
         """Return ``d log p / d prediction``.
 
@@ -272,6 +284,7 @@ class ScoredObservationModel(ObservationModel, Protocol):
         """
         ...
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def fisher_information(self, prediction: Any, /) -> Sequence[float]:
         """Return the expected information with respect to the prediction.
 
@@ -297,6 +310,7 @@ class RestrictableObservation(Protocol):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def restrict(self, indices: Sequence[int]) -> Any:
         """Return the chain for the listed components, in that order.
 
@@ -323,6 +337,7 @@ class ObservationIdentifiers(Protocol):
     """
 
     @property
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def observation_ids(self) -> tuple[str, ...]:
         """Return the observation identifiers in their order.
 
@@ -343,6 +358,7 @@ class CapabilityDeclaring(Protocol):
     """
 
     @property
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def capabilities(self) -> dict[str, bool]:
         """Return flags such as ``exact_likelihood`` or ``differentiable``.
 
@@ -371,6 +387,16 @@ _OBSERVATION_PROTOCOLS: tuple[tuple[str, type], ...] = (
 )
 
 
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide specifies covariance in uncertainty propagation, but the "
+        "software capability query has no identified passage."
+    ),
+)
 def covariance_capabilities(value: object) -> dict[str, bool]:
     """Report which covariance capabilities ``value`` has.
 
@@ -394,6 +420,16 @@ def covariance_capabilities(value: object) -> dict[str, bool]:
     return flags
 
 
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide describes measurement models; no matching software "
+        "capability query was located."
+    ),
+)
 def observation_capabilities(value: object) -> dict[str, bool]:
     """Report which observation-model capabilities ``value`` has.
 

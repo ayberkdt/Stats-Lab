@@ -109,6 +109,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.stats.distributions import Beta, Gamma, Normal, StudentT
 from uncertis.uq.sparse_grid.beta_lognormal import (
@@ -148,6 +149,8 @@ _MAX_EXP_ARGUMENT = 700.0
 _STANDARD_NORMAL = Normal(0.0, 1.0)
 
 
+@_equation("EQ-MEAS-GUM-090")
+@_equation("EQ-MEAS-GUM-140")
 def correlation_cholesky_factor(
     correlation: Sequence[Sequence[float]], size: int | None = None
 ) -> tuple[tuple[float, ...], ...]:
@@ -217,6 +220,8 @@ def correlation_cholesky_factor(
     return tuple(tuple(row) for row in factor)
 
 
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-MEAS-GUM-140")
 def copula_input_value(post: BetaLognormalPosterior, z: float) -> float:
     """Map a standard normal score to an input, ``F^-1(Phi(z))``.
 
@@ -247,6 +252,8 @@ def copula_input_value(post: BetaLognormalPosterior, z: float) -> float:
     return _value(post, _law(post), require_finite_real(z, name="z"))
 
 
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-MEAS-GUM-140")
 def _law(post: BetaLognormalPosterior) -> object | None:
     """Return the standardised library law of a marginal, or ``None``.
 
@@ -282,6 +289,8 @@ def _law(post: BetaLognormalPosterior) -> object | None:
     )
 
 
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-MEAS-GUM-140")
 def _value(post: BetaLognormalPosterior, law: object | None, z: float) -> float:
     """Evaluate ``F^-1(Phi(z))`` for a validated score.
 
@@ -333,6 +342,7 @@ def _value(post: BetaLognormalPosterior, law: object | None, z: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-GUM-141")
 def _check_inputs(
     inputs: Sequence[BetaLognormalPosterior],
 ) -> tuple[BetaLognormalPosterior, ...]:
@@ -381,6 +391,9 @@ def _check_inputs(
     return posts
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-140")
+@_equation("EQ-MEAS-GUM-141")
 def copula_sparse_grid_rule(
     inputs: Sequence[BetaLognormalPosterior],
     correlation: Sequence[Sequence[float]],
@@ -439,6 +452,8 @@ def copula_sparse_grid_rule(
     return SparseGridRule(tuple(nodes), white.weights, level, white.terms)
 
 
+@_equation("EQ-MEAS-GUM-085")
+@_equation("EQ-MEAS-GUM-141")
 def propagate_copula_sparse_grid(
     model: Callable[..., float],
     inputs: Sequence[BetaLognormalPosterior],
@@ -476,6 +491,8 @@ def propagate_copula_sparse_grid(
     return _output(model, copula_sparse_grid_rule(inputs, correlation, level), level)
 
 
+@_equation("EQ-MEAS-GUM-142")
+@_equation("EQ-MOD-COPULA-FIT-001")
 def copula_spearman_rho(correlation: float) -> float:
     """Return Spearman's rho of a Gaussian copula, ``(6 / pi) asin(r / 2)``.
 
@@ -504,6 +521,8 @@ def copula_spearman_rho(correlation: float) -> float:
     return 6.0 / math.pi * math.asin(0.5 * r)
 
 
+@_equation("EQ-MEAS-GUM-142")
+@_equation("EQ-MOD-COPULA-FIT-001")
 def copula_correlation_from_spearman(rho: float) -> float:
     """Return the copula correlation of a Spearman rho, ``2 sin(pi rho / 6)``.
 

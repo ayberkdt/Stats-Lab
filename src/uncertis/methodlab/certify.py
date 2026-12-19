@@ -31,6 +31,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -87,6 +89,11 @@ class CheckResult:
     replicates: int
     verdict: str
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def sentence(self) -> str:
         """Return a one-line statement of the evidence and the verdict.
 
@@ -104,6 +111,9 @@ class CheckResult:
         )
 
 
+@_equation("EQ-MLAB-VERDICT-001")
+@_source("REF-LEHMANN-ROMANO-2005", where=None, relation="background")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def interval_verdict(
     lower: float, upper: float, target: float, tolerance: float | None
 ) -> str:
@@ -156,6 +166,11 @@ def interval_verdict(
     return "inconclusive"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _confidence(value: float) -> float:
     """Validate a confidence level strictly between zero and one.
 
@@ -170,6 +185,11 @@ def _confidence(value: float) -> float:
     return level
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _replicate_count(value: int, minimum: int = 2) -> int:
     """Validate a replicate count.
 
@@ -184,6 +204,9 @@ def _replicate_count(value: int, minimum: int = 2) -> int:
     return count
 
 
+@_equation("EQ-MLAB-MCSE-001")
+@_equation("EQ-MLAB-VERDICT-001")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def _wald(
     check: str,
     claim: str,
@@ -228,6 +251,9 @@ def _wald(
     )
 
 
+@_equation("EQ-MLAB-MCSE-001")
+@_equation("EQ-MLAB-VERDICT-001")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def check_unbiasedness(
     estimator: Estimator,
     truth: float,
@@ -290,6 +316,18 @@ def check_unbiasedness(
     )
 
 
+@_equation("EQ-MLAB-MCSE-002")
+@_equation("EQ-MLAB-VERDICT-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 5.2 and 7.3.1, Definition 7.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sampling variance and squared-error concepts. The function's "
+        "repeated simulation and acceptance thresholds are local."
+    ),
+)
 def check_variance(
     estimator: Estimator,
     claimed_variance: float,
@@ -379,6 +417,18 @@ class VarianceStability:
     suspicious: bool
 
 
+@_equation("EQ-MLAB-STAB-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Sections 9.1 and 9.3, Eq. (9.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the importance variance identity and empirical diagnostics. It "
+        "does not establish the finite-sample thresholds in this checker."
+    ),
+)
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def check_variance_stability(
     estimator: Estimator,
     *,
@@ -447,6 +497,20 @@ def check_variance_stability(
 IntervalProcedure = Callable[[RandomStream], tuple[float, float]]
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-MLAB-VERDICT-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 404-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives a frequentist coverage criterion and exact binomial limits for "
+        "indicator counts. Repeated validation of another interval procedure is "
+        "local."
+    ),
+)
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def check_coverage(
     name: str,
     procedure: IntervalProcedure,
@@ -530,6 +594,9 @@ def check_coverage(
     )
 
 
+@_equation("EQ-MLAB-RATE-001")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
 def check_convergence_rate(
     name: str,
     family: Callable[[int], Estimator],
@@ -626,6 +693,9 @@ def check_convergence_rate(
     )
 
 
+@_equation("EQ-MLAB-MCSE-002")
+@_equation("EQ-MLAB-WNV-001")
+@_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
 def check_efficiency_gain(
     candidate: Estimator,
     baseline: Estimator,
@@ -742,6 +812,7 @@ class InvarianceResult:
     tolerance: float
 
     @property
+    @_source("REF-CHEN-ETAL-2018", where=None, relation="background")
     def holds(self) -> bool:
         """Return whether no generated case violated the relation.
 
@@ -752,6 +823,8 @@ class InvarianceResult:
         return self.violations == 0
 
 
+@_equation("EQ-MLAB-META-001")
+@_source("REF-CHEN-ETAL-2018", where=None, relation="background")
 def check_invariance(
     relation: str,
     procedure: Callable[[T], float],
@@ -837,6 +910,7 @@ class MethodCard:
     invariances: tuple[InvarianceResult, ...] = ()
 
     @property
+    @_equation("EQ-MLAB-VERDICT-001")
     def refuted(self) -> tuple[str, ...]:
         """Return the names of the refuted claims and violated relations.
 
@@ -849,6 +923,8 @@ class MethodCard:
         return tuple(failed)
 
     @property
+    @_equation("EQ-MLAB-VERDICT-001")
+    @_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
     def verdict(self) -> str:
         """Return the scoped overall verdict of the card.
 
@@ -868,6 +944,11 @@ class MethodCard:
             return "supported within scope"
         return "not refuted within scope"
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def render(self) -> str:
         """Return the card as Markdown.
 
@@ -898,6 +979,12 @@ class MethodCard:
         return "\n".join(lines)
 
 
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def method_card(
     estimator: Estimator,
     scope: str,

@@ -14,6 +14,8 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Vector
@@ -61,6 +63,11 @@ GradientOption = Callable[[Vector], Sequence[float]] | str | None
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _site_draws(
     result: MCMCResult, program: ModelIR, name: str
 ) -> tuple[SiteValue, ...]:
@@ -85,6 +92,8 @@ def _site_draws(
     return tuple(tuple(draw[i] for i in indices) for draw in pooled)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _mean(draws: Sequence[SiteValue]) -> SiteValue:
     """Return the elementwise mean of scalar, vector, or matrix draws.
 
@@ -145,6 +154,12 @@ class PosteriorSamples:
     point: dict[str, SiteValue] | None = None
     discrete: DiscreteDraws | None = None
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __getitem__(self, name: str) -> tuple[SiteValue, ...]:
         """Return pooled draws of a site.
 
@@ -174,6 +189,8 @@ class PosteriorSamples:
         ]
         return tuple(masked)
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-LOCAL-001")
     def _always_present(self, name: str) -> bool:
         """Return whether every traced configuration and plate branch declares a site.
 
@@ -189,6 +206,9 @@ class PosteriorSamples:
             program.structures
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def present(self, name: str) -> tuple[bool, ...]:
         """Return, per draw, whether the recovered configuration declares a site.
 
@@ -218,6 +238,8 @@ class PosteriorSamples:
             ]
         return tuple(mask)
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-LOCAL-001")
     def _presence_rows(self, name: str) -> tuple[float, ...]:
         """Return, per draw, the conditional probability that a site is declared.
 
@@ -244,6 +266,18 @@ class PosteriorSamples:
             max(0.0, g - a) for g, a in zip(globally, absence, strict=True)
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-ENUM-002")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def presence_probability(self, name: str) -> float:
         """Return the posterior probability that a site is declared.
 
@@ -267,6 +301,15 @@ class PosteriorSamples:
         rows = self._presence_rows(name)
         return math.fsum(rows) / len(rows)
 
+    @_equation("EQ-PPL-ENUM-002")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def discrete_probabilities(self, name: str) -> dict[object, float]:
         """Return the posterior probability of each value of a discrete site.
 
@@ -294,6 +337,7 @@ class PosteriorSamples:
         )
 
     @property
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient_method(self) -> str | None:
         """Return the gradient method of the engine (``None`` for Metropolis).
 
@@ -309,6 +353,7 @@ class PosteriorSamples:
         return getattr(self.engine, "gradient_method", None)
 
     @property
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient_fallback_reason(self) -> str | None:
         """Return why automatic differentiation was not used, if requested.
 
@@ -323,6 +368,12 @@ class PosteriorSamples:
         return None
 
     @property
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def warnings(self) -> tuple[str, ...]:
         """Return the convergence warnings recorded by the engine.
 
@@ -333,6 +384,11 @@ class PosteriorSamples:
         return tuple(getattr(self.engine, "warnings", ()))
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return latent and deterministic site names, then discrete ones.
 
@@ -346,6 +402,11 @@ class PosteriorSamples:
         return names
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def draw_count(self) -> int:
         """Return the number of pooled draws.
 
@@ -355,6 +416,17 @@ class PosteriorSamples:
         """
         return len(self.constrained.chains) * self.constrained.draws_per_chain
 
+    @_equation("EQ-MC-MEAN-001")
+    @_equation("EQ-PPL-ENUM-002")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def mean(self, name: str) -> SiteValue:
         """Return the posterior mean of a site.
 
@@ -404,6 +476,12 @@ class PosteriorSamples:
             raise ValueError(f"no draw declares the site {name!r}")
         return _mean(draws)
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def draws(self) -> tuple[dict[str, SiteValue], ...]:
         """Return every pooled draw as ``{site name: value}`` (chain after chain).
 
@@ -446,6 +524,15 @@ class PosteriorSamples:
             for s, draw in enumerate(values)
         )
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_equation("EQ-MCMC-MCSE-001")
+    @_equation("EQ-MCMC-RHAT-002")
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def summary(
         self, probabilities: Sequence[float] = (0.05, 0.5, 0.95)
     ) -> tuple[ParameterSummary, ...]:
@@ -461,6 +548,7 @@ class PosteriorSamples:
         return self.constrained.summary(probabilities)
 
     @property
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def hamiltonian(self) -> HamiltonianResult | None:
         """Return NUTS/HMC diagnostics attached to the constrained draws.
 
@@ -498,6 +586,11 @@ class PredictiveSamples:
     kinds: dict[str, SiteKind]
     draws: int
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __getitem__(self, name: str) -> tuple[SiteValue, ...]:
         """Return the draws of one site.
 
@@ -513,6 +606,11 @@ class PredictiveSamples:
         return self.sites[name]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return site names in execution order.
 
@@ -522,6 +620,8 @@ class PredictiveSamples:
         """
         return tuple(self.sites)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def mean(self, name: str) -> SiteValue:
         """Return the Monte Carlo mean of a site over the draws that declare it.
 
@@ -546,6 +646,11 @@ class PredictiveSamples:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _inference_program(model: Model) -> ModelIR:
     """Trace a model and check that it is ready for inference.
 
@@ -562,6 +667,17 @@ def _inference_program(model: Model) -> ModelIR:
     return program
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_equation("EQ-PPL-TRANSFORM-001")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-STAN-USERS-GUIDE-2-36",
+    where=(
+        'Sections "Posterior distribution of the discrete change point" and '
+        '"The mathematics of recovering marginalized parameters"'
+    ),
+    relation="background",
+)
 def _with_constrained(
     program: ModelIR,
     method: str,
@@ -600,6 +716,9 @@ def _with_constrained(
     )
 
 
+@_equation("EQ-PPL-DYNAMIC-001")
+@_equation("EQ-PPL-ENUM-002")
+@_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
 def _with_configurations(
     program: ModelIR,
     method: str,
@@ -652,6 +771,7 @@ def _with_configurations(
     )
 
 
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _independent_result(
     program: ModelIR,
     samples: Sequence[Vector],
@@ -683,6 +803,15 @@ def _independent_result(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-PPL-JOINT-001")
+@_equation("EQ-PPL-PSEUDO-001")
+@_equation("EQ-PPL-TRANSFORM-001")
+@_equation("EQ-PPL-TRANSFORM-002")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def sample(
     model: Model,
     *,
@@ -820,6 +949,10 @@ def sample(
     return _with_constrained(program, method, unconstrained, engine, stream=stream)
 
 
+@_equation("EQ-PPL-JOINT-001")
+@_equation("EQ-VI-ELBO-001")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
 def fit_advi(
     model: Model,
     *,
@@ -894,6 +1027,21 @@ def fit_advi(
     )
 
 
+@_equation("EQ-AD-FOR-001")
+@_equation("EQ-LAPLACE-001")
+@_equation("EQ-PPL-JOINT-001")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 4.1, Eqs. (4.1)-(4.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the mode-centered quadratic approximation and covariance. The "
+        "PPL transform and autodiff machinery are package details."
+    ),
+)
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace(
     model: Model,
     *,
@@ -968,6 +1116,9 @@ def laplace(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-PPL-PSEUDO-001")
+@_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
+@_source("REF-GODSILL-2001", where=None, relation="background")
 def tune_pseudo_priors(
     posterior: PosteriorSamples, *, names: Sequence[str] | None = None
 ) -> dict[str, PseudoPrior]:
@@ -1056,6 +1207,11 @@ def tune_pseudo_priors(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _as_float(value: object) -> SiteValue:
     """Convert a simulated site value to floats (nested for matrices).
 
@@ -1070,6 +1226,8 @@ def _as_float(value: object) -> SiteValue:
     return float(value)  # type: ignore[arg-type]
 
 
+@_equation("EQ-PPL-PREDICTIVE-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
 def _simulate(
     model: Model,
     fixed_draws: Iterable[Mapping[str, SiteValue] | None],
@@ -1122,6 +1280,19 @@ def _simulate(
     )
 
 
+@_equation("EQ-PPL-PREDICTIVE-001")
+@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Eq. (6.1); Chapter 6, Exercise 7(b), p. 164",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The exercise explicitly integrates the replicate data law against the "
+        "prior. Applying the generative operation to every program site is "
+        "local."
+    ),
+)
 def prior_predictive(
     model: Model, draws: int, *, seed: int | RandomStream | None = None
 ) -> PredictiveSamples:
@@ -1155,6 +1326,11 @@ def prior_predictive(
     return _simulate(model, (None for _ in range(count)), resolve_stream(seed))
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _posterior_draws(
     posterior: PosteriorSamples | Sequence[Mapping[str, SiteValue]],
     max_draws: int | None,
@@ -1181,6 +1357,18 @@ def _posterior_draws(
     return values
 
 
+@_equation("EQ-PPL-PREDICTIVE-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Eq. (6.1) and pp. 146-147",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The posterior predictive simulation samples a replicate conditional on "
+        "each parameter draw. Program-site selection and replay are adapters."
+    ),
+)
+@_source("REF-RUBIN-1984", where=None, relation="background")
 def posterior_predictive(
     model: Model,
     posterior: PosteriorSamples | Sequence[Mapping[str, SiteValue]],
@@ -1219,6 +1407,19 @@ def posterior_predictive(
     return _simulate(model, values, resolve_stream(seed))
 
 
+@_equation("EQ-PPC-001")
+@_equation("EQ-PPL-PREDICTIVE-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Posterior predictive p-values, pp. 146-147",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the posterior predictive discrepancy-tail procedure called by "
+        "the wrapper. The program-site interface is local."
+    ),
+)
+@_source("REF-GELMAN-MENG-STERN-1996", where=None, relation="background")
 def predictive_pvalues(
     model: Model,
     posterior: PosteriorSamples,

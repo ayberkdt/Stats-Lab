@@ -20,6 +20,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -56,6 +58,11 @@ class NoFailureObservedWarning(UserWarning):
     """
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_limit_state(limit_state: object) -> ModelLimitState:
     """Return the argument when it is a :class:`ModelLimitState`.
 
@@ -68,6 +75,9 @@ def _require_limit_state(limit_state: object) -> ModelLimitState:
     return limit_state
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-SE-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and the standard error of the mean.
 
@@ -170,6 +180,8 @@ CE_COVARIANCE_FLOOR = 0.55
 """Default lower bound on the eigenvalues of an adapted CE proposal."""
 
 
+@_equation("EQ-MC-ESS-001")
+@_source("REF-OWEN-2013", where="Chapter 9", relation="background")
 def _kish_effective_size(weights: Sequence[float]) -> float:
     """Return Kish's effective sample size ``(sum w)^2 / sum w^2``.
 
@@ -181,6 +193,9 @@ def _kish_effective_size(weights: Sequence[float]) -> float:
     return math.fsum(weights) ** 2 / squared if squared > 0.0 else 0.0
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-REL-CE-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _floor_eigenvalues(matrix: Matrix, floor: float) -> Matrix:
     """Return ``V diag(max(lambda_i, floor)) V'`` for a symmetric matrix.
 
@@ -206,6 +221,8 @@ def _floor_eigenvalues(matrix: Matrix, floor: float) -> Matrix:
     )
 
 
+@_equation("EQ-DIST-MVN-005")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def _gaussian_draw(
     mean: Vector, lower: Matrix, generator_gauss: Callable[[], float]
 ) -> tuple[Vector, Vector]:
@@ -224,6 +241,8 @@ def _gaussian_draw(
     return u, z
 
 
+@_equation("EQ-DIST-MVN-001")
+@_equation("EQ-REL-CE-002")
 def _log_weight(u: Vector, z: Vector, log_det_lower: float) -> float:
     """Return ``log phi_n(u) - log N(u; mu, L L')`` from ``u`` and ``z``.
 
@@ -237,6 +256,8 @@ def _log_weight(u: Vector, z: Vector, log_det_lower: float) -> float:
     return -0.5 * dot(u, u) + 0.5 * dot(z, z) + log_det_lower
 
 
+@_equation("EQ-REL-CE-004")
+@_source("REF-KURTZ-SONG-2013", where=None, relation="background")
 def _uncovered_fraction(elite: Sequence[Vector], mean: Vector) -> float:
     """Return the fraction of ``elite`` with ``u . mean / ||mean|| <= 0``.
 
@@ -254,6 +275,13 @@ def _uncovered_fraction(elite: Sequence[Vector], mean: Vector) -> float:
     return behind / len(elite)
 
 
+@_equation("EQ-MC-ESS-001")
+@_equation("EQ-REL-CE-001")
+@_equation("EQ-REL-CE-002")
+@_equation("EQ-REL-CE-003")
+@_equation("EQ-REL-CE-004")
+@_source("REF-KURTZ-SONG-2013", where=None, relation="background")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def cross_entropy_importance_sampling(
     limit_state: ModelLimitState,
     *,
@@ -581,6 +609,12 @@ class LineSamplingResult:
     form_evaluations: int
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-REL-LINE-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source(
+    "REF-KOUTSOURELAKIS-PRADLWARTER-SCHUELLER-2004", where=None, relation="background"
+)
 def _line_probability(
     function: Callable[[float], float],
     start: float,
@@ -641,6 +675,12 @@ def _line_probability(
     return standard_normal_cdf(-root), root
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-REL-LINE-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source(
+    "REF-KOUTSOURELAKIS-PRADLWARTER-SCHUELLER-2004", where=None, relation="background"
+)
 def line_sampling(
     limit_state: ModelLimitState,
     lines: int = 100,

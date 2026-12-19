@@ -53,6 +53,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "BREAKDOWN",
     "BUDGET_EXHAUSTED",
@@ -124,6 +126,7 @@ CERTIFIED_STATUSES: frozenset[str] = frozenset(
 _VOCABULARY = frozenset(STATUSES)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def is_status(name: object) -> bool:
     """Tell whether ``name`` is one of the fourteen statuses.
 
@@ -141,6 +144,7 @@ def is_status(name: object) -> bool:
     return isinstance(name, str) and name in _VOCABULARY
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def is_success(status: object) -> bool:
     """Tell whether a status is a success.
 
@@ -159,6 +163,7 @@ def is_success(status: object) -> bool:
     return isinstance(status, str) and status in SUCCESS_STATUSES
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def is_certified(status: object) -> bool:
     """Tell whether a status asserts a proved conclusion.
 
@@ -180,6 +185,7 @@ def is_certified(status: object) -> bool:
     return isinstance(status, str) and status in CERTIFIED_STATUSES
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def map_external_status(name: object, table: Mapping[str, str]) -> str:
     """Translate an external status name into the common vocabulary.
 
@@ -263,6 +269,7 @@ class StatusAudit:
     scanned: tuple[str, ...]
     occurrences: tuple[StatusOccurrence, ...]
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def strings_by_module(self) -> dict[str, tuple[str, ...]]:
         """Return, for each module with a hit, its distinct strings (sorted).
 
@@ -280,6 +287,7 @@ class StatusAudit:
             module: tuple(sorted(values)) for module, values in sorted(found.items())
         }
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def outside_vocabulary(self) -> dict[str, tuple[str, ...]]:
         """Return the literals that are not statuses, with the modules using them.
 
@@ -297,6 +305,7 @@ class StatusAudit:
                 found.setdefault(item.value, set()).add(item.module)
         return {value: tuple(sorted(mods)) for value, mods in sorted(found.items())}
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def vocabulary_not_used(self) -> tuple[str, ...]:
         """Return the statuses of the vocabulary that no scanned literal uses.
 
@@ -311,6 +320,12 @@ class StatusAudit:
         return tuple(s for s in STATUSES if s not in used)
 
 
+@_source(
+    "REF-PYTHON-AST",
+    where="Python 3.12 ast: ast.Attribute, ast.Name",
+    review="locator_checked",
+    relation="background",
+)
 def _is_status_name(node: ast.AST) -> bool:
     """Tell whether a node is the name ``status`` or an attribute ``.status``.
 
@@ -323,6 +338,12 @@ def _is_status_name(node: ast.AST) -> bool:
     return isinstance(node, ast.Attribute) and node.attr == "status"
 
 
+@_source(
+    "REF-PYTHON-AST",
+    where="Python 3.12 ast: ast.Constant, ast.IfExp, ast.List, ast.Set, ast.Tuple",
+    review="locator_checked",
+    relation="background",
+)
 def _strings(node: ast.AST | None) -> list[ast.Constant]:
     """Collect string constants a value expression can take (both branches).
 
@@ -341,6 +362,12 @@ def _strings(node: ast.AST | None) -> list[ast.Constant]:
     return []
 
 
+@_source(
+    "REF-PYTHON-AST",
+    where="Python 3.12 ast: ast.Constant, ast.IfExp, ast.Tuple",
+    review="locator_checked",
+    relation="background",
+)
 def _paired(target: ast.AST, value: ast.AST) -> list[ast.Constant]:
     """Return the constants assigned to the name ``status`` by one assignment.
 
@@ -374,6 +401,7 @@ class _Collector(ast.NodeVisitor):
 
     """
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def __init__(self, module: str) -> None:
         """Start an empty collection for one module.
 
@@ -384,6 +412,7 @@ class _Collector(ast.NodeVisitor):
         self.module = module
         self.found: list[StatusOccurrence] = []
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def _add(self, nodes: Iterable[ast.Constant], context: str) -> None:
         """Record constants with a context.
 
@@ -396,6 +425,7 @@ class _Collector(ast.NodeVisitor):
                 StatusOccurrence(self.module, node.lineno, str(node.value), context)
             )
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
         """Record ``status="x"`` keywords.
 
@@ -408,6 +438,12 @@ class _Collector(ast.NodeVisitor):
                 self._add(_strings(keyword.value), "keyword")
         self.generic_visit(node)
 
+    @_source(
+        "REF-PYTHON-AST",
+        where="Python 3.12 ast: ast.Dict, ast.Name",
+        review="locator_checked",
+        relation="background",
+    )
     def visit_Assign(self, node: ast.Assign) -> None:  # noqa: N802
         """Record assignments to ``status`` and status tables.
 
@@ -427,6 +463,12 @@ class _Collector(ast.NodeVisitor):
                 )
         self.generic_visit(node)
 
+    @_source(
+        "REF-PYTHON-AST",
+        where="Python 3.12 ast: ast.Name",
+        review="locator_checked",
+        relation="background",
+    )
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # noqa: N802
         """Record a field or variable ``status: str = "x"`` (a default).
 
@@ -439,6 +481,7 @@ class _Collector(ast.NodeVisitor):
             self._add(_paired(node.target, node.value), context)
         self.generic_visit(node)
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def visit_Compare(self, node: ast.Compare) -> None:  # noqa: N802
         """Record ``status == "x"``, ``status != "x"`` and ``status in (...)``.
 
@@ -453,6 +496,12 @@ class _Collector(ast.NodeVisitor):
                     self._add(_strings(item), "comparison")
         self.generic_visit(node)
 
+    @_source(
+        "REF-PYTHON-AST",
+        where="Python 3.12 ast: ast.Return, ast.walk",
+        review="locator_checked",
+        relation="background",
+    )
     def _function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         """Record defaults named ``status`` and returns of a function ``status``.
 
@@ -478,6 +527,7 @@ class _Collector(ast.NodeVisitor):
                     self._add(_strings(inner.value), "return")
         self.generic_visit(node)
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
         """Visit a function definition.
 
@@ -487,6 +537,7 @@ class _Collector(ast.NodeVisitor):
         """
         self._function(node)
 
+    @_source("REF-PYTHON-AST", where=None, relation="background")
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
         """Visit an asynchronous function definition.
 
@@ -497,6 +548,12 @@ class _Collector(ast.NodeVisitor):
         self._function(node)
 
 
+@_source(
+    "REF-PYTHON-AST",
+    where="Python 3.12 ast: ast.parse",
+    review="locator_checked",
+    relation="background",
+)
 def audit_status_strings(
     root: str | Path | None = None,
     modules: Iterable[str] | None = None,

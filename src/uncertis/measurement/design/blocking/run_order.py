@@ -24,6 +24,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 
 
@@ -75,6 +77,7 @@ class RunPlan:
     randomized: bool
     seed: int | None
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def to_rows(self) -> list[dict[str, object]]:
         """Return the plan as JSON-compatible rows in execution order.
 
@@ -98,6 +101,7 @@ class RunPlan:
         ]
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def _checked_levels(levels: Sequence[float], replicates: int) -> tuple[float, ...]:
     """Validate levels and the replicate count.
 
@@ -127,6 +131,7 @@ def _checked_levels(levels: Sequence[float], replicates: int) -> tuple[float, ..
     return values
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def _plan(
     values: tuple[float, ...],
     replicates: int,
@@ -158,6 +163,7 @@ def _plan(
     return RunPlan(values, replicates, runs, randomized, seed)
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def standard_run_order(levels: Sequence[float], replicates: int) -> RunPlan:
     """Return the unrandomized plan: all replicates of a level, level by level.
 
@@ -181,6 +187,7 @@ def standard_run_order(levels: Sequence[float], replicates: int) -> RunPlan:
     return _plan(values, replicates, order, False, None)
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def randomized_run_order(
     levels: Sequence[float], replicates: int, seed: int | RandomStream
 ) -> RunPlan:
@@ -216,6 +223,8 @@ def randomized_run_order(
     return _plan(values, replicates, order, True, stream.seed)
 
 
+@_equation("EQ-STAT-007")
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def order_level_correlation(plan: RunPlan) -> float:
     """Return the Pearson correlation of run position and level.
 

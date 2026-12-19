@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -42,6 +44,9 @@ _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 _SHORT_INTERVAL = 0.5
 
 
+@_equation("EQ-DIST-TN-002")
+@_equation("EQ-DIST-TN-005")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def _log_mass_from(anchor: float, width: float, far: float) -> float:
     """Return ``log(Phi(anchor + width) - Phi(anchor))`` (``far = anchor + width``).
 
@@ -70,6 +75,9 @@ def _log_mass_from(anchor: float, width: float, far: float) -> float:
     return log_normal_interval_mass(min(anchor, far), max(anchor, far))
 
 
+@_equation("EQ-DIST-AD-001")
+@_equation("EQ-DIST-TN-002")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def _variable_log_mass(alpha: float, beta: float) -> float:
     """Return ``log(Phi(beta) - Phi(alpha))`` written with ``admath``.
 
@@ -106,6 +114,9 @@ def _variable_log_mass(alpha: float, beta: float) -> float:
     return admath.log(mass)
 
 
+@_equation("EQ-DIST-TN-006")
+@_source("REF-JKB-1994", where="Chapter 13", relation="background")
+@_source("REF-NIST-DLMF", where="Section 7.6", relation="background")
 def _short_interval_moments(centre: float, half_width: float) -> tuple[float, float]:
     """Return ``(E[u], Var[u])/h^k`` for ``u = z - c`` on a short interval.
 
@@ -185,6 +196,8 @@ class TruncatedNormal(ContinuousDistribution):
     _beta: float = field(init=False, repr=False, compare=False)
     _log_mass: float = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def __post_init__(self) -> None:
         """Validate parameters and cache the log normalizing mass.
 
@@ -240,6 +253,8 @@ class TruncatedNormal(ContinuousDistribution):
         object.__setattr__(self, "_log_mass", log_mass)
 
     @property
+    @_equation("EQ-DIST-TN-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def support(self) -> RealSupport:
         """Return the truncation interval, closed at finite ends.
 
@@ -254,6 +269,8 @@ class TruncatedNormal(ContinuousDistribution):
             upper_closed=self.upper is not None,
         )
 
+    @_equation("EQ-DIST-TN-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate ``log phi(z) - log sigma - log Z`` inside the interval.
 
@@ -282,6 +299,8 @@ class TruncatedNormal(ContinuousDistribution):
         z = (point - self.mu) / self.sigma
         return -0.5 * z * z - _LOG_SQRT_TWO_PI - admath.log(self.sigma) - self._log_mass
 
+    @_equation("EQ-DIST-TN-001")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the truncated normal density.
 
@@ -305,6 +324,9 @@ class TruncatedNormal(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-TN-002")
+    @_equation("EQ-DIST-TN-005")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def _log_cdf(self, point: float) -> float:
         """Return ``log F(point)`` for a physical point (may be infinite).
 
@@ -324,6 +346,9 @@ class TruncatedNormal(ContinuousDistribution):
             mass = log_normal_interval_mass(-math.inf, z)
         return min(0.0, mass - self._log_mass)
 
+    @_equation("EQ-DIST-TN-002")
+    @_equation("EQ-DIST-TN-005")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def _log_sf(self, point: float) -> float:
         """Return ``log S(point)`` for a physical point (may be infinite).
 
@@ -344,6 +369,9 @@ class TruncatedNormal(ContinuousDistribution):
             mass = log_normal_interval_mass(z, math.inf)
         return min(0.0, mass - self._log_mass)
 
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate ``(Phi(z) - Phi(alpha)) / Z`` in log space.
 
@@ -367,6 +395,9 @@ class TruncatedNormal(ContinuousDistribution):
         logarithm = self._log_cdf(require_finite_real(x, name="x"))
         return math.exp(logarithm) if logarithm > -745.2 else 0.0
 
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct survival ``(Phi(beta) - Phi(z)) / Z``.
 
@@ -390,6 +421,10 @@ class TruncatedNormal(ContinuousDistribution):
         logarithm = self._log_sf(require_finite_real(x, name="x"))
         return math.exp(logarithm) if logarithm > -745.2 else 0.0
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the log-space tails where ``F(x)`` underflows.
 
@@ -410,6 +445,10 @@ class TruncatedNormal(ContinuousDistribution):
         """
         return self._log_cdf(x)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the log-space tails where ``S(x)`` underflows.
 
@@ -429,6 +468,8 @@ class TruncatedNormal(ContinuousDistribution):
         """
         return self._log_sf(x)
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def _coordinate(self, t: float) -> float:
         """Map an unconstrained coordinate ``t`` into the support.
 
@@ -460,6 +501,10 @@ class TruncatedNormal(ContinuousDistribution):
             return self.upper - self.sigma * bounded_exp(-t)
         return self.mu + self.sigma * math.sinh(t)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the log-tail equation on the support coordinate.
 
@@ -507,6 +552,10 @@ class TruncatedNormal(ContinuousDistribution):
             result = min(result, self.upper)
         return result
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the truncated normal quantile by log-tail inversion.
 
@@ -535,6 +584,10 @@ class TruncatedNormal(ContinuousDistribution):
             return math.inf if self.upper is None else self.upper
         return self._invert(p, 1.0 - p)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -562,6 +615,8 @@ class TruncatedNormal(ContinuousDistribution):
             return -math.inf if self.lower is None else self.lower
         return self._invert(1.0 - q, q)
 
+    @_equation("EQ-DIST-TN-003")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _density_ratio(self, z: float) -> float:
         """Return ``phi(z) / Z`` (zero at infinite ``z``).
 
@@ -573,6 +628,8 @@ class TruncatedNormal(ContinuousDistribution):
             return 0.0
         return math.exp(-0.5 * z * z - _LOG_SQRT_TWO_PI - self._log_mass)
 
+    @_equation("EQ-DIST-TN-006")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _short_moments(self) -> tuple[float, float, float] | None:
         """Return ``(mean, variance, std)`` by the short-interval series, if it applies.
 
@@ -611,6 +668,9 @@ class TruncatedNormal(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-TN-003")
+    @_equation("EQ-DIST-TN-006")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def mean(self) -> float:
         """Return ``mu + sigma (phi(alpha) - phi(beta)) / Z``.
 
@@ -631,6 +691,9 @@ class TruncatedNormal(ContinuousDistribution):
         return self.mu + self.sigma * shift
 
     @property
+    @_equation("EQ-DIST-TN-003")
+    @_equation("EQ-DIST-TN-006")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def variance(self) -> float:
         """Return ``sigma^2 [1 + (alpha phi(alpha) - beta phi(beta))/Z - m^2]``.
 
@@ -659,6 +722,9 @@ class TruncatedNormal(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-TN-003")
+    @_equation("EQ-DIST-TN-006")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sigma sqrt(bracket)``.
 
@@ -685,6 +751,8 @@ class TruncatedNormal(ContinuousDistribution):
             "standard deviation",
         )
 
+    @_equation("EQ-DIST-TN-003")
+    @_source("REF-JKB-1994", where="Chapter 13", relation="background")
     def _variance_bracket(self) -> float:
         """Return the variance in units of ``sigma^2`` from the closed forms.
 
@@ -703,6 +771,9 @@ class TruncatedNormal(ContinuousDistribution):
         bracket = 1.0 + weighted_alpha - weighted_beta - shift * shift
         return max(bracket, 0.0)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-TN-002")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

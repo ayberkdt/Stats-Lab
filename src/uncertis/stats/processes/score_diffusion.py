@@ -38,6 +38,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -64,6 +66,7 @@ class ForwardSDE(Protocol):
     """
 
     @property
+    @_source("REF-SONG-ETAL-2021", where="Section 3.4", relation="background")
     def prior_variance(self) -> float:
         """Return the variance of the Gaussian prior that replaces ``p_1``.
 
@@ -74,6 +77,7 @@ class ForwardSDE(Protocol):
         ...
 
     @property
+    @_source("REF-SONG-ETAL-2021", where="Appendix C", relation="background")
     def default_end_time(self) -> float:
         """Return the smallest time a sampler integrates down to by default.
 
@@ -83,6 +87,7 @@ class ForwardSDE(Protocol):
         """
         ...
 
+    @_source("REF-SONG-ETAL-2021", where="Equation 5", relation="background")
     def drift(self, x: Sequence[Any], t: float) -> list[Any]:
         """Return ``f(x, t)``.
 
@@ -92,6 +97,7 @@ class ForwardSDE(Protocol):
         """
         ...
 
+    @_source("REF-SONG-ETAL-2021", where="Equation 5", relation="background")
     def diffusion(self, t: float) -> float:
         """Return ``g(t)``.
 
@@ -101,6 +107,8 @@ class ForwardSDE(Protocol):
         """
         ...
 
+    @_equation("EQ-PROC-DIFF-001")
+    @_equation("EQ-PROC-DIFF-002")
     def mean_coefficient(self, t: float) -> float:
         """Return ``m(t)`` in the perturbation-kernel mean ``m(t) x_0``.
 
@@ -110,6 +118,8 @@ class ForwardSDE(Protocol):
         """
         ...
 
+    @_equation("EQ-PROC-DIFF-001")
+    @_equation("EQ-PROC-DIFF-002")
     def kernel_variance(self, t: float) -> float:
         """Return ``v(t)``, the perturbation-kernel variance per coordinate.
 
@@ -119,6 +129,8 @@ class ForwardSDE(Protocol):
         """
         ...
 
+    @_equation("EQ-PROC-DIFF-006")
+    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
     def corrector_scale(self, t: float, step: float) -> float:
         """Return the factor ``alpha`` of the Langevin corrector step size.
 
@@ -129,6 +141,11 @@ class ForwardSDE(Protocol):
         ...
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _unit_time(t: object, *, name: str = "t") -> float:
     """Validate a diffusion time in ``[0, 1]``.
 
@@ -176,6 +193,11 @@ class VariancePreservingSDE:
     beta_min: float = 0.1
     beta_max: float = 20.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the noise schedule.
 
@@ -193,6 +215,7 @@ class VariancePreservingSDE:
             raise ValueError("beta_max must be at least beta_min")
 
     @property
+    @_equation("EQ-PROC-DIFF-001")
     def prior_variance(self) -> float:
         """Return ``1``, the variance of the standard-normal prior.
 
@@ -203,6 +226,7 @@ class VariancePreservingSDE:
         return 1.0
 
     @property
+    @_source("REF-SONG-ETAL-2021", where="Appendix C", relation="background")
     def default_end_time(self) -> float:
         """Return ``1e-3``, the sampling end time used for VP models.
 
@@ -212,6 +236,7 @@ class VariancePreservingSDE:
         """
         return 1e-3
 
+    @_equation("EQ-PROC-DIFF-001")
     def beta(self, t: float) -> float:
         """Return the noise rate ``beta(t)``.
 
@@ -227,6 +252,7 @@ class VariancePreservingSDE:
         """
         return self.beta_min + t * (self.beta_max - self.beta_min)
 
+    @_equation("EQ-PROC-DIFF-001")
     def integrated_beta(self, t: float) -> float:
         """Return ``B(t) = int_0^t beta(s) ds``.
 
@@ -242,6 +268,7 @@ class VariancePreservingSDE:
         """
         return self.beta_min * t + 0.5 * (self.beta_max - self.beta_min) * t * t
 
+    @_equation("EQ-PROC-DIFF-001")
     def drift(self, x: Sequence[Any], t: float) -> list[Any]:
         """Return ``f(x, t) = -beta(t) x / 2``.
 
@@ -259,6 +286,7 @@ class VariancePreservingSDE:
         half = -0.5 * self.beta(t)
         return [half * value for value in x]
 
+    @_equation("EQ-PROC-DIFF-001")
     def diffusion(self, t: float) -> float:
         """Return ``g(t) = sqrt(beta(t))``.
 
@@ -274,6 +302,7 @@ class VariancePreservingSDE:
         """
         return math.sqrt(self.beta(t))
 
+    @_equation("EQ-PROC-DIFF-001")
     def mean_coefficient(self, t: float) -> float:
         """Return ``m(t) = exp(-B(t) / 2)``.
 
@@ -289,6 +318,7 @@ class VariancePreservingSDE:
         """
         return math.exp(-0.5 * self.integrated_beta(t))
 
+    @_equation("EQ-PROC-DIFF-001")
     def kernel_variance(self, t: float) -> float:
         """Return ``v(t) = 1 - exp(-B(t))``.
 
@@ -304,6 +334,8 @@ class VariancePreservingSDE:
         """
         return -math.expm1(-self.integrated_beta(t))
 
+    @_equation("EQ-PROC-DIFF-006")
+    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
     def corrector_scale(self, t: float, step: float) -> float:
         """Return ``alpha = 1 - beta(t) h`` for the Langevin corrector.
 
@@ -349,6 +381,11 @@ class VarianceExplodingSDE:
     sigma_min: float = 0.01
     sigma_max: float = 50.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the noise scales.
 
@@ -366,6 +403,7 @@ class VarianceExplodingSDE:
             raise ValueError("sigma_max must exceed sigma_min")
 
     @property
+    @_equation("EQ-PROC-DIFF-002")
     def prior_variance(self) -> float:
         """Return ``sigma_max^2``.
 
@@ -376,6 +414,7 @@ class VarianceExplodingSDE:
         return self.sigma_max * self.sigma_max
 
     @property
+    @_source("REF-SONG-ETAL-2021", where="Appendix C", relation="background")
     def default_end_time(self) -> float:
         """Return ``1e-5``, the sampling end time used for VE models.
 
@@ -385,6 +424,7 @@ class VarianceExplodingSDE:
         """
         return 1e-5
 
+    @_equation("EQ-PROC-DIFF-002")
     def sigma(self, t: float) -> float:
         """Return the noise scale ``sigma(t)``.
 
@@ -400,6 +440,7 @@ class VarianceExplodingSDE:
         """
         return self.sigma_min * math.exp(t * math.log(self.sigma_max / self.sigma_min))
 
+    @_equation("EQ-PROC-DIFF-002")
     def drift(self, x: Sequence[Any], t: float) -> list[Any]:
         """Return the zero drift.
 
@@ -416,6 +457,7 @@ class VarianceExplodingSDE:
         """
         return [0.0 for _ in x]
 
+    @_equation("EQ-PROC-DIFF-002")
     def diffusion(self, t: float) -> float:
         """Return ``g(t) = sigma(t) sqrt(2 log(sigma_max / sigma_min))``.
 
@@ -432,6 +474,7 @@ class VarianceExplodingSDE:
         ratio = math.log(self.sigma_max / self.sigma_min)
         return self.sigma(t) * math.sqrt(2.0 * ratio)
 
+    @_equation("EQ-PROC-DIFF-002")
     def mean_coefficient(self, t: float) -> float:
         """Return ``m(t) = 1``.
 
@@ -447,6 +490,7 @@ class VarianceExplodingSDE:
         """
         return 1.0
 
+    @_equation("EQ-PROC-DIFF-002")
     def kernel_variance(self, t: float) -> float:
         """Return ``v(t) = sigma(t)^2 - sigma_min^2``.
 
@@ -463,6 +507,8 @@ class VarianceExplodingSDE:
         ratio = math.log(self.sigma_max / self.sigma_min)
         return self.sigma_min * self.sigma_min * math.expm1(2.0 * ratio * t)
 
+    @_equation("EQ-PROC-DIFF-006")
+    @_source("REF-SONG-ETAL-2021", where="Appendix G", relation="background")
     def corrector_scale(self, t: float, step: float) -> float:
         """Return ``alpha = 1`` for the VE Langevin corrector.
 
@@ -480,6 +526,8 @@ class VarianceExplodingSDE:
         return 1.0
 
 
+@_equation("EQ-PROC-DIFF-001")
+@_equation("EQ-PROC-DIFF-002")
 def perturbation_moments(
     sde: ForwardSDE, x0: Sequence[float], t: float
 ) -> tuple[Point, float]:
@@ -506,6 +554,8 @@ def perturbation_moments(
     return tuple(coefficient * value for value in point), sde.kernel_variance(time)
 
 
+@_equation("EQ-PROC-DIFF-001")
+@_equation("EQ-PROC-DIFF-002")
 def perturb(
     sde: ForwardSDE,
     x0: Sequence[float],
@@ -534,6 +584,11 @@ def perturb(
     return tuple(value + scale * generator.gauss(0.0, 1.0) for value in mean)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_point(value: float | Sequence[float], *, name: str) -> Point:
     """Normalize a number or a sequence of numbers into a finite point.
 
@@ -562,6 +617,11 @@ def _as_point(value: float | Sequence[float], *, name: str) -> Point:
     return point
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_points(
     data: Sequence[float | Sequence[float]], *, name: str
 ) -> tuple[Point, ...]:
@@ -618,6 +678,11 @@ class GaussianScore:
     _mean: Point = field(init=False, repr=False)
     _variance: Point = field(init=False, repr=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalize the data moments.
 
@@ -644,6 +709,11 @@ class GaussianScore:
         object.__setattr__(self, "_variance", variance)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the data dimension.
 
@@ -653,6 +723,7 @@ class GaussianScore:
         """
         return len(self._mean)
 
+    @_equation("EQ-PROC-DIFF-003")
     def marginal_mean(self, t: float) -> Point:
         """Return the marginal mean ``m(t) mu`` at time ``t``.
 
@@ -669,6 +740,7 @@ class GaussianScore:
         coefficient = self.sde.mean_coefficient(_unit_time(t))
         return tuple(coefficient * value for value in self._mean)
 
+    @_equation("EQ-PROC-DIFF-003")
     def marginal_variance(self, t: float) -> Point:
         """Return the marginal variances ``m(t)^2 s^2 + v(t)`` at time ``t``.
 
@@ -687,6 +759,7 @@ class GaussianScore:
         noise = self.sde.kernel_variance(time)
         return tuple(coefficient * coefficient * s2 + noise for s2 in self._variance)
 
+    @_equation("EQ-PROC-DIFF-003")
     def __call__(self, x: Sequence[float], t: float) -> Point:
         """Return ``grad log p_t(x)``.
 
@@ -742,6 +815,11 @@ class ScoreNetwork:
     activation: str = "tanh"
     network: MLP = field(init=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension and build the network.
 
@@ -760,6 +838,7 @@ class ScoreNetwork:
         object.__setattr__(self, "network", network)
 
     @property
+    @_equation("EQ-NN-MLP-001")
     def parameter_count(self) -> int:
         """Return the number of network parameters.
 
@@ -769,6 +848,7 @@ class ScoreNetwork:
         """
         return self.network.parameter_count
 
+    @_equation("EQ-NN-GLOROT-001")
     def initial_parameters(self, seed: int | RandomStream) -> tuple[float, ...]:
         """Return Glorot-uniform initial parameters.
 
@@ -784,6 +864,7 @@ class ScoreNetwork:
         """
         return self.network.initial_parameters(seed)
 
+    @_equation("EQ-PROC-DIFF-004")
     def noise_prediction(
         self, parameters: Sequence[Any], x: Sequence[Any], t: float
     ) -> list[Any]:
@@ -809,6 +890,7 @@ class ScoreNetwork:
             parameters, [scale * v for v in x] + [2.0 * level - 1.0]
         )
 
+    @_equation("EQ-PROC-DIFF-004")
     def score(self, parameters: Sequence[float], x: Sequence[float], t: float) -> Point:
         """Return ``s_theta(x, t)`` as floats.
 
@@ -858,6 +940,11 @@ class TrainedScore:
     training_points: int
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the data dimension.
 
@@ -867,6 +954,7 @@ class TrainedScore:
         """
         return self.network.dimension
 
+    @_equation("EQ-PROC-DIFF-004")
     def __call__(self, x: Sequence[float], t: float) -> Point:
         """Return ``s_theta(x, t)``.
 
@@ -884,6 +972,15 @@ class TrainedScore:
         return self.network.score(self.parameters, x, t)
 
 
+@_equation("EQ-PROC-DIFF-004")
+@_source("REF-HO-JAIN-ABBEEL-2020", where="Equation 14", relation="background")
+@_source("REF-KINGMA-BA-2015", where=None, relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Equation 7 and Section 3.3",
+    relation="background",
+)
+@_source("REF-VINCENT-2011", where=None, relation="background")
 def train_score_network(
     sde: ForwardSDE,
     data: Sequence[float | Sequence[float]],
@@ -1037,6 +1134,8 @@ class DiffusionSample:
     score_evaluations: int
 
     @property
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def means(self) -> Point:
         """Return the per-coordinate sample means.
 
@@ -1051,6 +1150,8 @@ class DiffusionSample:
         )
 
     @property
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def variances(self) -> Point:
         """Return the per-coordinate unbiased sample variances.
 
@@ -1067,6 +1168,7 @@ class DiffusionSample:
         )
 
 
+@_source("REF-SONG-ETAL-2021", where="Section 3.3", relation="background")
 def _evaluate_score(score: ScoreFunction, x: Point, t: float, dimension: int) -> Point:
     """Call the score function and validate its output.
 
@@ -1094,6 +1196,11 @@ def _evaluate_score(score: ScoreFunction, x: Point, t: float, dimension: int) ->
     return values
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sampler_settings(
     sde: ForwardSDE,
     count: int,
@@ -1133,6 +1240,7 @@ def _sampler_settings(
     )
 
 
+@_source("REF-SONG-ETAL-2021", where="Section 3.4", relation="background")
 def _prior_points(
     sde: ForwardSDE, count: int, dimension: int, stream: RandomStream
 ) -> list[list[float]]:
@@ -1159,6 +1267,8 @@ def _prior_points(
     ]
 
 
+@_equation("EQ-PROC-DIFF-005")
+@_equation("EQ-PROC-SDE-001")
 def _reverse_step(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1194,6 +1304,10 @@ def _reverse_step(
     ]
 
 
+@_equation("EQ-PROC-DIFF-005")
+@_source("REF-ANDERSON-1982", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
+@_source("REF-SONG-ETAL-2021", where="Equation 6", relation="background")
 def reverse_sde_sample(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1248,6 +1362,13 @@ def reverse_sde_sample(
     )
 
 
+@_equation("EQ-PROC-DIFF-005")
+@_equation("EQ-PROC-DIFF-006")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Section 4.2 and Appendix G, Algorithms 2-5",
+    relation="background",
+)
 def predictor_corrector_sample(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1330,6 +1451,7 @@ def predictor_corrector_sample(
     )
 
 
+@_equation("EQ-PROC-DIFF-007")
 def _flow_velocity(
     sde: ForwardSDE, score: ScoreFunction, x: Sequence[float], t: float
 ) -> list[float]:
@@ -1354,6 +1476,8 @@ def _flow_velocity(
     return [fi - 0.5 * g2 * si for fi, si in zip(f, s, strict=True)]
 
 
+@_equation("EQ-PROC-DIFF-007")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _ode_step(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1402,6 +1526,13 @@ def _ode_step(
     ]
 
 
+@_equation("EQ-PROC-DIFF-007")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source(
+    "REF-SONG-ETAL-2021",
+    where="Equation 13 and Section 4.3",
+    relation="background",
+)
 def probability_flow_map(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1468,6 +1599,8 @@ def probability_flow_map(
     )
 
 
+@_equation("EQ-PROC-DIFF-007")
+@_source("REF-SONG-ETAL-2021", where="Section 4.3", relation="background")
 def probability_flow_sample(
     sde: ForwardSDE,
     score: ScoreFunction,

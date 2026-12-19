@@ -42,6 +42,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
 
@@ -86,6 +88,8 @@ class TornadoBar:
     bracketed: bool
 
     @property
+    @_equation("EQ-SENS-TORNADO-001")
+    @_source("REF-HOWARD-1988", where=None, relation="background")
     def sign(self) -> int:
         """Return ``+1``, ``-1`` or ``0`` for the sign of the swing.
 
@@ -96,6 +100,8 @@ class TornadoBar:
         return (self.swing > 0.0) - (self.swing < 0.0)
 
     @property
+    @_equation("EQ-SENS-TORNADO-001")
+    @_source("REF-HOWARD-1988", where=None, relation="background")
     def half_swing(self) -> float:
         """Return half the absolute swing, ``|y_high - y_low| / 2``.
 
@@ -139,6 +145,8 @@ class TornadoResult:
     high: float | None
     baseline: str
 
+    @_equation("EQ-SENS-TORNADO-001")
+    @_source("REF-HOWARD-1988", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names by decreasing absolute swing.
 
@@ -148,6 +156,8 @@ class TornadoResult:
         """
         return tuple(bar.name for bar in self.bars)
 
+    @_equation("EQ-SENS-TORNADO-001")
+    @_source("REF-HOWARD-1988", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> swing`` in the original input order.
 
@@ -158,6 +168,8 @@ class TornadoResult:
         by_name = {bar.name: bar.swing for bar in self.bars}
         return MappingProxyType({name: by_name[name] for name in self.input_names})
 
+    @_equation("EQ-SENS-TORNADO-002")
+    @_source("REF-HOWARD-1988", where=None, relation="background")
     def nonmonotone_inputs(self) -> tuple[str, ...]:
         """Return inputs whose baseline output lies outside their end outputs.
 
@@ -171,6 +183,11 @@ class TornadoResult:
         return tuple(bar.name for bar in self.bars if bar.nonmonotone)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _names(count: int, names: Sequence[str] | None) -> tuple[str, ...]:
     """Return validated input names (default ``x1, x2, ...``).
 
@@ -190,6 +207,11 @@ def _names(count: int, names: Sequence[str] | None) -> tuple[str, ...]:
     return labels
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a non-empty tuple of finite reals.
 
@@ -209,6 +231,11 @@ def _vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _ordered(
     values: Sequence[float] | Mapping[str, float],
     names: Sequence[str],
@@ -233,6 +260,10 @@ def _ordered(
     return vector
 
 
+@_equation("EQ-SENS-TORNADO-001")
+@_equation("EQ-SENS-TORNADO-002")
+@_source("REF-HOWARD-1988", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _bars(
     function: Callable[[tuple[float, ...]], float],
     names: Sequence[str],
@@ -291,6 +322,10 @@ def _bars(
     return tuple(bars[k] for k in order), y_base
 
 
+@_equation("EQ-SENS-TORNADO-001")
+@_equation("EQ-SENS-TORNADO-002")
+@_source("REF-HOWARD-1988", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def tornado_function(
     function: Callable[[tuple[float, ...]], float],
     low: Sequence[float] | Mapping[str, float],
@@ -347,6 +382,10 @@ def tornado_function(
     )
 
 
+@_equation("EQ-SENS-TORNADO-001")
+@_equation("EQ-SENS-TORNADO-002")
+@_source("REF-HOWARD-1988", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def tornado_analysis(
     model: ProbabilisticModel,
     quantity: str,

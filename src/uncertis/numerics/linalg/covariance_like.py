@@ -37,6 +37,8 @@ import math
 from collections.abc import Sequence
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.observation_protocols import CovarianceLike
 from uncertis.numerics.linalg.covariance_operators import is_covariance_factor
 from uncertis.numerics.linalg.dense import (
@@ -50,6 +52,7 @@ from uncertis.numerics.linalg.dense import (
 )
 
 
+@_equation("EQ-MEAS-OBS-004")
 def _indices(indices: Sequence[int], size: int) -> tuple[int, ...]:
     """Validate a list of distinct component indices.
 
@@ -76,6 +79,7 @@ def _indices(indices: Sequence[int], size: int) -> tuple[int, ...]:
     return chosen
 
 
+@_equation("EQ-MEAS-OBS-001")
 def _vector(vector: Sequence[float], size: int) -> Vector:
     """Return a finite float vector of the expected length.
 
@@ -118,6 +122,7 @@ class DenseMatrixCovariance:
 
     """
 
+    @_equation("EQ-MEAS-OBS-004")
     def __init__(
         self, matrix: Sequence[Sequence[float]], *, tolerance: float = 1e-12
     ) -> None:
@@ -134,6 +139,7 @@ class DenseMatrixCovariance:
         self._positive_definite: bool | None = None
 
     @property
+    @_equation("EQ-MEAS-OBS-004")
     def dimension(self) -> int:
         """Return the number of components.
 
@@ -144,6 +150,12 @@ class DenseMatrixCovariance:
         return len(self._matrix)
 
     @property
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Section 4.2.6, pp. 164–165",
+        review="locator_checked",
+        relation="background",
+    )
     def is_positive_definite(self) -> bool:
         """Return whether the Cholesky factorization succeeds.
 
@@ -160,6 +172,7 @@ class DenseMatrixCovariance:
                 self._positive_definite = True
         return self._positive_definite
 
+    @_equation("EQ-MEAS-OBS-004")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v``.
 
@@ -179,6 +192,7 @@ class DenseMatrixCovariance:
             for row in self._matrix
         )
 
+    @_equation("EQ-MEAS-OBS-004")
     def diagonal(self) -> Vector:
         """Return the variances.
 
@@ -188,6 +202,7 @@ class DenseMatrixCovariance:
         """
         return tuple(self._matrix[i][i] for i in range(self.dimension))
 
+    @_equation("EQ-MEAS-OBS-004")
     def to_dense(self) -> Matrix:
         """Return the matrix.
 
@@ -197,6 +212,7 @@ class DenseMatrixCovariance:
         """
         return self._matrix
 
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v``.
 
@@ -215,6 +231,7 @@ class DenseMatrixCovariance:
         """
         return solve_spd(self._matrix, _vector(vector, self.dimension))
 
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -227,6 +244,7 @@ class DenseMatrixCovariance:
         """
         return log_det_spd(self._matrix)
 
+    @_equation("EQ-MEAS-OBS-004")
     def subset(self, indices: Sequence[int]) -> DenseMatrixCovariance:
         """Return the principal submatrix for ``indices``, in that order.
 
@@ -263,6 +281,7 @@ class LowRankPlusDiagonalCovariance:
 
     """
 
+    @_equation("EQ-MEAS-OBS-001")
     def __init__(
         self,
         diagonal: Sequence[float],
@@ -299,6 +318,7 @@ class LowRankPlusDiagonalCovariance:
         self._positive_definite: bool | None = None
 
     @property
+    @_equation("EQ-MEAS-OBS-001")
     def dimension(self) -> int:
         """Return the number of components ``n``.
 
@@ -309,6 +329,7 @@ class LowRankPlusDiagonalCovariance:
         return len(self._d)
 
     @property
+    @_equation("EQ-MEAS-OBS-001")
     def rank(self) -> int:
         """Return the number of columns ``r`` of ``F``.
 
@@ -319,6 +340,7 @@ class LowRankPlusDiagonalCovariance:
         return self._rank
 
     @property
+    @_equation("EQ-MEAS-OBS-002")
     def is_positive_definite(self) -> bool:
         """Return whether ``Sigma`` is positive definite.
 
@@ -341,6 +363,7 @@ class LowRankPlusDiagonalCovariance:
                     self._positive_definite = True
         return self._positive_definite
 
+    @_equation("EQ-MEAS-OBS-001")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v = D v + F (W (F^T v))`` in ``O(n r)``.
 
@@ -365,6 +388,7 @@ class LowRankPlusDiagonalCovariance:
             for i in range(len(v))
         )
 
+    @_equation("EQ-MEAS-OBS-001")
     def diagonal(self) -> Vector:
         """Return the variances ``d_i + sum_k w_k F_ik^2``.
 
@@ -378,6 +402,7 @@ class LowRankPlusDiagonalCovariance:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-MEAS-OBS-001")
     def to_dense(self) -> Matrix:
         """Return the full matrix ``D + F W F^T``.
 
@@ -400,6 +425,7 @@ class LowRankPlusDiagonalCovariance:
             )
         return self._dense
 
+    @_equation("EQ-MEAS-OBS-002")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v``.
 
@@ -437,6 +463,7 @@ class LowRankPlusDiagonalCovariance:
             for i in range(len(u))
         )
 
+    @_equation("EQ-MEAS-OBS-002")
     def _capacitance(self) -> Matrix:
         """Return ``W^-1 + F^T D^-1 F`` for positive ``D``.
 
@@ -460,6 +487,7 @@ class LowRankPlusDiagonalCovariance:
             for a in range(r)
         )
 
+    @_equation("EQ-MEAS-OBS-003")
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -482,6 +510,7 @@ class LowRankPlusDiagonalCovariance:
             total += log_det_spd(self._capacitance())
         return total
 
+    @_equation("EQ-MEAS-OBS-004")
     def subset(self, indices: Sequence[int]) -> LowRankPlusDiagonalCovariance:
         """Return the covariance of the listed components, in that order.
 
@@ -525,6 +554,7 @@ class CovarianceFactorView:
 
     is_positive_definite = True
 
+    @_equation("EQ-LINALG-COV-001")
     def __init__(self, factor: object) -> None:
         """Store the factor.
 
@@ -539,6 +569,7 @@ class CovarianceFactorView:
         self.factor = factor
 
     @property
+    @_equation("EQ-LINALG-COV-001")
     def dimension(self) -> int:
         """Return the number of components.
 
@@ -548,6 +579,7 @@ class CovarianceFactorView:
         """
         return self.factor.dimension  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-LINALG-COV-001")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v``.
 
@@ -557,6 +589,7 @@ class CovarianceFactorView:
         """
         return self.factor.apply(vector)  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-LINALG-COV-001")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v``.
 
@@ -566,6 +599,7 @@ class CovarianceFactorView:
         """
         return self.factor.solve(vector)  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-LINALG-COV-001")
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -575,6 +609,7 @@ class CovarianceFactorView:
         """
         return self.factor.log_det()  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-LINALG-COV-001")
     def to_dense(self) -> Matrix:
         """Return the matrix, column by column from unit vectors.
 
@@ -589,6 +624,7 @@ class CovarianceFactorView:
         ]
         return tuple(tuple(columns[j][i] for j in range(n)) for i in range(n))
 
+    @_equation("EQ-LINALG-COV-001")
     def diagonal(self) -> Vector:
         """Return the variances.
 
@@ -599,6 +635,7 @@ class CovarianceFactorView:
         dense = self.to_dense()
         return tuple(dense[i][i] for i in range(len(dense)))
 
+    @_equation("EQ-MEAS-OBS-004")
     def subset(self, indices: Sequence[int]) -> DenseMatrixCovariance:
         """Return the principal submatrix for ``indices``, in that order.
 
@@ -615,6 +652,7 @@ class CovarianceFactorView:
         return DenseMatrixCovariance(self.to_dense()).subset(indices)
 
 
+@_equation("EQ-MEAS-OBS-004")
 def as_covariance_like(value: object) -> CovarianceLike:
     """Return a ``CovarianceLike`` object for ``value``.
 

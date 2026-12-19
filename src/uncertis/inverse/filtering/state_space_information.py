@@ -63,6 +63,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse._shared import matvec as _matvec
@@ -96,6 +98,7 @@ MatrixDerivatives = Callable[[Sequence[float]], Sequence[Sequence[Sequence[float
 _Rows = list[list[float]]
 
 
+@_equation("EQ-MEAS-DES-062")
 def _zeros(rows: int, cols: int) -> _Rows:
     """Return a zero matrix as a list of rows.
 
@@ -113,6 +116,7 @@ def _zeros(rows: int, cols: int) -> _Rows:
     return [[0.0] * cols for _ in range(rows)]
 
 
+@_equation("EQ-MEAS-DES-062")
 def _mm(left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]) -> _Rows:
     """Return the product ``A B`` of two compatible matrices.
 
@@ -134,6 +138,7 @@ def _mm(left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]) -> _R
     ]
 
 
+@_equation("EQ-MEAS-DES-062")
 def _tr(matrix: Sequence[Sequence[float]]) -> _Rows:
     """Return the transpose.
 
@@ -150,6 +155,7 @@ def _tr(matrix: Sequence[Sequence[float]]) -> _Rows:
     return [list(col) for col in zip(*matrix, strict=True)]
 
 
+@_equation("EQ-MEAS-DES-062")
 def _plus(
     left: Sequence[Sequence[float]],
     right: Sequence[Sequence[float]],
@@ -175,6 +181,7 @@ def _plus(
     ]
 
 
+@_equation("EQ-MEAS-DES-060")
 def _sym(matrix: Sequence[Sequence[float]]) -> _Rows:
     """Return the symmetric part ``(A + A') / 2``.
 
@@ -196,6 +203,7 @@ def _sym(matrix: Sequence[Sequence[float]]) -> _Rows:
     ]
 
 
+@_equation("EQ-MEAS-DES-061")
 def _trace_product(
     left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]
 ) -> float:
@@ -217,6 +225,7 @@ def _trace_product(
     )
 
 
+@_equation("EQ-MEAS-DES-062")
 def _block_set(
     big: _Rows, row: int, col: int, block: Sequence[Sequence[float]]
 ) -> None:
@@ -237,6 +246,7 @@ def _block_set(
             big[row + i][col + j] = value
 
 
+@_equation("EQ-MEAS-DES-062")
 def _block_get(
     big: Sequence[Sequence[float]], row: int, col: int, rows: int, cols: int
 ) -> _Rows:
@@ -259,6 +269,7 @@ def _block_get(
     return [list(big[row + i][col : col + cols]) for i in range(rows)]
 
 
+@_equation("EQ-MEAS-DES-062")
 def _identity_rows(size: int) -> _Rows:
     """Return the identity as a list of rows.
 
@@ -278,6 +289,7 @@ def _identity_rows(size: int) -> _Rows:
     return out
 
 
+@_equation("EQ-MEAS-DES-060")
 def _central_matrices(
     function: MatrixFunction, theta: Vector, step: float
 ) -> tuple[Matrix, ...]:
@@ -381,6 +393,7 @@ class StateSpaceParameterModel:
     observation_covariance_derivatives: MatrixDerivatives | None = None
     step: float = 1e-6
 
+    @_equation("EQ-MEAS-DES-061")
     def __post_init__(self) -> None:
         """Normalize and validate the fixed matrices.
 
@@ -411,6 +424,7 @@ class StateSpaceParameterModel:
         object.__setattr__(self, "initial_covariance", p0)
         object.__setattr__(self, "initial_mean", m0)
 
+    @_equation("EQ-MEAS-DES-061")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Validate a parameter vector.
 
@@ -433,6 +447,8 @@ class StateSpaceParameterModel:
             raise ValueError(f"theta must have length {self.n_parameters}")
         return values
 
+    @_equation("EQ-MEAS-DES-061")
+    @_source("REF-SARKKA-2013", where=None, relation="background")
     def at(self, theta: Sequence[float]) -> LinearGaussianStateSpace:
         """Return the state-space model at one parameter value.
 
@@ -462,6 +478,7 @@ class StateSpaceParameterModel:
             self.initial_covariance,
         )
 
+    @_equation("EQ-MEAS-DES-060")
     def derivatives(
         self, theta: Sequence[float]
     ) -> tuple[tuple[Matrix, ...], tuple[Matrix, ...], tuple[Matrix, ...]]:
@@ -498,6 +515,7 @@ class StateSpaceParameterModel:
                 out.append(mats)
         return out[0], out[1], out[2]
 
+    @_equation("EQ-MEAS-DES-060")
     def _tangent(
         self, theta: Sequence[float], data: Sequence[Observation]
     ) -> tuple[tuple[_Step | None, ...], KalmanFilterResult]:
@@ -572,6 +590,9 @@ class StateSpaceParameterModel:
             steps.append(_Step(s_inverse, tuple(d_s), gain, tuple(d_k)))
         return tuple(steps), result
 
+    @_equation("EQ-MEAS-DES-060")
+    @_equation("EQ-MEAS-DES-061")
+    @_equation("EQ-MEAS-DES-062")
     def information(
         self,
         theta: Sequence[float],
@@ -672,6 +693,8 @@ class StateSpaceParameterModel:
             )
         return tuple(tuple(row) for row in info)
 
+    @_equation("EQ-FILT-KF-004")
+    @_equation("EQ-MEAS-DES-063")
     def log_likelihood(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> float:
@@ -693,6 +716,8 @@ class StateSpaceParameterModel:
         """
         return kalman_filter(self.at(theta), observations).log_likelihood
 
+    @_equation("EQ-MEAS-DES-060")
+    @_equation("EQ-MEAS-DES-063")
     def score(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> Vector:
@@ -763,6 +788,8 @@ class StateSpaceParameterModel:
             d_m = new_d_m
         return tuple(total)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_equation("EQ-MEAS-DES-063")
     def simulate(
         self,
         theta: Sequence[float],
@@ -797,6 +824,7 @@ class StateSpaceParameterModel:
         )
 
 
+@_equation("EQ-MEAS-DES-064")
 def _mask(steps: int, observed: Sequence[int] | None) -> tuple[bool, ...]:
     """Return the reading indicator of every step.
 
@@ -849,6 +877,7 @@ class StateSpaceDesign:
     observed: tuple[int, ...] | None = None
 
 
+@_equation("EQ-MEAS-DES-064")
 def sampling_schedules(steps: int, count: int) -> tuple[tuple[int, ...], ...]:
     """Return every choice of ``count`` reading times among ``steps``.
 
@@ -877,6 +906,8 @@ def sampling_schedules(steps: int, count: int) -> tuple[tuple[int, ...], ...]:
     return tuple(itertools.combinations(range(1, steps + 1), count))
 
 
+@_equation("EQ-MEAS-DES-064")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def rank_state_space_designs(
     candidates: dict[str, StateSpaceDesign],
     theta: Sequence[float],

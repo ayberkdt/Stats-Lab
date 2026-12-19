@@ -38,6 +38,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -50,6 +52,14 @@ _MODELS = {"mean": 1, "variance": 1, "meanvar": 2}
 _VARIANCE_FLOOR = 1e-11
 
 
+@_equation("EQ-INF-GOF-KS-002")
+@_equation("EQ-TS-CP-001")
+@_source(
+    "REF-NIST-GOF",
+    where="Kolmogorov-Smirnov Goodness-of-Fit Test",
+    relation="background",
+)
+@_source("REF-PLOBERGER-KRAMER-1992", where=None, relation="background")
 def kolmogorov_sf(value: float) -> float:
     """Return ``P(sup_t |B(t)| > b)`` for a Brownian bridge ``B``.
 
@@ -119,6 +129,21 @@ class CUSUMResult:
     scale: float
 
 
+@_equation("EQ-TS-CP-001")
+@_equation("EQ-TS-KPSS-001")
+@_source("REF-NEWEY-WEST-1987", where=None, relation="background")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. No original "
+        "passage was verified for this retrospective centered process with a "
+        "long-run variance estimate."
+    ),
+)
+@_source("REF-PLOBERGER-KRAMER-1992", where=None, relation="background")
 def cusum_test(series: Iterable[float], *, lags: int = 0) -> CUSUMResult:
     """Test for a single change in the mean with the CUSUM of deviations.
 
@@ -225,6 +250,7 @@ class ChangePointResult:
     cost_evaluations: int
 
 
+@_source("REF-HAMPEL-1974", where=None, relation="background")
 def _median(values: list[float]) -> float:
     """Return the median of a non-empty list.
 
@@ -245,6 +271,8 @@ def _median(values: list[float]) -> float:
     return 0.5 * (ordered[middle - 1] + ordered[middle])
 
 
+@_equation("EQ-TS-CP-003")
+@_source("REF-HAMPEL-1974", where=None, relation="background")
 def robust_noise_variance(series: Iterable[float]) -> float:
     """Estimate the noise variance from first differences by the MAD.
 
@@ -282,6 +310,11 @@ def robust_noise_variance(series: Iterable[float]) -> float:
     return sigma * sigma
 
 
+@_equation("EQ-TS-CP-002")
+@_equation("EQ-TS-CP-003")
+@_source("REF-KILLICK-2012", where=None, relation="background")
+@_source("REF-KILLICK-ECKLEY-2014", where=None, relation="background")
+@_source("REF-ZHANG-SIEGMUND-2007", where=None, relation="background")
 def pelt(
     series: Iterable[float],
     *,

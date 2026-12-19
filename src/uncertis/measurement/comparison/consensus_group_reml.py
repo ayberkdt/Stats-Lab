@@ -33,6 +33,8 @@ import math
 from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -68,6 +70,7 @@ class _Data:
     members: tuple[tuple[int, ...], ...]
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _arrange(
     x: Sequence[float], u: Sequence[float], groups: Sequence[Hashable]
 ) -> _Data:
@@ -111,6 +114,7 @@ def _arrange(
     )
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _rho_lower(data: _Data) -> float:
     """Return the smallest correlation for which ``C(rho)`` is semidefinite.
 
@@ -136,6 +140,7 @@ def _rho_lower(data: _Data) -> float:
     return -1.0 / (m - 1)
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _blocks(
     data: _Data, tau2: float, rho: float
 ) -> tuple[float, float, float, float, list[tuple[float, float, float]]]:
@@ -181,6 +186,7 @@ def _blocks(
     return logdet, p, b, quad, parts
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _loglik(data: _Data, tau2: float, rho: float) -> float:
     """Return the restricted log-likelihood without its additive constant.
 
@@ -204,6 +210,8 @@ def _loglik(data: _Data, tau2: float, rho: float) -> float:
     return -0.5 * (logdet + math.log(p) + quad - b * b / p)
 
 
+@_equation("EQ-MEAS-MSA-050")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def group_restricted_loglikelihood(
     x: Sequence[float],
     u: Sequence[float],
@@ -250,6 +258,7 @@ def group_restricted_loglikelihood(
     return _loglik(data, t, r)
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _golden_max(
     f: Callable[[float], float], lo: float, hi: float
 ) -> tuple[float, float]:
@@ -285,6 +294,7 @@ def _golden_max(
     return x, f(x)
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _best_tau2(data: _Data, rho: float, grid: Sequence[float]) -> tuple[float, float]:
     """Maximize the restricted log-likelihood over ``tau^2`` at fixed ``rho``.
 
@@ -316,6 +326,7 @@ def _best_tau2(data: _Data, rho: float, grid: Sequence[float]) -> tuple[float, f
     return t, val
 
 
+@_equation("EQ-MEAS-MSA-050")
 def _best_rho(
     data: _Data, tau2: float | None, grid: Sequence[float], lo: float
 ) -> tuple[float, float, float]:
@@ -409,6 +420,9 @@ class GroupCorrelationFit:
     notes: tuple[str, ...] = ()
 
 
+@_equation("EQ-MEAS-MSA-050")
+@_equation("EQ-MEAS-MSA-051")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def fit_group_correlation_consensus(
     x: Sequence[float],
     u: Sequence[float],

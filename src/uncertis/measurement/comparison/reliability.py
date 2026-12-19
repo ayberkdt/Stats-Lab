@@ -42,6 +42,8 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -76,6 +78,7 @@ Matrix = list[list[float]]
 # ------------------------------------------------------------ validation
 
 
+@_equation("EQ-MEAS-REL-001")
 def _rectangular(
     ratings: Sequence[Sequence[float]], *, minimum_rows: int, minimum_columns: int
 ) -> Matrix:
@@ -107,6 +110,8 @@ def _rectangular(
     return rows
 
 
+@_equation("EQ-MEAS-REL-001")
+@_source("REF-SHROUT-FLEISS-1979", where=None, relation="background")
 def _mean_squares(rows: Matrix) -> tuple[float, float, float, float]:
     """Return the between-target, between-judge, residual and within mean squares.
 
@@ -198,6 +203,7 @@ class IntraclassCorrelations:
     wms: float
     estimates: tuple[IccEstimate, ...]
 
+    @_equation("EQ-MEAS-REL-001")
     def get(self, name: str) -> IccEstimate:
         """Return the estimate with the given form name.
 
@@ -220,6 +226,7 @@ class IntraclassCorrelations:
         raise KeyError(name)
 
 
+@_equation("EQ-MEAS-REL-002")
 def _f_quantile(probability: float, d1: float, d2: float) -> float:
     """Return a quantile of the F distribution.
 
@@ -238,6 +245,10 @@ def _f_quantile(probability: float, d1: float, d2: float) -> float:
     return float(FisherF(d1, d2).quantile(probability))
 
 
+@_equation("EQ-MEAS-REL-001")
+@_equation("EQ-MEAS-REL-002")
+@_source("REF-MCGRAW-WONG-1996", where=None, relation="background")
+@_source("REF-SHROUT-FLEISS-1979", where=None, relation="background")
 def intraclass_correlations(
     ratings: Sequence[Sequence[float]], *, level: float = 0.95
 ) -> IntraclassCorrelations:
@@ -381,6 +392,9 @@ def intraclass_correlations(
     return IntraclassCorrelations(n, k, bms, jms, ems, wms, estimates)
 
 
+@_equation("EQ-MEAS-REL-003")
+@_source("REF-BROWN-1910", where=None, relation="background")
+@_source("REF-SPEARMAN-1910", where=None, relation="background")
 def spearman_brown(reliability: float, factor: float) -> float:
     """Project a reliability to a measurement lengthened by ``factor``.
 
@@ -412,6 +426,8 @@ def spearman_brown(reliability: float, factor: float) -> float:
     return m * r / denominator
 
 
+@_equation("EQ-MEAS-REL-003")
+@_source("REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background")
 def standard_error_of_measurement(sd: float, reliability: float) -> float:
     """Return the standard error of measurement ``sd sqrt(1 - R)``.
 
@@ -439,6 +455,8 @@ def standard_error_of_measurement(sd: float, reliability: float) -> float:
     return s * math.sqrt(1.0 - r)
 
 
+@_equation("EQ-MEAS-REL-003")
+@_source("REF-CRONBACH-1951", where=None, relation="background")
 def cronbach_alpha(items: Sequence[Sequence[float]]) -> float:
     """Return Cronbach's alpha of a subjects-by-items matrix.
 
@@ -533,6 +551,8 @@ class CohenKappa:
     pabak: float | None
 
 
+@_equation("EQ-MEAS-REL-004")
+@_source("REF-COHEN-1968", where=None, relation="background")
 def _disagreement_weights(
     size: int, weights: Literal["none", "linear", "quadratic"]
 ) -> Matrix:
@@ -568,6 +588,9 @@ def _disagreement_weights(
     return out
 
 
+@_equation("EQ-MEAS-REL-004")
+@_source("REF-COHEN-1960", where=None, relation="background")
+@_source("REF-COHEN-1968", where=None, relation="background")
 def cohen_kappa(
     table: Sequence[Sequence[float]],
     *,
@@ -660,6 +683,7 @@ def cohen_kappa(
     )
 
 
+@_equation("EQ-MEAS-REL-004")
 def _normal_quantile(probability: float) -> float:
     """Return the standard normal quantile.
 
@@ -705,6 +729,8 @@ class FleissKappa:
     category_proportions: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-REL-005")
+@_source("REF-FLEISS-1971", where=None, relation="background")
 def fleiss_kappa(counts: Sequence[Sequence[float]]) -> FleissKappa:
     """Compute Fleiss' kappa from a subjects-by-categories count table.
 
@@ -779,6 +805,8 @@ class KrippendorffAlpha:
     units_used: int
 
 
+@_equation("EQ-MEAS-REL-006")
+@_source("REF-KRIPPENDORFF-2018", where=None, relation="background")
 def krippendorff_alpha(
     data: Sequence[Sequence[Hashable | None]],
     level: Literal["nominal", "ordinal", "interval", "ratio"] = "nominal",
@@ -925,6 +953,10 @@ class GeneralizabilityStudy:
     sigma2_residual: float
     truncated: tuple[str, ...]
 
+    @_equation("EQ-MEAS-REL-007")
+    @_source(
+        "REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background"
+    )
     def d_study(self, n_prime: float) -> DStudy:
         """Evaluate the coefficients for ``n_prime`` conditions of the facet.
 
@@ -960,6 +992,10 @@ class GeneralizabilityStudy:
             raise ValueError("all variance components are zero")
         return DStudy(n, relative, absolute, sp / (sp + relative), sp / (sp + absolute))
 
+    @_equation("EQ-MEAS-REL-007")
+    @_source(
+        "REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background"
+    )
     def minimum_conditions(
         self,
         target: float,
@@ -1009,6 +1045,9 @@ class GeneralizabilityStudy:
         return None
 
 
+@_equation("EQ-MEAS-REL-007")
+@_source("REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background")
+@_source("REF-SHROUT-FLEISS-1979", where=None, relation="background")
 def generalizability_study(
     ratings: Sequence[Sequence[float]],
     *,
@@ -1101,6 +1140,7 @@ class ConstrainedCountUncertainty:
     mean: tuple[float, ...]
     samples: tuple[tuple[int, ...], ...]
 
+    @_equation("EQ-MEAS-REL-008")
     def probability_at_most(self, category: int, value: int) -> float:
         """Return the replicate fraction with count ``<= value``.
 
@@ -1121,6 +1161,17 @@ class ConstrainedCountUncertainty:
         return bisect.bisect_right(s, value) / len(s)
 
 
+@_equation("EQ-MEAS-REL-008")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E24, pp. 73-75",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the fixed-total count and Monte Carlo model with multinomial "
+        "sampling and additional examiner variability."
+    ),
+)
 def constrained_count_uncertainty(
     counts: Sequence[float],
     between_examiner_sd: Sequence[float],

@@ -25,6 +25,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -45,6 +47,11 @@ __all__ = [
 _MIN_UNIQUENESS = 0.005
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _rows(data: Iterable[Iterable[object]], *, minimum: int = 2) -> tuple[Vector, ...]:
     """Validate a data matrix given as rows of equal length.
 
@@ -64,6 +71,7 @@ def _rows(data: Iterable[Iterable[object]], *, minimum: int = 2) -> tuple[Vector
     return tuple(rows)
 
 
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
 def _mean_and_covariance(rows: Sequence[Vector]) -> tuple[Vector, Matrix]:
     """Return the column means and the unbiased covariance matrix.
 
@@ -81,6 +89,7 @@ def _mean_and_covariance(rows: Sequence[Vector]) -> tuple[Vector, Matrix]:
     return means, covariance
 
 
+@_source("REF-JOLLIFFE-2002", where=None, relation="background")
 def _sign_fix(vector: Sequence[float]) -> Vector:
     """Flip a vector so that its entry of largest magnitude is positive.
 
@@ -93,6 +102,8 @@ def _sign_fix(vector: Sequence[float]) -> Vector:
     return tuple(sign * v for v in vector)
 
 
+@_equation("EQ-LINALG-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _descending_eigen(matrix: Matrix) -> tuple[Vector, tuple[Vector, ...]]:
     """Return eigenvalues in descending order and the eigenvectors as rows.
 
@@ -142,6 +153,8 @@ class PrincipalComponents:
     scores: Matrix
 
     @property
+    @_equation("EQ-MVA-001")
+    @_source("REF-JOLLIFFE-2002", where=None, relation="background")
     def explained_variance_ratio(self) -> Vector:
         """Return ``l_k / sum_j l_j`` for the retained components.
 
@@ -153,6 +166,8 @@ class PrincipalComponents:
         return tuple(max(v, 0.0) / total for v in self.variances[: len(self.axes)])
 
     @property
+    @_equation("EQ-MVA-001")
+    @_source("REF-JOLLIFFE-2002", where=None, relation="background")
     def cumulative_variance_ratio(self) -> Vector:
         """Return the running sum of :attr:`explained_variance_ratio`.
 
@@ -168,6 +183,8 @@ class PrincipalComponents:
         return tuple(out)
 
     @property
+    @_equation("EQ-MVA-001")
+    @_source("REF-JOLLIFFE-2002", where=None, relation="background")
     def loadings(self) -> Matrix:
         """Return ``a_jk sqrt(l_k)`` with variables as rows.
 
@@ -187,6 +204,8 @@ class PrincipalComponents:
             for j in range(len(self.means))
         )
 
+    @_equation("EQ-MVA-001")
+    @_source("REF-JOLLIFFE-2002", where=None, relation="background")
     def transform(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Return the component scores of new rows.
 
@@ -217,6 +236,8 @@ class PrincipalComponents:
             for row in rows
         )
 
+    @_equation("EQ-MVA-001")
+    @_source("REF-JOLLIFFE-2002", where=None, relation="background")
     def reconstruct(self, scores: Iterable[Iterable[object]]) -> Matrix:
         """Map scores back to the data scale, ``m + s * sum_k z_k a_k``.
 
@@ -245,6 +266,11 @@ class PrincipalComponents:
         )
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MVA-001")
+@_source("REF-HOTELLING-1933", where=None, relation="background")
+@_source("REF-JOLLIFFE-2002", where=None, relation="background")
+@_source("REF-PEARSON-1901", where=None, relation="background")
 def principal_components(
     data: Iterable[Iterable[object]],
     *,
@@ -346,6 +372,8 @@ class VarimaxResult:
     sweeps: int
 
 
+@_equation("EQ-MVA-003")
+@_source("REF-KAISER-1958", where=None, relation="background")
 def _varimax_criterion(loadings: Sequence[Sequence[float]]) -> float:
     """Return ``sum_j [p sum_i l_ij^4 - (sum_i l_ij^2)^2] / p^2``.
 
@@ -364,6 +392,8 @@ def _varimax_criterion(loadings: Sequence[Sequence[float]]) -> float:
     return total
 
 
+@_equation("EQ-MVA-003")
+@_source("REF-KAISER-1958", where=None, relation="background")
 def varimax(
     loadings: Iterable[Iterable[object]],
     *,
@@ -492,6 +522,8 @@ class FactorAnalysisResult:
     converged: bool
 
     @property
+    @_equation("EQ-MVA-002")
+    @_source("REF-LAWLEY-MAXWELL-1971", where=None, relation="background")
     def communalities(self) -> Vector:
         """Return ``h_j^2 = sum_k lambda_jk^2 = 1 - psi_j``.
 
@@ -502,6 +534,7 @@ class FactorAnalysisResult:
         return tuple(math.fsum(v * v for v in row) for row in self.loadings)
 
 
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
 def _to_correlation(matrix: Matrix) -> Matrix:
     """Scale a covariance matrix to a correlation matrix.
 
@@ -518,6 +551,8 @@ def _to_correlation(matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MVA-002")
+@_source("REF-JORESKOG-1967", where=None, relation="background")
 def _scaled_eigen(
     correlation: Matrix, psi: Sequence[float]
 ) -> tuple[Vector, tuple[Vector, ...]]:
@@ -535,6 +570,9 @@ def _scaled_eigen(
     return _descending_eigen(symmetrize(scaled, relative_tolerance=1e-9))
 
 
+@_equation("EQ-MVA-002")
+@_source("REF-JORESKOG-1967", where=None, relation="background")
+@_source("REF-LAWLEY-MAXWELL-1971", where=None, relation="background")
 def _ml_loadings(correlation: Matrix, psi: Sequence[float], factors: int) -> Matrix:
     """Return ``Psi^1/2 Omega_q (Theta_q - I)^1/2`` (variables as rows).
 
@@ -553,6 +591,12 @@ def _ml_loadings(correlation: Matrix, psi: Sequence[float], factors: int) -> Mat
     )
 
 
+@_equation("EQ-MVA-002")
+@_equation("EQ-MVA-003")
+@_equation("EQ-MVA-004")
+@_source("REF-JORESKOG-1967", where=None, relation="background")
+@_source("REF-KAISER-1958", where=None, relation="background")
+@_source("REF-LAWLEY-MAXWELL-1971", where=None, relation="background")
 def factor_analysis(
     data: Iterable[Iterable[object]] | None = None,
     *,

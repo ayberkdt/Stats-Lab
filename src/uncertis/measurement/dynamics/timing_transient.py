@@ -69,6 +69,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft
 from uncertis.numerics.linalg import (
@@ -176,6 +177,7 @@ class StepTimingEffect:
     order: int
 
     @property
+    @_equation("EQ-MEAS-SIG-111")
     def standard_deviation(self) -> Vector:
         """Return the square roots of the diagonal of the covariance.
 
@@ -266,6 +268,7 @@ class DelayGainEffect:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-SIG-110")
 def _check_kind(kind: str) -> int:
     """Return the number of parameters of a response kind.
 
@@ -287,6 +290,7 @@ def _check_kind(kind: str) -> int:
     return 2 if kind == "first_order" else 3
 
 
+@_equation("EQ-MEAS-SIG-110")
 def _check_theta(kind: str, theta: Sequence[float]) -> Vector:
     """Return validated parameters of a response.
 
@@ -320,6 +324,7 @@ def _check_theta(kind: str, theta: Sequence[float]) -> Vector:
     return th
 
 
+@_equation("EQ-MEAS-SIG-110")
 def _terms(kind: str, t: float, theta: Vector) -> tuple[float, Vector, float, float]:
     """Return the unit-step response at one time with its derivatives.
 
@@ -363,6 +368,7 @@ def _terms(kind: str, t: float, theta: Vector) -> tuple[float, Vector, float, fl
     )
 
 
+@_equation("EQ-MEAS-SIG-110")
 def step_response(
     kind: str, times: Sequence[float], theta: Sequence[float], *, step: float = 1.0
 ) -> Vector:
@@ -397,6 +403,7 @@ def step_response(
     return tuple(u * _terms(kind, t, th)[0] for t in as_vector(times, name="times"))
 
 
+@_equation("EQ-MEAS-SIG-110")
 def _jacobian(kind: str, times: Vector, theta: Vector, u: float) -> Matrix:
     """Return the analytic Jacobian of the response in the parameters.
 
@@ -416,6 +423,7 @@ def _jacobian(kind: str, times: Vector, theta: Vector, u: float) -> Matrix:
     return tuple(tuple(u * v for v in _terms(kind, t, theta)[1]) for t in times)
 
 
+@_equation("EQ-MEAS-SIG-110")
 def step_response_sensitivities(
     kind: str, times: Sequence[float], theta: Sequence[float], *, step: float = 1.0
 ) -> StepSensitivities:
@@ -452,6 +460,7 @@ def step_response_sensitivities(
     )
 
 
+@_equation("EQ-MEAS-SIG-110")
 def _sum_squares(kind: str, t: Vector, y: Vector, th: Vector, u: float) -> float:
     """Return the residual sum of squares, or infinity for invalid parameters.
 
@@ -476,6 +485,7 @@ def _sum_squares(kind: str, t: Vector, y: Vector, th: Vector, u: float) -> float
     return math.fsum((a - b) ** 2 for a, b in zip(y, f, strict=True))
 
 
+@_equation("EQ-MEAS-SIG-110")
 def fit_step_response(
     kind: str,
     times: Sequence[float],
@@ -565,6 +575,7 @@ def fit_step_response(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-SIG-111")
 def _parameter_hessians(
     kind: str, times: Vector, theta: Vector, u: float
 ) -> list[list[list[float]]]:
@@ -606,6 +617,9 @@ def _parameter_hessians(
     return out
 
 
+@_equation("EQ-MEAS-SIG-082")
+@_equation("EQ-MEAS-SIG-110")
+@_equation("EQ-MEAS-SIG-111")
 def step_timing_effect(
     kind: str,
     times: Sequence[float],
@@ -704,6 +718,7 @@ def step_timing_effect(
     )
 
 
+@_equation("EQ-MEAS-SIG-111")
 def _step_bias(
     kind: str,
     t: Vector,
@@ -778,6 +793,7 @@ def _step_bias(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _bins(n: int, dt: float) -> tuple[list[int], list[float]]:
     """Return the retained signed bins and angular frequencies of a record.
 
@@ -799,6 +815,7 @@ def _bins(n: int, dt: float) -> tuple[list[int], list[float]]:
     return ks, [2.0 * math.pi * (k if k <= n // 2 else k - n) / (n * dt) for k in ks]
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _check_records(
     reference: Sequence[float], copy: Sequence[float], dt: float
 ) -> tuple[Vector, Vector, float]:
@@ -832,6 +849,7 @@ def _check_records(
     return x, y, h
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _coefficients(
     reference: Vector, copy: Vector, dt: float
 ) -> tuple[list[float], list[complex], float, float, float]:
@@ -873,6 +891,7 @@ def _coefficients(
     return om, c, ex, e1, ey
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _eval(om: list[float], c: list[complex], d: float, order: int) -> float:
     """Return the ``order``-th derivative of the correlation at a delay.
 
@@ -896,6 +915,8 @@ def _eval(om: list[float], c: list[complex], d: float, order: int) -> float:
     )
 
 
+@_equation("EQ-MEAS-SIG-084")
+@_equation("EQ-MEAS-SIG-112")
 def band_limited_correlation(
     reference: Sequence[float],
     copy: Sequence[float],
@@ -937,6 +958,7 @@ def band_limited_correlation(
     return _eval(om, c, require_finite_real(delay, name="delay"), derivative)
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _grid_correlation(
     om: list[float], c: list[complex], n: int, dt: float, m: int
 ) -> list[float]:
@@ -974,6 +996,7 @@ def _grid_correlation(
     return out
 
 
+@_equation("EQ-MEAS-SIG-112")
 def _refine(
     om: list[float], c: list[complex], lo: float, hi: float
 ) -> tuple[float, int]:
@@ -1039,6 +1062,9 @@ def _refine(
     return x, iterations
 
 
+@_equation("EQ-MEAS-SIG-084")
+@_equation("EQ-MEAS-SIG-112")
+@_equation("EQ-MEAS-SIG-113")
 def estimate_delay(
     reference: Sequence[float],
     copy: Sequence[float],
@@ -1126,6 +1152,8 @@ def estimate_delay(
     )
 
 
+@_equation("EQ-MEAS-SIG-112")
+@_equation("EQ-MEAS-SIG-114")
 def fitted_gain(
     reference: Sequence[float], copy: Sequence[float], dt: float, delay: float
 ) -> float:
@@ -1157,6 +1185,8 @@ def fitted_gain(
     return _eval(om, c, require_finite_real(delay, name="delay"), 0) / ex
 
 
+@_equation("EQ-MEAS-SIG-113")
+@_equation("EQ-MEAS-SIG-114")
 def delay_gain_effect(
     reference: Sequence[float],
     dt: float,

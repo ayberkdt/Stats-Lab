@@ -76,6 +76,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector
 
@@ -439,6 +441,11 @@ _LOCAL_STIFFNESS: tuple[tuple[float, ...], ...] = (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_theta(theta: object, name: str = "theta") -> Vector:
     """Validate a positive finite parameter vector of length 64.
 
@@ -472,6 +479,11 @@ def _as_theta(theta: object, name: str = "theta") -> Vector:
     return tuple(out)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_real_vector(values: object, size: int, name: str) -> Vector:
     """Validate a finite real vector of a given length.
 
@@ -505,6 +517,8 @@ def _as_real_vector(values: object, size: int, name: str) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-INV-ABBENCH-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
 def _band_cholesky(rows: list[list[float]], bandwidth: int) -> bool:
     """Factorize a banded SPD matrix in place by Cholesky (``A = L L'``).
 
@@ -541,6 +555,8 @@ def _band_cholesky(rows: list[list[float]], bandwidth: int) -> bool:
     return True
 
 
+@_equation("EQ-INV-ABBENCH-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
 def _band_solve(
     rows: list[list[float]], bandwidth: int, rhs: list[float]
 ) -> list[float]:
@@ -614,6 +630,8 @@ class AristoffBangerthForward:
 
     _cache: tuple[Vector, list[list[float]], list[float]] | None
 
+    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_equation("EQ-INV-ABBENCH-002")
     def __init__(self, fine_cells_per_cell: int = PAPER_FINE_CELLS_PER_CELL) -> None:
         """Build the mesh topology and the observation operator.
 
@@ -692,6 +710,7 @@ class AristoffBangerthForward:
         self.factorizations: int = 0
 
     @property
+    @_equation("EQ-INV-ABBENCH-001")
     def input_dimension(self) -> int:
         """Return the parameter dimension ``64``.
 
@@ -702,6 +721,7 @@ class AristoffBangerthForward:
         return PARAMETER_DIMENSION
 
     @property
+    @_equation("EQ-INV-ABBENCH-002")
     def output_dimension(self) -> int:
         """Return the observation dimension ``169``.
 
@@ -712,6 +732,7 @@ class AristoffBangerthForward:
         return DATA_DIMENSION
 
     @property
+    @_equation("EQ-INV-ABBENCH-002")
     def mesh_cells_per_side(self) -> int:
         """Return the number of fine mesh cells per side (32 for the benchmark).
 
@@ -721,6 +742,8 @@ class AristoffBangerthForward:
         """
         return self._mesh
 
+    @_equation("EQ-INV-ABBENCH-001")
+    @_equation("EQ-INV-ABBENCH-005")
     def _assemble_solve(
         self, theta: Vector
     ) -> tuple[list[list[float]], list[float]] | None:
@@ -758,6 +781,7 @@ class AristoffBangerthForward:
         load = [FORCING * h * h] * self._unknowns
         return rows, _band_solve(rows, band, load)
 
+    @_equation("EQ-INV-ABBENCH-005")
     def _state(self, theta: Vector) -> tuple[list[list[float]], list[float]] | None:
         """Return the cached factor and solution for ``theta``.
 
@@ -781,6 +805,7 @@ class AristoffBangerthForward:
         self._cache = (theta, state[0], state[1])
         return state
 
+    @_equation("EQ-INV-ABBENCH-002")
     def _observe(self, u: Sequence[float]) -> Vector:
         """Apply the observation operator ``M`` to a nodal vector.
 
@@ -796,6 +821,7 @@ class AristoffBangerthForward:
         """
         return tuple(math.fsum(w * u[node] for node, w in obs) for obs in self._obs)
 
+    @_equation("EQ-INV-ABBENCH-005")
     def _observe_transpose(self, w: Sequence[float]) -> list[float]:
         """Apply ``M'`` to a data-space vector.
 
@@ -815,6 +841,9 @@ class AristoffBangerthForward:
                 out[node] += weight * wk
         return out
 
+    @_equation("EQ-INV-ABBENCH-002")
+    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_source("REF-ELMAN-SILVESTER-WATHEN-2014", where=None, relation="background")
     def value(self, theta: Sequence[float]) -> Vector:
         """Return the predicted measurements ``z(theta)``.
 
@@ -843,6 +872,7 @@ class AristoffBangerthForward:
             return (math.nan,) * DATA_DIMENSION
         return self._observe(state[1])
 
+    @_equation("EQ-INV-ABBENCH-005")
     def _require_state(
         self, theta: Sequence[float]
     ) -> tuple[list[list[float]], list[float]]:
@@ -866,6 +896,7 @@ class AristoffBangerthForward:
             raise ValueError("stiffness matrix is not numerically positive definite")
         return state
 
+    @_equation("EQ-INV-ABBENCH-005")
     def _cell_products(self, u: Sequence[float]) -> list[tuple[float, ...]]:
         """Return ``K_loc u_loc`` for every fine cell (boundary values are 0).
 
@@ -889,6 +920,9 @@ class AristoffBangerthForward:
             )
         return out
 
+    @_equation("EQ-INV-ABBENCH-005")
+    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def jvp(self, theta: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the Jacobian action ``J(theta) v``.
 
@@ -926,6 +960,9 @@ class AristoffBangerthForward:
         du = _band_solve(factor, self._bandwidth, rhs)
         return tuple(-value for value in self._observe(du))
 
+    @_equation("EQ-INV-ABBENCH-005")
+    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def vjp(self, theta: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the exact discrete adjoint action ``J(theta)' w``.
 
@@ -965,6 +1002,7 @@ class AristoffBangerthForward:
 
 
 @lru_cache(maxsize=1)
+@_equation("EQ-INV-ABBENCH-002")
 def _default_forward() -> AristoffBangerthForward:
     """Return the shared benchmark forward model (32 x 32 mesh).
 
@@ -978,6 +1016,8 @@ def _default_forward() -> AristoffBangerthForward:
     return AristoffBangerthForward()
 
 
+@_equation("EQ-INV-ABBENCH-003")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
 def log_prior(theta: Sequence[float]) -> float:
     """Return the non-normalized log prior of paper Eq. (2.6).
 
@@ -1006,6 +1046,8 @@ def log_prior(theta: Sequence[float]) -> float:
     return -math.fsum(math.log(t) ** 2 for t in point) / (2.0 * PRIOR_LOG_STD**2)
 
 
+@_equation("EQ-INV-ABBENCH-003")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
 def log_likelihood(
     theta: Sequence[float],
     *,
@@ -1044,6 +1086,8 @@ def log_likelihood(
     return -misfit / (2.0 * NOISE_STD**2)
 
 
+@_equation("EQ-INV-ABBENCH-004")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
 def log_posterior(
     theta: Sequence[float],
     *,
@@ -1075,6 +1119,9 @@ def log_posterior(
     return log_likelihood(theta, data=data, forward=forward) + log_prior(theta)
 
 
+@_equation("EQ-INV-ABBENCH-004")
+@_equation("EQ-INV-ABBENCH-005")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
 def log_posterior_gradient(
     theta: Sequence[float],
     *,
@@ -1122,6 +1169,9 @@ def log_posterior_gradient(
     return value, gradient
 
 
+@_equation("EQ-INV-ABBENCH-003")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
 def theta_from_standard_normal(u: Sequence[float]) -> Vector:
     """Map standard-normal coordinates to ``theta`` for pCN-type samplers.
 
@@ -1153,6 +1203,9 @@ def theta_from_standard_normal(u: Sequence[float]) -> Vector:
     return tuple(math.exp(e) for e in exponent)
 
 
+@_equation("EQ-INV-ABBENCH-003")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
 def standardized_log_likelihood(
     u: Sequence[float],
     *,
@@ -1218,6 +1271,10 @@ class BenchmarkChain:
     seed: int
 
 
+@_equation("EQ-INV-ABBENCH-004")
+@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source("REF-HASTINGS-1970", where=None, relation="background")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 def metropolis_hastings(
     *,
     steps: int,

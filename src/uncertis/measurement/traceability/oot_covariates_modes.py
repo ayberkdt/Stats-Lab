@@ -72,6 +72,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_interval_brownian import (
     IntervalOotRecord,
@@ -99,6 +101,7 @@ _TAIL = 37.0
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-TRC-050")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -125,6 +128,7 @@ def _positive(value: float, name: str) -> float:
 # ------------------------------------------------------ shared maximization
 
 
+@_equation("EQ-MEAS-TRC-050")
 def _central_hessian(
     evaluate: Callable[[Sequence[float]], tuple[float, list[float]]],
     theta: Sequence[float],
@@ -159,6 +163,8 @@ def _central_hessian(
     )
 
 
+@_equation("EQ-MEAS-TRC-050")
+@_equation("EQ-MEAS-TRC-051")
 def _maximize(
     evaluate: Callable[[Sequence[float]], tuple[float, list[float]]],
     theta0: Sequence[float],
@@ -229,6 +235,7 @@ def _maximize(
     return theta, ell, grad, converged
 
 
+@_equation("EQ-MEAS-TRC-050")
 def _covariance(hess: Matrix) -> Matrix | None:
     """Return minus the inverse Hessian, or ``None`` if it is not positive.
 
@@ -258,6 +265,7 @@ def _covariance(hess: Matrix) -> Matrix | None:
 # ------------------------------------------------------ covariates (AFT)
 
 
+@_equation("EQ-MEAS-TRC-050")
 def _prepare(
     records: Sequence[IntervalOotRecord],
     covariates: Sequence[Sequence[float]],
@@ -306,6 +314,7 @@ def _prepare(
     return bounds, z
 
 
+@_equation("EQ-MEAS-TRC-050")
 def _aft_eval(
     bounds: Sequence[tuple[float, float, float, float]],
     z: Sequence[tuple[float, ...]],
@@ -343,6 +352,7 @@ def _aft_eval(
     return ell, g
 
 
+@_equation("EQ-MEAS-TRC-050")
 def covariate_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     covariates: Sequence[Sequence[float]],
@@ -420,6 +430,7 @@ class CovariateWeibullFit:
     gradient_norm: float
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-050")
     def standard_errors(self) -> tuple[float, ...] | None:
         """Return the asymptotic standard errors of the coefficients.
 
@@ -439,6 +450,7 @@ class CovariateWeibullFit:
             math.sqrt(max(self.covariance[1 + j][1 + j], 0.0)) for j in range(k)
         )
 
+    @_equation("EQ-MEAS-TRC-050")
     def scale(self, covariate: Sequence[float]) -> float:
         """Return the scale ``eta exp(z' gamma)`` for a covariate vector.
 
@@ -462,6 +474,7 @@ class CovariateWeibullFit:
             sum(c * v for c, v in zip(self.coefficients, z, strict=True))
         )
 
+    @_equation("EQ-MEAS-TRC-050")
     def survival(self, time: float, covariate: Sequence[float]) -> float:
         """Return the in-tolerance probability ``S(t | z)``.
 
@@ -485,6 +498,8 @@ class CovariateWeibullFit:
         return math.exp(-((t / self.scale(covariate)) ** self.beta))
 
 
+@_equation("EQ-MEAS-TRC-050")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_covariate_weibull(
     records: Sequence[IntervalOotRecord],
     covariates: Sequence[Sequence[float]],
@@ -630,6 +645,7 @@ class ModeRecord:
     upper: float
     mode: int | None = None
 
+    @_equation("EQ-MEAS-TRC-051")
     def __post_init__(self) -> None:
         """Validate the bounds and the mode.
 
@@ -652,6 +668,7 @@ class ModeRecord:
                 raise ValueError("a right-censored record cannot name a mode")
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _active(
     etas: Sequence[float], betas: Sequence[float]
 ) -> tuple[list[int], list[float], list[float]]:
@@ -686,6 +703,7 @@ def _active(
     return modes, mu, rho
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _hazard_parts(
     x: float, mu: Sequence[float], beta: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -709,6 +727,7 @@ def _hazard_parts(
     return w, a
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _chaz_grad(
     w: Sequence[float], a: Sequence[float], beta: Sequence[float], sign: float
 ) -> list[float]:
@@ -736,6 +755,7 @@ def _chaz_grad(
     return out
 
 
+@_equation("EQ-MEAS-TRC-052")
 def _panels(
     x_lo: float, x_hi: float, step: float, cap: float
 ) -> list[tuple[float, float]]:
@@ -771,6 +791,8 @@ def _panels(
     return panels
 
 
+@_equation("EQ-MEAS-TRC-051")
+@_equation("EQ-MEAS-TRC-052")
 def _mode_mass(
     lo: float,
     hi: float,
@@ -825,6 +847,7 @@ def _mode_mass(
     return total, grad
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _competing_term(
     lo: float,
     hi: float,
@@ -905,6 +928,7 @@ def _competing_term(
     return ell, grad
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _competing_eval(
     groups: Sequence[tuple[float, float, int | None, int]],
     theta: Sequence[float],
@@ -937,6 +961,7 @@ def _competing_eval(
     return ell, grad
 
 
+@_equation("EQ-MEAS-TRC-051")
 def _group_modes(
     records: Sequence[ModeRecord], position: dict[int, int]
 ) -> list[tuple[float, float, int | None, int]]:
@@ -973,6 +998,7 @@ def _group_modes(
     ]
 
 
+@_equation("EQ-MEAS-TRC-051")
 def competing_loglikelihood(
     records: Sequence[ModeRecord],
     etas: Sequence[float],
@@ -1051,6 +1077,7 @@ class CompetingWeibullFit:
     gradient_norm: float
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-052")
     def survival(self, time: float) -> float:
         """Return the in-tolerance probability ``S(t) = exp(-H(t))``.
 
@@ -1072,6 +1099,7 @@ class CompetingWeibullFit:
             raise ValueError("time must be non-negative")
         return math.exp(-sum((t / self.etas[m]) ** self.betas[m] for m in self.active))
 
+    @_equation("EQ-MEAS-TRC-052")
     def cumulative_incidence(self, mode: int, time: float) -> float:
         """Return the probability of going out of tolerance by ``time`` via a mode.
 
@@ -1092,6 +1120,7 @@ class CompetingWeibullFit:
         return mode_cumulative_incidence(mode, time, self.etas, self.betas)
 
 
+@_equation("EQ-MEAS-TRC-052")
 def mode_cumulative_incidence(
     mode: int,
     time: float,
@@ -1135,6 +1164,8 @@ def mode_cumulative_incidence(
     return _mode_mass(0.0, t, modes.index(mode), mu, beta)[0]
 
 
+@_equation("EQ-MEAS-TRC-030")
+@_equation("EQ-MEAS-TRC-051")
 def _competing_start(records: Sequence[ModeRecord], mode: int) -> tuple[float, float]:
     """Return a starting ``(log eta, beta)`` for one mode.
 
@@ -1169,6 +1200,8 @@ def _competing_start(records: Sequence[ModeRecord], mode: int) -> tuple[float, f
         return math.log(max(sum(times), 1e-300) / events), 1.0
 
 
+@_equation("EQ-MEAS-TRC-051")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_competing_weibull(
     records: Sequence[ModeRecord], n_modes: int
 ) -> CompetingWeibullFit:

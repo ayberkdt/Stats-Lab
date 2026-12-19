@@ -40,6 +40,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -62,6 +64,9 @@ from uncertis.stats.inference import MCMCResult, random_walk_metropolis
 LogPrior = Callable[[Sequence[float]], float]
 
 
+@_equation("EQ-GEN-FM-005")
+@_equation("EQ-GEN-NRE-001")
+@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
 def ratio_loss_and_gradient(
     network: MLP,
     parameters: Sequence[float],
@@ -139,6 +144,7 @@ class GridPosterior:
     ratio_normalization: float
 
 
+@_equation("EQ-GEN-NRE-002")
 def _trapezoid(grid: Sequence[float], values: Sequence[float]) -> float:
     """Return the trapezoidal integral of tabulated values.
 
@@ -189,6 +195,7 @@ class RatioEstimator:
     simulations: int
 
     @property
+    @_equation("EQ-GEN-NRE-001")
     def dimension(self) -> int:
         """Return the number ``p`` of parameters.
 
@@ -199,6 +206,11 @@ class RatioEstimator:
         return len(self.parameter_location)
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def loss_decreased(self) -> bool:
         """Return whether the final loss window is below the initial one.
 
@@ -209,6 +221,7 @@ class RatioEstimator:
         """
         return self.final_loss < self.initial_loss
 
+    @_equation("EQ-GEN-NRE-001")
     def _standardized_summary(self, summary: Sequence[object]) -> list[float]:
         """Return the standardized observation.
 
@@ -227,6 +240,7 @@ class RatioEstimator:
             )
         ]
 
+    @_equation("EQ-GEN-NRE-001")
     def _logit_function(
         self, summary: Sequence[object]
     ) -> Callable[[Sequence[float]], float]:
@@ -253,6 +267,8 @@ class RatioEstimator:
 
         return logit
 
+    @_equation("EQ-GEN-NRE-001")
+    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
     def log_ratio(self, theta: Sequence[object], summary: Sequence[object]) -> float:
         """Return the estimated ``log p(x | theta) / p(x)``.
 
@@ -274,6 +290,8 @@ class RatioEstimator:
         values = finite_vector(theta, "theta", self.dimension)
         return self._logit_function(summary)(values)
 
+    @_equation("EQ-GEN-NRE-002")
+    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
     def posterior_on_grid(
         self,
         summary: Sequence[object],
@@ -341,6 +359,9 @@ class RatioEstimator:
             ratio_normalization=mass * math.exp(peak),
         )
 
+    @_equation("EQ-GEN-NRE-002")
+    @_equation("EQ-MCMC-MH-001")
+    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
     def sample_posterior(
         self,
         summary: Sequence[object],
@@ -431,6 +452,10 @@ class RatioEstimator:
         )
 
 
+@_equation("EQ-GEN-NRE-001")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
 def fit_ratio_estimator(
     prior_sampler: PriorSampler,
     simulator: Simulator,

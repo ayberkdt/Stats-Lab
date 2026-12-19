@@ -38,6 +38,8 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -60,6 +62,7 @@ _MAX_DOUBLINGS = 200
 _PROPER_SLOPE = -1.2
 
 
+@_source("REF-GELMAN-2006", where=None, relation="background")
 def half_cauchy_log_prior(scale: float) -> LogTauPrior:
     """Return the unnormalized log-density of a half-Cauchy prior on ``tau``.
 
@@ -92,6 +95,7 @@ def half_cauchy_log_prior(scale: float) -> LogTauPrior:
     return log_prior
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
 def _uniform_log_prior(tau: float) -> float:
     """Return the log-density of the improper uniform prior on ``tau >= 0``.
 
@@ -102,6 +106,11 @@ def _uniform_log_prior(tau: float) -> float:
     return 0.0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_data(
     estimates: Iterable[object], standard_errors: Iterable[object]
 ) -> tuple[Vector, Vector]:
@@ -122,6 +131,11 @@ def _checked_data(
     return tuple(y), tuple(s)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_mu_prior(
     mu_prior: tuple[float, float] | None,
 ) -> tuple[float, float] | None:
@@ -140,6 +154,18 @@ def _checked_mu_prior(
     return mean, sd
 
 
+@_equation("EQ-HIER-004")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.17), p. 116",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Rearranging the posterior precision-weighted conditional mean gives "
+        "the implemented weight on the population mean."
+    ),
+)
+@_source("REF-MORRIS-1983", where=None, relation="background")
 def shrinkage_factors(
     standard_errors: Iterable[object], tau: float
 ) -> tuple[float, ...]:
@@ -215,6 +241,7 @@ class HierarchicalNormalPosterior:
     mu_prior: tuple[float, float] | None
     tail_exponent: float = -math.inf
 
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def _moment_exists(self, order: int) -> bool:
         """Return whether ``E[tau^order | y]`` is finite (with a 0.1 margin).
 
@@ -225,6 +252,7 @@ class HierarchicalNormalPosterior:
         return self.tail_exponent + order < -1.1
 
     @property
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def groups(self) -> int:
         """Return the number of groups ``J``.
 
@@ -235,6 +263,11 @@ class HierarchicalNormalPosterior:
         return len(self.estimates)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return draw coordinate names ``mu, tau, theta_1..theta_J``.
 
@@ -244,6 +277,8 @@ class HierarchicalNormalPosterior:
         """
         return ("mu", "tau") + tuple(f"theta_{j + 1}" for j in range(self.groups))
 
+    @_equation("EQ-HIER-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def conditional_mu(self, tau: float) -> tuple[float, float]:
         """Return the mean and variance of ``mu | tau, y``.
 
@@ -256,6 +291,9 @@ class HierarchicalNormalPosterior:
         """
         return _conditional_mu(self.estimates, self.standard_errors, tau, self.mu_prior)
 
+    @_equation("EQ-HIER-001")
+    @_equation("EQ-HIER-004")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def conditional_theta(self, tau: float) -> tuple[Vector, Vector]:
         """Return means and variances of ``theta_j | tau, y`` (``mu`` integrated).
 
@@ -278,6 +316,7 @@ class HierarchicalNormalPosterior:
             variances.append((1.0 - b) * s * s + b * b * v_mu)
         return tuple(means), tuple(variances)
 
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def expectation(self, function: Callable[[float], float]) -> float:
         """Return ``E[g(tau) | y]`` by the stored quadrature rule.
 
@@ -291,6 +330,8 @@ class HierarchicalNormalPosterior:
             if w > 0.0
         )
 
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def tau_mean(self) -> float:
         """Return ``E[tau | y]``.
 
@@ -302,6 +343,8 @@ class HierarchicalNormalPosterior:
             return math.inf
         return self.expectation(lambda t: t)
 
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def tau_sd(self) -> float:
         """Return ``sd(tau | y)``.
 
@@ -314,6 +357,8 @@ class HierarchicalNormalPosterior:
         mean = self.tau_mean()
         return math.sqrt(max(self.expectation(lambda t: t * t) - mean * mean, 0.0))
 
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def tau_quantile(self, probability: float) -> float:
         """Return a quantile of ``tau | y`` from the piecewise-linear CDF in ``u``.
 
@@ -324,6 +369,9 @@ class HierarchicalNormalPosterior:
         p = require_probability(probability, name="probability")
         return self._tau_from_cdf(p)
 
+    @_equation("EQ-HIER-001")
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def mu_moments(self) -> tuple[float, float]:
         """Return ``(E[mu | y], sd(mu | y))`` by total expectation and variance.
 
@@ -344,6 +392,9 @@ class HierarchicalNormalPosterior:
         )
         return mean, math.sqrt(max(second - mean * mean, 0.0))
 
+    @_equation("EQ-HIER-001")
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def theta_moments(self) -> tuple[Vector, Vector]:
         """Return posterior means and standard deviations of every ``theta_j``.
 
@@ -368,6 +419,8 @@ class HierarchicalNormalPosterior:
         )
         return tuple(first), sds
 
+    @_equation("EQ-HIER-004")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def expected_shrinkage(self) -> tuple[float, ...]:
         """Return ``E[B_j | y]`` for every group.
 
@@ -390,6 +443,7 @@ class HierarchicalNormalPosterior:
 
         return tuple(self.expectation(factor(s)) for s in self.standard_errors)
 
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def _tau_from_cdf(self, p: float) -> float:
         """Invert the piecewise-linear CDF in ``u`` and map back to ``tau``.
 
@@ -410,6 +464,9 @@ class HierarchicalNormalPosterior:
         u = lower_u + fraction * (upper_u - lower_u)
         return self.scale * math.expm1(u)
 
+    @_equation("EQ-HIER-001")
+    @_equation("EQ-HIER-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -449,6 +506,8 @@ class HierarchicalNormalPosterior:
         return tuple(draws)
 
 
+@_equation("EQ-HIER-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
 def _conditional_mu(
     y: Sequence[float],
     s: Sequence[float],
@@ -473,6 +532,8 @@ def _conditional_mu(
     return weighted / precision, 1.0 / precision
 
 
+@_equation("EQ-HIER-002")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
 def _log_marginal_tau(
     y: Sequence[float],
     s: Sequence[float],
@@ -496,6 +557,20 @@ def _log_marginal_tau(
     return total
 
 
+@_equation("EQ-HIER-001")
+@_equation("EQ-HIER-002")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eqs. (5.16)-(5.21)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the normal-normal model, conditional normals and marginal "
+        "density of the hierarchical scale. The adaptive grid is a separate "
+        "numerical realization."
+    ),
+)
+@_source("REF-RUBIN-1981", where=None, relation="background")
 def hierarchical_normal_posterior(
     estimates: Iterable[object],
     standard_errors: Iterable[object],
@@ -632,6 +707,19 @@ class HierarchicalNormalSamples:
     draws: MCMCResult
 
 
+@_equation("EQ-HIER-003")
+@_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Specifies the centered sampling and population laws. Standard-normal "
+        "reparameterization and the implemented gradient are additional "
+        "derivations."
+    ),
+)
 def non_centered_log_density(
     estimates: Iterable[object],
     standard_errors: Iterable[object],
@@ -714,6 +802,21 @@ def non_centered_log_density(
     return log_density, gradient
 
 
+@_equation("EQ-HIER-003")
+@_equation("EQ-NUTS-UTURN-001")
+@_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eqs. (5.16)-(5.21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Establishes the hierarchical target model and conditional laws. NUTS "
+        "and the actual non-centered sampler are separate from this chapter's "
+        "sampler."
+    ),
+)
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def sample_hierarchical_normal(
     estimates: Iterable[object],
     standard_errors: Iterable[object],
@@ -821,6 +924,7 @@ class BetaBinomialEmpiricalBayes:
     optimization: OptimizationResult
 
     @property
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
     def prior_mean(self) -> float:
         """Return ``alpha / (alpha + beta)``.
 
@@ -831,6 +935,18 @@ class BetaBinomialEmpiricalBayes:
         return self.alpha / (self.alpha + self.beta)
 
 
+@_equation("EQ-HIER-BB-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.3, Eq. (5.8); Chapter 2, Exercise 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The beta-function ratio follows from integrating out each binomial "
+        "rate. The implementation restores the binomial coefficients omitted "
+        "from the proportional posterior."
+    ),
+)
 def beta_binomial_log_likelihood(
     successes: Sequence[int], trials: Sequence[int], alpha: float, beta: float
 ) -> float:
@@ -870,6 +986,28 @@ def beta_binomial_log_likelihood(
     return math.fsum(total)
 
 
+@_equation("EQ-HIER-BB-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.3, Eq. (5.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the beta-binomial marginal factor optimized by this function. "
+        "Maximizing it alone and the numerical optimizer are local choices."
+    ),
+)
+@_source("REF-MORRIS-1983", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for the optimization stage. The beta-binomial likelihood "
+        "and parameter interpretation are separate."
+    ),
+)
 def fit_beta_binomial(
     successes: Iterable[object], trials: Iterable[object]
 ) -> BetaBinomialEmpiricalBayes:

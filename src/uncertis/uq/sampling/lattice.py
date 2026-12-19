@@ -40,6 +40,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.sampling.designs import SamplingDesign
@@ -47,6 +49,7 @@ from uncertis.uq.sampling.designs import SamplingDesign
 _TINY = 2.0**-53
 
 
+@_equation("EQ-SAMP-LATTICE-003")
 def _is_prime(value: int) -> bool:
     """Return whether an integer is prime, by trial division.
 
@@ -64,6 +67,11 @@ def _is_prime(value: int) -> bool:
     return all(value % d for d in range(3, math.isqrt(value) + 1, 2))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive_integer(value: object, *, name: str) -> int:
     """Validate and return a positive integer.
 
@@ -83,6 +91,7 @@ def _require_positive_integer(value: object, *, name: str) -> int:
     return value
 
 
+@_equation("EQ-SAMP-LATTICE-003")
 def _require_prime_size(size: object) -> int:
     """Validate a prime number of lattice points.
 
@@ -101,6 +110,7 @@ def _require_prime_size(size: object) -> int:
     return checked
 
 
+@_equation("EQ-SAMP-LATTICE-001")
 def _generating_vector(size: int, generating_vector: Sequence[int]) -> tuple[int, ...]:
     """Validate a generating vector and reduce it modulo ``size``.
 
@@ -130,6 +140,7 @@ def _generating_vector(size: int, generating_vector: Sequence[int]) -> tuple[int
     return tuple(reduced)
 
 
+@_equation("EQ-SAMP-LATTICE-002")
 def _product_weights(
     weights: Sequence[float] | None, dimension: int
 ) -> tuple[float, ...]:
@@ -159,6 +170,7 @@ def _product_weights(
     return values
 
 
+@_equation("EQ-SAMP-LATTICE-002")
 def _kernel_table(size: int, weight: float) -> list[float]:
     """Return ``1 + gamma B_2(m / n)`` for ``m = 0, ..., n - 1``.
 
@@ -173,6 +185,7 @@ def _kernel_table(size: int, weight: float) -> list[float]:
     return table
 
 
+@_equation("EQ-SAMP-LATTICE-002")
 def _mean_minus_one(products: Sequence[float]) -> float:
     """Return ``mean(products) - 1`` with compensated summation.
 
@@ -183,6 +196,10 @@ def _mean_minus_one(products: Sequence[float]) -> float:
     return math.fsum(value - 1.0 for value in products) / len(products)
 
 
+@_equation("EQ-SAMP-LATTICE-001")
+@_equation("EQ-SAMP-RQMC-001")
+@_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def rank1_lattice(
     size: int,
     generating_vector: Sequence[int],
@@ -238,6 +255,8 @@ def rank1_lattice(
     return SamplingDesign(shifted, "lattice", True, stream.seed)
 
 
+@_equation("EQ-SAMP-LATTICE-002")
+@_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
 def lattice_squared_error(
     size: int,
     generating_vector: Sequence[int],
@@ -318,6 +337,7 @@ class LatticeRule:
     candidates_evaluated: int
 
     @property
+    @_equation("EQ-SAMP-LATTICE-001")
     def dimension(self) -> int:
         """Return the dimension ``s`` of the rule.
 
@@ -328,6 +348,7 @@ class LatticeRule:
         return len(self.generating_vector)
 
     @property
+    @_equation("EQ-SAMP-LATTICE-002")
     def worst_case_error(self) -> float:
         """Return the root ``e(z)`` of the shift-averaged squared error.
 
@@ -337,6 +358,8 @@ class LatticeRule:
         """
         return math.sqrt(self.squared_error)
 
+    @_equation("EQ-SAMP-LATTICE-001")
+    @_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
     def points(
         self, *, shift: bool = False, seed: int | RandomStream | None = None
     ) -> SamplingDesign:
@@ -360,6 +383,7 @@ class LatticeRule:
 
 
 @lru_cache(maxsize=64)
+@_equation("EQ-SAMP-LATTICE-003")
 def _cbc(
     size: int, gammas: tuple[float, ...]
 ) -> tuple[tuple[int, ...], tuple[float, ...], int]:
@@ -403,6 +427,9 @@ def _cbc(
     return tuple(vector), tuple(history), evaluated
 
 
+@_equation("EQ-SAMP-LATTICE-002")
+@_equation("EQ-SAMP-LATTICE-003")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def cbc_generating_vector(
     size: int, dimension: int, *, weights: Sequence[float] | None = None
 ) -> LatticeRule:
@@ -448,6 +475,8 @@ def cbc_generating_vector(
     return LatticeRule(n, vector, gammas, history[-1], history, "cbc", None, evaluated)
 
 
+@_equation("EQ-SAMP-LATTICE-004")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def korobov_vector(size: int, dimension: int, multiplier: int) -> tuple[int, ...]:
     """Return the Korobov vector ``(1, a, a^2, ..., a^(s-1)) mod n``.
 
@@ -484,6 +513,9 @@ def korobov_vector(size: int, dimension: int, multiplier: int) -> tuple[int, ...
     return tuple(vector)
 
 
+@_equation("EQ-SAMP-LATTICE-002")
+@_equation("EQ-SAMP-LATTICE-004")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def korobov_generating_vector(
     size: int, dimension: int, *, weights: Sequence[float] | None = None
 ) -> LatticeRule:

@@ -64,6 +64,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.design_optimization import (
@@ -85,6 +87,11 @@ __all__ = [
 ]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _matrix(rows: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a rectangular finite matrix as a tuple of tuples.
 
@@ -111,6 +118,11 @@ def _matrix(rows: Sequence[Sequence[float]], name: str) -> Matrix:
     return checked
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _same_length(vector: Vector, expected: int, name: str) -> Vector:
     """Return ``vector`` after checking its length.
 
@@ -154,6 +166,11 @@ class EllipsoidalUncertainty:
     radius: float = 1.0
     factor: Matrix | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -181,6 +198,7 @@ class EllipsoidalUncertainty:
         object.__setattr__(self, "factor", factor)
 
     @property
+    @_equation("EQ-REL-ROBUST-001")
     def dimension(self) -> int:
         """Return the dimension ``n`` of ``xi``.
 
@@ -207,6 +225,11 @@ class BoxUncertainty:
     mean: Vector
     half_widths: Vector
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -230,6 +253,7 @@ class BoxUncertainty:
         object.__setattr__(self, "half_widths", widths)
 
     @property
+    @_equation("EQ-REL-ROBUST-002")
     def dimension(self) -> int:
         """Return the dimension ``n`` of ``xi``.
 
@@ -281,6 +305,11 @@ class RobustSupport:
     certified: bool = True
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _affine_inputs(
     a: float, b: Sequence[float], dimension: int
 ) -> tuple[float, Vector]:
@@ -306,6 +335,7 @@ def _affine_inputs(
     return constant, coefficients
 
 
+@_equation("EQ-REL-ROBUST-001")
 def _ellipsoid_support(
     a: float, b: Vector, region: EllipsoidalUncertainty
 ) -> RobustSupport:
@@ -371,6 +401,7 @@ def _ellipsoid_support(
     )
 
 
+@_equation("EQ-REL-ROBUST-002")
 def _box_support(a: float, b: Vector, region: BoxUncertainty) -> RobustSupport:
     """Return the support of ``a + b' xi`` over a box.
 
@@ -415,6 +446,8 @@ def _box_support(a: float, b: Vector, region: BoxUncertainty) -> RobustSupport:
     )
 
 
+@_equation("EQ-REL-ROBUST-001")
+@_equation("EQ-REL-ROBUST-002")
 def robust_affine_support(
     a: float, b: Sequence[float], uncertainty: Uncertainty
 ) -> RobustSupport:
@@ -460,6 +493,8 @@ def robust_affine_support(
     raise TypeError("uncertainty must be an EllipsoidalUncertainty or BoxUncertainty")
 
 
+@_equation("EQ-REL-ROBUST-001")
+@_equation("EQ-REL-ROBUST-002")
 def robust_affine_constraint(
     a: Callable[[Vector], float],
     b: Callable[[Vector], Sequence[float]],
@@ -541,6 +576,7 @@ class SampledWorstCase:
     bound: str = "lower bound on the worst case"
 
 
+@_equation("EQ-REL-ROBUST-001")
 def sampled_worst_case(
     g: Callable[[Vector], float],
     uncertainty: Uncertainty,
@@ -696,6 +732,17 @@ class ScenarioMinimaxResult:
     message: str
 
 
+@_equation("EQ-REL-ROBUST-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.1, Eq. (12.1); Section 17.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the constrained solve on the epigraph after scenario "
+        "inequalities have been formed. The scenario model is local."
+    ),
+)
 def minimize_scenario_maximum(
     objectives: Sequence[Callable[[Vector], float]],
     x0: Sequence[float],

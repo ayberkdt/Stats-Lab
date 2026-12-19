@@ -78,6 +78,8 @@ from dataclasses import dataclass
 from itertools import repeat
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse._shared import int_at_least as _integer
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
@@ -149,6 +151,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-IHCP-001")
 def _real(name: str, value: object) -> float:
     """Validate a finite real number.
 
@@ -175,6 +178,7 @@ def _real(name: str, value: object) -> float:
     return number
 
 
+@_equation("EQ-INV-IHCP-001")
 def _positive(name: str, value: object) -> float:
     """Validate a strictly positive finite real.
 
@@ -199,6 +203,7 @@ def _positive(name: str, value: object) -> float:
     return number
 
 
+@_equation("EQ-INV-IHCP-010")
 def _normal_quantile(probability: float) -> float:
     """Return the standard normal quantile by bisection on ``erf``.
 
@@ -228,6 +233,8 @@ def _normal_quantile(probability: float) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-IHCP-003")
+@_source("REF-CARSLAW-JAEGER-1959", where=None, relation="background")
 def semi_infinite_flux_response(
     conductivity: float,
     diffusivity: float,
@@ -279,6 +286,8 @@ def semi_infinite_flux_response(
     ) - (q * x / k) * math.erfc(x / (2.0 * root))
 
 
+@_equation("EQ-INV-IHCP-004")
+@_source("REF-CARSLAW-JAEGER-1959", where=None, relation="background")
 def insulated_slab_flux_response(
     conductivity: float,
     diffusivity: float,
@@ -353,6 +362,8 @@ def insulated_slab_flux_response(
     )
 
 
+@_equation("EQ-INV-IHCP-011")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def impulse_response_peak_time(depth: float, diffusivity: float) -> float:
     """Time of the maximum of the semi-infinite impulse response at a depth.
 
@@ -411,6 +422,7 @@ class SlabProperties:
     thickness: float
     back_coefficient: float = 0.0
 
+    @_equation("EQ-INV-IHCP-001")
     def __post_init__(self) -> None:
         """Validate the properties.
 
@@ -431,6 +443,7 @@ class SlabProperties:
             raise ValueError("back_coefficient must be non-negative")
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def diffusivity(self) -> float:
         """Return ``alpha = k / (rho c)`` in m^2/s.
 
@@ -444,6 +457,7 @@ class SlabProperties:
         return self.conductivity / (self.density * self.specific_heat)
 
     @property
+    @_equation("EQ-INV-IHCP-003")
     def effusivity(self) -> float:
         """Return ``sqrt(k rho c)`` in W s^(1/2) / (m^2 K).
 
@@ -458,6 +472,7 @@ class SlabProperties:
         return math.sqrt(self.conductivity * self.density * self.specific_heat)
 
 
+@_equation("EQ-INV-IHCP-001")
 def synthetic_ablator_slab(*, back_coefficient: float = 0.0) -> SlabProperties:
     """Return a SYNTHETIC carbon-phenolic-like slab for illustrations and tests.
 
@@ -551,6 +566,7 @@ class SlabFluxOperator(OperatorBase):
         "substeps",
     )
 
+    @_equation("EQ-INV-IHCP-001")
     def __init__(
         self,
         slab: SlabProperties,
@@ -638,6 +654,7 @@ class SlabFluxOperator(OperatorBase):
         )
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def flux_intervals(self) -> int:
         """Return the number ``n_q`` of flux intervals.
 
@@ -651,6 +668,7 @@ class SlabFluxOperator(OperatorBase):
         return self._flux_intervals
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def reading_count(self) -> int:
         """Return the number of reading times per sensor.
 
@@ -664,6 +682,7 @@ class SlabFluxOperator(OperatorBase):
         return self._n_reads
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def reading_times(self) -> tuple[float, ...]:
         """Return the reading times in s.
 
@@ -680,6 +699,7 @@ class SlabFluxOperator(OperatorBase):
         )
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def flux_times(self) -> tuple[float, ...]:
         """Return the midpoint time of every flux interval in s.
 
@@ -695,6 +715,7 @@ class SlabFluxOperator(OperatorBase):
         )
 
     @property
+    @_equation("EQ-INV-IHCP-001")
     def time_step(self) -> float:
         """Return the time step ``dt = Delta / substeps`` in s.
 
@@ -707,6 +728,7 @@ class SlabFluxOperator(OperatorBase):
         """
         return self._dt
 
+    @_equation("EQ-INV-IHCP-001")
     def _march(self, flux: Sequence[float]) -> Iterator[tuple[int, list[float]]]:
         """Yield ``(k, theta^k)`` for every time step of the implicit-Euler march.
 
@@ -731,6 +753,7 @@ class SlabFluxOperator(OperatorBase):
             theta = solve(rhs)
             yield k, theta
 
+    @_equation("EQ-INV-IHCP-001")
     def _sensor_values(self, theta: Sequence[float]) -> list[float]:
         """Interpolate the cell temperatures to the sensor depths.
 
@@ -749,6 +772,7 @@ class SlabFluxOperator(OperatorBase):
             out.append((1.0 - weight) * theta[left] + weight * theta[left + 1])
         return out
 
+    @_equation("EQ-INV-IHCP-001")
     def _forward(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A`` by implicit-Euler marching.
 
@@ -770,6 +794,7 @@ class SlabFluxOperator(OperatorBase):
                 out[row : row + self._n_sensors] = self._sensor_values(theta)
         return out
 
+    @_equation("EQ-INV-IHCP-002")
     def _transpose(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply the exact transpose by the backward recursion.
 
@@ -802,6 +827,7 @@ class SlabFluxOperator(OperatorBase):
             result[(k - 1) // substeps] += nu[0]
         return result
 
+    @_equation("EQ-INV-IHCP-001")
     def field_history(self, flux: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         """Return the cell temperatures at every time step, ``k = 0 .. K``.
 
@@ -826,6 +852,7 @@ class SlabFluxOperator(OperatorBase):
             history.append(tuple(theta))
         return tuple(history)
 
+    @_equation("EQ-INV-IHCP-001")
     def _flux(self, flux: Sequence[float]) -> Vector:
         """Validate a flux vector.
 
@@ -847,6 +874,7 @@ class SlabFluxOperator(OperatorBase):
             raise ValueError(f"flux must have length {self._flux_intervals}")
         return q
 
+    @_equation("EQ-INV-IHCP-005")
     def energy_balance(self, flux: Sequence[float]) -> EnergyBalance:
         """Return the discrete energy balance of one simulation.
 
@@ -884,6 +912,7 @@ class SlabFluxOperator(OperatorBase):
         )
         return EnergyBalance(input_energy, stored, lost_energy, residual)
 
+    @_equation("EQ-INV-IHCP-006")
     def step_response(self) -> tuple[tuple[float, ...], ...]:
         """Return the unit-step response ``Phi_s(m)`` per sensor (K per W/m^2).
 
@@ -905,6 +934,7 @@ class SlabFluxOperator(OperatorBase):
             tuple(y[m * ns + s] for m in range(self._n_reads)) for s in range(ns)
         )
 
+    @_equation("EQ-INV-IHCP-006")
     def sensitivity_matrix(self) -> Matrix:
         """Return the dense block lower-triangular Toeplitz matrix of ``A``.
 
@@ -934,6 +964,7 @@ class SlabFluxOperator(OperatorBase):
                 rows.append(tuple(phi[s][m - j] if j <= m else 0.0 for j in range(n)))
         return tuple(rows)
 
+    @_equation("EQ-INV-IHCP-006")
     def impulse_coefficients(self) -> tuple[tuple[float, ...], ...]:
         """Return ``phi_s(n)``, the response to one flux interval of unit flux.
 
@@ -965,6 +996,7 @@ class SlabFluxOperator(OperatorBase):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-IHCP-001")
 def triangular_pulse(
     time: float, peak: float, start: float, apex: float, end: float
 ) -> float:
@@ -1003,6 +1035,7 @@ def triangular_pulse(
     return p * (c - t) / (c - b)
 
 
+@_equation("EQ-INV-IHCP-001")
 def step_pulse(time: float, level: float, start: float, end: float) -> float:
     """Return a rectangular (step) heat-flux pulse ``q(t)`` in W/m^2.
 
@@ -1055,6 +1088,8 @@ class SyntheticIHCPData:
     seed: int
 
 
+@_equation("EQ-INV-IHCP-001")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def synthetic_ihcp_data(
     slab: SlabProperties,
     sensors: Sequence[float],
@@ -1160,6 +1195,7 @@ class BeckEstimate:
     gain: float
 
 
+@_equation("EQ-INV-IHCP-007")
 def _beck_core(
     phi: Sequence[Sequence[float]],
     step: Sequence[Sequence[float]],
@@ -1208,6 +1244,7 @@ def _beck_core(
     return estimate
 
 
+@_equation("EQ-INV-IHCP-007")
 def _check_beck_operator(operator: SlabFluxOperator, future_steps: int) -> int:
     """Validate the operator and the number of future steps.
 
@@ -1236,6 +1273,8 @@ def _check_beck_operator(operator: SlabFluxOperator, future_steps: int) -> int:
     return r
 
 
+@_equation("EQ-INV-IHCP-007")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def beck_sequential_estimate(
     operator: SlabFluxOperator,
     data: Sequence[float],
@@ -1286,6 +1325,8 @@ def beck_sequential_estimate(
     return BeckEstimate(tuple(estimate), r, sensitivity, gain)
 
 
+@_equation("EQ-INV-IHCP-008")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def beck_linear_map(operator: SlabFluxOperator, *, future_steps: int = 3) -> Matrix:
     """Return the matrix ``G`` of the linear estimator ``q_hat = G y``.
 
@@ -1321,6 +1362,8 @@ def beck_linear_map(operator: SlabFluxOperator, *, future_steps: int = 3) -> Mat
     return tuple(tuple(columns[i][j] for i in range(m)) for j in range(len(columns[0])))
 
 
+@_equation("EQ-INV-IHCP-008")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def beck_noise_gain(operator: SlabFluxOperator, *, future_steps: int = 3) -> float:
     """Return the RMS standard deviation of ``q_hat`` for unit noise.
 
@@ -1390,6 +1433,7 @@ class FluxEstimate:
     path: RegularizationPath | None
 
 
+@_equation("EQ-INV-IHCP-009")
 def _dense_operator(operator: object) -> tuple[DenseOperator, Matrix]:
     """Materialize an operator or matrix once.
 
@@ -1413,6 +1457,18 @@ def _dense_operator(operator: object) -> tuple[DenseOperator, Matrix]:
     return DenseOperator(matrix), matrix
 
 
+@_equation("EQ-INV-IHCP-009")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7.1, Eq. (2.39)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Tikhonov stacked objective. The heat-flux operator and the "
+        "selected difference penalty are application-specific."
+    ),
+)
 def tikhonov_flux_estimate(
     operator: object,
     data: Sequence[float],
@@ -1509,6 +1565,7 @@ def tikhonov_flux_estimate(
     )
 
 
+@_equation("EQ-INV-IHCP-009")
 def _rms_residual(
     matrix: Matrix, estimate: Sequence[float], data: Sequence[float]
 ) -> float:
@@ -1532,6 +1589,18 @@ def _rms_residual(
     return math.sqrt(total / len(data))
 
 
+@_equation("EQ-INV-IHCP-012")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.8.1, Eq. (2.54); Section 2.9, Eq. (2.61)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the CGLS recurrence and the discrepancy condition. The heat-flux "
+        "operator and the noise-scale estimate are separate."
+    ),
+)
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def cgls_flux_estimate(
     operator: object,
     data: Sequence[float],
@@ -1606,6 +1675,13 @@ def cgls_flux_estimate(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-IHCP-010")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.14)–(4.17)",
+    review="locator_checked",
+    relation="background",
+)
 def matern_covariance(
     times: Sequence[float],
     *,
@@ -1698,6 +1774,7 @@ class FluxPosterior:
     log_evidence: float
     posterior: GaussianLinearPosterior
 
+    @_equation("EQ-INV-IHCP-010")
     def coverage(self, truth: Sequence[float]) -> float:
         """Return the fraction of intervals whose band contains ``truth``.
 
@@ -1725,6 +1802,18 @@ class FluxPosterior:
         return inside / len(t)
 
 
+@_equation("EQ-INV-IHCP-010")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Appendix A.2, Eqs. (A.5)-(A.6); Section 4.2.1, Eq. (4.14)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports Gaussian conditioning and the Mat\u00e9rn covariance family, with "
+        "the heat-flux forward operator supplied separately."
+    ),
+)
 def bayesian_flux_posterior(
     operator: object,
     data: Sequence[float],
@@ -1812,6 +1901,17 @@ def bayesian_flux_posterior(
     )
 
 
+@_equation("EQ-INV-IHCP-010")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.1, Eq. (5.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian log-evidence objective. The finite hyperparameter "
+        "grid and heat-flux model are specific to this implementation."
+    ),
+)
 def select_gp_hyperparameters(
     operator: object,
     data: Sequence[float],
@@ -1883,6 +1983,12 @@ def select_gp_hyperparameters(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-IHCP-009")
+@_source(
+    "REF-HANSEN-2008",
+    where="Chapter 2 (Tikhonov regularization)",
+    relation="background",
+)
 def averaging_kernel(
     operator: object,
     noise_std: float,
@@ -1974,6 +2080,17 @@ class KernelResolution:
     rows: int
 
 
+@_equation("EQ-INV-IHCP-009")
+@_source(
+    "REF-HANSEN-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching lag or width summary for a heat-flux averaging kernel was "
+        "located in the manual."
+    ),
+)
 def kernel_resolution(
     kernel: Matrix,
     interval_length: float,
@@ -2053,6 +2170,18 @@ class EqualNoiseResolution:
     resolution: KernelResolution
 
 
+@_equation("EQ-INV-IHCP-009")
+@_equation("EQ-INV-IHCP-011")
+@_source(
+    "REF-HANSEN-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The parameter-choice discussion does not establish the equal-noise "
+        "sensor comparison or the resolution measure used here."
+    ),
+)
 def resolution_at_noise_level(
     operator: object,
     noise_std: float,
@@ -2163,6 +2292,9 @@ class SensitivityRow:
     theory_peak_time: float
 
 
+@_equation("EQ-INV-IHCP-006")
+@_equation("EQ-INV-IHCP-011")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def sensitivity_summary(
     slab: SlabProperties,
     depths: Sequence[float],

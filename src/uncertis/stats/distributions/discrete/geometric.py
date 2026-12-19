@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -39,6 +41,8 @@ class Geometric(DiscreteDistribution):
 
     p: float
 
+    @_equation("EQ-DIST-GEOM-001")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the success probability.
 
@@ -56,6 +60,8 @@ class Geometric(DiscreteDistribution):
         object.__setattr__(self, "p", checked)
 
     @property
+    @_equation("EQ-DIST-GEOM-001")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def support(self) -> IntegerSupport:
         """Return unbounded non-negative integer support.
 
@@ -65,6 +71,8 @@ class Geometric(DiscreteDistribution):
         """
         return IntegerSupport(0, None)
 
+    @_equation("EQ-DIST-GEOM-001")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def log_pmf(self, k: int) -> float:
         """Evaluate natural log mass at failure count ``k``.
 
@@ -92,6 +100,8 @@ class Geometric(DiscreteDistribution):
             return 0.0 if k == 0 else -math.inf
         return admath.log(self.p) + k * admath.log1p(-self.p)
 
+    @_equation("EQ-DIST-GEOM-001")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def pmf(self, k: int) -> float:
         """Evaluate probability of exactly ``k`` failures before success.
 
@@ -114,6 +124,8 @@ class Geometric(DiscreteDistribution):
         log_mass = self.log_pmf(k)
         return 0.0 if log_mass == -math.inf else math.exp(log_mass)
 
+    @_equation("EQ-DIST-GEOM-002")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate probability of at most ``floor(x)`` failures.
 
@@ -144,6 +156,8 @@ class Geometric(DiscreteDistribution):
             return self.p
         return -math.expm1((cutoff + 1) * math.log1p(-self.p))
 
+    @_equation("EQ-DIST-GEOM-002")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct survival probability ``P(X > x)``.
 
@@ -172,6 +186,8 @@ class Geometric(DiscreteDistribution):
             return 0.0
         return math.exp((cutoff + 1) * math.log1p(-self.p))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x) = log(1 - (1-p)^(k+1))`` with ``k = floor(x)``.
 
@@ -202,6 +218,8 @@ class Geometric(DiscreteDistribution):
             math.log(cutoff + 1) + math.log(-math.log1p(-self.p))
         )
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = (k+1) log1p(-p)`` with ``k = floor(x)``.
 
@@ -232,6 +250,8 @@ class Geometric(DiscreteDistribution):
         except OverflowError:
             return -math.inf
 
+    @_equation("EQ-DIST-GEOM-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF at ``probability``.
 
@@ -262,6 +282,8 @@ class Geometric(DiscreteDistribution):
         return float(max(0, estimate))
 
     @property
+    @_equation("EQ-DIST-GEOM-003")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def mean(self) -> float:
         """Return expected failures ``(1-p)/p``.
 
@@ -275,6 +297,8 @@ class Geometric(DiscreteDistribution):
         return (1.0 - self.p) / self.p
 
     @property
+    @_equation("EQ-DIST-GEOM-004")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def variance(self) -> float:
         """Return failure-count variance ``(1-p)/p^2``.
 
@@ -295,6 +319,8 @@ class Geometric(DiscreteDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GEOM-004")
+    @_source("REF-ROSS-2019", where="Section 4.5", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sqrt(1-p) / p``.
 
@@ -312,6 +338,8 @@ class Geometric(DiscreteDistribution):
             math.sqrt(1.0 - self.p) / self.p, "Geometric", "standard deviation"
         )
 
+    @_equation("EQ-DIST-GEOM-002")
+    @_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:

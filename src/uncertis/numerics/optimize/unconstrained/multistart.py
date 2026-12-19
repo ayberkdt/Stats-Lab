@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.numerics.optimize._common import ScalarFunction
@@ -15,6 +16,18 @@ from uncertis.numerics.optimize.unconstrained.bounds import Bounds, BoxTransform
 from uncertis.numerics.optimize.unconstrained.nelder_mead import minimize_nelder_mead
 
 
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Chapter 2",
+    review="pending",
+    relation="background",
+    note=(
+        "Chapter 2 gives general optimization concepts. No matching"
+        " independent seeded starts and best-result selection procedure was"
+        " located there."
+    ),
+)
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def multi_start(
     function: ScalarFunction,
     bounds: Bounds,

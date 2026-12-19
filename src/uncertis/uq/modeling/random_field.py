@@ -17,6 +17,8 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector
 from uncertis.stats.distributions import Normal
 from uncertis.stats.processes import KarhunenLoeveExpansion
@@ -46,6 +48,11 @@ class RandomFieldInput:
     transform: Callable[[float], float] | None = None
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the expansion, prefix, and transform.
 
@@ -66,6 +73,7 @@ class RandomFieldInput:
             raise TypeError("transform must be callable or None")
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def names(self) -> tuple[str, ...]:
         """Return the coefficient input names ``<prefix>_1..<prefix>_M``.
 
@@ -76,6 +84,7 @@ class RandomFieldInput:
         return tuple(f"{self.prefix}_{k + 1}" for k in range(self.expansion.terms))
 
     @property
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def dimension(self) -> int:
         """Return the number of KL coefficients ``M``.
 
@@ -86,6 +95,7 @@ class RandomFieldInput:
         return self.expansion.terms
 
     @property
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def inputs(self) -> tuple[RandomInput, ...]:
         """Return one independent standard-normal input per KL coefficient.
 
@@ -99,6 +109,7 @@ class RandomFieldInput:
             for k, name in enumerate(self.names)
         )
 
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def joint_input(self, *others: RandomInput) -> JointInput:
         """Return the independent joint law of the coefficients and others.
 
@@ -115,6 +126,7 @@ class RandomFieldInput:
         """
         return JointInput.independent(*self.inputs, *others)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def coefficients(self, parameters: Mapping[str, float]) -> Vector:
         """Extract ``xi_1..xi_M`` from a forward-model parameter mapping.
 
@@ -136,6 +148,8 @@ class RandomFieldInput:
             raise KeyError(f"missing KL coefficients: {missing}")
         return tuple(float(parameters[name]) for name in self.names)
 
+    @_equation("EQ-MOD-RF-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def _apply(self, value: float) -> float:
         """Apply the optional pointwise transform.
 
@@ -162,6 +176,9 @@ class RandomFieldInput:
             raise ValueError("field transform produced a non-finite value")
         return result
 
+    @_equation("EQ-MOD-RF-001")
+    @_equation("EQ-PROC-KL-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def field(self, parameters: Mapping[str, float]) -> Vector:
         """Return the (transformed) field at the expansion nodes.
 
@@ -181,6 +198,9 @@ class RandomFieldInput:
         gaussian = self.expansion.realize(self.coefficients(parameters))
         return tuple(self._apply(value) for value in gaussian)
 
+    @_equation("EQ-MOD-RF-001")
+    @_equation("EQ-PROC-KL-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
     def field_at(
         self, parameters: Mapping[str, float], location: float | Sequence[float]
     ) -> float:
@@ -204,6 +224,8 @@ class RandomFieldInput:
         return self._apply(self.expansion.realize_at(coefficients, location))
 
 
+@_equation("EQ-MOD-RF-001")
+@_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
 def karhunen_loeve_inputs(
     expansion: KarhunenLoeveExpansion,
     prefix: str = "xi",

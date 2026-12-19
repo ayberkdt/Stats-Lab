@@ -6,6 +6,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -45,6 +47,8 @@ class MultivariateStudentT:
     dof: float
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-MVT-001")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def __post_init__(self) -> None:
         """Validate parameters and factor the scale matrix.
 
@@ -69,6 +73,8 @@ class MultivariateStudentT:
         object.__setattr__(self, "_cholesky", lower)
 
     @property
+    @_equation("EQ-DIST-MVT-001")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def dimension(self) -> int:
         """Return the vector dimension ``p``.
 
@@ -78,6 +84,8 @@ class MultivariateStudentT:
         """
         return len(self.location)
 
+    @_equation("EQ-DIST-MVN-002")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def mahalanobis_squared(self, value: Iterable[float]) -> float:
         """Return ``delta = (x - mu)' Sigma^-1 (x - mu)`` through the factor.
 
@@ -107,6 +115,10 @@ class MultivariateStudentT:
         )
         return math.fsum(component * component for component in whitened)
 
+    @_equation("EQ-DIST-MVT-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, value: Iterable[float]) -> float:
         """Evaluate the multivariate Student-t log-density.
 
@@ -147,6 +159,8 @@ class MultivariateStudentT:
             )
         )
 
+    @_equation("EQ-DIST-MVT-001")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def pdf(self, value: Iterable[float]) -> float:
         """Evaluate the multivariate Student-t density.
 
@@ -170,6 +184,8 @@ class MultivariateStudentT:
         return math.exp(self.log_pdf(value))
 
     @property
+    @_equation("EQ-DIST-MVT-002")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def mean(self) -> Vector:
         """Return ``mu`` for ``nu > 1`` and a vector of ``nan`` otherwise.
 
@@ -182,6 +198,8 @@ class MultivariateStudentT:
         return tuple(math.nan for _ in self.location)
 
     @property
+    @_equation("EQ-DIST-MVT-002")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def covariance(self) -> Matrix:
         """Return ``nu / (nu - 2) Sigma`` for ``nu > 2``.
 
@@ -199,6 +217,11 @@ class MultivariateStudentT:
             return divergent_matrix(self.dimension)
         return nan_matrix(self.dimension)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _checked_indices(self, indices: Iterable[int]) -> tuple[int, ...]:
         """Validate a non-empty list of distinct in-range component indices.
 
@@ -233,6 +256,8 @@ class MultivariateStudentT:
             raise ValueError("indices must be distinct")
         return selected
 
+    @_equation("EQ-DIST-MVT-003")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def marginal_subset(self, indices: Iterable[int]) -> MultivariateStudentT:
         """Return the joint marginal law of a subset of components.
 
@@ -265,6 +290,8 @@ class MultivariateStudentT:
             self.dof,
         )
 
+    @_equation("EQ-DIST-MVT-003")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def marginal(self, index: int) -> StudentT:
         """Return the univariate marginal ``t_nu(mu_i, sqrt(Sigma_ii))``.
 
@@ -293,6 +320,10 @@ class MultivariateStudentT:
             self.dof, self.location[index], math.sqrt(self.scale_matrix[index][index])
         )
 
+    @_equation("EQ-DIST-MVN-005")
+    @_equation("EQ-DIST-MVT-004")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:

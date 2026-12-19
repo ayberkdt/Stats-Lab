@@ -50,6 +50,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _conformance_split
 from uncertis.engineering.risk.lot.correlated import _KOROBOV, _PRIMES, _phi
@@ -95,6 +97,7 @@ class Polyhedron:
     normals: tuple[Vec, ...]
     offsets: Vec
 
+    @_equation("EQ-MEAS-CONF-080")
     def __post_init__(self) -> None:
         """Validate and store the inequalities as tuples.
 
@@ -120,6 +123,7 @@ class Polyhedron:
         object.__setattr__(self, "offsets", offs)
 
     @classmethod
+    @_equation("EQ-MEAS-CONF-080")
     def box(cls, lower: Sequence[float], upper: Sequence[float]) -> Polyhedron:
         """Return the box ``prod [lower_i, upper_i]``.
 
@@ -156,6 +160,7 @@ class Polyhedron:
         return cls(tuple(rows), tuple(offs))
 
     @property
+    @_equation("EQ-MEAS-CONF-080")
     def dimension(self) -> int:
         """Return the number of components ``k``.
 
@@ -165,6 +170,7 @@ class Polyhedron:
         """
         return len(self.normals[0])
 
+    @_equation("EQ-MEAS-CONF-080")
     def contains(self, point: Sequence[float]) -> bool:
         """Return whether a point satisfies every inequality.
 
@@ -188,6 +194,7 @@ class Polyhedron:
             for row, b in zip(self.normals, self.offsets, strict=True)
         )
 
+    @_equation("EQ-MEAS-CONF-080")
     def scaled(self, factor: float, about: Sequence[float]) -> Polyhedron:
         """Return the polyhedron scaled by ``factor`` about a point.
 
@@ -258,6 +265,7 @@ class _Kernel:
 
     """
 
+    @_equation("EQ-MEAS-CONF-080")
     def __init__(
         self,
         mean: Vec,
@@ -285,6 +293,7 @@ class _Kernel:
             h = b - math.fsum(a[i] * mean[i] for i in range(d))
             self.levels[last].append((g, h))
 
+    @_equation("EQ-MEAS-CONF-080")
     def value(self, w: Sequence[float]) -> float:
         """Return the integrand at a point of the unit cube.
 
@@ -332,6 +341,7 @@ class _Kernel:
         return prod
 
 
+@_equation("EQ-MEAS-CONF-080")
 def _lattice(
     integrand: Callable[[Sequence[float]], float],
     dims: int,
@@ -375,6 +385,7 @@ def _lattice(
     return mean, math.sqrt(var / copies)
 
 
+@_equation("EQ-MEAS-CONF-080")
 def _check_rule(points: int, copies: int) -> None:
     """Validate the lattice parameters.
 
@@ -395,6 +406,7 @@ def _check_rule(points: int, copies: int) -> None:
         raise ValueError("lattice_copies must be at least 2")
 
 
+@_equation("EQ-MEAS-CONF-080")
 def _probability(
     mean: Vec,
     covariance: Mat,
@@ -430,6 +442,7 @@ def _probability(
     )
 
 
+@_equation("EQ-MEAS-CONF-080")
 def polyhedron_probability(
     region: Polyhedron,
     mean: Sequence[float],
@@ -520,6 +533,7 @@ class PolyhedronSpecificRisk:
     risk_resolution: float = 0.0
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _box_split(
     rows: Sequence[Vec], offsets: Sequence[float], mean: Vec, covariance: Mat
 ) -> tuple[float, float] | None:
@@ -636,6 +650,7 @@ _SPLIT_DIMENSION = 3
 Face = tuple[Vec, float]
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _normal_upper(x: float) -> float:
     """Return the standard normal upper tail ``Q(x) = 1 - Phi(x)``.
 
@@ -654,6 +669,7 @@ def _normal_upper(x: float) -> float:
     return 0.5 * math.erfc(x / _SQRT2)
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _normal_mass(a: float, b: float) -> float:
     """Return the standard normal mass of ``(a, b)`` with its relative accuracy.
 
@@ -687,6 +703,7 @@ def _normal_mass(a: float, b: float) -> float:
     return _phi(b) - _phi(a)
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _kronrod(
     f: Callable[[float], tuple[float, float]], a: float, b: float
 ) -> tuple[float, float, float]:
@@ -724,6 +741,7 @@ def _kronrod(
     return value, abs(value - half * math.fsum(gauss)), half * math.fsum(second)
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _adaptive(
     f: Callable[[float], tuple[float, float]],
     edges: Sequence[float],
@@ -764,6 +782,7 @@ def _adaptive(
         ]
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _complement_basis(u: Vec) -> list[Vec]:
     """Return an orthonormal basis of the hyperplane orthogonal to a unit vector.
 
@@ -815,6 +834,7 @@ class _FacePiece:
 
     """
 
+    @_equation("EQ-MEAS-CONF-081")
     def __init__(self, face: Face, earlier: Sequence[Face]) -> None:
         """Reduce the earlier faces to limits of ``t`` and inner inequalities.
 
@@ -859,6 +879,7 @@ class _FacePiece:
                 self.rows.append(tuple(x / s for x in comps))
 
     @property
+    @_equation("EQ-MEAS-CONF-081")
     def empty(self) -> bool:
         """Return whether the window of ``t`` is empty.
 
@@ -868,6 +889,7 @@ class _FacePiece:
         """
         return not self.high > self.low
 
+    @_equation("EQ-MEAS-CONF-081")
     def inner(self, t: float) -> tuple[float, float]:
         """Return the probability of the inner polyhedron at ``t`` and its spread.
 
@@ -905,6 +927,7 @@ class _FacePiece:
         risk, error, _ = _split_risk(inner)
         return min(max(1.0 - risk, 0.0), 1.0), error + 2.0 * _EPS
 
+    @_equation("EQ-MEAS-CONF-081")
     def kinks(self, start: float, stop: float) -> list[float]:
         """Return the values of ``t`` in ``(start, stop)`` where the inner factor kinks.
 
@@ -934,6 +957,7 @@ class _FacePiece:
         return out
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _piece_integral(piece: _FacePiece) -> tuple[float, float, float]:
     """Return the probability of one piece with its quadrature and inner errors.
 
@@ -1006,6 +1030,7 @@ def _piece_integral(piece: _FacePiece) -> tuple[float, float, float]:
     return scale * value, scale * error, scale * spread
 
 
+@_equation("EQ-MEAS-CONF-080")
 def _faces(
     mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
 ) -> list[Face]:
@@ -1037,6 +1062,7 @@ def _faces(
     return faces
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _split_risk(faces: Sequence[Face], /) -> tuple[float, float, float]:
     """Return the probability of the complement of standardised faces.
 
@@ -1087,6 +1113,7 @@ def _split_risk(faces: Sequence[Face], /) -> tuple[float, float, float]:
     )
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _complement_risk(
     mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
 ) -> tuple[float, float, float]:
@@ -1109,6 +1136,7 @@ def _complement_risk(
     return _split_risk(_faces(mean, covariance, rows, offsets))
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _union_bracket(
     mean: Vec, covariance: Mat, rows: Sequence[Vec], offsets: Sequence[float]
 ) -> tuple[float, float, float]:
@@ -1143,6 +1171,17 @@ def _union_bracket(
     return max(tails), upper, 8.0 * _EPS * lean * lean * upper
 
 
+@_equation("EQ-MEAS-CONF-081")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1 and 9.3.2, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Conditional mass in a polyhedron generalizes the scalar tolerance "
+        "probability."
+    ),
+)
 def polyhedron_specific_risk(
     reading: Sequence[float],
     tolerance_region: Polyhedron,
@@ -1266,6 +1305,7 @@ def polyhedron_specific_risk(
     )
 
 
+@_equation("EQ-MEAS-CONF-081")
 def _outside_bounds(
     mean: Vec,
     covariance: Mat,
@@ -1303,6 +1343,7 @@ def _outside_bounds(
     return max(lower - rounding, 0.0), min(upper + rounding, 1.0), None
 
 
+@_equation("EQ-MEAS-CONF-082")
 def _bounded_risks(
     plain: tuple[float, float, float, float],
     outside_tolerance: tuple[float, float, float | None],
@@ -1411,6 +1452,17 @@ class PolyhedronGlobalRisks:
     error_joint: float
 
 
+@_equation("EQ-MEAS-CONF-082")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The event integrals generalize to polyhedral tolerance and acceptance "
+        "sets."
+    ),
+)
 def polyhedron_global_risks(
     tolerance: Polyhedron,
     acceptance: Polyhedron,

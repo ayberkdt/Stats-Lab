@@ -24,6 +24,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import trigamma
 from uncertis.numerics.linalg import (
@@ -54,6 +56,11 @@ from uncertis.stats.information.differential import _spd
 _SQRT_TWO = math.sqrt(2.0)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, *, name: str) -> float:
     """Validate a positive finite parameter.
 
@@ -77,6 +84,11 @@ def _positive(value: float, *, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _open_probability(value: float, *, name: str) -> float:
     """Validate a probability strictly inside ``(0, 1)``.
 
@@ -100,6 +112,19 @@ def _open_probability(value: float, *, name: str) -> float:
     return probability
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Lemma 7.3.11; Section 3.3, Normal Distribution",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the regularity identity and normal log density. The exact "
+        "two-parameter matrix uses their specialization to mean and standard "
+        "deviation."
+    ),
+)
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
 def normal_fisher_information(sigma: float) -> Matrix:
     """Return ``I(mu, sigma) = diag(1/sigma^2, 2/sigma^2)`` for ``N(mu, sigma^2)``.
 
@@ -125,6 +150,8 @@ def normal_fisher_information(sigma: float) -> Matrix:
     return ((precision, 0.0), (0.0, 2.0 * precision))
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.1", relation="background")
 def exponential_fisher_information(rate: float) -> Matrix:
     """Return ``I(lambda) = 1/lambda^2`` for ``Exponential(lambda)``.
 
@@ -148,6 +175,28 @@ def exponential_fisher_information(rate: float) -> Matrix:
     return ((1.0 / (lam * lam),),)
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Theorem 7.3.9 and Lemma 7.3.11",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the regular score and expected-curvature identities. The "
+        "shape-rate gamma information matrix is an application of those "
+        "identities."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.15, Eq. (5.15.1); Section 5.2(i)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the trigamma function used by the shape curvature. The "
+        "shape-rate information matrix is a statistical derivation."
+    ),
+)
 def gamma_fisher_information(shape: float, rate: float = 1.0) -> Matrix:
     """Return the ``Gamma(k, lambda)`` information in ``(k, lambda)``.
 
@@ -177,6 +226,28 @@ def gamma_fisher_information(shape: float, rate: float = 1.0) -> Matrix:
     return ((trigamma(k), -1.0 / lam), (-1.0 / lam, k / (lam * lam)))
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Theorem 7.3.9 and Lemma 7.3.11",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the score information and its equivalent curvature expression "
+        "under regularity conditions. Beta trigamma entries require separate "
+        "formulas."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.15, Eq. (5.15.1); Section 5.12, Eq. (5.12.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives trigamma and beta normalization. The Fisher matrix entries arise "
+        "by differentiating that normalization."
+    ),
+)
 def beta_fisher_information(alpha: float, beta: float) -> Matrix:
     """Return the ``Beta(a, b)`` information in ``(a, b)``.
 
@@ -207,6 +278,8 @@ def beta_fisher_information(alpha: float, beta: float) -> Matrix:
     return ((trigamma(a) - both, -both), (-both, trigamma(b) - both))
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
 def bernoulli_fisher_information(p: float) -> Matrix:
     """Return ``I(p) = 1/(p (1 - p))`` for ``Bernoulli(p)``.
 
@@ -230,6 +303,8 @@ def bernoulli_fisher_information(p: float) -> Matrix:
     return ((1.0 / (probability * (1.0 - probability)),),)
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
 def binomial_fisher_information(n: int, p: float) -> Matrix:
     """Return ``I(p) = n/(p (1 - p))`` for ``Binomial(n, p)`` with ``n`` known.
 
@@ -256,6 +331,8 @@ def binomial_fisher_information(n: int, p: float) -> Matrix:
     return ((n / (probability * (1.0 - probability)),),)
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.2", relation="background")
 def poisson_fisher_information(lam: float) -> Matrix:
     """Return ``I(lambda) = 1/lambda`` for ``Poisson(lambda)``.
 
@@ -278,6 +355,7 @@ def poisson_fisher_information(lam: float) -> Matrix:
     return ((1.0 / _positive(lam, name="lam"),),)
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def _pmf(values: Iterable[object], *, name: str) -> Vector:
     """Validate a strictly positive PMF.
 
@@ -306,6 +384,8 @@ def _pmf(values: Iterable[object], *, name: str) -> Vector:
     return probabilities
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
 def categorical_fisher_information(probabilities: Iterable[object]) -> Matrix:
     """Return the categorical information in the first ``k - 1`` probabilities.
 
@@ -336,6 +416,18 @@ def categorical_fisher_information(probabilities: Iterable[object]) -> Matrix:
     )
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Lemma 7.3.11; Section 4.6, Multivariate Normal Distribution",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives information from expected negative curvature and the "
+        "multivariate normal density. The fixed-covariance mean matrix follows "
+        "by differentiation."
+    ),
+)
 def multivariate_normal_mean_fisher_information(
     covariance: Iterable[Iterable[object]],
 ) -> Matrix:
@@ -360,6 +452,22 @@ def multivariate_normal_mean_fisher_information(
     return inverse_spd(_spd(covariance, name="covariance"))
 
 
+@_equation("EQ-IG-FISHER-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Theorem 7.3.9 and Lemma 7.3.11",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives score and curvature forms of Fisher information. Family-specific "
+        "closed forms and dispatch are local."
+    ),
+)
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="Sections 3.1, 3.2, 3.5, 4.1 and 4.4.1",
+    relation="background",
+)
 def fisher_information(law: object) -> Matrix:
     """Return the closed-form Fisher information of a supported law.
 
@@ -401,6 +509,11 @@ def fisher_information(law: object) -> Matrix:
     raise TypeError(f"no closed-form Fisher information for {type(law).__name__}")
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _log_density(law: object) -> Callable[[float], float]:
     """Return the log-density or log-mass method of a distribution object.
 
@@ -424,6 +537,8 @@ def _log_density(law: object) -> Callable[[float], float]:
     raise TypeError(f"{type(law).__name__} has no log_pdf or log_pmf method")
 
 
+@_equation("EQ-IG-FISHER-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.3", relation="background")
 def _integer_nodes(law: object, tail_mass: float) -> list[tuple[float, float]]:
     """Return ``(k, P(X = k))`` over the integer support up to a tail mass.
 
@@ -459,6 +574,19 @@ def _integer_nodes(law: object, tail_mass: float) -> list[tuple[float, float]]:
     return nodes
 
 
+@_equation("EQ-IG-FISHER-001")
+@_source("REF-AMARI-2016", where=None, relation="background")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Theorem 7.3.9 and Lemma 7.3.11",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the expected squared score as the information target. The "
+        "numerical differentiation and integration procedure is local."
+    ),
+)
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 1", relation="background")
 def numerical_fisher_information(
     family: Callable[[Vector], object],
     parameters: Iterable[object],
@@ -574,6 +702,9 @@ def numerical_fisher_information(
     )
 
 
+@_equation("EQ-IG-FR-001")
+@_source("REF-ATKINSON-MITCHELL-1981", where=None, relation="background")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
 def fisher_rao_normal(mu0: float, sigma0: float, mu1: float, sigma1: float) -> float:
     """Return the Fisher-Rao distance between univariate normal laws.
 
@@ -610,6 +741,8 @@ def fisher_rao_normal(mu0: float, sigma0: float, mu1: float, sigma1: float) -> f
     return 2.0 * _SQRT_TWO * math.asinh(math.sqrt(delta / (4.0 * s0 * s1)))
 
 
+@_equation("EQ-IG-FR-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
 def fisher_rao_categorical(
     probabilities0: Iterable[object], probabilities1: Iterable[object]
 ) -> float:
@@ -658,6 +791,8 @@ def fisher_rao_categorical(
     return 4.0 * math.asin(min(1.0, 0.5 * chord))
 
 
+@_equation("EQ-IG-FR-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
 def fisher_rao_bernoulli(p0: float, p1: float) -> float:
     """Return ``2 |asin sqrt(p0) - asin sqrt(p1)|`` between Bernoulli laws.
 
@@ -681,6 +816,8 @@ def fisher_rao_bernoulli(p0: float, p1: float) -> float:
     return fisher_rao_binomial(1, p0, p1)
 
 
+@_equation("EQ-IG-FR-002")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
 def fisher_rao_binomial(n: int, p0: float, p1: float) -> float:
     """Return ``2 sqrt(n) |asin sqrt(p0) - asin sqrt(p1)|`` (``n`` known).
 
@@ -709,6 +846,8 @@ def fisher_rao_binomial(n: int, p0: float, p1: float) -> float:
     return 2.0 * math.sqrt(n) * abs(math.asin(math.sqrt(a)) - math.asin(math.sqrt(b)))
 
 
+@_equation("EQ-IG-FR-003")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.2", relation="background")
 def fisher_rao_poisson(lam0: float, lam1: float) -> float:
     """Return ``2 |sqrt(lambda0) - sqrt(lambda1)|`` between Poisson laws.
 
@@ -736,6 +875,8 @@ def fisher_rao_poisson(lam0: float, lam1: float) -> float:
     return 2.0 * abs(math.sqrt(a) - math.sqrt(b))
 
 
+@_equation("EQ-IG-FR-003")
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.1", relation="background")
 def fisher_rao_exponential(rate0: float, rate1: float) -> float:
     """Return ``|log(lambda0/lambda1)|`` between exponential laws.
 
@@ -761,6 +902,19 @@ def fisher_rao_exponential(rate0: float, rate1: float) -> float:
     return abs(math.log(a) - math.log(b))
 
 
+@_equation("EQ-IG-FR-003")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 7.3 treats information bounds. No geodesic-distance"
+        " result for a fixed-covariance multivariate normal family was"
+        " located there."
+    ),
+)
+@_source("REF-MIYAMOTO-ETAL-2024", where="Section 1", relation="background")
 def fisher_rao_normal_mean(
     mean0: Iterable[object],
     mean1: Iterable[object],

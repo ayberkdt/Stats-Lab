@@ -57,6 +57,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -143,6 +145,7 @@ class StaircaseStep:
     requires_review: bool = True
 
 
+@_equation("EQ-MEAS-TRC-009")
 def _positive(value: float, name: str) -> float:
     """Return a finite positive real.
 
@@ -166,6 +169,7 @@ def _positive(value: float, name: str) -> float:
     return number
 
 
+@_equation("EQ-MEAS-TRC-009")
 def _check_rule(
     extend_factor: float,
     shorten_factor: float,
@@ -209,6 +213,12 @@ def _check_rule(
     return up, down, lo, hi, cut
 
 
+@_equation("EQ-MEAS-TRC-009")
+@_source(
+    "REF-ILAC-G24-OIML-D10-2007",
+    where="Section 3, Method 1",
+    relation="background",
+)
 def staircase_step(
     deviation: float,
     tolerance: float,
@@ -271,6 +281,12 @@ def staircase_step(
     return StaircaseStep(e, limit, ratio, action, current, bounded, bounded != proposed)
 
 
+@_equation("EQ-MEAS-TRC-009")
+@_source(
+    "REF-ILAC-G24-OIML-D10-2007",
+    where="Section 3, Method 1",
+    relation="background",
+)
 def staircase_history(
     deviations: Sequence[float],
     tolerance: float,
@@ -349,6 +365,12 @@ class UsageStatus:
     due: bool
 
 
+@_equation("EQ-MEAS-TRC-010")
+@_source(
+    "REF-ILAC-G24-OIML-D10-2007",
+    where="Section 3, Method 3",
+    relation="background",
+)
 def usage_status(used: float, limit: float) -> UsageStatus:
     """Return whether an elapsed-time indicator has reached its limit.
 
@@ -401,6 +423,12 @@ class CheckTrigger:
     checks: int
 
 
+@_equation("EQ-MEAS-TRC-010")
+@_source(
+    "REF-ILAC-G24-OIML-D10-2007",
+    where="Section 3, Method 4",
+    relation="background",
+)
 def check_trigger(
     deviations: Sequence[float],
     tolerance: float,

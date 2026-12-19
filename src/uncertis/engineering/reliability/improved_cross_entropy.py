@@ -28,6 +28,8 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -61,6 +63,8 @@ _SQRT_TWO = math.sqrt(2.0)
 _LOG_HALF = math.log(0.5)
 
 
+@_equation("EQ-REL-ICE-001")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def _log_smooth_indicator(value: float, sigma: float) -> float:
     """Return ``log Phi(-g / sigma)``; ``log(1/2)`` for ``sigma = inf``.
 
@@ -85,6 +89,8 @@ def _log_smooth_indicator(value: float, sigma: float) -> float:
     return _STANDARD.log_cdf(z)
 
 
+@_equation("EQ-REL-ICE-002")
+@_source("REF-OWEN-2013", where="Chapter 9", relation="background")
 def _log_cv(log_weights: Sequence[float]) -> float:
     """Return the coefficient of variation of ``exp(log_weights)``.
 
@@ -105,6 +111,8 @@ def _log_cv(log_weights: Sequence[float]) -> float:
     return math.sqrt(max(0.0, second / (mean * mean) - 1.0))
 
 
+@_equation("EQ-REL-ICE-004")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def _stopping_cv(values: Sequence[float], sigma: float) -> float:
     """Return the c.o.v. of ``I(g <= 0) / Phi(-g / sigma)`` over a sample.
 
@@ -122,6 +130,8 @@ def _stopping_cv(values: Sequence[float], sigma: float) -> float:
     )
 
 
+@_equation("EQ-REL-ICE-002")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def _scale_cv(values: Sequence[float], base: Sequence[float], sigma: float) -> float:
     """Return the c.o.v. of ``Phi(-g_i / sigma) exp(base_i)``.
 
@@ -137,6 +147,9 @@ def _scale_cv(values: Sequence[float], base: Sequence[float], sigma: float) -> f
     )
 
 
+@_equation("EQ-REL-ICE-002")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
+@_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
 def smoothing_scale(
     values: Sequence[float],
     log_base_weights: Sequence[float] | None = None,
@@ -253,6 +266,8 @@ class _Mixture:
 
     __slots__ = ("covariances", "log_dets", "lowers", "means", "weights")
 
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __init__(
         self,
         weights: Sequence[float],
@@ -277,6 +292,8 @@ class _Mixture:
             for lower in self.lowers
         )
 
+    @_equation("EQ-DIST-MVN-001")
+    @_equation("EQ-GMM-001")
     def component_log_terms(self, u: Vector) -> list[float]:
         """Return ``log pi_j + log N(u; mu_j, Sigma_j) + (d/2) log 2 pi``.
 
@@ -299,6 +316,8 @@ class _Mixture:
             terms.append(math.log(weight) - 0.5 * math.fsum(v * v for v in z) - log_det)
         return terms
 
+    @_equation("EQ-DIST-MVN-001")
+    @_equation("EQ-REL-ICE-005")
     def log_weight(self, u: Vector) -> float:
         """Return ``log phi_n(u) - log q(u)``; the ``2 pi`` constants cancel.
 
@@ -313,6 +332,8 @@ class _Mixture:
         )
         return -0.5 * dot(u, u) - log_density
 
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
     def draw(self, generator: random.Random) -> Vector:
         """Draw one point: a component by its proportion, then a Gaussian.
 
@@ -343,6 +364,9 @@ class _Mixture:
         return _gaussian_draw(self.means[index], self.lowers[index], gauss)[0]
 
 
+@_equation("EQ-REL-CE-003")
+@_equation("EQ-REL-ICE-003")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def _weighted_moments(
     points: Sequence[Vector], weights: Sequence[float], floor: float | None
 ) -> tuple[float, Vector, Matrix]:
@@ -380,6 +404,8 @@ def _weighted_moments(
     return total, mean, covariance
 
 
+@_equation("EQ-GMM-003")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
 def _seed_centers(
     points: Sequence[Vector],
     weights: Sequence[float],
@@ -429,6 +455,10 @@ def _seed_centers(
     return centers
 
 
+@_equation("EQ-GMM-001")
+@_equation("EQ-REL-ICE-003")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def _fit_mixture(
     points: Sequence[Vector],
     weights: Sequence[float],
@@ -581,6 +611,13 @@ class ImprovedCrossEntropyResult:
     weights_heavy_tailed: bool
 
 
+@_equation("EQ-REL-CE-003")
+@_equation("EQ-REL-ICE-001")
+@_equation("EQ-REL-ICE-002")
+@_equation("EQ-REL-ICE-003")
+@_equation("EQ-REL-ICE-004")
+@_equation("EQ-REL-ICE-005")
+@_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 def improved_cross_entropy(
     limit_state: ModelLimitState,
     *,

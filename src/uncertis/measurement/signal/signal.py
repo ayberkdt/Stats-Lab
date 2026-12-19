@@ -51,6 +51,8 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import FirstOrderSensor
 from uncertis.numerics import transforms as _transforms
@@ -92,6 +94,7 @@ _SUITE_NAMES = {
 # ------------------------------------------------------------------ DFT
 
 
+@_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
 def _floats(values: Sequence[float], name: str) -> list[float]:
     """Return finite floats from a sequence.
 
@@ -109,6 +112,7 @@ def _floats(values: Sequence[float], name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
+@_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
 def _complex_samples(values: Sequence[complex], name: str) -> list[complex]:
     """Return finite complex numbers from a non-empty sequence.
 
@@ -134,6 +138,8 @@ def _complex_samples(values: Sequence[complex], name: str) -> list[complex]:
     return data
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-NUM-FFT-007")
 def _transform_method(n: int, method: str) -> str:
     """Return the method of ``uncertis.numerics.transforms`` for a selector.
 
@@ -169,6 +175,8 @@ def _transform_method(n: int, method: str) -> str:
     return "radix2" if pow2 else "auto"
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-NUM-FFT-006")
 def _hermitian_half(spectrum: list[complex]) -> list[complex] | None:
     """Return bins ``0 .. N // 2`` of an exactly Hermitian spectrum.
 
@@ -197,6 +205,9 @@ def _hermitian_half(spectrum: list[complex]) -> list[complex] | None:
     return spectrum[: n // 2 + 1]
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-NUM-FFT-007")
+@_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
 def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the discrete Fourier transform ``X_k = sum_n x_n e^(-2 pi i k n / N)``.
 
@@ -245,6 +256,8 @@ def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     return _transforms.fft(data, method=chosen)
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-NUM-FFT-007")
 def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the inverse transform ``x_n = (1/N) sum_k X_k e^(+2 pi i k n / N)``.
 
@@ -285,6 +298,8 @@ def idft(spectrum: Sequence[complex], *, method: str = "auto") -> tuple[complex,
     return _transforms.ifft(data, method=chosen)
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-NUM-FFT-006")
 def rfft(x: Sequence[float]) -> tuple[complex, ...]:
     """Return the ``N // 2 + 1`` non-negative-frequency bins of a real signal.
 
@@ -315,6 +330,7 @@ def rfft(x: Sequence[float]) -> tuple[complex, ...]:
     return _transforms.rfft(data, method=_transform_method(len(data), "auto"))
 
 
+@_equation("EQ-MEAS-SIG-001")
 def _parseval_scaled(
     x: Sequence[float], spectrum: Sequence[complex] | None = None
 ) -> tuple[float, float, int]:
@@ -359,6 +375,7 @@ def _parseval_scaled(
     return energy - sum(abs(c) ** 2 for c in spec) / len(scaled), energy, exponent
 
 
+@_equation("EQ-MEAS-SIG-001")
 def parseval_residual(x: Sequence[float]) -> float:
     """Return ``sum |x_n|^2 - (1/N) sum |X_k|^2`` for a real signal.
 
@@ -426,6 +443,8 @@ class WindowConstants:
     enbw_bins: float
 
 
+@_equation("EQ-MEAS-SIG-002")
+@_source("REF-HARRIS-1978", where=None, relation="background")
 def hann_window(n: int, *, periodic: bool = True) -> tuple[float, ...]:
     """Return the Hann window ``0.5 - 0.5 cos(2 pi j / D)``.
 
@@ -453,6 +472,8 @@ def hann_window(n: int, *, periodic: bool = True) -> tuple[float, ...]:
     return tuple(0.5 - 0.5 * math.cos(2.0 * math.pi * j / d) for j in range(n))
 
 
+@_equation("EQ-MEAS-SIG-002")
+@_source("REF-HARRIS-1978", where=None, relation="background")
 def window_constants(window: Sequence[float]) -> WindowConstants:
     """Return the coherent gain, power gain and ENBW of a window.
 
@@ -518,6 +539,7 @@ class SpectralDensity:
     dof: float
 
     @property
+    @_equation("EQ-MEAS-SIG-003")
     def power(self) -> float:
         """Return ``sum density * df``, the signal power (mean square).
 
@@ -533,6 +555,9 @@ class SpectralDensity:
         return sum(self.density) * self.fs / self.segment_length
 
 
+@_equation("EQ-MEAS-SIG-003")
+@_source("REF-HARRIS-1978", where=None, relation="background")
+@_source("REF-WELCH-1967", where=None, relation="background")
 def welch_psd(
     x: Sequence[float],
     fs: float,
@@ -670,6 +695,8 @@ class ZohFirstOrder:
     b: float
 
 
+@_equation("EQ-MEAS-INST-004")
+@_equation("EQ-MEAS-SIG-004")
 def zoh_first_order(tau: float, dt: float) -> ZohFirstOrder:
     """Return the exact zero-order-hold coefficients of ``tau z' + z = x``.
 
@@ -695,6 +722,7 @@ def zoh_first_order(tau: float, dt: float) -> ZohFirstOrder:
     return ZohFirstOrder(sensor.pole, sensor.hold_gain)
 
 
+@_equation("EQ-MEAS-SIG-004")
 def continuous_first_order_step(t: float, tau: float, level: float = 1.0) -> float:
     """Return the continuous step response ``level (1 - exp(-t / tau))``.
 
@@ -718,6 +746,8 @@ def continuous_first_order_step(t: float, tau: float, level: float = 1.0) -> flo
     return -level * math.expm1(-t / tau)
 
 
+@_equation("EQ-MEAS-INST-004")
+@_equation("EQ-MEAS-SIG-004")
 def first_order_step_response(
     tau: float, dt: float, n: int, *, level: float = 1.0, initial: float = 0.0
 ) -> tuple[float, ...]:
@@ -779,6 +809,7 @@ class StabilityEstimate:
     n_terms: int
 
 
+@_equation("EQ-MEAS-SIG-005")
 def _phase_from_frequency(y: Sequence[float], tau0: float) -> list[float]:
     """Return the phase series ``x_0 = 0``, ``x_(i+1) = x_i + tau0 y_i``.
 
@@ -803,6 +834,7 @@ def _phase_from_frequency(y: Sequence[float], tau0: float) -> list[float]:
     return x
 
 
+@_equation("EQ-MEAS-SIG-005")
 def _difference_sum(x: list[float], m: int, order: int, stride: int) -> list[float]:
     """Return the order-2 or order-3 differences of ``x`` at spacing ``m``.
 
@@ -830,6 +862,7 @@ def _difference_sum(x: list[float], m: int, order: int, stride: int) -> list[flo
     return out
 
 
+@_equation("EQ-MEAS-SIG-006")
 def _total_terms(x: list[float], m: int) -> list[float]:
     """Return the second differences of the reflected series for total variance.
 
@@ -858,6 +891,10 @@ def _total_terms(x: list[float], m: int) -> list[float]:
     return [z[off + i - m] - 2.0 * z[off + i] + z[off + i + m] for i in range(1, n - 1)]
 
 
+@_equation("EQ-MEAS-SIG-005")
+@_equation("EQ-MEAS-SIG-006")
+@_source("REF-ALLAN-1966", where=None, relation="background")
+@_source("REF-RILEY-2008", where=None, relation="background")
 def stability_estimate(
     y: Sequence[float], tau0: float, m: int, estimator: str
 ) -> StabilityEstimate:
@@ -943,6 +980,9 @@ def stability_estimate(
     return StabilityEstimate(estimator, m, tau, variance, math.sqrt(variance), count)
 
 
+@_equation("EQ-MEAS-SIG-005")
+@_equation("EQ-MEAS-SIG-006")
+@_source("REF-RILEY-2008", where=None, relation="background")
 def stability_suite(y: Sequence[float], tau0: float, m: int) -> dict[str, float]:
     """Return the seven SP 1065 deviations at one averaging factor.
 
@@ -1027,6 +1067,7 @@ class ArmaMeanFit:
     converged: bool
 
 
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 def _stable(coefs: Sequence[float]) -> bool:
     """Return whether ``1 - sum c_i z^i`` has all roots outside the unit circle.
 
@@ -1056,6 +1097,8 @@ def _stable(coefs: Sequence[float]) -> bool:
     return True
 
 
+@_equation("EQ-MEAS-SIG-007")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 def _arma_gamma(ar: Sequence[float], ma: Sequence[float], n: int) -> list[float] | None:
     """Return autocovariances ``gamma(0..n-1)`` for unit innovation variance.
 
@@ -1094,6 +1137,8 @@ def _arma_gamma(ar: Sequence[float], ma: Sequence[float], n: int) -> list[float]
     ]
 
 
+@_equation("EQ-MEAS-SIG-007")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 def _levinson_forms(
     gamma: Sequence[float], x: Sequence[float]
 ) -> tuple[float, float, float, float] | None:
@@ -1139,6 +1184,20 @@ def _levinson_forms(
     return a, b, c, logdet
 
 
+@_equation("EQ-MEAS-SIG-007")
+@_equation("EQ-MEAS-SIG-008")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E20, p. 66",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian ARMA observation equation and an example of "
+        "maximum-likelihood fitting. The exact likelihood algorithm is outside "
+        "this example."
+    ),
+)
 def arma_mean_fit(
     x: Sequence[float],
     *,
@@ -1277,6 +1336,18 @@ def arma_mean_fit(
     )
 
 
+@_equation("EQ-MEAS-SIG-008")
+@_source(
+    "REF-POSSOLO-2015",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Example E20 reports an ARMA fit and numerical standard uncertainty. It "
+        "does not give this general zero-frequency large-sample variance "
+        "formula."
+    ),
+)
 def long_run_mean_uncertainty(
     ar: Sequence[float], ma: Sequence[float], sigma: float, n: int
 ) -> float:

@@ -45,6 +45,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -92,6 +94,8 @@ class SVGDResult:
     gradient_evaluations: int
     gradient_method: str
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-LIU-WANG-2016", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the particle mean.
 
@@ -105,6 +109,8 @@ class SVGDResult:
             for i in range(len(self.particles[0]))
         )
 
+    @_equation("EQ-INF-SVGD-001")
+    @_source("REF-LIU-WANG-2016", where="Algorithm 1", relation="background")
     def covariance(self) -> Matrix:
         """Return the particle covariance with divisor ``n``.
 
@@ -132,6 +138,8 @@ class SVGDResult:
         )
 
 
+@_equation("EQ-INF-SVGD-002")
+@_source("REF-LIU-WANG-2016", where="Section 5", relation="background")
 def median_bandwidth(particles: Sequence[Sequence[float]]) -> float:
     """Return the median-heuristic bandwidth ``h = med^2 / log n``.
 
@@ -169,6 +177,11 @@ def median_bandwidth(particles: Sequence[Sequence[float]]) -> float:
     return middle * middle / math.log(count)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_particles(particles: Sequence[Sequence[float]]) -> tuple[Vector, ...]:
     """Validate a non-empty set of points of one positive dimension.
 
@@ -186,6 +199,9 @@ def _checked_particles(particles: Sequence[Sequence[float]]) -> tuple[Vector, ..
     return points
 
 
+@_equation("EQ-INF-SVGD-001")
+@_equation("EQ-INF-SVGD-002")
+@_source("REF-LIU-WANG-2016", where="Algorithm 1", relation="background")
 def svgd_direction(
     particles: Sequence[Sequence[float]],
     scores: Sequence[Sequence[float]],
@@ -231,6 +247,8 @@ def svgd_direction(
     return _direction(points, gradients, h)
 
 
+@_equation("EQ-INF-SVGD-001")
+@_source("REF-LIU-WANG-2016", where="Algorithm 1", relation="background")
 def _direction(
     points: tuple[Vector, ...], gradients: tuple[Vector, ...], h: float
 ) -> tuple[Vector, ...]:
@@ -258,6 +276,9 @@ def _direction(
     return tuple(tuple(value / count for value in row) for row in totals)
 
 
+@_equation("EQ-INF-SVGD-001")
+@_equation("EQ-INF-SVGD-002")
+@_source("REF-LIU-WANG-2016", where=None, relation="background")
 def stein_variational_gradient_descent(
     log_density: LogDensity,
     initial: Sequence[Sequence[float]],

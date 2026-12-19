@@ -68,6 +68,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -111,6 +113,7 @@ JacobianFunction = Callable[[Vector], Sequence[Sequence[float]]]
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-115")
 def _run_points(design: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:
     """Return the run points of a design as tuples of floats.
 
@@ -144,6 +147,7 @@ class _Model:
     prior: Matrix
 
 
+@_equation("EQ-MEAS-DES-115")
 def _model(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -181,6 +185,7 @@ def _model(
     return _Model(rows, variances, mean, prior)
 
 
+@_equation("EQ-MEAS-DES-115")
 def _target_noise(value: float) -> float:
     """Validate the target noise ``h >= 0``.
 
@@ -194,6 +199,7 @@ def _target_noise(value: float) -> float:
     return h
 
 
+@_equation("EQ-MEAS-DES-115")
 def _values(target: Target, theta: Vector) -> Vector:
     """Return the target at a point as a vector.
 
@@ -212,6 +218,8 @@ def _values(target: Target, theta: Vector) -> Vector:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-115")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 def numerical_target_jacobian(
     target: Target,
     point: Sequence[float],
@@ -274,6 +282,7 @@ def numerical_target_jacobian(
     )
 
 
+@_equation("EQ-MEAS-DES-115")
 def _jacobian(
     model: _Model,
     target: Target,
@@ -299,6 +308,7 @@ def _jacobian(
     return numerical_target_jacobian(target, model.mean, steps)
 
 
+@_equation("EQ-MEAS-DES-115")
 def _posterior_covariance(model: _Model) -> Matrix:
     """Return ``V_post = (V^-1 + F' R^-1 F)^-1``.
 
@@ -322,6 +332,7 @@ def _posterior_covariance(model: _Model) -> Matrix:
     return inverse_spd(info)
 
 
+@_equation("EQ-MEAS-DES-115")
 def _sandwich(g: Matrix, cov: Matrix, noise: float) -> Matrix:
     """Return ``G C G' + noise^2 I``.
 
@@ -344,6 +355,7 @@ def _sandwich(g: Matrix, cov: Matrix, noise: float) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-115")
 def _gain_from(model: _Model, g: Matrix, noise: float) -> tuple[float, Matrix, Matrix]:
     """Return the gain and the two target covariances of a target matrix.
 
@@ -359,6 +371,19 @@ def _gain_from(model: _Model, g: Matrix, noise: float) -> tuple[float, Matrix, M
     return gain, prior_cov, post_cov
 
 
+@_equation("EQ-MEAS-DES-115")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.2 and 2.4, Eq. (9), pp. 277, 280",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses linear targets and gives the posterior-predictive versus "
+        "prior-predictive information utility. The target noise "
+        "parameterization is local."
+    ),
+)
 def linear_target_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -432,6 +457,18 @@ class GoalGain:
     runs: int
 
 
+@_equation("EQ-MEAS-DES-115")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.4 and 4.4, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the target-oriented predictive utility and local design "
+        "background. Linearization at the prior mean is a library choice."
+    ),
+)
 def linearized_goal_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -520,6 +557,7 @@ class GoalGainEstimate:
     target_noise: float
 
 
+@_equation("EQ-MEAS-DES-116")
 def _log_sum_exp(values: Sequence[float]) -> float:
     """Return ``ln(sum(exp(values)))`` without overflow.
 
@@ -531,6 +569,18 @@ def _log_sum_exp(values: Sequence[float]) -> float:
     return top + math.log(math.fsum(math.exp(v - top) for v in values))
 
 
+@_equation("EQ-MEAS-DES-116")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.4, Eq. (9), p. 280",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives predictive information about a target. The noisy target model "
+        "and nested Monte Carlo estimator are separate."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_goal_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -685,6 +735,8 @@ class RankedGoalDesign:
     standard_error: float
 
 
+@_equation("EQ-MEAS-DES-117")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 def rank_goal_designs(
     problem: MeasurementAwareDesignProblem,
     designs: Sequence[Sequence[object] | ExactDesign],
@@ -796,6 +848,8 @@ class GoalDesignResult:
     indices: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-DES-117")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 def best_goal_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

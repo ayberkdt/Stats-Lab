@@ -17,6 +17,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
@@ -47,6 +49,7 @@ class HoldoutSplit:
     excluded: tuple[IndicationRecord, ...]
 
 
+@_source("REF-JCGM-200-2012", where="entry 2.39", relation="background")
 def split_holdout(table: IndicationTable, holdout_reference: float) -> HoldoutSplit:
     """Separate the records at one reference value from the rest.
 
@@ -105,6 +108,18 @@ class HoldoutCheck:
     passed: bool
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-HOLD-001")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2",
+    review="pending",
+    relation="background",
+    note=(
+        "The guide's calibration example does not establish the "
+        "held-out-validation procedure implemented here."
+    ),
+)
 def holdout_check(
     fit: StraightLineFit,
     indications: Sequence[float],

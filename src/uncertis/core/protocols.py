@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import Protocol, TypeVar, runtime_checkable
 
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 
 ValueContra = TypeVar("ValueContra", contravariant=True)
@@ -27,6 +28,7 @@ class ProbabilityMassFunction(Protocol[ValueContra]):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapters 4-6", relation="background")
     def pmf(self, value: ValueContra) -> float:
         """Return probability mass at ``value``.
 
@@ -53,6 +55,7 @@ class LogProbabilityMassFunction(Protocol[ValueContra]):
 
     """
 
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.2", relation="background")
     def log_pmf(self, value: ValueContra) -> float:
         """Return natural log mass at ``value``.
 
@@ -79,6 +82,7 @@ class ProbabilityDensity(Protocol):
 
     """
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def pdf(self, x: float) -> float:
         """Return probability density at ``x``.
 
@@ -105,6 +109,7 @@ class LogProbabilityDensity(Protocol):
 
     """
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return natural log density at ``x``.
 
@@ -131,6 +136,7 @@ class SurvivalFunction(Protocol):
 
     """
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def sf(self, x: float) -> float:
         """Return survival probability at ``x``.
 
@@ -157,6 +163,7 @@ class QuantileFunction(Protocol):
 
     """
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF at a cumulative probability.
 
@@ -184,6 +191,7 @@ class HazardFunction(Protocol):
 
     """
 
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 2", relation="background")
     def hazard(self, x: float) -> float:
         """Return density divided by survival probability at ``x``.
 
@@ -213,6 +221,7 @@ class CumulativeDistribution(Protocol):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def cdf(self, x: float) -> float:
         """Return accumulated probability through ``x``.
 
@@ -240,6 +249,7 @@ class HasMeanAndVariance(Protocol):
     """
 
     @property
+    @_source("REF-ROSS-2019", where="Chapters 4-6", relation="background")
     def mean(self) -> float:
         """Return the law's finite expected value.
 
@@ -251,6 +261,7 @@ class HasMeanAndVariance(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapters 4-6", relation="background")
     def variance(self) -> float:
         """Return the law's finite non-negative variance.
 
@@ -300,6 +311,7 @@ class HasDimension(Protocol):
     """
 
     @property
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
     def dimension(self) -> int:
         """Return the dimension ``d`` of the values.
 
@@ -319,6 +331,7 @@ class MultivariateLogDensity(HasDimension, Protocol):
 
     """
 
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
     def log_pdf(self, value: Iterable[float]) -> float:
         """Return ``log f(x)`` at a vector of length ``d`` (``-inf`` off support).
 
@@ -345,6 +358,7 @@ class MultivariateLogMass(HasDimension, Protocol):
 
     """
 
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
     def log_pmf(self, counts: Iterable[int]) -> float:
         """Return ``log P(X = x)`` at an integer vector of length ``d``.
 
@@ -372,6 +386,7 @@ class MultivariateMoments(HasDimension, Protocol):
     """
 
     @property
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
     def mean(self) -> tuple[float, ...]:
         """Return the mean vector ``E[X]``.
 
@@ -383,6 +398,7 @@ class MultivariateMoments(HasDimension, Protocol):
         ...
 
     @property
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
     def covariance(self) -> tuple[tuple[float, ...], ...]:
         """Return the covariance matrix ``E[(X - mu)(X - mu)^T]``.
 
@@ -403,6 +419,7 @@ class MultivariateSampler(HasDimension, Protocol):
 
     """
 
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[float, ...], ...]:

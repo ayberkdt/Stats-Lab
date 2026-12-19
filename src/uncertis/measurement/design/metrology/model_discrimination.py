@@ -60,6 +60,8 @@ from itertools import combinations_with_replacement
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -134,6 +136,7 @@ class DiscriminationModel:
     prior_mean: Vector
     prior_covariance: Matrix
 
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the prior and store it as immutable tuples.
 
@@ -182,6 +185,7 @@ class PredictiveLaw:
     covariance: Matrix
 
 
+@_equation("EQ-MEAS-DISC-001")
 def _points(points: Sequence[float]) -> tuple[float, ...]:
     """Validate a non-empty list of finite design points.
 
@@ -201,6 +205,7 @@ def _points(points: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-DISC-001")
 def _noise(noise_sd: NoiseSpec, size: int) -> tuple[float, ...]:
     """Expand a scalar or per-point noise standard deviation.
 
@@ -226,6 +231,7 @@ def _noise(noise_sd: NoiseSpec, size: int) -> tuple[float, ...]:
     return values
 
 
+@_equation("EQ-MEAS-DISC-003")
 def _offset_sd(value: float) -> float:
     """Validate the shared-offset standard deviation (zero allowed).
 
@@ -239,6 +245,7 @@ def _offset_sd(value: float) -> float:
     return tau
 
 
+@_equation("EQ-MEAS-DISC-001")
 def _feature_rows(model: DiscriminationModel, xs: Sequence[float]) -> Matrix:
     """Return the design matrix ``F`` of a model at the points.
 
@@ -256,6 +263,22 @@ def _feature_rows(model: DiscriminationModel, xs: Sequence[float]) -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-DISC-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 3, Eq. (1); Section 6, scalar Gaussian example, p. 99 (1959 "
+        "Russian translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives prior-predictive marginalization and the Gaussian variance sum. "
+        "The multiple measurement rows and shared-noise terms are "
+        "model-specific."
+    ),
+)
 def predictive_law(
     model: DiscriminationModel,
     points: Sequence[float],
@@ -345,6 +368,19 @@ class DiscriminationScore:
     symmetric: float
 
 
+@_equation("EQ-MEAS-DISC-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "After averaging over a prior, the source compares posterior and prior "
+        "information for a single experiment. This function instead takes "
+        "directional KL between two model-predictive Gaussian laws."
+    ),
+)
 def discrimination_score(
     model_a: DiscriminationModel,
     model_b: DiscriminationModel,
@@ -390,6 +426,9 @@ def discrimination_score(
     )
 
 
+@_equation("EQ-MEAS-DISC-003")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def constant_shift_divergence(
     delta: float, n_readings: int, noise_sd: float, shared_offset_sd: float = 0.0
 ) -> float:
@@ -458,6 +497,9 @@ class TCriterion:
     residuals: Vector
 
 
+@_equation("EQ-MEAS-DISC-002")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
 def t_criterion(
     truth: Callable[[float], float],
     rival_features: Callable[[float], Sequence[float]],
@@ -567,6 +609,9 @@ class DiscriminationDesign:
     n_evaluated: int
 
 
+@_equation("EQ-MEAS-DISC-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
 def best_discriminating_design(
     model_a: DiscriminationModel,
     model_b: DiscriminationModel,
@@ -649,6 +694,19 @@ def best_discriminating_design(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DISC-005")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper discusses comparing experiments through decision rules, but "
+        "no equal-covariance Gaussian Bayes classification probability with "
+        "model priors was located."
+    ),
+)
 def gaussian_selection_probability(
     mean_a: Sequence[float],
     mean_b: Sequence[float],
@@ -722,6 +780,18 @@ class SelectionEstimate:
     seed: int
 
 
+@_equation("EQ-MEAS-DISC-005")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The decision-rule discussion does not specify the simulated two-model "
+        "MAP hit rate and uncertainty calculation implemented here."
+    ),
+)
 def simulate_correct_selection(
     model_a: DiscriminationModel,
     model_b: DiscriminationModel,
@@ -850,6 +920,19 @@ class QuantizedDiscrimination:
     quantized_correct_selection: float
 
 
+@_equation("EQ-MEAS-DISC-004")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The source compares noisier randomized experiments, but does not give "
+        "the uniform quantizer's bin probabilities or KL between two quantized "
+        "predictive laws."
+    ),
+)
 def quantized_discrimination(
     mean_a: float,
     mean_b: float,

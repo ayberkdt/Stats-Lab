@@ -108,6 +108,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import _checked
 from uncertis.measurement.estimation.unscented_smoother import _moments
@@ -298,6 +299,7 @@ class Cubature9Moments:
     covariance_psd: bool
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _generator(kind: str, dimension: int) -> tuple[int, ...]:
     """Return the radius slot of each non-zero entry of an orbit generator.
 
@@ -345,6 +347,7 @@ class _Orbit:
 
     """
 
+    @_equation("EQ-MEAS-FUS-130")
     def __init__(self, kind: str, dimension: int) -> None:
         """Enumerate the arrangements of the generator of ``kind``.
 
@@ -365,6 +368,7 @@ class _Orbit:
         self.arrangements = sorted(set(itertools.permutations(base)))
         self.count = len(self.arrangements) * 2**self.nonzero
 
+    @_equation("EQ-MEAS-FUS-130")
     def points(self, radii: Sequence[float]) -> list[Vector]:
         """Return the points of the orbit for the given radii.
 
@@ -390,6 +394,7 @@ class _Orbit:
         return out
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _classes(dimension: int) -> tuple[tuple[int, ...], ...]:
     """Return the half-exponent patterns of the even monomials of degree <= 9.
 
@@ -432,6 +437,7 @@ def _classes(dimension: int) -> tuple[tuple[int, ...], ...]:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _gaussian_moment(h: Sequence[int]) -> float:
     """Return ``E prod xi_i^(2 h_i)`` for independent standard normals.
 
@@ -450,6 +456,7 @@ def _gaussian_moment(h: Sequence[int]) -> float:
     )
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _equations(
     orbits: Sequence[_Orbit],
     classes: Sequence[tuple[int, ...]],
@@ -513,6 +520,7 @@ def _equations(
     return residual, jacobian
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _newton(
     orbits: Sequence[_Orbit],
     classes: Sequence[tuple[int, ...]],
@@ -578,6 +586,7 @@ def _newton(
     return x if size < 1e-14 else None
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _build(
     dimension: int,
     structure: tuple[str, ...],
@@ -631,6 +640,7 @@ def _build(
     )
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _unpack(
     orbits: Sequence[_Orbit], x: Sequence[float]
 ) -> tuple[list[float], list[list[float]]]:
@@ -656,6 +666,7 @@ def _unpack(
     return list(x[:k]), radii
 
 
+@_equation("EQ-MEAS-FUS-130")
 def solve_ninth_degree_rule(
     dimension: int,
     *,
@@ -746,6 +757,7 @@ def solve_ninth_degree_rule(
     return _build(dimension, structure, best[2], best[3])
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _has_duplicate(structure: Sequence[str], radii: Sequence[Sequence[float]]) -> bool:
     """Tell whether two orbits of one kind have the same radii.
 
@@ -771,6 +783,7 @@ def _has_duplicate(structure: Sequence[str], radii: Sequence[Sequence[float]]) -
     return False
 
 
+@_equation("EQ-MEAS-FUS-130")
 def ninth_degree_rule(dimension: int) -> NinthDegreeRule:
     """Return the stored degree-nine rule for ``N(0, I_n)``.
 
@@ -806,6 +819,7 @@ def ninth_degree_rule(dimension: int) -> NinthDegreeRule:
 
 
 @cache
+@_equation("EQ-MEAS-FUS-130")
 def _stored_rule(dimension: int) -> NinthDegreeRule:
     """Build and cache the stored rule of a valid dimension.
 
@@ -823,6 +837,7 @@ def _stored_rule(dimension: int) -> NinthDegreeRule:
     return _build(dimension, _STRUCTURES[dimension], weights, radii)
 
 
+@_equation("EQ-MEAS-FUS-130")
 def _place(
     mean: Vector, covariance: Matrix, unit_points: Sequence[Vector]
 ) -> list[Vector]:
@@ -854,6 +869,7 @@ def _place(
     ]
 
 
+@_equation("EQ-MEAS-FUS-130")
 def cubature9_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -897,6 +913,9 @@ def cubature9_expectation(
     )
 
 
+@_equation("EQ-MEAS-FUS-091")
+@_equation("EQ-MEAS-FUS-130")
+@_equation("EQ-MEAS-FUS-131")
 def cubature9_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

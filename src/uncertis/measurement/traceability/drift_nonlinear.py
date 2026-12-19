@@ -48,6 +48,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import inverse_spd, solve_spd
 from uncertis.stats.distributions import StudentT
@@ -65,6 +67,7 @@ __all__ = [
 _Mat2 = tuple[tuple[float, float], tuple[float, float]]
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _check_level(level: float) -> float:
     """Validate a two-sided coverage level.
 
@@ -152,6 +155,7 @@ class ExponentialDriftFit:
     converged: bool
 
     @property
+    @_equation("EQ-MEAS-TRC-020")
     def asymptote(self) -> float:
         """Return the limit ``a + b`` of the fitted curve for large ``t``.
 
@@ -164,6 +168,7 @@ class ExponentialDriftFit:
         """
         return self.intercept + self.amplitude
 
+    @_equation("EQ-MEAS-TRC-020")
     def curve(self, time: float) -> float:
         """Return the fitted curve at one time.
 
@@ -180,6 +185,7 @@ class ExponentialDriftFit:
         t = _check_time(time)
         return self.intercept - self.amplitude * math.expm1(-self.rate * t)
 
+    @_equation("EQ-MEAS-TRC-020")
     def gradient(self, time: float) -> tuple[float, float, float]:
         """Return the gradient of the curve in ``(a, b, k)``.
 
@@ -197,6 +203,7 @@ class ExponentialDriftFit:
         decay = math.exp(-self.rate * t)
         return (1.0, -math.expm1(-self.rate * t), self.amplitude * t * decay)
 
+    @_equation("EQ-MEAS-TRC-020")
     def curve_variance(self, time: float) -> float:
         """Return the delta-method variance of the fitted curve.
 
@@ -217,6 +224,7 @@ class ExponentialDriftFit:
                 total += g[i] * self.covariance[i][j] * g[j]
         return max(total, 0.0)
 
+    @_equation("EQ-MEAS-TRC-020")
     def predict(
         self, time: float, *, level: float = 0.95, new_reading: bool = True
     ) -> ExponentialDriftPrediction:
@@ -258,6 +266,7 @@ class ExponentialDriftFit:
         )
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _check_time(time: float) -> float:
     """Validate one non-negative time.
 
@@ -280,6 +289,7 @@ def _check_time(time: float) -> float:
     return t
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _profile_fit(
     times: Sequence[float], values: Sequence[float], rate: float
 ) -> tuple[float, float, float] | None:
@@ -312,6 +322,7 @@ def _profile_fit(
     return a, b, rss
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _exp_rss(
     times: Sequence[float], values: Sequence[float], theta: Sequence[float]
 ) -> float:
@@ -336,6 +347,7 @@ def _exp_rss(
     )
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _jacobian(
     times: Sequence[float], theta: Sequence[float]
 ) -> list[tuple[float, float, float]]:
@@ -359,6 +371,7 @@ def _jacobian(
     return rows
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _normal_matrix(
     rows: Sequence[tuple[float, float, float]],
 ) -> tuple[tuple[float, ...], ...]:
@@ -379,6 +392,17 @@ def _normal_matrix(
     )
 
 
+@_equation("EQ-MEAS-TRC-020")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the QR solution of the linearized residual step. The "
+        "exponential drift model and Gauss-Newton procedure are separate."
+    ),
+)
 def fit_exponential_drift(
     times: Sequence[float],
     deviations: Sequence[float],
@@ -499,6 +523,7 @@ def fit_exponential_drift(
     )
 
 
+@_equation("EQ-MEAS-TRC-020")
 def _relative_step(delta: Sequence[float], theta: Sequence[float]) -> float:
     """Return the largest step relative to the parameter size.
 
@@ -541,6 +566,7 @@ class DriftHistory:
     deviations: tuple[float, ...]
     label: str = ""
 
+    @_equation("EQ-MEAS-TRC-021")
     def __post_init__(self) -> None:
         """Validate and freeze the sequences.
 
@@ -634,6 +660,7 @@ class HierarchicalDriftFit:
     shrinkage: tuple[_Mat2, ...]
     error_covariance: tuple[_Mat2, ...]
 
+    @_equation("EQ-MEAS-TRC-021")
     def predict(
         self, index: int, time: float, *, level: float = 0.95
     ) -> HierarchicalDriftPrediction:
@@ -663,6 +690,7 @@ class HierarchicalDriftFit:
             time, theta[0] + theta[1] * x[1], var_line, _check_level(level)
         )
 
+    @_equation("EQ-MEAS-TRC-021")
     def predict_new_instrument(
         self, time: float, *, level: float = 0.95
     ) -> HierarchicalDriftPrediction:
@@ -690,6 +718,7 @@ class HierarchicalDriftFit:
         mean = self.fixed_effects[0] + self.fixed_effects[1] * x[1]
         return self._interval(time, mean, var_line, _check_level(level))
 
+    @_equation("EQ-MEAS-TRC-021")
     def _interval(
         self, time: float, mean: float, var_line: float, level: float
     ) -> HierarchicalDriftPrediction:
@@ -721,6 +750,7 @@ class HierarchicalDriftFit:
         )
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _quad(matrix: _Mat2, x: tuple[float, float]) -> float:
     """Return the quadratic form ``x' M x`` of a 2 by 2 matrix.
 
@@ -739,6 +769,7 @@ def _quad(matrix: _Mat2, x: tuple[float, float]) -> float:
     return sum(x[i] * matrix[i][j] * x[j] for i in range(2) for j in range(2))
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _mul(a: _Mat2, b: _Mat2) -> _Mat2:
     """Multiply two 2 by 2 matrices.
 
@@ -765,6 +796,7 @@ def _mul(a: _Mat2, b: _Mat2) -> _Mat2:
     )
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _add(a: _Mat2, b: _Mat2, scale: float = 1.0) -> _Mat2:
     """Return ``a + scale b`` for 2 by 2 matrices.
 
@@ -786,6 +818,7 @@ def _add(a: _Mat2, b: _Mat2, scale: float = 1.0) -> _Mat2:
     )
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _transpose(a: _Mat2) -> _Mat2:
     """Transpose a 2 by 2 matrix.
 
@@ -802,6 +835,7 @@ def _transpose(a: _Mat2) -> _Mat2:
     return ((a[0][0], a[1][0]), (a[0][1], a[1][1]))
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _inverse(a: _Mat2) -> _Mat2:
     """Invert a 2 by 2 matrix with a positive determinant.
 
@@ -824,6 +858,7 @@ def _inverse(a: _Mat2) -> _Mat2:
     return ((a[1][1] / det, -a[0][1] / det), (-a[1][0] / det, a[0][0] / det))
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _identity_minus(a: _Mat2) -> _Mat2:
     """Return ``I - a`` for a 2 by 2 matrix.
 
@@ -840,6 +875,7 @@ def _identity_minus(a: _Mat2) -> _Mat2:
     return ((1.0 - a[0][0], -a[0][1]), (-a[1][0], 1.0 - a[1][1]))
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _project_psd(g: _Mat2) -> tuple[_Mat2, bool]:
     """Project a symmetric 2 by 2 matrix onto the semidefinite cone.
 
@@ -874,6 +910,7 @@ def _project_psd(g: _Mat2) -> tuple[_Mat2, bool]:
     return ((hi * vx * vx, hi * vx * vy), (hi * vx * vy, hi * vy * vy)), True
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _ols_line(history: DriftHistory) -> tuple[tuple[float, float], _Mat2, float]:
     """Fit one straight line and return its unscaled covariance.
 
@@ -913,6 +950,7 @@ def _ols_line(history: DriftHistory) -> tuple[tuple[float, float], _Mat2, float]
     return (a, b), inv, rss
 
 
+@_equation("EQ-MEAS-TRC-021")
 def _check_g(g: Sequence[Sequence[float]]) -> _Mat2:
     """Validate a supplied between-instrument covariance.
 
@@ -940,6 +978,9 @@ def _check_g(g: Sequence[Sequence[float]]) -> _Mat2:
     return ((m[0][0], m[0][1]), (m[1][0], m[1][1]))
 
 
+@_equation("EQ-MEAS-TRC-021")
+@_source("REF-HENDERSON-1975", where=None, relation="background")
+@_source("REF-LAIRD-WARE-1982", where=None, relation="background")
 def fit_hierarchical_drift(
     histories: Sequence[DriftHistory],
     *,

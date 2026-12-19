@@ -61,6 +61,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -143,6 +145,11 @@ _NORMAL = Normal(0.0, 1.0)
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative_real(value: object, name: str) -> float:
     """Validate a finite real number that is at least zero.
 
@@ -156,6 +163,11 @@ def _non_negative_real(value: object, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _level(value: object, name: str = "level") -> float:
     """Validate a probability level strictly inside ``(0, 1)``.
 
@@ -169,6 +181,12 @@ def _level(value: object, name: str = "level") -> float:
     return number
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count_vector(counts: Sequence[float], name: str = "counts") -> Vector:
     """Validate Poisson counts: finite non-negative integers.
 
@@ -189,6 +207,8 @@ def _count_vector(counts: Sequence[float], name: str = "counts") -> Vector:
     return tuple(values)
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def _poisson_log_likelihood(counts: Sequence[float], rates: Sequence[float]) -> float:
     """Return ``sum_i log Poisson(y_i; mu_i)`` allowing ``mu_i = 0``.
 
@@ -247,6 +267,8 @@ class PoissonScalarReference:
     boundary: bool
     zero_count_upper_limit: float | None
 
+    @_equation("EQ-INV-BENCH3-002")
+    @_source("REF-GARWOOD-1936", where=None, relation="background")
     def garwood_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the exact (Garwood) central interval for the intensity.
 
@@ -280,6 +302,8 @@ class PoissonScalarReference:
         return lower, upper
 
 
+@_equation("EQ-INV-BENCH3-002")
+@_source("REF-GARWOOD-1936", where=None, relation="background")
 def zero_count_upper_limit(exposure: float, confidence: float = 0.95) -> float:
     """Return the exact one-sided upper limit of the intensity for a zero count.
 
@@ -307,6 +331,9 @@ def zero_count_upper_limit(exposure: float, confidence: float = 0.95) -> float:
     return -math.log(1.0 - c) / t
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_equation("EQ-INV-BENCH3-002")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def poisson_scalar_reference(count: int, exposure: float) -> PoissonScalarReference:
     """Return the closed-form MLE and Fisher information of one Poisson count.
 
@@ -374,6 +401,7 @@ class PoissonEMResult:
     kkt_residual: float
 
 
+@_equation("EQ-INV-BENCH3-003")
 def _nll_gradient(operator: LinearOperator, counts: Vector, point: Vector) -> Vector:
     """Return ``A'(1 - y / (A x))``, the gradient of the negative log-likelihood.
 
@@ -393,6 +421,13 @@ def _nll_gradient(operator: LinearOperator, counts: Vector, point: Vector) -> Ve
     return tuple(operator.rmatvec(weights))
 
 
+@_equation("EQ-INV-BENCH3-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.3, Theorem 12.1",
+    review="locator_checked",
+    relation="background",
+)
 def _kkt_residual(point: Vector, gradient: Vector) -> float:
     """Return ``max_j |min(x_j, g_j)|`` (complementarity of the KKT conditions).
 
@@ -403,6 +438,7 @@ def _kkt_residual(point: Vector, gradient: Vector) -> float:
     return max(abs(min(x, g)) for x, g in zip(point, gradient, strict=True))
 
 
+@_equation("EQ-INV-BENCH3-003")
 def _uniform_start(operator: LinearOperator, counts: Vector) -> Vector:
     """Return the constant intensity whose total predicted count equals ``sum y``.
 
@@ -418,6 +454,10 @@ def _uniform_start(operator: LinearOperator, counts: Vector) -> Vector:
     return (total_counts / total_response,) * n
 
 
+@_equation("EQ-INV-BENCH3-003")
+@_source("REF-LUCY-1974", where=None, relation="background")
+@_source("REF-RICHARDSON-1972", where=None, relation="background")
+@_source("REF-SHEPP-VARDI-1982", where=None, relation="background")
 def poisson_em(
     operator: LinearOperator | Sequence[Sequence[float]],
     counts: Sequence[float],
@@ -604,6 +644,7 @@ class PoissonBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_equation("EQ-INV-BENCH3-001")
 def _sample_counts(mean_counts: Sequence[float], stream: RandomStream) -> Vector:
     """Draw independent Poisson counts, one child stream per entry.
 
@@ -617,6 +658,7 @@ def _sample_counts(mean_counts: Sequence[float], stream: RandomStream) -> Vector
     )
 
 
+@_equation("EQ-INV-BENCH3-001")
 def _dense_fisher(operator: LinearOperator, rates: Vector) -> Matrix | None:
     """Return ``A' diag(1 / mu) A`` when it is small and every rate is positive.
 
@@ -637,6 +679,8 @@ def _dense_fisher(operator: LinearOperator, rates: Vector) -> Matrix | None:
     )
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_equation("EQ-INV-BENCH3-003")
 def _poisson_reference(
     operator: LinearOperator,
     counts: Vector,
@@ -730,6 +774,9 @@ _POSITIVITY_BLURRED = (
 )
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_equation("EQ-INV-BENCH3-002")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def poisson_scalar_benchmark(
     intensity: float = 4.0,
     exposure: float = 5.0,
@@ -814,6 +861,11 @@ def poisson_scalar_benchmark(
     )
 
 
+@_equation("EQ-INV-BENCH3-001")
+@_equation("EQ-INV-BENCH3-003")
+@_equation("EQ-INV-BENCH3-004")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def poisson_image_benchmark(
     size: int = 16,
     *,
@@ -1002,6 +1054,7 @@ class GaussianConditionalReference:
     log_evidence: float
     covariance_model: str
 
+    @_equation("EQ-INV-BENCH3-006")
     def standard_deviations(self) -> Vector:
         """Return the posterior marginal standard deviations.
 
@@ -1014,6 +1067,7 @@ class GaussianConditionalReference:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.mean)))
 
+    @_equation("EQ-INV-BENCH3-006")
     def interval(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return central marginal intervals ``mu_i +- z sd_i``.
 
@@ -1037,6 +1091,11 @@ class GaussianConditionalReference:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _matrix_rows(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a finite rectangular matrix and return it as tuples.
 
@@ -1050,6 +1109,18 @@ def _matrix_rows(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     return rows
 
 
+@_equation("EQ-INV-BENCH3-006")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Appendix A.2, Eqs. (A.5)-(A.6)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gaussian block-conditioning identity for the parameter and the "
+        "observation vector."
+    ),
+)
 def gaussian_conditional_reference(
     design: Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1211,6 +1282,8 @@ class DiscrepancyBenchmark:
         default=((), (), (), ()), repr=False
     )
 
+    @_equation("EQ-INV-BENCH3-006")
+    @_equation("EQ-INV-BENCH3-007")
     def conditional_reference(
         self, model: str = "full"
     ) -> GaussianConditionalReference:
@@ -1257,6 +1330,7 @@ class DiscrepancyBenchmark:
         )
 
 
+@_equation("EQ-INV-BENCH3-005")
 def _ar1_covariance(n: int, sd: float, correlation: float) -> Matrix:
     """Return ``sd^2 rho^|i - j|``.
 
@@ -1269,6 +1343,19 @@ def _ar1_covariance(n: int, sd: float, correlation: float) -> Matrix:
     )
 
 
+@_equation("EQ-INV-BENCH3-005")
+@_equation("EQ-INV-BENCH3-006")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eq. (4.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Establishes the squared-exponential covariance used for the Gaussian "
+        "discrepancy, with a signal variance factor in the benchmark."
+    ),
+)
 def discrepancy_benchmark(
     size: int = 24,
     *,
@@ -1443,6 +1530,9 @@ class CoverageStudy:
     replicates: int
 
 
+@_equation("EQ-INV-BENCH3-007")
+@_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def discrepancy_coverage_study(
     seeds: Sequence[int] = COVERAGE_SEEDS_QUICK,
     *,
@@ -1559,6 +1649,17 @@ _KERNEL_NAMES = ("gaussian", "brownian")
 _PROFILE_NAMES = ("smooth", "bump")
 
 
+@_equation("EQ-INV-BENCH3-008")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.1, Eq. (2.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-kind Fredholm operator with a prescribed kernel. The "
+        "selectable benchmark kernel shapes are locally specified."
+    ),
+)
 def fredholm_kernel(
     name: str, *, width: float = 0.1
 ) -> Callable[[float, float], float]:
@@ -1592,6 +1693,7 @@ def fredholm_kernel(
     return lambda s, t: math.exp(-0.5 * ((s - t) / w) ** 2)
 
 
+@_equation("EQ-INV-BENCH3-008")
 def functional_truth_profile(name: str) -> Callable[[float], float]:
     """Return the analytic truth ``f(t)`` of the F01 benchmark.
 
@@ -1677,6 +1779,7 @@ class FunctionalBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_equation("EQ-INV-BENCH3-008")
 def _merged_breakpoints(edges: Sequence[float], extra: Sequence[float]) -> list[float]:
     """Return sorted breakpoints from ``edges`` plus ``extra``, deduplicated.
 
@@ -1692,6 +1795,8 @@ def _merged_breakpoints(edges: Sequence[float], extra: Sequence[float]) -> list[
     return merged
 
 
+@_equation("EQ-INV-BENCH3-008")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _quadrature(
     function: Callable[[float], float], breakpoints: Sequence[float]
 ) -> float:
@@ -1712,6 +1817,7 @@ def _quadrature(
     )
 
 
+@_equation("EQ-INV-BENCH3-008")
 def _kernel_slice(
     kernel: Callable[[float, float], float], s: float
 ) -> Callable[[float], float]:
@@ -1724,6 +1830,7 @@ def _kernel_slice(
     return lambda t: kernel(s, t)
 
 
+@_equation("EQ-INV-BENCH3-008")
 def _kernel_times(
     kernel: Callable[[float, float], float],
     s: float,
@@ -1738,6 +1845,28 @@ def _kernel_times(
     return lambda t: kernel(s, t) * profile(t)
 
 
+@_equation("EQ-INV-BENCH3-008")
+@_equation("EQ-INV-BENCH3-009")
+@_source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.2)-(2.6), p. 223",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports generation of the component Gauss quadrature rule. The "
+        "composite refinement, Fredholm kernel and benchmark target are local."
+    ),
+)
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.1, Eqs. (2.1)-(2.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-kind Fredholm problem and its matrix discretization. "
+        "Local-average targets and seeded benchmark values are local."
+    ),
+)
 def functional_benchmark(
     size: int = 32,
     observations: int = 16,
@@ -1925,6 +2054,28 @@ class FunctionalAnalysis:
     tradeoff: tuple[FunctionalTradeoff, ...]
 
 
+@_equation("EQ-INV-BENCH3-009")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Theorem 2.4.8; Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives rank truncation by SVD and rank-deficient least-squares "
+        "background. The functional averaging kernel and trade-off must be "
+        "sourced separately."
+    ),
+)
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.4 and 2.7.3, Eqs. (2.18), (2.42)-(2.45)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the truncated spectral inverse. The functional averaging kernel "
+        "and resolution trade-off are separate."
+    ),
+)
 def functional_analysis(
     problem: FunctionalBenchmark,
     *,

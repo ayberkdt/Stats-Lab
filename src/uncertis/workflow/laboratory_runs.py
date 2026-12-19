@@ -75,6 +75,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement import (
     TwoDofChain,
     heater_step_response,
@@ -125,6 +127,8 @@ STAGE_ORDER = (
 # ------------------------------------------------------------ thermal
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-WF-LAB-011")
 def _thermal_feasibility(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -160,6 +164,8 @@ def _thermal_feasibility(
     }
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-WF-LAB-011")
 def _thermal_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Issue the acquisition schedule and say whether it brackets the lag peak.
 
@@ -188,6 +194,7 @@ def _thermal_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[st
     return {"times": times, "count": len(times), "brackets_lag_peak": brackets}
 
 
+@_equation("EQ-MEAS-LAB-003")
 def _thermal_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Evaluate the node and sensor rises at the planned times.
 
@@ -216,6 +223,8 @@ def _thermal_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[st
     return {"synthetic": True, "rows": rows}
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-WF-LAB-011")
 def _thermal_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Check the energy balance at every planned time.
 
@@ -246,6 +255,7 @@ def _thermal_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str,
     }
 
 
+@_equation("EQ-MEAS-LAB-003")
 def _thermal_inference(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -272,6 +282,8 @@ def _thermal_inference(
     }
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-NUM-ODE-001")
 def _thermal_validation(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -336,6 +348,8 @@ def _thermal_validation(
     }
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-WF-LAB-011")
 def _thermal_next(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Propose the next acquisition time when the schedule misses the lag peak.
 
@@ -362,6 +376,8 @@ def _thermal_next(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[st
 # ---------------------------------------------------------------- imu
 
 
+@_equation("EQ-MEAS-LAB-001")
+@_equation("EQ-WF-LAB-012")
 def _imu_feasibility(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -386,6 +402,8 @@ def _imu_feasibility(
     return {"u_pitch_level": level.u_pitch, "u_roll_level": level.u_roll}
 
 
+@_equation("EQ-MEAS-LAB-001")
+@_equation("EQ-WF-LAB-012")
 def _imu_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Issue the abstract list of static attitudes (no rig commands).
 
@@ -410,6 +428,7 @@ def _imu_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, A
     return {"pitch_deg": pitches, "roll_deg": inputs["roll_deg"]}
 
 
+@_equation("EQ-MEAS-LAB-001")
 def _imu_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Form the noise-free accelerometer triples of the planned attitudes.
 
@@ -435,6 +454,8 @@ def _imu_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, A
     return {"synthetic": True, "rows": rows}
 
 
+@_equation("EQ-MEAS-LAB-001")
+@_equation("EQ-WF-LAB-012")
 def _imu_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Check that every triple has the magnitude of gravity.
 
@@ -460,6 +481,7 @@ def _imu_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any
     }
 
 
+@_equation("EQ-MEAS-LAB-001")
 def _imu_inference(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -495,6 +517,8 @@ def _imu_inference(
     return {"attitudes": rows}
 
 
+@_equation("EQ-MEAS-LAB-001")
+@_equation("EQ-WF-LAB-012")
 def _imu_validation(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -535,6 +559,8 @@ def _imu_validation(
     }
 
 
+@_equation("EQ-MEAS-LAB-001")
+@_equation("EQ-WF-LAB-012")
 def _imu_next(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Name the attitudes whose roll is not usable and the ones to keep.
 
@@ -562,6 +588,8 @@ def _imu_next(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, A
 # --------------------------------------------------------- structural
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_equation("EQ-WF-LAB-013")
 def _structural_feasibility(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -589,6 +617,7 @@ def _structural_feasibility(
     }
 
 
+@_equation("EQ-MEAS-LAB-002")
 def _chain(inputs: Mapping[str, Any], m2: float | None = None) -> TwoDofChain:
     """Return the chain of the inputs, optionally with another second mass.
 
@@ -611,6 +640,8 @@ def _chain(inputs: Mapping[str, Any], m2: float | None = None) -> TwoDofChain:
     )
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_equation("EQ-WF-LAB-013")
 def _structural_plan(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -636,6 +667,7 @@ def _structural_plan(
     return {"m2": inputs["m2"], "validation_m2": inputs["validation_m2"]}
 
 
+@_equation("EQ-MEAS-LAB-002")
 def _structural_data(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -661,6 +693,8 @@ def _structural_data(
     }
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_equation("EQ-WF-LAB-013")
 def _structural_qc(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -709,6 +743,13 @@ def _structural_qc(
     }
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+)
 def _structural_inference(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -734,6 +775,8 @@ def _structural_inference(
     }
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_equation("EQ-WF-LAB-013")
 def _structural_validation(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -790,6 +833,8 @@ def _structural_validation(
     }
 
 
+@_equation("EQ-MEAS-LAB-002")
+@_equation("EQ-WF-LAB-013")
 def _structural_next(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -814,6 +859,8 @@ def _structural_next(
 # ----------------------------------------------------- remote sensing
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_feasibility(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -849,6 +896,8 @@ def _pixels_feasibility(
     }
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Declare the missing or saturated pixels of the row.
 
@@ -878,6 +927,7 @@ def _pixels_plan(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str
     return {"kept": kept, "masked": masked}
 
 
+@_equation("EQ-MEAS-LAB-004")
 def _pixels_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Form the error covariance of the full pixel row.
 
@@ -903,6 +953,8 @@ def _pixels_data(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str
     return {"synthetic": True, "covariance": [list(row) for row in cov]}
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Check the covariance is symmetric with a positive diagonal.
 
@@ -924,6 +976,8 @@ def _pixels_qc(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, 
     return {"max_asymmetry": asym, "passed": asym == 0.0 and positive}
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_inference(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -955,6 +1009,8 @@ def _pixels_inference(
     }
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_validation(
     inputs: Mapping[str, Any], done: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -994,6 +1050,8 @@ def _pixels_validation(
     return out
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_equation("EQ-WF-LAB-014")
 def _pixels_next(inputs: Mapping[str, Any], done: Mapping[str, Any]) -> dict[str, Any]:
     """Say whether averaging more pixels can reach the target.
 
@@ -1148,6 +1206,7 @@ LABORATORIES: Mapping[str, LaboratorySpec] = {
 :data:`LABORATORY_VERSION`."""
 
 
+@_equation("EQ-WF-LAB-010")
 def _normalise_inputs(
     spec: LaboratorySpec, inputs: Mapping[str, Any]
 ) -> dict[str, Any]:
@@ -1230,6 +1289,7 @@ class LaboratoryWorkflow:
 
     """
 
+    @_equation("EQ-WF-LAB-010")
     def __init__(self, laboratory: str, inputs: Mapping[str, Any]) -> None:
         """Create a run in the ``draft`` state.
 
@@ -1261,6 +1321,7 @@ class LaboratoryWorkflow:
     # ---------------------------------------------------------- views
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def laboratory(self) -> str:
         """Return the laboratory identifier.
 
@@ -1271,6 +1332,7 @@ class LaboratoryWorkflow:
         return self._spec.identifier
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def inputs(self) -> dict[str, Any]:
         """Return a copy of the recorded inputs.
 
@@ -1282,6 +1344,7 @@ class LaboratoryWorkflow:
         return copy
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def state(self) -> CampaignState:
         """Return the current state.
 
@@ -1292,6 +1355,7 @@ class LaboratoryWorkflow:
         return self._state
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def events(self) -> tuple[CampaignEvent, ...]:
         """Return the events recorded so far.
 
@@ -1302,6 +1366,7 @@ class LaboratoryWorkflow:
         return tuple(self._events)
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def head_sha256(self) -> str:
         """Return the hash of the last event (the configuration hash if none).
 
@@ -1314,6 +1379,7 @@ class LaboratoryWorkflow:
         return self._configuration_sha256
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def configuration_sha256(self) -> str:
         """Return the SHA-256 of the laboratory, version and inputs.
 
@@ -1324,6 +1390,7 @@ class LaboratoryWorkflow:
         return self._configuration_sha256
 
     @property
+    @_equation("EQ-WF-LAB-010")
     def fingerprint(self) -> str:
         """Return the reproducibility fingerprint of the run so far.
 
@@ -1345,6 +1412,7 @@ class LaboratoryWorkflow:
             )
         )
 
+    @_equation("EQ-WF-LAB-010")
     def result(self, kind: str) -> dict[str, Any]:
         """Return the current result of a stage.
 
@@ -1366,6 +1434,7 @@ class LaboratoryWorkflow:
 
     # ------------------------------------------------------- engine
 
+    @_equation("EQ-WF-LAB-010")
     def _append(
         self, kind: str, after: CampaignState, payload: Mapping[str, Any]
     ) -> CampaignEvent:
@@ -1396,6 +1465,7 @@ class LaboratoryWorkflow:
         self._state = after
         return event
 
+    @_equation("EQ-WF-LAB-010")
     def _require(self, kind: str, target: CampaignState) -> None:
         """Refuse a move the state machine does not allow.
 
@@ -1416,6 +1486,7 @@ class LaboratoryWorkflow:
                 f"{kind} is not allowed in the state {self._state!s}"
             )
 
+    @_equation("EQ-WF-LAB-010")
     def _stage(
         self,
         kind: str,
@@ -1461,6 +1532,7 @@ class LaboratoryWorkflow:
         copy: dict[str, Any] = json.loads(canonical_json(result))
         return copy
 
+    @_equation("EQ-WF-LAB-010")
     def _laboratory_stage(self, kind: str, target: CampaignState) -> dict[str, Any]:
         """Run a stage defined by the laboratory.
 
@@ -1482,6 +1554,7 @@ class LaboratoryWorkflow:
 
     # -------------------------------------------------------- stages
 
+    @_equation("EQ-WF-LAB-010")
     def assess_feasibility(self) -> dict[str, Any]:
         """Check the inputs and compute what the plan needs (``feasibility``).
 
@@ -1494,6 +1567,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("feasibility", _S.FEASIBILITY_ASSESSED)
 
+    @_equation("EQ-WF-LAB-010")
     def register_protocol(self, *, approved_by: str) -> dict[str, Any]:
         """Register the protocol; a named person approves it.
 
@@ -1533,6 +1607,7 @@ class LaboratoryWorkflow:
             "protocol", _S.PROTOCOL_REGISTERED, {"approved_by": approved_by}, compute
         )
 
+    @_equation("EQ-WF-LAB-010")
     def issue_plan(self) -> dict[str, Any]:
         """Issue the plan (``plan``); a plan is not performed until ingested.
 
@@ -1545,6 +1620,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("plan", _S.PLAN_ISSUED)
 
+    @_equation("EQ-WF-LAB-010")
     def ingest(self) -> dict[str, Any]:
         """Produce the laboratory's synthetic data (``data``).
 
@@ -1557,6 +1633,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("data", _S.DATA_INGESTED)
 
+    @_equation("EQ-WF-LAB-010")
     def review_quality(self) -> dict[str, Any]:
         """Run the laboratory's quality check (``qc``).
 
@@ -1569,6 +1646,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("qc", _S.QC_REVIEWED)
 
+    @_equation("EQ-WF-LAB-010")
     def infer(self) -> dict[str, Any]:
         """Run the laboratory's inference (``inference``).
 
@@ -1581,6 +1659,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("inference", _S.INFERENCE_COMPLETE)
 
+    @_equation("EQ-WF-LAB-010")
     def validate(self) -> dict[str, Any]:
         """Run the laboratory's independent check (``validation``).
 
@@ -1593,6 +1672,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("validation", _S.VALIDATION_EVALUATED)
 
+    @_equation("EQ-WF-LAB-010")
     def record_decision(self, *, decided_by: str, text: str) -> dict[str, Any]:
         """Record a decision made by a named person (``decision``).
 
@@ -1634,6 +1714,7 @@ class LaboratoryWorkflow:
             compute,
         )
 
+    @_equation("EQ-WF-LAB-010")
     def propose_next(self) -> dict[str, Any]:
         """Propose the next step (``next``).
 
@@ -1646,6 +1727,7 @@ class LaboratoryWorkflow:
         """
         return self._laboratory_stage("next", _S.NEXT_PLAN_PROPOSED)
 
+    @_equation("EQ-WF-LAB-010")
     def _terminal(
         self, kind: str, target: CampaignState, args: Mapping[str, Any]
     ) -> None:
@@ -1683,6 +1765,7 @@ class LaboratoryWorkflow:
 
         self._stage(kind, target, args, compute)
 
+    @_equation("EQ-WF-LAB-010")
     def close(self, reason: str) -> None:
         """Close the run.
 
@@ -1695,6 +1778,7 @@ class LaboratoryWorkflow:
         """
         self._terminal("close", _S.CLOSED, {"reason": reason})
 
+    @_equation("EQ-WF-LAB-010")
     def abort(self, reason: str, *, by: str) -> None:
         """Abort the run; a named person does it.
 
@@ -1708,6 +1792,7 @@ class LaboratoryWorkflow:
         """
         self._terminal("abort", _S.ABORTED, {"reason": reason, "by": by})
 
+    @_equation("EQ-WF-LAB-010")
     def fail(self, reason: str) -> None:
         """Record a failure of the current stage.
 
@@ -1720,6 +1805,7 @@ class LaboratoryWorkflow:
         """
         self._terminal("fail", _S.FAILED, {"reason": reason})
 
+    @_equation("EQ-WF-LAB-010")
     def retry(self) -> None:
         """Return from ``failed`` to the state the failure left.
 
@@ -1739,6 +1825,7 @@ class LaboratoryWorkflow:
 
     # --------------------------------------------------- persistence
 
+    @_equation("EQ-WF-LAB-010")
     def to_dict(self) -> dict[str, Any]:
         """Return the record as a JSON-safe mapping.
 
@@ -1758,6 +1845,7 @@ class LaboratoryWorkflow:
             "fingerprint": self.fingerprint,
         }
 
+    @_equation("EQ-WF-LAB-010")
     def to_json(self) -> str:
         """Return the record as deterministic JSON (sorted keys).
 
@@ -1769,6 +1857,7 @@ class LaboratoryWorkflow:
             json.loads(canonical_json(self.to_dict())), sort_keys=True, indent=2
         )
 
+    @_equation("EQ-WF-LAB-010")
     def export_record(self, path: str | Path) -> Path:
         """Write the JSON record to ``path``.
 
@@ -1786,6 +1875,7 @@ class LaboratoryWorkflow:
         target.write_text(self.to_json() + "\n", encoding="utf-8", newline="\n")
         return target
 
+    @_equation("EQ-WF-LAB-010")
     def export_report(self, path: str | Path) -> Path:
         """Write the Markdown report to ``path``.
 
@@ -1804,6 +1894,7 @@ class LaboratoryWorkflow:
         return target
 
     @classmethod
+    @_equation("EQ-WF-LAB-010")
     def from_json(cls, text: str) -> Self:
         """Resume a run from its record by replaying every stage.
 
@@ -1846,6 +1937,7 @@ class LaboratoryWorkflow:
             raise CampaignIntegrityError("fingerprint mismatch")
         return run
 
+    @_equation("EQ-WF-LAB-010")
     def _replay(self, stored: Mapping[str, Any]) -> None:
         """Call the stage that wrote a stored event.
 
@@ -1897,6 +1989,12 @@ class LaboratoryWorkflow:
                 f"event {stored.get('sequence')} does not replay: {error}"
             ) from error
 
+    @_equation("EQ-WF-LAB-010")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_markdown(self) -> str:
         """Return the report: findings first, then inputs, stages and history.
 

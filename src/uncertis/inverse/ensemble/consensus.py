@@ -36,6 +36,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -117,6 +119,7 @@ class ConsensusSamplingResult:
     seed: int
 
     @property
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def ensemble_size(self) -> int:
         """Return the number of ensemble members ``J``.
 
@@ -126,6 +129,8 @@ class ConsensusSamplingResult:
         """
         return len(self.ensemble)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return the final ensemble mean of ``theta`` keyed by name.
 
@@ -143,6 +148,8 @@ class ConsensusSamplingResult:
             dict(zip(self.parameter_names, self.mean_history[-1], strict=True))
         )
 
+    @_equation("EQ-INV-CBS-003")
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``theta`` (divisor ``J - 1``).
 
@@ -162,6 +169,8 @@ class ConsensusSamplingResult:
         """
         return _covariance(self.ensemble)
 
+    @_equation("EQ-INV-CBS-003")
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def standard_covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``u`` (divisor ``J - 1``).
 
@@ -177,6 +186,7 @@ class ConsensusSamplingResult:
         """
         return _covariance(self.standard_ensemble)
 
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return the final members keyed by parameter name.
 
@@ -192,6 +202,7 @@ class ConsensusSamplingResult:
             for member in self.ensemble
         )
 
+    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
     def summary(self) -> str:
         """Return a one-paragraph description of the run.
 
@@ -232,6 +243,10 @@ class ConsensusSamplingResult:
         return text
 
 
+@_equation("EQ-INV-CBS-001")
+@_equation("EQ-INV-CBS-002")
+@_equation("EQ-INV-CBS-003")
+@_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
 def consensus_based_sampling(
     problem: CalibrationProblem,
     *,
@@ -441,6 +456,7 @@ def consensus_based_sampling(
     )
 
 
+@_equation("EQ-INV-CBS-001")
 def _weights(potentials: Sequence[float], beta: float) -> tuple[Vector, float]:
     """Return normalized weights ``exp(-beta Phi_j)`` and ``1 / sum w_j^2``.
 
@@ -458,6 +474,8 @@ def _weights(potentials: Sequence[float], beta: float) -> tuple[Vector, float]:
     return weights, 1.0 / math.fsum(w * w for w in weights)
 
 
+@_equation("EQ-INV-CBS-001")
+@_equation("EQ-INV-CBS-003")
 def _tempered_weights(
     potentials: Sequence[float], beta_max: float, target: float
 ) -> tuple[float, Vector, float]:
@@ -494,6 +512,9 @@ def _tempered_weights(
     return low, weights, effective
 
 
+@_equation("EQ-INV-CBS-001")
+@_equation("EQ-INV-CBS-002")
+@_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
 def _consensus_update(
     members: Sequence[Vector],
     weights: Vector,

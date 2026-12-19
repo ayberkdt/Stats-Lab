@@ -39,6 +39,8 @@ from itertools import product
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -90,6 +92,11 @@ Matrix = tuple[tuple[float, ...], ...]
 MIN_SAMPLE = 20
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_probability(value: float, name: str = "probability") -> float:
     """Return a probability strictly between 0 and 1.
 
@@ -134,6 +141,7 @@ class ArcsineLaw:
     center: float
     halfwidth: float
 
+    @_equation("EQ-MEAS-GUM-011")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -150,6 +158,7 @@ class ArcsineLaw:
             raise ValueError("halfwidth must be positive")
 
     @property
+    @_equation("EQ-MEAS-GUM-011")
     def variance(self) -> float:
         """Return the variance ``a^2 / 2``.
 
@@ -162,6 +171,7 @@ class ArcsineLaw:
         """
         return 0.5 * self.halfwidth**2
 
+    @_equation("EQ-MEAS-GUM-011")
     def quantile(self, probability: float) -> float:
         """Return the quantile ``center - a cos(pi p)``.
 
@@ -178,6 +188,8 @@ class ArcsineLaw:
         p = require_probability(probability, name="probability")
         return self.center - self.halfwidth * math.cos(math.pi * p)
 
+    @_equation("EQ-MEAS-GUM-011")
+    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -223,6 +235,7 @@ class CurvilinearTrapezoid:
     upper: float
     edge: float
 
+    @_equation("EQ-MEAS-GUM-011")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -242,6 +255,7 @@ class CurvilinearTrapezoid:
             raise ValueError("edge must lie in [0, (upper - lower) / 2]")
 
     @property
+    @_equation("EQ-MEAS-GUM-011")
     def center(self) -> float:
         """Return the mean ``(a + b) / 2``.
 
@@ -255,6 +269,8 @@ class CurvilinearTrapezoid:
         return 0.5 * (self.lower + self.upper)
 
     @property
+    @_equation("EQ-MEAS-GUM-011")
+    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
     def variance(self) -> float:
         """Return the variance ``(b - a)^2 / 12 + d^2 / 9`` (JCGM 101 Eq. 4).
 
@@ -267,6 +283,7 @@ class CurvilinearTrapezoid:
         """
         return (self.upper - self.lower) ** 2 / 12.0 + self.edge**2 / 9.0
 
+    @_equation("EQ-MEAS-GUM-011")
     def _half_mass(self, z: float) -> float:
         """Return the probability of ``[0, z]`` about the center, ``z >= 0``.
 
@@ -303,6 +320,7 @@ class CurvilinearTrapezoid:
             return z * math.log(w_hi / w_lo) / (4.0 * d)
         return (flat + primitive(z) - primitive(w_lo)) / (4.0 * d)
 
+    @_equation("EQ-MEAS-GUM-011")
     def cdf(self, x: float) -> float:
         """Return the distribution function.
 
@@ -320,6 +338,7 @@ class CurvilinearTrapezoid:
         mass = self._half_mass(abs(z))
         return 0.5 + mass if z >= 0.0 else 0.5 - mass
 
+    @_equation("EQ-MEAS-GUM-011")
     def quantile(self, probability: float) -> float:
         """Return the quantile by bisection of :meth:`cdf`.
 
@@ -343,6 +362,8 @@ class CurvilinearTrapezoid:
                 hi = mid
         return 0.5 * (lo + hi)
 
+    @_equation("EQ-MEAS-GUM-011")
+    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -369,6 +390,17 @@ class CurvilinearTrapezoid:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-011")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E22, p. 70; Example E32, p. 87",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Explicitly uses a shifted Student-t distribution rescaled to a "
+        "prescribed standard deviation. The function computes that rescaling."
+    ),
+)
 def scaled_student_t(dof: float, mean: float, standard_deviation: float) -> StudentT:
     """Return the t law with a given mean and standard deviation.
 
@@ -405,6 +437,26 @@ def scaled_student_t(dof: float, mean: float, standard_deviation: float) -> Stud
     )
 
 
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The source supplies the existence condition for the assigned Student-t "
+        "variance."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 5.3.2.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The multivariate t covariance is defined only when the degrees of "
+        "freedom exceed two."
+    ),
+)
 def moments_exist(dof: float) -> bool:
     """Return whether a t law with ``dof`` degrees of freedom has a variance.
 
@@ -424,6 +476,16 @@ def moments_exist(dof: float) -> bool:
     return require_finite_real(dof, name="dof") > 2.0
 
 
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6.4.9 states moment conditions for individual"
+        " distributions. A minimum-over-inputs diagnostic was not located."
+    ),
+)
 def smallest_degrees_of_freedom(laws: Sequence[object]) -> float | None:
     """Return the smallest ``nu`` among input laws that carry one.
 
@@ -451,6 +513,14 @@ def smallest_degrees_of_freedom(laws: Sequence[object]) -> float | None:
 # ---------------------------------------------------------------- sampling
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.3",
+    review="locator_checked",
+    relation="background",
+    note="Directly draws independent input quantities from their assigned PDFs.",
+)
 def draw_independent(
     laws: Sequence[Any], size: int, seed: int | RandomStream
 ) -> list[tuple[float, ...]]:
@@ -484,6 +554,17 @@ def draw_independent(
     return [tuple(column[t] for column in columns) for t in range(m)]
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 5.3.1 and 7.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Documents normal vector input and the sampling reference; treatment of "
+        "semidefinite covariance is local."
+    ),
+)
 def draw_multivariate_normal(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -526,6 +607,18 @@ def draw_multivariate_normal(
     return out
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_equation("EQ-MEAS-GUM-014")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 5.3.2.4 and 7.3.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "A multivariate Gaussian draw is scaled using an independent "
+        "chi-squared draw."
+    ),
+)
 def draw_multivariate_t(
     location: Sequence[float],
     scale_matrix: Sequence[Sequence[float]],
@@ -646,6 +739,7 @@ class SampleSummary:
     columns: tuple[tuple[float, ...], ...]
 
     @property
+    @_equation("EQ-MEAS-GUM-007")
     def retained_fraction(self) -> float:
         """Return the fraction of draws that entered the summary.
 
@@ -660,6 +754,7 @@ class SampleSummary:
         return self.retained / self.draws
 
 
+@_equation("EQ-MEAS-GUM-007")
 def _as_floats(output: object) -> tuple[float, ...]:
     """Return a model output as a tuple of floats.
 
@@ -678,6 +773,7 @@ def _as_floats(output: object) -> tuple[float, ...]:
     return (float(output),)  # type: ignore[arg-type]
 
 
+@_equation("EQ-MEAS-GUM-007")
 def _quantile_sorted(ordered: Sequence[float], probability: float) -> float:
     """Return the linearly interpolated quantile of sorted values.
 
@@ -699,6 +795,27 @@ def _quantile_sorted(ordered: Sequence[float], probability: float) -> float:
     return ordered[k] + (h - k) * (ordered[k + 1] - ordered[k])
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.4-7.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports pointwise evaluation and scalar summary; vector covariance is "
+        "handled in Supplement 2."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.4.1 and 7.6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Evaluate the model on each input vector and retain covariance among "
+        "output coordinates."
+    ),
+)
 def propagate_samples(
     model: Callable[[Sequence[float]], Any],
     points: Sequence[Sequence[float]],
@@ -825,6 +942,27 @@ def propagate_samples(
     )
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.3-7.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports independent sampling and model evaluation; vector-specific "
+        "covariance is in Supplement 2."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.3.1, 7.4.1 and 7.6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Independent input draws produce vectors whose mean and covariance "
+        "summarize the output."
+    ),
+)
 def monte_carlo_vector(
     model: Callable[[Sequence[float]], Any],
     laws: Sequence[Any],
@@ -865,6 +1003,8 @@ def monte_carlo_vector(
     )
 
 
+@_equation("EQ-MEAS-GUM-007")
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def batch_standard_deviations(
     values: Sequence[float], batches: int
 ) -> tuple[float, ...]:
@@ -930,6 +1070,7 @@ class DensityRegion:
     upper: float
 
     @property
+    @_equation("EQ-MEAS-GUM-008")
     def components(self) -> int:
         """Return the number of disjoint intervals.
 
@@ -942,6 +1083,7 @@ class DensityRegion:
         """
         return len(self.intervals)
 
+    @_equation("EQ-MEAS-GUM-008")
     def contains(self, value: float) -> bool:
         """Return whether ``value`` lies in the region.
 
@@ -958,6 +1100,17 @@ class DensityRegion:
         return any(lo <= value <= hi for lo, hi in self.intervals)
 
 
+@_equation("EQ-MEAS-GUM-008")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Section 8(c), p. 26; Example E11, Exhibit 17, p. 46",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes shortest coverage sets and illustrates disconnected regions "
+        "for a bimodal density. The smoothed histogram algorithm is local."
+    ),
+)
 def highest_density_region(
     values: Sequence[float],
     probability: float,
@@ -1051,6 +1204,7 @@ def highest_density_region(
 # -------------------------------------------------------- joint coverage
 
 
+@_equation("EQ-MEAS-GUM-009")
 def _mahalanobis_squared(
     columns: Sequence[Sequence[float]],
 ) -> tuple[list[float], Matrix, list[float]]:
@@ -1124,6 +1278,17 @@ class JointCoverageFactors:
     correlation: Matrix
 
 
+@_equation("EQ-MEAS-GUM-009")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.7.2-7.7.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Both coverage constructions use quantiles of radii over common vector "
+        "trials."
+    ),
+)
 def joint_coverage_factors(
     columns: Sequence[Sequence[float]], probability: float = 0.95
 ) -> JointCoverageFactors:
@@ -1166,6 +1331,17 @@ def joint_coverage_factors(
     )
 
 
+@_equation("EQ-MEAS-GUM-009")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 6.5.2.3(b) and 6.5.3(b), Eq. (19)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Bonferroni marginal coverage determines the dimension-dependent normal "
+        "factor."
+    ),
+)
 def bonferroni_box_factor(probability: float, dimension: int) -> float:
     """Return the Bonferroni box factor of JCGM 102 clause 6.5.2.3.
 
@@ -1186,6 +1362,17 @@ def bonferroni_box_factor(probability: float, dimension: int) -> float:
     return _NORMAL.inv_cdf(1.0 - (1.0 - p) / (2.0 * m))
 
 
+@_equation("EQ-MEAS-GUM-009")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 6.5.2.3(b) and 9.2.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The probability is joint Gaussian mass inside the rectangular coverage "
+        "region discussed there."
+    ),
+)
 def bivariate_normal_box_probability(halfwidth: float, correlation: float) -> float:
     """Return ``P(|Z1| <= k, |Z2| <= k)`` for standard bivariate normal ``Z``.
 
@@ -1226,6 +1413,17 @@ def bivariate_normal_box_probability(halfwidth: float, correlation: float) -> fl
     return float(integrate(integrand, -k, k, rel_tol=1e-13).value)
 
 
+@_equation("EQ-MEAS-GUM-009")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 6.5.2.3(b) and 9.2.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source describes a bivariate hyper-rectangle prescribed by its "
+        "coverage; the inversion routine is local."
+    ),
+)
 def bivariate_normal_box_factor(probability: float, correlation: float) -> float:
     """Return the box half-width ``k`` with the stated bivariate normal coverage.
 
@@ -1279,6 +1477,17 @@ class GaussianSummaryCheck:
     valid: bool
 
 
+@_equation("EQ-MEAS-GUM-009")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 6.5.2.3 and 8",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gaussian coverage regions are compared with Monte Carlo output under "
+        "the validation procedure."
+    ),
+)
 def gaussian_summary_check(
     columns: Sequence[Sequence[float]],
     probability: float = 0.95,
@@ -1348,6 +1557,18 @@ class SignedRankInterval:
     count: int
 
 
+@_equation("EQ-MEAS-GUM-019")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E2, p. 30",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Names and applies the Wilcoxon interval. It does not give the "
+        "Walsh-average order statistics or critical index calculation."
+    ),
+)
+@_source("REF-WILCOXON-1945", where=None, relation="background")
 def signed_rank_interval(
     values: Sequence[float], probability: float = 0.95
 ) -> SignedRankInterval:
@@ -1406,6 +1627,17 @@ def signed_rank_interval(
 # ------------------------------------------------------- exact oracles
 
 
+@_equation("EQ-MEAS-GUM-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 9.2.3-9.2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Documents additive examples with rectangular inputs; the general "
+        "closed form is a local extension."
+    ),
+)
 def uniform_sum_cdf(halfwidths: Sequence[float], x: float) -> float:
     """Return the distribution function of a sum of centred rectangular inputs.
 
@@ -1447,6 +1679,17 @@ def uniform_sum_cdf(halfwidths: Sequence[float], x: float) -> float:
     return min(max(math.fsum(terms) / scale, 0.0), 1.0)
 
 
+@_equation("EQ-MEAS-GUM-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 5.3.2 and 9.2.3-9.2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines quantiles through the output distribution and gives additive "
+        "rectangular examples; the general solver is local."
+    ),
+)
 def uniform_sum_quantile(halfwidths: Sequence[float], probability: float) -> float:
     """Return the quantile of a sum of centred rectangular inputs.
 
@@ -1473,6 +1716,18 @@ def uniform_sum_quantile(halfwidths: Sequence[float], probability: float) -> flo
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-GUM-012")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Annex C.2.4, Eq. (C.2), Note 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies the Rice marginal and parameters; the closed-form moment "
+        "formula is not supplied there."
+    ),
+)
+@_source("REF-RICE-1945", where=None, relation="background")
 def rice_moments(nu: float, sigma: float) -> tuple[float, float]:
     """Return the mean and standard deviation of a Rice-distributed magnitude.
 
@@ -1566,6 +1821,17 @@ class IntervalComparison:
     significant_digits: int
 
 
+@_equation("EQ-MEAS-GUM-015")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.9.2 and 8.1.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The two discrepancies of corresponding endpoints are individually "
+        "compared with tolerance."
+    ),
+)
 def compare_intervals(
     estimate: float,
     standard_uncertainty: float,

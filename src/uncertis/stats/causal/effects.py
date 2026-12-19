@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.inference import (
@@ -55,6 +57,11 @@ class PositivityWarning(UserWarning):
     """
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _binary_treatment(treatment: Iterable[object], size: int) -> tuple[int, ...]:
     """Validate a 0/1 treatment vector with both arms present.
 
@@ -87,6 +94,11 @@ def _binary_treatment(treatment: Iterable[object], size: int) -> tuple[int, ...]
     return indicators
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _prepare(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -120,6 +132,7 @@ def _prepare(
     return rows, t, y
 
 
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 def _with_intercept(rows: Matrix) -> Matrix:
     """Prepend a column of ones.
 
@@ -136,6 +149,7 @@ def _with_intercept(rows: Matrix) -> Matrix:
     return tuple((1.0, *row) for row in rows)
 
 
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 16", relation="background")
 def _check_trim(trim: float | None) -> float | None:
     """Validate a trimming threshold.
 
@@ -176,6 +190,10 @@ class PropensityModel:
     fit: GLMResult
 
 
+@_equation("EQ-CAUSAL-PS-001")
+@_equation("EQ-GLM-IRLS-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 4", relation="background")
+@_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
 def fit_propensity_scores(
     covariates: Iterable[Iterable[object]], treatment: Iterable[object]
 ) -> PropensityModel:
@@ -207,6 +225,9 @@ def fit_propensity_scores(
     return PropensityModel(scores=fit.fitted_values, fit=fit)
 
 
+@_equation("EQ-CAUSAL-PS-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 12", relation="background")
+@_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
 def _propensity(
     rows: Matrix, t: tuple[int, ...], supplied: Iterable[object] | None
 ) -> Vector:
@@ -256,6 +277,9 @@ def _propensity(
     return scores
 
 
+@_equation("EQ-LM-OLS-001")
+@_equation("EQ-LM-PRED-001")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 def _arm_models(
     rows: Matrix, t: tuple[int, ...], y: Vector
 ) -> tuple[Vector, Vector, LinearModelResult, LinearModelResult]:
@@ -300,6 +324,7 @@ def _arm_models(
     )
 
 
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the standard error ``sd / sqrt(n)``.
 
@@ -353,6 +378,7 @@ class EffectEstimate:
     propensity_scores: Vector | None = None
     weights: Vector | None = None
 
+    @_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
     def confidence_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the Wald interval ``estimate +- z se``.
 
@@ -380,6 +406,9 @@ class EffectEstimate:
         )
 
 
+@_equation("EQ-CAUSAL-REG-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 12", relation="background")
 def estimate_regression_adjustment(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -426,6 +455,7 @@ def estimate_regression_adjustment(
     )
 
 
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 16", relation="background")
 def _trim_mask(scores: Vector, trim: float | None) -> tuple[bool, ...]:
     """Return which units keep ``trim <= e <= 1 - trim``.
 
@@ -445,6 +475,11 @@ def _trim_mask(scores: Vector, trim: float | None) -> tuple[bool, ...]:
     return tuple(trim <= e <= 1.0 - trim for e in scores)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _kept(
     keep: tuple[bool, ...], *columns: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -467,6 +502,12 @@ def _kept(
     )
 
 
+@_equation("EQ-CAUSAL-IPW-001")
+@_equation("EQ-CAUSAL-PS-001")
+@_equation("EQ-CAUSAL-SW-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 12", relation="background")
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 16", relation="background")
+@_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
 def estimate_ipw(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -584,6 +625,12 @@ def estimate_ipw(
     )
 
 
+@_equation("EQ-CAUSAL-AIPW-001")
+@_equation("EQ-CAUSAL-PS-001")
+@_equation("EQ-CAUSAL-REG-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 12", relation="background")
+@_source("REF-ROBINS-ROTNITZKY-ZHAO-1994", where=None, relation="background")
 def estimate_aipw(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -677,6 +724,10 @@ def estimate_aipw(
     )
 
 
+@_equation("EQ-INF-BOOT-001")
+@_equation("EQ-INF-BOOT-002")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapters 6 and 13", relation="background")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
 def bootstrap_effect(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -824,6 +875,7 @@ class BalanceTable:
     weighted: bool
 
     @property
+    @_source("REF-IMBENS-RUBIN-2015", where="Chapter 14", relation="background")
     def max_absolute_difference(self) -> float:
         """Return the largest absolute standardized difference.
 
@@ -837,6 +889,8 @@ class BalanceTable:
         return max(abs(row.standardized_difference) for row in self.covariates)
 
 
+@_equation("EQ-CAUSAL-SMD-001")
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 14", relation="background")
 def standardized_mean_differences(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],

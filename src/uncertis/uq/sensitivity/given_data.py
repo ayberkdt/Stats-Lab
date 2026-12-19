@@ -28,6 +28,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -63,6 +65,7 @@ class GivenDataSensitivityResult:
     output_variance: float
     classes_used: tuple[int, ...] = ()
 
+    @_equation("EQ-SENS-GIVEN-001")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> corrected first-order index``.
 
@@ -73,6 +76,10 @@ class GivenDataSensitivityResult:
         return dict(zip(self.input_names, self.first_order, strict=True))
 
 
+@_equation("EQ-SENS-GIVEN-001")
+@_source("REF-KELLEY-1935", where=None, relation="background")
+@_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def given_data_first_order(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

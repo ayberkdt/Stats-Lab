@@ -88,6 +88,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
@@ -112,6 +113,7 @@ _SCALE_MESSAGE = (
 )
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a non-empty vector of finite floats.
 
@@ -135,6 +137,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _rows(values: Sequence[object], name: str) -> Matrix:
     """Return rows of finite floats; scalars are rows of one column.
 
@@ -165,6 +168,7 @@ def _rows(values: Sequence[object], name: str) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
     """Return a symmetric matrix of the stated order.
 
@@ -197,6 +201,7 @@ def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matri
     return rows
 
 
+@_equation("EQ-MEAS-CAL-114")
 def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     """Return ``L z`` for standard normal ``z`` and a lower factor ``L``.
 
@@ -217,6 +222,7 @@ def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _checked_factor(matrix: Matrix, label: str) -> Matrix:
     """Return the Cholesky factor of a covariance or refuse it as singular.
 
@@ -251,6 +257,7 @@ def _checked_factor(matrix: Matrix, label: str) -> Matrix:
     return lower
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _mean_and_scatter(rows: Matrix) -> tuple[Vector, Matrix]:
     """Return the mean and the sum of squares and products of replicates.
 
@@ -281,6 +288,7 @@ def _mean_and_scatter(rows: Matrix) -> tuple[Vector, Matrix]:
     return mean, scatter
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _all_finite(*groups: Sequence[Sequence[float]]) -> bool:
     """Return whether every entry of the matrices is finite.
 
@@ -297,6 +305,7 @@ def _all_finite(*groups: Sequence[Sequence[float]]) -> bool:
     return all(math.isfinite(v) for g in groups for row in g for v in row)
 
 
+@_equation("EQ-MEAS-CAL-111")
 def _flatten(gain: Matrix, offset: Vector) -> Vector:
     """Stack the channels, each as its gains followed by its offset.
 
@@ -363,6 +372,7 @@ class SeparateCovarianceFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-111")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -373,6 +383,7 @@ class SeparateCovarianceFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-111")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -382,6 +393,7 @@ class SeparateCovarianceFit:
         """
         return len(self.gain[0])
 
+    @_equation("EQ-MEAS-CAL-111")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a reference vector.
 
@@ -405,6 +417,7 @@ class SeparateCovarianceFit:
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _read_standards(
     x: Sequence[object], readings: Sequence[Sequence[object]]
 ) -> tuple[Matrix, tuple[Matrix, ...]]:
@@ -436,6 +449,7 @@ def _read_standards(
     return xs, groups
 
 
+@_equation("EQ-MEAS-CAL-110")
 def _pooled(
     groups: Sequence[Matrix], scatters: Sequence[Matrix], label: str
 ) -> tuple[Matrix, Matrix]:
@@ -463,6 +477,8 @@ def _pooled(
     return pooled, _checked_factor(pooled, label)
 
 
+@_equation("EQ-MEAS-CAL-110")
+@_equation("EQ-MEAS-CAL-111")
 def separate_covariance_fit(
     x: Sequence[object],
     readings: Sequence[Sequence[object]],
@@ -528,6 +544,8 @@ def separate_covariance_fit(
         raise ValueError("the readings are too large or too small to fit") from exc
 
 
+@_equation("EQ-MEAS-CAL-110")
+@_equation("EQ-MEAS-CAL-111")
 def _fit_core(
     xs: Matrix,
     groups: tuple[Matrix, ...],
@@ -668,6 +686,7 @@ class EqualCovarianceTest:
     n: int
     degrees_of_freedom_total: int
 
+    @_equation("EQ-MEAS-CAL-113")
     def rejects(self, level: float = 0.05) -> bool:
         """Return whether equal covariances are rejected at a level.
 
@@ -690,6 +709,7 @@ class EqualCovarianceTest:
         return self.p_value <= lv
 
 
+@_equation("EQ-MEAS-CAL-113")
 def _lr_statistic(scatters: Sequence[Matrix], nus: Sequence[int], p: int) -> float:
     """Return ``nu ln det S_p - sum nu_j ln det S_j`` from the scatters.
 
@@ -738,6 +758,7 @@ def _lr_statistic(scatters: Sequence[Matrix], nus: Sequence[int], p: int) -> flo
     return max(nu * logdet(pooled) - math.fsum(parts), 0.0)
 
 
+@_equation("EQ-MEAS-CAL-113")
 def equal_covariance_test(
     readings: Sequence[Sequence[object]],
     *,
@@ -840,6 +861,9 @@ def equal_covariance_test(
     )
 
 
+@_equation("EQ-MEAS-CAL-061")
+@_equation("EQ-MEAS-CAL-112")
+@_equation("EQ-MEAS-CAL-114")
 def separate_gain_inverse_prediction(
     fit: SeparateCovarianceFit,
     y_new: Sequence[float] | None = None,
@@ -976,6 +1000,7 @@ class SeparateCovarianceCoverageStudy:
     replicates: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-CAL-114")
 def separate_covariance_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

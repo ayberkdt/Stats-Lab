@@ -42,6 +42,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.systems.structure import SystemStructure
 
 
@@ -82,6 +84,8 @@ class ImportanceMeasures:
     unreliability_if_perfect: float
 
 
+@_equation("EQ-SYS-IMP-001")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 def _ratio(numerator: float, denominator: float) -> float | None:
     """Return a non-negative ratio with explicit undefined cases.
 
@@ -102,6 +106,8 @@ def _ratio(numerator: float, denominator: float) -> float | None:
     return math.inf if numerator > 0.0 else None
 
 
+@_equation("EQ-SYS-IMP-001")
+@_source("REF-BIRNBAUM-1969", where=None, relation="background")
 def structural_importance(structure: SystemStructure) -> Mapping[str, float]:
     """Return Birnbaum's structural importance of every component.
 
@@ -128,6 +134,14 @@ def structural_importance(structure: SystemStructure) -> Mapping[str, float]:
     )
 
 
+@_equation("EQ-SYS-BDD-002")
+@_equation("EQ-SYS-IMP-001")
+@_equation("EQ-SYS-IMP-002")
+@_source("REF-BIRNBAUM-1969", where=None, relation="background")
+@_source("REF-FUSSELL-1975", where=None, relation="background")
+@_source("REF-LAMBERT-1975", where=None, relation="background")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
+@_source("REF-RAUZY-1993", where=None, relation="background")
 def importance_measures(
     structure: SystemStructure,
     reliabilities: Mapping[str, float],

@@ -71,6 +71,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.inverse._shared import is_finite as _all_finite
 from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward, ModelCounts
@@ -90,6 +92,11 @@ _DEFAULT_FD_STEP: float = float(_EPS ** (1.0 / 3.0))
 _DEFAULT_THRESHOLD = {"huber": 1.345, "cauchy": 2.385}
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vec(values: object, size: int, name: str, *, infinite: bool = False) -> Vector:
     """Validate a real vector of a given length.
 
@@ -127,6 +134,11 @@ def _vec(values: object, size: int, name: str, *, infinite: bool = False) -> Vec
     return tuple(out)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _posint(value: object, name: str) -> int:
     """Validate a positive integer.
 
@@ -152,6 +164,7 @@ def _posint(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-INV-NLX-003")
 def _line_search_options(
     armijo: float, factor: float, tries: int
 ) -> tuple[float, float, int]:
@@ -199,6 +212,7 @@ class _Evaluator:
 
     """
 
+    @_equation("EQ-INV-NLX-001")
     def __init__(
         self, model: DifferentiableForward, data: Sequence[float], noise: Any
     ) -> None:
@@ -236,6 +250,7 @@ class _Evaluator:
         self.calls = [0, 0, 0]
         self._start = getattr(model, "counts", None)
 
+    @_equation("EQ-INV-NLX-001")
     def whiten(self, vector: Vector) -> Vector:
         """Return ``W v`` (identity without a noise model).
 
@@ -245,6 +260,7 @@ class _Evaluator:
         """
         return vector if self.noise is None else tuple(self.noise.whiten(vector))
 
+    @_equation("EQ-INV-NLX-001")
     def whiten_transpose(self, vector: Vector) -> Vector:
         """Return ``W' v`` (identity without a noise model).
 
@@ -256,6 +272,7 @@ class _Evaluator:
             return vector
         return tuple(self.noise.whiten_transpose(vector))
 
+    @_equation("EQ-INV-NLX-001")
     def residual(self, x: Vector) -> tuple[Vector, bool]:
         """Return ``(G(x) - y, finite)`` (one counted forward evaluation).
 
@@ -270,6 +287,7 @@ class _Evaluator:
         r = tuple(a - b for a, b in zip(value, self.data, strict=True))
         return r, all(math.isfinite(v) for v in r)
 
+    @_equation("EQ-INV-NLX-001")
     def jvp(self, x: Vector, v: Vector) -> Vector:
         """Return ``J(x) v`` (counted).
 
@@ -285,6 +303,7 @@ class _Evaluator:
             raise _NonfiniteDerivative("jvp returned a non-finite value")
         return out
 
+    @_equation("EQ-INV-NLX-001")
     def vjp(self, x: Vector, w: Vector) -> Vector:
         """Return ``J(x)' w`` (counted).
 
@@ -298,6 +317,7 @@ class _Evaluator:
             raise ValueError(f"vjp must have length {self.n}, got {len(out)}")
         return out
 
+    @_equation("EQ-INV-NLX-001")
     def vjp_inner(self, x: Vector, w: Vector) -> Vector:
         """Return ``J(x)' w`` inside an inner solve; non-finite output raises.
 
@@ -313,6 +333,7 @@ class _Evaluator:
             raise _NonfiniteDerivative("vjp returned a non-finite value")
         return out
 
+    @_equation("EQ-INV-NLX-001")
     def counts(self) -> ModelCounts:
         """Return the evaluation counts of the solver.
 
@@ -417,6 +438,7 @@ class BoundedGaussNewtonResult:
     wall_time: float
 
 
+@_equation("EQ-INV-NLX-001")
 def _project(x: Vector, lower: Vector, upper: Vector) -> Vector:
     """Return the Euclidean projection ``P(x)`` onto the box.
 
@@ -427,6 +449,7 @@ def _project(x: Vector, lower: Vector, upper: Vector) -> Vector:
     return tuple(min(max(a, lo), hi) for a, lo, hi in zip(x, lower, upper, strict=True))
 
 
+@_equation("EQ-INV-NLX-001")
 def _kkt_summary(
     x: Vector, g: Vector, lower: Vector, upper: Vector
 ) -> tuple[float, Vector, tuple[int, ...], tuple[int, ...], tuple[int, ...]]:
@@ -466,6 +489,20 @@ def _kkt_summary(
     return violation, tuple(multipliers), tuple(at_lower), tuple(at_upper), tuple(free)
 
 
+@_equation("EQ-INV-NLX-001")
+@_equation("EQ-INV-NLX-002")
+@_equation("EQ-INV-NLX-003")
+@_source("REF-BERTSEKAS-1982", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eq. (10.23); Section 16.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gauss-Newton local quadratic and box-projected quadratic "
+        "optimization. The particular combination and globalization are local."
+    ),
+)
 def bounded_gauss_newton(
     model: DifferentiableForward,
     data: Sequence[float],
@@ -744,6 +781,8 @@ def bounded_gauss_newton(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-NLX-004")
+@_source("REF-HUBER-1981", where=None, relation="background")
 def robust_loss(
     loss: Literal["huber", "cauchy"], threshold: float, residual: float
 ) -> float:
@@ -777,6 +816,8 @@ def robust_loss(
     raise ValueError("loss must be 'huber' or 'cauchy'")
 
 
+@_equation("EQ-INV-NLX-004")
+@_source("REF-HUBER-1981", where=None, relation="background")
 def robust_weight(
     loss: Literal["huber", "cauchy"], threshold: float, residual: float
 ) -> float:
@@ -884,6 +925,20 @@ class RobustGaussNewtonResult:
     wall_time: float
 
 
+@_equation("EQ-INV-NLX-004")
+@_equation("EQ-INV-NLX-005")
+@_source("REF-HUBER-1981", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23)-(10.24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the least-squares linearization and normal matrix of each "
+        "Gauss-Newton step. The robust loss and IRLS weights are separately "
+        "sourced."
+    ),
+)
 def robust_gauss_newton(
     model: DifferentiableForward,
     data: Sequence[float],
@@ -1229,6 +1284,7 @@ class _Separable:
 
     """
 
+    @_equation("EQ-INV-NLX-006")
     def __init__(
         self,
         basis: BasisCallback,
@@ -1295,6 +1351,7 @@ class _Separable:
         self.basis_calls = 0
         self.derivative_calls = 0
 
+    @_equation("EQ-INV-NLX-006")
     def matrix(self, alpha: Vector) -> Matrix | None:
         """Return ``Phi(alpha)`` as a float matrix, or ``None`` if not finite.
 
@@ -1320,6 +1377,7 @@ class _Separable:
             return None
         return rows
 
+    @_equation("EQ-INV-NLX-006")
     def derivatives(self, alpha: Vector) -> list[Matrix]:
         """Return ``dPhi/dalpha_j`` for every nonlinear parameter.
 
@@ -1364,6 +1422,7 @@ class _Separable:
             )
         return result
 
+    @_equation("EQ-INV-NLX-006")
     def reduce(self, alpha: Vector) -> tuple[Any, float] | None:
         """Return ``(state, ratio)`` for ``alpha`` or ``None`` if unusable.
 
@@ -1392,6 +1451,7 @@ class _Separable:
         r = tuple(a - b for a, b in zip(self.y, fit, strict=True))
         return (phi, u, s, v, c, r), ratio
 
+    @_equation("EQ-INV-NLX-006")
     def jacobian(self, state: Any, alpha: Vector) -> Matrix:
         """Return the ``m x p`` reduced Jacobian (full or Kaufman).
 
@@ -1434,6 +1494,9 @@ class _Separable:
         )
 
 
+@_equation("EQ-INV-NLX-006")
+@_source("REF-GOLUB-PEREYRA-1973", where=None, relation="background")
+@_source("REF-KAUFMAN-1975", where=None, relation="background")
 def variable_projection_reduced_system(
     basis: BasisCallback,
     data: Sequence[float],
@@ -1486,6 +1549,10 @@ def variable_projection_reduced_system(
     return ReducedSystem(state[5], state[4], sep.jacobian(state, a), ratio)
 
 
+@_equation("EQ-INV-NLX-006")
+@_source("REF-GOLUB-PEREYRA-1973", where=None, relation="background")
+@_source("REF-KAUFMAN-1975", where=None, relation="background")
+@_source("REF-OLEARY-RUST-2013", where=None, relation="background")
 def variable_projection(
     basis: BasisCallback,
     data: Sequence[float],

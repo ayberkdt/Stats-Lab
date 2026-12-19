@@ -52,6 +52,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import wrap as _wrap
 from uncertis.measurement.dynamics.timing_uncertainty import (
@@ -145,6 +146,7 @@ class SineFitTimingEffect:
     order: int
 
 
+@_equation("EQ-MEAS-SIG-093")
 def _design(times: Sequence[float], omegas: Sequence[float], offset: bool) -> Matrix:
     """Return the design matrix of the sine fit.
 
@@ -169,6 +171,7 @@ def _design(times: Sequence[float], omegas: Sequence[float], offset: bool) -> Ma
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-SIG-093")
 def _gain_matrix(
     times: Sequence[float], omegas: Sequence[float], offset: bool
 ) -> Matrix:
@@ -201,6 +204,7 @@ def _gain_matrix(
     return matmul(inv, xt)
 
 
+@_equation("EQ-MEAS-SIG-093")
 def _check_omegas(omegas: Sequence[float]) -> Vector:
     """Return validated positive angular frequencies.
 
@@ -227,6 +231,7 @@ def _check_omegas(omegas: Sequence[float]) -> Vector:
     return w
 
 
+@_equation("EQ-MEAS-SIG-093")
 def _polar(theta: Vector, offset: bool) -> tuple[Vector, Vector]:
     """Return amplitudes and phases of the sine coefficients.
 
@@ -247,6 +252,7 @@ def _polar(theta: Vector, offset: bool) -> tuple[Vector, Vector]:
     return amps, phs
 
 
+@_equation("EQ-MEAS-SIG-093")
 def sine_fit(
     times: Sequence[float],
     values: Sequence[float],
@@ -287,6 +293,7 @@ def sine_fit(
     return SineFit(theta, theta[0] if offset else 0.0, amps, phs, w)
 
 
+@_equation("EQ-MEAS-SIG-093")
 def sine_fit_gain(
     times: Sequence[float], omegas: Sequence[float], *, offset: bool = True
 ) -> Matrix:
@@ -314,6 +321,7 @@ def sine_fit_gain(
     return _gain_matrix(as_vector(times, name="times"), _check_omegas(omegas), offset)
 
 
+@_equation("EQ-MEAS-SIG-093")
 def _polar_derivatives(p: float, q: float) -> tuple[Vector, Vector, Matrix, Matrix]:
     """Return gradients and Hessians of amplitude and phase in ``(p, q)``.
 
@@ -351,6 +359,8 @@ def _polar_derivatives(p: float, q: float) -> tuple[Vector, Vector, Matrix, Matr
     return ur, (-q / r2, p / r2), hr, hp
 
 
+@_equation("EQ-MEAS-SIG-082")
+@_equation("EQ-MEAS-SIG-093")
 def sine_fit_timing_effect(
     times: Sequence[float],
     components: Sequence[Sinusoid],
@@ -508,6 +518,7 @@ def sine_fit_timing_effect(
     )
 
 
+@_equation("EQ-MEAS-SIG-094")
 def first_order_response(omega: float, gain: float, tau: float) -> tuple[float, float]:
     """Return the steady-state gain and phase of ``g / (1 + j omega tau)``.
 
@@ -537,6 +548,7 @@ def first_order_response(omega: float, gain: float, tau: float) -> tuple[float, 
     return g / math.sqrt(1.0 + (w * t) ** 2), -math.atan(w * t)
 
 
+@_equation("EQ-MEAS-SIG-094")
 def first_order_parameters(
     omega: float, gain_ratio: float, phase: float
 ) -> tuple[float, float]:
@@ -572,6 +584,8 @@ def first_order_parameters(
     return big_g / math.cos(phi), -math.tan(phi) / w
 
 
+@_equation("EQ-MEAS-SIG-093")
+@_equation("EQ-MEAS-SIG-094")
 def fit_first_order_calibration(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -641,6 +655,7 @@ class DynamicCalibrationTimingEffect:
     order: int
 
     @property
+    @_equation("EQ-MEAS-SIG-094")
     def standard_deviation(self) -> Vector:
         """Return the square roots of the diagonal of the covariance.
 
@@ -656,6 +671,7 @@ class DynamicCalibrationTimingEffect:
         )
 
 
+@_equation("EQ-MEAS-SIG-094")
 def _calibration_map(u: Vector, omegas: Vector) -> Vector:
     """Map ``(R_in, phi_in, R_out, phi_out)`` to ``(G, Phi, g, tau)``.
 
@@ -679,6 +695,7 @@ def _calibration_map(u: Vector, omegas: Vector) -> Vector:
     return tuple(big_g + phi + gg + tt)
 
 
+@_equation("EQ-MEAS-SIG-094")
 def _calibration_jacobian(u: Vector, omegas: Vector) -> Matrix:
     """Return the analytic Jacobian of :func:`_calibration_map`.
 
@@ -720,6 +737,8 @@ def _calibration_jacobian(u: Vector, omegas: Vector) -> Matrix:
     return tuple(tuple(r) for r in jac)
 
 
+@_equation("EQ-MEAS-SIG-093")
+@_equation("EQ-MEAS-SIG-094")
 def dynamic_calibration_timing_effect(
     times: Sequence[float],
     omegas: Sequence[float],

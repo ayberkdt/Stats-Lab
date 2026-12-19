@@ -28,6 +28,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.validation import require_non_negative_integer
@@ -48,6 +50,11 @@ MLEFamily = Literal[
 ]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a strictly positive finite real.
 
@@ -71,6 +78,11 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count(value: object, *, name: str, minimum: int = 1) -> int:
     """Validate an integer that is at least ``minimum``.
 
@@ -95,6 +107,7 @@ def _count(value: object, *, name: str, minimum: int = 1) -> int:
     return number
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 5.2", relation="background")
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the unbiased sample variance.
 
@@ -154,6 +167,21 @@ class EstimatorEvaluation:
     mean_interval_length: float | None
 
 
+@_equation("EQ-EST-001")
+@_equation("EQ-EST-002")
+@_equation("EQ-EST-003")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.1, Definition 7.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives MSE, bias and variance as estimator criteria. Simulation, "
+        "interval coverage and reporting are separate."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Chapter 1", relation="background")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def evaluate_estimator(
     estimator: Estimator,
     sampler: SampleGenerator,
@@ -275,6 +303,18 @@ def evaluate_estimator(
     )
 
 
+@_equation("EQ-EST-004")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.2, Theorem 7.3.9 and Corollary 7.3.10",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the regularity conditions and scalar IID Cramer-Rao information "
+        "bound. The library uses a matrix extension for vector parameters."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Sections 2.5-2.6", relation="background")
 def cramer_rao_bound(
     information: Matrix, n: int, gradient: Sequence[float] | None = None
 ) -> float:
@@ -349,6 +389,7 @@ class MLEEfficiency:
     biased_crlb: float
 
     @property
+    @_equation("EQ-EST-001")
     def mse(self) -> float:
         """Return ``bias^2 + variance``.
 
@@ -359,6 +400,7 @@ class MLEEfficiency:
         return self.bias * self.bias + self.variance
 
     @property
+    @_equation("EQ-EST-004")
     def efficiency(self) -> float:
         """Return ``crlb / mse``; it may exceed one for a biased estimator.
 
@@ -369,6 +411,20 @@ class MLEEfficiency:
         return self.crlb / self.mse
 
 
+@_equation("EQ-EST-004")
+@_equation("EQ-EST-010")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 7.2.2 and 7.3.2, Corollaries 7.3.10 and 7.3.15",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the MLE principle and the Cramer-Rao bound and attainment "
+        "condition. The exact risks for each modeled family are derived "
+        "separately."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Sections 2.5-2.6", relation="background")
 def mle_efficiency(family: MLEFamily, n: int, value: float) -> MLEEfficiency:
     """Return the exact MLE risk and Cramer-Rao bounds for a common family.
 
@@ -473,6 +529,7 @@ class EstimatorRisk:
     variance: float
 
     @property
+    @_equation("EQ-EST-001")
     def mse(self) -> float:
         """Return ``bias^2 + variance``.
 
@@ -483,6 +540,17 @@ class EstimatorRisk:
         return self.bias * self.bias + self.variance
 
 
+@_equation("EQ-EST-005")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.3, Theorem 5.3.1; Section 7.3.1, Example 7.3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the chi-square residual-square law and normal variance risk "
+        "examples. An arbitrary divisor is a specialization of these moments."
+    ),
+)
 def normal_variance_estimator_risk(
     standard_deviation: float, n: int, divisor: float
 ) -> EstimatorRisk:
@@ -518,6 +586,18 @@ def normal_variance_estimator_risk(
     )
 
 
+@_equation("EQ-EST-005")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.1, Example 7.3.3; Section 5.3, Theorem 5.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the comparable normal variance estimators and chi-square law of "
+        "residual sums. Optimizing over all divisors is a separate algebraic "
+        "step."
+    ),
+)
 def minimum_mse_variance_divisor(n: int) -> int:
     """Return ``n + 1``, the divisor minimizing the normal-data MSE of ``SS/d``.
 
@@ -540,6 +620,18 @@ def minimum_mse_variance_divisor(n: int) -> int:
     return _count(n, name="n", minimum=2) + 1
 
 
+@_equation("EQ-EST-006")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.4, Theorem 5.4.4; Section 7.3.3, Example 7.3.22",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the order-statistic density and best unbiased estimator based on "
+        "the uniform sample maximum. The full set of exact risks is local."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
 def uniform_maximum_risks(theta: float, n: int) -> tuple[EstimatorRisk, ...]:
     """Return exact risks of estimators of ``theta`` for ``Uniform(0, theta)``.
 
@@ -582,6 +674,18 @@ def uniform_maximum_risks(theta: float, n: int) -> tuple[EstimatorRisk, ...]:
     )
 
 
+@_equation("EQ-EST-007")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.2, Poisson Distribution; Section 7.3.3, Theorem 7.3.17",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Poisson zero-event mass and the unbiased-estimator "
+        "conditioning context. The indicator is the library's chosen starting "
+        "estimator."
+    ),
+)
 def poisson_zero_indicator(sample: Sample) -> float:
     """Return the crude unbiased estimator ``1{X_1 = 0}`` of ``exp(-lambda)``.
 
@@ -603,6 +707,18 @@ def poisson_zero_indicator(sample: Sample) -> float:
     return 1.0 if sample[0] == 0 else 0.0
 
 
+@_equation("EQ-EST-007")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.3.3, Theorem 7.3.17",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives conditioning on a sufficient statistic as the Rao-Blackwell "
+        "step. The explicit Poisson conditioning identity is a specialization."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
 def poisson_zero_rao_blackwell(sample: Sample) -> float:
     """Return ``E[1{X_1 = 0} | S] = ((n - 1)/n)^S`` with ``S = sum X_i``.
 
@@ -650,6 +766,20 @@ class RaoBlackwellComparison:
     crlb: float
 
 
+@_equation("EQ-EST-004")
+@_equation("EQ-EST-007")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 7.3.1 and 7.3.3, Theorem 7.3.17",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives squared-error risk and Rao-Blackwell variance reduction. The "
+        "three Poisson-zero risk formulas use local distributional "
+        "calculations."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Chapter 2", relation="background")
 def poisson_zero_probability_risks(lam: float, n: int) -> RaoBlackwellComparison:
     """Return exact risks of three estimators of ``P(X = 0) = exp(-lambda)``.
 
@@ -719,6 +849,19 @@ class SufficiencyCheck:
     consistent: bool | None
 
 
+@_equation("EQ-EST-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 6.2.1, Theorem 6.2.6 and Example 6.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives factorization of the likelihood through the statistic and the "
+        "equal-statistic implication. Testing a finite list is only a check on "
+        "those cases."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
 def check_sufficiency(
     log_likelihood: Callable[[float, Sample], float],
     statistic: Callable[[Sample], float | Sequence[float]],
@@ -815,6 +958,18 @@ class ConsistencyRow:
     tail_bound: float
 
 
+@_equation("EQ-EST-009")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 7.3.1 and 10.1.1, Definition 7.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives squared-error risk and consistency as background. The function "
+        "tabulates analytic finite-sample quantities for selected models."
+    ),
+)
+@_source("REF-WASSERMAN-2004", where="Chapter 6", relation="background")
 def consistency_profile(
     risk: Callable[[int], EstimatorRisk], sizes: Iterable[int], epsilon: float
 ) -> tuple[ConsistencyRow, ...]:

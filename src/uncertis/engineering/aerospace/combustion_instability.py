@@ -65,6 +65,8 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import ModelLimitState, form_hlrf
@@ -156,6 +158,7 @@ class _Dual:
 
     __slots__ = ("slope", "value")
 
+    @_equation("EQ-AERO-CI-004")
     def __init__(self, value: complex, slope: complex = 0j) -> None:
         """Store the value and its derivative.
 
@@ -166,6 +169,7 @@ class _Dual:
         self.value = value
         self.slope = slope
 
+    @_equation("EQ-AERO-CI-004")
     def __add__(self, other: _Num) -> _Dual:
         """Add a dual or complex number.
 
@@ -179,6 +183,7 @@ class _Dual:
 
     __radd__ = __add__
 
+    @_equation("EQ-AERO-CI-004")
     def __sub__(self, other: _Num) -> _Dual:
         """Subtract a dual or complex number.
 
@@ -190,6 +195,7 @@ class _Dual:
             return _Dual(self.value - other.value, self.slope - other.slope)
         return _Dual(self.value - other, self.slope)
 
+    @_equation("EQ-AERO-CI-004")
     def __rsub__(self, other: complex) -> _Dual:
         """Subtract this dual from a complex number.
 
@@ -199,6 +205,7 @@ class _Dual:
         """
         return _Dual(other - self.value, -self.slope)
 
+    @_equation("EQ-AERO-CI-004")
     def __neg__(self) -> _Dual:
         """Return the negation.
 
@@ -208,6 +215,7 @@ class _Dual:
         """
         return _Dual(-self.value, -self.slope)
 
+    @_equation("EQ-AERO-CI-004")
     def __mul__(self, other: _Num) -> _Dual:
         """Multiply by a dual or complex number (product rule).
 
@@ -224,6 +232,7 @@ class _Dual:
 
     __rmul__ = __mul__
 
+    @_equation("EQ-AERO-CI-004")
     def __truediv__(self, other: _Num) -> _Dual:
         """Divide by a dual or complex number (quotient rule).
 
@@ -239,6 +248,7 @@ class _Dual:
             )
         return _Dual(self.value / other, self.slope / other)
 
+    @_equation("EQ-AERO-CI-004")
     def __rtruediv__(self, other: complex) -> _Dual:
         """Divide a complex number by this dual.
 
@@ -254,6 +264,7 @@ class _Dual:
 _Num = Any  # complex or _Dual; kept loose so operator mixing type-checks.
 
 
+@_equation("EQ-AERO-CI-004")
 def _value(number: _Num) -> complex:
     """Return the plain complex value of a dual or complex number.
 
@@ -264,6 +275,7 @@ def _value(number: _Num) -> complex:
     return number.value if isinstance(number, _Dual) else complex(number)
 
 
+@_equation("EQ-AERO-CI-004")
 def _exp(number: _Num) -> _Num:
     """Return ``exp`` of a dual or complex number.
 
@@ -277,6 +289,7 @@ def _exp(number: _Num) -> _Num:
     return cmath.exp(number)
 
 
+@_equation("EQ-AERO-CI-004")
 def _sqrt(number: _Num) -> _Num:
     """Return the principal square root of a dual or complex number.
 
@@ -290,6 +303,7 @@ def _sqrt(number: _Num) -> _Num:
     return cmath.sqrt(number)
 
 
+@_equation("EQ-AERO-CI-004")
 def _sin(number: _Num) -> _Num:
     """Return ``sin`` of a dual or complex number.
 
@@ -302,6 +316,7 @@ def _sin(number: _Num) -> _Num:
     return cmath.sin(number)
 
 
+@_equation("EQ-AERO-CI-004")
 def _cos(number: _Num) -> _Num:
     """Return ``cos`` of a dual or complex number.
 
@@ -314,6 +329,7 @@ def _cos(number: _Num) -> _Num:
     return cmath.cos(number)
 
 
+@_equation("EQ-AERO-CI-001")
 def _cos_and_sinc(q: _Num) -> tuple[_Num, _Num]:
     """Return ``cos(z)`` and ``sin(z)/z`` as entire functions of ``q = z^2``.
 
@@ -393,6 +409,7 @@ class ChamberConfig:
     gamma: float = 1.4
     nozzle_mach: float = 0.1
 
+    @_equation("EQ-AERO-CI-001")
     def __post_init__(self) -> None:
         """Validate every field.
 
@@ -434,6 +451,8 @@ class ChamberConfig:
                 raise ValueError(f"{label} must be one of {allowed}")
 
     @property
+    @_equation("EQ-AERO-CI-002")
+    @_source("REF-MARBLE-CANDEL-1977", where=None, relation="background")
     def nozzle_admittance(self) -> float:
         """Return the normalized choked-nozzle admittance ``(gamma-1) M / 2``.
 
@@ -443,6 +462,8 @@ class ChamberConfig:
         """
         return 0.5 * (self.gamma - 1.0) * self.nozzle_mach
 
+    @_equation("EQ-AERO-CI-002")
+    @_source("REF-MARBLE-CANDEL-1977", where=None, relation="background")
     def end_coefficients(self) -> tuple[float, float, float, float]:
         """Return ``(a0, b0, aL, bL)`` of the end conditions ``a p + b w = 0``.
 
@@ -468,6 +489,7 @@ class ChamberConfig:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-CI-001")
 def _transfer(omega: _Num, c: _Num, alpha: _Num, x: _Num) -> tuple[_Num, _Num, _Num]:
     """Return ``(C, B, E)`` of the transfer matrix ``[[C, B], [E, C]]`` over ``x``.
 
@@ -484,6 +506,7 @@ def _transfer(omega: _Num, c: _Num, alpha: _Num, x: _Num) -> tuple[_Num, _Num, _
     return cosine, 1j * (omega + 1j * alpha) * sine_term, 1j * omega * sine_term
 
 
+@_equation("EQ-AERO-CI-001")
 def _dispersion(
     omega: _Num,
     c: _Num,
@@ -512,6 +535,7 @@ def _dispersion(
     return a1 * pressure_out + b1 * velocity_out
 
 
+@_equation("EQ-AERO-CI-001")
 def _arguments(omega: complex, config: ChamberConfig) -> dict[str, _Num]:
     """Return the named positional arguments of :func:`_dispersion`.
 
@@ -543,6 +567,8 @@ _ARGUMENT_OF = {
 }
 
 
+@_equation("EQ-AERO-CI-001")
+@_equation("EQ-AERO-CI-004")
 def _evaluate(
     omega: complex, config: ChamberConfig, wrt: str | None = None
 ) -> tuple[complex, complex]:
@@ -562,6 +588,10 @@ def _evaluate(
     return complex(result), 0j
 
 
+@_equation("EQ-AERO-CI-001")
+@_source("REF-CROCCO-1951", where=None, relation="background")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
     """Evaluate the complex dispersion function ``F(omega)`` of the chamber.
 
@@ -593,6 +623,7 @@ def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
     return _evaluate(_as_complex(omega, "omega"), config)[0]
 
 
+@_equation("EQ-AERO-CI-001")
 def _as_complex(value: object, name: str) -> complex:
     """Return a finite complex number or raise.
 
@@ -652,6 +683,7 @@ class ThermoacousticMode:
     last_step: float
 
     @property
+    @_equation("EQ-AERO-CI-003")
     def unstable(self) -> bool:
         """Return ``True`` when the mode converged with ``growth_rate > 0``.
 
@@ -662,6 +694,9 @@ class ThermoacousticMode:
         return self.converged and self.growth_rate > 0.0
 
 
+@_equation("EQ-AERO-CI-003")
+@_source("REF-CROCCO-1951", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def acoustic_mode_guess(config: ChamberConfig, mode: int) -> complex:
     """Return the Newton starting value of acoustic mode ``mode``.
 
@@ -701,6 +736,9 @@ def acoustic_mode_guess(config: ChamberConfig, mode: int) -> complex:
     return -0.5j * alpha + cmath.sqrt(base * base - 0.25 * alpha * alpha)
 
 
+@_equation("EQ-AERO-CI-003")
+@_source("REF-CROCCO-1951", where=None, relation="background")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 def solve_mode(
     config: ChamberConfig,
     initial_omega: complex | None = None,
@@ -794,6 +832,8 @@ def solve_mode(
     )
 
 
+@_equation("EQ-AERO-CI-003")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 def thermoacoustic_modes(
     config: ChamberConfig,
     count: int = 3,
@@ -862,6 +902,7 @@ class EigenvalueSensitivities:
     d_frequency_hz: Mapping[str, float]
     residual: float
 
+    @_equation("EQ-AERO-CI-004")
     def __post_init__(self) -> None:
         """Freeze the mappings.
 
@@ -873,6 +914,8 @@ class EigenvalueSensitivities:
             object.__setattr__(self, name, MappingProxyType(dict(getattr(self, name))))
 
 
+@_equation("EQ-AERO-CI-004")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 def eigenvalue_sensitivities(
     config: ChamberConfig, omega: complex
 ) -> EigenvalueSensitivities:
@@ -926,6 +969,9 @@ def eigenvalue_sensitivities(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-CI-001")
+@_source("REF-CROCCO-1951", where=None, relation="background")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
 def mode_shape(
     config: ChamberConfig, omega: complex, positions: Sequence[float]
 ) -> tuple[tuple[complex, complex], ...]:
@@ -963,6 +1009,7 @@ def mode_shape(
     return tuple(_shape_at(config, root, x) for x in points)
 
 
+@_equation("EQ-AERO-CI-001")
 def _shape_at(
     config: ChamberConfig, omega: complex, x: float
 ) -> tuple[complex, complex]:
@@ -1036,6 +1083,7 @@ class RayleighIndex:
     balance_error: float
 
 
+@_equation("EQ-AERO-CI-005")
 def _simpson(values: Sequence[float], step: float) -> float:
     """Return the composite Simpson integral of equally spaced samples.
 
@@ -1048,6 +1096,9 @@ def _simpson(values: Sequence[float], step: float) -> float:
     return step / 3.0 * (values[0] + values[-1] + 4.0 * odd + 2.0 * even)
 
 
+@_equation("EQ-AERO-CI-005")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def rayleigh_index(config: ChamberConfig, omega: complex) -> RayleighIndex:
     """Compute the Rayleigh index of a mode and the acoustic-energy balance.
 
@@ -1126,6 +1177,7 @@ def rayleigh_index(config: ChamberConfig, omega: complex) -> RayleighIndex:
     )
 
 
+@_equation("EQ-AERO-CI-001")
 def _downstream_at_flame(
     config: ChamberConfig, omega: complex
 ) -> tuple[complex, complex]:
@@ -1155,6 +1207,7 @@ class _ChamberResponse:
 
     """
 
+    @_equation("EQ-AERO-CI-006")
     def __init__(
         self,
         config: ChamberConfig,
@@ -1175,6 +1228,7 @@ class _ChamberResponse:
         self.max_iterations = max_iterations
         self.max_mode_shift = max_mode_shift
 
+    @_equation("EQ-AERO-CI-006")
     def __call__(self, parameters: Mapping[str, float]) -> Mapping[str, float]:
         """Return ``growth_rate`` and ``frequency_hz`` of the tracked mode.
 
@@ -1210,6 +1264,9 @@ class _ChamberResponse:
         return {"growth_rate": found.growth_rate, "frequency_hz": found.frequency_hz}
 
 
+@_equation("EQ-AERO-CI-006")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def thermoacoustic_model(
     config: ChamberConfig,
     relative_std: Mapping[str, float] | None = None,
@@ -1381,6 +1438,9 @@ class InstabilityProbabilityResult:
     form_within_interval: bool | None
 
 
+@_equation("EQ-AERO-CI-007")
+@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def instability_probability(
     model: ProbabilisticModel,
     *,

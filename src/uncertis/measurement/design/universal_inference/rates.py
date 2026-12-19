@@ -97,6 +97,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -135,6 +136,7 @@ _MAX_MEAN = 500.0
 _BISECTION_STEPS = 60
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _numerator_kind(value: str) -> str:
     """Validate the kind of predictable numerator.
 
@@ -156,6 +158,7 @@ def _numerator_kind(value: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _model_name(value: str) -> str:
     """Validate the model name.
 
@@ -177,6 +180,7 @@ def _model_name(value: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _gamma_prior(shape: float, rate: float) -> tuple[float, float]:
     """Validate the Gamma prior of the plug-in rate.
 
@@ -197,6 +201,7 @@ def _gamma_prior(shape: float, rate: float) -> tuple[float, float]:
     return _positive(shape, "prior_shape"), _positive(rate, "prior_rate")
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _poisson_inputs(
     counts: Sequence[float], exposures: Sequence[float] | None
 ) -> tuple[list[int], list[float]]:
@@ -233,6 +238,7 @@ def _poisson_inputs(
     return events, times
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _exponential_inputs(waits: Sequence[float]) -> tuple[list[int], list[float]]:
     """Validate exponential waiting times.
 
@@ -255,6 +261,7 @@ def _exponential_inputs(waits: Sequence[float]) -> tuple[list[int], list[float]]
     return [1] * len(times), times
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _positive_rate(value: float, name: str) -> float:
     """Validate a positive finite rate.
 
@@ -275,6 +282,7 @@ def _positive_rate(value: float, name: str) -> float:
     return _positive(value, name)
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _log_numerator_core(
     events: Sequence[int],
     times: Sequence[float],
@@ -324,6 +332,7 @@ def _log_numerator_core(
     return out, totals_k, totals_t
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _log_null_max(k: int, t: float, null: float, alternative: str) -> float:
     """Return the log of the kernel maximised over the null.
 
@@ -349,6 +358,7 @@ def _log_null_max(k: int, t: float, null: float, alternative: str) -> float:
     return _xlogy(k, q) - q * t
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def _log_e_core(
     events: Sequence[int],
     times: Sequence[float],
@@ -383,6 +393,7 @@ def _log_e_core(
     )
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def poisson_log_numerator(
     counts: Sequence[float],
     *,
@@ -424,6 +435,7 @@ def poisson_log_numerator(
     )
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def poisson_log_e_process(
     counts: Sequence[float],
     null_rate: float,
@@ -474,6 +486,7 @@ def poisson_log_e_process(
     )
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def poisson_e_process(
     counts: Sequence[float],
     *,
@@ -522,6 +535,7 @@ def poisson_e_process(
     return _process(logs, null_rate, side, level)
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def exponential_log_numerator(
     waiting_times: Sequence[float],
     *,
@@ -560,6 +574,7 @@ def exponential_log_numerator(
     )
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def exponential_log_e_process(
     waiting_times: Sequence[float],
     null_rate: float,
@@ -608,6 +623,7 @@ def exponential_log_e_process(
     )
 
 
+@_equation("EQ-MEAS-PLAN-110")
 def exponential_e_process(
     waiting_times: Sequence[float],
     *,
@@ -691,6 +707,7 @@ class PoissonExactCrossing:
     mean_stop: float
 
 
+@_equation("EQ-MEAS-PLAN-111")
 def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], int, float]:
     """Return the central part of the Poisson pmf and the mass cut away.
 
@@ -727,6 +744,7 @@ def _poisson_pmf(mean: float, tail: float) -> tuple[tuple[float, ...], int, floa
     return tuple(pmf[lo : hi + 1]), lo, lower + upper
 
 
+@_equation("EQ-MEAS-PLAN-111")
 def poisson_exact_crossing(
     true_rate: float,
     null_rate: float,
@@ -851,6 +869,7 @@ def poisson_exact_crossing(
     )
 
 
+@_equation("EQ-MEAS-PLAN-112")
 def rate_log_grid(low: float, high: float, size: int) -> tuple[float, ...]:
     """Return a geometric grid of rates.
 
@@ -921,6 +940,7 @@ class RateConfidenceSequence:
     running_empty: tuple[bool, ...]
 
 
+@_equation("EQ-MEAS-PLAN-112")
 def _bisect_edge(
     log_e: Callable[[float], float], inside: float, outside: float, threshold: float
 ) -> float:
@@ -949,6 +969,7 @@ def _bisect_edge(
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-PLAN-112")
 def _confidence_arrays(
     nums: Sequence[float],
     ks: Sequence[int],
@@ -1028,6 +1049,7 @@ def _confidence_arrays(
     return lows, highs, low_clip, high_clip
 
 
+@_equation("EQ-MEAS-PLAN-112")
 def _running(
     lows: Sequence[float], highs: Sequence[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[bool, ...]]:
@@ -1065,6 +1087,7 @@ def _running(
     return tuple(run_lo), tuple(run_hi), tuple(empty)
 
 
+@_equation("EQ-MEAS-PLAN-112")
 def rate_confidence_sequence(
     model: str,
     observations: Sequence[float],
@@ -1186,6 +1209,7 @@ class RateStudy:
     exact_rejection: float
 
 
+@_equation("EQ-MEAS-PLAN-113")
 def _poisson_draw(rng: random.Random, mean: float) -> int:
     """Draw a Poisson count by inversion of one uniform.
 
@@ -1211,6 +1235,7 @@ def _poisson_draw(rng: random.Random, mean: float) -> int:
     return k
 
 
+@_equation("EQ-MEAS-PLAN-113")
 def _draw_record(
     rng: random.Random,
     model: str,
@@ -1240,6 +1265,7 @@ def _draw_record(
     return [float(_poisson_draw(rng, rate * t)) for t in scale]
 
 
+@_equation("EQ-MEAS-PLAN-113")
 def _checked_replications(value: int) -> int:
     """Validate the number of replications.
 
@@ -1262,6 +1288,7 @@ def _checked_replications(value: int) -> int:
     return reps
 
 
+@_equation("EQ-MEAS-PLAN-113")
 def _study_exposures(
     model: str, exposures: Sequence[float] | None, n: int, rate: float
 ) -> list[float] | None:
@@ -1298,6 +1325,8 @@ def _study_exposures(
     return times
 
 
+@_equation("EQ-MEAS-PLAN-110")
+@_equation("EQ-MEAS-PLAN-113")
 def simulate_rate_study(
     model: str,
     true_rate: float,
@@ -1454,6 +1483,8 @@ class RateCoverageStudy:
     empty_sets: int
 
 
+@_equation("EQ-MEAS-PLAN-112")
+@_equation("EQ-MEAS-PLAN-113")
 def simulate_rate_coverage(
     model: str,
     true_rate: float,

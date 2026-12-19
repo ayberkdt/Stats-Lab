@@ -28,6 +28,8 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.assimilation.enkf import (
@@ -80,6 +82,7 @@ class EnsembleKalmanResult:
     relaxation: Relaxation | None = None
 
     @property
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def ensemble_size(self) -> int:
         """Return the number of members.
 
@@ -129,6 +132,8 @@ class _Settings:
     relaxation: Relaxation | None
 
 
+@_source("REF-EVENSEN-2003", where=None, relation="background")
+@_source("REF-HUNT-KOSTELICH-SZUNYOGH-2007", where=None, relation="background")
 def _settings(
     model: AdditiveGaussianModel,
     observations: Sequence[Sequence[float] | None],
@@ -181,6 +186,13 @@ def _settings(
     return _Settings(data, plan, factor, analysis, localization, relaxation)
 
 
+@_equation("EQ-DA-EAKF-001")
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-DA-LETKF-001")
+@_equation("EQ-DA-RELAX-001")
+@_equation("EQ-DA-RELAX-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _cycles(
     model: AdditiveGaussianModel,
     settings: _Settings,
@@ -259,6 +271,26 @@ def _cycles(
         yield _Cycle(forecast, updated, weights)
 
 
+@_equation("EQ-DA-EAKF-001")
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-DA-ENKF-002")
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-DA-LETKF-001")
+@_equation("EQ-DA-LOC-002")
+@_equation("EQ-DA-RELAX-001")
+@_equation("EQ-DA-RELAX-002")
+@_equation("EQ-FILT-BAYES-001")
+@_source("REF-ANDERSON-2001", where=None, relation="background")
+@_source("REF-BURGERS-VANLEEUWEN-EVENSEN-1998", where=None, relation="background")
+@_source("REF-EVENSEN-1994", where=None, relation="background")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
+@_source("REF-HOUTEKAMER-MITCHELL-2001", where=None, relation="background")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
+@_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
 def ensemble_kalman_filter(
     model: AdditiveGaussianModel,
     observations: Sequence[Sequence[float] | None],

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Self
 
 import uncertis
+from uncertis._scimeta import source as _source
 from uncertis.core.messages import (
     check_locale,
     format_number,
@@ -33,6 +34,11 @@ class _ReportingStages(_StudyBase):
 
     """
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def provenance(self) -> dict[str, object]:
         """Return library, Python, platform, time, and seed provenance.
 
@@ -50,6 +56,11 @@ class _ReportingStages(_StudyBase):
             "root_seed": self._root.seed,
         }
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-safe record of the study (no pickle needed).
 
@@ -104,6 +115,11 @@ class _ReportingStages(_StudyBase):
             ],
         }
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_json(self, *, indent: int | None = 2) -> str:
         """Return :meth:`to_dict` as JSON text (no NaN or infinity tokens).
 
@@ -116,6 +132,11 @@ class _ReportingStages(_StudyBase):
         """
         return json.dumps(self.to_dict(), indent=indent, allow_nan=False)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def save_json(self, path: str | Path) -> Path:
         """Write :meth:`to_json` to a file (parents are created).
 
@@ -134,6 +155,8 @@ class _ReportingStages(_StudyBase):
         destination.write_text(self.to_json() + "\n", encoding="utf-8")
         return destination
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
+    @_source("REF-UNICODE-CLDR", where=None, relation="background")
     def report(self, *, locale: str = "en") -> str:
         """Return a Markdown report of every stage with costs and provenance.
 
@@ -169,6 +192,8 @@ class _ReportingStages(_StudyBase):
         """
         return "\n".join(self._report_lines(1, check_locale(locale)))
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
+    @_source("REF-UNICODE-CLDR", where=None, relation="background")
     def _report_lines(self, level: int, locale: str = "en") -> list[str]:
         """Return the Markdown lines of this study at a heading level.
 

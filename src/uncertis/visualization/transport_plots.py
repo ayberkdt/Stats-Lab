@@ -23,6 +23,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.information import (
     SinkhornResult,
     TransportPlan,
@@ -51,6 +53,7 @@ from uncertis.visualization.theme import (
 PlanLike = TransportPlan | SinkhornResult | Sequence[Sequence[float]]
 
 
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.3", relation="background")
 def _matrix(plan: PlanLike) -> list[list[float]]:
     """Return a plan's coupling matrix as lists of non-negative floats.
 
@@ -80,6 +83,7 @@ def _matrix(plan: PlanLike) -> list[list[float]]:
     return matrix
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _decade_ticks_in_view(axis: Any, low: float, high: float) -> None:
     """Put log-axis major ticks on decades inside ``[low, high]`` only.
 
@@ -111,6 +115,7 @@ def _decade_ticks_in_view(axis: Any, low: float, high: float) -> None:
     axis.set_minor_locator(NullLocator())
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _ramp_word() -> str:
     """Return how the sequential ramp's strong end looks on this canvas.
 
@@ -137,6 +142,7 @@ def _ramp_word() -> str:
     return "darker" if luminance(ramp[-1]) < luminance(ramp[0]) else "brighter"
 
 
+@_source("REF-PEYRE-CUTURI-2019", where="Section 3.3", relation="background")
 def used_cells(matrix: Sequence[Sequence[float]], share: float = 0.005) -> int:
     """Count plan cells holding at least ``share`` of the total mass.
 
@@ -160,6 +166,9 @@ def used_cells(matrix: Sequence[Sequence[float]], share: float = 0.005) -> int:
     return sum(1 for row in matrix for v in row if v >= share * total)
 
 
+@_equation("EQ-OT-W1D-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.6", relation="background")
+@_source("REF-VILLANI-2009", where=None, relation="background")
 def crossing_pairs(
     matrix: Sequence[Sequence[float]],
     source_points: Sequence[float],
@@ -204,6 +213,11 @@ def crossing_pairs(
 
 
 @themed
+@_equation("EQ-OT-LP-001")
+@_equation("EQ-OT-W1D-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PEYRE-CUTURI-2019", where="Chapter 2", relation="background")
+@_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_transport_lines(
     plan: PlanLike,
     source_points: Sequence[float],
@@ -328,6 +342,7 @@ def plot_transport_lines(
     return axes
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _stagger(positions: Sequence[float], gap: float) -> list[int]:
     """Return label rows so labels of atoms closer than ``gap`` alternate.
 
@@ -351,6 +366,11 @@ def _stagger(positions: Sequence[float], gap: float) -> list[int]:
 
 
 @themed
+@_equation("EQ-OT-LP-001")
+@_equation("EQ-OT-SINK-001")
+@_source("REF-CUTURI-2013", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 4.1", relation="background")
 def plot_plan_matrices(
     plans: Mapping[str, PlanLike],
     *,
@@ -455,6 +475,10 @@ def plot_plan_matrices(
 
 
 @themed
+@_equation("EQ-OT-SINK-001")
+@_source("REF-CUTURI-2013", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 4.2", relation="background")
 def plot_sinkhorn_convergence(
     results: Mapping[str, SinkhornResult] | Sequence[SinkhornResult],
     *,
@@ -561,6 +585,10 @@ def plot_sinkhorn_convergence(
 
 
 @themed
+@_equation("EQ-OT-W1D-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.6", relation="background")
+@_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_quantile_wasserstein(
     first: Any,
     second: Any,
@@ -666,6 +694,8 @@ def plot_quantile_wasserstein(
     return axes
 
 
+@_equation("EQ-DIST-NORM-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _normal_pdf(x: float, mean: float, sd: float) -> float:
     """Return the normal density.
 
@@ -680,6 +710,13 @@ def _normal_pdf(x: float, mean: float, sd: float) -> float:
 
 
 @themed
+@_equation("EQ-DIST-NORM-001")
+@_equation("EQ-OT-BARY-001")
+@_equation("EQ-OT-GAUSS-001")
+@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+@_source("REF-VILLANI-2009", where=None, relation="background")
 def plot_displacement_interpolation(
     first: tuple[float, float],
     second: tuple[float, float],

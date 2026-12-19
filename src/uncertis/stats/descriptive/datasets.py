@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 
 
@@ -36,6 +37,7 @@ class DataColumn:
     unit: str
     values: tuple[float, ...]
 
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def __post_init__(self) -> None:
         """Validate the name, unit, and values and store the values as floats.
 
@@ -91,6 +93,7 @@ class DataSet:
     licence: str
     references: tuple[str, ...]
 
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def __post_init__(self) -> None:
         """Validate the record structure.
 
@@ -134,6 +137,7 @@ class DataSet:
         object.__setattr__(self, "references", references)
 
     @property
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def column_names(self) -> tuple[str, ...]:
         """Return the column names in source order.
 
@@ -144,6 +148,7 @@ class DataSet:
         return tuple(column.name for column in self.columns)
 
     @property
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def rows(self) -> int:
         """Return the number of rows of the source table.
 
@@ -153,6 +158,7 @@ class DataSet:
         """
         return len(self.columns[0].values)
 
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def column(self, name: str) -> DataColumn:
         """Return the column with the given name.
 
@@ -174,6 +180,7 @@ class DataSet:
                 return column
         raise KeyError(f"{self.key} has no column {name!r}")
 
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def values(self, name: str | None = None) -> tuple[float, ...]:
         """Return the values of one column (the first column by default).
 
@@ -194,6 +201,7 @@ class DataSet:
             return self.columns[0].values
         return self.column(name).values
 
+    @_source("REF-NIST-EDA", where="Section 1.3", relation="background")
     def expand_frequencies(self, value: str, frequency: str) -> tuple[int, ...]:
         """Expand a frequency table into one integer observation per unit.
 
@@ -228,6 +236,7 @@ class DataSet:
         return tuple(sample)
 
 
+@_source("REF-NIST-EDA", where="Section 1.3", relation="background")
 def _column(name: str, unit: str, values: tuple[float, ...]) -> DataColumn:
     """Build a column (a short alias used by the records below).
 
@@ -470,6 +479,16 @@ DATASETS: tuple[DataSet, ...] = (
 """Every bundled data set in a stable order."""
 
 
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3",
+    review="pending",
+    relation="background",
+    note=(
+        "The handbook data inventory and Section 1.3 do not define the"
+        " package's five-source bundled corpus or its lookup keys."
+    ),
+)
 def dataset_by_key(key: str) -> DataSet:
     """Return a bundled data set by its key.
 

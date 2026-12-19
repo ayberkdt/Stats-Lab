@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-DOE-090")
 def tuple_matrix(info: Sequence[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
     """Convert a nested list into the tuple form the linear algebra expects.
 

@@ -26,6 +26,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -68,6 +70,11 @@ class CovarianceKernel:
     variance: float = 1.0
     length_scale: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the family and parameters.
 
@@ -87,6 +94,11 @@ class CovarianceKernel:
             self, "length_scale", _positive(self.length_scale, name="length_scale")
         )
 
+    @_equation("EQ-PROC-KER-001")
+    @_equation("EQ-PROC-KER-002")
+    @_equation("EQ-PROC-KER-003")
+    @_equation("EQ-PROC-KER-004")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def correlation(self, distance: float) -> float:
         """Return the correlation ``rho(r)`` at a non-negative distance.
 
@@ -119,6 +131,11 @@ class CovarianceKernel:
             return (1.0 + _SQRT3 * s) * math.exp(-_SQRT3 * s)
         return (1.0 + _SQRT5 * s + 5.0 * s * s / 3.0) * math.exp(-_SQRT5 * s)
 
+    @_equation("EQ-PROC-KER-001")
+    @_equation("EQ-PROC-KER-002")
+    @_equation("EQ-PROC-KER-003")
+    @_equation("EQ-PROC-KER-004")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __call__(self, left: Sequence[float], right: Sequence[float]) -> float:
         """Return ``C(x, y)`` for two points of equal dimension.
 
@@ -148,6 +165,11 @@ class CovarianceKernel:
         return self.variance * self.correlation(distance)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_point(item: object, *, name: str) -> Point:
     """Normalize one scalar or coordinate sequence into a point.
 
@@ -174,6 +196,11 @@ def _as_point(item: object, *, name: str) -> Point:
     return (require_finite_real(item, name=name),)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def as_points(points: Sequence[float] | Sequence[Sequence[float]]) -> tuple[Point, ...]:
     """Normalize scalar 1-D locations or coordinate tuples into points.
 
@@ -202,6 +229,20 @@ def as_points(points: Sequence[float] | Sequence[Sequence[float]]) -> tuple[Poin
     return tuple(result)
 
 
+@_equation("EQ-PROC-KER-001")
+@_equation("EQ-PROC-KER-002")
+@_equation("EQ-PROC-KER-003")
+@_equation("EQ-PROC-KER-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.14)-(2.16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the finite GP covariance matrix through pairwise kernel "
+        "evaluations."
+    ),
+)
 def covariance_matrix(
     kernel: CovarianceKernel, points: Sequence[float] | Sequence[Sequence[float]]
 ) -> Matrix:
@@ -232,6 +273,19 @@ def covariance_matrix(
     return tuple(tuple(row) for row in rows)
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-PROC-QUAD-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.2)-(2.6), p. 223",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the reference-interval nodes and weights from the Jacobi "
+        "eigensystem. The arbitrary interval uses an affine remapping."
+    ),
+)
 def gauss_legendre(
     order: int, lower: float = -1.0, upper: float = 1.0
 ) -> tuple[Vector, Vector]:
@@ -279,6 +333,8 @@ def gauss_legendre(
     return nodes, weights
 
 
+@_equation("EQ-PROC-QUAD-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 def interval_rule(
     lower: float, upper: float, nodes: int, *, rule: str = "gauss_legendre"
 ) -> tuple[Vector, Vector]:
@@ -323,6 +379,8 @@ def interval_rule(
     raise ValueError(f"rule must be one of {QUADRATURE_RULES}")
 
 
+@_equation("EQ-PROC-QUAD-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 5", relation="background")
 def rectangle_rule(
     x_bounds: tuple[float, float],
     y_bounds: tuple[float, float],
@@ -383,6 +441,7 @@ class KarhunenLoeveExpansion:
     spectrum: Vector
 
     @property
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def terms(self) -> int:
         """Return the number of retained modes ``M``.
 
@@ -393,6 +452,8 @@ class KarhunenLoeveExpansion:
         return len(self.eigenvalues)
 
     @property
+    @_equation("EQ-PROC-KL-003")
+    @_source("REF-SUDRET-DERKIUREGHIAN-2000", where="Chapter 2", relation="background")
     def total_variance(self) -> float:
         """Return the discrete integrated variance ``sum_i w_i C(x_i, x_i)``.
 
@@ -406,6 +467,8 @@ class KarhunenLoeveExpansion:
         return self.kernel.variance * math.fsum(self.weights)
 
     @property
+    @_equation("EQ-PROC-KL-003")
+    @_source("REF-SUDRET-DERKIUREGHIAN-2000", where="Chapter 2", relation="background")
     def explained_variance_fraction(self) -> float:
         """Return ``sum_(k <= M) lambda_k / sum_k lambda_k``.
 
@@ -418,6 +481,8 @@ class KarhunenLoeveExpansion:
         """
         return math.fsum(self.eigenvalues) / math.fsum(self.spectrum)
 
+    @_equation("EQ-PROC-KL-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
     def eigenfunction(self, mode: int) -> Vector:
         """Return the values of eigenfunction ``mode`` at the nodes.
 
@@ -441,6 +506,8 @@ class KarhunenLoeveExpansion:
             raise IndexError("mode is not retained")
         return self.eigenvectors[mode]
 
+    @_equation("EQ-PROC-KL-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
     def eigenfunction_at(self, mode: int, location: float | Sequence[float]) -> float:
         """Evaluate eigenfunction ``mode`` anywhere by Nystrom interpolation.
 
@@ -471,6 +538,11 @@ class KarhunenLoeveExpansion:
             / self.eigenvalues[mode]
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _coefficients(self, coefficients: Sequence[float]) -> Vector:
         """Validate a coefficient vector of length :attr:`terms`.
 
@@ -496,6 +568,8 @@ class KarhunenLoeveExpansion:
             raise ValueError(f"expected {self.terms} coefficients")
         return values
 
+    @_equation("EQ-PROC-KL-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def realize(self, coefficients: Sequence[float]) -> Vector:
         """Return field values at the nodes for given KL coefficients.
 
@@ -526,6 +600,9 @@ class KarhunenLoeveExpansion:
             for i in range(len(self.points))
         )
 
+    @_equation("EQ-PROC-KL-001")
+    @_equation("EQ-PROC-KL-005")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def realize_at(
         self, coefficients: Sequence[float], location: float | Sequence[float]
     ) -> float:
@@ -551,6 +628,8 @@ class KarhunenLoeveExpansion:
             for k in range(self.terms)
         )
 
+    @_equation("EQ-PROC-KL-003")
+    @_source("REF-SUDRET-DERKIUREGHIAN-2000", where="Chapter 2", relation="background")
     def pointwise_variance(self) -> Vector:
         """Return ``sum_(k <= M) lambda_k phi_k(x_i)^2`` at each node.
 
@@ -575,6 +654,8 @@ class KarhunenLoeveExpansion:
             for i in range(len(self.points))
         )
 
+    @_equation("EQ-PROC-KL-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def covariance(self, first: int, second: int) -> float:
         """Return the truncated covariance between two nodes.
 
@@ -597,6 +678,8 @@ class KarhunenLoeveExpansion:
             for lam, vector in zip(self.eigenvalues, self.eigenvectors, strict=True)
         )
 
+    @_equation("EQ-PROC-KL-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -624,6 +707,19 @@ class KarhunenLoeveExpansion:
         )
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-PROC-KL-001")
+@_equation("EQ-PROC-KL-002")
+@_equation("EQ-PROC-KL-003")
+@_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.3.2, Eqs. (4.42)-(4.43)",
+    review="equation_read",
+    relation="background",
+    note="Shows the sample-based Nystr\u00f6m covariance eigenproblem.",
+)
+@_source("REF-SUDRET-DERKIUREGHIAN-2000", where="Chapter 2", relation="background")
 def karhunen_loeve(
     kernel: CovarianceKernel,
     points: Sequence[float] | Sequence[Sequence[float]],
@@ -720,6 +816,20 @@ def karhunen_loeve(
     )
 
 
+@_equation("EQ-PROC-KL-002")
+@_equation("EQ-PROC-QUAD-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.3.2, Eqs. (4.42)-(4.43)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides the kernel integral eigenproblem and its Nystr\u00f6m "
+        "approximation. The implementation uses deterministic quadrature "
+        "weights."
+    ),
+)
 def karhunen_loeve_interval(
     kernel: CovarianceKernel,
     lower: float,
@@ -786,6 +896,8 @@ class ExponentialKLMode:
     parity: str
     half_width: float
 
+    @_equation("EQ-PROC-KL-004")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def __call__(self, location: float) -> float:
         """Evaluate the normalized eigenfunction at ``location``.
 
@@ -812,6 +924,10 @@ class ExponentialKLMode:
         return math.sin(omega * x) / math.sqrt(a - correction)
 
 
+@_equation("EQ-PROC-KER-002")
+@_equation("EQ-PROC-KL-004")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
 def exponential_kernel_kl_modes(
     variance: float, correlation_length: float, half_width: float, count: int
 ) -> tuple[ExponentialKLMode, ...]:

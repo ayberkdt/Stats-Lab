@@ -40,6 +40,8 @@ import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_non_negative_integer
 
@@ -84,6 +86,7 @@ class FisherExactRxCResult:
     standard_error: float | None
     method: str
 
+    @_source("REF-FREEMAN-HALTON-1951", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -98,6 +101,8 @@ class FisherExactRxCResult:
             raise ValueError("p_value must lie in [0, 1]")
 
 
+@_equation("EQ-INF-FISHER-RXC-001")
+@_source("REF-FREEMAN-HALTON-1951", where=None, relation="background")
 def _counts(table: Iterable[Iterable[object]]) -> list[list[int]]:
     """Validate a table of counts and drop rows and columns with zero total.
 
@@ -132,6 +137,7 @@ def _counts(table: Iterable[Iterable[object]]) -> list[list[int]]:
     return counts
 
 
+@_equation("EQ-INF-FISHER-RXC-001")
 def _splits(total: int, capacities: tuple[int, ...]) -> list[tuple[int, ...]]:
     """Return every split of ``total`` into cells bounded by ``capacities``.
 
@@ -190,6 +196,7 @@ class _Network:
 
     """
 
+    @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
     def __init__(
         self, columns: tuple[int, ...], log_factorial: Sequence[float], limit: int
     ) -> None:
@@ -216,6 +223,7 @@ class _Network:
         self._bounds: dict[tuple[int, tuple[int, ...]], tuple[float, float]] = {}
         self._completions: dict[tuple[int, ...], tuple[list[float], list[float]]] = {}
 
+    @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
     def charge(self, amount: int) -> None:
         """Add ``amount`` evaluations and stop past the limit.
 
@@ -237,6 +245,7 @@ class _Network:
                 "Monte Carlo p-value or raise max_evaluations"
             )
 
+    @_equation("EQ-INF-FISHER-RXC-001")
     def total(self, column: int, rows: tuple[int, ...]) -> float:
         """Return the log of the summed completion weights of a node.
 
@@ -262,6 +271,8 @@ class _Network:
             - self._column_terms[column]
         )
 
+    @_equation("EQ-INF-FISHER-RXC-001")
+    @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
     def edges(self, column: int, rows: tuple[int, ...]) -> list[_Edge]:
         """Return the merged splits of the next column total of a node.
 
@@ -298,6 +309,8 @@ class _Network:
             self._edges[key] = cached
         return cached
 
+    @_equation("EQ-INF-FISHER-RXC-001")
+    @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
     def completions(self, rows: tuple[int, ...]) -> tuple[list[float], list[float]]:
         """Return the sorted completion log weights of a node before the last column.
 
@@ -341,6 +354,8 @@ class _Network:
             self._completions[rows] = cached
         return cached
 
+    @_equation("EQ-INF-FISHER-RXC-001")
+    @_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
     def bounds(self, column: int, rows: tuple[int, ...]) -> tuple[float, float]:
         """Return the largest and smallest completion log weights of a node.
 
@@ -376,6 +391,8 @@ class _Network:
         return result
 
 
+@_equation("EQ-INF-FISHER-RXC-001")
+@_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
 def _exact_p_value(
     counts: list[list[int]], log_factorial: Sequence[float], max_evaluations: int
 ) -> tuple[float, int]:
@@ -446,6 +463,8 @@ def _exact_p_value(
     return math.fsum(terms), network.work
 
 
+@_equation("EQ-INF-FISHER-RXC-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
 def _random_table(
     row_totals: Sequence[int],
     column_labels: list[int],
@@ -482,6 +501,11 @@ def _random_table(
     return cells
 
 
+@_equation("EQ-INF-FISHER-RXC-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
+@_source("REF-FREEMAN-HALTON-1951", where=None, relation="background")
+@_source("REF-MEHTA-PATEL-1983", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def fisher_exact_rxc_test(
     table: Iterable[Iterable[object]],
     *,

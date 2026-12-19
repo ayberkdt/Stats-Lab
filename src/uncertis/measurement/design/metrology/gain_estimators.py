@@ -95,6 +95,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -163,6 +165,7 @@ _MAX_DISTINCT_POINTS = 14
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-012")
 def _runs(
     problem: MeasurementAwareDesignProblem, design: Sequence[object] | ExactDesign
 ) -> tuple[Vector, ...]:
@@ -183,6 +186,7 @@ def _runs(
     return points
 
 
+@_equation("EQ-MEAS-DES-003")
 def _rows_and_variances(
     problem: MeasurementAwareDesignProblem, runs: Sequence[Vector]
 ) -> tuple[Matrix, Vector]:
@@ -199,6 +203,7 @@ def _rows_and_variances(
     return rows, tuple(problem.variance_at(p) for p in runs)
 
 
+@_equation("EQ-MEAS-DES-012")
 def _offset(value: float) -> float:
     """Validate a shared-offset variance ``s >= 0``.
 
@@ -212,6 +217,7 @@ def _offset(value: float) -> float:
     return s
 
 
+@_equation("EQ-MEAS-DES-012")
 def _prior(prior_covariance: Sequence[Sequence[float]], width: int) -> Matrix:
     """Return a symmetric positive-definite prior covariance of a given size.
 
@@ -232,6 +238,7 @@ def _prior(prior_covariance: Sequence[Sequence[float]], width: int) -> Matrix:
     return cov
 
 
+@_equation("EQ-MEAS-DES-012")
 def _noise_covariance(variances: Sequence[float], offset: float) -> Matrix:
     """Return ``R + s 1 1'`` for independent variances and a shared offset.
 
@@ -251,6 +258,29 @@ def _noise_covariance(variances: Sequence[float], offset: float) -> Matrix:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-009")
+@_equation("EQ-MEAS-DES-012")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, Eqs. (3)-(4), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian information and the linear-target variant. The joint "
+        "and physics-only block calculations are specific to the design model."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, multivariate Gaussian example, p. 100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian entropy log-determinant identity. The design "
+        "operators, correlated calibration and joint-versus-physics "
+        "decomposition are additional."
+    ),
+)
 def exact_design_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -337,6 +367,7 @@ class DesignGainEstimate:
     model_evaluations: int
 
     @property
+    @_equation("EQ-MEAS-DES-013")
     def error(self) -> float:
         """Return ``value - exact``, the realized error of this run.
 
@@ -347,6 +378,7 @@ class DesignGainEstimate:
         return self.value - self.exact
 
 
+@_equation("EQ-MEAS-DES-012")
 def _whitened_rows(rows: Matrix, noise: Matrix) -> Matrix:
     """Return ``L^-1 F`` for ``C = L L'`` (whitened regression rows).
 
@@ -362,6 +394,7 @@ def _whitened_rows(rows: Matrix, noise: Matrix) -> Matrix:
     return tuple(tuple(columns[k][i] for k in range(p)) for i in range(n))
 
 
+@_equation("EQ-MEAS-DES-012")
 def _gain_model(
     rows: Matrix,
     variances: Vector,
@@ -427,6 +460,21 @@ def _gain_model(
     return NonlinearExperimentModel(physics_forward, mean, cov, 1.0)
 
 
+@_equation("EQ-MEAS-DES-012")
+@_source("REF-FOSTER-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (8)-(10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the nested information-gain estimator called by the "
+        "dispatcher. Model construction and the choice among estimators are "
+        "outside this result."
+    ),
+)
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def estimate_design_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -576,6 +624,9 @@ class InnerBudgetStudy:
     replications: int
 
 
+@_equation("EQ-MEAS-DES-013")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def inner_budget_study(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -682,6 +733,7 @@ Score = tuple[int, float]
 """Search score: a tier (feasible and nonsingular is highest) and a value."""
 
 
+@_equation("EQ-MEAS-DES-015")
 def _better(new: Score, old: Score) -> bool:
     """Return whether ``new`` improves ``old`` by more than the tolerance.
 
@@ -694,6 +746,7 @@ def _better(new: Score, old: Score) -> bool:
     return new[1] > old[1] + _TOLERANCE * max(1.0, abs(old[1]))
 
 
+@_equation("EQ-MEAS-DES-015")
 def _greedy_start(
     candidates: int, runs: int, score: Callable[[Sequence[int]], Score]
 ) -> list[int]:
@@ -715,6 +768,8 @@ def _greedy_start(
     return chosen
 
 
+@_equation("EQ-MEAS-DES-015")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def _exchange_search(
     candidates: int,
     start: Sequence[int],
@@ -764,6 +819,7 @@ def _exchange_search(
     return current, value, passes, swaps, converged
 
 
+@_equation("EQ-MEAS-DES-015")
 def _search(
     candidates: int,
     runs: int,
@@ -797,6 +853,7 @@ def _search(
     return best[0], best[1], passes, swaps, best[4]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _spd_lower(matrix: Matrix) -> Matrix | None:
     """Return the Cholesky factor, or ``None`` for a numerically singular matrix.
 
@@ -818,6 +875,7 @@ def _spd_lower(matrix: Matrix) -> Matrix | None:
     return lower
 
 
+@_equation("EQ-LINALG-006")
 def _log_det(matrix: Matrix) -> float:
     """Return ``log det`` of an SPD matrix, or minus infinity if singular.
 
@@ -831,6 +889,7 @@ def _log_det(matrix: Matrix) -> float:
     return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
 
 
+@_equation("EQ-MEAS-DES-015")
 def _ridged(matrix: Matrix) -> Matrix:
     """Return ``matrix + ridge I`` with the ridge scaled to the matrix.
 
@@ -846,6 +905,7 @@ def _ridged(matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-014")
 def _information(
     rows: Sequence[Vector], weights: Sequence[float], offset: float
 ) -> Matrix:
@@ -876,6 +936,7 @@ def _information(
     )
 
 
+@_equation("EQ-MEAS-DES-014")
 def _add_matrices(left: Matrix, right: Matrix | None) -> Matrix:
     """Return ``left + right`` (``left`` if ``right`` is ``None``).
 
@@ -891,6 +952,7 @@ def _add_matrices(left: Matrix, right: Matrix | None) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-014")
 def _contrast(values: Sequence[float], width: int) -> Vector:
     """Validate the contrast vector ``c`` of the quantity of interest.
 
@@ -906,6 +968,7 @@ def _contrast(values: Sequence[float], width: int) -> Vector:
     return c
 
 
+@_equation("EQ-MEAS-DES-014")
 def _quadratic_form(precision: Matrix, c: Vector) -> float:
     """Return ``c' P^-1 c``, or infinity when ``P`` is singular.
 
@@ -919,6 +982,7 @@ def _quadratic_form(precision: Matrix, c: Vector) -> float:
     return dot(c, cholesky_solve(lower, c))
 
 
+@_equation("EQ-MEAS-DES-014")
 def _prior_precision(
     prior_covariance: Sequence[Sequence[float]] | None, width: int
 ) -> Matrix | None:
@@ -938,6 +1002,9 @@ def _prior_precision(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-014")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def goal_oriented_variance(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -1030,6 +1097,7 @@ class GoalOrientedDesign:
     converged: bool
 
 
+@_equation("EQ-MEAS-DES-015")
 def _exact_from_indices(
     candidates: Sequence[Vector], chosen: Sequence[int]
 ) -> ExactDesign:
@@ -1048,6 +1116,7 @@ def _exact_from_indices(
     )
 
 
+@_equation("EQ-MEAS-DES-015")
 def _start_indices(
     problem: MeasurementAwareDesignProblem, start: ExactDesign | None, runs: int
 ) -> list[int] | None:
@@ -1070,6 +1139,11 @@ def _start_indices(
     return chosen
 
 
+@_equation("EQ-MEAS-DES-014")
+@_equation("EQ-MEAS-DES-015")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def goal_oriented_exchange_design(
     problem: MeasurementAwareDesignProblem,
     contrast: Sequence[float],
@@ -1247,6 +1321,7 @@ class ChangeoverCosts:
     setup_cost: float = 0.0
     initial_levels: Vector | None = None
 
+    @_equation("EQ-MEAS-DES-016")
     def __post_init__(self) -> None:
         """Validate and normalize the costs.
 
@@ -1319,6 +1394,7 @@ class _CostTable:
     initial: Vector | None
 
 
+@_equation("EQ-MEAS-DES-016")
 def _cost_table(
     problem: MeasurementAwareDesignProblem, costs: ChangeoverCosts
 ) -> _CostTable:
@@ -1364,6 +1440,7 @@ def _cost_table(
     )
 
 
+@_equation("EQ-MEAS-DES-016")
 def _changes(table: _CostTable, order: Sequence[int]) -> tuple[int, ...]:
     """Count the level changes of every factor along an order of candidates.
 
@@ -1383,6 +1460,7 @@ def _changes(table: _CostTable, order: Sequence[int]) -> tuple[int, ...]:
     return tuple(counts)
 
 
+@_equation("EQ-MEAS-DES-016")
 def _report(table: _CostTable, order: Sequence[int]) -> ChangeoverCostReport:
     """Return the cost record of an order of candidate indices.
 
@@ -1403,6 +1481,7 @@ def _report(table: _CostTable, order: Sequence[int]) -> ChangeoverCostReport:
     )
 
 
+@_equation("EQ-MEAS-DES-016")
 def _order_indices(
     problem: MeasurementAwareDesignProblem, order: Sequence[object]
 ) -> list[int]:
@@ -1424,6 +1503,8 @@ def _order_indices(
     return out
 
 
+@_equation("EQ-MEAS-DES-016")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def run_order_cost(
     problem: MeasurementAwareDesignProblem,
     run_order: Sequence[object],
@@ -1454,6 +1535,7 @@ def run_order_cost(
     return _report(table, _order_indices(problem, run_order))
 
 
+@_equation("EQ-MEAS-DES-016")
 def _shortest_order(table: _CostTable, chosen: Sequence[int]) -> list[int]:
     """Return the cheapest order of a multiset of runs.
 
@@ -1504,6 +1586,8 @@ def _shortest_order(table: _CostTable, chosen: Sequence[int]) -> list[int]:
     return [points[i] for i in path for _ in range(counts[points[i]])]
 
 
+@_equation("EQ-MEAS-DES-016")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def best_run_order(
     problem: MeasurementAwareDesignProblem,
     runs: Sequence[object] | ExactDesign,
@@ -1577,6 +1661,7 @@ class ChangeoverDesignResult:
     method: str
 
 
+@_equation("EQ-MEAS-DES-017")
 def _changeover_scorer(
     problem: MeasurementAwareDesignProblem,
     table: _CostTable,
@@ -1649,6 +1734,7 @@ def _changeover_scorer(
     return score, evaluations
 
 
+@_equation("EQ-MEAS-DES-003")
 def _weighted_rows(problem: MeasurementAwareDesignProblem) -> tuple[Vector, ...]:
     """Return ``f(x) / sqrt(s(x))`` on every candidate.
 
@@ -1662,6 +1748,7 @@ def _weighted_rows(problem: MeasurementAwareDesignProblem) -> tuple[Vector, ...]
     )
 
 
+@_equation("EQ-MEAS-DES-017")
 def _changeover_result(
     problem: MeasurementAwareDesignProblem,
     table: _CostTable,
@@ -1703,6 +1790,7 @@ def _changeover_result(
     )
 
 
+@_equation("EQ-MEAS-DES-017")
 def _changeover_settings(
     runs: int, budget: float | None, tradeoff: float
 ) -> tuple[int, float | None, float]:
@@ -1722,6 +1810,10 @@ def _changeover_settings(
     return n, limit, weight
 
 
+@_equation("EQ-MEAS-DES-016")
+@_equation("EQ-MEAS-DES-017")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def changeover_exchange_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,
@@ -1804,6 +1896,8 @@ def changeover_exchange_design(
     )
 
 
+@_equation("EQ-MEAS-DES-017")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def enumerate_changeover_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

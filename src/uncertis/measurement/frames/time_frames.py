@@ -36,6 +36,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp, elapsed_seconds
 from uncertis.numerics.linalg import determinant, matmul, transpose
@@ -78,6 +80,7 @@ class ScaleOffsets:
     gps_minus_tai: float = -19.0
     tt_minus_tai: float = 32.184
 
+    @_equation("EQ-MEAS-TIME-002")
     def __post_init__(self) -> None:
         """Validate that both offsets are finite.
 
@@ -96,6 +99,7 @@ class ScaleOffsets:
             require_finite_real(self.tt_minus_tai, name="tt_minus_tai"),
         )
 
+    @_equation("EQ-MEAS-TIME-002")
     def minus_tai(self, scale: TimeScale) -> float:
         """Return ``scale - TAI`` in seconds for TAI, GPS or TT.
 
@@ -163,6 +167,7 @@ class LeapSecondTable:
     valid_until: float
     allow_negative: bool = False
 
+    @_equation("EQ-MEAS-TIME-003")
     def __post_init__(self) -> None:
         """Validate and normalise the table.
 
@@ -200,6 +205,8 @@ class LeapSecondTable:
         object.__setattr__(self, "entries", rows)
         object.__setattr__(self, "valid_until", valid)
 
+    @_equation("EQ-MEAS-TIME-003")
+    @_equation("EQ-MEAS-TIME-011")
     def utc_to_tai_offset(self, utc_seconds: float) -> float:
         """Return ``TAI - UTC`` at a UTC reading.
 
@@ -235,6 +242,7 @@ class LeapSecondTable:
                     )
         return offset
 
+    @_equation("EQ-MEAS-TIME-003")
     def tai_to_utc_offset(self, tai_seconds: float) -> float:
         """Return ``TAI - UTC`` at a TAI reading.
 
@@ -268,6 +276,8 @@ class LeapSecondTable:
         return offset
 
 
+@_equation("EQ-MEAS-TIME-002")
+@_equation("EQ-MEAS-TIME-003")
 def convert_scale(
     stamp: TimeStamp,
     target: TimeScale,
@@ -337,6 +347,9 @@ def convert_scale(
     return TimeStamp(seconds, target, stamp.epoch)
 
 
+@_equation("EQ-MEAS-TIME-001")
+@_equation("EQ-MEAS-TIME-002")
+@_equation("EQ-MEAS-TIME-003")
 def elapsed_converted(
     later: TimeStamp,
     earlier: TimeStamp,
@@ -373,6 +386,7 @@ def elapsed_converted(
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-TIME-004")
 def _square(rows: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a finite square matrix as nested tuples.
 
@@ -423,6 +437,7 @@ class FramedVector:
     unit: str = ""
     covariance: Matrix | None = None
 
+    @_equation("EQ-MEAS-TIME-004")
     def __post_init__(self) -> None:
         """Validate the vector, the frame label and the covariance.
 
@@ -454,6 +469,7 @@ class FramedVector:
         object.__setattr__(self, "covariance", cov)
 
 
+@_equation("EQ-MEAS-TIME-004")
 def _same_frame(left: FramedVector, right: FramedVector) -> None:
     """Refuse two vectors that differ in frame, unit or dimension.
 
@@ -479,6 +495,13 @@ def _same_frame(left: FramedVector, right: FramedVector) -> None:
         raise ValueError("vector dimensions differ")
 
 
+@_equation("EQ-MEAS-TIME-004")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex H.2.3, Eq. (H.9)",
+    review="locator_checked",
+    relation="background",
+)
 def _combine(left: FramedVector, right: FramedVector, sign: float) -> FramedVector:
     """Return ``left + sign * right`` for compatible vectors.
 
@@ -514,6 +537,7 @@ def _combine(left: FramedVector, right: FramedVector, sign: float) -> FramedVect
     return FramedVector(values, left.frame, left.unit, cov)
 
 
+@_equation("EQ-MEAS-TIME-004")
 def add_framed(left: FramedVector, right: FramedVector) -> FramedVector:
     """Add two vectors of the same frame and unit, independent errors assumed.
 
@@ -534,6 +558,7 @@ def add_framed(left: FramedVector, right: FramedVector) -> FramedVector:
     return _combine(left, right, 1.0)
 
 
+@_equation("EQ-MEAS-TIME-004")
 def subtract_framed(left: FramedVector, right: FramedVector) -> FramedVector:
     """Subtract two vectors of the same frame and unit, independent errors.
 
@@ -585,6 +610,7 @@ class FrameRotation:
     tolerance: float = _MATRIX_TOLERANCE
     allow_reflection: bool = False
 
+    @_equation("EQ-MEAS-TIME-004")
     def __post_init__(self) -> None:
         """Validate labels and orthonormality.
 
@@ -622,6 +648,7 @@ class FrameRotation:
         object.__setattr__(self, "matrix", mat)
         object.__setattr__(self, "tolerance", tol)
 
+    @_equation("EQ-MEAS-TIME-004")
     def inverse(self) -> FrameRotation:
         """Return the reverse rotation ``R^T`` from target to source.
 
@@ -640,6 +667,13 @@ class FrameRotation:
             self.allow_reflection,
         )
 
+    @_equation("EQ-MEAS-TIME-004")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Annex H.2.3, Eq. (H.9)",
+        review="locator_checked",
+        relation="background",
+    )
     def apply(self, vector: FramedVector) -> FramedVector:
         """Return the vector in the target frame with covariance ``R S R^T``.
 

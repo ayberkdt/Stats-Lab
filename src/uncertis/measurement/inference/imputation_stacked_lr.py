@@ -66,6 +66,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.numerics.linalg import cholesky, inverse_spd, log_det_spd, matmul
@@ -136,6 +138,7 @@ class StackedLikelihoodRatioTest:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-QC-100")
 def _nonnegative_difference(
     larger: float, smaller: float, name: str, notes: list[str]
 ) -> float:
@@ -175,6 +178,9 @@ def _nonnegative_difference(
     )
 
 
+@_equation("EQ-MEAS-QC-100")
+@_equation("EQ-MEAS-QC-101")
+@_source("REF-CHAN-MENG-2021", where=None, relation="background")
 def stacked_lr_test(
     max_loglik_each: Sequence[float],
     max_loglik_stacked: float,
@@ -269,6 +275,12 @@ def stacked_lr_test(
     )
 
 
+@_equation("EQ-MEAS-QC-100")
+@_source(
+    "REF-CHAN-MENG-2021",
+    where="Equations 2.3, 2.7, 2.9 to 2.11, 3.1, 3.2 and Algorithm 1",
+    relation="background",
+)
 def stacked_lr_test_from_data(
     completed: Sequence[Rows],
     max_loglik_full: Callable[[Rows], float],
@@ -318,6 +330,8 @@ def stacked_lr_test_from_data(
     )
 
 
+@_equation("EQ-MEAS-QC-102")
+@_source("REF-CHAN-MENG-2021", where="Section 4.1", relation="background")
 def common_mean_dimensions(p: int) -> tuple[int, int]:
     """Return ``(k, h)`` of the common-mean test for ``p`` variables.
 
@@ -374,6 +388,7 @@ class CommonMeanFit:
     lr_statistic: float
 
 
+@_equation("EQ-MEAS-QC-102")
 def _as_rows(rows: Rows, name: str) -> list[list[float]]:
     """Return rows as lists of finite floats of one common width.
 
@@ -398,6 +413,7 @@ def _as_rows(rows: Rows, name: str) -> list[list[float]]:
     return out
 
 
+@_equation("EQ-MEAS-QC-102")
 def _mean_and_scatter(
     data: list[list[float]],
 ) -> tuple[list[float], tuple[tuple[float, ...], ...]]:
@@ -427,6 +443,7 @@ def _mean_and_scatter(
     return mean, cov
 
 
+@_equation("EQ-MEAS-QC-102")
 def _exponent_of_largest(data: list[list[float]]) -> int:
     """Return the binary exponent of the largest absolute entry, or 0 if all are 0.
 
@@ -444,6 +461,7 @@ def _exponent_of_largest(data: list[list[float]]) -> int:
     return math.frexp(largest)[1] if largest > 0.0 else 0
 
 
+@_equation("EQ-MEAS-QC-102")
 def _shifted_mean_and_scatter(
     data: list[list[float]],
 ) -> tuple[list[float], list[float], tuple[tuple[float, ...], ...]]:
@@ -484,6 +502,7 @@ def _shifted_mean_and_scatter(
     return shift, offset, cov
 
 
+@_equation("EQ-MEAS-QC-102")
 def _unscaled(value: float, exponent: int, name: str) -> float:
     """Return ``value * 2**exponent`` or refuse if it overflows.
 
@@ -510,6 +529,7 @@ def _unscaled(value: float, exponent: int, name: str) -> float:
         ) from None
 
 
+@_equation("EQ-MEAS-QC-102")
 def _normal_max_loglik(n: int, p: int, log_det: float) -> float:
     """Return ``-n/2 (p log(2 pi) + log|S| + p)``, the maximised normal fit.
 
@@ -529,6 +549,7 @@ def _normal_max_loglik(n: int, p: int, log_det: float) -> float:
     return -0.5 * n * (p * math.log(2.0 * math.pi) + log_det + p)
 
 
+@_equation("EQ-MEAS-QC-102")
 def _require_well_conditioned(cov: tuple[tuple[float, ...], ...], name: str) -> None:
     """Refuse a covariance matrix that is singular to working precision.
 
@@ -568,6 +589,7 @@ def _require_well_conditioned(cov: tuple[tuple[float, ...], ...], name: str) -> 
         )
 
 
+@_equation("EQ-MEAS-QC-102")
 def fit_common_mean(rows: Rows) -> CommonMeanFit:
     """Fit a multivariate normal sample, with and without a common mean.
 
@@ -652,6 +674,7 @@ def fit_common_mean(rows: Rows) -> CommonMeanFit:
     )
 
 
+@_equation("EQ-MEAS-QC-102")
 def multivariate_normal_loglik(
     rows: Rows, mean: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> float:
@@ -695,6 +718,7 @@ def multivariate_normal_loglik(
     return -0.5 * (n * (p * math.log(2.0 * math.pi) + log_det) + total)
 
 
+@_equation("EQ-MEAS-QC-103")
 def _wishart_precision(
     scale: tuple[tuple[float, ...], ...], df: int, gen: random.Random
 ) -> tuple[tuple[float, ...], ...]:
@@ -728,6 +752,8 @@ def _wishart_precision(
     return matmul(factor, tuple(zip(*factor, strict=True)))
 
 
+@_equation("EQ-MEAS-QC-103")
+@_source("REF-CHAN-MENG-2021", where="Appendix A.6", relation="background")
 def impute_normal_rows(
     observed: Rows, n_missing: int, m: int, seed: int
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:

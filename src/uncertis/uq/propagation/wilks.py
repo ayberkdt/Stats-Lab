@@ -47,6 +47,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least_one as _positive_integer
 from uncertis.core._checks import open_level as _level
 from uncertis.core.validation import require_finite_real
@@ -158,6 +160,8 @@ class WilksToleranceInterval:
     size: int
 
 
+@_equation("EQ-PROP-WILKS-001")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def _upper_confidence(size: int, probability: float, rank: int) -> float:
     """Return ``P(Y_(k) >= q_a) = P(Binomial(n, a) <= k - 1)``.
 
@@ -168,6 +172,8 @@ def _upper_confidence(size: int, probability: float, rank: int) -> float:
     return float(Binomial(size, probability).cdf(rank - 1))
 
 
+@_equation("EQ-PROP-WILKS-001")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def _lower_confidence(size: int, probability: float, rank: int) -> float:
     """Return ``P(Y_(k) <= q_a) = P(Binomial(n, a) >= k)``.
 
@@ -178,6 +184,9 @@ def _lower_confidence(size: int, probability: float, rank: int) -> float:
     return float(Binomial(size, probability).sf(rank - 1))
 
 
+@_equation("EQ-PROP-WILKS-001")
+@_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def wilks_rank(
     size: int, probability: float, confidence: float, *, sided: str = "upper"
 ) -> WilksRank:
@@ -256,6 +265,11 @@ def wilks_rank(
     return WilksRank(n, a, beta, sided, low, low, achieved)
 
 
+@_equation("EQ-PROP-WILKS-002")
+@_equation("EQ-PROP-WILKS-003")
+@_source("REF-NUTT-WALLIS-2004", where=None, relation="background")
+@_source("REF-WILKS-1941", where=None, relation="background")
+@_source("REF-WILKS-1942", where=None, relation="background")
 def wilks_sample_size(
     probability: float,
     confidence: float,
@@ -345,6 +359,11 @@ def wilks_sample_size(
     return high
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_sorted(values: Sequence[float]) -> list[float]:
     """Return the finite values sorted increasingly.
 
@@ -362,6 +381,19 @@ def _finite_sorted(values: Sequence[float]) -> list[float]:
     return ordered
 
 
+@_equation("EQ-PROP-WILKS-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the separate type-7 point estimate in the returned result. "
+        "The Wilks confidence-bound ranks themselves are outside this paper."
+    ),
+)
+@_source("REF-WILKS-1941", where=None, relation="background")
 def wilks_bound(
     values: Sequence[float],
     probability: float,
@@ -416,6 +448,9 @@ def wilks_bound(
     )
 
 
+@_equation("EQ-PROP-WILKS-003")
+@_source("REF-DAVID-NAGARAJA-2003", where="Section 7.2", relation="background")
+@_source("REF-WILKS-1942", where=None, relation="background")
 def wilks_tolerance_interval(
     values: Sequence[float], coverage: float, confidence: float
 ) -> WilksToleranceInterval:

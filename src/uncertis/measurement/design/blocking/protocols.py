@@ -58,6 +58,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.stats.inference import f_sf
 
@@ -94,6 +96,7 @@ _RESTRICTIONS = (
 # ----------------------------------------------------------- canonical JSON
 
 
+@_equation("EQ-MEAS-DOE-014")
 def _canonical_json(payload: object) -> str:
     """Serialize ``payload`` as canonical JSON.
 
@@ -117,6 +120,13 @@ def _canonical_json(payload: object) -> str:
     )  # fmt: skip
 
 
+@_equation("EQ-MEAS-DOE-014")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def _sha256(text: str) -> str:
     """Return the SHA-256 hexadecimal digest of UTF-8 text.
 
@@ -133,6 +143,7 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@_equation("EQ-MEAS-DOE-014")
 def _checked_seed(seed: int) -> int:
     """Validate a randomization seed.
 
@@ -157,6 +168,7 @@ def _checked_seed(seed: int) -> int:
     return seed
 
 
+@_equation("EQ-MEAS-DOE-011")
 def _checked_labels(values: Sequence[str], name: str, minimum: int) -> tuple[str, ...]:
     """Validate distinct non-empty text labels.
 
@@ -186,6 +198,8 @@ def _checked_labels(values: Sequence[str], name: str, minimum: int) -> tuple[str
     return labels
 
 
+@_equation("EQ-MEAS-DOE-011")
+@_source("REF-FISHER-1930", where=None, relation="background")
 def _shuffled(items: Sequence[Any], generator: random.Random) -> list[Any]:
     """Return a Fisher-Yates permutation of ``items``.
 
@@ -241,6 +255,7 @@ class RandomizationRecord:
     digest: str
     schema_version: int = _SCHEMA_VERSION
 
+    @_equation("EQ-MEAS-DOE-014")
     def __post_init__(self) -> None:
         """Validate the fields and normalize ``order`` to nested tuples.
 
@@ -264,6 +279,7 @@ class RandomizationRecord:
         object.__setattr__(self, "parameters", dict(self.parameters))
 
     @classmethod
+    @_equation("EQ-MEAS-DOE-014")
     def create(
         cls,
         method: str,
@@ -296,6 +312,7 @@ class RandomizationRecord:
         }
         return cls(method, seed, parameters, rows, _sha256(_canonical_json(content)))
 
+    @_equation("EQ-MEAS-DOE-014")
     def content(self) -> dict[str, Any]:
         """Return the hashed content (every field except the digest).
 
@@ -314,6 +331,7 @@ class RandomizationRecord:
             "seed": self.seed,
         }
 
+    @_equation("EQ-MEAS-DOE-014")
     def canonical_json(self) -> str:
         """Return the canonical JSON of the content.
 
@@ -326,6 +344,13 @@ class RandomizationRecord:
         """
         return _canonical_json(self.content())
 
+    @_equation("EQ-MEAS-DOE-014")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def recompute_digest(self) -> str:
         """Return the SHA-256 of the canonical JSON of the content.
 
@@ -338,6 +363,7 @@ class RandomizationRecord:
         """
         return _sha256(self.canonical_json())
 
+    @_equation("EQ-MEAS-DOE-014")
     def verify(self) -> bool:
         """Return whether the stored digest matches the content.
 
@@ -350,6 +376,7 @@ class RandomizationRecord:
         """
         return self.digest == self.recompute_digest()
 
+    @_equation("EQ-MEAS-DOE-014")
     def to_dict(self) -> dict[str, Any]:
         """Return the record, digest included, as a JSON-compatible mapping.
 
@@ -363,6 +390,7 @@ class RandomizationRecord:
         return {**self.content(), "digest": self.digest}
 
     @classmethod
+    @_equation("EQ-MEAS-DOE-014")
     def from_dict(cls, data: Mapping[str, Any]) -> RandomizationRecord:
         """Read a record from a mapping without checking the digest.
 
@@ -425,6 +453,7 @@ class ProtocolFactor:
     unit: str = ""
     role: str = "treatment"
 
+    @_equation("EQ-MEAS-DOE-014")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -484,6 +513,7 @@ class ExperimentProtocol:
     amendment_reason: str = ""
     randomization: RandomizationRecord | None = field(default=None, compare=True)
 
+    @_equation("EQ-MEAS-DOE-014")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -519,6 +549,7 @@ class ExperimentProtocol:
         object.__setattr__(self, "factors", factors)
         object.__setattr__(self, "blocking", blocking)
 
+    @_equation("EQ-MEAS-DOE-014")
     def to_dict(self) -> dict[str, Any]:
         """Return the protocol as a JSON-compatible mapping.
 
@@ -552,6 +583,7 @@ class ExperimentProtocol:
             "version": self.version,
         }
 
+    @_equation("EQ-MEAS-DOE-014")
     def canonical_json(self) -> str:
         """Return the canonical JSON of the protocol.
 
@@ -564,6 +596,13 @@ class ExperimentProtocol:
         """
         return _canonical_json(self.to_dict())
 
+    @_equation("EQ-MEAS-DOE-014")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def fingerprint(self) -> str:
         """Return the SHA-256 fingerprint of the canonical JSON.
 
@@ -623,6 +662,7 @@ class RandomizedBlockPlan:
     runs: tuple[BlockRun, ...]
     record: RandomizationRecord
 
+    @_equation("EQ-MEAS-DOE-011")
     def to_rows(self) -> list[dict[str, object]]:
         """Return the plan as JSON-compatible rows in execution order.
 
@@ -639,6 +679,8 @@ class RandomizedBlockPlan:
         ]
 
 
+@_equation("EQ-MEAS-DOE-011")
+@_equation("EQ-MEAS-DOE-014")
 def _block_plan(
     blocks: tuple[str, ...], treatments: tuple[str, ...], replicates: int, seed: int
 ) -> RandomizedBlockPlan:
@@ -674,6 +716,14 @@ def _block_plan(
     return RandomizedBlockPlan(blocks, treatments, replicates, tuple(runs), record)
 
 
+@_equation("EQ-MEAS-DOE-011")
+@_source("REF-FISHER-1930", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.1",
+    review="locator_checked",
+    relation="background",
+)
 def randomized_complete_block(
     treatments: Sequence[str],
     blocks: Sequence[str],
@@ -714,6 +764,7 @@ def randomized_complete_block(
     return _block_plan(b, t, replicates, _checked_seed(seed))
 
 
+@_equation("EQ-MEAS-DOE-011")
 def is_complete_block(
     runs: Sequence[BlockRun],
     blocks: Sequence[str],
@@ -747,6 +798,7 @@ def is_complete_block(
 # ------------------------------------------------------------ Latin squares
 
 
+@_equation("EQ-MEAS-DOE-012")
 def cyclic_latin_square(n: int) -> tuple[tuple[int, ...], ...]:
     """Return the cyclic standard Latin square ``L[i][j] = (i + j) mod n``.
 
@@ -771,6 +823,7 @@ def cyclic_latin_square(n: int) -> tuple[tuple[int, ...], ...]:
     return tuple(tuple((i + j) % n for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-DOE-012")
 def is_latin_square(square: Sequence[Sequence[object]]) -> bool:
     """Return whether ``square`` is a Latin square.
 
@@ -823,6 +876,8 @@ class LatinSquarePlan:
     record: RandomizationRecord
 
 
+@_equation("EQ-MEAS-DOE-012")
+@_equation("EQ-MEAS-DOE-014")
 def _latin_plan(symbols: tuple[str, ...], seed: int) -> LatinSquarePlan:
     """Generate a plan for validated symbols.
 
@@ -859,6 +914,14 @@ def _latin_plan(symbols: tuple[str, ...], seed: int) -> LatinSquarePlan:
     )
 
 
+@_equation("EQ-MEAS-DOE-012")
+@_source("REF-FISHER-1930", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.2",
+    review="locator_checked",
+    relation="background",
+)
 def randomized_latin_square(symbols: Sequence[str] | int, seed: int) -> LatinSquarePlan:
     """Randomize the cyclic Latin square by permuting rows, columns, symbols.
 
@@ -897,6 +960,9 @@ def randomized_latin_square(symbols: Sequence[str] | int, seed: int) -> LatinSqu
 # --------------------------------------------------- reproduction and audit
 
 
+@_equation("EQ-MEAS-DOE-011")
+@_equation("EQ-MEAS-DOE-012")
+@_equation("EQ-MEAS-DOE-014")
 def reproduce_randomization(record: RandomizationRecord) -> RandomizationRecord:
     """Regenerate a record from its method, seed and parameters.
 
@@ -940,6 +1006,7 @@ def reproduce_randomization(record: RandomizationRecord) -> RandomizationRecord:
     raise ValueError(f"unknown randomization method {record.method!r}")
 
 
+@_equation("EQ-MEAS-DOE-014")
 def audit_randomization(record: RandomizationRecord) -> bool:
     """Return whether a record is unedited and reproducible from its seed.
 
@@ -1016,6 +1083,13 @@ class LatinSquareAnova:
     p_value: float
 
 
+@_equation("EQ-MEAS-DOE-013")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.2",
+    review="locator_checked",
+    relation="background",
+)
 def analyze_latin_square(
     square: Sequence[Sequence[str | int]],
     response: Sequence[Sequence[float]],

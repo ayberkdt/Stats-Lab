@@ -30,6 +30,8 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import AutodiffUnsupportedError, Dual
 from uncertis.numerics.optimize import central_gradient
@@ -82,6 +84,8 @@ class DGSMResult:
     gradient_method: str
     gradient_fallback_reason: str | None = None
 
+    @_equation("EQ-SENS-DGSM-001")
+    @_equation("EQ-SENS-DGSM-002")
     def as_mapping(self) -> Mapping[str, tuple[float, float | None]]:
         """Return ``input -> (nu_i, upper bound on S_Ti)``.
 
@@ -96,6 +100,8 @@ class DGSMResult:
             )
         }
 
+    @_equation("EQ-SENS-DGSM-002")
+    @_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
     def negligible(self, threshold: float = 0.01) -> tuple[str, ...]:
         """Return inputs whose total-index upper bound is below ``threshold``.
 
@@ -123,6 +129,9 @@ class DGSMResult:
         )
 
 
+@_equation("EQ-SENS-DGSM-002")
+@_source("REF-LAMBONI-ETAL-2013", where=None, relation="background")
+@_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
 def poincare_constant(law: object) -> float | None:
     """Return the optimal Poincare constant of a supported input law.
 
@@ -148,6 +157,8 @@ def poincare_constant(law: object) -> float | None:
     return None
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _dual_value_and_gradient(
     model: ProbabilisticModel, quantity: str, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -186,6 +197,22 @@ def _dual_value_and_gradient(
     return value, gradient
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-SENS-DGSM-001")
+@_equation("EQ-SENS-DGSM-002")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports model derivative evaluation. Population averaging and the "
+        "global sensitivity quantity have separate attribution."
+    ),
+)
+@_source("REF-LAMBONI-ETAL-2013", where=None, relation="background")
+@_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
 def dgsm(
     model: ProbabilisticModel,
     quantity: str,

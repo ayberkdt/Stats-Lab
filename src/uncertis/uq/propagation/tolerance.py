@@ -61,6 +61,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.core.validation import require_finite_real
@@ -173,6 +175,11 @@ class NormalityPrice:
     difference: float | None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sample_size(value: object) -> int:
     """Return a sample size of at least two, rejecting booleans.
 
@@ -192,6 +199,11 @@ def _sample_size(value: object) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _choice(value: str, allowed: tuple[str, ...], *, name: str) -> str:
     """Return ``value`` if it is one of ``allowed``.
 
@@ -208,6 +220,7 @@ def _choice(value: str, allowed: tuple[str, ...], *, name: str) -> str:
     return value
 
 
+@_source("REF-NIST-DLMF-ELEMENTARY", where=None, relation="background")
 def _normal_pdf(x: float) -> float:
     """Return the standard normal density.
 
@@ -218,6 +231,7 @@ def _normal_pdf(x: float) -> float:
     return math.exp(-0.5 * x * x) / math.sqrt(2.0 * math.pi)
 
 
+@_source("REF-NIST-DLMF-ELEMENTARY", where=None, relation="background")
 def _z(probability: float) -> float:
     """Return the standard normal quantile.
 
@@ -228,6 +242,7 @@ def _z(probability: float) -> float:
     return float(_STANDARD_NORMAL.quantile(probability))
 
 
+@_equation("EQ-PROP-TOL-002")
 def _noncentral_t_cdf(t: float, df: int, delta: float) -> float:
     """Return ``P(T' <= t)`` for ``T' = (Z + delta) / sqrt(V / df)``.
 
@@ -258,6 +273,8 @@ def _noncentral_t_cdf(t: float, df: int, delta: float) -> float:
     return min(1.0, max(0.0, result.value))
 
 
+@_equation("EQ-PROP-TOL-001")
+@_equation("EQ-PROP-TOL-002")
 def _noncentral_t_quantile(probability: float, df: int, delta: float) -> float:
     """Return the ``probability``-quantile of the noncentral ``t`` law.
 
@@ -287,6 +304,7 @@ def _noncentral_t_quantile(probability: float, df: int, delta: float) -> float:
     return float(root.root)
 
 
+@_equation("EQ-PROP-TOL-001")
 def _one_sided_factor(n: int, coverage: float, confidence: float) -> float:
     """Return the exact one-sided factor ``t'(gamma; n-1, z_p sqrt(n)) / sqrt(n)``.
 
@@ -298,6 +316,7 @@ def _one_sided_factor(n: int, coverage: float, confidence: float) -> float:
     return _noncentral_t_quantile(confidence, n - 1, delta) / math.sqrt(n)
 
 
+@_equation("EQ-PROP-TOL-003")
 def _centred_content_radius(shift: float, coverage: float, upper: float) -> float:
     """Return ``r`` with ``Phi(shift + r) - Phi(shift - r) = coverage``.
 
@@ -316,6 +335,7 @@ def _centred_content_radius(shift: float, coverage: float, upper: float) -> floa
     return float(root.root)
 
 
+@_equation("EQ-PROP-TOL-003")
 def _two_sided_rule(n: int, coverage: float) -> list[tuple[float, float]]:
     """Return ``(weight phi(z), r(z)^2)`` over a composite K15 rule on ``[0, 8.5]``.
 
@@ -346,6 +366,7 @@ def _two_sided_rule(n: int, coverage: float) -> list[tuple[float, float]]:
     return rule
 
 
+@_equation("EQ-PROP-TOL-003")
 def _two_sided_confidence(
     k: float, rule: list[tuple[float, float]], chi: ChiSquare, nu: int
 ) -> float:
@@ -361,6 +382,7 @@ def _two_sided_confidence(
     return min(1.0, 2.0 * total)
 
 
+@_equation("EQ-PROP-TOL-003")
 def _two_sided_exact_factor(n: int, coverage: float, confidence: float) -> float:
     """Return the exact two-sided factor by root search on the integral equation.
 
@@ -392,6 +414,8 @@ def _two_sided_exact_factor(n: int, coverage: float, confidence: float) -> float
     return float(root.root)
 
 
+@_equation("EQ-PROP-TOL-004")
+@_source("REF-HOWE-1969", where=None, relation="background")
 def _howe_factor(n: int, coverage: float, confidence: float) -> float:
     """Return Howe's two-sided approximation.
 
@@ -405,6 +429,12 @@ def _howe_factor(n: int, coverage: float, confidence: float) -> float:
     return z * math.sqrt(nu * (1.0 + 1.0 / n) / lower_quantile)
 
 
+@_equation("EQ-PROP-TOL-001")
+@_equation("EQ-PROP-TOL-003")
+@_equation("EQ-PROP-TOL-004")
+@_source("REF-HOWE-1969", where=None, relation="background")
+@_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
+@_source("REF-NIST-SEMATECH-HANDBOOK", where="Section 7.2.6.3", relation="background")
 def normal_tolerance_factor(
     size: int,
     coverage: float,
@@ -469,6 +499,11 @@ def normal_tolerance_factor(
     return _two_sided_exact_factor(n, p, gamma)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _moments(values: Sequence[float]) -> tuple[int, float, float]:
     """Return ``(n, mean, sample standard deviation)`` of finite values.
 
@@ -491,6 +526,9 @@ def _moments(values: Sequence[float]) -> tuple[int, float, float]:
     )
 
 
+@_equation("EQ-PROP-TOL-001")
+@_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
+@_source("REF-NIST-SEMATECH-HANDBOOK", where="Section 7.2.6.3", relation="background")
 def normal_tolerance_bound(
     values: Sequence[float],
     coverage: float,
@@ -544,6 +582,10 @@ def normal_tolerance_bound(
     )
 
 
+@_equation("EQ-PROP-TOL-003")
+@_equation("EQ-PROP-TOL-004")
+@_source("REF-HOWE-1969", where=None, relation="background")
+@_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
 def normal_tolerance_interval(
     values: Sequence[float],
     coverage: float,
@@ -597,6 +639,10 @@ def normal_tolerance_interval(
     )
 
 
+@_equation("EQ-PROP-TOL-001")
+@_equation("EQ-PROP-TOL-003")
+@_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
+@_source("REF-ODEH-OWEN-1980", where=None, relation="background")
 def normal_tolerance_sample_size(
     coverage: float,
     confidence: float,
@@ -674,6 +720,10 @@ def normal_tolerance_sample_size(
     return high
 
 
+@_equation("EQ-PROP-TOL-001")
+@_equation("EQ-PROP-WILKS-001")
+@_source("REF-KRISHNAMOORTHY-MATHEW-2009", where=None, relation="background")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def normality_price(
     values: Sequence[float],
     coverage: float,

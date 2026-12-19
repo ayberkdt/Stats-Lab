@@ -30,6 +30,7 @@ import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass, fields
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import (
     ConformityDecision,
@@ -48,6 +49,7 @@ __all__ = [
 _HEADER = "uncertis requirement report v1"
 
 
+@_equation("EQ-MEAS-CONF-042")
 def _text(value: str, name: str) -> str:
     """Return a one-line string.
 
@@ -72,6 +74,7 @@ def _text(value: str, name: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-CONF-042")
 def _number(value: float | None) -> str:
     """Return the stable text of a number or ``none``.
 
@@ -91,6 +94,7 @@ def _number(value: float | None) -> str:
     return repr(float(value) + 0.0)
 
 
+@_equation("EQ-MEAS-CONF-042")
 def _optional(value: float | None, name: str, *, probability: bool = False) -> None:
     """Check an optional finite number.
 
@@ -178,6 +182,7 @@ class RequirementReport:
     lot_producer_risk: float | None
     methods: tuple[str, ...]
 
+    @_equation("EQ-MEAS-CONF-042")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -239,6 +244,7 @@ class RequirementReport:
         ):
             raise ValueError("lot_items must be a positive integer or None")
 
+    @_equation("EQ-MEAS-CONF-042")
     def render(self) -> str:
         """Return the stable text of the report.
 
@@ -266,6 +272,7 @@ class RequirementReport:
                 lines.append(f"{field.name}: {_number(value)}")
         return "\n".join(lines) + "\n"
 
+    @_equation("EQ-MEAS-CONF-042")
     def digest(self) -> str:
         """Return the SHA-256 digest of the rendered text.
 
@@ -280,6 +287,9 @@ class RequirementReport:
         return hashlib.sha256(self.render().encode("utf-8")).hexdigest()
 
 
+@_equation("EQ-MEAS-CONF-001")
+@_equation("EQ-MEAS-CONF-002")
+@_equation("EQ-MEAS-CONF-042")
 def requirement_report(
     identifier: str,
     quantity: str,

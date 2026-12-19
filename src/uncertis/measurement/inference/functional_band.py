@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from operator import mul
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_probability
 from uncertis.stats.distributions import Normal, StudentT
 
@@ -106,6 +107,7 @@ class MeanBand:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-072")
 def _check_curves(curves: Sequence[Sequence[float]]) -> list[list[float]]:
     """Validate a rectangular array of curves.
 
@@ -136,6 +138,7 @@ def _check_curves(curves: Sequence[Sequence[float]]) -> list[list[float]]:
     return rows
 
 
+@_equation("EQ-MEAS-INT-073")
 def _band_constant(
     columns: list[list[float]],
     quad: list[float],
@@ -192,6 +195,8 @@ def _band_constant(
     return maxima[rank - 1]
 
 
+@_equation("EQ-MEAS-INT-072")
+@_equation("EQ-MEAS-INT-073")
 def simultaneous_mean_band(
     curves: Sequence[Sequence[float]],
     *,

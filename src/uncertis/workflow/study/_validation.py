@@ -12,6 +12,8 @@ import math
 from collections.abc import Sequence
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq import (
     DEFAULT_SAFETY_FACTOR,
@@ -43,6 +45,15 @@ class _ValidationStages(_StudyBase):
     """
 
     @_stage("verification")
+    @_equation("EQ-VV-GCI-004")
+    @_equation("EQ-VV-GCI-005")
+    @_equation("EQ-VV-LSQ-002")
+    @_equation("EQ-VV-OSC-001")
+    @_equation("EQ-VV-UNUM-001")
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+    @_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def verify(
         self,
         quantity: str,
@@ -170,6 +181,8 @@ class _ValidationStages(_StudyBase):
         )
         return result
 
+    @_equation("EQ-VV-UNUM-001")
+    @_source("REF-JCGM-100-2008", where="Sections 4.3.7 and 6.2", relation="background")
     def numerical_uncertainty(self, quantity: str) -> float:
         """Return ``u_num`` of the latest :meth:`verify` run for a QoI.
 
@@ -197,6 +210,17 @@ class _ValidationStages(_StudyBase):
         "validation",
         lambda study, args: args["sample_size"] * len(_sized(args["experiments"])),
     )
+    @_equation("EQ-VAL-AREA-001")
+    @_equation("EQ-VAL-ASME-001")
+    @_equation("EQ-VAL-CAL-COV-001")
+    @_equation("EQ-VAL-CAL-PIT-002")
+    @_equation("EQ-VAL-SCORE-CRPS-002")
+    @_source("REF-ASME-VV20-2009", where=None, relation="background")
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
+    @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+    @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+    @_source("REF-GNEITING-RAFTERY-2007", where=None, relation="background")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def validate(
         self,
         quantity: str,

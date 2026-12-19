@@ -13,11 +13,16 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 _MASK64 = (1 << 64) - 1
 _GOLDEN_GAMMA = 0x9E3779B97F4A7C15
 _WIDE_DOMAIN = 0x3C6EF372FE94F82B
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def splitmix64(state: int) -> int:
     """Apply the SplitMix64 output finalizer to one 64-bit state.
 
@@ -46,6 +51,8 @@ def splitmix64(state: int) -> int:
     return z ^ (z >> 31)
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def _fold_wide(value: int) -> int:
     """Fold an integer of 64 bits or more into one 64-bit state.
 
@@ -73,6 +80,8 @@ def _fold_wide(value: int) -> int:
     return splitmix64(state)
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def _integer_state(value: int) -> int:
     """Return the mixed 64-bit state of a non-negative integer seed or key.
 
@@ -94,6 +103,8 @@ def _integer_state(value: int) -> int:
     return _fold_wide(value)
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def _key_to_int(key: int | str) -> int:
     """Encode an integer or text key as a deterministic 64-bit integer.
 
@@ -125,6 +136,8 @@ def _key_to_int(key: int | str) -> int:
     raise TypeError("stream keys must be integers or strings")
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def derive_seed(root: int, *path: int | str) -> int:
     """Derive a reproducible child seed from a root seed and a key path.
 
@@ -174,6 +187,11 @@ class RandomStream:
 
     seed: int
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the seed.
 
@@ -191,6 +209,8 @@ class RandomStream:
         if self.seed < 0:
             raise ValueError("seed must be non-negative")
 
+    @_equation("EQ-RNG-SPLITMIX-001")
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def child(self, *path: int | str) -> RandomStream:
         """Return the child stream addressed by a key path.
 
@@ -209,6 +229,8 @@ class RandomStream:
         """
         return RandomStream(derive_seed(self.seed, *path))
 
+    @_equation("EQ-RNG-SPLITMIX-001")
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def spawn(self, count: int, *, label: str = "spawn") -> tuple[RandomStream, ...]:
         """Return ``count`` numbered child streams under one label.
 
@@ -233,6 +255,7 @@ class RandomStream:
             raise ValueError("count must be a non-negative integer")
         return tuple(self.child(label, index) for index in range(count))
 
+    @_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
     def generator(self) -> random.Random:
         """Return a fresh Mersenne Twister generator seeded by this node.
 
@@ -245,6 +268,7 @@ class RandomStream:
         """
         return random.Random(self.seed)
 
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def integer_seed(self) -> int:
         """Return a seed suitable for APIs that accept ``seed: int``.
 
@@ -258,6 +282,7 @@ class RandomStream:
         return self.seed
 
 
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def resolve_stream(seed: int | RandomStream | None) -> RandomStream:
     """Normalize ``None``, an integer seed, or a stream into a stream.
 

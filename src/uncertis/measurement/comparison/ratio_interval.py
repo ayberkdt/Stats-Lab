@@ -39,6 +39,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_probability
 from uncertis.measurement.comparison.noninferiority import _check_counts, _pmf_vector
 from uncertis.measurement.comparison.noninferiority_ratio import _ratio_z
@@ -56,6 +57,8 @@ _NORMAL = Normal(0.0, 1.0)
 _LOG_LIMIT = math.log(1e300)
 
 
+@_equation("EQ-MEAS-INT-061")
+@_equation("EQ-MEAS-INT-070")
 def ratio_score_statistic(x1: int, n1: int, x2: int, n2: int, ratio: float) -> float:
     """Return the two-sided score statistic of ``H0: p1 / p2 = ratio``.
 
@@ -125,6 +128,7 @@ class RatioConfidenceInterval:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-070")
 def _crossing(x1: int, n1: int, x2: int, n2: int, target: float) -> float:
     """Return the ratio at which the decreasing statistic equals ``target``.
 
@@ -193,6 +197,8 @@ def _crossing(x1: int, n1: int, x2: int, n2: int, target: float) -> float:
     return math.exp(0.5 * (lo + hi))
 
 
+@_equation("EQ-MEAS-INT-061")
+@_equation("EQ-MEAS-INT-070")
 def ratio_score_interval(
     x1: int, n1: int, x2: int, n2: int, *, level: float = 0.95
 ) -> RatioConfidenceInterval:
@@ -298,6 +304,7 @@ class RatioCoverage:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-071")
 def ratio_interval_coverage(
     n1: int,
     n2: int,

@@ -79,6 +79,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.engineering.aerospace._shared import real as _real
@@ -141,6 +143,7 @@ _GL_WEIGHTS = (
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _positive(value: object, *, name: str) -> float:
     """Return a finite strictly positive real number.
 
@@ -154,6 +157,7 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _non_negative(value: object, *, name: str) -> float:
     """Return a finite non-negative real number.
 
@@ -167,6 +171,7 @@ def _non_negative(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-DECAY-007")
 def _open_probability(value: object, *, name: str) -> float:
     """Return a probability strictly inside ``(0, 1)``.
 
@@ -223,6 +228,7 @@ class SyntheticThermosphere:
     density_exponent: float = 0.0
     scale_height_exponent: float = 0.0
 
+    @_equation("EQ-AERO-DECAY-002")
     def __post_init__(self) -> None:
         """Validate the layers.
 
@@ -263,6 +269,7 @@ class SyntheticThermosphere:
             _real(self.scale_height_exponent, name="scale_height_exponent"),
         )
 
+    @_equation("EQ-AERO-DECAY-002")
     def _layer(self, altitude: float) -> int:
         """Return the index of the layer that contains ``altitude``.
 
@@ -278,6 +285,8 @@ class SyntheticThermosphere:
                 break
         return index
 
+    @_equation("EQ-AERO-DECAY-002")
+    @_source("REF-KING-HELE-1987", where=None, relation="background")
     def density(self, altitude: float, activity: float) -> float:
         """Return the density (kg/m^3) at an altitude and an activity.
 
@@ -303,6 +312,7 @@ class SyntheticThermosphere:
         s = _positive(activity, name="activity") / self.reference_activity
         return self._density(h, s)
 
+    @_equation("EQ-AERO-DECAY-002")
     def _density(self, altitude: float, ratio: float) -> float:
         """Return the density for a validated altitude and activity ratio.
 
@@ -324,6 +334,8 @@ class SyntheticThermosphere:
             self.reference_density * ratio**self.density_exponent * math.exp(-exponent)
         )
 
+    @_equation("EQ-AERO-DECAY-002")
+    @_source("REF-KING-HELE-1987", where=None, relation="background")
     def scale_height(self, altitude: float, activity: float) -> float:
         """Return the local scale height (m) at an altitude and an activity.
 
@@ -350,6 +362,8 @@ class SyntheticThermosphere:
         return float(self.scale_heights[self._layer(h)] * s**self.scale_height_exponent)
 
 
+@_equation("EQ-AERO-DECAY-002")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def demonstration_thermosphere() -> SyntheticThermosphere:
     """Return a *synthetic* three-layer thermosphere for demonstrations.
 
@@ -413,6 +427,7 @@ class SolarActivity:
     noise_values: tuple[float, ...] = ()
     noise_interval_years: float = 1.0
 
+    @_equation("EQ-AERO-DECAY-003")
     def __post_init__(self) -> None:
         """Validate the process parameters.
 
@@ -447,6 +462,8 @@ class SolarActivity:
             _positive(self.noise_interval_years, name="noise_interval_years"),
         )
 
+    @_equation("EQ-AERO-DECAY-003")
+    @_source("REF-KING-HELE-1987", where=None, relation="background")
     def index(self, years: float) -> float:
         """Return the activity index ``F`` at a time in years.
 
@@ -470,6 +487,7 @@ class SolarActivity:
         t = _non_negative(years, name="years")
         return self._index(t)
 
+    @_equation("EQ-AERO-DECAY-003")
     def _index(self, years: float) -> float:
         """Return ``F`` at a validated time in years.
 
@@ -495,6 +513,8 @@ class SolarActivity:
         return value
 
 
+@_equation("EQ-AERO-DECAY-003")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def demonstration_solar_activity(
     *,
     phase: float = 0.0,
@@ -533,6 +553,8 @@ def demonstration_solar_activity(
     )
 
 
+@_equation("EQ-AERO-DECAY-003")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def synthetic_noise_values(
     count: int, seed: int | RandomStream | None = 0
 ) -> tuple[float, ...]:
@@ -561,6 +583,9 @@ def synthetic_noise_values(
     return tuple(generator.gauss(0.0, 1.0) for _ in range(n))
 
 
+@_equation("EQ-AERO-DECAY-001")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def ballistic_coefficient(mass: float, drag_coefficient: float, area: float) -> float:
     """Return the ballistic coefficient ``B = m / (C_D A)`` in kg/m^2.
 
@@ -643,6 +668,7 @@ class _Context:
     points: int
     clock_offset: float = 0.0
 
+    @_equation("EQ-AERO-DECAY-003")
     def ratio(self, seconds: float) -> float:
         """Return the activity ratio ``F / F_ref`` at a time in seconds.
 
@@ -658,6 +684,7 @@ class _Context:
             )
         return activity / self.thermosphere.reference_activity
 
+    @_equation("EQ-AERO-DECAY-002")
     def density(self, altitude: float, ratio: float) -> float:
         """Return the density including the model-error factor.
 
@@ -667,6 +694,7 @@ class _Context:
         """
         return self.density_factor * self.thermosphere._density(altitude, ratio)
 
+    @_equation("EQ-AERO-DECAY-001")
     def circular_rate(self, seconds: float, radius: float) -> float:
         """Return ``da/dt`` (m/s) of a circular orbit of radius ``a``.
 
@@ -677,6 +705,7 @@ class _Context:
         rho = self.density(radius - EARTH_RADIUS, self.ratio(seconds))
         return -math.sqrt(EARTH_MU * radius) * rho / self.ballistic
 
+    @_equation("EQ-AERO-DECAY-006")
     def averaged_rates(self, seconds: float, a: float, e: float) -> tuple[float, float]:
         """Return orbit-averaged ``(da/dt, de/dt)`` (m/s, 1/s).
 
@@ -705,6 +734,7 @@ class _Context:
         return da, de
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _rk4_circular(ctx: _Context, t: float, a: float, k1: float, dt: float) -> float:
     """Advance the circular radius by one RK4 step given ``k1 = f(t, a)``.
 
@@ -718,6 +748,7 @@ def _rk4_circular(ctx: _Context, t: float, a: float, k1: float, dt: float) -> fl
     return a + dt / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
 
 
+@_equation("EQ-AERO-DECAY-006")
 def _rk4_eccentric(
     ctx: _Context, t: float, a: float, e: float, k1: tuple[float, float], dt: float
 ) -> tuple[float, float]:
@@ -736,6 +767,10 @@ def _rk4_eccentric(
     return a_new, e_new
 
 
+@_equation("EQ-AERO-DECAY-001")
+@_equation("EQ-AERO-DECAY-006")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def orbital_decay(
     initial_altitude: float,
     ballistic: float,
@@ -878,6 +913,7 @@ def orbital_decay(
     )
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _integrate_circular(
     ctx: _Context,
     a0: float,
@@ -947,6 +983,7 @@ def _integrate_circular(
             return _finish("horizon", t, a - EARTH_RADIUS, 0.0, steps, times, alts)
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _finish(
     reason: str,
     t: float,
@@ -976,6 +1013,7 @@ def _finish(
     )
 
 
+@_equation("EQ-AERO-DECAY-006")
 def _integrate_eccentric(
     ctx: _Context,
     a0: float,
@@ -1079,6 +1117,7 @@ def _integrate_eccentric(
             )
 
 
+@_equation("EQ-AERO-DECAY-001")
 def _shifted_tail(
     ctx: _Context,
     t: float,
@@ -1119,6 +1158,9 @@ def _shifted_tail(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-DECAY-004")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def static_lifetime(
     initial_altitude: float,
     ballistic: float,
@@ -1218,6 +1260,9 @@ class LifetimeBounds:
     midpoint_years: float
 
 
+@_equation("EQ-AERO-DECAY-005")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
 def exponential_lifetime_bounds(
     initial_altitude: float,
     ballistic: float,
@@ -1326,6 +1371,8 @@ class _LifetimeForward:
     noise_interval_years: float
     altitude_fraction: float
 
+    @_equation("EQ-AERO-DECAY-007")
+    @_source("REF-KING-HELE-1987", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Return the lifetime, the compliance margin and the reentry flag.
 
@@ -1394,6 +1441,20 @@ _INPUT_ORDER = (
 )
 
 
+@_equation("EQ-AERO-DECAY-007")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The function constructs the orbital lifetime forward model, and does "
+        "not run the index estimator. The source does not give its drag or "
+        "lifetime law."
+    ),
+)
 def orbital_lifetime_model(
     thermosphere: SyntheticThermosphere,
     deadline_years: float,
@@ -1581,6 +1642,19 @@ class NoncomplianceEstimate:
     evaluations: int
 
 
+@_equation("EQ-AERO-DECAY-007")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the estimator called by the subset branch. The orbit lifetime "
+        "model, compliance deadline and alternative FORM branch are separate."
+    ),
+)
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def noncompliance_probability(
     model: ProbabilisticModel,
     deadline_years: float,
@@ -1683,6 +1757,9 @@ class MaximumAltitude:
     evaluations: int
 
 
+@_equation("EQ-AERO-DECAY-008")
+@_source("REF-KING-HELE-1987", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def maximum_compliant_altitude(
     build: Callable[[float], ProbabilisticModel],
     deadline_years: float,

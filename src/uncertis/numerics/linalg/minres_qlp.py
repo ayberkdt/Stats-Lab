@@ -109,6 +109,8 @@ from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream
@@ -176,6 +178,7 @@ class MinresQlpResult(KrylovResult):
     data_norm: float = math.nan
 
     @property
+    @_source("REF-CHOI-PAIGE-SAUNDERS-2011", where="Table 6.1", relation="background")
     def status(self) -> str:
         """Return the document 01 status of the run.
 
@@ -211,6 +214,7 @@ _STATUS = {
 """Specification status of every stop reason of :func:`minres_qlp`."""
 
 
+@_source("REF-CHOI-PAIGE-SAUNDERS-2011", where="Section 6", relation="background")
 def _assemble(
     counted: CountingOperator,
     pre: CountingOperator | None,
@@ -266,6 +270,11 @@ def _assemble(
     )
 
 
+@_source(
+    "REF-CHOI-PAIGE-SAUNDERS-2011",
+    where="Algorithm 1, lines 12 to 21",
+    relation="background",
+)
 def _reflections(
     beta_next: float,
     alpha: float,
@@ -306,6 +315,12 @@ def _reflections(
     )  # fmt: skip
 
 
+@_equation("EQ-LINALG-QLP-001")
+@_source(
+    "REF-CHOI-PAIGE-SAUNDERS-2011",
+    where="Algorithm 1, Table 6.1, Theorem 5.1",
+    relation="background",
+)
 def minres_qlp(
     operator: LinearOperator,
     data: Sequence[float],

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -11,6 +13,11 @@ from uncertis.core.validation import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def bounded_real(
     value: object, name: str, *, minimum: float = 0.0, strict: bool = False
 ) -> float:
@@ -44,6 +51,7 @@ def bounded_real(
     return result
 
 
+@_source("REF-NIST-DLMF-GAMMA", where=None, relation="background")
 def clamp_probability(value: float) -> float:
     """Clamp a nearly valid computed probability to the unit interval.
 
@@ -61,6 +69,11 @@ def clamp_probability(value: float) -> float:
     return max(0.0, min(1.0, value))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def confidence_level(confidence: float) -> float:
     """Return a confidence strictly inside ``(0, 1)``.
 
@@ -79,6 +92,7 @@ def confidence_level(confidence: float) -> float:
     return level
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
 def confidence_probability(value: float) -> float:
     """Validate a confidence level strictly between zero and one.
 
@@ -102,6 +116,11 @@ def confidence_probability(value: float) -> float:
     return confidence
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def count_at_least(value: object, name: str, minimum: int = 1) -> int:
     """Validate an integer count with a lower limit.
 
@@ -126,6 +145,11 @@ def count_at_least(value: object, name: str, minimum: int = 1) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def finite_real(value: object, name: str) -> float:
     """Return a finite float or raise.
 
@@ -142,6 +166,11 @@ def finite_real(value: object, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def finite_value(value: object, name: str) -> float:
     """Validate one finite objective or residual value.
 
@@ -152,6 +181,7 @@ def finite_value(value: object, name: str) -> float:
     return require_finite_real(value, name=name)
 
 
+@_equation("EQ-AERO-RECON-001")
 def integer_at_least(value: object, name: str, minimum: int = 1) -> int:
     """Return an integer at least ``minimum``.
 
@@ -178,6 +208,11 @@ def integer_at_least(value: object, name: str, minimum: int = 1) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def integer_at_least_one(value: object, *, name: str) -> int:
     """Validate a positive integer unit number.
 
@@ -203,6 +238,7 @@ def integer_at_least_one(value: object, *, name: str) -> int:
     return value
 
 
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def non_negative_real(value: object, name: str) -> float:
     """Return a finite non-negative real.
 
@@ -227,6 +263,11 @@ def non_negative_real(value: object, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def nonblank_string(value: object, *, name: str) -> str:
     """Validate non-empty text.
 
@@ -252,6 +293,7 @@ def nonblank_string(value: object, *, name: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-OBS-005")
 def nonempty_text(value: object, name: str) -> str:
     """Return a nonempty text value.
 
@@ -274,6 +316,11 @@ def nonempty_text(value: object, name: str) -> str:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def nonzero_count(value: object, *, name: str) -> int:
     """Validate a positive integer.
 
@@ -288,6 +335,11 @@ def nonzero_count(value: object, *, name: str) -> int:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def open_level(value: float, *, name: str) -> float:
     """Return a finite level strictly inside ``(0, 1)``.
 
@@ -305,6 +357,7 @@ def open_level(value: float, *, name: str) -> float:
     return level
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def positive_float(value: float, name: str) -> float:
     """Return a finite positive float.
 
@@ -322,6 +375,11 @@ def positive_float(value: float, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def positive_int(value: object, name: str) -> int:
     """Return ``value`` as a positive integer or raise.
 
@@ -336,6 +394,11 @@ def positive_int(value: object, name: str) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def positive_integer(value: object, name: str) -> int:
     """Return ``value`` if it is a positive integer.
 
@@ -352,6 +415,12 @@ def positive_integer(value: object, name: str) -> int:
     return value
 
 
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Python 3.12 Data Model, Sections 3.2.4.1–3.2.4.2",
+    review="locator_checked",
+    relation="background",
+)
 def positive_real(value: object, name: str) -> float:
     """Return a finite strictly positive real.
 
@@ -376,6 +445,11 @@ def positive_real(value: object, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def strict_positive_real(value: object, name: str) -> float:
     """Validate a finite positive real number.
 

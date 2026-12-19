@@ -56,6 +56,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain import (
     ChainStage,
@@ -82,6 +84,7 @@ __all__ = [
 _HALF_LOG_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-NOISE-006")
 def _finite_seq(values: Sequence[float], name: str) -> list[float]:
     """Return ``values`` as a list of finite floats.
 
@@ -102,6 +105,7 @@ def _finite_seq(values: Sequence[float], name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
+@_equation("EQ-MEAS-NOISE-007")
 def _log_normal_pdf(x: float, sd: float) -> float:
     """Return ``log N(x; 0, sd^2)``.
 
@@ -137,6 +141,7 @@ class HeteroscedasticNoiseStage(ChainStage):
 
     name = "heteroscedastic_noise"
 
+    @_equation("EQ-MEAS-NOISE-007")
     def __init__(
         self,
         offset_sd: float = 0.0,
@@ -170,6 +175,7 @@ class HeteroscedasticNoiseStage(ChainStage):
         self.slope_sd = b
         self.function = function
 
+    @_equation("EQ-MEAS-NOISE-007")
     def sd(self, x: float) -> float:
         """Return the noise standard deviation at the value ``x``.
 
@@ -194,6 +200,7 @@ class HeteroscedasticNoiseStage(ChainStage):
             raise ValueError(f"the noise standard deviation at {x:g} is not positive")
         return s
 
+    @_equation("EQ-MEAS-NOISE-007")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``x_k + N(0, s(x_k)^2)``.
 
@@ -212,6 +219,7 @@ class HeteroscedasticNoiseStage(ChainStage):
         del dt
         return [v + rng.gauss(0.0, self.sd(v)) for v in values]
 
+    @_equation("EQ-MEAS-NOISE-007")
     def log_likelihood(self, observed: Sequence[float], mean: Sequence[float]) -> float:
         """Return the exact log-likelihood of ``observed`` around ``mean``.
 
@@ -251,6 +259,7 @@ class OutlierMixtureNoiseStage(ChainStage):
 
     name = "outlier_mixture_noise"
 
+    @_equation("EQ-MEAS-NOISE-008")
     def __init__(self, sigma: float, fraction: float, scale_ratio: float) -> None:
         """Store the mixture.
 
@@ -282,6 +291,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         self.scale_ratio = k
 
     @property
+    @_equation("EQ-MEAS-NOISE-008")
     def variance(self) -> float:
         """Return ``s^2 (1 - p + p k^2)``.
 
@@ -296,6 +306,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         return self.sigma**2 * (1.0 - p + p * k * k)
 
     @property
+    @_equation("EQ-MEAS-NOISE-008")
     def fourth_moment(self) -> float:
         """Return ``3 s^4 (1 - p + p k^4)``.
 
@@ -310,6 +321,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         return 3.0 * self.sigma**4 * (1.0 - p + p * k**4)
 
     @property
+    @_equation("EQ-MEAS-NOISE-008")
     def excess_kurtosis(self) -> float:
         """Return ``E[e^4] / Var^2 - 3``.
 
@@ -322,6 +334,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         """
         return self.fourth_moment / self.variance**2 - 3.0
 
+    @_equation("EQ-MEAS-NOISE-008")
     def log_pdf(self, e: float) -> float:
         """Return the log of the mixture density at ``e``.
 
@@ -347,6 +360,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         top = max(terms)
         return top + math.log(math.fsum(math.exp(t - top) for t in terms))
 
+    @_equation("EQ-MEAS-NOISE-008")
     def pdf(self, e: float) -> float:
         """Return the mixture density at ``e``.
 
@@ -362,6 +376,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         """
         return math.exp(self.log_pdf(e))
 
+    @_equation("EQ-MEAS-NOISE-008")
     def outlier_probability(self, e: float) -> float:
         """Return the posterior probability that ``e`` came from the wide part.
 
@@ -381,6 +396,7 @@ class OutlierMixtureNoiseStage(ChainStage):
         wide = math.log(p) + _log_normal_pdf(e, self.scale_ratio * self.sigma)
         return math.exp(wide - self.log_pdf(e))
 
+    @_equation("EQ-MEAS-NOISE-008")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``x_k + e_k`` with independent mixture draws.
 
@@ -405,6 +421,7 @@ class OutlierMixtureNoiseStage(ChainStage):
             out.append(v + rng.gauss(0.0, sd))
         return out
 
+    @_equation("EQ-MEAS-NOISE-008")
     def log_likelihood(self, observed: Sequence[float], mean: Sequence[float]) -> float:
         """Return the exact log-likelihood of ``observed`` around ``mean``.
 
@@ -446,6 +463,7 @@ class CrossChannelNoiseStage(ChainStage):
 
     name = "cross_channel_noise"
 
+    @_equation("EQ-MEAS-NOISE-009")
     def __init__(self, covariance: Sequence[Sequence[float]]) -> None:
         """Factor the covariance.
 
@@ -474,6 +492,7 @@ class CrossChannelNoiseStage(ChainStage):
         self.lower = cholesky(rows)
 
     @property
+    @_equation("EQ-MEAS-NOISE-009")
     def log_det(self) -> float:
         """Return ``log det Sigma = 2 sum log L_ii``.
 
@@ -486,6 +505,7 @@ class CrossChannelNoiseStage(ChainStage):
         """
         return 2.0 * math.fsum(math.log(self.lower[i][i]) for i in range(self.channels))
 
+    @_equation("EQ-MEAS-NOISE-009")
     def _samples(self, n_values: int) -> int:
         """Return the number of vector samples in a flat record.
 
@@ -506,6 +526,7 @@ class CrossChannelNoiseStage(ChainStage):
             raise ValueError("the record length must be a multiple of the channels")
         return n_values // self.channels
 
+    @_equation("EQ-MEAS-NOISE-009")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``x + L z`` per sample with ``z ~ N(0, I)``.
 
@@ -531,6 +552,7 @@ class CrossChannelNoiseStage(ChainStage):
                 out.append(values[s * c + i] + e)
         return out
 
+    @_equation("EQ-MEAS-NOISE-009")
     def log_likelihood(self, observed: Sequence[float], mean: Sequence[float]) -> float:
         """Return the exact multivariate normal log-likelihood.
 
@@ -599,6 +621,7 @@ class TemperatureResponseStage(ChainStage):
 
     name = "temperature_response"
 
+    @_equation("EQ-MEAS-INST-007")
     def __init__(
         self,
         gain: float,
@@ -650,6 +673,7 @@ class TemperatureResponseStage(ChainStage):
             raise ValueError("valid_temperature must be an increasing pair")
         self.valid_temperature = valid_temperature
 
+    @_equation("EQ-MEAS-INST-007")
     def gain_at(self, temperature: float) -> float:
         """Return ``g(T)``.
 
@@ -665,6 +689,7 @@ class TemperatureResponseStage(ChainStage):
         """
         return self.gain + self.gain_slope * (temperature - self.reference_temperature)
 
+    @_equation("EQ-MEAS-INST-007")
     def offset_at(self, temperature: float) -> float:
         """Return ``b(T)``.
 
@@ -682,6 +707,7 @@ class TemperatureResponseStage(ChainStage):
             temperature - self.reference_temperature
         )
 
+    @_equation("EQ-MEAS-INST-007")
     def _temperatures(self, n: int) -> list[float]:
         """Return the temperature of each of ``n`` samples.
 
@@ -704,6 +730,7 @@ class TemperatureResponseStage(ChainStage):
             raise ValueError("temperature needs one value per sample")
         return list(self.temperature)
 
+    @_equation("EQ-MEAS-INST-007")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``g(T_k) q_k + b(T_k)``.
 
@@ -722,6 +749,7 @@ class TemperatureResponseStage(ChainStage):
         del rng
         return self.apply_latent(values, dt)
 
+    @_equation("EQ-MEAS-INST-007")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return ``g(T_k) q_k + b(T_k)``; the response is deterministic.
 
@@ -743,6 +771,7 @@ class TemperatureResponseStage(ChainStage):
             for v, t in zip(values, temps, strict=True)
         ]
 
+    @_equation("EQ-MEAS-INST-007")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``dr/dq`` at ``value`` for a record with one temperature.
 
@@ -764,6 +793,7 @@ class TemperatureResponseStage(ChainStage):
         warn = self._validity_warning(self.temperature)
         return self.gain_at(self.temperature), warn
 
+    @_equation("EQ-MEAS-INST-007")
     def _validity_warning(self, temperature: float) -> str | None:
         """Return a warning if ``temperature`` is outside the validity range.
 
@@ -782,6 +812,7 @@ class TemperatureResponseStage(ChainStage):
             return f"temperature {temperature:g} lies outside the validity range"
         return None
 
+    @_equation("EQ-MEAS-INST-007")
     def linearize(self, q: Sequence[float]) -> TemperatureLinearization:
         """Return the derivatives in the quantity and in the temperature.
 
@@ -809,6 +840,13 @@ class TemperatureResponseStage(ChainStage):
             tuple(notes),
         )
 
+    @_equation("EQ-MEAS-INST-007")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 5.1.2–5.1.3, Eqs. (10)–(11)",
+        review="locator_checked",
+        relation="background",
+    )
     def standard_uncertainty(
         self,
         q: Sequence[float],
@@ -864,6 +902,7 @@ class HysteresisStage(ChainStage):
     name = "hysteresis"
     path_dependent = True
 
+    @_equation("EQ-MEAS-INST-008")
     def __init__(self, width: float, initial_output: float) -> None:
         """Store the play.
 
@@ -887,6 +926,7 @@ class HysteresisStage(ChainStage):
         )
 
     @property
+    @_equation("EQ-MEAS-INST-008")
     def width(self) -> float:
         """Return the total play ``h``.
 
@@ -899,6 +939,7 @@ class HysteresisStage(ChainStage):
         """
         return self.backlash.width
 
+    @_equation("EQ-MEAS-INST-008")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return the play output along the path ``values``.
 
@@ -917,6 +958,7 @@ class HysteresisStage(ChainStage):
         del rng
         return self.apply_latent(values, dt)
 
+    @_equation("EQ-MEAS-INST-008")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return the play output along the path; it is deterministic.
 
@@ -934,6 +976,7 @@ class HysteresisStage(ChainStage):
         del dt
         return list(self.backlash.run(values))
 
+    @_equation("EQ-MEAS-INST-008")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``nan``: the slope is 1 or 0 depending on the path.
 
@@ -992,6 +1035,7 @@ class ExtendedMeasurementChain(MeasurementChain):
 
     """
 
+    @_equation("EQ-MEAS-INST-009")
     def _noise_indices(self) -> list[int]:
         """Return the positions of the noise stages.
 
@@ -1008,6 +1052,7 @@ class ExtendedMeasurementChain(MeasurementChain):
             if isinstance(s, (NoiseStage, *_EXT_NOISE))
         ]
 
+    @_equation("EQ-MEAS-INST-009")
     def likelihood_status(self, path_known: bool = False) -> LikelihoodStatus:
         """Return whether the exact likelihood is available.
 
@@ -1063,6 +1108,7 @@ class ExtendedMeasurementChain(MeasurementChain):
         return LikelihoodStatus(True, "deterministic stages and one last noise stage")
 
     @property
+    @_equation("EQ-MEAS-INST-009")
     def capabilities(self) -> dict[str, bool]:
         """Return what the chain supports, including the extension stages.
 
@@ -1098,6 +1144,10 @@ class ExtendedMeasurementChain(MeasurementChain):
         )
         return caps
 
+    @_equation("EQ-MEAS-INST-009")
+    @_equation("EQ-MEAS-NOISE-007")
+    @_equation("EQ-MEAS-NOISE-008")
+    @_equation("EQ-MEAS-NOISE-009")
     def log_likelihood(
         self,
         codes: Sequence[float],
@@ -1149,6 +1199,7 @@ class ExtendedMeasurementChain(MeasurementChain):
         return stage.log_likelihood(codes, mean)
 
 
+@_equation("EQ-MEAS-INST-009")
 def as_extended(chain: MeasurementChain) -> ExtendedMeasurementChain:
     """Return an :class:`ExtendedMeasurementChain` with the stages of ``chain``.
 
@@ -1167,6 +1218,7 @@ def as_extended(chain: MeasurementChain) -> ExtendedMeasurementChain:
     return ExtendedMeasurementChain(chain.stages, chain.spec)
 
 
+@_equation("EQ-MEAS-INST-009")
 def exact_log_likelihood(
     chain: MeasurementChain,
     observed: Sequence[float],

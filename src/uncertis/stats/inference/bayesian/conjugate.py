@@ -12,6 +12,8 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -52,6 +54,8 @@ class GaussianLinearPosterior:
     observation_variance: float
     _law: MultivariateNormal = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-BAYES-LIN-POST-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
     def __post_init__(self) -> None:
         """Validate the posterior through the multivariate-normal contract.
 
@@ -71,6 +75,7 @@ class GaussianLinearPosterior:
         object.__setattr__(self, "_law", law)
 
     @property
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
     def dimension(self) -> int:
         """Return the number of calibrated parameters.
 
@@ -80,6 +85,8 @@ class GaussianLinearPosterior:
         """
         return len(self.mean)
 
+    @_equation("EQ-BAYES-POST-SAMPLE-001")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     def sample(self, size: int = 1, *, seed: int | None = None) -> tuple[Vector, ...]:
         """Draw reproducible parameter samples from the posterior.
 
@@ -116,6 +123,8 @@ class PosteriorPredictive:
     discrepancy_variance: float
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-BAYES-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def __post_init__(self) -> None:
         """Validate components and factor a positive-semidefinite covariance.
 
@@ -152,6 +161,8 @@ class PosteriorPredictive:
         object.__setattr__(self, "discrepancy_variance", discrepancy_variance)
         object.__setattr__(self, "_cholesky", cholesky)
 
+    @_equation("EQ-BAYES-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def sample(self, size: int = 1, *, seed: int | None = None) -> tuple[Vector, ...]:
         """Draw reproducible observations from the predictive distribution.
 
@@ -203,6 +214,17 @@ class PosteriorPredictiveCheck:
     draws: int
 
 
+@_equation("EQ-BAYES-LIKE-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 3.2, Likelihood and sufficient statistics",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the independent common-variance normal likelihood, whose "
+        "logarithm is evaluated by this routine."
+    ),
+)
 def gaussian_log_likelihood(
     observations: Iterable[object],
     predictions: Iterable[object],
@@ -243,6 +265,20 @@ def gaussian_log_likelihood(
     )
 
 
+@_equation("EQ-BAYES-LIN-POST-001")
+@_equation("EQ-BAYES-RULE-001")
+@_source("REF-BISHOP-2006", where="Section 3.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 14.8, Eq. (14.24)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Normal pseudo-observations encode the prior. Applying known-covariance "
+        "weighted regression to the augmented rows gives the implemented "
+        "information update."
+    ),
+)
 def condition_linear_gaussian(
     prior: MultivariateNormal,
     design_matrix: Iterable[Iterable[object]],
@@ -309,6 +345,20 @@ def condition_linear_gaussian(
     )
 
 
+@_equation("EQ-BAYES-PRED-001")
+@_equation("EQ-CAL-DISC-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Eq. (6.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the predictive integral. Its closed-form multivariate "
+        "linear-Gaussian mean and covariance and noise switch are the "
+        "implemented specialization."
+    ),
+)
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def posterior_predictive(
     posterior: GaussianLinearPosterior,
     design_matrix: Iterable[Iterable[object]],
@@ -377,6 +427,18 @@ def posterior_predictive(
     )
 
 
+@_equation("EQ-BAYES-PPC-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Posterior predictive p-values, pp. 146-147",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives replicated versus observed discrepancies and the posterior "
+        "predictive tail. The standardized quadratic discrepancy is chosen by "
+        "the code."
+    ),
+)
 def posterior_predictive_check(
     predictive: PosteriorPredictive,
     observations: Iterable[object],
@@ -434,6 +496,7 @@ def posterior_predictive_check(
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 4", relation="background")
 def _symmetric_covariance(
     values: Iterable[Iterable[object]], *, dimension: int, name: str
 ) -> Matrix:
@@ -454,6 +517,28 @@ def _symmetric_covariance(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-NUM-BETA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.3.2, Definition 5.3.4 and Eq. (5.3.6)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Student-t law and density. Expressing its tail through "
+        "incomplete beta uses a separate identity."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.1)-(8.17.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives regularized incomplete beta and reflection. Student-t scaling "
+        "and its two signs follow from transformation of the Student density."
+    ),
+)
 def student_t_cdf(value: float, degrees_of_freedom: float) -> float:
     """Return the standard Student-t CDF through the incomplete beta function.
 
@@ -485,6 +570,19 @@ def student_t_cdf(value: float, degrees_of_freedom: float) -> float:
     return StudentT(nu, 0.0, 1.0).cdf(t)
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-OPT-BRENT-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.1)-(8.17.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the beta function used in the Student-t CDF that is inverted. "
+        "Brent root finding has separate provenance."
+    ),
+)
 def student_t_quantile(probability: float, degrees_of_freedom: float) -> float:
     """Return the standard Student-t quantile by bracketed Brent inversion.
 
@@ -515,6 +613,9 @@ def student_t_quantile(probability: float, degrees_of_freedom: float) -> float:
     return StudentT(nu, 0.0, 1.0).quantile(p)
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-OPT-BRENT-001")
+@_source("REF-NIST-DLMF-GAMMA", where="8.2", relation="background")
 def _gamma_quantile(probability: float, shape: float) -> float:
     """Return the unit-rate gamma quantile by bracketed Brent inversion.
 
@@ -527,6 +628,7 @@ def _gamma_quantile(probability: float, shape: float) -> float:
     return Gamma(shape, 1.0).quantile(probability)
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
 def _interval_tails(probability: object) -> tuple[float, float]:
     """Validate a central-interval probability and return its tail levels.
 
@@ -558,6 +660,8 @@ class StudentTPredictive:
     degrees_of_freedom: float
 
     @property
+    @_equation("EQ-BAYES-NIG-003")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def variances(self) -> Vector:
         """Return component variances ``nu/(nu-2) S_ii``.
 
@@ -579,6 +683,9 @@ class StudentTPredictive:
             for i in range(len(self.location))
         )
 
+    @_equation("EQ-BAYES-NIG-003")
+    @_equation("EQ-DIST-T-001")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def interval(self, index: int, probability: float = 0.95) -> tuple[float, float]:
         """Return the equal-tailed central interval of one component.
 
@@ -634,6 +741,8 @@ class NormalInverseGamma:
     rate: float
     _lower: Matrix = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-BAYES-NIG-001")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def __post_init__(self) -> None:
         """Validate parameters and cache the Cholesky factor of ``V``.
 
@@ -662,6 +771,7 @@ class NormalInverseGamma:
         object.__setattr__(self, "_lower", lower)
 
     @property
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def dimension(self) -> int:
         """Return the number of regression coefficients.
 
@@ -672,6 +782,8 @@ class NormalInverseGamma:
         return len(self.mean)
 
     @property
+    @_equation("EQ-BAYES-NIG-002")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def degrees_of_freedom(self) -> float:
         """Return the Student-t degrees of freedom ``2 a``.
 
@@ -685,6 +797,8 @@ class NormalInverseGamma:
         return 2.0 * self.shape
 
     @property
+    @_equation("EQ-BAYES-NIG-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def noise_variance_mean(self) -> float:
         """Return ``E[sigma^2] = b / (a - 1)``.
 
@@ -703,6 +817,8 @@ class NormalInverseGamma:
         return self.rate / (self.shape - 1.0)
 
     @property
+    @_equation("EQ-BAYES-NIG-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def noise_variance_mode(self) -> float:
         """Return the inverse-gamma mode ``b / (a + 1)``.
 
@@ -715,6 +831,8 @@ class NormalInverseGamma:
         """
         return self.rate / (self.shape + 1.0)
 
+    @_equation("EQ-BAYES-NIG-002")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def coefficient_marginal(self) -> StudentTPredictive:
         """Return the marginal ``beta ~ t_{2a}(m, (b/a) V)``.
 
@@ -732,6 +850,9 @@ class NormalInverseGamma:
             self.degrees_of_freedom,
         )
 
+    @_equation("EQ-BAYES-NIG-002")
+    @_equation("EQ-DIST-T-001")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def coefficient_interval(
         self, index: int, probability: float = 0.95
     ) -> tuple[float, float]:
@@ -753,6 +874,9 @@ class NormalInverseGamma:
         """
         return self.coefficient_marginal().interval(index, probability)
 
+    @_equation("EQ-BAYES-NIG-002")
+    @_equation("EQ-NUM-GAMMA-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def noise_variance_interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return an equal-tailed credible interval for ``sigma^2``.
 
@@ -779,6 +903,9 @@ class NormalInverseGamma:
             self.rate / low if low > 0.0 else math.inf,
         )
 
+    @_equation("EQ-BAYES-NIG-003")
+    @_source("REF-GELMAN-ETAL-2013", where="14.2", relation="background")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def predictive(
         self, design_matrix: Iterable[Iterable[object]]
     ) -> StudentTPredictive:
@@ -815,6 +942,9 @@ class NormalInverseGamma:
         location = matvec(design, self.mean)
         return StudentTPredictive(location, scale, self.degrees_of_freedom)
 
+    @_equation("EQ-BAYES-NIG-002")
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[Vector, float], ...]:
@@ -848,6 +978,22 @@ class NormalInverseGamma:
         return tuple(draws)
 
 
+@_equation("EQ-BAYES-NIG-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=(
+        "Sections 14.2 and 14.8, Eq. (14.24) and Prior information about "
+        "variance parameters"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian regression with prior pseudo-data and a scaled "
+        "inverse-chi-square variance law. The package writes the joint update "
+        "in inverse-Gamma coordinates."
+    ),
+)
+@_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
 def condition_linear_normal_inverse_gamma(
     prior: NormalInverseGamma,
     design_matrix: Iterable[Iterable[object]],

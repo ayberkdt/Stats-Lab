@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_probability
 from uncertis.stats.descriptive._hyndman_fan import (
     _interpolate,
@@ -17,6 +19,7 @@ from uncertis.stats.descriptive.descriptive import (
 )
 
 
+@_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
 def _sorted_sample(values: Iterable[float], *, minimum: int = 1) -> tuple[float, ...]:
     """Materialize, validate, and sort a finite sample.
 
@@ -40,6 +43,13 @@ def _sorted_sample(values: Iterable[float], *, minimum: int = 1) -> tuple[float,
     return tuple(sorted(sample))
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 2, Definition 1, p. 362",
+    review="locator_checked",
+    relation="background",
+)
 def _smallest_index_reaching(size: int, probability: float) -> int:
     """Return the smallest ``j`` in ``1..n`` with ``j / n >= p``.
 
@@ -68,6 +78,8 @@ def _smallest_index_reaching(size: int, probability: float) -> int:
     return index
 
 
+@_equation("EQ-STAT-TRIM-001")
+@_source("REF-STIGLER-1977", where=None, relation="background")
 def _largest_count_within(size: int, proportion: float) -> int:
     """Return the largest ``g`` in ``0..n`` with ``g / n <= proportion``.
 
@@ -93,6 +105,19 @@ def _largest_count_within(size: int, proportion: float) -> int:
     return count
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 1, Eq. (1); Sections 2-3, Definitions 1-9",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the two-order-statistic interpolation and all nine choices used "
+        "by the method parameter. Argument validation and endpoint behavior are "
+        "implementation details."
+    ),
+)
 def quantile(values: Iterable[float], probability: float, *, method: int = 7) -> float:
     """Return a sample quantile under an explicit Hyndman-Fan definition.
 
@@ -164,6 +189,18 @@ def quantile(values: Iterable[float], probability: float, *, method: int = 7) ->
     return _interpolate(ordered[lower], ordered[upper], fraction)
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 1, Eq. (1); Sections 2-3, Definitions 1-9",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Applies the same published definitions for each requested probability. "
+        "Sorting once is a local implementation choice."
+    ),
+)
 def quantiles(
     values: Iterable[float], probabilities: Iterable[float], *, method: int = 7
 ) -> tuple[float, ...]:
@@ -192,6 +229,17 @@ def quantiles(
     return tuple(quantile(ordered, p, method=method) for p in probabilities)
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Table 1, P6; Section 3, Definition 7; Table 3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the ordinary sample median and explicitly lists type 7 as "
+        "satisfying it at probability one half."
+    ),
+)
 def median(values: Iterable[float]) -> float:
     """Return the sample median (type-7 quantile at one half).
 
@@ -211,6 +259,27 @@ def median(values: Iterable[float]) -> float:
     return quantile(values, 0.5)
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Sections 1 and 3, Eq. (1) and Definition 7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the two type-7 quartiles. The reported range subtracts the "
+        "lower quartile from the upper one."
+    ),
+)
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.6, Measures of Scale, item 6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the upper quartile minus the lower quartile. The type-7 "
+        "interpolation convention is separately cited."
+    ),
+)
 def interquartile_range(values: Iterable[float]) -> float:
     """Return the type-7 interquartile range ``Q(0.75) - Q(0.25)``.
 
@@ -231,6 +300,8 @@ def interquartile_range(values: Iterable[float]) -> float:
     return upper - lower
 
 
+@_equation("EQ-STAT-TRIM-001")
+@_source("REF-STIGLER-1977", where=None, relation="background")
 def trimmed_mean(values: Iterable[float], proportion: float = 0.1) -> float:
     """Return the symmetric trimmed mean.
 
@@ -268,6 +339,18 @@ def trimmed_mean(values: Iterable[float], proportion: float = 0.1) -> float:
     return _sample_mean(kept)
 
 
+@_equation("EQ-STAT-MAD-001")
+@_source("REF-HAMPEL-1974", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.6, Measures of Scale, item 5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the median of the absolute deviations around the median. Any "
+        "conversion to a normal scale uses a separate convention."
+    ),
+)
 def median_absolute_deviation(
     values: Iterable[float], *, normal_consistent: bool = True
 ) -> float:
@@ -294,6 +377,8 @@ def median_absolute_deviation(
     return raw * 1.482602218505602 if normal_consistent else raw
 
 
+@_equation("EQ-STAT-SHAPE-002")
+@_source("REF-JOANES-GILL-1998", where=None, relation="background")
 def _shape_type(kind: int) -> int:
     """Validate a Joanes-Gill shape-statistic convention.
 
@@ -315,6 +400,8 @@ def _shape_type(kind: int) -> int:
     return int(kind)
 
 
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source("REF-JOANES-GILL-1998", where=None, relation="background")
 def _unit_deviations(sample: tuple[float, ...], message: str) -> list[float]:
     """Return the deviations from the mean, divided by a power of two.
 
@@ -348,6 +435,9 @@ def _unit_deviations(sample: tuple[float, ...], message: str) -> list[float]:
     return centred
 
 
+@_equation("EQ-STAT-SHAPE-001")
+@_equation("EQ-STAT-SHAPE-002")
+@_source("REF-JOANES-GILL-1998", where=None, relation="background")
 def skewness(values: Iterable[float], *, type: int = 1) -> float:
     """Return the sample skewness under one of three Joanes-Gill conventions.
 
@@ -404,6 +494,9 @@ def skewness(values: Iterable[float], *, type: int = 1) -> float:
     return g1
 
 
+@_equation("EQ-STAT-SHAPE-001")
+@_equation("EQ-STAT-SHAPE-002")
+@_source("REF-JOANES-GILL-1998", where=None, relation="background")
 def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
     """Return the sample excess kurtosis under one of three Joanes-Gill conventions.
 
@@ -460,6 +553,8 @@ def excess_kurtosis(values: Iterable[float], *, type: int = 1) -> float:
     return g2
 
 
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
 def ranks(values: Iterable[float]) -> tuple[float, ...]:
     """Return one-based ranks with ties assigned their average rank.
 
@@ -493,6 +588,9 @@ def ranks(values: Iterable[float]) -> tuple[float, ...]:
     return tuple(result)
 
 
+@_equation("EQ-STAT-007")
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
 def spearman_correlation(first: Iterable[float], second: Iterable[float]) -> float:
     """Return Spearman's rank correlation (Pearson correlation of ranks).
 

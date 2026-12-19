@@ -20,11 +20,18 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.distributions import Poisson
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative(value: object, *, name: str) -> float:
     """Validate a finite non-negative real.
 
@@ -48,6 +55,9 @@ def _non_negative(value: object, *, name: str) -> float:
     return result
 
 
+@_equation("EQ-COST-SPARE-001")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def spare_demand_mean(failure_rate: float, units: int, period: float) -> float:
     """Return the Poisson demand mean ``mu = lambda n T``.
 
@@ -73,6 +83,8 @@ def spare_demand_mean(failure_rate: float, units: int, period: float) -> float:
     return rate * n * _non_negative(period, name="period")
 
 
+@_equation("EQ-DIST-POIS-001")
+@_source("REF-ROSS-2019", where="Section 4.8", relation="background")
 def _survival_at(mean: float, k: int) -> float:
     """Return ``P(D > k)`` for ``D ~ Poisson(mean)`` (``1`` for ``k < 0``).
 
@@ -97,6 +109,8 @@ def _survival_at(mean: float, k: int) -> float:
     return float(Poisson(mean).sf(k))
 
 
+@_equation("EQ-COST-SPARE-001")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def protection_level(mean: float, spares: int) -> float:
     """Return ``P(D <= s)``, the probability that ``s`` spares suffice.
 
@@ -121,6 +135,8 @@ def protection_level(mean: float, spares: int) -> float:
     return float(Poisson(mu).cdf(s))
 
 
+@_equation("EQ-COST-SPARE-002")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def expected_backorders(mean: float, spares: int) -> float:
     """Return ``EBO(s) = E[(D - s)^+] = mu P(D >= s) - s P(D >= s + 1)``.
 
@@ -144,6 +160,8 @@ def expected_backorders(mean: float, spares: int) -> float:
     return max(value, 0.0)
 
 
+@_equation("EQ-COST-SPARE-001")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def minimum_spares(mean: float, target: float) -> int:
     """Return the smallest ``s`` with ``P(D <= s) >= target``.
 
@@ -210,6 +228,9 @@ class SparePlan:
     total_cost: float
 
 
+@_equation("EQ-COST-SPARE-002")
+@_equation("EQ-COST-SPARE-003")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def spare_plan_cost(
     mean: float, spares: int, unit_cost: float, shortage_cost: float
 ) -> SparePlan:
@@ -247,6 +268,8 @@ def spare_plan_cost(
     )
 
 
+@_equation("EQ-COST-SPARE-003")
+@_source("REF-SHERBROOKE-2004", where=None, relation="background")
 def optimal_spares(mean: float, unit_cost: float, shortage_cost: float) -> SparePlan:
     """Return the stock minimising ``s c_unit + c_short EBO(s)``.
 

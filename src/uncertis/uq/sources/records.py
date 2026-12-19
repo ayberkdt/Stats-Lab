@@ -33,6 +33,7 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import (
     RECORD_SCHEMA_VERSION,
     canonical_json,
@@ -55,6 +56,7 @@ _FIELDS = frozenset(
 )
 
 
+@_equation("EQ-MEAS-SRC-014")
 def _observation_dict(obs: SourceObservation) -> dict[str, object]:
     """Return the plain description of one observation node.
 
@@ -75,6 +77,8 @@ def _observation_dict(obs: SourceObservation) -> dict[str, object]:
     }
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-SRC-014")
 def _node_digest(node_kind: str, body: Mapping[str, object]) -> str:
     """Return the digest of one node.
 
@@ -93,6 +97,8 @@ def _node_digest(node_kind: str, body: Mapping[str, object]) -> str:
     return sha256_digest(canonical_json({"node": node_kind, "body": dict(body)}))
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-SRC-014")
 def _graph_digest(node_digests: Mapping[str, str], order: list[str]) -> str:
     """Return the digest of the ordered node digests.
 
@@ -144,6 +150,7 @@ class SourceGraphRecord:
     graph_digest: str
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-014")
     def from_graph(cls, graph: SourceGraph) -> SourceGraphRecord:
         """Build the record of a graph.
 
@@ -162,6 +169,7 @@ class SourceGraphRecord:
         return cls._with_digests(sources, observations)
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-014")
     def _with_digests(
         cls,
         sources: tuple[Mapping[str, object], ...],
@@ -192,6 +200,7 @@ class SourceGraphRecord:
             order.append(key)
         return cls(sources, observations, digests, _graph_digest(digests, order))
 
+    @_equation("EQ-MEAS-SRC-014")
     def to_graph(self) -> SourceGraph:
         """Rebuild the graph.
 
@@ -215,6 +224,7 @@ class SourceGraphRecord:
             ],
         )
 
+    @_equation("EQ-MEAS-SRC-014")
     def to_dict(self) -> dict[str, object]:
         """Return the JSON-compatible record with its header.
 
@@ -234,6 +244,8 @@ class SourceGraphRecord:
             "graph_digest": self.graph_digest,
         }
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_equation("EQ-MEAS-SRC-014")
     def canonical_json(self) -> str:
         """Return the canonical JSON text of the record.
 
@@ -248,6 +260,7 @@ class SourceGraphRecord:
         return canonical_json(self.to_dict())
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-014")
     def from_dict(cls, data: Mapping[str, object]) -> SourceGraphRecord:
         """Read a record and verify every digest against the content.
 
@@ -301,6 +314,7 @@ class SourceGraphRecord:
         return record
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-014")
     def from_json(cls, text: str) -> SourceGraphRecord:
         """Read a record from :meth:`canonical_json` text.
 

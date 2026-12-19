@@ -93,6 +93,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import Dual
@@ -199,6 +201,7 @@ class FixedTimeSensitivity:
     method: str = "rk4"
 
     @property
+    @_equation("EQ-NUM-ODE-004")
     def final_state(self) -> tuple[float, ...]:
         """Return ``x_N``, the state at the end of the horizon.
 
@@ -209,6 +212,7 @@ class FixedTimeSensitivity:
         return self.states[-1]
 
     @property
+    @_equation("EQ-NUM-ODE-004")
     def final_sensitivity(self) -> tuple[tuple[float, ...], ...]:
         """Return ``S_N = dx_N/dtheta``, the fixed-time sensitivity at the end.
 
@@ -273,6 +277,7 @@ class EventSensitivity:
     )
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _vector(values: Sequence[float], size: int | None, name: str) -> list[float]:
     """Return a finite real vector of the required length.
 
@@ -309,6 +314,7 @@ def _vector(values: Sequence[float], size: int | None, name: str) -> list[float]
     return out
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _matrix(
     values: Sequence[Sequence[float]], rows: int, cols: int, name: str
 ) -> Matrix:
@@ -336,6 +342,7 @@ def _matrix(
     return [_vector(row, cols, f"{name} row {i}") for i, row in enumerate(entries)]
 
 
+@_equation("EQ-NUM-ODE-004")
 def _tangent(a: Matrix, s: Matrix, b: Matrix) -> Matrix:
     """Return the stage derivative ``A S + B`` (an ``n x p`` matrix).
 
@@ -361,6 +368,7 @@ def _tangent(a: Matrix, s: Matrix, b: Matrix) -> Matrix:
     ]
 
 
+@_equation("EQ-NUM-ODE-004")
 def _combine(base: Matrix, scale: float, k: Matrix) -> Matrix:
     """Return ``base + scale * k`` entry by entry.
 
@@ -386,6 +394,7 @@ class _Model:
 
     """
 
+    @_equation("EQ-NUM-ODE-004")
     def __init__(
         self,
         rhs: ParametricRhs,
@@ -419,6 +428,11 @@ class _Model:
         self.jacobian_calls = 0
         self.event_calls = 0
 
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def _slope_of(self, output: Sequence[Any]) -> list[float]:
         """Check the length and finiteness of a right-hand-side value.
 
@@ -433,6 +447,11 @@ class _Model:
             )
         return _vector(output, self.size, "f(t, x, theta)")
 
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def slope(self, t: float, y: Sequence[float]) -> list[float]:
         """Return ``f(t, x, theta)`` for real ``x`` (one call, no derivatives).
 
@@ -444,6 +463,8 @@ class _Model:
         self.rhs_calls += 1
         return self._slope_of(self.rhs(t, list(y), self.theta))
 
+    @_equation("EQ-NUM-ODE-004")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def stage(self, t: float, y: Sequence[float]) -> tuple[list[float], Matrix, Matrix]:
         """Return ``f``, ``f_x`` (``n x n``) and ``f_theta`` (``n x p``) at ``(t, x)``.
 
@@ -491,6 +512,8 @@ class _Model:
             b.append(tangent[n:])
         return f, a, b
 
+    @_equation("EQ-NUM-ODE-005")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def event_data(
         self, t: float, y: Sequence[float]
     ) -> tuple[float, float, list[float], list[float]]:
@@ -532,6 +555,7 @@ class _Model:
         )
         return value, tangent[0], tangent[1 : 1 + n], tangent[1 + n :]
 
+    @_equation("EQ-NUM-ODE-005")
     def event_value(self, t: float, y: Sequence[float]) -> float:
         """Return ``g(t, x, theta)`` for real ``x`` without derivatives.
 
@@ -547,6 +571,7 @@ class _Model:
         return value
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
 def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]]:
     """Read the value and the tangent of a first-order dual (or a constant).
 
@@ -581,6 +606,7 @@ def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]
     return value, tangent
 
 
+@_equation("EQ-NUM-ODE-004")
 def _rk4_step(
     model: _Model,
     t: float,
@@ -640,6 +666,7 @@ def _rk4_step(
     return new, new_s
 
 
+@_equation("EQ-NUM-ODE-004")
 def _prepare(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -677,6 +704,20 @@ def _prepare(
     return model, state, s0, start
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-004")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the rule for propagating tangents through the discrete "
+        "arithmetic of each RK4 step. The integration rule is separately "
+        "sourced."
+    ),
+)
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def rk4_state_sensitivity(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -766,6 +807,8 @@ def rk4_state_sensitivity(
     )
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-005")
 def _interpolate_matrix(
     fraction: float,
     h: float,
@@ -794,6 +837,7 @@ def _interpolate_matrix(
     ]
 
 
+@_equation("EQ-NUM-ODE-006")
 def _interior_minimum(
     h: float, g0: float, g1: float, rate0: float, rate1: float
 ) -> float | None:
@@ -843,6 +887,7 @@ def _interior_minimum(
     return min(values) if values else None
 
 
+@_equation("EQ-NUM-ODE-006")
 def _screen_step(
     span: tuple[float, float, float],
     values: tuple[float, float],
@@ -896,6 +941,26 @@ def _screen_step(
             )
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-004")
+@_equation("EQ-NUM-ODE-005")
+@_equation("EQ-NUM-ODE-006")
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the forward differentiation primitive. Root location and the "
+        "event sensitivity formula are separate."
+    ),
+)
+@_source(
+    "REF-HAIRER-NORSETT-WANNER-1993",
+    where="Sections II.1 and II.6",
+    relation="background",
+)
 def rk4_event_sensitivity(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -1045,6 +1110,8 @@ def rk4_event_sensitivity(
     raise EventNotFoundError(f"no event within {max_steps} steps of size {h!r}")
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-005")
 def _hermite_slope(
     fraction: float,
     h: float,
@@ -1081,6 +1148,9 @@ def _hermite_slope(
     ]
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-005")
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
 def _locate_fraction(
     model: _Model,
     t: float,
@@ -1125,6 +1195,7 @@ def _locate_fraction(
     return _illinois(on_cubic, values[0], values[1])
 
 
+@_equation("EQ-NUM-ODE-006")
 def _require_transversal(
     time: float,
     gradient: tuple[float, Sequence[float]],
@@ -1164,6 +1235,10 @@ def _require_transversal(
     return rate
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-005")
+@_equation("EQ-NUM-ODE-006")
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
 def _locate(
     model: _Model,
     begin: tuple[float, list[float], Matrix, tuple[list[float], Matrix, Matrix]],

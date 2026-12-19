@@ -58,6 +58,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _real
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -88,6 +90,8 @@ _Matrix = list[list[float]]
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-LFM-002")
+@_equation("EQ-SUR-LFM-003")
 def _exp_erfc(exponent: float, x: float) -> float:
     """Return ``exp(exponent) * erfc(x)`` without overflow for large ``x``.
 
@@ -110,6 +114,8 @@ def _exp_erfc(exponent: float, x: float) -> float:
     return math.exp(exponent - x * x) * series / (x * _SQRT_PI)
 
 
+@_equation("EQ-SUR-LFM-002")
+@_equation("EQ-SUR-LFM-003")
 def _pair_term(exponent: float, a: float, b: float) -> float:
     """Return ``exp(exponent) (erf(a) + erf(b))`` for ``b >= 0``.
 
@@ -123,6 +129,7 @@ def _pair_term(exponent: float, a: float, b: float) -> float:
     return _exp_erfc(exponent, -a) - _exp_erfc(exponent, b)
 
 
+@_equation("EQ-SUR-LFM-002")
 def _force_tilde(t: float, tp: float, d: float, ell: float) -> float:
     """Return ``Cov(y(t), f(tp)) / S`` for a first-order channel.
 
@@ -143,6 +150,7 @@ def _force_tilde(t: float, tp: float, d: float, ell: float) -> float:
 _Grad = tuple[float, float, float]
 
 
+@_equation("EQ-SUR-LFM-003")
 def _output_terms(
     t: float, tp: float, d: float, dp: float, ell: float
 ) -> tuple[_Grad, ...]:
@@ -166,6 +174,7 @@ def _output_terms(
     )
 
 
+@_equation("EQ-SUR-LFM-003")
 def _output_tilde(t: float, tp: float, d: float, dp: float, ell: float) -> float:
     """Return ``Cov(y_d(t), y_d'(tp)) / (S S')`` for two first-order channels.
 
@@ -179,6 +188,8 @@ def _output_tilde(t: float, tp: float, d: float, dp: float, ell: float) -> float
     return (t1 + t2 - t3 - t4) * (ell * _SQRT_HALF_PI / (d + dp))
 
 
+@_equation("EQ-SUR-LFM-003")
+@_equation("EQ-SUR-LFM-004")
 def _output_tilde_grad(
     t: float, tp: float, d: float, dp: float, ell: float
 ) -> tuple[float, float, float, float]:
@@ -246,6 +257,7 @@ def _output_tilde_grad(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-LFM-001")
 def _nonnegative_time(value: object, name: str) -> float:
     """Return a finite time ``t >= 0``.
 
@@ -259,6 +271,7 @@ def _nonnegative_time(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-SUR-LFM-003")
 def _check_scales(decays: Sequence[float], ell: float) -> None:
     """Reject decay-times-length-scale products outside the closed-form range.
 
@@ -274,6 +287,7 @@ def _check_scales(decays: Sequence[float], ell: float) -> None:
             )
 
 
+@_equation("EQ-SUR-LFM-001")
 def _check_series(
     times: Sequence[Sequence[float]], values: Sequence[Sequence[float]]
 ) -> tuple[tuple[Vector, ...], tuple[Vector, ...]]:
@@ -301,6 +315,7 @@ def _check_series(
     return tuple(out_t), tuple(out_y)
 
 
+@_equation("EQ-SUR-LFM-001")
 def _per_channel(values: Sequence[float], count: int, name: str) -> Vector:
     """Validate one finite real per channel.
 
@@ -313,6 +328,7 @@ def _per_channel(values: Sequence[float], count: int, name: str) -> Vector:
     return tuple(_real(v, name) for v in values)
 
 
+@_equation("EQ-SUR-LFM-001")
 def _per_channel_positive(values: Sequence[float], count: int, name: str) -> Vector:
     """Validate one positive finite real per channel.
 
@@ -330,6 +346,8 @@ def _per_channel_positive(values: Sequence[float], count: int, name: str) -> Vec
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-LFM-001")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
 def lfm_mean(
     t: float, decay: float, basal: float, initial: float | None = None
 ) -> float:
@@ -367,6 +385,8 @@ def lfm_mean(
     return mu + (_real(initial, "initial") - mu) * math.exp(-rate * time)
 
 
+@_equation("EQ-SUR-LFM-002")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
 def lfm_force_covariance(
     t: float, t_force: float, decay: float, sensitivity: float, lengthscale: float
 ) -> float:
@@ -410,6 +430,9 @@ def lfm_force_covariance(
     return _real(sensitivity, "sensitivity") * value
 
 
+@_equation("EQ-SUR-LFM-002")
+@_equation("EQ-SUR-LFM-003")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
 def lfm_output_covariance(
     t: float,
     t_other: float,
@@ -484,6 +507,8 @@ def lfm_output_covariance(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-LFM-003")
+@_equation("EQ-SUR-LFM-004")
 def _joint_covariance(
     chan_t: Sequence[Vector],
     decays: Vector,
@@ -550,6 +575,7 @@ def _joint_covariance(
     return cov, grads
 
 
+@_equation("EQ-SUR-LFM-001")
 def _mean_and_gradient(
     chan_t: Sequence[Vector],
     decays: Vector,
@@ -613,6 +639,7 @@ class LatentForceLikelihood:
     observations: int
 
 
+@_equation("EQ-SUR-LFM-004")
 def _parameter_names(count: int) -> tuple[str, ...]:
     """Return the ordered parameter names for ``count`` channels.
 
@@ -629,6 +656,13 @@ def _parameter_names(count: int) -> tuple[str, ...]:
     )
 
 
+@_equation("EQ-SUR-LFM-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.1, Eqs. (5.8)–(5.9)",
+    review="locator_checked",
+    relation="background",
+)
 def _evaluate(
     chan_t: Sequence[Vector],
     chan_y: Sequence[Vector],
@@ -702,6 +736,19 @@ def _evaluate(
     return value, tuple(grad)
 
 
+@_equation("EQ-SUR-LFM-004")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.1, Eqs. (5.8)-(5.9)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the likelihood for Gaussian covariance and the derivative with "
+        "respect to its parameters. The latent-force kernel is separately "
+        "sourced."
+    ),
+)
 def latent_force_log_likelihood(
     times: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -795,6 +842,7 @@ class LatentForcePrediction:
     variance: Vector
 
     @property
+    @_equation("EQ-SUR-LFM-005")
     def std(self) -> Vector:
         """Return the posterior standard deviations.
 
@@ -805,6 +853,7 @@ class LatentForcePrediction:
         return tuple(math.sqrt(max(v, 0.0)) for v in self.variance)
 
     @property
+    @_equation("EQ-SUR-LFM-005")
     def lower(self) -> Vector:
         """Return the lower end of the pointwise central 95% interval.
 
@@ -815,6 +864,7 @@ class LatentForcePrediction:
         return tuple(m - _Z95 * s for m, s in zip(self.mean, self.std, strict=True))
 
     @property
+    @_equation("EQ-SUR-LFM-005")
     def upper(self) -> Vector:
         """Return the upper end of the pointwise central 95% interval.
 
@@ -871,6 +921,13 @@ class LatentForceModel:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _alpha: list[float] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-LFM-005")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Algorithm 2.1",
+        review="locator_checked",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Factorize the training covariance and cache ``K^-1 (y - m)``.
 
@@ -901,6 +958,7 @@ class LatentForceModel:
         object.__setattr__(self, "_lower", lower)
         object.__setattr__(self, "_alpha", _backward(lower, _forward(lower, resid)))
 
+    @_equation("EQ-SUR-LFM-005")
     def _train(self) -> list[tuple[int, float]]:
         """Return ``(channel, time)`` of every training observation.
 
@@ -910,6 +968,14 @@ class LatentForceModel:
         """
         return [(c, t) for c, row in enumerate(self.times) for t in row]
 
+    @_equation("EQ-SUR-LFM-003")
+    @_equation("EQ-SUR-LFM-005")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eqs. (2.22)–(2.24)",
+        review="locator_checked",
+        relation="background",
+    )
     def predict_outputs(
         self, channel: int, times: Sequence[float], *, include_noise: bool = False
     ) -> LatentForcePrediction:
@@ -966,6 +1032,9 @@ class LatentForceModel:
             variances.append(var)
         return LatentForcePrediction(grid, tuple(means), tuple(variances))
 
+    @_equation("EQ-SUR-LFM-002")
+    @_equation("EQ-SUR-LFM-005")
+    @_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
     def predict_force(
         self, times: Sequence[float], *, channel: int | None = None
     ) -> LatentForcePrediction:
@@ -1020,6 +1089,8 @@ class LatentForceModel:
         return LatentForcePrediction(grid, tuple(means), tuple(variances))
 
 
+@_equation("EQ-SUR-LFM-005")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
 def latent_force_model(
     times: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -1094,6 +1165,7 @@ def latent_force_model(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-LFM-004")
 def _default_start(
     chan_t: Sequence[Vector], chan_y: Sequence[Vector]
 ) -> tuple[Vector, Vector, Vector, float, Vector]:
@@ -1125,6 +1197,18 @@ def _default_start(
     return tuple(decays), tuple(stds), tuple(means), ell, tuple(noise)
 
 
+@_equation("EQ-SUR-LFM-004")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives quasi-Newton optimization used for the log-evidence objective. "
+        "The latent-force equations are separately sourced."
+    ),
+)
 def fit_latent_force_model(
     times: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -1408,6 +1492,7 @@ class LatentForceChannel:
     level: float = 0.0
     noise_variance: float = 1e-2
 
+    @_equation("EQ-SUR-LFM-008")
     def __post_init__(self) -> None:
         """Validate the channel.
 
@@ -1431,6 +1516,8 @@ class LatentForceChannel:
         _positive(self.noise_variance, "noise_variance")
 
 
+@_equation("EQ-SUR-LFM-008")
+@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
 def mass_spring_damper_channel(
     mass: float,
     damping: float,
@@ -1483,6 +1570,19 @@ def mass_spring_damper_channel(
     )
 
 
+@_equation("EQ-SUR-LFM-006")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.14)-(4.17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the target Mat\u00e9rn covariance and half-integer examples. The "
+        "state matrix and driving-noise intensity need their state-space "
+        "source."
+    ),
+)
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def matern_state_space(
     smoothness: float, lengthscale: float
 ) -> tuple[_Matrix, float, _Matrix]:
@@ -1540,6 +1640,12 @@ def matern_state_space(
     raise ValueError("smoothness must be 0.5, 1.5 or 2.5")
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.12, Algorithm 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _mm(a: _Matrix, b: _Matrix) -> _Matrix:
     """Multiply two small dense matrices.
 
@@ -1553,6 +1659,7 @@ def _mm(a: _Matrix, b: _Matrix) -> _Matrix:
     ]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _mt(a: _Matrix) -> _Matrix:
     """Transpose a small dense matrix.
 
@@ -1563,6 +1670,8 @@ def _mt(a: _Matrix) -> _Matrix:
     return [list(col) for col in zip(*a, strict=True)]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+@_source("REF-VAN-LOAN-1976", where=None, relation="background")
 def _expm(matrix: _Matrix) -> _Matrix:
     """Matrix exponential by scaling and squaring with an 18-term Taylor series.
 
@@ -1609,6 +1718,8 @@ class _StateModel:
 _FORCE_STATES = {0.5: 1, 1.5: 2, 2.5: 3}
 
 
+@_equation("EQ-SUR-LFM-006")
+@_equation("EQ-SUR-LFM-008")
 def _assemble_state_model(
     channels: Sequence[LatentForceChannel], lengthscale: float, smoothness: float
 ) -> _StateModel:
@@ -1654,6 +1765,8 @@ def _assemble_state_model(
     return _StateModel(drift, diffusion, p0, tuple(outputs), fs)
 
 
+@_equation("EQ-SUR-LFM-007")
+@_source("REF-VAN-LOAN-1976", where=None, relation="background")
 def _discretize(model: _StateModel, step: float) -> tuple[_Matrix, _Matrix]:
     """Return ``A = exp(F dt)`` and ``Q = int exp(F s) G exp(F' s) ds``.
 
@@ -1712,6 +1825,7 @@ class StateSpaceLatentForceResult:
     steps: int
     observations: int
 
+    @_equation("EQ-SUR-LFM-007")
     def force_prediction(self) -> LatentForcePrediction:
         """Return the smoothed force as a :class:`LatentForcePrediction`.
 
@@ -1742,6 +1856,8 @@ class _Step:
     transition: _Matrix | None = None
 
 
+@_equation("EQ-SUR-LFM-007")
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def _kalman(
     channels: Sequence[LatentForceChannel],
     lengthscale: float,
@@ -1883,6 +1999,7 @@ def _kalman(
     )
 
 
+@_equation("EQ-SUR-LFM-007")
 def _check_state_space(
     channels: Sequence[LatentForceChannel],
     lengthscale: float,
@@ -1906,6 +2023,8 @@ def _check_state_space(
     return chan_t, chan_y, _positive(lengthscale, "lengthscale")
 
 
+@_equation("EQ-SUR-LFM-007")
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def state_space_latent_force_log_likelihood(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],
@@ -1951,6 +2070,8 @@ def state_space_latent_force_log_likelihood(
     ).log_marginal_likelihood
 
 
+@_equation("EQ-SUR-LFM-007")
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def smooth_latent_force_state_space(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],
@@ -2026,6 +2147,18 @@ class StateSpaceLatentForceFit:
     evaluations: int
 
 
+@_equation("EQ-SUR-LFM-007")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives quasi-Newton optimization for fitting parameters. The Kalman "
+        "evidence and state-space realization are separate."
+    ),
+)
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def fit_latent_force_state_space(
     channels: Sequence[LatentForceChannel],
     times: Sequence[Sequence[float]],

@@ -82,6 +82,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core._dense import infinity_norm as _infinity_norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -126,6 +128,7 @@ class ThermalSolveError(ValueError):
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-THERM-001")
 def _vector(values: object, size: int, name: str, *, positive: bool = False) -> Vector:
     """Return a finite real vector of a given length.
 
@@ -146,6 +149,7 @@ def _vector(values: object, size: int, name: str, *, positive: bool = False) -> 
     return vec
 
 
+@_equation("EQ-INV-THERM-001")
 def _count(value: object, name: str) -> int:
     """Return a positive integer.
 
@@ -221,6 +225,7 @@ class ThermalNetwork:
     conductive: tuple[ThermalLink, ...]
     radiative: tuple[ThermalLink, ...]
 
+    @_equation("EQ-INV-THERM-001")
     def __post_init__(self) -> None:
         """Validate the network.
 
@@ -258,6 +263,7 @@ class ThermalNetwork:
                 _positive(link.value, f"{label} link value")
 
     @property
+    @_equation("EQ-INV-THERM-001")
     def n_free(self) -> int:
         """Return the number of free nodes.
 
@@ -268,6 +274,7 @@ class ThermalNetwork:
         return len(self.capacities)
 
     @property
+    @_equation("EQ-INV-THERM-001")
     def n_boundary(self) -> int:
         """Return the number of boundary nodes.
 
@@ -277,6 +284,7 @@ class ThermalNetwork:
         """
         return len(self.names) - len(self.capacities)
 
+    @_equation("EQ-INV-THERM-001")
     def with_link(
         self,
         kind: Literal["conductive", "radiative"],
@@ -313,6 +321,7 @@ class ThermalNetwork:
             )
         raise ValueError("kind must be 'conductive' or 'radiative'")
 
+    @_equation("EQ-INV-THERM-001")
     def _all_temperatures(
         self, free: Sequence[float], boundary: Sequence[float]
     ) -> list[float]:
@@ -324,6 +333,8 @@ class ThermalNetwork:
         """
         return [*free, *boundary]
 
+    @_equation("EQ-INV-THERM-001")
+    @_equation("EQ-INV-THERM-004")
     def node_inflows(self, free: Sequence[float], boundary: Sequence[float]) -> Vector:
         """Return the net link heat flow into every node (W).
 
@@ -361,6 +372,7 @@ class ThermalNetwork:
             out[link.second] -= q
         return tuple(out)
 
+    @_equation("EQ-INV-THERM-001")
     def net_heat_flow(
         self, free: Sequence[float], boundary: Sequence[float], power: Sequence[float]
     ) -> Vector:
@@ -389,6 +401,7 @@ class ThermalNetwork:
         inflow = self.node_inflows(free, boundary)
         return tuple(q[i] + inflow[i] for i in range(self.n_free))
 
+    @_equation("EQ-INV-THERM-004")
     def boundary_heat_flow(
         self, free: Sequence[float], boundary: Sequence[float]
     ) -> Vector:
@@ -411,6 +424,7 @@ class ThermalNetwork:
         """
         return self.node_inflows(free, boundary)[self.n_free :]
 
+    @_equation("EQ-INV-THERM-002")
     def jacobian_temperature(
         self, free: Sequence[float], boundary: Sequence[float]
     ) -> Matrix:
@@ -475,6 +489,7 @@ class ThermalNetwork:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-THERM-003")
 def constant_power(power: Sequence[float]) -> Callable[[float], Vector]:
     """Return a power schedule ``t -> Q`` that is constant in time.
 
@@ -506,6 +521,7 @@ def constant_power(power: Sequence[float]) -> Callable[[float], Vector]:
     return schedule
 
 
+@_equation("EQ-INV-THERM-003")
 def step_power(
     before: Sequence[float], after: Sequence[float], switch_time: float
 ) -> Callable[[float], Vector]:
@@ -682,6 +698,8 @@ class TransientResponse:
     max_energy_residual: float
 
 
+@_equation("EQ-INV-THERM-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _newton(
     residual: Callable[[Vector], Vector],
     jacobian: Callable[[Vector], Matrix],
@@ -731,6 +749,18 @@ def _newton(
     return x, False, max_iterations, norm, "max_iterations"
 
 
+@_equation("EQ-INV-THERM-002")
+@_equation("EQ-INV-THERM-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Chapter 11, pp. 270-296",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Treats Newton methods for nonlinear equation systems. The thermal "
+        "residual equations and damping policy are application-specific."
+    ),
+)
 def solve_steady_state(
     network: ThermalNetwork,
     power: Sequence[float],
@@ -816,6 +846,8 @@ def solve_steady_state(
     )
 
 
+@_equation("EQ-INV-THERM-003")
+@_equation("EQ-INV-THERM-004")
 def simulate_transient(
     network: ThermalNetwork,
     test: TransientTest,
@@ -861,6 +893,7 @@ def simulate_transient(
     return response
 
 
+@_equation("EQ-INV-THERM-003")
 def _check_transient(network: ThermalNetwork, test: TransientTest) -> None:
     """Validate a transient test against a network.
 
@@ -890,6 +923,8 @@ def _check_transient(network: ThermalNetwork, test: TransientTest) -> None:
         _vector(test.initial, network.n_free, "initial", positive=True)
 
 
+@_equation("EQ-INV-THERM-003")
+@_equation("EQ-INV-THERM-004")
 def _transient(
     network: ThermalNetwork,
     test: TransientTest,
@@ -1030,6 +1065,7 @@ class ThermalModel:
 
     __slots__ = ("_network", "_parameters")
 
+    @_equation("EQ-INV-THERM-001")
     def __init__(
         self, network: ThermalNetwork, parameters: Sequence[ThermalParameter]
     ) -> None:
@@ -1080,6 +1116,7 @@ class ThermalModel:
         self._parameters = groups
 
     @property
+    @_equation("EQ-INV-THERM-001")
     def network(self) -> ThermalNetwork:
         """Return the nominal network.
 
@@ -1090,6 +1127,7 @@ class ThermalModel:
         return self._network
 
     @property
+    @_equation("EQ-INV-THERM-001")
     def parameters(self) -> tuple[ThermalParameter, ...]:
         """Return the parameter groups.
 
@@ -1100,6 +1138,7 @@ class ThermalModel:
         return self._parameters
 
     @property
+    @_equation("EQ-INV-THERM-001")
     def dimension(self) -> int:
         """Return the number of parameters ``p``.
 
@@ -1109,6 +1148,7 @@ class ThermalModel:
         """
         return len(self._parameters)
 
+    @_equation("EQ-INV-THERM-001")
     def network_at(self, theta: Sequence[float]) -> ThermalNetwork:
         """Return the network with link values ``nominal * theta_k``.
 
@@ -1138,6 +1178,7 @@ class ThermalModel:
             self._network.names, self._network.capacities, tuple(cond), tuple(rad)
         )
 
+    @_equation("EQ-INV-THERM-002")
     def parameter_derivative(self, all_temperatures: Sequence[float]) -> Matrix:
         """Return ``dF/dtheta`` (``n_free x p``) at the nominal-link scaling.
 
@@ -1180,6 +1221,7 @@ class ThermalModel:
                     out[link.second][k] -= q
         return tuple(tuple(row) for row in out)
 
+    @_equation("EQ-INV-THERM-002")
     def steady(
         self,
         theta: Sequence[float],
@@ -1236,6 +1278,7 @@ class ThermalModel:
         ]
         return state, tuple(tuple(cols[k][i] for k in range(p)) for i in range(n))
 
+    @_equation("EQ-INV-THERM-003")
     def simulate(
         self,
         theta: Sequence[float],
@@ -1297,6 +1340,8 @@ class ThermalModel:
         )
         return response, tuple(sens)
 
+    @_equation("EQ-INV-THERM-002")
+    @_equation("EQ-INV-THERM-003")
     def sensor_response(
         self,
         theta: Sequence[float],
@@ -1355,6 +1400,7 @@ class ThermalModel:
         raise TypeError("test must be a SteadyTest or a TransientTest")
 
 
+@_equation("EQ-INV-THERM-005")
 def _sensor_indices(sensors: Sequence[int], n_free: int) -> tuple[int, ...]:
     """Validate sensor indices (distinct free nodes).
 
@@ -1384,6 +1430,7 @@ def _sensor_indices(sensors: Sequence[int], n_free: int) -> tuple[int, ...]:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-THERM-005")
 def simulate_thermal_data(
     model: ThermalModel,
     theta: Sequence[float],
@@ -1468,6 +1515,8 @@ class ThermalCorrelationProblem:
         "_tests",
     )
 
+    @_equation("EQ-INV-THERM-005")
+    @_equation("EQ-INV-THERM-006")
     def __init__(
         self,
         model: ThermalModel,
@@ -1549,6 +1598,7 @@ class ThermalCorrelationProblem:
         self.forward(self._prior_log_median)
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def model(self) -> ThermalModel:
         """Return the model.
 
@@ -1559,6 +1609,7 @@ class ThermalCorrelationProblem:
         return self._model
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def sensors(self) -> tuple[int, ...]:
         """Return the sensor node indices.
 
@@ -1569,6 +1620,7 @@ class ThermalCorrelationProblem:
         return self._sensors
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def tests(self) -> tuple[SteadyTest | TransientTest, ...]:
         """Return the calibration tests.
 
@@ -1579,6 +1631,7 @@ class ThermalCorrelationProblem:
         return self._tests
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def data(self) -> Vector:
         """Return the data vector.
 
@@ -1589,6 +1642,7 @@ class ThermalCorrelationProblem:
         return self._data
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def noise_sd(self) -> float:
         """Return the measurement standard deviation.
 
@@ -1599,6 +1653,7 @@ class ThermalCorrelationProblem:
         return self._noise
 
     @property
+    @_equation("EQ-INV-THERM-006")
     def dimension(self) -> int:
         """Return ``p``, the number of thermal parameters.
 
@@ -1609,6 +1664,7 @@ class ThermalCorrelationProblem:
         return self._model.dimension
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def has_discrepancy(self) -> bool:
         """Return whether ``log tau`` is an unknown.
 
@@ -1619,6 +1675,7 @@ class ThermalCorrelationProblem:
         return self._disc is not None
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def records(self) -> int:
         """Return the number of records ``R``.
 
@@ -1629,6 +1686,7 @@ class ThermalCorrelationProblem:
         return self._records
 
     @property
+    @_equation("EQ-INV-THERM-006")
     def prior_log_median(self) -> Vector:
         """Return the prior mean of ``u = log theta``.
 
@@ -1639,6 +1697,7 @@ class ThermalCorrelationProblem:
         return self._prior_log_median
 
     @property
+    @_equation("EQ-INV-THERM-006")
     def prior_log_sd(self) -> Vector:
         """Return the prior standard deviation of ``u``.
 
@@ -1649,6 +1708,7 @@ class ThermalCorrelationProblem:
         return self._prior_log_sd
 
     @property
+    @_equation("EQ-INV-THERM-005")
     def discrepancy_prior(self) -> tuple[float, float] | None:
         """Return ``(log median, log sd)`` of ``tau`` or ``None``.
 
@@ -1658,6 +1718,7 @@ class ThermalCorrelationProblem:
         """
         return self._disc
 
+    @_equation("EQ-INV-THERM-005")
     def forward(self, u: Sequence[float]) -> Vector:
         """Return the stacked sensor data ``G(exp u)``.
 
@@ -1682,6 +1743,8 @@ class ThermalCorrelationProblem:
                 out.extend(rec)
         return tuple(out)
 
+    @_equation("EQ-INV-THERM-002")
+    @_equation("EQ-INV-THERM-003")
     def forward_jacobian(self, u: Sequence[float]) -> tuple[Vector, Matrix]:
         """Return ``G(exp u)`` and the exact Jacobian ``dG/du``.
 
@@ -1717,6 +1780,7 @@ class ThermalCorrelationProblem:
                 )
         return tuple(values), tuple(rows)
 
+    @_equation("EQ-INV-THERM-005")
     def _whiten(self, vector: Sequence[float], tau: float) -> Vector:
         """Apply the whitening ``W`` with ``W'W = Sigma^-1`` to a data vector.
 
@@ -1739,6 +1803,7 @@ class ThermalCorrelationProblem:
                 out[k * ns + s] = (vector[k * ns + s] - mean + shrink * mean) / sigma
         return tuple(out)
 
+    @_equation("EQ-INV-THERM-005")
     def _tau(self, tau: float | None) -> float:
         """Validate a discrepancy standard deviation (``None`` means zero).
 
@@ -1753,6 +1818,7 @@ class ThermalCorrelationProblem:
             raise ValueError("tau must be non-negative")
         return value
 
+    @_equation("EQ-INV-THERM-005")
     def whitened_residual(self, u: Sequence[float], tau: float | None = None) -> Vector:
         """Return ``W (y - G(exp u))`` for the discrepancy level ``tau``.
 
@@ -1775,6 +1841,7 @@ class ThermalCorrelationProblem:
         g = self.forward(u)
         return self._whiten(tuple(a - b for a, b in zip(self._data, g, strict=True)), t)
 
+    @_equation("EQ-INV-THERM-005")
     def log_likelihood(self, u: Sequence[float], tau: float | None = None) -> float:
         """Return ``log p(y | theta, tau)`` including all constants.
 
@@ -1805,6 +1872,7 @@ class ThermalCorrelationProblem:
         )
         return -0.5 * (m * _LOG_TWO_PI + log_det + math.fsum(v * v for v in w))
 
+    @_equation("EQ-INV-THERM-006")
     def log_prior(self, v: Sequence[float]) -> float:
         """Return the Gaussian log density of ``v = (u, log tau)``.
 
@@ -1833,6 +1901,7 @@ class ThermalCorrelationProblem:
             total -= 0.5 * ((vec[p] - m) / s) ** 2 + math.log(s) + 0.5 * _LOG_TWO_PI
         return total
 
+    @_equation("EQ-INV-THERM-006")
     def log_posterior_unnormalized(self, v: Sequence[float]) -> float:
         """Return ``log L + log p`` at ``v = (u, log tau)`` (``-inf`` on failure).
 
@@ -1857,6 +1926,7 @@ class ThermalCorrelationProblem:
         except ThermalSolveError:
             return -math.inf
 
+    @_equation("EQ-INV-THERM-006")
     def prior_sample(self, generator: random.Random) -> Vector:
         """Draw ``v = (u, log tau)`` from the prior.
 
@@ -1878,6 +1948,8 @@ class ThermalCorrelationProblem:
             draw.append(generator.gauss(*self._disc))
         return tuple(draw)
 
+    @_equation("EQ-INV-THERM-005")
+    @_equation("EQ-INV-THERM-006")
     def whitened_jacobian(self, u: Sequence[float], tau: float | None = None) -> Matrix:
         """Return ``-W dG/du``, the Jacobian of :meth:`whitened_residual`.
 
@@ -1922,6 +1994,8 @@ class DerivativeCheck:
     step: float
 
 
+@_equation("EQ-INV-THERM-002")
+@_equation("EQ-INV-THERM-003")
 def check_thermal_jacobian(
     problem: ThermalCorrelationProblem, u: Sequence[float], *, step: float = 1e-6
 ) -> DerivativeCheck:
@@ -2005,6 +2079,7 @@ class ThermalLaplace:
     tau_grid: Vector
     tau_scores: Vector
 
+    @_equation("EQ-INV-THERM-006")
     def standard_deviations(self) -> Vector:
         """Return the posterior standard deviations of ``u``.
 
@@ -2022,6 +2097,8 @@ class ThermalLaplace:
             raise ValueError("the Hessian is not positive definite")
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.u_map)))
 
+    @_equation("EQ-INV-THERM-006")
+    @_equation("EQ-INV-THERM-007")
     def correlation(self) -> Matrix:
         """Return the posterior correlation matrix of ``u``.
 
@@ -2043,6 +2120,7 @@ class ThermalLaplace:
             for i in range(len(sd))
         )
 
+    @_equation("EQ-INV-THERM-006")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = 0
     ) -> ThermalPosterior:
@@ -2088,6 +2166,13 @@ class ThermalLaplace:
         )
 
 
+@_equation("EQ-INV-THERM-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eq. (10.31)",
+    review="locator_checked",
+    relation="background",
+)
 def _laplace_at(
     problem: ThermalCorrelationProblem,
     start: Vector,
@@ -2185,6 +2270,17 @@ def _laplace_at(
     )
 
 
+@_equation("EQ-INV-THERM-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.31)-(10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the damped least-squares optimization step used for the thermal "
+        "MAP objective. The Laplace approximation is separate."
+    ),
+)
 def thermal_laplace(
     problem: ThermalCorrelationProblem,
     initial: Sequence[float] | None = None,
@@ -2312,6 +2408,7 @@ class ThermalPosterior:
     log_evidence: float
     tmcmc: TMCMCResult | None
 
+    @_equation("EQ-INV-THERM-006")
     def theta_samples(self) -> tuple[Vector, ...]:
         """Return the samples of ``theta = exp(u)``.
 
@@ -2325,6 +2422,7 @@ class ThermalPosterior:
         p = self.problem.dimension
         return tuple(tuple(math.exp(v) for v in s[:p]) for s in self.samples)
 
+    @_equation("EQ-INV-THERM-005")
     def tau_samples(self) -> Vector:
         """Return the samples of ``tau`` (empty without a discrepancy).
 
@@ -2339,6 +2437,7 @@ class ThermalPosterior:
             return ()
         return tuple(math.exp(s[-1]) for s in self.samples)
 
+    @_equation("EQ-INV-THERM-006")
     def mean_log(self) -> Vector:
         """Return the sample mean of ``u``.
 
@@ -2353,6 +2452,7 @@ class ThermalPosterior:
         n = len(self.samples)
         return tuple(math.fsum(s[i] for s in self.samples) / n for i in range(p))
 
+    @_equation("EQ-INV-THERM-006")
     def covariance_log(self) -> Matrix:
         """Return the sample covariance of ``u``.
 
@@ -2380,6 +2480,7 @@ class ThermalPosterior:
             for a in range(p)
         )
 
+    @_equation("EQ-INV-THERM-006")
     def standard_deviations(self) -> Vector:
         """Return the sample standard deviations of ``u``.
 
@@ -2393,6 +2494,8 @@ class ThermalPosterior:
         cov = self.covariance_log()
         return tuple(math.sqrt(cov[i][i]) for i in range(len(cov)))
 
+    @_equation("EQ-INV-THERM-006")
+    @_equation("EQ-INV-THERM-007")
     def correlation(self) -> Matrix:
         """Return the sample correlation matrix of ``u``.
 
@@ -2411,6 +2514,8 @@ class ThermalPosterior:
         )
 
 
+@_equation("EQ-INV-THERM-006")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def thermal_tmcmc(
     problem: ThermalCorrelationProblem,
     *,
@@ -2522,6 +2627,7 @@ class IdentifiabilityReport:
     correlation: Matrix
 
 
+@_equation("EQ-INV-THERM-007")
 def identifiability_report(laplace: ThermalLaplace) -> IdentifiabilityReport:
     """Summarize identifiability from a Laplace posterior.
 
@@ -2555,6 +2661,8 @@ def identifiability_report(laplace: ThermalLaplace) -> IdentifiabilityReport:
     )
 
 
+@_equation("EQ-INV-THERM-007")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def profile_log_parameter(
     problem: ThermalCorrelationProblem,
     estimate: Sequence[float],
@@ -2646,6 +2754,7 @@ class PredictiveBand:
     failed: int
     includes_discrepancy: bool
 
+    @_equation("EQ-INV-THERM-008")
     def covers(self, values: Sequence[float]) -> tuple[bool, ...]:
         """Return whether each value lies inside its band.
 
@@ -2668,6 +2777,7 @@ class PredictiveBand:
         )
 
 
+@_equation("EQ-INV-THERM-008")
 def _quantile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the linearly interpolated quantile of sorted data.
 
@@ -2682,6 +2792,8 @@ def _quantile(sorted_values: Sequence[float], probability: float) -> float:
     return sorted_values[low] * (1.0 - frac) + sorted_values[high] * frac
 
 
+@_equation("EQ-INV-THERM-008")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def predict_flight(
     posterior: ThermalPosterior,
     flight: SteadyTest,
@@ -2795,6 +2907,9 @@ DEMO_PARAMETER_NAMES = ("G_box_bracket", "G_bracket_radiator", "G_panel_box", "e
 """Parameter names of :func:`demo_spacecraft_model`."""
 
 
+@_equation("EQ-INV-THERM-001")
+@_equation("EQ-INV-THERM-007")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def demo_spacecraft_model(extra_panel_radiator: float = 0.0) -> ThermalModel:
     """Return the bundled synthetic five-node spacecraft network.
 
@@ -2862,6 +2977,7 @@ DEMO_BASE_POWER = (40.0, 60.0, 0.0, 0.0, 20.0)
 """Base dissipation (W) of the demonstration case (panel, box, bracket, ...)."""
 
 
+@_equation("EQ-INV-THERM-002")
 def demo_calibration_tests(
     scales: Sequence[float] = (0.6, 1.0, 1.4), shroud: float = 150.0
 ) -> tuple[SteadyTest, ...]:
@@ -2892,6 +3008,7 @@ def demo_calibration_tests(
     )
 
 
+@_equation("EQ-INV-THERM-008")
 def demo_flight_case() -> SteadyTest:
     """Return the untested flight case of the demonstration network.
 
@@ -2908,6 +3025,8 @@ def demo_flight_case() -> SteadyTest:
     return SteadyTest((55.0, 75.0, 0.0, 0.0, 10.0), (190.0,), "flight")
 
 
+@_equation("EQ-INV-THERM-003")
+@_equation("EQ-INV-THERM-007")
 def demo_transient_test(shroud: float = 150.0) -> TransientTest:
     """Return a power-step transient of the demonstration network.
 

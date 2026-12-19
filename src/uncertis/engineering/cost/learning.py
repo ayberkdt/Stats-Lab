@@ -21,12 +21,17 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import integer_at_least_one as _positive_integer
 
 THEORIES = ("unit", "cumulative_average")
 
 
+@_equation("EQ-COST-LEARN-001")
+@_source("REF-WRIGHT-1936", where=None, relation="background")
+@_source("REF-YELLE-1979", where=None, relation="background")
 def learning_exponent(slope: float) -> float:
     """Return ``b = log2(slope)`` for a learning-curve slope.
 
@@ -71,6 +76,11 @@ class LearningCurve:
     slope: float
     theory: str = "unit"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -93,6 +103,8 @@ class LearningCurve:
         object.__setattr__(self, "slope", float(self.slope))
 
     @property
+    @_equation("EQ-COST-LEARN-001")
+    @_source("REF-WRIGHT-1936", where=None, relation="background")
     def exponent(self) -> float:
         """Return ``b = log2(slope)``.
 
@@ -105,6 +117,10 @@ class LearningCurve:
         """
         return learning_exponent(self.slope)
 
+    @_equation("EQ-COST-LEARN-001")
+    @_equation("EQ-COST-LEARN-002")
+    @_source("REF-WRIGHT-1936", where=None, relation="background")
+    @_source("REF-YELLE-1979", where=None, relation="background")
     def unit_cost(self, n: int) -> float:
         """Return the cost of unit ``n``.
 
@@ -130,6 +146,10 @@ class LearningCurve:
             self.cumulative_cost(unit - 1) if unit > 1 else 0.0
         )
 
+    @_equation("EQ-COST-LEARN-001")
+    @_equation("EQ-COST-LEARN-002")
+    @_source("REF-WRIGHT-1936", where=None, relation="background")
+    @_source("REF-YELLE-1979", where=None, relation="background")
     def cumulative_average_cost(self, n: int) -> float:
         """Return the average cost of the first ``n`` units.
 
@@ -152,6 +172,10 @@ class LearningCurve:
             return self.first_unit_cost * float(quantity**self.exponent)
         return self.cumulative_cost(quantity) / quantity
 
+    @_equation("EQ-COST-LEARN-001")
+    @_equation("EQ-COST-LEARN-002")
+    @_source("REF-WRIGHT-1936", where=None, relation="background")
+    @_source("REF-YELLE-1979", where=None, relation="background")
     def cumulative_cost(self, n: int) -> float:
         """Return the exact total cost of units ``1, ..., n``.
 
@@ -175,6 +199,9 @@ class LearningCurve:
             return self.first_unit_cost * float(quantity ** (b + 1.0))
         return self.first_unit_cost * math.fsum(i**b for i in range(1, quantity + 1))
 
+    @_equation("EQ-COST-LEARN-002")
+    @_source("REF-WRIGHT-1936", where=None, relation="background")
+    @_source("REF-YELLE-1979", where=None, relation="background")
     def lot_cost(self, first: int, last: int) -> float:
         """Return the exact total cost of units ``first, ..., last``.
 
@@ -205,6 +232,9 @@ class LearningCurve:
             return self.first_unit_cost * (float(last_unit ** (b + 1.0)) - before)
         return self.first_unit_cost * math.fsum(i**b for i in range(f, last_unit + 1))
 
+    @_equation("EQ-COST-LEARN-003")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
+    @_source("REF-YELLE-1979", where=None, relation="background")
     def lot_midpoint_approximation(self, first: int, last: int) -> LotApproximation:
         """Return the unit-theory lot cost by the lot-midpoint approximation.
 

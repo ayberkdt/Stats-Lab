@@ -25,6 +25,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Matrix, Vector
@@ -77,6 +79,10 @@ class ACVDesign:
     cost: float
 
     @property
+    @_equation("EQ-MC-MF-005")
+    @_source(
+        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background"
+    )
     def ratios(self) -> Vector:
         """Return ``r_i = n_i / N`` for models ``1..k-1`` (0 when unused).
 
@@ -91,6 +97,10 @@ class ACVDesign:
         return tuple(count / base for count in self.samples[1:])
 
     @property
+    @_equation("EQ-MC-MF-005")
+    @_source(
+        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background"
+    )
     def variance_ratio(self) -> float:
         """Return ``variance / mc_variance`` at equal high-fidelity samples.
 
@@ -133,6 +143,7 @@ class ACVAllocation:
     message: str
 
 
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def _as_kind(kind: str) -> ACVKind:
     """Return a validated ACV sampling scheme name.
 
@@ -150,6 +161,10 @@ def _as_kind(kind: str) -> ACVKind:
     raise ValueError("kind must be 'MF' or 'IS'")
 
 
+@_equation("EQ-MC-MF-005")
+@_equation("EQ-MC-MF-006")
+@_equation("EQ-MC-MF-007")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def _acv_moments(
     matrix: Matrix,
     base: float,
@@ -198,6 +213,10 @@ def _acv_moments(
     return weights, reduced / base
 
 
+@_equation("EQ-MC-MF-005")
+@_equation("EQ-MC-MF-006")
+@_equation("EQ-MC-MF-007")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def acv_design(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -277,6 +296,8 @@ def acv_design(
     )
 
 
+@_equation("EQ-MC-MF-008")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 2", relation="background")
 def _softmax(logits: Sequence[float]) -> list[float]:
     """Return the softmax of ``logits`` (a point in the open simplex).
 
@@ -290,6 +311,8 @@ def _softmax(logits: Sequence[float]) -> list[float]:
     return [value / total for value in powers]
 
 
+@_equation("EQ-MC-MF-008")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def _acv_continuous(
     weights: Vector,
     budget: float,
@@ -316,6 +339,8 @@ def _acv_continuous(
     return base, ratios
 
 
+@_equation("EQ-MC-MF-008")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def _acv_round(
     matrix: Matrix,
     weights: Vector,
@@ -347,6 +372,9 @@ def _acv_round(
     return acv_design(matrix, weights, counts, kind=kind)
 
 
+@_equation("EQ-MC-MF-005")
+@_equation("EQ-MC-MF-008")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def acv_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -440,6 +468,8 @@ def acv_allocation(
     return best
 
 
+@_equation("EQ-MC-MF-008")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def _acv_subset(
     matrix: Matrix,
     weights: Vector,
@@ -514,6 +544,8 @@ def _acv_subset(
     return best
 
 
+@_equation("EQ-MC-MF-005")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
 def acv_estimate(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,

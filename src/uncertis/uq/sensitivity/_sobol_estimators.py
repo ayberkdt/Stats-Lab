@@ -21,6 +21,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.stats.distributions import Normal
 
@@ -38,6 +40,11 @@ ASYMPTOTIC_ESTIMATORS: tuple[str, ...] = ("martinez", "janon")
 """Estimators with closed-form asymptotic confidence intervals."""
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def check_estimator(estimator: object) -> str:
     """Return a validated Sobol estimator name.
 
@@ -60,6 +67,13 @@ def check_estimator(estimator: object) -> str:
     return estimator
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the unbiased sample variance (denominator ``n - 1``).
 
@@ -71,6 +85,8 @@ def _sample_variance(values: Sequence[float]) -> float:
     return math.fsum((v - centre) ** 2 for v in values) / (len(values) - 1)
 
 
+@_equation("EQ-SENS-EST-004")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
 def _correlation(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Pearson correlation from centred products.
 
@@ -94,6 +110,8 @@ def _correlation(first: Sequence[float], second: Sequence[float]) -> float:
     return math.fsum(a * b for a, b in zip(d1, d2, strict=True)) / math.sqrt(s11 * s22)
 
 
+@_equation("EQ-SENS-EST-006")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Janon et al. closed-index estimate for one output pair.
 
@@ -124,6 +142,17 @@ def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
     return numerator / denominator
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def closed_index(
     estimator: str,
     ya: Sequence[float],
@@ -182,6 +211,17 @@ def closed_index(
     raise ValueError(f"no closed-index rule for estimator {estimator!r}")
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def total_index(
     estimator: str,
     ya: Sequence[float],
@@ -237,6 +277,17 @@ def total_index(
     raise ValueError(f"no total-index rule for estimator {estimator!r}")
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def alternative_indices(
     estimator: str,
     ya: Sequence[float],
@@ -275,6 +326,9 @@ def alternative_indices(
     return first, total, variance
 
 
+@_equation("EQ-SENS-EST-005")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-FISHER-1921", where=None, relation="background")
 def _fisher_interval(
     correlation: float, size: int, confidence: float
 ) -> tuple[float, float]:
@@ -299,6 +353,8 @@ def _fisher_interval(
     return math.tanh(centre - half), math.tanh(centre + half)
 
 
+@_equation("EQ-SENS-EST-007")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def _janon_interval(
     first: Sequence[float], second: Sequence[float], confidence: float
 ) -> tuple[float, float, float]:
@@ -334,6 +390,13 @@ def _janon_interval(
     return estimate, estimate - quantile * error, estimate + quantile * error
 
 
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-005")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-EST-007")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-FISHER-1921", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def asymptotic_intervals(
     estimator: str,
     ya: Sequence[float],

@@ -43,6 +43,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.measurement.estimation.consistency import _dense
 from uncertis.measurement.estimation.fusion_student_t import (
@@ -135,6 +137,7 @@ class CholeskyTFusion:
     gaussian_limit: bool
 
 
+@_equation("EQ-MEAS-FUS-043")
 def _cov_blocks(
     block_covariances: Sequence[Sequence[Sequence[float]]],
 ) -> list[Matrix]:
@@ -159,6 +162,7 @@ def _cov_blocks(
     return blocks
 
 
+@_equation("EQ-MEAS-FUS-043")
 def _offsets(blocks: Sequence[Matrix]) -> list[int]:
     """Return the first index of each block in the stacked vector.
 
@@ -178,6 +182,7 @@ def _offsets(blocks: Sequence[Matrix]) -> list[int]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-043")
 def common_mode_covariance(
     block_covariances: Sequence[Sequence[Sequence[float]]],
     systematic_scales: Sequence[float],
@@ -248,6 +253,7 @@ def common_mode_covariance(
     return result
 
 
+@_equation("EQ-MEAS-FUS-043")
 def assemble_block_covariance(
     block_covariances: Sequence[Sequence[Sequence[float]]],
     cross_covariances: Mapping[tuple[int, int], Sequence[Sequence[float]]],
@@ -304,6 +310,7 @@ def assemble_block_covariance(
     return result
 
 
+@_equation("EQ-MEAS-FUS-044")
 def _stack(
     measurements: Sequence[Sequence[float]],
     designs: Sequence[Sequence[Sequence[float]]] | None,
@@ -349,6 +356,8 @@ def _stack(
     return z_all, tuple(rows), sizes
 
 
+@_equation("EQ-MEAS-FUS-007")
+@_equation("EQ-MEAS-FUS-044")
 def correlated_gls_fusion(
     measurements: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]],
@@ -421,6 +430,7 @@ def correlated_gls_fusion(
     return CorrelatedGls(x, cov, weights, tuple(residuals), chi, n - p)
 
 
+@_equation("EQ-MEAS-FUS-045")
 def _residuals(blocks: Sequence[_Block], x: Vector) -> list[Vector]:
     """Return the whitened residuals ``y_j - B_j x`` of every block.
 
@@ -447,6 +457,7 @@ def _residuals(blocks: Sequence[_Block], x: Vector) -> list[Vector]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-045")
 def _weighted_fit(
     blocks: Sequence[_Block], weights: Sequence[Vector], p: int
 ) -> Vector:
@@ -482,6 +493,7 @@ def _weighted_fit(
         raise ValueError("the quantities are not estimable") from error
 
 
+@_equation("EQ-MEAS-FUS-045")
 def _loglik(blocks: Sequence[_Block], x: Vector, dof: float, scale: float) -> float:
     """Return the log-likelihood of independent ``t`` whitened components.
 
@@ -512,6 +524,7 @@ def _loglik(blocks: Sequence[_Block], x: Vector, dof: float, scale: float) -> fl
     return total
 
 
+@_equation("EQ-MEAS-FUS-045")
 def cholesky_t_log_likelihood(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
@@ -555,6 +568,11 @@ def cholesky_t_log_likelihood(
     return _loglik(blocks, x, dof, scale)
 
 
+@_equation("EQ-MEAS-FUS-031")
+@_equation("EQ-MEAS-FUS-032")
+@_equation("EQ-MEAS-FUS-045")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def cholesky_t_fusion(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],

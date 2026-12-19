@@ -120,6 +120,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_age_detection_piecewise import (
@@ -153,6 +154,7 @@ _SCAN_TOL = 1e-6
 # ------------------------------------------------------------ small algebra
 
 
+@_equation("EQ-MEAS-TRC-100")
 def _cholesky(a: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor of a symmetric positive matrix.
 
@@ -183,6 +185,7 @@ def _cholesky(a: Sequence[Sequence[float]]) -> list[list[float]]:
     return low
 
 
+@_equation("EQ-MEAS-TRC-100")
 def _inverse(a: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the inverse of a symmetric positive matrix.
 
@@ -217,6 +220,7 @@ def _inverse(a: Sequence[Sequence[float]]) -> list[list[float]]:
     return [[0.5 * (cols[j][i] + cols[i][j]) for j in range(n)] for i in range(n)]
 
 
+@_equation("EQ-MEAS-TRC-100")
 def _hessian(
     f: Callable[[Sequence[float]], float],
     x: Sequence[float],
@@ -273,6 +277,7 @@ def _hessian(
 
 
 @lru_cache(maxsize=16)
+@_equation("EQ-MEAS-TRC-101")
 def _hermite_rule(n: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Hermite rule for the standard normal law.
 
@@ -340,6 +345,7 @@ def _hermite_rule(n: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(roots), tuple(w / total for w in weights)
 
 
+@_equation("EQ-MEAS-TRC-101")
 def _normal_average(
     f: Callable[[Sequence[float]], float],
     mean: Sequence[float],
@@ -427,6 +433,8 @@ class StayProbabilityUncertainty:
     n_evaluations: int
 
 
+@_equation("EQ-MEAS-TRC-100")
+@_equation("EQ-MEAS-TRC-101")
 def stay_probability_uncertainty(
     histories: Sequence[DriftHistory],
     fit: NoisyBrownianFit,
@@ -598,6 +606,7 @@ def stay_probability_uncertainty(
 # --------------------------------------------------- one unknown break time
 
 
+@_equation("EQ-MEAS-TRC-102")
 def _admissible_range(
     histories: Sequence[DriftHistory], min_increments: int
 ) -> tuple[float, float]:
@@ -644,6 +653,7 @@ def _admissible_range(
     return lo, hi
 
 
+@_equation("EQ-MEAS-TRC-102")
 def _golden_maximum(
     f: Callable[[float], float], lower: float, upper: float
 ) -> tuple[float, float]:
@@ -686,6 +696,7 @@ _Inc = tuple[float, float, float]
 _Pars = tuple[float, float, float, float]
 
 
+@_equation("EQ-MEAS-TRC-092")
 def _increments_at(histories: Sequence[DriftHistory], b: float) -> list[_Inc]:
     """Return ``(overlap with piece 1, overlap with piece 2, change)``.
 
@@ -710,6 +721,7 @@ def _increments_at(histories: Sequence[DriftHistory], b: float) -> list[_Inc]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-092")
 def _loglik_pars(inc: Sequence[_Inc], p: _Pars) -> float:
     """Return the log-likelihood of increments at ``(mu1, mu2, v1, v2)``.
 
@@ -736,6 +748,7 @@ def _loglik_pars(inc: Sequence[_Inc], p: _Pars) -> float:
     return total
 
 
+@_equation("EQ-MEAS-TRC-093")
 def _score_fit(
     inc: Sequence[_Inc], start: _Pars, tol: float, max_iter: int
 ) -> tuple[_Pars, float, int]:
@@ -819,6 +832,7 @@ def _score_fit(
     return p, ell, used
 
 
+@_equation("EQ-MEAS-TRC-093")
 def _starts(inc: Sequence[_Inc]) -> list[_Pars]:
     """Return starting points that treat straddling increments differently.
 
@@ -859,6 +873,8 @@ def _starts(inc: Sequence[_Inc]) -> list[_Pars]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-093")
+@_equation("EQ-MEAS-TRC-102")
 def _two_piece_fit(
     histories: Sequence[DriftHistory],
     b: float,
@@ -948,6 +964,8 @@ def _two_piece_fit(
     return fit, par
 
 
+@_equation("EQ-MEAS-TRC-092")
+@_equation("EQ-MEAS-TRC-102")
 def fit_at_break_time(
     histories: Sequence[DriftHistory],
     break_time: float,
@@ -1029,6 +1047,7 @@ _TOP_MARGIN = 3.0
 _MAX_INNER = 12
 
 
+@_equation("EQ-MEAS-TRC-102")
 def _scan(
     histories: Sequence[DriftHistory],
     min_increments: int,
@@ -1133,6 +1152,7 @@ def _scan(
     return best_x, got[0], points, values, best_bracket, len(cache)
 
 
+@_equation("EQ-MEAS-TRC-102")
 def fit_break_time(
     histories: Sequence[DriftHistory],
     *,
@@ -1223,6 +1243,7 @@ class BreakLikelihoodRatioTest:
     seed: int
 
 
+@_equation("EQ-MEAS-TRC-103")
 def break_likelihood_ratio_test(
     histories: Sequence[DriftHistory],
     *,

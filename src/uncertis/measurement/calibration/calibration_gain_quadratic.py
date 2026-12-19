@@ -61,6 +61,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_gain_eiv import (
@@ -91,6 +93,7 @@ _FLOOR = 1e-7
 _MAX_DESIGN_CONDITION = 1e10
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a non-empty vector of finite floats.
 
@@ -114,6 +117,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a rectangular matrix of finite floats.
 
@@ -139,6 +143,7 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _rows(values: Sequence[object], name: str) -> Matrix:
     """Return rows of finite floats; a flat sequence is a single column.
 
@@ -169,6 +174,7 @@ def _rows(values: Sequence[object], name: str) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
     """Return a symmetric matrix with non-negative variances of a given order.
 
@@ -201,6 +207,7 @@ def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matri
     return rows
 
 
+@_equation("EQ-MEAS-CAL-082")
 def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     """Return ``L z`` for standard normal ``z`` and a lower factor ``L``.
 
@@ -221,6 +228,7 @@ def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return a mutable matrix as nested tuples.
 
@@ -237,6 +245,7 @@ def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _psd_check(matrix: Matrix, name: str) -> None:
     """Raise unless a symmetric matrix is positive semidefinite.
 
@@ -262,6 +271,7 @@ def _psd_check(matrix: Matrix, name: str) -> None:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-080")
 def joint_reference_covariance(
     spec: object,
     n: int,
@@ -376,6 +386,7 @@ class _Joint:
     a_sigma: Matrix
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _joint_terms(
     gain: Matrix,
     offset: Vector,
@@ -433,6 +444,7 @@ def _joint_terms(
     return _Joint(w, adjusted, s_inv, r, a_sx)
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _objective(term: _Joint) -> float:
     """Return ``(1/2) r' S^-1 r``, the profile negative log-likelihood.
 
@@ -451,6 +463,7 @@ def _objective(term: _Joint) -> float:
     )
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _gradient(term: _Joint, p: int, q: int) -> Vector:
     """Return the gradient of the profile negative log-likelihood.
 
@@ -482,6 +495,7 @@ def _gradient(term: _Joint, p: int, q: int) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _design_z(term: _Joint, p: int, q: int) -> Matrix:
     """Return ``Z``, the derivative of the stacked mean in the coefficients.
 
@@ -510,6 +524,7 @@ def _design_z(term: _Joint, p: int, q: int) -> Matrix:
     return _freeze(z)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _expected_information(term: _Joint, p: int, q: int) -> Matrix:
     """Return ``Z' S^-1 Z``, the expected information.
 
@@ -540,6 +555,7 @@ def _expected_information(term: _Joint, p: int, q: int) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _observed_information(
     gain: Matrix,
     term: _Joint,
@@ -602,6 +618,7 @@ def _observed_information(
     )
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _flatten(gain: Matrix, offset: Vector) -> Vector:
     """Return the stacked coefficients channel by channel.
 
@@ -623,6 +640,7 @@ def _flatten(gain: Matrix, offset: Vector) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _unflatten(theta: Sequence[float], p: int, q: int) -> tuple[Matrix, Vector]:
     """Return the gain matrix and the offsets of stacked coefficients.
 
@@ -643,6 +661,7 @@ def _unflatten(theta: Sequence[float], p: int, q: int) -> tuple[Matrix, Vector]:
     return gain, tuple(theta[j * w + q] for j in range(p))
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _prepare(
     x: Sequence[object],
     y: Sequence[object],
@@ -682,6 +701,7 @@ def _prepare(
     return xs, ys, sx, se, se_inv
 
 
+@_equation("EQ-MEAS-CAL-080")
 def _coefficients(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -713,6 +733,7 @@ def _coefficients(
     return g, b
 
 
+@_equation("EQ-MEAS-CAL-080")
 def joint_eiv_negative_log_likelihood(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -752,6 +773,7 @@ def joint_eiv_negative_log_likelihood(
     return _objective(_joint_terms(g, b, xs, ys, sx, se))
 
 
+@_equation("EQ-MEAS-CAL-081")
 def joint_eiv_gradient(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -789,6 +811,7 @@ def joint_eiv_gradient(
     return _gradient(_joint_terms(g, b, xs, ys, sx, se), len(g), len(g[0]))
 
 
+@_equation("EQ-MEAS-CAL-081")
 def joint_eiv_observed_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -825,6 +848,7 @@ def joint_eiv_observed_information(
     return _observed_information(g, _joint_terms(g, b, xs, ys, sx, se), sx, se_inv)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def joint_eiv_expected_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -909,6 +933,7 @@ class JointEivGainFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-080")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -919,6 +944,7 @@ class JointEivGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-080")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -929,6 +955,7 @@ class JointEivGainFit:
         return len(self.gain[0])
 
     @property
+    @_equation("EQ-MEAS-CAL-081")
     def observed_covariance(self) -> Matrix:
         """Return the inverse of the observed information.
 
@@ -941,6 +968,7 @@ class JointEivGainFit:
         """
         return inverse_spd(self.observed_information)
 
+    @_equation("EQ-MEAS-CAL-080")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a true reference vector.
 
@@ -963,6 +991,7 @@ class JointEivGainFit:
         gx = matvec(self.gain, xs)
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
+    @_equation("EQ-MEAS-CAL-082")
     def as_matrix_gain_fit(self) -> MatrixGainFit:
         """Return the fit as a :class:`MatrixGainFit` for the inverse step.
 
@@ -988,6 +1017,7 @@ class JointEivGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _alternate(
     theta: Vector,
     p: int,
@@ -1034,6 +1064,7 @@ def _alternate(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _solve_theta(matrix: Matrix, rhs: Vector) -> Vector:
     """Solve ``matrix z = rhs`` for a symmetric positive-definite matrix.
 
@@ -1054,6 +1085,7 @@ def _solve_theta(matrix: Matrix, rhs: Vector) -> Vector:
     return matvec(inverse_spd(matrix), rhs)
 
 
+@_equation("EQ-MEAS-CAL-081")
 def _coefficient_scales(theta: Vector, term: _Joint, p: int, q: int) -> list[float]:
     """Return the length in which a step of every coefficient is measured.
 
@@ -1085,6 +1117,8 @@ def _coefficient_scales(theta: Vector, term: _Joint, p: int, q: int) -> list[flo
     return [s if 0.0 < s < math.inf else 1.0 for s in lengths]
 
 
+@_equation("EQ-MEAS-CAL-080")
+@_equation("EQ-MEAS-CAL-081")
 def joint_eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1214,6 +1248,17 @@ def joint_eiv_gain_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-082")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The correlated-input law is documented, but the joint "
+        "errors-in-variables inverse of this gain model was not located."
+    ),
+)
 def joint_eiv_inverse_prediction(
     fit: JointEivGainFit,
     y_new: Sequence[float],
@@ -1299,6 +1344,7 @@ class JointEivCoverageStudy:
     not_converged: int
 
 
+@_equation("EQ-MEAS-CAL-082")
 def joint_eiv_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1447,6 +1493,7 @@ def joint_eiv_coverage_study(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-083")
 def full_quadratic_terms(q: int) -> tuple[tuple[int, int], ...]:
     """Return every product ``x_k x_l`` with ``k <= l`` for ``q`` quantities.
 
@@ -1468,6 +1515,7 @@ def full_quadratic_terms(q: int) -> tuple[tuple[int, int], ...]:
     return tuple((k, level) for k in range(q) for level in range(k, q))
 
 
+@_equation("EQ-MEAS-CAL-083")
 def square_terms(q: int) -> tuple[tuple[int, int], ...]:
     """Return the squares ``x_k^2`` of ``q`` quantities (no cross products).
 
@@ -1489,6 +1537,7 @@ def square_terms(q: int) -> tuple[tuple[int, int], ...]:
     return tuple((k, k) for k in range(q))
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _check_terms(terms: Sequence[Sequence[int]], q: int) -> tuple[tuple[int, int], ...]:
     """Validate the index pairs of the quadratic terms.
 
@@ -1527,6 +1576,7 @@ def _check_terms(terms: Sequence[Sequence[int]], q: int) -> tuple[tuple[int, int
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _features(x: Vector, terms: tuple[tuple[int, int], ...]) -> Vector:
     """Return ``(x, x_k x_l, 1)`` for the stated terms.
 
@@ -1544,6 +1594,7 @@ def _features(x: Vector, terms: tuple[tuple[int, int], ...]) -> Vector:
     return (*x, *(x[k] * x[level] for k, level in terms), 1.0)
 
 
+@_equation("EQ-MEAS-CAL-084")
 def _feature_gradient(x: Vector, terms: tuple[tuple[int, int], ...]) -> Matrix:
     """Return the derivative of the features with respect to ``x``.
 
@@ -1635,6 +1686,7 @@ class QuadraticGainFit:
     centred_source: tuple[Matrix, Matrix, Vector, Matrix] | None = None
 
     @property
+    @_equation("EQ-MEAS-CAL-083")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -1645,6 +1697,7 @@ class QuadraticGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-083")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -1655,6 +1708,7 @@ class QuadraticGainFit:
         return len(self.gain[0])
 
     @property
+    @_equation("EQ-MEAS-CAL-083")
     def n_terms(self) -> int:
         """Return the number of quadratic terms ``m``.
 
@@ -1665,6 +1719,7 @@ class QuadraticGainFit:
         return len(self.terms)
 
     @property
+    @_equation("EQ-MEAS-CAL-083")
     def coefficients(self) -> Matrix:
         """Return the coefficients of every channel as ``(G_j, c_j, b_j)``.
 
@@ -1677,6 +1732,7 @@ class QuadraticGainFit:
             for j in range(self.n_channels)
         )
 
+    @_equation("EQ-MEAS-CAL-083")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + Q(x) + b`` for a reference vector.
 
@@ -1702,6 +1758,7 @@ class QuadraticGainFit:
             for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-CAL-084")
     def jacobian(self, x: Sequence[float]) -> Matrix:
         """Return ``d f / d x = G + dQ/dx`` at a reference vector.
 
@@ -1730,6 +1787,7 @@ class QuadraticGainFit:
             for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-CAL-083")
     def as_matrix_gain_fit(self) -> MatrixGainFit:
         """Return the fit as a :class:`MatrixGainFit` when there are no terms.
 
@@ -1757,6 +1815,7 @@ class QuadraticGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _reference_frame(xs: Matrix) -> tuple[Vector, Vector]:
     """Return the centre and half-range of every reference quantity.
 
@@ -1785,6 +1844,7 @@ def _reference_frame(xs: Matrix) -> tuple[Vector, Vector]:
     return tuple(0.5 * lo + 0.5 * hi for lo, hi in zip(lows, highs, strict=True)), half
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _frame_to_reference(
     centre: Vector, half: Vector, terms: tuple[tuple[int, int], ...], q: int
 ) -> Matrix:
@@ -1827,6 +1887,7 @@ def _frame_to_reference(
     return _freeze(rows)
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _norm_one(matrix: Matrix) -> float:
     """Return the largest absolute column sum.
 
@@ -1843,6 +1904,7 @@ def _norm_one(matrix: Matrix) -> float:
     return max(math.fsum(abs(row[j]) for row in matrix) for j in range(len(matrix[0])))
 
 
+@_equation("EQ-MEAS-CAL-083")
 def _centred_fit(
     coef_ref: Matrix,
     c_ref: Matrix,
@@ -1921,6 +1983,7 @@ def _centred_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-083")
 def quadratic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -2116,6 +2179,7 @@ class QuadraticGainInverse(MatrixGainInverse):
     reason: str = ""
 
 
+@_equation("EQ-MEAS-CAL-084")
 def _model_terms(
     fit: QuadraticGainFit, x: Vector
 ) -> tuple[Vector, Matrix, tuple[Matrix, ...]]:
@@ -2154,6 +2218,7 @@ def _model_terms(
     return mean, jac, tuple(hess)
 
 
+@_equation("EQ-MEAS-CAL-084")
 def _centred_model(fit: QuadraticGainFit) -> QuadraticGainFit:
     """Return the model the inverse iteration runs on, in ``x - centre``.
 
@@ -2186,6 +2251,7 @@ def _centred_model(fit: QuadraticGainFit) -> QuadraticGainFit:
     return model
 
 
+@_equation("EQ-MEAS-CAL-084")
 def _centre_start(
     fit: QuadraticGainFit, centre: Vector, y0: Vector, w: Matrix
 ) -> Vector:
@@ -2231,6 +2297,17 @@ def _centre_start(
     return matvec(a0, matvec(gw0, s0))
 
 
+@_equation("EQ-MEAS-CAL-084")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "A matching Newton inversion for the quadratic gain model was not "
+        "established in the guide."
+    ),
+)
 def quadratic_gain_inverse_prediction(
     fit: QuadraticGainFit,
     y_new: Sequence[float],
@@ -2563,6 +2640,7 @@ class QuadraticGainCoverageStudy:
     error_known: bool
 
 
+@_equation("EQ-MEAS-CAL-085")
 def quadratic_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     quadratic: Sequence[Sequence[float]],

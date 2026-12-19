@@ -61,6 +61,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.arx import arx_fit
 from uncertis.measurement.dynamics.dynamic_calibration import _iir_run, _poles
@@ -85,6 +87,7 @@ _NOISE_FREE = 1e-9
 _DIVERGED = 1e100
 
 
+@_equation("EQ-MEAS-SIG-051")
 def _intervals(
     theta: Sequence[float],
     errors: Sequence[float],
@@ -117,6 +120,7 @@ def _intervals(
     )
 
 
+@_equation("EQ-MEAS-SIG-051")
 def _standard_errors(covariance: Sequence[Sequence[float]]) -> tuple[float, ...]:
     """Return the square roots of the diagonal of a covariance matrix.
 
@@ -183,6 +187,7 @@ class ArmaxFit:
     names: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-050")
     def theta(self) -> tuple[float, ...]:
         """Return the parameter vector ``(a, b, c)``.
 
@@ -196,6 +201,7 @@ class ArmaxFit:
         return self.a + self.b + self.c
 
     @property
+    @_equation("EQ-MEAS-SIG-051")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard errors, the square roots of the diagonal.
 
@@ -208,6 +214,7 @@ class ArmaxFit:
         """
         return _standard_errors(self.covariance)
 
+    @_equation("EQ-MEAS-SIG-051")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return Student-t confidence intervals of the parameters.
 
@@ -270,6 +277,7 @@ class OutputErrorFit:
     names: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-052")
     def theta(self) -> tuple[float, ...]:
         """Return the parameter vector ``(b, f)``.
 
@@ -283,6 +291,7 @@ class OutputErrorFit:
         return self.b + self.f
 
     @property
+    @_equation("EQ-MEAS-SIG-053")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard errors, the square roots of the diagonal.
 
@@ -295,6 +304,7 @@ class OutputErrorFit:
         """
         return _standard_errors(self.covariance)
 
+    @_equation("EQ-MEAS-SIG-053")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return Student-t confidence intervals of the parameters.
 
@@ -314,6 +324,7 @@ class OutputErrorFit:
         return _intervals(self.theta, self.standard_errors, self.dof, level)
 
 
+@_equation("EQ-MEAS-SIG-050")
 def _check_orders(
     counts: Sequence[tuple[str, int, int]], delay: int, tolerance: float, limit: int
 ) -> None:
@@ -340,6 +351,7 @@ def _check_orders(
         raise ValueError("tolerance must be positive and finite")
 
 
+@_equation("EQ-MEAS-SIG-050")
 def _series(values: Sequence[float], name: str) -> list[float]:
     """Return a finite float list.
 
@@ -357,6 +369,7 @@ def _series(values: Sequence[float], name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
+@_equation("EQ-MEAS-SIG-050")
 def _armax_innovations(
     y: Sequence[float],
     u: Sequence[float],
@@ -415,6 +428,7 @@ def _armax_innovations(
     return e
 
 
+@_equation("EQ-MEAS-SIG-050")
 def _armax_rows(
     y: Sequence[float],
     u: Sequence[float],
@@ -450,6 +464,7 @@ def _armax_rows(
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-SIG-051")
 def _filtered_rows(
     rows: Sequence[Sequence[float]], c: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -481,6 +496,7 @@ def _filtered_rows(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-SIG-050")
 def _names(*groups: tuple[str, int]) -> tuple[str, ...]:
     """Return parameter names such as ``a1, a2, b1``.
 
@@ -497,6 +513,8 @@ def _names(*groups: tuple[str, int]) -> tuple[str, ...]:
     return tuple(f"{p}{j}" for p, n in groups for j in range(1, n + 1))
 
 
+@_equation("EQ-MEAS-SIG-051")
+@_equation("EQ-MEAS-SIG-053")
 def _check_rank(qr: HouseholderQR, names: Sequence[str], what: str) -> None:
     """Refuse a factorization with dependent columns.
 
@@ -520,6 +538,18 @@ def _check_rank(qr: HouseholderQR, names: Sequence[str], what: str) -> None:
         )
 
 
+@_equation("EQ-MEAS-SIG-050")
+@_equation("EQ-MEAS-SIG-051")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports each linear least-squares solve. The ARMAX residual recursion "
+        "and extended iteration are outside this attribution."
+    ),
+)
 def armax_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -674,6 +704,7 @@ def armax_fit(
     )
 
 
+@_equation("EQ-MEAS-SIG-052")
 def _oe_simulate(
     u: Sequence[float],
     theta: Sequence[float],
@@ -734,6 +765,19 @@ def _oe_simulate(
     return w, jac
 
 
+@_equation("EQ-MEAS-SIG-052")
+@_equation("EQ-MEAS-SIG-053")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports solving the linearized least-squares subproblem. The "
+        "predictor, Jacobian and Gauss-Newton outer loop have separate "
+        "attribution."
+    ),
+)
 def output_error_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -899,6 +943,7 @@ class SecondOrderSection:
     a: tuple[float, float]
 
     @property
+    @_equation("EQ-MEAS-SIG-054")
     def poles(self) -> tuple[complex, ...]:
         """Return the roots of ``z^2 + a_1 z + a_2``.
 
@@ -912,6 +957,7 @@ class SecondOrderSection:
         return _poles(self.a)
 
     @property
+    @_equation("EQ-MEAS-SIG-054")
     def stable(self) -> bool:
         """Return whether both poles lie strictly inside the unit circle.
 
@@ -925,6 +971,7 @@ class SecondOrderSection:
         return all(abs(p) < 1.0 for p in self.poles)
 
 
+@_equation("EQ-MEAS-SIG-054")
 def _section_parts(
     section: SecondOrderSection, z_inv: complex
 ) -> tuple[complex, complex]:
@@ -980,6 +1027,7 @@ class CascadeResponse:
     poles: tuple[complex, ...]
 
 
+@_equation("EQ-MEAS-SIG-054")
 def _check_sections(
     sections: Sequence[SecondOrderSection],
 ) -> tuple[SecondOrderSection, ...]:
@@ -1006,6 +1054,8 @@ def _check_sections(
     return tuple(sections)
 
 
+@_equation("EQ-MEAS-SIG-054")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def cascade_frequency_response(
     sections: Sequence[SecondOrderSection],
     frequencies_hz: Sequence[float],
@@ -1114,6 +1164,8 @@ def cascade_frequency_response(
     )
 
 
+@_equation("EQ-MEAS-SIG-054")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def cascade_filter(
     sections: Sequence[SecondOrderSection], x: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1143,6 +1195,7 @@ def cascade_filter(
     return signal
 
 
+@_equation("EQ-MEAS-SIG-054")
 def cascade_polynomials(
     sections: Sequence[SecondOrderSection],
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -1191,6 +1244,7 @@ def cascade_polynomials(
     return tuple(num), tuple(den)
 
 
+@_equation("EQ-MEAS-SIG-055")
 def _pair_roots(roots: Sequence[complex], what: str) -> list[tuple[float, float]]:
     """Group roots into real quadratics ``(x^2 + p x + q)`` as ``(p, q)``.
 
@@ -1234,6 +1288,7 @@ def _pair_roots(roots: Sequence[complex], what: str) -> list[tuple[float, float]
     return out
 
 
+@_equation("EQ-MEAS-SIG-055")
 def sections_from_zpk(
     zeros: Sequence[complex], poles: Sequence[complex], gain: float = 1.0
 ) -> tuple[SecondOrderSection, ...]:

@@ -38,6 +38,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.descriptive import ranks
@@ -119,6 +121,8 @@ class RegressionSensitivityResult:
     notes: tuple[str, ...] = ()
     evaluations: int = 0
 
+    @_equation("EQ-SENS-SRC-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> SRC_i^2``.
 
@@ -128,6 +132,9 @@ class RegressionSensitivityResult:
         """
         return dict(zip(self.input_names, self.src_squared, strict=True))
 
+    @_equation("EQ-SENS-RANK-001")
+    @_equation("EQ-SENS-SRC-001")
+    @_source("REF-HELTON-ETAL-2006", where=None, relation="background")
     def ranking(self, *, rank: bool = False) -> tuple[str, ...]:
         """Return input names by decreasing ``|SRC_i|`` (or ``|SRRC_i|``).
 
@@ -152,6 +159,13 @@ class RegressionSensitivityResult:
         order = sorted(range(len(values)), key=lambda i: -abs(values[i]))
         return tuple(self.input_names[i] for i in order)
 
+    @_equation("EQ-LM-INF-001")
+    @_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+    @_source(
+        "REF-MONTGOMERY-PECK-VINING-2021",
+        where="Chapter 3",
+        relation="background",
+    )
     def significant(self, level: float | None = None) -> tuple[str, ...]:
         """Return inputs whose slope differs from zero at ``level``.
 
@@ -186,6 +200,11 @@ class RegressionSensitivityResult:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_sample(
     inputs: Sequence[Sequence[float]],
     output: Sequence[float],
@@ -222,6 +241,7 @@ def _validated_sample(
     return columns, y, labels
 
 
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _standard_deviation(values: Sequence[float]) -> float:
     """Return the sample standard deviation (divisor ``n - 1``).
 
@@ -255,6 +275,12 @@ class _LinearFit:
     f_p_value: float
 
 
+@_equation("EQ-LM-INF-001")
+@_equation("EQ-LM-OLS-001")
+@_equation("EQ-SENS-PCC-001")
+@_equation("EQ-SENS-SRC-001")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _standardized_fit(
     columns: Sequence[Sequence[float]],
     y: Sequence[float],
@@ -319,6 +345,8 @@ def _standardized_fit(
     )
 
 
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _notes(
     r_squared: float,
     sum_squared: float,
@@ -352,6 +380,15 @@ def _notes(
     return tuple(notes)
 
 
+@_equation("EQ-LM-FIT-001")
+@_equation("EQ-LM-INF-001")
+@_equation("EQ-SENS-PCC-001")
+@_equation("EQ-SENS-RANK-001")
+@_equation("EQ-SENS-SRC-001")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-IMAN-CONOVER-1979", where=None, relation="background")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def regression_sensitivity(
     inputs: Sequence[Sequence[float]],
     output: Sequence[float],
@@ -443,6 +480,10 @@ def regression_sensitivity(
     )
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-UQ-001")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-OWEN-2013", where="Chapters 10 and 15", relation="background")
 def model_sample(
     model: ProbabilisticModel,
     quantity: str,
@@ -489,6 +530,11 @@ def model_sample(
     return rows, values, model.evaluations - before
 
 
+@_equation("EQ-SENS-PCC-001")
+@_equation("EQ-SENS-RANK-001")
+@_equation("EQ-SENS-SRC-001")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def model_regression_sensitivity(
     model: ProbabilisticModel,
     quantity: str,

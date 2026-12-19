@@ -20,6 +20,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector, lu_solve
@@ -28,6 +30,7 @@ from uncertis.numerics.linalg.dense import lu_solve_probability_scale
 _ROW_SUM_TOLERANCE = 1e-10
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _matmul(left: Matrix, right: Matrix) -> Matrix:
     """Multiply two square matrices with compensated summation.
 
@@ -78,6 +81,8 @@ class AbsorptionAnalysis:
     absorption_probabilities: Matrix
     expected_steps: Vector
 
+    @_equation("EQ-PROC-MC-005")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     def probability(self, start: int, target: int) -> float:
         """Return the probability of absorption in ``target`` from ``start``.
 
@@ -107,6 +112,8 @@ class AbsorptionAnalysis:
         row = self.transient_states.index(start)
         return self.absorption_probabilities[row][self.absorbing_states.index(target)]
 
+    @_equation("EQ-PROC-MC-005")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     def steps(self, start: int) -> float:
         """Return the expected number of steps to absorption from ``start``.
 
@@ -155,6 +162,8 @@ class MarkovChain:
     labels: tuple[str, ...] = ()
     _reach: tuple[tuple[bool, ...], ...] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-PROC-MC-001")
+    @_source("REF-NORRIS-1997", where="Sections 1.1-1.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the stochastic matrix and cache reachability.
 
@@ -194,6 +203,7 @@ class MarkovChain:
         object.__setattr__(self, "_reach", tuple(tuple(row) for row in reach))
 
     @property
+    @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
     def size(self) -> int:
         """Return the number of states.
 
@@ -203,6 +213,11 @@ class MarkovChain:
         """
         return len(self.transition)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def index(self, state: int | str) -> int:
         """Return the index of a state given by index or label.
 
@@ -230,6 +245,7 @@ class MarkovChain:
             raise ValueError("state index out of range")
         return state
 
+    @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
     def _distribution(self, values: Iterable[object]) -> Vector:
         """Validate a probability vector over the states.
 
@@ -255,6 +271,8 @@ class MarkovChain:
             raise ValueError("distribution must sum to one")
         return vector
 
+    @_equation("EQ-PROC-MC-002")
+    @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
     def n_step_matrix(self, steps: int) -> Matrix:
         """Return ``P^n`` by repeated squaring.
 
@@ -289,6 +307,8 @@ class MarkovChain:
                 power = _matmul(power, power)
         return result
 
+    @_equation("EQ-PROC-MC-002")
+    @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
     def distribution_after(self, initial: Sequence[float], steps: int) -> Vector:
         """Return the law of ``X_n`` given the law of ``X_0``.
 
@@ -320,6 +340,8 @@ class MarkovChain:
             )
         return current
 
+    @_equation("EQ-PROC-MC-004")
+    @_source("REF-NORRIS-1997", where="Section 1.2", relation="background")
     def communicating_classes(self) -> tuple[tuple[int, ...], ...]:
         """Return the communicating classes ordered by smallest member.
 
@@ -345,6 +367,8 @@ class MarkovChain:
             classes.append(members)
         return tuple(classes)
 
+    @_equation("EQ-PROC-MC-004")
+    @_source("REF-NORRIS-1997", where="Sections 1.2 and 1.5", relation="background")
     def closed_classes(self) -> tuple[tuple[int, ...], ...]:
         """Return the closed communicating classes (the recurrent classes).
 
@@ -371,6 +395,7 @@ class MarkovChain:
                 closed.append(members)
         return tuple(closed)
 
+    @_source("REF-NORRIS-1997", where="Section 1.5", relation="background")
     def transient_states(self) -> tuple[int, ...]:
         """Return the states that belong to no closed class.
 
@@ -384,6 +409,8 @@ class MarkovChain:
         recurrent = {i for members in self.closed_classes() for i in members}
         return tuple(i for i in range(self.size) if i not in recurrent)
 
+    @_equation("EQ-PROC-MC-004")
+    @_source("REF-NORRIS-1997", where="Sections 1.3 and 1.5", relation="background")
     def absorbing_states(self) -> tuple[int, ...]:
         """Return the states that no transition leaves (closed singletons).
 
@@ -414,6 +441,7 @@ class MarkovChain:
             )
         )
 
+    @_source("REF-NORRIS-1997", where="Section 1.2", relation="background")
     def is_irreducible(self) -> bool:
         """Return whether every state communicates with every other state.
 
@@ -423,6 +451,8 @@ class MarkovChain:
         """
         return len(self.communicating_classes()) == 1
 
+    @_equation("EQ-PROC-MC-004")
+    @_source("REF-NORRIS-1997", where="Section 1.8", relation="background")
     def period(self, state: int | str) -> int:
         """Return the period of a state.
 
@@ -466,6 +496,7 @@ class MarkovChain:
                     divisor = math.gcd(divisor, abs(level[u] + 1 - level[v]))
         return divisor
 
+    @_source("REF-NORRIS-1997", where="Section 1.8", relation="background")
     def is_aperiodic(self) -> bool:
         """Return whether the chain is irreducible with period one.
 
@@ -475,6 +506,8 @@ class MarkovChain:
         """
         return self.is_irreducible() and self.period(0) == 1
 
+    @_equation("EQ-PROC-MC-003")
+    @_source("REF-NORRIS-1997", where="Section 1.7", relation="background")
     def stationary_distribution(self) -> Vector:
         """Return the unique stationary distribution ``pi = pi P``.
 
@@ -515,6 +548,9 @@ class MarkovChain:
         total = math.fsum(clipped)
         return tuple(value / total for value in clipped)
 
+    @_equation("EQ-PROC-MC-005")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 1.3", relation="background")
     def absorption(self) -> AbsorptionAnalysis:
         """Analyze absorption through the fundamental matrix.
 
@@ -584,6 +620,8 @@ class MarkovChain:
             transient, absorbing, fundamental, probabilities, steps
         )
 
+    @_equation("EQ-PROC-MC-006")
+    @_source("REF-NORRIS-1997", where="Sections 1.3 and 1.7", relation="background")
     def mean_first_passage_times(self) -> Matrix:
         """Return the matrix of mean first passage times.
 
@@ -627,6 +665,9 @@ class MarkovChain:
             result[j][j] = 1.0 / stationary[j]
         return tuple(tuple(row) for row in result)
 
+    @_equation("EQ-PROC-MC-001")
+    @_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
     def simulate(
         self,
         steps: int,
@@ -669,6 +710,7 @@ class MarkovChain:
         return tuple(path)
 
 
+@_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
 def _cumulative(probabilities: Sequence[float]) -> Vector:
     """Return running sums of a probability vector with the last forced to one.
 
@@ -691,6 +733,7 @@ def _cumulative(probabilities: Sequence[float]) -> Vector:
     return tuple(running)
 
 
+@_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
 def _draw(cumulative: Vector, uniform: float) -> int:
     """Return the first index whose cumulative probability exceeds ``uniform``.
 

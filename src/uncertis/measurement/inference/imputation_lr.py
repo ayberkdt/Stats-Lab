@@ -40,6 +40,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.inference.imputation_vector import (
@@ -104,6 +106,7 @@ class LikelihoodRatioTest:
     warnings: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-QC-040")
 def _nonnegative(value: float, name: str) -> float:
     """Return a finite nonnegative real.
 
@@ -127,6 +130,9 @@ def _nonnegative(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-QC-040")
+@_source("REF-MITML-0-4-5", where=None, relation="background")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
 def reiter_df(
     k: int, m: int, relative_increase: float, complete_data_df: float
 ) -> float:
@@ -193,6 +199,9 @@ def reiter_df(
     return 4.0 + 1.0 / z
 
 
+@_equation("EQ-MEAS-QC-030")
+@_equation("EQ-MEAS-QC-040")
+@_source("REF-MITML-0-4-5", where=None, relation="background")
 def multivariate_wald_d1_reiter(
     pooled: VectorPooledEstimate,
     complete_data_df: float,
@@ -232,6 +241,9 @@ def multivariate_wald_d1_reiter(
     return dataclasses.replace(base, df_denominator=nu, p_value=p_value)
 
 
+@_equation("EQ-MEAS-QC-041")
+@_source("REF-MITML-0-4-5", where=None, relation="background")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
 def observed_data_df(complete_data_df: float, relative_increase: float) -> float:
     """Return the observed-data degrees of freedom ``nu_obs``.
 
@@ -264,6 +276,9 @@ def observed_data_df(complete_data_df: float, relative_increase: float) -> float
     return (nu_com + 1.0) / (nu_com + 3.0) * nu_com / (1.0 + r)
 
 
+@_equation("EQ-MEAS-QC-041")
+@_source("REF-BARNARD-RUBIN-1999", where=None, relation="background")
+@_source("REF-MITML-0-4-5", where=None, relation="background")
 def barnard_rubin_df(
     m: int, relative_increase: float, complete_data_df: float | None = None
 ) -> float:
@@ -306,6 +321,7 @@ def barnard_rubin_df(
     return 1.0 / (1.0 / nu_m + 1.0 / nu_obs)
 
 
+@_equation("EQ-MEAS-QC-042")
 def _mean_vector(rows: Sequence[Sequence[float]], name: str) -> list[float]:
     """Return the componentwise mean of equally long finite vectors.
 
@@ -330,6 +346,10 @@ def _mean_vector(rows: Sequence[Sequence[float]], name: str) -> list[float]:
     return [math.fsum(r[j] for r in clean) / len(clean) for j in range(width)]
 
 
+@_equation("EQ-MEAS-QC-042")
+@_source("REF-MICE-3-20-0", where=None, relation="background")
+@_source("REF-MITML-0-4-5", where=None, relation="background")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.3", relation="background")
 def likelihood_ratio_d3(
     log_likelihood_full: Callable[[int, Sequence[float]], float],
     log_likelihood_null: Callable[[int, Sequence[float]], float],

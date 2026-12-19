@@ -18,6 +18,8 @@ import warnings
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, inverse_spd
 from uncertis.stats.inference.estimation.fitting import information_criteria
@@ -44,6 +46,11 @@ from uncertis.stats.inference.regression.linear_models import (
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _encode_categories(
     response: Iterable[object], levels: Sequence[object] | None
 ) -> tuple[tuple[int, ...], tuple[str, ...]]:
@@ -81,6 +88,8 @@ def _encode_categories(
 _CERTAIN = 1.0 - 1e-10
 
 
+@_equation("EQ-GLM-SEP-001")
+@_source("REF-ALBERT-ANDERSON-1984", where=None, relation="background")
 def _check_separation(
     probabilities: tuple[Vector, ...], codes: tuple[int, ...]
 ) -> None:
@@ -108,6 +117,7 @@ def _check_separation(
         )
 
 
+@_source("REF-AGRESTI-2013", where=None, relation="background")
 def _logistic_density(value: float) -> float:
     """Return ``F(t)(1 - F(t))`` for the logistic law (``0`` at ``+-inf``).
 
@@ -121,6 +131,7 @@ def _logistic_density(value: float) -> float:
     return exponential / (1.0 + exponential) ** 2
 
 
+@_equation("EQ-CAT-ORD-001")
 def _interval_probability(upper: float, lower: float) -> float:
     """Return ``F(upper) - F(lower)`` without cancellation in either tail.
 
@@ -133,6 +144,7 @@ def _interval_probability(upper: float, lower: float) -> float:
     return logistic(upper) - logistic(lower)
 
 
+@_equation("EQ-CAT-ORD-001")
 def _ordinal_cuts(
     thresholds: Sequence[float], category: int, eta: float
 ) -> tuple[float, float]:
@@ -147,6 +159,9 @@ def _ordinal_cuts(
     return upper, lower
 
 
+@_equation("EQ-CAT-ORD-001")
+@_source("REF-AGRESTI-2013", where=None, relation="background")
+@_source("REF-MCCULLAGH-1980", where=None, relation="background")
 def _ordinal_terms(
     rows: Matrix, codes: tuple[int, ...], parameters: Vector, p: int
 ) -> tuple[float, Vector, Matrix]:
@@ -206,6 +221,7 @@ def _ordinal_terms(
     return math.fsum(terms), tuple(gradient), tuple(tuple(r) for r in hessian)
 
 
+@_equation("EQ-CAT-ORD-001")
 def _ordinal_probabilities(
     rows: Matrix, beta: Sequence[float], thresholds: Sequence[float]
 ) -> tuple[Vector, ...]:
@@ -274,6 +290,8 @@ class OrdinalRegressionResult:
     design_rows: Matrix
     codes: tuple[int, ...]
 
+    @_equation("EQ-CAT-ORD-001")
+    @_source("REF-AGRESTI-2013", where=None, relation="background")
     def odds_ratios(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float, float], ...]:
@@ -305,6 +323,8 @@ class OrdinalRegressionResult:
             for b, (lo, hi) in zip(self.coefficients, intervals, strict=True)
         )
 
+    @_equation("EQ-CAT-ORD-001")
+    @_source("REF-MCCULLAGH-1980", where=None, relation="background")
     def predict_proba(
         self, rows: Iterable[Iterable[object]] | None = None
     ) -> tuple[Vector, ...]:
@@ -331,6 +351,9 @@ class OrdinalRegressionResult:
             raise ValueError("rows must have one entry per design column")
         return _ordinal_probabilities(checked, self.coefficients, self.thresholds)
 
+    @_equation("EQ-CAT-ORD-001")
+    @_equation("EQ-REG-AME-001")
+    @_source("REF-AGRESTI-2013", where=None, relation="background")
     def average_marginal_effects(
         self, column: str | int, *, discrete: bool = False
     ) -> MarginalEffects:
@@ -405,6 +428,10 @@ class OrdinalRegressionResult:
         )
 
 
+@_equation("EQ-CAT-ORD-001")
+@_source("REF-AGRESTI-2013", where=None, relation="background")
+@_source("REF-ALBERT-ANDERSON-1984", where=None, relation="background")
+@_source("REF-MCCULLAGH-1980", where=None, relation="background")
 def fit_ordinal_logistic(
     design: DesignMatrix | Iterable[Iterable[object]] | None,
     response: Iterable[object],
@@ -539,6 +566,7 @@ class BrantTest:
     binary_slopes: tuple[Vector, ...]
 
 
+@_equation("EQ-CAT-BRANT-001")
 def _quadratic_test(estimate: Vector, covariance: Matrix) -> float:
     """Return ``d' V^-1 d``.
 
@@ -555,6 +583,9 @@ def _quadratic_test(estimate: Vector, covariance: Matrix) -> float:
     )
 
 
+@_equation("EQ-CAT-BRANT-001")
+@_source("REF-AGRESTI-2013", where=None, relation="background")
+@_source("REF-BRANT-1990", where=None, relation="background")
 def brant_test(result: OrdinalRegressionResult) -> BrantTest:
     """Test the shared-slope assumption of a proportional-odds fit.
 
@@ -708,6 +739,8 @@ def brant_test(result: OrdinalRegressionResult) -> BrantTest:
     )
 
 
+@_equation("EQ-CAT-MNL-001")
+@_source("REF-AGRESTI-2013", where=None, relation="background")
 def _multinomial_terms(
     rows: Matrix, codes: tuple[int, ...], parameters: Vector, classes: int
 ) -> tuple[float, Vector, Matrix]:
@@ -754,6 +787,7 @@ def _multinomial_terms(
     return math.fsum(terms), tuple(gradient), tuple(tuple(r) for r in hessian)
 
 
+@_equation("EQ-CAT-MNL-001")
 def _multinomial_probabilities(
     rows: Matrix, parameters: Sequence[float], classes: int
 ) -> tuple[Vector, ...]:
@@ -822,6 +856,7 @@ class MultinomialLogitResult:
     design_rows: Matrix
     codes: tuple[int, ...]
 
+    @_equation("EQ-CAT-MNL-001")
     def _stacked(self) -> Vector:
         """Return the coefficients stacked by category.
 
@@ -831,6 +866,8 @@ class MultinomialLogitResult:
         """
         return tuple(value for block in self.coefficients for value in block)
 
+    @_equation("EQ-CAT-MNL-001")
+    @_source("REF-AGRESTI-2013", where=None, relation="background")
     def relative_risk_ratios(
         self, level: float = 0.95
     ) -> tuple[tuple[tuple[float, float, float], ...], ...]:
@@ -867,6 +904,8 @@ class MultinomialLogitResult:
             )
         )
 
+    @_equation("EQ-CAT-MNL-001")
+    @_source("REF-AGRESTI-2013", where=None, relation="background")
     def predict_proba(
         self, rows: Iterable[Iterable[object]] | None = None
     ) -> tuple[Vector, ...]:
@@ -893,6 +932,9 @@ class MultinomialLogitResult:
             raise ValueError("rows must have one entry per design column")
         return _multinomial_probabilities(checked, self._stacked(), len(self.levels))
 
+    @_equation("EQ-CAT-MNL-001")
+    @_equation("EQ-REG-AME-001")
+    @_source("REF-AGRESTI-2013", where=None, relation="background")
     def average_marginal_effects(
         self, column: str | int, *, discrete: bool = False
     ) -> MarginalEffects:
@@ -968,6 +1010,8 @@ class MultinomialLogitResult:
         )
 
 
+@_equation("EQ-CAT-MNL-001")
+@_source("REF-AGRESTI-2013", where=None, relation="background")
 def fit_multinomial_logit(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

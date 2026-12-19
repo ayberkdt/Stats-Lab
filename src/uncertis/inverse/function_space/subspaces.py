@@ -71,6 +71,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core._dense import dot as _dot
@@ -140,6 +142,7 @@ _ORTHONORMALITY_TOLERANCE = 1e-8
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-LIS-001")
 def _require_noise(noise: object, size: int) -> CovarianceFactor:
     """Return ``noise`` after checking type and dimension.
 
@@ -167,6 +170,7 @@ def _require_noise(noise: object, size: int) -> CovarianceFactor:
     return noise
 
 
+@_equation("EQ-INV-LIS-001")
 def _require_factor(prior_factor: object, size: int) -> LinearOperator:
     """Return the prior factor ``P`` (``size x r``) with ``C0 = P P'``.
 
@@ -201,6 +205,7 @@ def _require_factor(prior_factor: object, size: int) -> LinearOperator:
     return factor
 
 
+@_equation("EQ-INV-LIS-001")
 def _whitened_matrix(
     forward: LinearOperator, noise: CovarianceFactor, factor: LinearOperator
 ) -> Matrix:
@@ -225,6 +230,7 @@ def _whitened_matrix(
     return transpose(tuple(columns))
 
 
+@_equation("EQ-INV-LIS-001")
 def _gram(k_matrix: Matrix) -> Matrix:
     """Return the symmetrized ``K' K``.
 
@@ -245,6 +251,7 @@ def _gram(k_matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-INV-LIS-001")
 def _check_dimension(size: int, limit: int, name: str) -> None:
     """Refuse dense work above a stated limit.
 
@@ -267,6 +274,7 @@ def _check_dimension(size: int, limit: int, name: str) -> None:
         )
 
 
+@_equation("EQ-INV-LIS-001")
 def _descending_eigen(matrix: Matrix) -> tuple[Vector, Matrix]:
     """Return eigenvalues in descending order and eigenvectors as rows.
 
@@ -349,6 +357,7 @@ class LikelihoodInformedSubspace:
     relative_standard_error: float
     prior_factor: LinearOperator
 
+    @_equation("EQ-INV-LIS-003")
     def project(self, vector: Sequence[float]) -> Vector:
         """Return ``Pi z = sum_i w_i (w_i' z)`` for a whitened vector.
 
@@ -376,6 +385,7 @@ class LikelihoodInformedSubspace:
         return tuple(out)
 
 
+@_equation("EQ-INV-LIS-001")
 def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
     """Return normalized nonnegative point weights.
 
@@ -406,6 +416,12 @@ def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
     return [w / total for w in values]
 
 
+@_equation("EQ-INV-LIS-001")
+@_equation("EQ-INV-LIS-002")
+@_source(
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+)
+@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
 def likelihood_informed_subspace(
     jacobians: Sequence[object],
     *,
@@ -514,6 +530,11 @@ def likelihood_informed_subspace(
     )
 
 
+@_equation("EQ-INV-LIS-001")
+@_equation("EQ-INV-LIS-002")
+@_source(
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+)
 def nonlinear_lis(
     jacobian: Callable[[Vector], object],
     points: Sequence[Sequence[float]],
@@ -603,6 +624,7 @@ class LISProjectedPosterior:
     prior_mean: Vector
     prior_factor: LinearOperator
 
+    @_equation("EQ-INV-LIS-003")
     def covariance_matrix(self, *, max_entries: int = 1_000_000) -> Matrix:
         """Return the dense ``n x n`` covariance ``P Sigma_z P'``.
 
@@ -623,6 +645,7 @@ class LISProjectedPosterior:
         return matmul(matmul(p, self.whitened_covariance), transpose(p))
 
 
+@_equation("EQ-INV-LIS-003")
 def _problem(
     operator: object,
     data: Sequence[float],
@@ -676,6 +699,7 @@ def _problem(
     return forward, y, mu, _gram(k), b, k, factor
 
 
+@_equation("EQ-INV-LIS-003")
 def _projected_moments(
     h: Matrix, b: Vector, basis: Matrix
 ) -> tuple[Vector, Matrix, Matrix]:
@@ -737,6 +761,10 @@ def _projected_moments(
     return mean, covariance, reduced
 
 
+@_equation("EQ-INV-LIS-003")
+@_source(
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+)
 def lis_linear_posterior(
     operator: object,
     data: Sequence[float],
@@ -836,6 +864,10 @@ class LISProjectionError:
     exact_covariance: Matrix
 
 
+@_equation("EQ-INV-LIS-004")
+@_source(
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+)
 def lis_projection_error(
     operator: object,
     data: Sequence[float],
@@ -990,6 +1022,7 @@ class ResolutionOperator:
     panels: int
 
 
+@_equation("EQ-INV-LIS-006")
 def _default_panels(basis: _IntervalBasis) -> int:
     """Return a quadrature panel count aligned with the basis cells.
 
@@ -1012,6 +1045,10 @@ def _default_panels(basis: _IntervalBasis) -> int:
     return 200
 
 
+@_equation("EQ-INV-LIS-005")
+@_equation("EQ-INV-LIS-006")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def resolution_operator(
     basis: _IntervalBasis,
     operator: object,
@@ -1106,6 +1143,7 @@ def resolution_operator(
     )
 
 
+@_equation("EQ-INV-LIS-006")
 def point_functional(basis: _IntervalBasis, point: float) -> Vector:
     """Return the coefficient vector of the point functional ``f -> f(s0)``.
 
@@ -1126,6 +1164,8 @@ def point_functional(basis: _IntervalBasis, point: float) -> Vector:
     return tuple(basis.evaluation_operator([point]).matrix[0])
 
 
+@_equation("EQ-INV-LIS-006")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def local_average_functional(
     basis: _IntervalBasis,
     weight: Callable[[float], float],
@@ -1190,6 +1230,9 @@ class AveragingKernel:
     negative_mass_fraction: float
 
 
+@_equation("EQ-INV-LIS-006")
+@_equation("EQ-INV-LIS-007")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def averaging_kernel(
     resolution: ResolutionOperator,
     basis: _IntervalBasis,
@@ -1278,6 +1321,7 @@ def averaging_kernel(
     )
 
 
+@_equation("EQ-INV-LIS-006")
 def resolution_kernel_surface(
     resolution: ResolutionOperator,
     basis: _IntervalBasis,
@@ -1323,6 +1367,18 @@ def resolution_kernel_surface(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-LIS-010")
+@_source("REF-LINDGREN-RUE-LINDSTROM-2011", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eq. (4.14)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Mat\u00e9rn radial covariance family. The precision-operator "
+        "normalization is specific to the model implementation."
+    ),
+)
 def matern_covariance(
     distance: float, kappa: float, alpha: int, amplitude: float = 1.0
 ) -> float:
@@ -1362,6 +1418,8 @@ def matern_covariance(
     raise ValueError("alpha must be 1 or 2")
 
 
+@_equation("EQ-INV-LIS-009")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _band_cholesky(bands: list[list[float]], width: int) -> list[list[float]]:
     """Return the banded Cholesky factor ``L`` of a banded SPD matrix.
 
@@ -1398,6 +1456,7 @@ def _band_cholesky(bands: list[list[float]], width: int) -> list[list[float]]:
     return low
 
 
+@_equation("EQ-INV-LIS-009")
 def _band_forward(low: list[list[float]], width: int, rhs: Sequence[float]) -> Vector:
     """Solve ``L y = rhs`` by forward substitution on the band.
 
@@ -1423,6 +1482,7 @@ def _band_forward(low: list[list[float]], width: int, rhs: Sequence[float]) -> V
     return tuple(y)
 
 
+@_equation("EQ-INV-LIS-009")
 def _band_backward(low: list[list[float]], width: int, rhs: Sequence[float]) -> Vector:
     """Solve ``L' u = rhs`` by back substitution on the band.
 
@@ -1530,6 +1590,8 @@ class WhittleMaternPrior1D:
 
     """
 
+    @_equation("EQ-INV-LIS-008")
+    @_equation("EQ-INV-LIS-009")
     def __init__(
         self,
         n: int,
@@ -1582,6 +1644,7 @@ class WhittleMaternPrior1D:
         self._factor = _band_cholesky(self._bands, alpha)
 
     @property
+    @_equation("EQ-INV-LIS-008")
     def dimension(self) -> int:
         """Return the number of nodes.
 
@@ -1592,6 +1655,7 @@ class WhittleMaternPrior1D:
         return self._n
 
     @property
+    @_equation("EQ-INV-LIS-008")
     def spacing(self) -> float:
         """Return the grid spacing ``h``.
 
@@ -1602,6 +1666,7 @@ class WhittleMaternPrior1D:
         return self._h
 
     @property
+    @_equation("EQ-INV-LIS-008")
     def nodes(self) -> Vector:
         """Return the node locations ``s_i``.
 
@@ -1612,6 +1677,7 @@ class WhittleMaternPrior1D:
         return self._nodes
 
     @property
+    @_equation("EQ-INV-LIS-008")
     def bandwidth(self) -> int:
         """Return the half bandwidth of the precision (``alpha``).
 
@@ -1622,6 +1688,7 @@ class WhittleMaternPrior1D:
         return self._alpha
 
     @property
+    @_equation("EQ-INV-LIS-008")
     def boundary(self) -> str:
         """Return the boundary condition name.
 
@@ -1631,6 +1698,7 @@ class WhittleMaternPrior1D:
         """
         return self._boundary
 
+    @_equation("EQ-INV-LIS-008")
     def _precision_bands(self) -> list[list[float]]:
         """Return the lower band ``bands[i][d] = Q[i, i-d]``.
 
@@ -1663,6 +1731,7 @@ class WhittleMaternPrior1D:
             bands.append([scale * d0, scale * d1, scale * d2])
         return bands
 
+    @_equation("EQ-INV-LIS-008")
     def precision_matrix(self) -> Matrix:
         """Return the dense precision ``Q`` (for small ``n``; tests, oracles).
 
@@ -1681,6 +1750,7 @@ class WhittleMaternPrior1D:
                 rows[i - d][i] = self._bands[i][d]
         return tuple(tuple(r) for r in rows)
 
+    @_equation("EQ-INV-LIS-009")
     def log_det_precision(self) -> float:
         """Return ``log det Q = 2 sum log L_ii``.
 
@@ -1693,6 +1763,7 @@ class WhittleMaternPrior1D:
         """
         return 2.0 * math.fsum(math.log(row[0]) for row in self._factor)
 
+    @_equation("EQ-INV-LIS-009")
     def solve_precision(self, rhs: Sequence[float]) -> Vector:
         """Return ``Q^-1 rhs`` by two banded triangular solves.
 
@@ -1716,6 +1787,7 @@ class WhittleMaternPrior1D:
             self._factor, self._alpha, _band_forward(self._factor, self._alpha, v)
         )
 
+    @_equation("EQ-INV-LIS-009")
     def covariance_column(self, index: int) -> Vector:
         """Return the exact discrete covariance column ``Q^-1 e_index``.
 
@@ -1738,6 +1810,7 @@ class WhittleMaternPrior1D:
             raise ValueError("index out of range")
         return self.solve_precision(_unit(self._n, index))
 
+    @_equation("EQ-INV-LIS-009")
     def marginal_variances(self) -> Vector:
         """Return the exact diagonal of ``Q^-1`` (``n`` banded solves).
 
@@ -1750,6 +1823,7 @@ class WhittleMaternPrior1D:
         """
         return tuple(self.covariance_column(i)[i] for i in range(self._n))
 
+    @_equation("EQ-INV-LIS-009")
     def prior_factor(self) -> CallbackOperator:
         """Return ``P = L^-T`` (``n x n``) with ``P P' = Q^-1``.
 
@@ -1788,6 +1862,7 @@ class WhittleMaternPrior1D:
             (self._n, self._n), forward, adjoint, name="Whittle-Matern factor"
         )
 
+    @_equation("EQ-INV-LIS-009")
     def sample(
         self, count: int, seed: int | RandomStream | None = 0
     ) -> tuple[Vector, ...]:
@@ -1816,6 +1891,7 @@ class WhittleMaternPrior1D:
             out.append(_band_backward(self._factor, self._alpha, xi))
         return tuple(out)
 
+    @_equation("EQ-INV-LIS-010")
     def stationary_covariance(self, distance: float) -> float:
         """Return the whole-line Matern covariance at ``distance``.
 
@@ -1831,6 +1907,7 @@ class WhittleMaternPrior1D:
         """
         return matern_covariance(distance, self._kappa, self._alpha, self._amplitude)
 
+    @_equation("EQ-INV-LIS-010")
     def continuum_covariance(self, s: float, t: float) -> float:
         """Return the continuum covariance with the boundary condition.
 
@@ -1869,6 +1946,7 @@ class WhittleMaternPrior1D:
             total += sign * self.stationary_covariance(a + b + shift)
         return total
 
+    @_equation("EQ-INV-LIS-011")
     def boundary_effect(self, tolerance: float = 0.01) -> BoundaryEffect:
         """Measure the boundary effect and the discretization error.
 
@@ -1953,6 +2031,7 @@ class CosineBasis(_IntervalBasis):
 
     """
 
+    @_equation("EQ-INV-LIS-012")
     def _row(self, point: float) -> list[float]:
         """Return ``phi_k(point)`` for ``k = 0..n-1``.
 
@@ -1972,6 +2051,7 @@ class CosineBasis(_IntervalBasis):
         row[0] = 1.0 / math.sqrt(self._length)
         return row
 
+    @_equation("EQ-INV-LIS-012")
     def mass_matrix(self) -> Matrix:
         """Return the identity.
 
@@ -2006,6 +2086,7 @@ class ShiftedLegendreBasis(_IntervalBasis):
 
     """
 
+    @_equation("EQ-INV-LIS-013")
     def __init__(self, n: int, length: float, *, normalized: bool = True) -> None:
         """Validate and store the dimension, length and scaling.
 
@@ -2027,6 +2108,7 @@ class ShiftedLegendreBasis(_IntervalBasis):
             raise TypeError("normalized must be a bool")
         self._normalized = normalized
 
+    @_equation("EQ-INV-LIS-013")
     def _row(self, point: float) -> list[float]:
         """Return the polynomial values at ``point`` by the three-term recurrence.
 
@@ -2052,6 +2134,7 @@ class ShiftedLegendreBasis(_IntervalBasis):
             ]
         return values
 
+    @_equation("EQ-INV-LIS-013")
     def mass_matrix(self) -> Matrix:
         """Return the exact diagonal Gram matrix.
 
@@ -2072,6 +2155,9 @@ class ShiftedLegendreBasis(_IntervalBasis):
         )
 
 
+@_equation("EQ-INV-LIS-010")
+@_equation("EQ-INV-LIS-012")
+@_source("REF-STUART-2010", where=None, relation="background")
 def cosine_spectral_prior(
     n: int, length: float, kappa: float, *, s: float = 1.0, amplitude: float = 1.0
 ) -> DiagonalCovariance:

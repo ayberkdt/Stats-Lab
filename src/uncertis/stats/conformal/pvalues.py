@@ -27,10 +27,15 @@ import bisect
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.inference import adjust_p_values
 
 
+@_equation("EQ-CONF-009")
+@_source("REF-BATES-ETAL-2023", where=None, relation="background")
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def conformal_p_values(
     calibration_scores: Iterable[float], test_scores: Iterable[float]
 ) -> tuple[float, ...]:
@@ -96,6 +101,7 @@ class ConformalOutlierResult:
     calibration_size: int
 
     @property
+    @_equation("EQ-CONF-010")
     def rejection_count(self) -> int:
         """Return the number of declared outliers.
 
@@ -106,6 +112,8 @@ class ConformalOutlierResult:
         return sum(self.rejected)
 
     @property
+    @_equation("EQ-CONF-009")
+    @_source("REF-BATES-ETAL-2023", where=None, relation="background")
     def smallest_attainable_p_value(self) -> float:
         """Return ``1/(n + 1)``, the resolution of the conformal p-values.
 
@@ -120,6 +128,10 @@ class ConformalOutlierResult:
         return 1.0 / (self.calibration_size + 1)
 
 
+@_equation("EQ-CONF-009")
+@_equation("EQ-CONF-010")
+@_source("REF-BATES-ETAL-2023", where=None, relation="background")
+@_source("REF-BENJAMINI-HOCHBERG-1995", where=None, relation="background")
 def conformal_outlier_detection(
     calibration_scores: Iterable[float],
     test_scores: Iterable[float],

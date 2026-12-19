@@ -66,6 +66,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -121,6 +123,7 @@ class EnsembleResult:
     seed: int
 
     @property
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def dimension(self) -> int:
         """Return the state dimension.
 
@@ -131,6 +134,8 @@ class EnsembleResult:
         return len(self.names)
 
     @property
+    @_equation("EQ-INF-STRETCH-001")
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def acceptance_rate(self) -> float:
         """Return the mean post-warm-up acceptance rate over walkers.
 
@@ -140,6 +145,7 @@ class EnsembleResult:
         """
         return math.fsum(self.acceptance_rates) / len(self.acceptance_rates)
 
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def columns(self, index: int) -> tuple[tuple[float, ...], ...]:
         """Return one coordinate as one scalar series per walker.
 
@@ -162,6 +168,7 @@ class EnsembleResult:
             raise IndexError("coordinate index out of range")
         return tuple(tuple(state[index] for state in walker) for walker in self.walkers)
 
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def pooled(self) -> tuple[Vector, ...]:
         """Return all kept states, walker by walker.
 
@@ -171,6 +178,8 @@ class EnsembleResult:
         """
         return tuple(state for walker in self.walkers for state in walker)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the mean of all kept states.
 
@@ -184,6 +193,8 @@ class EnsembleResult:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
     def standard_deviation(self) -> Vector:
         """Return the sample standard deviation of each coordinate.
 
@@ -201,6 +212,8 @@ class EnsembleResult:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_source("REF-GEYER-1992", where=None, relation="background")
     def effective_sample_size(self, index: int) -> float:
         """Return a heuristic effective sample size of one coordinate.
 
@@ -227,6 +240,7 @@ class EnsembleResult:
         return effective_sample_size(self.columns(index))
 
 
+@_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
 def _walker_matrix(initial: Sequence[Sequence[float]]) -> list[Vector]:
     """Validate the starting ensemble.
 
@@ -250,6 +264,8 @@ def _walker_matrix(initial: Sequence[Sequence[float]]) -> list[Vector]:
     return walkers
 
 
+@_equation("EQ-INF-STRETCH-001")
+@_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
 def stretch_move_sampler(
     log_density: LogDensity,
     initial: Sequence[Sequence[float]],
@@ -410,6 +426,8 @@ class ParallelTemperingResult:
     seed: int
 
     @property
+    @_equation("EQ-INF-PT-001")
+    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
     def swap_acceptance_rates(self) -> tuple[float, ...]:
         """Return ``1 - rejection rate`` for each adjacent pair.
 
@@ -420,6 +438,7 @@ class ParallelTemperingResult:
         return tuple(1.0 - rate for rate in self.swap_rejection_rates)
 
     @property
+    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
     def samples(self) -> tuple[Vector, ...]:
         """Return the kept cold-chain states.
 
@@ -445,6 +464,11 @@ class _TemperedTarget:
 
     __slots__ = ("beta", "cache", "calls", "log_likelihood", "log_prior")
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __init__(self, log_prior: LogDensity, log_likelihood: LogDensity) -> None:
         """Store the two callables.
 
@@ -458,6 +482,8 @@ class _TemperedTarget:
         self.calls = 0
         self.cache: dict[Vector, tuple[float, float]] = {}
 
+    @_equation("EQ-INF-PT-001")
+    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
     def components(self, point: Vector) -> tuple[float, float]:
         """Return ``(log p(x), log L(x))``, evaluating at most once per call.
 
@@ -474,6 +500,8 @@ class _TemperedTarget:
         self.cache[point] = (prior, likelihood)
         return prior, likelihood
 
+    @_equation("EQ-INF-PT-001")
+    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
     def tempered(self, prior: float, likelihood: float) -> float:
         """Return ``log p + beta log L`` (``-inf`` outside the support).
 
@@ -487,6 +515,8 @@ class _TemperedTarget:
             return prior
         return prior + self.beta * likelihood
 
+    @_equation("EQ-INF-PT-001")
+    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
     def __call__(self, point: Vector) -> float:
         """Evaluate the tempered log-density at the current ``beta``.
 
@@ -497,6 +527,8 @@ class _TemperedTarget:
         return self.tempered(*self.components(tuple(point)))
 
 
+@_equation("EQ-MCMC-MH-001")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 def _random_walk_kernel(scale: float) -> LocalKernel:
     """Return an isotropic random-walk Metropolis kernel with step ``scale``.
 
@@ -525,6 +557,8 @@ def _random_walk_kernel(scale: float) -> LocalKernel:
     return kernel
 
 
+@_equation("EQ-INF-PT-001")
+@_source("REF-SYED-ETAL-2022", where=None, relation="background")
 def _checked_betas(betas: Sequence[float]) -> tuple[float, ...]:
     """Validate an increasing ladder that ends at one.
 
@@ -544,6 +578,7 @@ def _checked_betas(betas: Sequence[float]) -> tuple[float, ...]:
     return ladder
 
 
+@_equation("EQ-INF-PT-002")
 def _log_mean_exp(values: Sequence[float]) -> float:
     """Return ``log((1/n) sum_i exp(v_i))`` without overflow.
 
@@ -558,6 +593,10 @@ def _log_mean_exp(values: Sequence[float]) -> float:
     return top + math.log(total / len(values))
 
 
+@_equation("EQ-INF-PT-001")
+@_equation("EQ-INF-PT-002")
+@_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
+@_source("REF-SYED-ETAL-2022", where=None, relation="background")
 def parallel_tempering(
     log_likelihood: LogDensity,
     log_prior: LogDensity,

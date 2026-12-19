@@ -6,6 +6,8 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.stats.inference import qq_points
 from uncertis.visualization.theme import (
@@ -24,6 +26,8 @@ from uncertis.visualization.theme import (
 )
 
 
+@_equation("EQ-VIZ-ROOT-001")
+@_source("REF-KLEIBER-ZEILEIS-2016", where=None, relation="background")
 def hanging_rootogram_bars(
     observed: Sequence[float], expected: Sequence[float]
 ) -> tuple[tuple[float, float], ...]:
@@ -65,6 +69,9 @@ def hanging_rootogram_bars(
 
 
 @themed
+@_equation("EQ-VIZ-ROOT-001")
+@_source("REF-KLEIBER-ZEILEIS-2016", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_rootogram(
     observed: Sequence[float],
     expected: Sequence[float],
@@ -138,6 +145,9 @@ def plot_rootogram(
 
 
 @themed
+@_equation("EQ-INF-GOF-QQ-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
 def plot_qq(
     values: Iterable[float],
     distribution: Any,

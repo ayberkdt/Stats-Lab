@@ -81,6 +81,8 @@ from fractions import Fraction
 from numbers import Real
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import admath, value_and_gradient
 from uncertis.numerics.linalg import cholesky, cholesky_solve
 from uncertis.numerics.linalg.semiseparable import SymmetricSemiseparable
@@ -159,6 +161,11 @@ class StateSpaceKernel:
     state_dimension: int
     _builder: _Builder
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _parameters(self, parameters: Sequence[float]) -> list[float]:
         """Validate the parameter vector.
 
@@ -191,6 +198,8 @@ class StateSpaceKernel:
             values.append(number)
         return values
 
+    @_equation("EQ-SUR-SSGP-001")
+    @_source("REF-HARTIKAINEN-SARKKA-2010", where=None, relation="background")
     def state_space(self, parameters: Sequence[float]) -> StateSpaceModel:
         """Return ``F``, ``P`` and ``h`` for the given parameters.
 
@@ -222,6 +231,8 @@ class StateSpaceKernel:
             measurement=tuple(float(v) for v in measurement),
         )
 
+    @_equation("EQ-SUR-SSGP-002")
+    @_source("REF-HARTIKAINEN-SARKKA-2010", where=None, relation="background")
     def transition(
         self, parameters: Sequence[float], step: float
     ) -> tuple[tuple[float, ...], ...]:
@@ -251,6 +262,9 @@ class StateSpaceKernel:
         _, _, _, transition = self._builder(self._parameters(parameters))
         return tuple(tuple(float(v) for v in row) for row in transition(gap))
 
+    @_equation("EQ-SUR-SSGP-001")
+    @_source("REF-HARTIKAINEN-SARKKA-2010", where=None, relation="background")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def covariance(self, parameters: Sequence[float], lag: float) -> float:
         """Return the kernel value ``k(lag) = h' exp(F |lag|) P h``.
 
@@ -287,6 +301,11 @@ class StateSpaceKernel:
         return float(_inner(measurement, moved))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _nonnegative(value: object, name: str) -> float:
     """Return a finite nonnegative float.
 
@@ -310,6 +329,12 @@ def _nonnegative(value: object, name: str) -> float:
 # -- small generic linear algebra (floats or dual numbers) -------------------
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.5, Algorithm 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def _inner(left: Sequence[Any], right: Sequence[Any]) -> _Num:
     """Return the inner product of two vectors of generic numbers.
 
@@ -323,6 +348,12 @@ def _inner(left: Sequence[Any], right: Sequence[Any]) -> _Num:
     return total
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matvec(matrix: _Mat, vector: Sequence[Any]) -> list[Any]:
     """Return ``matrix @ vector`` for generic numbers.
 
@@ -333,6 +364,12 @@ def _matvec(matrix: _Mat, vector: Sequence[Any]) -> list[Any]:
     return [_inner(row, vector) for row in matrix]
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.12, Algorithm 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matmul(left: _Mat, right: _Mat) -> _Mat:
     """Return ``left @ right`` for generic numbers.
 
@@ -344,6 +381,7 @@ def _matmul(left: _Mat, right: _Mat) -> _Mat:
     return [[_inner(row, column) for column in columns] for row in left]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _transpose(matrix: _Mat) -> _Mat:
     """Return the transpose.
 
@@ -354,6 +392,13 @@ def _transpose(matrix: _Mat) -> _Mat:
     return [list(column) for column in zip(*matrix, strict=True)]
 
 
+@_equation("EQ-SUR-SSGP-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.3.6 (definition of the Kronecker product)",
+    review="locator_checked",
+    relation="background",
+)
 def _kron(left: _Mat, right: _Mat) -> _Mat:
     """Return the Kronecker product of two matrices.
 
@@ -371,6 +416,9 @@ def _kron(left: _Mat, right: _Mat) -> _Mat:
 # -- kernels -----------------------------------------------------------------
 
 
+@_equation("EQ-SUR-SSGP-002")
+@_equation("EQ-SUR-SSGP-003")
+@_source("REF-HARTIKAINEN-SARKKA-2010", where=None, relation="background")
 def _matern_builder(order: int) -> _Builder:
     """Return the builder of the Matern kernel with ``nu = order + 1/2``.
 
@@ -452,6 +500,28 @@ def _matern_builder(order: int) -> _Builder:
     return build
 
 
+@_equation("EQ-SUR-SSGP-002")
+@_equation("EQ-SUR-SSGP-003")
+@_source(
+    "REF-HARTIKAINEN-SARKKA-2010",
+    where="Section 4.1, Eq. (8) and the stable transfer function; Section 3, Eq. (5)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the half-integer Mat\u00e9rn realization through repeated stable "
+        "poles and the stationary covariance equation."
+    ),
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.14)-(4.17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Mat\u00e9rn covariance target for the half-integer state-space "
+        "representations."
+    ),
+)
 def matern_kernel(nu: float | Fraction) -> StateSpaceKernel:
     """Return the Matern kernel of half-integer smoothness in state-space form.
 
@@ -503,6 +573,11 @@ def matern_kernel(nu: float | Fraction) -> StateSpaceKernel:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_kernels(kernels: Sequence[object], operation: str) -> None:
     """Raise unless at least two state-space kernels are given.
 
@@ -525,6 +600,7 @@ def _check_kernels(kernels: Sequence[object], operation: str) -> None:
             )
 
 
+@_equation("EQ-SUR-SSGP-004")
 def _names(kernels: Sequence[StateSpaceKernel]) -> tuple[str, ...]:
     """Return the parameter names of the factors, prefixed by their position.
 
@@ -540,6 +616,7 @@ def _names(kernels: Sequence[StateSpaceKernel]) -> tuple[str, ...]:
     )
 
 
+@_equation("EQ-SUR-SSGP-004")
 def _split(
     kernels: Sequence[StateSpaceKernel], parameters: Sequence[Any]
 ) -> list[_Parts]:
@@ -558,6 +635,7 @@ def _split(
     return parts
 
 
+@_equation("EQ-SUR-SSGP-004")
 def _block_diagonal(blocks: Sequence[_Mat]) -> _Mat:
     """Return the block-diagonal matrix of square blocks.
 
@@ -576,6 +654,27 @@ def _block_diagonal(blocks: Sequence[_Mat]) -> _Mat:
     return result
 
 
+@_equation("EQ-SUR-SSGP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.4, pp. 95-96",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives closure under sums of covariance kernels. The stacked "
+        "independent state realization requires separate support."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No kernel addition via a block-diagonal stationary state-space "
+        "construction was located in the cited edition."
+    ),
+)
 def sum_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
     """Return the sum of kernels: independent states side by side.
 
@@ -631,6 +730,27 @@ def sum_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
     )
 
 
+@_equation("EQ-SUR-SSGP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.4, pp. 95-96",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives closure under pointwise kernel products. The Kronecker "
+        "state-space realization requires separate support."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Gaussian filtering in the cited book does not derive the Kronecker-sum "
+        "dynamics realizing the product of stationary kernels."
+    ),
+)
 def product_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
     """Return the product of kernels: the Kronecker product of the states.
 
@@ -716,6 +836,11 @@ def product_kernel(*kernels: StateSpaceKernel) -> StateSpaceKernel:
 # -- data --------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _timeline(
     times: Sequence[float], values: Sequence[float | None] | None
 ) -> tuple[list[float], list[float | None], list[int]]:
@@ -769,6 +894,7 @@ def _timeline(
     return [stamps[i] for i in order], [data[i] for i in order], order
 
 
+@_equation("EQ-SUR-SSGP-005")
 def _refuse_noiseless_repetition(
     times: Sequence[float], values: Sequence[float | None], noise: float
 ) -> None:
@@ -820,6 +946,14 @@ class _FilterRun:
     transitions: list[_Mat | None]
 
 
+@_equation("EQ-SUR-SSGP-005")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)–(32)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-SARKKA-2013", where=None, relation="background")
 def _run_filter(
     parts: _Parts,
     times: Sequence[float],
@@ -933,6 +1067,27 @@ def _run_filter(
     return run
 
 
+@_equation("EQ-SUR-SSGP-005")
+@_source(
+    "REF-HARTIKAINEN-SARKKA-2010",
+    where="Section 5, marginal-likelihood product after the smoothing equations",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Computes the likelihood as a product of the Kalman one-step predictive "
+        "terms, with a stationary initial state."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 12.3, Theorem 12.3, Eqs. (12.38)-(12.41)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the exact Gaussian innovation likelihood conditional on the "
+        "supplied state-space model."
+    ),
+)
 def state_space_gp_log_likelihood(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -981,6 +1136,28 @@ def state_space_gp_log_likelihood(
     return float(run.log_likelihood)
 
 
+@_equation("EQ-SUR-SSGP-005")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and p. 36",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives propagation of vector tangents through a scalar likelihood "
+        "computation. The state-space filtering model is separately sourced."
+    ),
+)
+@_source(
+    "REF-HARTIKAINEN-SARKKA-2010",
+    where="Section 5, final paragraph",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies the recursive likelihood gradient and explicitly omits its "
+        "equations. The implemented dual-number differentiation has separate "
+        "attribution."
+    ),
+)
 def state_space_gp_log_likelihood_gradient(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -1103,6 +1280,20 @@ class StateSpaceGPPosterior:
     state_dimension: int
 
 
+@_equation("EQ-SUR-SSGP-005")
+@_equation("EQ-SUR-SSGP-006")
+@_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Theorem 4.2; Section 8.2, Theorem 8.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives latent state filtering and fixed-interval smoothing. The "
+        "conversion from a GP covariance kernel to state-space form is "
+        "separate."
+    ),
+)
 def state_space_gp_posterior(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -1253,6 +1444,11 @@ def state_space_gp_posterior(
 # -- semiseparable route -----------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _observed(
     times: Sequence[float], values: Sequence[float | None]
 ) -> tuple[list[float], list[float]]:
@@ -1268,6 +1464,19 @@ def _observed(
     return [t for t, _ in kept], [v for _, v in kept]
 
 
+@_equation("EQ-SUR-SSGP-007")
+@_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
+@_source(
+    "REF-HARTIKAINEN-SARKKA-2010",
+    where="Section 3, Eqs. (4)-(5); Section 5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the time-lag covariance through matrix exponentials and Gaussian "
+        "observation noise. It does not derive the semiseparable storage or "
+        "factorization."
+    ),
+)
 def semiseparable_gp_covariance(
     kernel: StateSpaceKernel,
     times: Sequence[float],
@@ -1328,6 +1537,19 @@ def semiseparable_gp_covariance(
     )
 
 
+@_equation("EQ-SUR-SSGP-007")
+@_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eq. (2.30)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the dense Gaussian marginal-likelihood expression computed here "
+        "by semiseparable factorization. The factorization is separately "
+        "sourced."
+    ),
+)
 def semiseparable_gp_log_likelihood(
     kernel: StateSpaceKernel,
     times: Sequence[float],

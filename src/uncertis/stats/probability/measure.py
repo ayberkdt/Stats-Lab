@@ -38,6 +38,8 @@ from numbers import Rational, Real
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.probability.finite import FiniteEvent, FiniteProbabilityMeasure
 
 OutcomeT = TypeVar("OutcomeT", bound=Hashable)
@@ -58,6 +60,7 @@ _ZERO = Fraction(0)
 _ONE = Fraction(1)
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
 def _scalar(value: object, *, name: str) -> Scalar:
     """Convert a real input to an exact ``Fraction`` or a finite ``float``.
 
@@ -90,6 +93,8 @@ def _scalar(value: object, *, name: str) -> Scalar:
     return converted
 
 
+@_equation("EQ-MEAS-002")
+@_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
 def _sum(values: Iterable[Scalar]) -> Scalar:
     """Add numbers exactly when all are fractions, otherwise with ``fsum``.
 
@@ -113,6 +118,7 @@ def _sum(values: Iterable[Scalar]) -> Scalar:
     return math.fsum(float(value) for value in materialized)
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
 def _equal(first: Scalar, second: Scalar, tolerance: float) -> bool:
     """Compare two numbers exactly, or within ``tolerance`` for floats.
 
@@ -135,6 +141,8 @@ def _equal(first: Scalar, second: Scalar, tolerance: float) -> bool:
     )
 
 
+@_equation("EQ-MEAS-006")
+@_source("REF-BILLINGSLEY-1995", where="Section 32", relation="background")
 def _is_zero(value: Scalar) -> bool:
     """Return whether a stored number is exactly zero.
 
@@ -151,6 +159,7 @@ def _is_zero(value: Scalar) -> bool:
     return value == 0
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
 def _check_tolerance(tolerance: object) -> float:
     """Validate a non-negative finite comparison tolerance.
 
@@ -176,6 +185,7 @@ def _check_tolerance(tolerance: object) -> float:
     return checked
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
 def _members(event: object, *, name: str) -> frozenset[Hashable]:
     """Materialize an event given as outcomes or as a ``FiniteEvent``.
 
@@ -204,6 +214,7 @@ def _members(event: object, *, name: str) -> frozenset[Hashable]:
         raise TypeError(f"{name} members must be hashable") from error
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
 def _ordered_outcomes(outcomes: Iterable[OutcomeT]) -> tuple[OutcomeT, ...]:
     """Validate a non-empty sequence of distinct hashable outcomes.
 
@@ -239,6 +250,7 @@ def _ordered_outcomes(outcomes: Iterable[OutcomeT]) -> tuple[OutcomeT, ...]:
     return tuple(ordered)
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
 def _values(
     function: Callable[[OutcomeT], object] | Mapping[OutcomeT, object],
     outcomes: Sequence[OutcomeT],
@@ -274,6 +286,7 @@ def _values(
     return {outcome: function(outcome) for outcome in outcomes}
 
 
+@_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
 def _real_values(
     function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
     outcomes: Sequence[OutcomeT],
@@ -305,6 +318,9 @@ def _real_values(
     }
 
 
+@_equation("EQ-MEAS-001")
+@_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
+@_source("REF-DURRETT-2019", where="Section 1.1", relation="background")
 def is_sigma_algebra(
     outcomes: Iterable[OutcomeT], collection: Iterable[EventLike[OutcomeT]]
 ) -> bool:
@@ -379,6 +395,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
     _atoms: tuple[frozenset[OutcomeT], ...]
     _atom_index: Mapping[OutcomeT, int] = field(repr=False)
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def __init__(
         self,
         outcomes: Iterable[OutcomeT],
@@ -422,6 +440,7 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
             cells = list(groups.values())
         self._store(ordered, cells)
 
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def _store(
         self, ordered: tuple[OutcomeT, ...], cells: Sequence[Sequence[OutcomeT]]
     ) -> None:
@@ -444,6 +463,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         object.__setattr__(self, "_atom_index", MappingProxyType(index))
 
     @classmethod
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def power_set(cls, outcomes: Iterable[OutcomeT]) -> FiniteMeasurableSpace[OutcomeT]:
         """Return the space whose sigma-algebra is every subset.
 
@@ -463,6 +484,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return cls(outcomes)
 
     @classmethod
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def trivial(cls, outcomes: Iterable[OutcomeT]) -> FiniteMeasurableSpace[OutcomeT]:
         """Return the space with the trivial sigma-algebra ``{empty, Omega}``.
 
@@ -482,6 +505,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return cls(outcomes, ())
 
     @classmethod
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def from_partition(
         cls,
         outcomes: Iterable[OutcomeT],
@@ -526,6 +551,10 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return cls(ordered, materialized)
 
     @classmethod
+    @_equation("EQ-MEAS-001")
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.3", relation="background")
     def generated_by_map(
         cls,
         outcomes: Iterable[OutcomeT],
@@ -566,6 +595,7 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         space._store(ordered, list(levels.values()))
         return space
 
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def __eq__(self, other: object) -> bool:
         """Return whether two spaces have equal outcomes and equal atoms.
 
@@ -585,6 +615,13 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
             self._atoms
         ) == frozenset(other._atoms)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash consistently with structural equality.
 
@@ -599,6 +636,7 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return value
 
     @property
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def outcomes(self) -> tuple[OutcomeT, ...]:
         """Return the outcomes in input order.
 
@@ -609,6 +647,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return self._outcomes
 
     @property
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def atoms(self) -> tuple[frozenset[OutcomeT], ...]:
         """Return the atoms (cells of the generated partition) in order.
 
@@ -619,6 +659,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         return self._atoms
 
     @property
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def event_count(self) -> int:
         """Return the number of events, ``2^k`` for ``k`` atoms.
 
@@ -628,6 +670,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         """
         return 1 << len(self._atoms)
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def atom_of(self, outcome: OutcomeT) -> frozenset[OutcomeT]:
         """Return the atom containing ``outcome``.
 
@@ -649,6 +693,7 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         except (KeyError, TypeError) as error:
             raise ValueError(f"{outcome!r} is not an outcome of the space") from error
 
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def _subset(self, event: object, *, name: str) -> frozenset[OutcomeT]:
         """Validate that ``event`` is a subset of the outcomes.
 
@@ -673,6 +718,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
             raise ValueError(f"{name} has outcomes outside the space: {outside!r}")
         return frozenset(member for member in self._outcomes if member in members)
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def is_measurable(self, event: EventLike[OutcomeT]) -> bool:
         """Return whether ``event`` belongs to the sigma-algebra.
 
@@ -699,6 +746,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         members = self._subset(event, name="event")
         return all(atom <= members or atom.isdisjoint(members) for atom in self._atoms)
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def _require_measurable(self, event: object, *, name: str) -> frozenset[OutcomeT]:
         """Return the members of ``event`` or reject a non-measurable subset.
 
@@ -721,6 +770,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
             raise ValueError(f"{name} is not measurable: it splits an atom")
         return members
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def events(self) -> Iterator[frozenset[OutcomeT]]:
         """Iterate over all ``2^k`` events as unions of atoms.
 
@@ -744,6 +795,7 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
                     members.update(atom)
             yield frozenset(members)
 
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
     def _require_same_outcomes(self, other: object, *, name: str) -> None:
         """Require another measurable space on the same outcome set.
 
@@ -764,6 +816,9 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         if frozenset(other._outcomes) != frozenset(self._outcomes):
             raise ValueError(f"{name} must have the same outcomes")
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 4.1", relation="background")
     def is_sub_sigma_algebra_of(self, other: FiniteMeasurableSpace[OutcomeT]) -> bool:
         """Return whether this sigma-algebra is contained in ``other``'s.
 
@@ -790,6 +845,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
         self._require_same_outcomes(other, name="other")
         return all(other.is_measurable(atom) for atom in self._atoms)
 
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
     def preimage(
         self,
         mapping: Callable[[OutcomeT], TargetT] | Mapping[OutcomeT, TargetT],
@@ -820,6 +877,9 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
             outcome for outcome, value in values.items() if value in wanted
         )
 
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.3", relation="background")
     def is_measurable_map(
         self,
         mapping: Callable[[OutcomeT], TargetT] | Mapping[OutcomeT, TargetT],
@@ -862,6 +922,8 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
                 return False
         return True
 
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
     def is_measurable_function(
         self, function: Callable[[OutcomeT], Hashable] | Mapping[OutcomeT, Hashable]
     ) -> bool:
@@ -891,6 +953,9 @@ class FiniteMeasurableSpace(Generic[OutcomeT]):
                 return False
         return True
 
+    @_equation("EQ-MEAS-005")
+    @_source("REF-BILLINGSLEY-1995", where="Section 18", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.7", relation="background")
     def product(
         self, other: FiniteMeasurableSpace[OtherT]
     ) -> FiniteMeasurableSpace[tuple[OutcomeT, OtherT]]:
@@ -981,6 +1046,8 @@ class FiniteMeasure(Generic[OutcomeT]):
     space: FiniteMeasurableSpace[OutcomeT]
     _masses: Mapping[frozenset[OutcomeT], Scalar] = field(repr=False)
 
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def __init__(
         self,
         space: FiniteMeasurableSpace[OutcomeT],
@@ -1025,6 +1092,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         object.__setattr__(self, "_masses", MappingProxyType(masses))
 
     @classmethod
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def from_point_masses(
         cls,
         masses: Mapping[OutcomeT, NumberLike],
@@ -1064,6 +1133,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         return cls(target, atom_masses)
 
     @classmethod
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def counting(cls, outcomes: Iterable[OutcomeT]) -> FiniteMeasure[OutcomeT]:
         """Return the counting measure on the power set.
 
@@ -1084,6 +1155,10 @@ class FiniteMeasure(Generic[OutcomeT]):
         return cls(space, {atom: _ONE for atom in space.atoms})
 
     @classmethod
+    @_equation("EQ-MEAS-002")
+    @_equation("EQ-PROB-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 2", relation="background")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I", relation="background")
     def from_probability_measure(
         cls, measure: FiniteProbabilityMeasure[OutcomeT]
     ) -> FiniteMeasure[OutcomeT]:
@@ -1110,6 +1185,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         return cls.from_point_masses(dict(measure.weights))
 
     @property
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def atom_masses(self) -> Mapping[frozenset[OutcomeT], Scalar]:
         """Return the read-only atom-to-mass mapping.
 
@@ -1120,6 +1197,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         return self._masses
 
     @property
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def total_mass(self) -> Scalar:
         """Return ``mu(Omega)``.
 
@@ -1130,6 +1209,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         return _sum(self._masses.values())
 
     @property
+    @_equation("EQ-MEAS-002")
+    @_source("REF-DURRETT-2019", where="Section 1.1", relation="background")
     def is_probability(self) -> bool:
         """Return whether the total mass is one (exactly, or within 1e-12).
 
@@ -1140,6 +1221,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         return _equal(self.total_mass, _ONE, _TOLERANCE)
 
     @property
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def support(self) -> frozenset[OutcomeT]:
         """Return the union of the atoms with positive mass.
 
@@ -1154,6 +1237,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             for outcome in atom
         )
 
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def measure_of(self, event: EventLike[OutcomeT]) -> Scalar:
         """Return ``mu(A)`` for a measurable event ``A``.
 
@@ -1176,6 +1261,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         members = self.space._require_measurable(event, name="event")
         return _sum(mass for atom, mass in self._masses.items() if atom <= members)
 
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
     def _measurable_values(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1209,6 +1296,9 @@ class FiniteMeasure(Generic[OutcomeT]):
             raise ValueError(f"{name} is not measurable: it varies within an atom")
         return values
 
+    @_equation("EQ-MEAS-004")
+    @_source("REF-BILLINGSLEY-1995", where="Section 15", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.4", relation="background")
     def simple_integral(
         self, terms: Iterable[tuple[NumberLike, EventLike[OutcomeT]]]
     ) -> Scalar:
@@ -1237,6 +1327,9 @@ class FiniteMeasure(Generic[OutcomeT]):
             products.append(value * self.measure_of(event))
         return _sum(products)
 
+    @_equation("EQ-MEAS-004")
+    @_source("REF-BILLINGSLEY-1995", where="Sections 15-16", relation="background")
+    @_source("REF-DURRETT-2019", where="Sections 1.4-1.6", relation="background")
     def integrate(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1268,6 +1361,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             values[next(iter(atom))] * mass for atom, mass in self._masses.items()
         )
 
+    @_equation("EQ-MEAS-004")
+    @_source("REF-BILLINGSLEY-1995", where="Section 16", relation="background")
     def integrate_over(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1300,6 +1395,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             if atom <= members
         )
 
+    @_equation("EQ-MEAS-002")
+    @_source("REF-BILLINGSLEY-1995", where="Section 10", relation="background")
     def restrict(
         self, sub_space: FiniteMeasurableSpace[OutcomeT]
     ) -> FiniteMeasure[OutcomeT]:
@@ -1327,6 +1424,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             sub_space, {atom: self.measure_of(atom) for atom in sub_space.atoms}
         )
 
+    @_equation("EQ-MEAS-001")
+    @_source("REF-DURRETT-2019", where="Section 4.1", relation="background")
     def _require_sub(self, sub_space: object, *, name: str) -> None:
         """Require a sub-sigma-algebra of this measure's sigma-algebra.
 
@@ -1348,6 +1447,9 @@ class FiniteMeasure(Generic[OutcomeT]):
         if not sub_space.is_sub_sigma_algebra_of(self.space):
             raise ValueError(f"{name} is not a sub-sigma-algebra of the space")
 
+    @_equation("EQ-MEAS-003")
+    @_source("REF-BILLINGSLEY-1995", where="Section 13", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.2", relation="background")
     def pushforward(
         self,
         mapping: Callable[[OutcomeT], TargetT] | Mapping[OutcomeT, TargetT],
@@ -1381,6 +1483,9 @@ class FiniteMeasure(Generic[OutcomeT]):
         }
         return FiniteMeasure(target, masses)
 
+    @_equation("EQ-MEAS-005")
+    @_source("REF-BILLINGSLEY-1995", where="Section 18", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.7", relation="background")
     def product(
         self, other: FiniteMeasure[OtherT]
     ) -> FiniteMeasure[tuple[OutcomeT, OtherT]]:
@@ -1414,6 +1519,9 @@ class FiniteMeasure(Generic[OutcomeT]):
         }
         return FiniteMeasure(space, masses)
 
+    @_equation("EQ-MEAS-005")
+    @_source("REF-BILLINGSLEY-1995", where="Section 18", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 1.7", relation="background")
     def fubini_check(
         self,
         function: Callable[[tuple[OutcomeT, OtherT]], NumberLike],
@@ -1468,6 +1576,7 @@ class FiniteMeasure(Generic[OutcomeT]):
         )
         return FubiniCheck(total, outer_first, outer_second, agree)
 
+    @_source("REF-BILLINGSLEY-1995", where="Section 32", relation="background")
     def _require_same_space(
         self, other: object, *, name: str
     ) -> FiniteMeasure[OutcomeT]:
@@ -1494,6 +1603,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             raise ValueError(f"{name} must live on the same measurable space")
         return other
 
+    @_equation("EQ-MEAS-006")
+    @_source("REF-BILLINGSLEY-1995", where="Section 32", relation="background")
     def is_absolutely_continuous_wrt(self, reference: FiniteMeasure[OutcomeT]) -> bool:
         """Return whether this measure ``nu`` satisfies ``nu << mu``.
 
@@ -1523,6 +1634,9 @@ class FiniteMeasure(Generic[OutcomeT]):
             if _is_zero(mass)
         )
 
+    @_equation("EQ-MEAS-006")
+    @_equation("EQ-MEAS-007")
+    @_source("REF-BILLINGSLEY-1995", where="Section 32", relation="background")
     def radon_nikodym_derivative(
         self, reference: FiniteMeasure[OutcomeT]
     ) -> Mapping[OutcomeT, Scalar]:
@@ -1565,6 +1679,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             {outcome: density[outcome] for outcome in self.space.outcomes}
         )
 
+    @_equation("EQ-MEAS-006")
+    @_source("REF-BILLINGSLEY-1995", where="Section 16", relation="background")
     def with_density(
         self,
         density: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1599,6 +1715,9 @@ class FiniteMeasure(Generic[OutcomeT]):
             },
         )
 
+    @_equation("EQ-MEAS-008")
+    @_source("REF-BILLINGSLEY-1995", where="Section 34", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 4.1", relation="background")
     def conditional_expectation(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1644,6 +1763,8 @@ class FiniteMeasure(Generic[OutcomeT]):
             {outcome: result[outcome] for outcome in self.space.outcomes}
         )
 
+    @_equation("EQ-MEAS-008")
+    @_source("REF-BILLINGSLEY-1995", where="Section 34", relation="background")
     def _agree_almost_everywhere(
         self,
         first: Mapping[OutcomeT, Scalar],
@@ -1671,6 +1792,9 @@ class FiniteMeasure(Generic[OutcomeT]):
             for outcome in atom
         )
 
+    @_equation("EQ-MEAS-008")
+    @_source("REF-BILLINGSLEY-1995", where="Section 34", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 4.1", relation="background")
     def verify_tower_property(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1713,6 +1837,9 @@ class FiniteMeasure(Generic[OutcomeT]):
         means_agree = _equal(self.integrate(inner), self.integrate(function), checked)
         return means_agree and self._agree_almost_everywhere(nested, direct, checked)
 
+    @_equation("EQ-MEAS-008")
+    @_source("REF-BILLINGSLEY-1995", where="Section 34", relation="background")
+    @_source("REF-DURRETT-2019", where="Section 4.1", relation="background")
     def verify_taking_out_what_is_known(
         self,
         function: Callable[[OutcomeT], NumberLike] | Mapping[OutcomeT, NumberLike],
@@ -1752,6 +1879,8 @@ class FiniteMeasure(Generic[OutcomeT]):
         right = {outcome: factor[outcome] * right_inner[outcome] for outcome in values}
         return self._agree_almost_everywhere(left, right, checked)
 
+    @_equation("EQ-MEAS-009")
+    @_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
     def total_variation_distance(self, other: FiniteMeasure[OutcomeT]) -> Scalar:
         """Return ``sup_A |P(A) - Q(A)| = (1/2) sum_a |P(a) - Q(a)|``.
 
@@ -1809,6 +1938,8 @@ class CompletenessCheck:
     exact: bool
 
 
+@_equation("EQ-MEAS-010")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.2", relation="background")
 def _reduced_row_echelon(
     rows: list[list[Scalar]], tolerance: float
 ) -> tuple[list[list[Scalar]], list[int]]:
@@ -1868,6 +1999,18 @@ def _reduced_row_echelon(
     return matrix, pivots
 
 
+@_equation("EQ-MEAS-010")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 6.2.4, Definition 6.2.21, p. 285",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines completeness by zero expectation for all parameters. A rank "
+        "test for a finite family implements that condition."
+    ),
+)
+@_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
 def check_completeness(
     family: Mapping[Hashable, Mapping[OutcomeT, NumberLike]]
     | Sequence[Mapping[OutcomeT, NumberLike]],
@@ -1972,6 +2115,8 @@ def check_completeness(
     return CompletenessCheck(support, len(members), rank, complete, witness, exact)
 
 
+@_equation("EQ-MEAS-010")
+@_source("REF-LEHMANN-CASELLA-1998", where="Section 1.6", relation="background")
 def is_complete_statistic(
     family: Mapping[Hashable, Mapping[OutcomeT, NumberLike]]
     | Sequence[Mapping[OutcomeT, NumberLike]],

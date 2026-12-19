@@ -36,6 +36,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import (
     ContinuousMarginal,
@@ -76,6 +78,8 @@ class EmpiricalMarginal:
     _mean: float = field(init=False, repr=False, compare=False)
     _variance: float = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def __post_init__(self) -> None:
         """Sort, de-duplicate, and cache the moments.
 
@@ -105,6 +109,8 @@ class EmpiricalMarginal:
         object.__setattr__(self, "_variance", max(0.0, second - mean * mean))
 
     @property
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def mean(self) -> float:
         """Return the exact mean of the interpolated law.
 
@@ -118,6 +124,8 @@ class EmpiricalMarginal:
         return self._mean
 
     @property
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def variance(self) -> float:
         """Return the exact variance of the interpolated law.
 
@@ -130,6 +138,8 @@ class EmpiricalMarginal:
         """
         return self._variance
 
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def cdf(self, x: float) -> float:
         """Return the piecewise-linear CDF.
 
@@ -150,6 +160,8 @@ class EmpiricalMarginal:
         a, b = points[k], points[k + 1]
         return (k + (value - a) / (b - a)) / (len(points) - 1)
 
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return the piecewise-constant density (zero outside the support).
 
@@ -167,6 +179,14 @@ class EmpiricalMarginal:
         k = min(bisect.bisect_right(points, value) - 1, len(points) - 2)
         return 1.0 / ((len(points) - 1) * (points[k + 1] - points[k]))
 
+    @_equation("EQ-STAT-QUANT-001")
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 3, Definition 7, p. 363",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return the type-7 quantile of the support points.
 
@@ -186,6 +206,7 @@ class EmpiricalMarginal:
         return points[k] + (position - k) * (points[k + 1] - points[k])
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _stable(value: object) -> object:
     """Return a canonical, address-free description of a value.
 
@@ -230,6 +251,7 @@ def _stable(value: object) -> object:
     return [kind, public]
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def input_law_hash(inputs: JointInput) -> str:
     """Return a stable 12-hex-digit hash of a joint input law.
 
@@ -253,6 +275,7 @@ def input_law_hash(inputs: JointInput) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
 def _thin(count: int, limit: int) -> list[int]:
     """Return at most ``limit`` evenly spaced indices of ``range(count)``.
 
@@ -265,6 +288,23 @@ def _thin(count: int, limit: int) -> list[int]:
     return [int(i * count / limit) for i in range(limit)]
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-MOD-COPULA-FIT-001")
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_equation("EQ-WF-EMPIRICAL-001")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the interpolation used for a fitted empirical marginal's "
+        "quantile method on its ordered support. Copula estimation and support "
+        "deduplication are local."
+    ),
+)
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def posterior_joint_input(
     prior: JointInput,
     draws: Sequence[Mapping[str, float]],

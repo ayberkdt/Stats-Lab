@@ -5,9 +5,13 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 
 
+@_equation("EQ-COMB-001")
+@_source("REF-ROSS-2019", where="Section 1.2", relation="background")
 def factorial(n: int) -> int:
     """Return the number of orderings of ``n`` distinct objects.
 
@@ -31,6 +35,8 @@ def factorial(n: int) -> int:
     return math.factorial(require_non_negative_integer(n, name="n"))
 
 
+@_equation("EQ-COMB-002")
+@_source("REF-ROSS-2019", where="Section 1.4", relation="background")
 def permutations(n: int, r: int) -> int:
     """Return ordered selections of ``r`` objects from ``n`` distinct objects.
 
@@ -59,6 +65,8 @@ def permutations(n: int, r: int) -> int:
     return math.perm(checked_n, checked_r)
 
 
+@_equation("EQ-COMB-003")
+@_source("REF-ROSS-2019", where="Section 1.5", relation="background")
 def combinations(n: int, r: int) -> int:
     """Return unordered selections of ``r`` objects from ``n`` distinct objects.
 
@@ -87,6 +95,8 @@ def combinations(n: int, r: int) -> int:
     return math.comb(checked_n, checked_r)
 
 
+@_equation("EQ-COMB-004")
+@_source("REF-ROSS-2019", where="Section 1.1", relation="background")
 def multiplication_rule(stage_counts: Iterable[int]) -> int:
     """Return the count for a sequence of finite independent choices.
 

@@ -13,6 +13,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.special.polygamma import digamma
 from uncertis.stats.distributions._autodiff import admath, real_argument
@@ -53,6 +55,8 @@ class PERT(ContinuousDistribution):
     high: float
     lam: float = 4.0
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the three points and the shape weight.
 
@@ -78,6 +82,7 @@ class PERT(ContinuousDistribution):
         object.__setattr__(self, "lam", lam)
 
     @property
+    @_equation("EQ-DIST-PERT-001")
     def width(self) -> float:
         """Return ``high - low``.
 
@@ -88,6 +93,8 @@ class PERT(ContinuousDistribution):
         return self.high - self.low
 
     @property
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def alpha(self) -> float:
         """Return ``1 + lam (mode - low)/(high - low)``.
 
@@ -101,6 +108,8 @@ class PERT(ContinuousDistribution):
         return 1.0 + self.lam * (self.mode - self.low) / self.width
 
     @property
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def beta(self) -> float:
         """Return ``1 + lam (high - mode)/(high - low)``.
 
@@ -114,6 +123,7 @@ class PERT(ContinuousDistribution):
         return 1.0 + self.lam * (self.high - self.mode) / self.width
 
     @property
+    @_equation("EQ-DIST-PERT-001")
     def standard(self) -> Beta:
         """Return the underlying ``Beta(alpha, beta)`` law on ``[0, 1]``.
 
@@ -124,6 +134,7 @@ class PERT(ContinuousDistribution):
         return Beta(self.alpha, self.beta)
 
     @property
+    @_equation("EQ-DIST-PERT-001")
     def support(self) -> RealSupport:
         """Return ``[low, high]``.
 
@@ -133,6 +144,7 @@ class PERT(ContinuousDistribution):
         """
         return RealSupport(self.low, self.high, lower_closed=True, upper_closed=True)
 
+    @_equation("EQ-DIST-PERT-001")
     def _unit(self, x: float) -> float:
         """Map a validated point to ``(x - low)/(high - low)`` clipped to ``[0, 1]``.
 
@@ -143,6 +155,8 @@ class PERT(ContinuousDistribution):
         point = real_argument(x, name="x")
         return min(max((point - self.low) / self.width, 0.0), 1.0)
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log f_B(u) - log(high - low)`` (``-inf`` outside).
 
@@ -158,6 +172,8 @@ class PERT(ContinuousDistribution):
             return -math.inf
         return self.standard.log_pdf(self._unit(point)) - admath.log(self.width)
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return the PERT density.
 
@@ -171,6 +187,8 @@ class PERT(ContinuousDistribution):
         value = self.log_pdf(x)
         return math.exp(value) if value > -745.2 else 0.0
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F_B((x - low)/(high - low))``.
 
@@ -183,6 +201,8 @@ class PERT(ContinuousDistribution):
         """
         return self.standard.cdf(self._unit(x))
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def sf(self, x: float) -> float:
         """Return ``S_B((x - low)/(high - low))``.
 
@@ -195,6 +215,8 @@ class PERT(ContinuousDistribution):
         """
         return self.standard.sf(self._unit(x))
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``low + (high - low) Q_B(p)``.
 
@@ -207,6 +229,9 @@ class PERT(ContinuousDistribution):
         """
         return self.low + self.width * self.standard.quantile(probability)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return ``low + (high - low) isf_B(q)``.
 
@@ -220,6 +245,8 @@ class PERT(ContinuousDistribution):
         return self.low + self.width * self.standard.isf(probability)
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def mean(self) -> float:
         """Return ``(low + lam mode + high) / (lam + 2)``.
 
@@ -233,6 +260,8 @@ class PERT(ContinuousDistribution):
         return (self.low + self.lam * self.mode + self.high) / (self.lam + 2.0)
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def variance(self) -> float:
         """Return ``(mean - low)(high - mean) / (lam + 3)``.
 
@@ -254,6 +283,8 @@ class PERT(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def std(self) -> float:
         """Return ``sqrt(mean - low) sqrt(high - mean) / sqrt(lam + 3)``.
 
@@ -267,6 +298,8 @@ class PERT(ContinuousDistribution):
         below, above = self._mean_distances()
         return math.sqrt(below) * math.sqrt(above) / math.sqrt(self.lam + 3.0)
 
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def _mean_distances(self) -> tuple[float, float]:
         """Return ``(mean - low, high - mean)``, each clamped at zero.
 
@@ -281,6 +314,8 @@ class PERT(ContinuousDistribution):
         return max(mean - self.low, 0.0), max(self.high - mean, 0.0)
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def skewness(self) -> float:
         """Return the beta skewness of ``Beta(a, b)``.
 
@@ -299,6 +334,8 @@ class PERT(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def kurtosis(self) -> float:
         """Return the beta excess kurtosis.
 
@@ -318,6 +355,8 @@ class PERT(ContinuousDistribution):
         return 6.0 * numerator / (a * b * (total + 2.0) * (total + 3.0))
 
     @property
+    @_equation("EQ-DIST-PERT-002")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy of the rescaled beta law.
 
@@ -340,6 +379,8 @@ class PERT(ContinuousDistribution):
             + math.log(self.width)
         )
 
+    @_equation("EQ-DIST-PERT-001")
+    @_source("REF-VOSE-2008", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

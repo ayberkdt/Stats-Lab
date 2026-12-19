@@ -21,6 +21,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 
@@ -58,6 +60,13 @@ class LevelStatistics:
     cost_per_sample: float
 
     @property
+    @_equation("EQ-MC-MLMC-002")
+    @_source(
+        "REF-GILES-2015",
+        where="Section 1.3",
+        review="locator_checked",
+        relation="background",
+    )
     def total_cost(self) -> float:
         """Return ``N_l C_l``, the cost spent on this level.
 
@@ -112,6 +121,13 @@ class MultilevelResult:
     converged: bool
 
     @property
+    @_equation("EQ-MC-MLMC-001")
+    @_source(
+        "REF-GILES-2015",
+        where="Section 2.1, Eqs. (2.2)–(2.3)",
+        review="locator_checked",
+        relation="background",
+    )
     def standard_error(self) -> float:
         """Return the sampling standard error ``sqrt(sum_l V_l / N_l)``.
 
@@ -125,6 +141,13 @@ class MultilevelResult:
         return math.sqrt(self.variance)
 
     @property
+    @_equation("EQ-MC-MLMC-003")
+    @_source(
+        "REF-GILES-2015",
+        where="Section 2.1, Eq. (2.1)",
+        review="locator_checked",
+        relation="background",
+    )
     def rmse_estimate(self) -> float:
         """Return ``sqrt(variance + bias^2)`` with a ``nan`` bias read as zero.
 
@@ -139,6 +162,7 @@ class MultilevelResult:
         return math.sqrt(self.variance + bias * bias)
 
     @property
+    @_source("REF-GILES-2008", where=None, relation="background")
     def finest_level(self) -> int:
         """Return the finest level ``L``.
 
@@ -149,6 +173,7 @@ class MultilevelResult:
         return self.levels[-1].level
 
     @property
+    @_source("REF-GILES-2008", where=None, relation="background")
     def samples(self) -> tuple[int, ...]:
         """Return ``(N_0, ..., N_L)``.
 
@@ -159,6 +184,7 @@ class MultilevelResult:
         return tuple(item.samples for item in self.levels)
 
     @property
+    @_source("REF-GILES-2008", where=None, relation="background")
     def evaluations(self) -> int:
         """Return the number of coupled samples drawn, ``sum_l N_l``.
 
@@ -169,6 +195,13 @@ class MultilevelResult:
         return sum(item.samples for item in self.levels)
 
     @property
+    @_equation("EQ-MC-MLMC-002")
+    @_source(
+        "REF-GILES-2015",
+        where="Section 1.3",
+        review="locator_checked",
+        relation="background",
+    )
     def cost_ratio(self) -> float:
         """Return ``single_level_cost / total_cost`` (above one favors MLMC).
 
@@ -182,6 +215,7 @@ class MultilevelResult:
         return self.single_level_cost / self.total_cost
 
 
+@_source("REF-GILES-2008", where=None, relation="background")
 def _default_path_cost(refinement: int) -> PathCost:
     """Return ``l -> M^l``, the step count of a uniformly refined path.
 
@@ -202,6 +236,11 @@ def _default_path_cost(refinement: int) -> PathCost:
     return cost
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_refinement(value: object) -> int:
     """Validate an integer refinement factor of at least two.
 
@@ -214,6 +253,13 @@ def _require_refinement(value: object) -> int:
     return value
 
 
+@_equation("EQ-MC-MLMC-002")
+@_source(
+    "REF-GILES-2015",
+    where="Section 1.3",
+    review="locator_checked",
+    relation="background",
+)
 def _level_cost(path_cost: PathCost, level: int) -> float:
     """Return ``C_l = c(l) + c(l - 1)`` (``C_0 = c(0)``) after validation.
 
@@ -232,6 +278,14 @@ def _level_cost(path_cost: PathCost, level: int) -> float:
     return fine + coarse
 
 
+@_equation("EQ-MC-MLMC-002")
+@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2015",
+    where="Section 1.3",
+    review="locator_checked",
+    relation="background",
+)
 def optimal_level_allocation(
     variances: Sequence[float],
     costs: Sequence[float],
@@ -282,6 +336,13 @@ def optimal_level_allocation(
     )
 
 
+@_equation("EQ-MC-MLMC-003")
+@_source(
+    "REF-GILES-2015",
+    where="Section 3.3",
+    review="locator_checked",
+    relation="background",
+)
 def _slope(levels: Sequence[int], values: Sequence[float], base: int) -> float:
     """Return the least-squares slope of ``log_base(values)`` against level.
 
@@ -306,6 +367,14 @@ def _slope(levels: Sequence[int], values: Sequence[float], base: int) -> float:
     return sxy / sxx
 
 
+@_equation("EQ-MC-MLMC-003")
+@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2015",
+    where="Section 3.3",
+    review="locator_checked",
+    relation="background",
+)
 def convergence_rates(
     means: Sequence[float],
     variances: Sequence[float],
@@ -359,6 +428,7 @@ class _LevelAccumulator:
 
     __slots__ = ("level", "differences", "fines", "batches")
 
+    @_source("REF-GILES-2015", where=None, relation="background")
     def __init__(self, level: int) -> None:
         """Create an empty accumulator for ``level``.
 
@@ -371,6 +441,8 @@ class _LevelAccumulator:
         self.fines: list[float] = []
         self.batches = 0
 
+    @_equation("EQ-MC-MLMC-001")
+    @_source("REF-GILES-2008", where=None, relation="background")
     def draw(self, sampler: LevelSampler, count: int, root: RandomStream) -> None:
         """Draw ``count`` coupled samples from a fresh child stream.
 
@@ -407,6 +479,7 @@ class _LevelAccumulator:
         self.fines.extend(fine_values)
 
     @property
+    @_source("REF-GILES-2015", where=None, relation="background")
     def count(self) -> int:
         """Return the number of samples drawn so far.
 
@@ -416,6 +489,14 @@ class _LevelAccumulator:
         """
         return len(self.differences)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_equation("EQ-MC-VAR-001")
+    @_source(
+        "REF-GILES-2015",
+        where="Section 2.1, Eqs. (2.2)–(2.3)",
+        review="locator_checked",
+        relation="background",
+    )
     def statistics(self, cost: float) -> LevelStatistics:
         """Return the level's sample statistics.
 
@@ -430,6 +511,9 @@ class _LevelAccumulator:
         )
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-VAR-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _mean_variance(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and unbiased variance (zero for one value).
 
@@ -446,6 +530,14 @@ def _mean_variance(values: Sequence[float]) -> tuple[float, float]:
     return mean, math.fsum((v - mean) ** 2 for v in values) / (count - 1)
 
 
+@_equation("EQ-MC-MLMC-001")
+@_equation("EQ-MC-MLMC-003")
+@_source(
+    "REF-GILES-2015",
+    where="Section 2.1, Eqs. (2.2)–(2.3)",
+    review="locator_checked",
+    relation="background",
+)
 def _assemble(
     accumulators: Sequence[_LevelAccumulator],
     costs: Sequence[float],
@@ -496,6 +588,13 @@ def _assemble(
     )
 
 
+@_equation("EQ-MC-MLMC-003")
+@_source(
+    "REF-GILES-2015",
+    where="Section 3.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+)
 def _bias_estimate(abs_means: Sequence[float], alpha: float, refinement: int) -> float:
     """Return Giles' extrapolated bias ``max_j m_{L-j} M^(-j alpha) / (M^alpha - 1)``.
 
@@ -514,6 +613,15 @@ def _bias_estimate(abs_means: Sequence[float], alpha: float, refinement: int) ->
     return max(candidates) / (factor - 1.0)
 
 
+@_equation("EQ-MC-MLMC-001")
+@_equation("EQ-MC-MLMC-003")
+@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2015",
+    where="Section 2.1, Eqs. (2.2)–(2.3)",
+    review="locator_checked",
+    relation="background",
+)
 def multilevel_monte_carlo(
     level_sampler: LevelSampler,
     samples: Sequence[int],
@@ -567,6 +675,16 @@ def multilevel_monte_carlo(
     return _assemble(accumulators, costs, cost_model, factor, None, None, True)
 
 
+@_equation("EQ-MC-MLMC-001")
+@_equation("EQ-MC-MLMC-002")
+@_equation("EQ-MC-MLMC-003")
+@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2015",
+    where="Section 3.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+)
 def adaptive_multilevel_monte_carlo(
     level_sampler: LevelSampler,
     target_rmse: float,

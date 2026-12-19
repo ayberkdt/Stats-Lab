@@ -9,6 +9,8 @@ from numbers import Real
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
@@ -43,6 +45,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
     outcomes: frozenset[OutcomeT]
     _order: tuple[OutcomeT, ...] = field(compare=False, hash=False, repr=False)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __init__(self, outcomes: Iterable[OutcomeT]) -> None:
         """Materialize and validate a finite sample space.
 
@@ -74,6 +77,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         object.__setattr__(self, "outcomes", frozenset(seen))
         object.__setattr__(self, "_order", tuple(ordered))
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __len__(self) -> int:
         """Return the number of outcomes in the sample space.
 
@@ -83,6 +87,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         """
         return len(self.outcomes)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __iter__(self) -> Iterator[OutcomeT]:
         """Iterate over outcomes in their validated input order.
 
@@ -95,6 +100,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         """
         return iter(self._order)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __contains__(self, outcome: object) -> bool:
         """Return whether ``outcome`` belongs to the sample space.
 
@@ -110,6 +116,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         """
         return outcome in self.outcomes
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def event(self, members: Iterable[OutcomeT]) -> FiniteEvent[OutcomeT]:
         """Create an immutable event belonging to this sample space.
 
@@ -131,6 +138,7 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         """
         return FiniteEvent(self, members)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def singleton(self, outcome: OutcomeT) -> FiniteEvent[OutcomeT]:
         """Create the event containing exactly one validated outcome.
 
@@ -152,6 +160,8 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         return self.event((outcome,))
 
     @property
+    @_equation("EQ-PROB-003")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def empty_event(self) -> FiniteEvent[OutcomeT]:
         """Return the impossible event containing no outcomes.
 
@@ -162,6 +172,8 @@ class FiniteSampleSpace(Generic[OutcomeT]):
         return self.event(())
 
     @property
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def certain_event(self) -> FiniteEvent[OutcomeT]:
         """Return the certain event containing the entire sample space.
 
@@ -192,6 +204,7 @@ class FiniteEvent(Generic[OutcomeT]):
     space: FiniteSampleSpace[OutcomeT]
     members: frozenset[OutcomeT]
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __init__(
         self, space: FiniteSampleSpace[OutcomeT], members: Iterable[OutcomeT]
     ) -> None:
@@ -219,6 +232,7 @@ class FiniteEvent(Generic[OutcomeT]):
         object.__setattr__(self, "space", space)
         object.__setattr__(self, "members", materialized)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __len__(self) -> int:
         """Return the number of outcomes in the event.
 
@@ -228,6 +242,7 @@ class FiniteEvent(Generic[OutcomeT]):
         """
         return len(self.members)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __contains__(self, outcome: object) -> bool:
         """Return whether ``outcome`` belongs to the event.
 
@@ -243,6 +258,7 @@ class FiniteEvent(Generic[OutcomeT]):
         """
         return outcome in self.members
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def _require_same_space(self, other: FiniteEvent[OutcomeT]) -> None:
         """Reject set operations across different sample spaces.
 
@@ -262,6 +278,8 @@ class FiniteEvent(Generic[OutcomeT]):
         if self.space != other.space:
             raise ValueError("events must belong to the same sample space")
 
+    @_equation("EQ-PROB-003")
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def complement(self) -> FiniteEvent[OutcomeT]:
         """Return all outcomes in the sample space but not in this event.
 
@@ -277,6 +295,8 @@ class FiniteEvent(Generic[OutcomeT]):
         """
         return self.space.event(self.space.outcomes - self.members)
 
+    @_equation("EQ-PROB-004")
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def union(self, other: FiniteEvent[OutcomeT]) -> FiniteEvent[OutcomeT]:
         """Return outcomes belonging to either event or both.
 
@@ -300,6 +320,9 @@ class FiniteEvent(Generic[OutcomeT]):
         self._require_same_space(other)
         return self.space.event(self.members | other.members)
 
+    @_equation("EQ-PROB-004")
+    @_equation("EQ-PROB-005")
+    @_source("REF-ROSS-2019", where="Chapters 2-3", relation="background")
     def intersection(self, other: FiniteEvent[OutcomeT]) -> FiniteEvent[OutcomeT]:
         """Return outcomes belonging to both events.
 
@@ -320,6 +343,7 @@ class FiniteEvent(Generic[OutcomeT]):
         self._require_same_space(other)
         return self.space.event(self.members & other.members)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def difference(self, other: FiniteEvent[OutcomeT]) -> FiniteEvent[OutcomeT]:
         """Return outcomes in this event but not in ``other``.
 
@@ -340,6 +364,7 @@ class FiniteEvent(Generic[OutcomeT]):
         self._require_same_space(other)
         return self.space.event(self.members - other.members)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def symmetric_difference(
         self, other: FiniteEvent[OutcomeT]
     ) -> FiniteEvent[OutcomeT]:
@@ -362,6 +387,8 @@ class FiniteEvent(Generic[OutcomeT]):
         self._require_same_space(other)
         return self.space.event(self.members ^ other.members)
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def is_disjoint(self, other: FiniteEvent[OutcomeT]) -> bool:
         """Return whether two events have no shared outcome.
 
@@ -382,6 +409,7 @@ class FiniteEvent(Generic[OutcomeT]):
         self._require_same_space(other)
         return self.members.isdisjoint(other.members)
 
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def is_subset_of(self, other: FiniteEvent[OutcomeT]) -> bool:
         """Return whether every member also belongs to ``other``.
 
@@ -432,6 +460,10 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
     space: FiniteSampleSpace[OutcomeT]
     _weights: Mapping[OutcomeT, float] = field(repr=False)
 
+    @_equation("EQ-PROB-001")
+    @_equation("EQ-PROB-002")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I", relation="background")
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def __init__(
         self, space: FiniteSampleSpace[OutcomeT], weights: Mapping[OutcomeT, float]
     ) -> None:
@@ -474,6 +506,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         object.__setattr__(self, "_weights", MappingProxyType(normalized))
 
     @classmethod
+    @_equation("EQ-PROB-002")
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def uniform(
         cls, space: FiniteSampleSpace[OutcomeT]
     ) -> FiniteProbabilityMeasure[OutcomeT]:
@@ -496,6 +530,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         return cls(space, {outcome: mass for outcome in space})
 
     @property
+    @_equation("EQ-PROB-002")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I", relation="background")
     def weights(self) -> Mapping[OutcomeT, float]:
         """Return a read-only outcome-to-probability mapping.
 
@@ -508,6 +544,7 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         """
         return self._weights
 
+    @_source("REF-ROSS-2019", where="Chapters 2-3", relation="background")
     def _require_owned_event(self, event: FiniteEvent[OutcomeT]) -> None:
         """Require an event belonging to this measure's sample space.
 
@@ -527,6 +564,9 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         if event.space != self.space:
             raise ValueError("event must belong to the measure's sample space")
 
+    @_equation("EQ-PROB-002")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I", relation="background")
+    @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def probability(self, event: FiniteEvent[OutcomeT]) -> float:
         """Return the probability mass assigned to ``event``.
 
@@ -550,6 +590,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         self._require_owned_event(event)
         return math.fsum(self._weights[outcome] for outcome in event.members)
 
+    @_equation("EQ-PROB-005")
+    @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
     def conditional_probability(
         self, event: FiniteEvent[OutcomeT], given: FiniteEvent[OutcomeT]
     ) -> float:
@@ -581,6 +623,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         joint = self.probability(event.intersection(given))
         return joint / given_probability
 
+    @_equation("EQ-PROB-006")
+    @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
     def are_independent(
         self,
         first: FiniteEvent[OutcomeT],
@@ -621,6 +665,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
             joint, product, rel_tol=0.0, abs_tol=checked_tolerance
         )
 
+    @_equation("EQ-PROB-007")
+    @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
     def total_probability(
         self,
         event: FiniteEvent[OutcomeT],
@@ -657,6 +703,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         )
         return math.fsum(terms)
 
+    @_equation("EQ-PROB-007")
+    @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
     def _validate_positive_partition(
         self, cells: tuple[FiniteEvent[OutcomeT], ...]
     ) -> None:
@@ -693,6 +741,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
             missing = self.space.outcomes - covered
             raise ValueError(f"partition does not cover the sample space: {missing!r}")
 
+    @_equation("EQ-PROB-008")
+    @_source("REF-ROSS-2019", where="Chapter 3", relation="background")
     def bayes_probability(
         self,
         hypothesis: FiniteEvent[OutcomeT],
@@ -732,6 +782,8 @@ class FiniteProbabilityMeasure(Generic[OutcomeT]):
         likelihood = self.conditional_probability(evidence, hypothesis)
         return likelihood * prior / evidence_probability
 
+    @_equation("EQ-PROB-009")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def expectation(self, value: Callable[[OutcomeT], float]) -> float:
         """Return the expectation of a finite real-valued outcome function.
 

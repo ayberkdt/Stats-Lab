@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg.dense import Vector
 
 
+@_equation("EQ-INV-APP-GRAV-006")
 def gauss_legendre(order: int) -> tuple[Vector, Vector]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` (Newton).
 

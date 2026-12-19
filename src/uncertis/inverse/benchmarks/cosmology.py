@@ -81,6 +81,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import resolve_stream
@@ -104,6 +106,7 @@ _NUISANCE_ORDER = ("omega_m", "log10_h0", "offset")
 _FINE_PANELS = 300
 
 
+@_equation("EQ-INV-COSMO-003")
 def _gauss_legendre_5() -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the 5-point Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -129,6 +132,7 @@ def _gauss_legendre_5() -> tuple[tuple[float, ...], tuple[float, ...]]:
 _GL_NODES, _GL_WEIGHTS = _gauss_legendre_5()
 
 
+@_equation("EQ-INV-COSMO-003")
 def _gl_integrate(f: Callable[[float], float], a: float, b: float) -> float:
     """Integrate ``f`` over ``[a, b]`` with one 5-point Gauss-Legendre panel.
 
@@ -143,6 +147,11 @@ def _gl_integrate(f: Callable[[float], float], a: float, b: float) -> float:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real_sequence(values: object, name: str) -> tuple[float, ...]:
     """Validate a non-empty sequence of finite reals.
 
@@ -193,6 +202,8 @@ class ExpansionHistoryModel:
         "_slot",
     )
 
+    @_equation("EQ-INV-COSMO-001")
+    @_equation("EQ-INV-COSMO-002")
     def __init__(
         self,
         redshifts: Sequence[float],
@@ -276,6 +287,7 @@ class ExpansionHistoryModel:
         )
         self._obs = tuple(self._build_nodes(z, observable == "hubble") for z in zs)
 
+    @_equation("EQ-INV-COSMO-002")
     def _zone(self, t: float) -> int:
         """Return the bin index of ``t`` (``K`` beyond the last edge).
 
@@ -288,6 +300,7 @@ class ExpansionHistoryModel:
             return k
         return min(bisect.bisect_right(self._bin_edges, t) - 1, k - 1)
 
+    @_equation("EQ-INV-COSMO-002")
     def _u(self, zone: int, t: float) -> float:
         """Return ``ln((1 + t) / (1 + e_zone))`` (``0`` beyond the last edge).
 
@@ -299,6 +312,7 @@ class ExpansionHistoryModel:
             return 0.0
         return math.log((1.0 + t) / (1.0 + self._bin_edges[zone]))
 
+    @_equation("EQ-INV-COSMO-003")
     def _build_nodes(
         self, z: float, endpoint: bool
     ) -> tuple[tuple[int, float, float, float], ...]:
@@ -328,6 +342,7 @@ class ExpansionHistoryModel:
         return tuple(nodes)
 
     @property
+    @_equation("EQ-INV-COSMO-001")
     def input_dimension(self) -> int:
         """Return ``n = K + len(nuisance)``.
 
@@ -338,6 +353,7 @@ class ExpansionHistoryModel:
         return len(self._bin_edges) - 1 + len(self._nuisance)
 
     @property
+    @_equation("EQ-INV-COSMO-001")
     def output_dimension(self) -> int:
         """Return the number of observations ``m``.
 
@@ -348,6 +364,7 @@ class ExpansionHistoryModel:
         return len(self._redshifts)
 
     @property
+    @_equation("EQ-INV-COSMO-001")
     def redshifts(self) -> tuple[float, ...]:
         """Return the observation redshifts.
 
@@ -358,6 +375,7 @@ class ExpansionHistoryModel:
         return self._redshifts
 
     @property
+    @_equation("EQ-INV-COSMO-002")
     def bin_edges(self) -> tuple[float, ...]:
         """Return the bin edges ``e_0 = 0 < ... < e_K``.
 
@@ -368,6 +386,7 @@ class ExpansionHistoryModel:
         return self._bin_edges
 
     @property
+    @_equation("EQ-INV-COSMO-007")
     def nuisance(self) -> tuple[str, ...]:
         """Return the nuisance names in coordinate order.
 
@@ -378,6 +397,7 @@ class ExpansionHistoryModel:
         return self._nuisance
 
     @property
+    @_equation("EQ-INV-COSMO-003")
     def observable(self) -> str:
         """Return ``"distance_modulus"`` or ``"hubble"``.
 
@@ -388,6 +408,7 @@ class ExpansionHistoryModel:
         return self._observable
 
     @property
+    @_equation("EQ-INV-COSMO-001")
     def parameter_names(self) -> tuple[str, ...]:
         """Return coordinate names ``x1..xK`` followed by the nuisance names.
 
@@ -398,6 +419,11 @@ class ExpansionHistoryModel:
         k = len(self._bin_edges) - 1
         return tuple(f"x{j + 1}" for j in range(k)) + self._nuisance
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check_x(self, x: Sequence[float]) -> tuple[float, ...]:
         """Validate the length and real type of ``x`` (non-finite allowed).
 
@@ -415,6 +441,7 @@ class ExpansionHistoryModel:
             raise ValueError(f"x must have length {self.input_dimension}")
         return tuple(float(v) for v in values)
 
+    @_equation("EQ-INV-COSMO-001")
     def _split(
         self, x: tuple[float, ...]
     ) -> tuple[tuple[float, ...], float, float, float]:
@@ -430,6 +457,7 @@ class ExpansionHistoryModel:
         off = x[self._slot["offset"]] if "offset" in self._slot else 0.0
         return x[:k], om, h0, off
 
+    @_equation("EQ-INV-COSMO-002")
     def _prefix(self, bins: tuple[float, ...]) -> list[float]:
         """Return ``P_j = sum_{i<j} x_i Lambda_i`` for ``j = 0..K``.
 
@@ -443,6 +471,7 @@ class ExpansionHistoryModel:
         return out
 
     @staticmethod
+    @_equation("EQ-INV-COSMO-001")
     def _valid(x: tuple[float, ...], om: float) -> bool:
         """Return whether ``x`` is finite with ``Om`` in ``(0, 1)``.
 
@@ -452,6 +481,8 @@ class ExpansionHistoryModel:
         """
         return all(math.isfinite(v) for v in x) and 0.0 < om < 1.0
 
+    @_equation("EQ-INV-COSMO-004")
+    @_equation("EQ-INV-COSMO-005")
     def _assemble(
         self, x: tuple[float, ...], derivatives: bool
     ) -> tuple[
@@ -523,6 +554,8 @@ class ExpansionHistoryModel:
                 )
         return tuple(values), rows
 
+    @_equation("EQ-INV-COSMO-003")
+    @_equation("EQ-INV-COSMO-009")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the observables ``G(x)``.
 
@@ -552,6 +585,7 @@ class ExpansionHistoryModel:
         except OverflowError:
             return (math.nan,) * self.output_dimension
 
+    @_equation("EQ-INV-COSMO-005")
     def _linearize(
         self, x: Sequence[float]
     ) -> list[tuple[tuple[tuple[int, float, float], ...], float, float, float]]:
@@ -569,6 +603,8 @@ class ExpansionHistoryModel:
         except OverflowError as error:
             raise ValueError("the dark-energy exponent overflows at x") from error
 
+    @_equation("EQ-INV-COSMO-004")
+    @_equation("EQ-INV-COSMO-005")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the exact derivative of ``value`` along ``v``.
 
@@ -603,6 +639,8 @@ class ExpansionHistoryModel:
             out.append(total)
         return tuple(out)
 
+    @_equation("EQ-INV-COSMO-004")
+    @_equation("EQ-INV-COSMO-005")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the exact adjoint action ``J(x)' w``.
 
@@ -648,6 +686,7 @@ class ExpansionHistoryModel:
             grad[i] = part[i] + self._lam[i] * tail
         return tuple(grad)
 
+    @_equation("EQ-INV-COSMO-002")
     def equation_of_state(
         self, x: Sequence[float], redshifts: Sequence[float]
     ) -> Vector:
@@ -677,6 +716,7 @@ class ExpansionHistoryModel:
             out.append(-1.0 + (point[zone] if zone < k else 0.0))
         return tuple(out)
 
+    @_equation("EQ-INV-COSMO-002")
     def dark_energy_factor(
         self, x: Sequence[float], redshifts: Sequence[float]
     ) -> Vector:
@@ -709,6 +749,7 @@ class ExpansionHistoryModel:
             out.append(math.exp(3.0 * s))
         return tuple(out)
 
+    @_equation("EQ-INV-COSMO-001")
     def expansion_rate(self, x: Sequence[float], redshifts: Sequence[float]) -> Vector:
         """Return ``E(z) = sqrt(Om (1+z)^3 + (1-Om) X(z))``.
 
@@ -738,6 +779,7 @@ class ExpansionHistoryModel:
             for z, f in zip(zs, factors, strict=True)
         )
 
+    @_equation("EQ-INV-COSMO-003")
     def comoving_distance(self, x: Sequence[float]) -> Vector:
         """Return the discrete comoving distance ``D_C(z_i)`` in Mpc.
 
@@ -783,6 +825,7 @@ _OSC_AMPLITUDE = 0.2
 _OSC_PERIOD = 0.5
 
 
+@_equation("EQ-INV-COSMO-008")
 def _one_plus_w(truth: str) -> Callable[[float], float]:
     """Return the function ``1 + w(z)`` of a named truth.
 
@@ -797,6 +840,8 @@ def _one_plus_w(truth: str) -> Callable[[float], float]:
     return lambda z: _OSC_AMPLITUDE * math.sin(2.0 * math.pi * z / _OSC_PERIOD)
 
 
+@_equation("EQ-INV-COSMO-003")
+@_equation("EQ-INV-COSMO-008")
 def _fine_distance_moduli(
     one_plus_w: Callable[[float], float],
     redshifts: Sequence[float],
@@ -853,6 +898,7 @@ def _fine_distance_moduli(
     return tuple(out)
 
 
+@_equation("EQ-INV-COSMO-008")
 def _project_truth(
     one_plus_w: Callable[[float], float], edges: Sequence[float]
 ) -> Vector:
@@ -885,6 +931,12 @@ def _project_truth(
     return tuple(out)
 
 
+@_equation("EQ-INV-COSMO-007")
+@_equation("EQ-INV-COSMO-008")
+@_source("REF-CHEVALLIER-POLARSKI-2001", where=None, relation="background")
+@_source("REF-HOGG-1999", where=None, relation="background")
+@_source("REF-LINDER-2003", where=None, relation="background")
+@_source("REF-STUART-2010", where=None, relation="background")
 def synthetic_expansion_history_benchmark(
     *,
     truth: str = "lcdm",
@@ -1058,6 +1110,11 @@ _BAO_NUISANCE = ("omega_m", "log10_h0", "log10_rs")
 _DEFAULT_RS = 147.0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _nonneg(value: object, name: str) -> float:
     """Validate a finite non-negative real number.
 
@@ -1071,6 +1128,11 @@ def _nonneg(value: object, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _mat(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return an immutable matrix from nested sequences.
 
@@ -1114,6 +1176,7 @@ class CalibrationNoise:
     smooth_sd: float = 0.0
     length_scale: float = 0.5
 
+    @_equation("EQ-INV-APP-COSMO-001")
     def __post_init__(self) -> None:
         """Validate the four scales.
 
@@ -1131,6 +1194,7 @@ class CalibrationNoise:
         _nonneg(self.smooth_sd, "smooth_sd")
         _real_positive(self.length_scale, "length_scale")
 
+    @_equation("EQ-INV-APP-COSMO-001")
     def matrix(self, redshifts: Sequence[float]) -> list[list[float]]:
         """Return the dense covariance matrix at the given redshifts.
 
@@ -1162,6 +1226,7 @@ class CalibrationNoise:
             out[i][i] += self.white_sd**2
         return out
 
+    @_equation("EQ-INV-APP-COSMO-001")
     def covariance(self, redshifts: Sequence[float]) -> DenseCovariance:
         """Return the covariance as a factorized ``DenseCovariance``.
 
@@ -1226,6 +1291,8 @@ class CorrelatedExpansionBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_equation("EQ-INV-APP-COSMO-002")
+@_source("REF-HOGG-1999", where=None, relation="background")
 def correlated_calibration_benchmark(
     calibration: CalibrationNoise,
     *,
@@ -1341,6 +1408,7 @@ class BaoDistanceModel:
 
     __slots__ = ("_h", "_mu", "_nuisance", "_rs", "_slot_rs", "_z")
 
+    @_equation("EQ-INV-APP-COSMO-003")
     def __init__(
         self,
         redshifts: Sequence[float],
@@ -1409,6 +1477,7 @@ class BaoDistanceModel:
         self._z = self._mu.redshifts
 
     @property
+    @_equation("EQ-INV-APP-COSMO-003")
     def input_dimension(self) -> int:
         """Return ``n = K + len(nuisance)``.
 
@@ -1419,6 +1488,7 @@ class BaoDistanceModel:
         return self._mu.input_dimension + (1 if self._slot_rs is not None else 0)
 
     @property
+    @_equation("EQ-INV-APP-COSMO-003")
     def output_dimension(self) -> int:
         """Return the number of redshifts.
 
@@ -1429,6 +1499,7 @@ class BaoDistanceModel:
         return len(self._z)
 
     @property
+    @_equation("EQ-INV-APP-COSMO-003")
     def redshifts(self) -> tuple[float, ...]:
         """Return the observation redshifts.
 
@@ -1439,6 +1510,7 @@ class BaoDistanceModel:
         return self._z
 
     @property
+    @_equation("EQ-INV-APP-COSMO-003")
     def parameter_names(self) -> tuple[str, ...]:
         """Return ``x1..xK`` followed by the nuisance names.
 
@@ -1449,6 +1521,7 @@ class BaoDistanceModel:
         k = len(self._mu.bin_edges) - 1
         return tuple(f"x{j + 1}" for j in range(k)) + self._nuisance
 
+    @_equation("EQ-INV-APP-COSMO-003")
     def _split(self, x: Sequence[float]) -> tuple[Vector, float]:
         """Return the inner parameter vector and the sound horizon ``r_s``.
 
@@ -1465,6 +1538,7 @@ class BaoDistanceModel:
             return point, self._rs
         return point, 10.0 ** _finite_real(x[self._slot_rs], "x")
 
+    @_equation("EQ-INV-APP-COSMO-003")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``D_V(z_i) / r_s`` (an all-``nan`` vector on a failed point).
 
@@ -1491,6 +1565,7 @@ class BaoDistanceModel:
             out.append((z * d_m * d_m * _C_KM_S / h) ** (1.0 / 3.0) / rs)
         return tuple(out)
 
+    @_equation("EQ-INV-APP-COSMO-003")
     def volume_distance(self, x: Sequence[float]) -> Vector:
         """Return ``D_V(z_i)`` in Mpc (``r_s`` times the observable).
 
@@ -1511,6 +1586,7 @@ class BaoDistanceModel:
         rs = self._split(x)[1]
         return tuple(v * rs for v in self.value(x))
 
+    @_equation("EQ-INV-APP-COSMO-004")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the exact derivative of ``value`` along ``v``.
 
@@ -1545,6 +1621,7 @@ class BaoDistanceModel:
             for yi, a, b, h in zip(y, d_mu, d_h, hub, strict=True)
         )
 
+    @_equation("EQ-INV-APP-COSMO-004")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the exact adjoint action ``J(x)' w``.
 
@@ -1596,6 +1673,7 @@ class JointExpansionModel:
 
     __slots__ = ("_maps", "_models", "_names", "_nbins")
 
+    @_equation("EQ-INV-APP-COSMO-005")
     def __init__(self, models: Sequence[Any]) -> None:
         """Validate the members and build the index maps.
 
@@ -1638,6 +1716,7 @@ class JointExpansionModel:
         )
 
     @property
+    @_equation("EQ-INV-APP-COSMO-005")
     def input_dimension(self) -> int:
         """Return the number of shared parameters.
 
@@ -1648,6 +1727,7 @@ class JointExpansionModel:
         return len(self._names)
 
     @property
+    @_equation("EQ-INV-APP-COSMO-005")
     def output_dimension(self) -> int:
         """Return the total number of observations.
 
@@ -1658,6 +1738,7 @@ class JointExpansionModel:
         return sum(int(m.output_dimension) for m in self._models)
 
     @property
+    @_equation("EQ-INV-APP-COSMO-005")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the shared parameter names.
 
@@ -1667,6 +1748,7 @@ class JointExpansionModel:
         """
         return self._names
 
+    @_equation("EQ-INV-APP-COSMO-005")
     def _sub(self, vector: Sequence[float], member: int) -> Vector:
         """Return the member's coordinates of a joint vector.
 
@@ -1678,6 +1760,7 @@ class JointExpansionModel:
             raise ValueError(f"vector must have length {len(self._names)}")
         return tuple(float(vector[i]) for i in self._maps[member])
 
+    @_equation("EQ-INV-APP-COSMO-005")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the concatenated observables.
 
@@ -1699,6 +1782,7 @@ class JointExpansionModel:
             out.extend(model.value(self._sub(x, k)))
         return tuple(out)
 
+    @_equation("EQ-INV-APP-COSMO-005")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the concatenated Jacobian actions.
 
@@ -1721,6 +1805,7 @@ class JointExpansionModel:
             out.extend(model.jvp(self._sub(x, k), self._sub(v, k)))
         return tuple(out)
 
+    @_equation("EQ-INV-APP-COSMO-005")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the summed adjoint actions.
 
@@ -1751,6 +1836,7 @@ class JointExpansionModel:
         return tuple(grad)
 
 
+@_equation("EQ-INV-APP-COSMO-005")
 def nominal_expansion_point(
     parameter_names: Sequence[str],
     *,
@@ -1797,6 +1883,7 @@ def nominal_expansion_point(
     return tuple(out)
 
 
+@_equation("EQ-INV-COSMO-008")
 def default_prior_sd(parameter_names: Sequence[str], *, bin_sd: float = 0.5) -> Vector:
     """Return the prior standard deviations used by the A02 benchmark.
 
@@ -1830,6 +1917,7 @@ def default_prior_sd(parameter_names: Sequence[str], *, bin_sd: float = 0.5) -> 
     return tuple(out)
 
 
+@_equation("EQ-INV-COSMO-005")
 def jacobian_columns(model: Any, x: Sequence[float]) -> list[Vector]:
     """Return the Jacobian of a differentiable model as ``n`` columns.
 
@@ -1880,6 +1968,7 @@ class WhitenedSpectrum:
     weakest_direction: Vector
 
 
+@_equation("EQ-INV-APP-COSMO-006")
 def whitened_spectrum(
     model: Any,
     x: Sequence[float],
@@ -1961,6 +2050,8 @@ class BaoDegeneracyReport:
     omega_m_fixed_spectra: tuple[WhitenedSpectrum, ...]
 
 
+@_equation("EQ-INV-APP-COSMO-004")
+@_source("REF-EISENSTEIN-2005", where=None, relation="background")
 def bao_degeneracy_report(
     *,
     sn_redshifts: Sequence[float] | None = None,
@@ -2091,6 +2182,18 @@ def bao_degeneracy_report(
     )
 
 
+@_equation("EQ-INV-APP-COSMO-007")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, Eqs. (3)-(4), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian posterior precision and its log determinant under "
+        "independent observation noise. The cosmological experiment and its "
+        "scaling are local."
+    ),
+)
 def linear_gaussian_eig(
     columns: Sequence[Sequence[float]], noise: Any, prior_sd: Sequence[float]
 ) -> float:
@@ -2179,6 +2282,7 @@ class GreedyDesign:
     rank_one_error: float
 
 
+@_equation("EQ-INV-APP-COSMO-008")
 def _rank_one_eig(
     rows: Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -2206,6 +2310,19 @@ def _rank_one_eig(
     return total
 
 
+@_equation("EQ-INV-APP-COSMO-007")
+@_equation("EQ-INV-APP-COSMO-008")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eqs. (3)-(4), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the expected information objective used to rank candidates. "
+        "Greedy redshift selection and the cosmological forward model are "
+        "local."
+    ),
+)
 def greedy_redshift_design(
     base_redshifts: Sequence[float],
     candidates: Sequence[float],
@@ -2374,6 +2491,7 @@ class IntervalCalibration:
     ratio: Vector
 
 
+@_equation("EQ-INV-APP-COSMO-009")
 def interval_calibration(
     model: Any,
     x: Sequence[float],

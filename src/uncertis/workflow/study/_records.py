@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.reliability import (
     MixtureImportanceResult,
     MultipleDesignPointsResult,
@@ -89,6 +91,7 @@ class StageRecord:
     evaluation_kind: str = "forward-model"
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def complete(self) -> bool:
         """Return whether the stage finished and produced a result.
 
@@ -98,6 +101,11 @@ class StageRecord:
         """
         return self.status == "complete"
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-safe dictionary of the record (without ``result``).
 
@@ -128,6 +136,11 @@ class StageRecord:
             else type(self.result).__name__,
         }
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_json(self, *, indent: int | None = 2) -> str:
         """Return :meth:`to_dict` as JSON text.
 
@@ -221,6 +234,7 @@ class TargetedPropagation:
     failed_evaluations: int = 0
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def evaluations(self) -> int:
         """Return completed model runs of pilot and final sample.
 
@@ -232,6 +246,8 @@ class TargetedPropagation:
             return self.pilot_size + self.sample_size
         return self.sample_size
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return the streaming estimate of one requested quantile level.
 
@@ -318,6 +334,7 @@ class TailAnalysis:
     exceedances: tuple[float, ...] = field(default=(), repr=False)
 
     @property
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def threshold(self) -> float:
         """Return the threshold in QoI units.
 
@@ -355,6 +372,9 @@ class InformationSensitivity:
     unit: str
     source: str
 
+    @_source(
+        "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background"
+    )
     def as_mapping(self) -> Mapping[str, float]:
         """Return a read-only input-name mapping to mutual information.
 
@@ -366,6 +386,9 @@ class InformationSensitivity:
             dict(zip(self.input_names, self.mutual_information, strict=True))
         )
 
+    @_source(
+        "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background"
+    )
     def ranking(self) -> tuple[str, ...]:
         """Return input names from most to least informative.
 
@@ -405,6 +428,7 @@ class DesignRecommendation:
     candidates: tuple[Condition, ...] = ()
 
     @property
+    @_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
     def design(self) -> tuple[Condition, ...]:
         """Return the full design: baseline followed by the selected conditions.
 

@@ -34,6 +34,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -56,6 +58,11 @@ _MAX_EXHAUSTIVE_MODELS = 12
 # --------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_covariance(covariance: Iterable[Iterable[object]]) -> Matrix:
     """Return a validated symmetric positive-definite model covariance.
 
@@ -79,6 +86,11 @@ def _as_covariance(covariance: Iterable[Iterable[object]]) -> Matrix:
     return matrix
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_costs(costs: Sequence[float], size: int) -> Vector:
     """Return validated positive per-evaluation model costs.
 
@@ -98,6 +110,11 @@ def _as_costs(costs: Sequence[float], size: int) -> Vector:
     return values
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_budget(budget: float) -> float:
     """Return a validated positive cost budget.
 
@@ -115,6 +132,11 @@ def _as_budget(budget: float) -> float:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_count(value: object, *, name: str, minimum: int) -> int:
     """Return a validated integer count of at least ``minimum``.
 
@@ -131,6 +153,11 @@ def _as_count(value: object, *, name: str, minimum: int) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_model_subset(
     models: Sequence[int] | None, size: int, *, name: str = "models"
 ) -> tuple[int, ...]:
@@ -160,6 +187,12 @@ def _as_model_subset(
     return subset
 
 
+@_equation("EQ-MC-MF-001")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _draw_inputs(sampler: InputSampler, count: int, stream: RandomStream) -> list[Any]:
     """Draw ``count`` shared model inputs from ``stream``.
 
@@ -178,6 +211,12 @@ def _draw_inputs(sampler: InputSampler, count: int, stream: RandomStream) -> lis
     return inputs
 
 
+@_equation("EQ-MC-MF-001")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _evaluate(model: ModelFunction, inputs: Sequence[Any], index: int) -> list[float]:
     """Evaluate one model on a sequence of inputs.
 
@@ -194,6 +233,8 @@ def _evaluate(model: ModelFunction, inputs: Sequence[Any], index: int) -> list[f
     ]
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _solve_spd(matrix: Sequence[Sequence[float]], right: Sequence[float]) -> Vector:
     """Solve a symmetric positive-definite system by Cholesky factorization.
 
@@ -234,6 +275,12 @@ class PilotStatistics:
     evaluations: tuple[int, ...]
 
     @property
+    @_equation("EQ-MC-MF-001")
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+        where="Section 3",
+        relation="background",
+    )
     def standard_deviations(self) -> Vector:
         """Return the sample standard deviations ``s_i = sqrt(C_ii)``.
 
@@ -249,6 +296,12 @@ class PilotStatistics:
         )
 
     @property
+    @_equation("EQ-MC-MF-001")
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+        where="Section 3",
+        relation="background",
+    )
     def correlation(self) -> Matrix:
         """Return the sample correlation matrix ``C_ij / (s_i s_j)``.
 
@@ -276,6 +329,11 @@ class PilotStatistics:
             for i in range(size)
         )
 
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+        where="Section 3",
+        relation="background",
+    )
     def cost(self, costs: Sequence[float]) -> float:
         """Return the pilot cost ``n sum_i w_i``.
 
@@ -334,6 +392,14 @@ class MultifidelityEstimate:
     cost: float | None
 
     @property
+    @_equation("EQ-MC-MF-002")
+    @_equation("EQ-MC-MF-005")
+    @_equation("EQ-MC-MF-009")
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+        where="Section 3",
+        relation="background",
+    )
     def standard_error(self) -> float:
         """Return the square root of the predicted estimator variance.
 
@@ -347,6 +413,9 @@ class MultifidelityEstimate:
         return math.sqrt(self.variance)
 
     @property
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016", where=None, relation="background"
+    )
     def total_evaluations(self) -> int:
         """Return the number of model evaluations of all fidelities.
 
@@ -404,6 +473,12 @@ class MFMCAllocation:
     evaluations: tuple[int, ...]
 
     @property
+    @_equation("EQ-MC-MF-003")
+    @_source(
+        "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+        where="Section 3",
+        relation="background",
+    )
     def variance_ratio(self) -> float:
         """Return ``variance / mc_variance`` (below one favors MFMC).
 
@@ -422,6 +497,12 @@ class MFMCAllocation:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-MF-001")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def pilot_statistics(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,
@@ -508,6 +589,12 @@ def pilot_statistics(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-MF-001")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _correlations_with_first(matrix: Matrix) -> Vector:
     """Return ``rho_0i = C_0i / sqrt(C_00 C_ii)`` for every model.
 
@@ -521,6 +608,12 @@ def _correlations_with_first(matrix: Matrix) -> Vector:
     )
 
 
+@_equation("EQ-MC-MF-004")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _mfmc_order(matrix: Matrix, subset: Sequence[int]) -> tuple[int, ...]:
     """Return ``subset`` with model 0 first, then by decreasing ``|rho_0i|``.
 
@@ -535,6 +628,12 @@ def _mfmc_order(matrix: Matrix, subset: Sequence[int]) -> tuple[int, ...]:
     return (0, *rest)
 
 
+@_equation("EQ-MC-MF-004")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _mfmc_violation(rho: Sequence[float], weights: Sequence[float]) -> str | None:
     """Return the first violated MFMC condition, or ``None`` if admissible.
 
@@ -566,6 +665,13 @@ def _mfmc_violation(rho: Sequence[float], weights: Sequence[float]) -> str | Non
     return None
 
 
+@_equation("EQ-MC-MF-003")
+@_equation("EQ-MC-MF-004")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def mfmc_admissible(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -610,6 +716,12 @@ def mfmc_admissible(
     return _mfmc_violation([rho[i] for i in order], [weights[i] for i in order]) is None
 
 
+@_equation("EQ-MC-MF-002")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _mfmc_variance_ordered(
     matrix: Matrix,
     order: Sequence[int],
@@ -634,6 +746,12 @@ def _mfmc_variance_ordered(
     return math.fsum(terms)
 
 
+@_equation("EQ-MC-MF-002")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def mfmc_variance(
     covariance: Iterable[Iterable[object]],
     samples: Sequence[float],
@@ -694,6 +812,12 @@ def mfmc_variance(
     return _mfmc_variance_ordered(matrix, order, counts, weights)
 
 
+@_equation("EQ-MC-MF-003")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def _mfmc_plan(
     matrix: Matrix, weights: Vector, budget: float, order: tuple[int, ...]
 ) -> MFMCAllocation:
@@ -757,6 +881,13 @@ def _mfmc_plan(
     )
 
 
+@_equation("EQ-MC-MF-003")
+@_equation("EQ-MC-MF-004")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def mfmc_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -821,6 +952,13 @@ def mfmc_allocation(
     return _mfmc_plan(matrix, weights, spend, order)
 
 
+@_equation("EQ-MC-MF-003")
+@_equation("EQ-MC-MF-004")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def select_mfmc_models(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -894,6 +1032,12 @@ def select_mfmc_models(
     return best
 
 
+@_equation("EQ-MC-MF-002")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
 def mfmc_estimate(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,

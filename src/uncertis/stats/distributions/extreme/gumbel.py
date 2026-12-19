@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -24,6 +26,12 @@ from uncertis.stats.distributions.support import RealSupport
 _EXP_LIMIT = 709.0
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.inf",
+    review="locator_checked",
+    relation="background",
+)
 def _exp_capped(value: float) -> float:
     """Return ``exp(value)`` with overflow mapped to infinity.
 
@@ -64,6 +72,8 @@ class Gumbel(ContinuousDistribution):
     beta: float = 1.0
     kind: Literal["max", "min"] = "max"
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def __post_init__(self) -> None:
         """Validate location, scale, and extreme kind.
 
@@ -86,6 +96,8 @@ class Gumbel(ContinuousDistribution):
             raise ValueError("kind must be 'max' or 'min'")
 
     @property
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def support(self) -> RealSupport:
         """Return the entire real line.
 
@@ -95,6 +107,8 @@ class Gumbel(ContinuousDistribution):
         """
         return RealSupport()
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _reflected(self, x: float) -> float:
         """Return the maximum-form standardized point ``w``.
 
@@ -118,6 +132,8 @@ class Gumbel(ContinuousDistribution):
         z = (real_argument(x, name="x") - self.mu) / self.beta
         return z if self.kind == "max" else -z
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate ``-log beta - w - exp(-w)`` in the reflected coordinate.
 
@@ -141,6 +157,8 @@ class Gumbel(ContinuousDistribution):
         w = self._reflected(x)
         return -admath.log(self.beta) - w - _exp_capped(-w)
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the Gumbel density.
 
@@ -164,6 +182,8 @@ class Gumbel(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _maximum_lower(self, w: float) -> float:
         """Return ``exp(-exp(-w))``.
 
@@ -182,6 +202,8 @@ class Gumbel(ContinuousDistribution):
         """
         return math.exp(-_exp_capped(-w))
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _maximum_upper(self, w: float) -> float:
         """Return ``1 - exp(-exp(-w))`` through ``expm1``.
 
@@ -200,6 +222,8 @@ class Gumbel(ContinuousDistribution):
         """
         return -math.expm1(-_exp_capped(-w))
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the Gumbel CDF for the configured extreme kind.
 
@@ -225,6 +249,8 @@ class Gumbel(ContinuousDistribution):
             return self._maximum_lower(w)
         return self._maximum_upper(w)
 
+    @_equation("EQ-DIST-GUM-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct Gumbel survival function.
 
@@ -250,6 +276,8 @@ class Gumbel(ContinuousDistribution):
             return self._maximum_upper(w)
         return self._maximum_lower(w)
 
+    @_equation("EQ-DIST-GUM-002")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _from_maximum_tails(self, lower: float, upper: float) -> float:
         """Return ``x`` whose maximum-form tails are ``lower`` and ``upper``.
 
@@ -274,6 +302,8 @@ class Gumbel(ContinuousDistribution):
         w = -math.log(exponent)
         return self.mu + self.beta * (w if self.kind == "max" else -w)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` through the maximum-form tails.
 
@@ -300,6 +330,8 @@ class Gumbel(ContinuousDistribution):
             return -_exp_capped(-w)
         return -w - 0.5 * _exp_capped(-w)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` through the maximum-form tails.
 
@@ -324,6 +356,8 @@ class Gumbel(ContinuousDistribution):
             return -w - 0.5 * _exp_capped(-w)
         return -_exp_capped(-w)
 
+    @_equation("EQ-DIST-GUM-002")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form Gumbel quantile.
 
@@ -353,6 +387,9 @@ class Gumbel(ContinuousDistribution):
             return self._from_maximum_tails(p, 1.0 - p)
         return self._from_maximum_tails(1.0 - p, p)
 
+    @_equation("EQ-DIST-GUM-002")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function without forming ``1 - q``.
 
@@ -383,6 +420,8 @@ class Gumbel(ContinuousDistribution):
         return self._from_maximum_tails(q, 1.0 - q)
 
     @property
+    @_equation("EQ-DIST-GUM-003")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def mean(self) -> float:
         """Return ``mu + beta gamma_E`` (max) or ``mu - beta gamma_E`` (min).
 
@@ -397,6 +436,8 @@ class Gumbel(ContinuousDistribution):
         return self.mu + shift if self.kind == "max" else self.mu - shift
 
     @property
+    @_equation("EQ-DIST-GUM-003")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def variance(self) -> float:
         """Return ``Var(X) = pi^2 beta^2 / 6``.
 
@@ -417,6 +458,8 @@ class Gumbel(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GUM-003")
+    @_source("REF-JKB-1995", where="Chapter 22", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``pi beta / sqrt(6)``.
 
@@ -429,6 +472,8 @@ class Gumbel(ContinuousDistribution):
         """
         return math.pi / math.sqrt(6.0) * self.beta
 
+    @_equation("EQ-DIST-GUM-002")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

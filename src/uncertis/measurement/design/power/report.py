@@ -21,6 +21,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.design.power.spending_cost import SimulatedPower
 
 __all__ = [
@@ -86,6 +87,7 @@ class PlanningResult:
     note: str = ""
 
 
+@_equation("EQ-MEAS-PLAN-010")
 def result_from_simulation(sim: SimulatedPower, note: str = "") -> PlanningResult:
     """Convert a simulated power into a report entry.
 
@@ -139,6 +141,7 @@ class PlanningReport:
     stop_reason: str
     prospective_note: str = PROSPECTIVE_NOTE
 
+    @_equation("EQ-MEAS-PLAN-010")
     def to_dict(self) -> dict[str, object]:
         """Return the report as a JSON-ready dictionary.
 
@@ -178,6 +181,7 @@ class PlanningReport:
             "stop_reason": self.stop_reason,
         }
 
+    @_equation("EQ-MEAS-PLAN-010")
     def to_json(self) -> str:
         """Return the report as deterministic JSON text.
 
@@ -190,6 +194,7 @@ class PlanningReport:
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True, allow_nan=False)
 
+    @_equation("EQ-MEAS-PLAN-010")
     def to_markdown(self) -> str:
         """Return the report as Markdown.
 
@@ -225,6 +230,7 @@ class PlanningReport:
         return "\n".join(lines)
 
 
+@_equation("EQ-MEAS-PLAN-010")
 def build_planning_report(
     title: str,
     objective: str,

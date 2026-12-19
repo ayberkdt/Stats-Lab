@@ -48,6 +48,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.inference._shared import (
     solve_upper_transpose as _solve_upper_transpose,
@@ -132,6 +134,7 @@ class LikelihoodInformedSubspace:
     prior_factor: Matrix
 
     @property
+    @_equation("EQ-MEAS-FUS-070")
     def dimension(self) -> int:
         """Return the number ``n`` of parameters.
 
@@ -144,6 +147,7 @@ class LikelihoodInformedSubspace:
         """
         return len(self.eigenvalues)
 
+    @_equation("EQ-MEAS-FUS-070")
     def _check_rank(self, rank: int | None) -> int:
         """Return a validated rank, the full rank when ``rank`` is ``None``.
 
@@ -170,6 +174,7 @@ class LikelihoodInformedSubspace:
             raise ValueError("rank must be an integer between 0 and the dimension")
         return rank
 
+    @_equation("EQ-MEAS-FUS-070")
     def reductions(self) -> Vector:
         """Return the variance reduction ``lambda_i / (1 + lambda_i)``.
 
@@ -184,6 +189,7 @@ class LikelihoodInformedSubspace:
         """
         return tuple(lam / (1.0 + lam) for lam in self.eigenvalues)
 
+    @_equation("EQ-MEAS-FUS-070")
     def posterior_covariance(self, rank: int | None = None) -> Matrix:
         """Return the rank-``r`` posterior covariance ``Gamma_r``.
 
@@ -213,6 +219,7 @@ class LikelihoodInformedSubspace:
                     rows[a][b] -= scale * v[b]
         return symmetrize(tuple(tuple(row) for row in rows))
 
+    @_equation("EQ-MEAS-FUS-070")
     def _information_vector(self, data: Sequence[float]) -> Vector:
         """Return ``G' Sigma^-1 (y - G m_0)``.
 
@@ -237,6 +244,7 @@ class LikelihoodInformedSubspace:
         weighted = solve_spd(self.noise_covariance, resid)
         return matvec(transpose(self.forward), weighted)
 
+    @_equation("EQ-MEAS-FUS-070")
     def posterior_mean(self, data: Sequence[float], rank: int | None = None) -> Vector:
         """Return the posterior mean with the rank-``r`` covariance.
 
@@ -260,6 +268,7 @@ class LikelihoodInformedSubspace:
         shift = matvec(cov, self._information_vector(data))
         return tuple(m + s for m, s in zip(self.prior_mean, shift, strict=True))
 
+    @_equation("EQ-MEAS-FUS-071")
     def truncation_error(self, rank: int) -> SubspaceTruncationError:
         """Return the size of the error of the rank-``r`` covariance.
 
@@ -290,6 +299,7 @@ class LikelihoodInformedSubspace:
         )
         return SubspaceTruncationError(r, trace, loewner, forstner)
 
+    @_equation("EQ-MEAS-FUS-071")
     def truncation_errors(self) -> tuple[SubspaceTruncationError, ...]:
         """Return the truncation error for every rank ``0 .. n``.
 
@@ -302,6 +312,7 @@ class LikelihoodInformedSubspace:
         """
         return tuple(self.truncation_error(r) for r in range(self.dimension + 1))
 
+    @_equation("EQ-MEAS-FUS-071")
     def rank_for_forstner(self, tolerance: float) -> int:
         """Return the smallest rank with Foerstner distance at most ``tolerance``.
 
@@ -326,6 +337,7 @@ class LikelihoodInformedSubspace:
                 return r
         return self.dimension
 
+    @_equation("EQ-MEAS-FUS-072")
     def averaging_kernel(self, rank: int | None = None) -> Matrix:
         """Return the averaging kernel ``A_r = I - Gamma_r Gamma^-1``.
 
@@ -365,6 +377,7 @@ class LikelihoodInformedSubspace:
                     rows[a][b] += scale * w[b]
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-MEAS-FUS-072")
     def resolution(self, rank: int | None = None) -> Vector:
         """Return the diagonal of the averaging kernel.
 
@@ -386,6 +399,7 @@ class LikelihoodInformedSubspace:
         return tuple(kernel[j][j] for j in range(self.dimension))
 
 
+@_equation("EQ-MEAS-FUS-070")
 def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a finite square matrix as nested tuples.
 
@@ -412,6 +426,18 @@ def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     return symmetrize(rows, name=name)
 
 
+@_equation("EQ-MEAS-FUS-070")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80; Section 8.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports spectral decomposition of the matrix once assembled. The "
+        "likelihood-informed construction belongs to the inverse-problem "
+        "source."
+    ),
+)
 def likelihood_informed_subspace_linear(
     forward: Sequence[Sequence[float]],
     noise_covariance: Sequence[Sequence[float]],

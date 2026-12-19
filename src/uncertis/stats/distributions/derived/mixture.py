@@ -12,6 +12,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -61,6 +63,7 @@ class Mixture(ContinuousDistribution):
     components: tuple[Any, ...]
     weights: tuple[float, ...]
 
+    @_equation("EQ-DIST-MIXTURE-001")
     def __post_init__(self) -> None:
         """Validate the components and weights.
 
@@ -87,6 +90,7 @@ class Mixture(ContinuousDistribution):
         object.__setattr__(self, "components", components)
         object.__setattr__(self, "weights", tuple(w / total for w in weights))
 
+    @_equation("EQ-DIST-MIXTURE-001")
     def _pairs(self) -> Sequence[tuple[float, Any]]:
         """Return ``(weight, component)`` pairs.
 
@@ -96,6 +100,8 @@ class Mixture(ContinuousDistribution):
         """
         return tuple(zip(self.weights, self.components, strict=True))
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def pdf(self, x: float) -> float:
         """Return ``sum w_i f_i(x)``.
 
@@ -109,6 +115,8 @@ class Mixture(ContinuousDistribution):
         point = _finite_point(x)
         return math.fsum(w * float(c.pdf(point)) for w, c in self._pairs())
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log sum w_i f_i(x)`` by log-sum-exp of component log densities.
 
@@ -126,6 +134,8 @@ class Mixture(ContinuousDistribution):
             return -math.inf
         return top + math.log(math.fsum(math.exp(v - top) for v in logs))
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``sum w_i F_i(x)``.
 
@@ -140,6 +150,8 @@ class Mixture(ContinuousDistribution):
         value = math.fsum(w * float(c.cdf(point)) for w, c in self._pairs())
         return min(max(value, 0.0), 1.0)
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def sf(self, x: float) -> float:
         """Return ``sum w_i S_i(x)``.
 
@@ -154,6 +166,9 @@ class Mixture(ContinuousDistribution):
         value = math.fsum(w * _sf(c, point) for w, c in self._pairs())
         return min(max(value, 0.0), 1.0)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def _log_tail_sum(self, x: float, name: str, probability: str) -> float:
         """Return ``log sum_i w_i T_i(x)`` by log-sum-exp of the component log tails.
 
@@ -195,6 +210,9 @@ class Mixture(ContinuousDistribution):
         top = max(terms)
         return top + math.log(math.fsum(math.exp(v - top) for v in terms))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` by log-sum-exp where ``F(x)`` underflows.
 
@@ -214,6 +232,9 @@ class Mixture(ContinuousDistribution):
         """
         return self._log_tail_sum(x, "log_cdf", "cdf")
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` by log-sum-exp where ``S(x)`` underflows.
 
@@ -233,6 +254,8 @@ class Mixture(ContinuousDistribution):
         """
         return self._log_tail_sum(x, "log_sf", "sf")
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def _solve(self, p: float, q: float) -> float:
         """Solve ``F(x) = p`` (``S(x) = q`` in the upper half) in the bracket.
 
@@ -271,6 +294,8 @@ class Mixture(ContinuousDistribution):
             return _bracket_and_solve(residual, low, high)
         return brent_increasing(residual, low, high, residual(low), residual(high))
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the mixture quantile by bracketed Brent iteration.
 
@@ -287,6 +312,9 @@ class Mixture(ContinuousDistribution):
             return min(values) if p == 0.0 else max(values)
         return self._solve(p, 1.0 - p)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
     def isf(self, probability: float) -> float:
         """Return the mixture inverse survival function ``S(x) = q``.
 
@@ -303,6 +331,8 @@ class Mixture(ContinuousDistribution):
         return self._solve(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def mean(self) -> float:
         """Return ``sum w_i mu_i`` (``nan``/``inf`` propagate).
 
@@ -316,6 +346,8 @@ class Mixture(ContinuousDistribution):
         return math.fsum(w * float(c.mean) for w, c in self._pairs())
 
     @property
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def variance(self) -> float:
         """Return ``sum w_i (sigma_i^2 + (mu_i - mu)^2)``.
 
@@ -334,6 +366,8 @@ class Mixture(ContinuousDistribution):
             for w, c in self._pairs()
         )
 
+    @_equation("EQ-DIST-MIXTURE-002")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def _central_moment(self, order: int) -> float:
         """Return ``E[(X - mu)^order]`` from the component moments (orders 3, 4).
 
@@ -379,6 +413,8 @@ class Mixture(ContinuousDistribution):
             terms.append(weight * value)
         return math.fsum(terms)
 
+    @_equation("EQ-DIST-MIXTURE-002")
+    @_source("REF-MCLACHLAN-PEEL-2000", where="Chapter 1", relation="background")
     def _standardized_moment(self, order: int) -> float:
         """Return ``E[(X - mu)^order] / sigma^order`` from the central moment.
 
@@ -393,6 +429,10 @@ class Mixture(ContinuousDistribution):
         return self._central_moment(order) / math.pow(variance, 0.5 * order)
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_equation("EQ-DIST-MIXTURE-002")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
     def entropy(self) -> float:
         """Return ``-int f log f`` by adaptive quadrature in ``x``.
 
@@ -448,6 +488,8 @@ class Mixture(ContinuousDistribution):
             pieces.append(result.value)
         return math.fsum(pieces)
 
+    @_equation("EQ-DIST-MIXTURE-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -486,6 +528,7 @@ class Mixture(ContinuousDistribution):
         return tuple(draws)
 
 
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _bracket_and_solve(
     residual: Callable[[float], float], low: float, high: float
 ) -> float:

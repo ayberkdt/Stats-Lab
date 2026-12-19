@@ -13,6 +13,8 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -33,6 +35,9 @@ from uncertis.stats.multivariate._support import (
 )
 
 
+@_equation("EQ-NUM-MVLGAMMA-001")
+@_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
+@_source("REF-NIST-DLMF-MATRIX-ARGUMENT", where="Section 35.3", relation="background")
 def multivariate_log_gamma(a: float, dimension: int) -> float:
     """Return the multivariate log-gamma function ``log Gamma_p(a)``.
 
@@ -69,6 +74,7 @@ def multivariate_log_gamma(a: float, dimension: int) -> float:
     )
 
 
+@_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
 def _checked_dof(dof: object, dimension: int) -> float:
     """Validate real degrees of freedom ``nu > p - 1``.
 
@@ -93,6 +99,7 @@ def _checked_dof(dof: object, dimension: int) -> float:
     return nu
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _checked_argument(
     value: Iterable[Iterable[object]], dimension: int
 ) -> tuple[Matrix, Matrix] | None:
@@ -125,6 +132,9 @@ def _checked_argument(
         return None
 
 
+@_equation("EQ-DIST-WISH-003")
+@_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def _bartlett_factor(dimension: int, dof: float, generator: random.Random) -> Matrix:
     """Draw the lower Bartlett factor ``A`` with ``A A' ~ Wishart_p(I, nu)``.
 
@@ -173,6 +183,8 @@ class Wishart:
     dof: float
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-WISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the scale matrix and the degrees of freedom.
 
@@ -191,6 +203,8 @@ class Wishart:
         object.__setattr__(self, "_cholesky", lower)
 
     @property
+    @_equation("EQ-DIST-WISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
     def dimension(self) -> int:
         """Return the matrix order ``p``.
 
@@ -200,6 +214,10 @@ class Wishart:
         """
         return len(self.scale)
 
+    @_equation("EQ-DIST-WISH-001")
+    @_equation("EQ-NUM-MVLGAMMA-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the Wishart log-density at a symmetric matrix.
 
@@ -241,6 +259,8 @@ class Wishart:
             )
         )
 
+    @_equation("EQ-DIST-WISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
     def pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the Wishart density at a symmetric matrix.
 
@@ -264,6 +284,8 @@ class Wishart:
         return math.exp(self.log_pdf(value))
 
     @property
+    @_equation("EQ-DIST-WISH-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def mean(self) -> Matrix:
         """Return ``E[W] = nu S``.
 
@@ -274,6 +296,8 @@ class Wishart:
         return scaled(self.scale, self.dof)
 
     @property
+    @_equation("EQ-DIST-WISH-002")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def mode(self) -> Matrix:
         """Return ``(nu - p - 1) S`` for ``nu >= p + 1`` and ``nan`` otherwise.
 
@@ -289,6 +313,9 @@ class Wishart:
             return nan_matrix(self.dimension)
         return scaled(self.scale, excess)
 
+    @_equation("EQ-DIST-WISH-003")
+    @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
+    @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Matrix, ...]:
@@ -345,6 +372,8 @@ class InverseWishart:
     dof: float
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-IWISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
     def __post_init__(self) -> None:
         """Validate the scale matrix and the degrees of freedom.
 
@@ -363,6 +392,8 @@ class InverseWishart:
         object.__setattr__(self, "_cholesky", lower)
 
     @property
+    @_equation("EQ-DIST-IWISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
     def dimension(self) -> int:
         """Return the matrix order ``p``.
 
@@ -372,6 +403,10 @@ class InverseWishart:
         """
         return len(self.scale)
 
+    @_equation("EQ-DIST-IWISH-001")
+    @_equation("EQ-NUM-MVLGAMMA-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the inverse-Wishart log-density at a symmetric matrix.
 
@@ -412,6 +447,8 @@ class InverseWishart:
             )
         )
 
+    @_equation("EQ-DIST-IWISH-001")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
     def pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the inverse-Wishart density at a symmetric matrix.
 
@@ -435,6 +472,8 @@ class InverseWishart:
         return math.exp(self.log_pdf(value))
 
     @property
+    @_equation("EQ-DIST-IWISH-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
     def mean(self) -> Matrix:
         """Return ``Psi / (nu - p - 1)`` for ``nu > p + 1``.
 
@@ -451,6 +490,8 @@ class InverseWishart:
         return divergent_matrix(self.dimension)
 
     @property
+    @_equation("EQ-DIST-IWISH-002")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
     def mode(self) -> Matrix:
         """Return the mode ``Psi / (nu + p + 1)``.
 
@@ -460,6 +501,10 @@ class InverseWishart:
         """
         return scaled(self.scale, 1.0 / (self.dof + self.dimension + 1.0))
 
+    @_equation("EQ-DIST-IWISH-003")
+    @_equation("EQ-DIST-WISH-003")
+    @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
+    @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Matrix, ...]:

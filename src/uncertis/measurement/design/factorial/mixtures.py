@@ -25,6 +25,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import householder_qr
 
@@ -34,6 +36,7 @@ MODELS = ("linear", "quadratic", "special_cubic", "cubic")
 """Scheffe model names in order of increasing terms."""
 
 
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def _check_components(q: int) -> None:
     """Validate the number of mixture components.
 
@@ -54,6 +57,7 @@ def _check_components(q: int) -> None:
         raise ValueError("a mixture needs at least two components")
 
 
+@_equation("EQ-MEAS-DOE-008")
 def _compositions(total: int, parts: int) -> list[tuple[int, ...]]:
     """List the non-negative integer compositions of ``total`` into ``parts``.
 
@@ -76,6 +80,8 @@ def _compositions(total: int, parts: int) -> list[tuple[int, ...]]:
     return out
 
 
+@_equation("EQ-MEAS-DOE-008")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def simplex_lattice(components: int, degree: int) -> tuple[Row, ...]:
     """Return the ``{q, m}`` simplex-lattice design.
 
@@ -107,6 +113,9 @@ def simplex_lattice(components: int, degree: int) -> tuple[Row, ...]:
     )
 
 
+@_equation("EQ-MEAS-DOE-008")
+@_source("REF-CORNELL-2002", where=None, relation="background")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def simplex_centroid(components: int) -> tuple[Row, ...]:
     """Return the simplex-centroid design.
 
@@ -134,6 +143,8 @@ def simplex_centroid(components: int) -> tuple[Row, ...]:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-DOE-008")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def check_mixture(rows: Sequence[Sequence[float]], *, tolerance: float = 1e-12) -> None:
     """Check that every row is a point of the simplex.
 
@@ -164,6 +175,8 @@ def check_mixture(rows: Sequence[Sequence[float]], *, tolerance: float = 1e-12) 
             raise ValueError(f"row {index} does not sum to one")
 
 
+@_equation("EQ-MEAS-DOE-008")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def pseudo_components(
     rows: Sequence[Sequence[float]], lower: Sequence[float]
 ) -> tuple[Row, ...]:
@@ -202,6 +215,8 @@ def pseudo_components(
     )
 
 
+@_equation("EQ-MEAS-DOE-009")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def scheffe_terms(components: int, model: str) -> tuple[str, ...]:
     """Return the term names of a Scheffe model.
 
@@ -246,6 +261,8 @@ def scheffe_terms(components: int, model: str) -> tuple[str, ...]:
     return tuple(names)
 
 
+@_equation("EQ-MEAS-DOE-009")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def scheffe_matrix(rows: Sequence[Sequence[float]], model: str) -> tuple[Row, ...]:
     """Return the model matrix of a Scheffe polynomial.
 
@@ -312,6 +329,8 @@ class ScheffeFit:
     residual_variance: float
     fitted: tuple[float, ...]
 
+    @_equation("EQ-MEAS-DOE-009")
+    @_source("REF-SCHEFFE-1958", where=None, relation="background")
     def predict(self, point: Sequence[float]) -> float:
         """Return the fitted response at a mixture point.
 
@@ -329,6 +348,8 @@ class ScheffeFit:
         return math.fsum(b * v for b, v in zip(self.coefficients, row, strict=True))
 
 
+@_equation("EQ-MEAS-DOE-009")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def fit_scheffe(
     rows: Sequence[Sequence[float]], response: Sequence[float], model: str = "quadratic"
 ) -> ScheffeFit:

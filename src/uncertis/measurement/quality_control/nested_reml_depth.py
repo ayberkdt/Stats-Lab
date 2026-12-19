@@ -46,6 +46,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.numerics.linalg import cholesky, inverse_spd
@@ -87,6 +89,7 @@ class _Group:
     units: list[list[list[int]]]
 
 
+@_equation("EQ-MEAS-MSA-075")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -109,6 +112,7 @@ def _level(level: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _is_list(node: object) -> bool:
     """Return whether a node is a list or a tuple.
 
@@ -125,6 +129,7 @@ def _is_list(node: object) -> bool:
     return isinstance(node, (list, tuple))
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _depth(y: Any) -> int:
     """Return the nesting depth of a layout read along its first elements.
 
@@ -151,6 +156,7 @@ def _depth(y: Any) -> int:
     return depth
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _build(
     node: Any,
     remaining: int,
@@ -193,6 +199,7 @@ def _build(
     return tree
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _layout(y: Any) -> tuple[list[_Group], int]:
     """Normalise a nested array of any depth to groups.
 
@@ -229,6 +236,7 @@ def _layout(y: Any) -> tuple[list[_Group], int]:
     return groups, stages
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _names(stages: int) -> tuple[str, ...]:
     """Return the component names from the top stage down.
 
@@ -245,6 +253,7 @@ def _names(stages: int) -> tuple[str, ...]:
     return tuple(f"stage {k}" for k in range(1, stages)) + ("repeatability",)
 
 
+@_equation("EQ-MEAS-MSA-073")
 def _check_variances(variances: Sequence[float], stages: int) -> list[float]:
     """Validate the variance vector of a layout.
 
@@ -271,6 +280,8 @@ def _check_variances(variances: Sequence[float], stages: int) -> list[float]:
     return v
 
 
+@_equation("EQ-MEAS-MSA-073")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _apply_effect(
     summary: tuple[float, float, float, float], sigma: float
 ) -> tuple[float, float, float, float]:
@@ -300,6 +311,8 @@ def _apply_effect(
     return q / h, t / h, quad - sigma * t * t / h, ld + math.log(h)
 
 
+@_equation("EQ-MEAS-MSA-073")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _summary(
     node: Any, remaining: int, var: Sequence[float], stages: int
 ) -> tuple[float, float, float, float]:
@@ -339,6 +352,8 @@ def _summary(
     return _apply_effect(base, var[stage - 1])
 
 
+@_equation("EQ-MEAS-MSA-073")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _loglik(groups: list[_Group], var: Sequence[float], stages: int) -> float:
     """Evaluate the restricted log-likelihood by the recursion over the tree.
 
@@ -373,6 +388,8 @@ def _loglik(groups: list[_Group], var: Sequence[float], stages: int) -> float:
     )
 
 
+@_equation("EQ-MEAS-MSA-073")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_depth_restricted_loglik(y: Any, variances: Sequence[float]) -> float:
     """Return the restricted log-likelihood of a nested layout of any depth.
 
@@ -398,6 +415,7 @@ def nested_depth_restricted_loglik(y: Any, variances: Sequence[float]) -> float:
     return _loglik(groups, _check_variances(variances, stages), stages)
 
 
+@_equation("EQ-MEAS-MSA-074")
 def _group_block(
     g: _Group, var: Sequence[float]
 ) -> tuple[list[list[float]], list[float]]:
@@ -431,6 +449,8 @@ def _group_block(
     return inv, [math.fsum(row) for row in inv]
 
 
+@_equation("EQ-MEAS-MSA-074")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _score_information(
     groups: list[_Group], var: Sequence[float], stages: int
 ) -> tuple[list[float], list[list[float]]]:
@@ -509,6 +529,8 @@ def _score_information(
     return score, info
 
 
+@_equation("EQ-MEAS-MSA-074")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_depth_score_information(
     y: Any, variances: Sequence[float]
 ) -> tuple[list[float], list[list[float]]]:
@@ -594,6 +616,7 @@ class NestedDepthFit:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-075")
 def _start(groups: list[_Group], stages: int) -> list[float]:
     """Return starting variances from the pooled within-cell variance.
 
@@ -630,6 +653,8 @@ def _start(groups: list[_Group], stages: int) -> list[float]:
     return [rest] * (stages - 1) + [e0]
 
 
+@_equation("EQ-MEAS-MSA-075")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _solve_free(
     groups: list[_Group],
     stages: int,
@@ -705,6 +730,7 @@ def _solve_free(
     return var, _MAX_ITER, False, hit
 
 
+@_equation("EQ-MEAS-MSA-075")
 def _require_identified(info: list[list[float]]) -> None:
     """Refuse an information matrix that is singular to working precision.
 
@@ -730,6 +756,10 @@ def _require_identified(info: list[list[float]]) -> None:
             raise ValueError("the information matrix is singular")
 
 
+@_equation("EQ-MEAS-MSA-073")
+@_equation("EQ-MEAS-MSA-074")
+@_equation("EQ-MEAS-MSA-075")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def fit_nested_depth_reml(y: Any, *, level: float = 0.95) -> NestedDepthFit:
     """Fit an unbalanced nested layout of any depth by REML.
 
@@ -903,6 +933,7 @@ class NestedDepthStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-076")
 def _shape_depth(sizes: Any) -> int:
     """Return the depth of a nested list of reading counts.
 
@@ -931,6 +962,7 @@ def _shape_depth(sizes: Any) -> int:
     return depth
 
 
+@_equation("EQ-MEAS-MSA-076")
 def _draw(
     shape: Any,
     stage: int,
@@ -970,6 +1002,8 @@ def _draw(
     return [_draw(c, stage + 1, offset, sd, rng, base) for c in shape]
 
 
+@_equation("EQ-MEAS-MSA-076")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_depth_reml_study(
     sizes: Any,
     variances: Sequence[float],

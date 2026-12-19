@@ -22,6 +22,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -54,6 +56,11 @@ class _Prepared:
     names: tuple[str, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _predictor_rows(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     column_names: Sequence[str] | None,
@@ -85,6 +92,12 @@ def _predictor_rows(
     return rows, names
 
 
+@_equation("EQ-PEN-STD-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2",
+    relation="background",
+)
 def _prepare(
     rows: Matrix,
     names: tuple[str, ...],
@@ -129,6 +142,11 @@ def _prepare(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative(value: object, name: str) -> float:
     """Validate a finite non-negative penalty.
 
@@ -142,6 +160,12 @@ def _non_negative(value: object, name: str) -> float:
     return checked
 
 
+@_equation("EQ-PEN-STD-001")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 3.4",
+    relation="background",
+)
 def _original_scale(prepared: _Prepared, standardized: Vector) -> tuple[float, Vector]:
     """Map standardized coefficients back to the intercept and raw slopes.
 
@@ -156,6 +180,11 @@ def _original_scale(prepared: _Prepared, standardized: Vector) -> tuple[float, V
     return intercept, slopes
 
 
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 3.2",
+    relation="background",
+)
 def _linear_predict(
     intercept: float, slopes: Vector, rows: Iterable[Iterable[object]]
 ) -> Vector:
@@ -214,6 +243,12 @@ class RidgeResult:
     predictor_means: Vector
     predictor_scales: Vector
 
+    @_equation("EQ-PEN-RIDGE-001")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 3.4.1",
+        relation="background",
+    )
     def predict(self, rows: Iterable[Iterable[object]]) -> Vector:
         """Return ``b0 + x' b`` at new predictor rows (no intercept column).
 
@@ -236,6 +271,15 @@ class RidgeResult:
         return _linear_predict(self.intercept, self.coefficients, rows)
 
 
+@_equation("EQ-LINALG-009")
+@_equation("EQ-PEN-RIDGE-001")
+@_equation("EQ-PEN-STD-001")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 3.4.1",
+    relation="background",
+)
+@_source("REF-HOERL-KENNARD-1970", where=None, relation="background")
 def fit_ridge(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -375,6 +419,7 @@ class ElasticNetResult:
     predictor_scales: Vector
 
     @property
+    @_source("REF-TIBSHIRANI-1996", where=None, relation="background")
     def active_set(self) -> tuple[str, ...]:
         """Return the names of predictors with non-zero coefficients.
 
@@ -391,6 +436,12 @@ class ElasticNetResult:
             if value != 0.0
         )
 
+    @_equation("EQ-PEN-EN-001")
+    @_source(
+        "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+        where="Section 2",
+        relation="background",
+    )
     def predict(self, rows: Iterable[Iterable[object]]) -> Vector:
         """Return ``b0 + x' b`` at new predictor rows (no intercept column).
 
@@ -413,6 +464,12 @@ class ElasticNetResult:
         return _linear_predict(self.intercept, self.coefficients, rows)
 
 
+@_equation("EQ-PEN-EN-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2.1",
+    relation="background",
+)
 def _soft_threshold(value: float, threshold: float) -> float:
     """Return ``S(z, gamma) = sign(z) max(|z| - gamma, 0)``.
 
@@ -427,6 +484,12 @@ def _soft_threshold(value: float, threshold: float) -> float:
     return 0.0
 
 
+@_equation("EQ-PEN-EN-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2",
+    relation="background",
+)
 def _coordinate_descent(
     prepared: _Prepared,
     lam: float,
@@ -483,6 +546,7 @@ def _coordinate_descent(
     return tuple(beta), sweeps, converged, objective
 
 
+@_source("REF-ZOU-HASTIE-2005", where=None, relation="background")
 def _validate_alpha(alpha: object) -> float:
     """Validate the elastic-net mixing parameter.
 
@@ -496,6 +560,11 @@ def _validate_alpha(alpha: object) -> float:
     return checked
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_iterations(
     max_iterations: object, tolerance: object
 ) -> tuple[int, float]:
@@ -515,6 +584,12 @@ def _validate_iterations(
     return max_iterations, tol
 
 
+@_equation("EQ-PEN-KKT-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2.5",
+    relation="background",
+)
 def _penalty_max(prepared: _Prepared, alpha: float) -> float:
     """Return the smallest penalty at which every coefficient is zero.
 
@@ -537,6 +612,7 @@ def _penalty_max(prepared: _Prepared, alpha: float) -> float:
     )
 
 
+@_equation("EQ-PEN-STD-001")
 def _result(
     prepared: _Prepared,
     standardized: Vector,
@@ -568,6 +644,16 @@ def _result(
     )
 
 
+@_equation("EQ-PEN-EN-001")
+@_equation("EQ-PEN-KKT-001")
+@_equation("EQ-PEN-STD-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2",
+    relation="background",
+)
+@_source("REF-TIBSHIRANI-1996", where=None, relation="background")
+@_source("REF-ZOU-HASTIE-2005", where=None, relation="background")
 def fit_elastic_net(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -634,6 +720,11 @@ def fit_elastic_net(
     return _result(prepared, beta, lam, mix, sweeps, converged, objective)
 
 
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2.5",
+    relation="background",
+)
 def _penalty_grid(
     prepared: _Prepared,
     alpha: float,
@@ -667,6 +758,11 @@ def _penalty_grid(
     return tuple(top * ratio ** (k / (n_penalties - 1)) for k in range(n_penalties))
 
 
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2.5",
+    relation="background",
+)
 def _path(
     prepared: _Prepared,
     alpha: float,
@@ -697,6 +793,13 @@ def _path(
     return tuple(fits)
 
 
+@_equation("EQ-PEN-EN-001")
+@_equation("EQ-PEN-KKT-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 2.5",
+    relation="background",
+)
 def elastic_net_path(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -795,6 +898,13 @@ class CrossValidationResult:
     one_standard_error: ElasticNetResult
 
 
+@_equation("EQ-PEN-CV-001")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 7.10",
+    relation="background",
+)
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def kfold_assignment(
     size: int, folds: int, seed: int | RandomStream | None = 0
 ) -> tuple[int, ...]:
@@ -839,6 +949,18 @@ def kfold_assignment(
     return tuple(labels)
 
 
+@_equation("EQ-PEN-CV-001")
+@_equation("EQ-PEN-EN-001")
+@_source(
+    "REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010",
+    where="Section 3",
+    relation="background",
+)
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 7.10",
+    relation="background",
+)
 def cross_validate_elastic_net(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

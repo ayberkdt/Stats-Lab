@@ -28,6 +28,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from dataclasses import replace as dataclass_replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -52,6 +54,11 @@ Vector = tuple[float, ...]
 _CRITERIA = ("aic", "bic", "hq", "fpe")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _rows(data: Sequence[Sequence[float]]) -> tuple[Vector, ...]:
     """Validate a ``n x K`` data matrix given as rows.
 
@@ -79,6 +86,8 @@ def _rows(data: Sequence[Sequence[float]]) -> tuple[Vector, ...]:
     return rows
 
 
+@_equation("EQ-TS-VAR-001")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
 def _regression(
     rows: Sequence[Vector], order: int, start: int, include_constant: bool
 ) -> tuple[list[list[float]], list[Vector]]:
@@ -111,6 +120,8 @@ def _regression(
     return regressors, responses
 
 
+@_equation("EQ-TS-VAR-001")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
 def _least_squares(
     regressors: Sequence[Sequence[float]], responses: Sequence[Vector]
 ) -> tuple[list[list[float]], Matrix | None, list[Vector]]:
@@ -164,6 +175,8 @@ def _least_squares(
     return coefficients, inverse, residuals
 
 
+@_equation("EQ-TS-VAR-001")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
 def _cross_product(residuals: Sequence[Vector], divisor: float) -> Matrix:
     """Return ``U' U / divisor``.
 
@@ -323,6 +336,7 @@ class VARFit:
     include_constant: bool
 
     @property
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def dimension(self) -> int:
         """Return the number of variables ``K``.
 
@@ -333,6 +347,7 @@ class VARFit:
         return len(self.names)
 
     @property
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
     def nobs(self) -> int:
         """Return the number of equations per variable ``T = n - p``.
 
@@ -342,6 +357,8 @@ class VARFit:
         """
         return len(self.residuals)
 
+    @_equation("EQ-TS-VAR-003")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def companion_matrix(self) -> Matrix:
         """Return the ``Kp x Kp`` companion matrix of ``A_1..A_p``.
 
@@ -366,6 +383,9 @@ class VARFit:
             rows[i][i - k] = 1.0
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-TS-VAR-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def eigenvalues(self) -> tuple[complex, ...]:
         """Return the companion eigenvalues, largest modulus first.
 
@@ -382,6 +402,8 @@ class VARFit:
         """
         return _eigenvalues(self.companion_matrix())
 
+    @_equation("EQ-TS-VAR-003")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def is_stable(self) -> bool:
         """Return whether every companion eigenvalue has modulus below one.
 
@@ -394,6 +416,8 @@ class VARFit:
         """
         return all(abs(value) < 1.0 for value in self.eigenvalues())
 
+    @_equation("EQ-TS-VAR-004")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def ma_coefficients(self, horizon: int) -> tuple[Matrix, ...]:
         """Return ``Phi_0..Phi_H`` of the moving-average representation.
 
@@ -429,6 +453,8 @@ class VARFit:
             phis.append(tuple(tuple(row) for row in total))
         return tuple(phis)
 
+    @_equation("EQ-TS-VAR-004")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def impulse_response(
         self, horizon: int, *, orthogonalized: bool = True
     ) -> tuple[Matrix, ...]:
@@ -463,6 +489,14 @@ class VARFit:
         factor = cholesky(self.residual_covariance)
         return tuple(matmul(phi, factor) for phi in phis)
 
+    @_equation("EQ-TS-VAR-004")
+    @_equation("EQ-TS-VAR-008")
+    @_equation("EQ-TS-VAR-009")
+    @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 13", relation="background")
+    @_source("REF-HALL-1992", where=None, relation="background")
+    @_source("REF-KILIAN-1998", where=None, relation="background")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
+    @_source("REF-RUNKLE-1987", where=None, relation="background")
     def impulse_response_bands(
         self,
         horizon: int,
@@ -653,6 +687,8 @@ class VARFit:
             interval=interval,
         )
 
+    @_equation("EQ-TS-VAR-003")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def _process_mean(self) -> Vector | None:
         """Return ``mu = (I - A_1 - ... - A_p)^-1 nu``, or ``None`` if unavailable.
 
@@ -679,6 +715,8 @@ class VARFit:
         except (ValueError, ArithmeticError):
             return None
 
+    @_equation("EQ-TS-VAR-009")
+    @_source("REF-KILIAN-1998", where=None, relation="background")
     def _bias_corrected(
         self, coefficients: tuple[Matrix, ...], bias: tuple[Matrix, ...]
     ) -> tuple[Matrix, ...]:
@@ -710,6 +748,8 @@ class VARFit:
             steps -= 1
         return coefficients
 
+    @_equation("EQ-TS-VAR-005")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def fevd(self, horizon: int) -> tuple[Matrix, ...]:
         """Return the forecast-error variance decomposition for ``h = 1..H``.
 
@@ -752,6 +792,8 @@ class VARFit:
             )
         return tuple(shares)
 
+    @_equation("EQ-TS-VAR-007")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
     def forecast(self, steps: int, *, level: float = 0.95) -> VARForecast:
         """Forecast ``H`` steps ahead with Gaussian intervals.
 
@@ -814,6 +856,10 @@ class VARFit:
         )
         return VARForecast(tuple(means), tuple(mse), lower, upper, coverage)
 
+    @_equation("EQ-INF-DIST-CHI2-001")
+    @_equation("EQ-TS-VAR-006")
+    @_source("REF-GRANGER-1969", where=None, relation="background")
+    @_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
     def granger_causality(
         self, caused: int | Sequence[int], causing: int | Sequence[int]
     ) -> GrangerCausalityResult:
@@ -886,6 +932,11 @@ class VARFit:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _indices(value: int | Sequence[int], k: int, name: str) -> tuple[int, ...]:
     """Validate variable indices.
 
@@ -912,6 +963,11 @@ def _indices(value: int | Sequence[int], k: int, name: str) -> tuple[int, ...]:
     return indices
 
 
+@_equation("EQ-TS-VAR-002")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-HANNAN-QUINN-1979", where=None, relation="background")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 4", relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def _criteria(
     log_det: float, order: int, k: int, t: int, constant: int
 ) -> tuple[float, float, float, float]:
@@ -944,6 +1000,9 @@ def _criteria(
     return aic, bic, hq, fpe
 
 
+@_equation("EQ-TS-VAR-001")
+@_equation("EQ-TS-VAR-002")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 3", relation="background")
 def fit_var(
     data: Sequence[Sequence[float]],
     order: int,
@@ -1071,6 +1130,12 @@ class VAROrderSelection:
     nobs: int
 
 
+@_equation("EQ-TS-VAR-001")
+@_equation("EQ-TS-VAR-002")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-HANNAN-QUINN-1979", where=None, relation="background")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 4", relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def select_var_order(
     data: Sequence[Sequence[float]],
     max_order: int,
@@ -1139,6 +1204,9 @@ def select_var_order(
     )
 
 
+@_equation("EQ-TS-VAR-001")
+@_equation("EQ-TS-VAR-003")
+@_source("REF-LUTKEPOHL-2005", where="Chapter 2", relation="background")
 def simulate_var(
     coefficients: Sequence[Sequence[Sequence[float]]],
     covariance: Sequence[Sequence[float]],

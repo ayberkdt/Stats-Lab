@@ -12,6 +12,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.design import (
     ApproximateDesign,
     Basis,
@@ -37,6 +39,7 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def _scalar_points(design: ApproximateDesign) -> list[float]:
     """Return the support of a one-factor design as floats.
 
@@ -59,6 +62,11 @@ def _scalar_points(design: ApproximateDesign) -> list[float]:
 
 
 @themed
+@_equation("EQ-OED-INFO-001")
+@_equation("EQ-OED-KW-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_optimal_design(
     design: ApproximateDesign,
     basis: Basis,
@@ -179,6 +187,11 @@ def plot_optimal_design(
 
 
 @themed
+@_equation("EQ-OED-EIG-001")
+@_equation("EQ-OED-GREEDY-001")
+@_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
+@_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_greedy_design(
     result: GreedyDesignResult,
     candidates: Sequence[float],

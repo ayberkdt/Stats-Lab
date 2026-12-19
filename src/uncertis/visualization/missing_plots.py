@@ -19,6 +19,8 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.descriptive import quantiles
 from uncertis.stats.inference import MissingPattern, MultipleImputation, PooledEstimate
 from uncertis.visualization._layout import halo, wrapped_title_block
@@ -37,6 +39,7 @@ _MAX_PATTERNS = 12
 _GOLDEN = 0.6180339887498949
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _names(names: Sequence[str] | None, count: int) -> list[str]:
     """Return variable names, checking their number.
 
@@ -52,6 +55,9 @@ def _names(names: Sequence[str] | None, count: int) -> list[str]:
 
 
 @themed
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def plot_missing_pattern(
     pattern: MissingPattern,
     *,
@@ -165,6 +171,7 @@ def plot_missing_pattern(
     return axes
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _is_missing(value: object) -> bool:
     """Return whether an entry is ``None`` or ``nan``.
 
@@ -175,6 +182,8 @@ def _is_missing(value: object) -> bool:
     return value is None or (isinstance(value, float) and math.isnan(value))
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _strip(
     axes: Any, values: Sequence[float], y: float, colour: str, offset: int
 ) -> tuple[float, float, float, float, float]:
@@ -202,6 +211,11 @@ def _strip(
 
 
 @themed
+@_equation("EQ-MISS-006")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-RUBIN-1987", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def plot_imputation_diagnostic(
     rows: Iterable[Iterable[object]],
     imputation: MultipleImputation,
@@ -319,6 +333,7 @@ def plot_imputation_diagnostic(
     return figure
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _verb(count: int, singular: str, plural: str) -> str:
     """Return the verb form agreeing with ``count`` subjects.
 
@@ -329,6 +344,7 @@ def _verb(count: int, singular: str, plural: str) -> str:
     return singular if count == 1 else plural
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _join(items: Sequence[str]) -> str:
     """Join names as ``"a"``, ``"a and b"``, or ``"a, b and c"``.
 
@@ -339,6 +355,7 @@ def _join(items: Sequence[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _value_labels(
     axes: Any,
     rows: Sequence[tuple[float, float, float, float]],
@@ -386,6 +403,12 @@ def _value_labels(
 
 
 @themed
+@_equation("EQ-MISS-007")
+@_equation("EQ-MISS-008")
+@_source("REF-BARNARD-RUBIN-1999", where=None, relation="background")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-RUBIN-1987", where=None, relation="background")
 def plot_rubin_summary(
     pooled: PooledEstimate,
     *,

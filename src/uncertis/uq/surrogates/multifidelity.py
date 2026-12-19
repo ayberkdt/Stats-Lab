@@ -43,6 +43,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -57,6 +59,18 @@ from uncertis.uq.surrogates.pc_kriging import fit_universal_kriging
 _LOG_BOX = 25.0
 
 
+@_equation("EQ-SUR-GP-003")
+@_equation("EQ-SUR-GP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1; Section 2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports regression with a specified covariance and mean. The function "
+        "uses a fixed constant mean."
+    ),
+)
 def gaussian_process_from_hyperparameters(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -183,6 +197,11 @@ class RecursiveCoKriging:
     converged: bool = True
     likelihood_evaluations: int = 0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the level and scale-factor counts.
 
@@ -207,6 +226,7 @@ class RecursiveCoKriging:
         object.__setattr__(self, "scale_factors", factors)
 
     @property
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def level_count(self) -> int:
         """Return the number of fidelity levels ``s``.
 
@@ -217,6 +237,7 @@ class RecursiveCoKriging:
         return len(self.levels)
 
     @property
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def design_sizes(self) -> tuple[int, ...]:
         """Return the number of training runs of every level.
 
@@ -226,6 +247,9 @@ class RecursiveCoKriging:
         """
         return tuple(len(level.points) for level in self.levels)
 
+    @_equation("EQ-SUR-MF-001")
+    @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def level_predictions(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[tuple[float, float], ...]:
@@ -264,6 +288,9 @@ class RecursiveCoKriging:
             result.append((mean, variance))
         return tuple(result)
 
+    @_equation("EQ-SUR-MF-001")
+    @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def predict_with_variance(
         self,
         x: Sequence[float],
@@ -307,6 +334,8 @@ class RecursiveCoKriging:
             raise ValueError(f"level must lie in 1..{count}")
         return self.level_predictions(x, include_noise=include_noise)[index - 1]
 
+    @_equation("EQ-SUR-MF-001")
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean of the highest level at ``x``.
 
@@ -326,6 +355,7 @@ class RecursiveCoKriging:
         return self.predict_with_variance(x)[0]
 
 
+@_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
 def _nested_values(
     design: Sequence[Vector],
     lookup: dict[Vector, float],
@@ -366,6 +396,8 @@ class _LowerFidelityTrend:
 
     lookup: dict[Vector, float]
 
+    @_equation("EQ-SUR-MF-002")
+    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
     def __call__(self, x: Vector) -> Vector:
         """Return ``(1, z_(t-1)(x))`` for a point of the lower design.
 
@@ -382,6 +414,10 @@ class _LowerFidelityTrend:
         return (1.0, self.lookup[key])
 
 
+@_equation("EQ-SUR-MF-001")
+@_equation("EQ-SUR-MF-002")
+@_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
+@_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
 def fit_recursive_cokriging(
     designs: Sequence[Sequence[Sequence[float]]],
     responses: Sequence[Sequence[float]],

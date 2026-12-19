@@ -61,6 +61,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -69,6 +71,9 @@ from uncertis.uq.modeling import ProbabilisticModel
 _UNIT_MARGIN = 2.0**-52
 
 
+@_equation("EQ-SENS-FAST-003")
+@_source("REF-CUKIER-1973", where=None, relation="background")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def fast_sample_size(dimension: int, harmonics: int = 4) -> int:
     """Return the smallest curve length of extended FAST.
 
@@ -106,6 +111,9 @@ def fast_sample_size(dimension: int, harmonics: int = 4) -> int:
     return 4 * m * m * max(2 * d - 3, 1) + 1
 
 
+@_equation("EQ-SENS-FAST-003")
+@_source("REF-CUKIER-1973", where=None, relation="background")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def fast_frequencies(
     dimension: int, samples: int, harmonics: int = 4
 ) -> tuple[int, tuple[int, ...]]:
@@ -158,6 +166,8 @@ def fast_frequencies(
     return omega, tuple(1 + (k * (top - 1)) // (d - 2) for k in range(d - 1))
 
 
+@_equation("EQ-SENS-FAST-001")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def _triangle(phase: float) -> float:
     """Map a phase to ``1/2 + arcsin(sin(phase)) / pi`` inside ``(0, 1)``.
 
@@ -169,6 +179,7 @@ def _triangle(phase: float) -> float:
     return min(max(u, _UNIT_MARGIN), 1.0 - _UNIT_MARGIN)
 
 
+@_equation("EQ-SENS-FAST-002")
 def _tables(count: int) -> tuple[list[float], list[float]]:
     """Return ``cos`` and ``sin`` of ``2 pi m / count`` for ``m = 0..count-1``.
 
@@ -182,6 +193,8 @@ def _tables(count: int) -> tuple[list[float], list[float]]:
     )
 
 
+@_equation("EQ-SENS-FAST-002")
+@_source("REF-CUKIER-1973", where=None, relation="background")
 def _power(
     values: Sequence[float],
     harmonic: int,
@@ -204,6 +217,7 @@ def _power(
     return 2.0 * (a * a + b * b) / (n * n)
 
 
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def _spread(values: Sequence[float]) -> float:
     """Return the standard error ``s / sqrt(R)`` of the mean of ``R`` values.
 
@@ -260,6 +274,8 @@ class FastResult:
     variance: float
     quantity: str | None = None
 
+    @_equation("EQ-SENS-FAST-002")
+    @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, tuple[float, float]]:
         """Return ``input -> (first-order, total-effect)`` estimates.
 
@@ -276,6 +292,8 @@ class FastResult:
             }
         )
 
+    @_equation("EQ-SENS-FAST-002")
+    @_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending total-effect order.
 
@@ -328,6 +346,8 @@ class RBDFastResult:
     variance: float
     quantity: str | None = None
 
+    @_equation("EQ-SENS-RBD-001")
+    @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> first-order index``.
 
@@ -339,6 +359,8 @@ class RBDFastResult:
             dict(zip(self.input_names, self.first_order, strict=True))
         )
 
+    @_equation("EQ-SENS-RBD-001")
+    @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending first-order order.
 
@@ -353,6 +375,11 @@ class RBDFastResult:
 UnitFunction = Callable[[tuple[float, ...]], float]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked(function: UnitFunction) -> UnitFunction:
     """Wrap a unit-cube function so that a non-finite output is rejected.
 
@@ -375,6 +402,10 @@ def _checked(function: UnitFunction) -> UnitFunction:
     return wrapped
 
 
+@_equation("EQ-SENS-FAST-001")
+@_equation("EQ-SENS-FAST-002")
+@_source("REF-CUKIER-1973", where=None, relation="background")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def _extended_fast(
     function: UnitFunction,
     dimension: int,
@@ -440,6 +471,9 @@ def _extended_fast(
     return first, total, math.fsum(variances) / len(variances)
 
 
+@_equation("EQ-SENS-FAST-001")
+@_equation("EQ-SENS-FAST-003")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def _fast_result(
     names: tuple[str, ...],
     function: UnitFunction,
@@ -483,6 +517,11 @@ def _fast_result(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _marginals(
     marginals: Sequence[Any] | Mapping[str, Any], names: Sequence[str] | None
 ) -> tuple[tuple[str, ...], tuple[Any, ...]]:
@@ -515,6 +554,8 @@ def _marginals(
     return labels, laws
 
 
+@_equation("EQ-SAMP-INV-001")
+@_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
 def _through_quantiles(
     function: Callable[[tuple[float, ...]], float], laws: Sequence[Any]
 ) -> UnitFunction:
@@ -539,6 +580,12 @@ def _through_quantiles(
     return composed
 
 
+@_equation("EQ-SENS-FAST-001")
+@_equation("EQ-SENS-FAST-002")
+@_equation("EQ-SENS-FAST-003")
+@_source("REF-CUKIER-1973", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 5", relation="background")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def fast_indices(
     function: Callable[[tuple[float, ...]], float],
     marginals: Sequence[Any] | Mapping[str, Any],
@@ -597,6 +644,12 @@ def fast_indices(
     )
 
 
+@_equation("EQ-SENS-FAST-001")
+@_equation("EQ-SENS-FAST-002")
+@_equation("EQ-SENS-FAST-003")
+@_source("REF-CUKIER-1973", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 5", relation="background")
+@_source("REF-SALTELLI-TARANTOLA-CHAN-1999", where=None, relation="background")
 def fast_analysis(
     model: ProbabilisticModel,
     quantity: str,
@@ -676,6 +729,14 @@ def fast_analysis(
     )
 
 
+@_equation("EQ-SENS-RBD-001")
+@_equation("EQ-SENS-RBD-002")
+@_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
+@_source(
+    "REF-TISSOT-PRIEUR-2012",
+    where="Eqs. (21)–(23), (26) and (31)",
+    relation="background",
+)
 def _rbd(
     function: UnitFunction,
     dimension: int,
@@ -727,6 +788,14 @@ def _rbd(
     return reported, raw, variance
 
 
+@_equation("EQ-SENS-RBD-001")
+@_equation("EQ-SENS-RBD-002")
+@_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
+@_source(
+    "REF-TISSOT-PRIEUR-2012",
+    where="Eqs. (21)–(23) and (31)",
+    relation="background",
+)
 def _rbd_result(
     names: tuple[str, ...],
     function: UnitFunction,
@@ -783,6 +852,14 @@ def _rbd_result(
     )
 
 
+@_equation("EQ-SENS-RBD-001")
+@_equation("EQ-SENS-RBD-002")
+@_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
+@_source(
+    "REF-TISSOT-PRIEUR-2012",
+    where="Eqs. (21)–(23) and (31)",
+    relation="background",
+)
 def rbd_fast_indices(
     function: Callable[[tuple[float, ...]], float],
     marginals: Sequence[Any] | Mapping[str, Any],
@@ -841,6 +918,14 @@ def rbd_fast_indices(
     )
 
 
+@_equation("EQ-SENS-RBD-001")
+@_equation("EQ-SENS-RBD-002")
+@_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
+@_source(
+    "REF-TISSOT-PRIEUR-2012",
+    where="Eqs. (21)–(23) and (31)",
+    relation="background",
+)
 def rbd_fast_analysis(
     model: ProbabilisticModel,
     quantity: str,

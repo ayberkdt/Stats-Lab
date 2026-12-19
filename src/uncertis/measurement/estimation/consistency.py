@@ -32,6 +32,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.numerics.linalg import (
@@ -69,6 +71,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-FUS-007")
 def _dense(covariance: object, name: str = "covariance") -> Matrix:
     """Return a symmetric positive-definite covariance as a dense matrix.
 
@@ -101,6 +104,7 @@ def _dense(covariance: object, name: str = "covariance") -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-FUS-007")
 def _design(design: Sequence[Sequence[float]] | None, n: int) -> Matrix:
     """Validate the design matrix, defaulting to one common quantity.
 
@@ -128,6 +132,8 @@ def _design(design: Sequence[Sequence[float]] | None, n: int) -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def chi_square_quantile(probability: float, degrees_of_freedom: float) -> float:
     """Return the chi-square quantile by bisection on the upper tail.
 
@@ -209,6 +215,7 @@ class GlsFusion:
     diagonal_true_covariance: Matrix
 
 
+@_equation("EQ-MEAS-FUS-007")
 def _gls_core(z: Vector, a: Matrix, s: Matrix) -> tuple[Vector, Matrix, Matrix]:
     """Solve the GLS problem and return estimate, covariance and weights.
 
@@ -248,6 +255,9 @@ def _gls_core(z: Vector, a: Matrix, s: Matrix) -> tuple[Vector, Matrix, Matrix]:
     return estimate, cov, weights
 
 
+@_equation("EQ-MEAS-FUS-007")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-BIRGE-1932", where=None, relation="background")
 def gls_fusion(
     measurements: Sequence[float],
     covariance: object,
@@ -327,6 +337,9 @@ def gls_fusion(
     )
 
 
+@_equation("EQ-MEAS-FUS-007")
+@_equation("EQ-MEAS-OBS-001")
+@_equation("EQ-MEAS-SRC-001")
 def gls_fusion_from_source_graph(
     graph: SourceGraph,
     measurements: Sequence[float],
@@ -390,6 +403,8 @@ class InconsistencyScreen:
     flagged_residual: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-FUS-008")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def screen_inconsistent(
     measurements: Sequence[float],
     covariance: object,
@@ -506,6 +521,10 @@ class KalmanRun:
     filtered_covariances: tuple[Matrix, ...]
 
 
+@_equation("EQ-FILT-KF-001")
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-003")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where="Chapter 5", relation="background")
 def linear_kalman_filter(
     transition: Sequence[Sequence[float]],
     observation: Sequence[Sequence[float]],
@@ -599,6 +618,7 @@ def linear_kalman_filter(
     )
 
 
+@_equation("EQ-MEAS-FUS-009")
 def _quadratic_statistics(
     vectors: Sequence[Sequence[float]], covariances: Sequence[Sequence[Sequence[float]]]
 ) -> tuple[float, ...]:
@@ -632,6 +652,8 @@ def _quadratic_statistics(
     return tuple(stats)
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nis_statistics(
     innovations: Sequence[Sequence[float]],
     innovation_covariances: Sequence[Sequence[Sequence[float]]],
@@ -659,6 +681,8 @@ def nis_statistics(
     return _quadratic_statistics(innovations, innovation_covariances)
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_statistics(
     errors: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -724,6 +748,8 @@ class ConsistencyTest:
     suggested_effective_samples: float
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def normalized_statistics_test(
     statistics: Sequence[float],
     dimension: int,
@@ -796,6 +822,8 @@ def normalized_statistics_test(
     )
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nis_test(
     innovations: Sequence[Sequence[float]],
     innovation_covariances: Sequence[Sequence[Sequence[float]]],
@@ -831,6 +859,8 @@ def nis_test(
     )
 
 
+@_equation("EQ-MEAS-FUS-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_test(
     errors: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -898,6 +928,18 @@ class NuisanceElimination:
     relative_discrepancy: float | None
 
 
+@_equation("EQ-MEAS-FUS-010")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 1.3 and 3.2.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports block elimination through a Schur complement. "
+        "Information-matrix interpretation and nuisance parameterization are "
+        "separate."
+    ),
+)
 def eliminate_nuisance(
     information: Sequence[Sequence[float]],
     keep: Sequence[int],

@@ -67,6 +67,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -128,6 +130,7 @@ Criterion = Literal["local", "pseudo_bayesian"]
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-120")
 def _entropy_of_normal_tail(u: float) -> float:
     """Return the binary entropy of ``p = Phi(u)`` in nats.
 
@@ -144,6 +147,7 @@ def _entropy_of_normal_tail(u: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-DES-120")
 def _simpson(function: Callable[[float], float], lower: float, upper: float) -> float:
     """Return the composite Simpson integral over ``[lower, upper]``.
 
@@ -190,6 +194,7 @@ class TailEventGain:
     preposterior_sd: float
 
 
+@_equation("EQ-MEAS-DES-120")
 def _functional(coefficients: Sequence[float], width: int) -> Vector:
     """Validate the coefficient vector of the linear quantity.
 
@@ -205,6 +210,7 @@ def _functional(coefficients: Sequence[float], width: int) -> Vector:
     return a
 
 
+@_equation("EQ-MEAS-DES-120")
 def _quadratic(matrix: Matrix, a: Vector) -> float:
     """Return ``a' M a``.
 
@@ -217,6 +223,28 @@ def _quadratic(matrix: Matrix, a: Vector) -> float:
     )
 
 
+@_equation("EQ-MEAS-DES-120")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.4, Eq. (9); Section 6.7, p. 294",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports applying information to a predictive target. The closed-form "
+        "construction for this binary threshold model is separate."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 3, Definition 2 and Eqs. (7)-(10) (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives mutual information for an arbitrary target, which here is the "
+        "threshold indicator. Conditional Gaussian event probabilities and the "
+        "numerical integral are local."
+    ),
+)
 def tail_event_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -316,6 +344,18 @@ class TailGainEstimate:
     event_rate: float
 
 
+@_equation("EQ-MEAS-DES-121")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.4, Eq. (9); Section 6.7, p. 294",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives expected predictive relative entropy and related reliability "
+        "design context. The binary event and nested estimator are separate."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_tail_event_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -461,6 +501,8 @@ class TailDesignResult:
     indices: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-DES-122")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
 def best_tail_event_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,
@@ -570,6 +612,7 @@ class NonlinearForwardProblem:
     noise_variance: Callable[[Vector], float] | None = None
     gradient: Gradient | None = None
 
+    @_equation("EQ-MEAS-DES-123")
     def __post_init__(self) -> None:
         """Normalize the candidates and check the variance on them.
 
@@ -591,6 +634,7 @@ class NonlinearForwardProblem:
         for point in points:
             self.variance_at(point)
 
+    @_equation("EQ-MEAS-DES-123")
     def variance_at(self, point: Vector) -> float:
         """Return the noise variance at a point.
 
@@ -614,6 +658,7 @@ class NonlinearForwardProblem:
             raise ValueError("the noise variance must be positive and finite")
         return value
 
+    @_equation("EQ-MEAS-DES-123")
     def gradient_at(self, point: Vector, theta: Vector) -> Vector:
         """Return the gradient of the response in the parameters.
 
@@ -676,6 +721,7 @@ class _Context:
     width: int
 
 
+@_equation("EQ-MEAS-DES-123")
 def _context(
     problem: NonlinearForwardProblem,
     thetas: Sequence[Vector],
@@ -711,6 +757,7 @@ def _context(
     return _Context(tables, weights, precision, width)
 
 
+@_equation("EQ-MEAS-DES-123")
 def _criterion_value(context: _Context, chosen: Sequence[int]) -> Score:
     """Return the tiered mean log-determinant of the chosen runs.
 
@@ -739,6 +786,7 @@ def _criterion_value(context: _Context, chosen: Sequence[int]) -> Score:
     return (0, math.fsum(ridged) / len(ridged))
 
 
+@_equation("EQ-MEAS-DES-123")
 def _indices(problem: NonlinearForwardProblem, design: object) -> list[int]:
     """Return the candidate indices of the runs of a design.
 
@@ -761,6 +809,8 @@ def _indices(problem: NonlinearForwardProblem, design: object) -> list[int]:
     return [lookup[point] for point in points]
 
 
+@_equation("EQ-MEAS-DES-123")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def local_design_criterion(
     problem: NonlinearForwardProblem,
     design: Sequence[object] | ExactDesign,
@@ -798,6 +848,7 @@ def local_design_criterion(
     return value if tier == 1 else -math.inf
 
 
+@_equation("EQ-MEAS-DES-123")
 def _prior_draws(
     mean: Vector,
     prior_covariance: Sequence[Sequence[float]],
@@ -830,6 +881,18 @@ def _prior_draws(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-123")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 4.2, Eq. (16), p. 286",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the prior expectation of the log determinant of local "
+        "information plus prior precision."
+    ),
+)
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def pseudo_bayesian_design_criterion(
     problem: NonlinearForwardProblem,
     design: Sequence[object] | ExactDesign,
@@ -907,6 +970,7 @@ class NonlinearExchangeResult:
     evaluated: int
 
 
+@_equation("EQ-MEAS-DES-123")
 def _build_context(
     problem: NonlinearForwardProblem,
     kind: Criterion,
@@ -935,6 +999,19 @@ def _build_context(
     raise ValueError("criterion must be 'local' or 'pseudo_bayesian'")
 
 
+@_equation("EQ-MEAS-DES-015")
+@_equation("EQ-MEAS-DES-123")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 4.2 and 5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides nonlinear design criteria and computational design context. "
+        "The library's finite candidate exchange policy is local."
+    ),
+)
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def nonlinear_exchange_design(
     problem: NonlinearForwardProblem,
     runs: int,
@@ -1026,6 +1103,8 @@ def nonlinear_exchange_design(
     )
 
 
+@_equation("EQ-MEAS-DES-123")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def enumerate_nonlinear_design(
     problem: NonlinearForwardProblem,
     runs: int,

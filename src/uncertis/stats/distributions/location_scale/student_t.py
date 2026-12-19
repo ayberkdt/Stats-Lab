@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -75,6 +77,8 @@ class StudentT(ContinuousDistribution):
     mu: float = 0.0
     sigma: float = 1.0
 
+    @_equation("EQ-DIST-STT-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def __post_init__(self) -> None:
         """Validate degrees of freedom, location, and scale.
 
@@ -97,6 +101,8 @@ class StudentT(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-STT-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def support(self) -> RealSupport:
         """Return the entire real line.
 
@@ -106,6 +112,11 @@ class StudentT(ContinuousDistribution):
         """
         return RealSupport()
 
+    @_equation("EQ-DIST-STT-002")
+    @_equation("EQ-DIST-T-001")
+    @_equation("EQ-NUM-BETA-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _upper_standard_tail(self, magnitude: float) -> float:
         """Return ``P(T > |t|)`` for the standard t law.
 
@@ -156,6 +167,8 @@ class StudentT(ContinuousDistribution):
         )
         return math.exp(log_tail) if log_tail > -745.2 else 0.0
 
+    @_equation("EQ-DIST-STT-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def _standardized(self, x: float) -> float:
         """Validate ``x`` and return ``(x - mu) / sigma``.
 
@@ -175,6 +188,11 @@ class StudentT(ContinuousDistribution):
         """
         return (real_argument(x, name="x") - self.mu) / self.sigma
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-STT-001")
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the location-scale Student-t log-density.
 
@@ -222,6 +240,8 @@ class StudentT(ContinuousDistribution):
             - 0.5 * (self.nu + 1.0) * log_term
         )
 
+    @_equation("EQ-DIST-STT-001")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the location-scale Student-t density.
 
@@ -245,6 +265,9 @@ class StudentT(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-STT-002")
+    @_equation("EQ-DIST-T-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the Student-t CDF through the incomplete beta function.
 
@@ -270,6 +293,9 @@ class StudentT(ContinuousDistribution):
             return self._upper_standard_tail(-z)
         return 1.0 - self._upper_standard_tail(z)
 
+    @_equation("EQ-DIST-STT-002")
+    @_equation("EQ-DIST-T-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct Student-t survival function.
 
@@ -295,6 +321,9 @@ class StudentT(ContinuousDistribution):
             return self._upper_standard_tail(z)
         return 1.0 - self._upper_standard_tail(-z)
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the coordinate ``t = asinh(z)``.
 
@@ -325,6 +354,8 @@ class StudentT(ContinuousDistribution):
             maximum=SINH_LIMIT,
         )
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` for the lower tail through the beta relation.
 
@@ -355,6 +386,8 @@ class StudentT(ContinuousDistribution):
             return safe_log(value)
         return self._log_standard_tail(-z, value)
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` for the upper tail through the beta relation.
 
@@ -382,6 +415,8 @@ class StudentT(ContinuousDistribution):
             return safe_log(value)
         return self._log_standard_tail(z, value)
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_standard_tail(self, magnitude: float, value: float) -> float:
         """Return ``log P(T > |t|)`` for the standard t law, in log space.
 
@@ -419,6 +454,10 @@ class StudentT(ContinuousDistribution):
             return safe_log(value)
         return math.log(0.5) + result
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-STT-002")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the Student-t quantile by tail-aware numerical inversion.
 
@@ -446,6 +485,10 @@ class StudentT(ContinuousDistribution):
             return math.inf
         return self._invert(target, 1.0 - target)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -474,6 +517,8 @@ class StudentT(ContinuousDistribution):
         return self._invert(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-STT-003")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = mu`` for ``nu > 1``.
 
@@ -493,6 +538,8 @@ class StudentT(ContinuousDistribution):
         return self.mu
 
     @property
+    @_equation("EQ-DIST-STT-003")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def variance(self) -> float:
         """Return ``sigma^2 nu / (nu - 2)`` for ``nu > 2``.
 
@@ -523,6 +570,8 @@ class StudentT(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-STT-003")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def std(self) -> float:
         """Return ``sigma sqrt(nu / (nu - 2))`` for ``nu > 2``.
 
@@ -544,6 +593,8 @@ class StudentT(ContinuousDistribution):
         return self.sigma * math.sqrt(self.nu / (self.nu - 2.0))
 
     @property
+    @_equation("EQ-DIST-STT-005")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def skewness(self) -> float:
         """Return ``0`` for ``nu > 3`` and ``nan`` otherwise.
 
@@ -557,6 +608,8 @@ class StudentT(ContinuousDistribution):
         return 0.0 if self.nu > 3.0 else math.nan
 
     @property
+    @_equation("EQ-DIST-STT-005")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``6 / (nu - 4)`` for ``nu > 4``.
 
@@ -576,6 +629,9 @@ class StudentT(ContinuousDistribution):
         return math.inf if self.nu > 2.0 else math.nan
 
     @property
+    @_equation("EQ-DIST-STT-005")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy of the location-scale t law.
 
@@ -599,6 +655,10 @@ class StudentT(ContinuousDistribution):
             + math.log(self.sigma)
         )
 
+    @_equation("EQ-DIST-GAM-005")
+    @_equation("EQ-DIST-STT-004")
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

@@ -8,6 +8,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
 from uncertis.core._scalar import zero_failure_size
@@ -44,6 +46,7 @@ class ConfidenceInterval:
     confidence: float
     method: str
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
     def __post_init__(self) -> None:
         """Validate endpoints, confidence level, and method label.
 
@@ -69,6 +72,17 @@ class ConfidenceInterval:
         object.__setattr__(self, "confidence", confidence)
 
 
+@_equation("EQ-INF-CI-NMEAN-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 9.2.1, Example 9.2.1, p. 420",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the known-variance normal mean confidence interval by inversion "
+        "of its z test."
+    ),
+)
 def normal_mean_confidence_interval(
     values: Iterable[object],
     *,
@@ -125,6 +139,13 @@ def normal_mean_confidence_interval(
     )
 
 
+@_equation("EQ-INF-CI-WILSON-001")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def wilson_score_interval(
     successes: int,
     trials: int,
@@ -184,6 +205,19 @@ def wilson_score_interval(
     )
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-INF-CI-TMEAN-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 9.2.2, Example 9.2.10, pp. 429-430",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the normal sample mean pivot with unknown variance and its "
+        "inversion to the Student-t interval."
+    ),
+)
+@_source("REF-STUDENT-1908", where=None, relation="background")
 def student_t_mean_confidence_interval(
     values: Iterable[object],
     *,
@@ -235,6 +269,19 @@ def student_t_mean_confidence_interval(
     )
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 405-407, Eqs. (4)-(5) and p. 407, item (2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives central confidence limits by inversion of the two inclusive "
+        "binomial tails."
+    ),
+)
 def clopper_pearson_interval(
     successes: int,
     trials: int,
@@ -296,6 +343,19 @@ def clopper_pearson_interval(
     )
 
 
+@_equation("EQ-INF-CI-CP-002")
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), p. 406, Eqs. (4)-(5) and p. 407, item (2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives two tail inversions, either of which can be used alone at the "
+        "requested one-sided significance level."
+    ),
+)
 def clopper_pearson_bound(
     successes: int,
     trials: int,
@@ -382,6 +442,17 @@ def clopper_pearson_bound(
     )
 
 
+@_equation("EQ-INF-CI-ZERO-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eq. (4) and p. 407, item (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "At a count of zero the inversion reduces to a single binomial mass. "
+        "The minimum sample-size calculation follows by rearrangement."
+    ),
+)
 def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
     """Return the smallest ``n`` whose zero-failure upper bound is at most ``eps``.
 
@@ -441,6 +512,9 @@ def zero_failure_sample_size(confidence: float, violation_level: float) -> int:
     return zero_failure_size(level, epsilon)
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-OPT-BRENT-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _beta_quantile(probability: float, a: float, b: float) -> float:
     """Invert the regularized incomplete beta function by Brent's method.
 

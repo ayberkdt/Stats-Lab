@@ -29,6 +29,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
 from uncertis.numerics.optimize import brent_root, minimize_nelder_mead
@@ -55,6 +57,8 @@ _PROFILE_START_SHAPES = (0.25, 0.75, 1.5)
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-EVA-RL-001")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def _expm1_ratio(a: float, t: float) -> float:
     """Return ``r(a, t) = expm1(a t)/a`` with the limit ``t`` at ``a = 0``.
 
@@ -78,6 +82,8 @@ def _expm1_ratio(a: float, t: float) -> float:
     return math.expm1(product) / a
 
 
+@_equation("EQ-EVA-RL-002")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def _expm1_ratio_derivative(a: float, t: float) -> float:
     """Return ``d r(a, t)/da`` without cancellation near ``a = 0``.
 
@@ -109,6 +115,11 @@ def _expm1_ratio_derivative(a: float, t: float) -> float:
     return (product * math.exp(product) - math.expm1(product)) / (a * a)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_confidence(confidence: float) -> float:
     """Validate a two-sided confidence level strictly inside ``(0, 1)``.
 
@@ -131,6 +142,7 @@ def _require_confidence(confidence: float) -> float:
     return level
 
 
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def _require_return_period(return_period: float) -> float:
     """Validate a return period ``T > 1``.
 
@@ -153,6 +165,8 @@ def _require_return_period(return_period: float) -> float:
     return period
 
 
+@_equation("EQ-EVA-RL-002")
+@_source("REF-COLES-2001", where="Section 2.6", relation="background")
 def _quadratic(gradient: Sequence[float], covariance: Matrix) -> float:
     """Return ``g' V g`` for a gradient and a covariance matrix.
 
@@ -211,6 +225,8 @@ class ReturnLevel:
     method: str
 
 
+@_equation("EQ-EVA-RL-002")
+@_source("REF-COLES-2001", where="Section 2.6", relation="background")
 def _delta_return_level(
     period: float,
     level: float,
@@ -249,6 +265,8 @@ def _delta_return_level(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-EVA-BM-001")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def block_maxima(values: Iterable[float], block_size: int) -> tuple[float, ...]:
     """Return maxima of consecutive, non-overlapping blocks.
 
@@ -286,6 +304,8 @@ def block_maxima(values: Iterable[float], block_size: int) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-EVA-RL-001")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def gev_return_level(mu: float, sigma: float, xi: float, return_period: float) -> float:
     """Return the GEV return level ``z_T`` exceeded with probability ``1/T``.
 
@@ -317,6 +337,8 @@ def gev_return_level(mu: float, sigma: float, xi: float, return_period: float) -
     return law.mu - law.sigma * _expm1_ratio(-law.xi, log_y)
 
 
+@_equation("EQ-EVA-RL-002")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def gev_return_level_gradient(
     mu: float, sigma: float, xi: float, return_period: float
 ) -> Vector:
@@ -355,6 +377,9 @@ def gev_return_level_gradient(
     )
 
 
+@_equation("EQ-DIST-GEV-001")
+@_equation("EQ-EVA-BM-001")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def _gev_negative_log_likelihood(
     sample: Vector, mu: float, sigma: float, xi: float
 ) -> float:
@@ -405,6 +430,7 @@ class GEVFit:
     fit: FitResult
 
     @property
+    @_source("REF-COLES-2001", where="Section 3.3", relation="background")
     def mu(self) -> float:
         """Return the fitted location.
 
@@ -415,6 +441,7 @@ class GEVFit:
         return self.fit.estimates[0]
 
     @property
+    @_source("REF-COLES-2001", where="Section 3.3", relation="background")
     def sigma(self) -> float:
         """Return the fitted scale.
 
@@ -425,6 +452,7 @@ class GEVFit:
         return self.fit.estimates[1]
 
     @property
+    @_source("REF-COLES-2001", where="Section 3.3", relation="background")
     def xi(self) -> float:
         """Return the fitted shape.
 
@@ -435,6 +463,8 @@ class GEVFit:
         return self.fit.estimates[2]
 
     @property
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.3", relation="background")
     def distribution(self) -> GeneralizedExtremeValue:
         """Return the fitted GEV law.
 
@@ -444,6 +474,9 @@ class GEVFit:
         """
         return GeneralizedExtremeValue(self.mu, self.sigma, self.xi)
 
+    @_equation("EQ-EVA-RL-001")
+    @_equation("EQ-EVA-RL-002")
+    @_source("REF-COLES-2001", where="Section 3.3", relation="background")
     def return_level(
         self, return_period: float, *, confidence: float = 0.95
     ) -> ReturnLevel:
@@ -484,6 +517,8 @@ class GEVFit:
             period, level, gradient, self.fit.covariance, level_conf
         )
 
+    @_equation("EQ-EVA-PROF-001")
+    @_source("REF-COLES-2001", where="Sections 2.6 and 3.3", relation="background")
     def profile_log_likelihood(self, level: float, return_period: float) -> float:
         """Return the profile log-likelihood of the return level ``z_T``.
 
@@ -517,6 +552,8 @@ class GEVFit:
         )
         return -value
 
+    @_equation("EQ-EVA-PROF-001")
+    @_source("REF-COLES-2001", where="Sections 2.6 and 3.3", relation="background")
     def profile_return_level(
         self, return_period: float, *, confidence: float = 0.95
     ) -> ReturnLevel:
@@ -596,6 +633,9 @@ class GEVFit:
         )
 
 
+@_equation("EQ-EVA-PROF-001")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
 def _profile_maximum(
     sample: Vector,
     level: float,
@@ -680,6 +720,8 @@ def _profile_maximum(
     return best_value, best_point
 
 
+@_equation("EQ-EVA-PROF-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _profile_endpoint(
     excess: Callable[[float], float], estimate: float, step: float
 ) -> float:
@@ -744,6 +786,10 @@ def _profile_endpoint(
     return root.root
 
 
+@_equation("EQ-EVA-BM-001")
+@_equation("EQ-INF-MLE-GEN-001")
+@_equation("EQ-INF-MLE-GEN-002")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def fit_gev(maxima: Iterable[float]) -> GEVFit:
     """Fit a GEV law to block maxima by maximum likelihood.
 
@@ -778,6 +824,8 @@ def fit_gev(maxima: Iterable[float]) -> GEVFit:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-EVA-LMOM-001")
+@_source("REF-HOSKING-1990", where=None, relation="background")
 def sample_l_moments(values: Iterable[float]) -> tuple[float, float, float, float]:
     """Return the unbiased sample L-moments ``(l1, l2, l3, l4)``.
 
@@ -827,6 +875,9 @@ def sample_l_moments(values: Iterable[float]) -> tuple[float, float, float, floa
     )
 
 
+@_equation("EQ-EVA-PWM-001")
+@_source("REF-HOSKING-1990", where=None, relation="background")
+@_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
 def _gpd_pwm_parameters(sample: Vector) -> tuple[float, float]:
     """Return the PWM/L-moment GPD estimate ``(sigma, xi)`` for excesses.
 
@@ -860,6 +911,8 @@ def _gpd_pwm_parameters(sample: Vector) -> tuple[float, float]:
     return sigma, 2.0 - ratio
 
 
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
 def _gpd_start(sample: Vector) -> Vector:
     """Return a feasible MLE start from the PWM estimate.
 
@@ -934,6 +987,8 @@ class GPDFit:
     converged: bool
 
     @property
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def distribution(self) -> GeneralizedPareto:
         """Return the fitted law of exceedances ``X | X > u``.
 
@@ -944,6 +999,8 @@ class GPDFit:
         return GeneralizedPareto(self.threshold, self.sigma, self.xi)
 
     @property
+    @_equation("EQ-INF-MLE-GEN-002")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def standard_errors(self) -> tuple[float, float]:
         """Return standard errors of ``(sigma, xi)`` (``nan`` if unavailable).
 
@@ -959,6 +1016,8 @@ class GPDFit:
         )
 
 
+@_equation("EQ-EVA-GPD-001")
+@_source("REF-COLES-2001", where="Section 4.2", relation="background")
 def threshold_excesses(values: Iterable[float], threshold: float) -> tuple[float, ...]:
     """Return the excesses ``x - u`` of the observations strictly above ``u``.
 
@@ -983,6 +1042,13 @@ def threshold_excesses(values: Iterable[float], threshold: float) -> tuple[float
     return tuple(x - level for x in coerce_finite_sample(values) if x > level)
 
 
+@_equation("EQ-EVA-GPD-001")
+@_equation("EQ-EVA-PWM-001")
+@_equation("EQ-INF-MLE-GEN-002")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_source("REF-HOSKING-1990", where=None, relation="background")
+@_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
+@_source("REF-SMITH-1985", where=None, relation="background")
 def fit_gpd(
     excesses: Iterable[float],
     *,
@@ -1088,6 +1154,7 @@ class MeanResidualLifePoint:
     exceedances: int
 
 
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _default_thresholds(sample: Vector, minimum: int, count: int) -> Vector:
     """Return an even threshold grid leaving at least ``minimum`` exceedances.
 
@@ -1115,6 +1182,7 @@ def _default_thresholds(sample: Vector, minimum: int, count: int) -> Vector:
     return tuple(low + (high - low) * k / (count - 1) for k in range(count))
 
 
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _mean_excess_point(
     threshold: float, excess: Sequence[float], z: float
 ) -> MeanResidualLifePoint:
@@ -1158,6 +1226,8 @@ def _mean_excess_point(
     )
 
 
+@_equation("EQ-EVA-MRL-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def mean_residual_life(
     values: Iterable[float],
     thresholds: Iterable[float] | None = None,
@@ -1245,6 +1315,8 @@ class ThresholdStabilityPoint:
     modified_scale_upper: float
 
 
+@_equation("EQ-EVA-STAB-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def threshold_stability(
     values: Iterable[float],
     thresholds: Iterable[float],
@@ -1338,6 +1410,11 @@ class ExceedanceRate:
     observations: int
     observations_per_year: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate counts and the sampling frequency.
 
@@ -1364,6 +1441,8 @@ class ExceedanceRate:
         object.__setattr__(self, "observations_per_year", frequency)
 
     @property
+    @_equation("EQ-EVA-RATE-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def probability(self) -> float:
         """Return ``zeta_u = k/n``, the per-observation exceedance probability.
 
@@ -1377,6 +1456,8 @@ class ExceedanceRate:
         return self.exceedances / self.observations
 
     @property
+    @_equation("EQ-EVA-RATE-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def probability_variance(self) -> float:
         """Return the binomial variance ``zeta_u (1 - zeta_u)/n``.
 
@@ -1391,6 +1472,8 @@ class ExceedanceRate:
         return zeta * (1.0 - zeta) / self.observations
 
     @property
+    @_equation("EQ-EVA-RATE-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def annual_rate(self) -> float:
         """Return the mean number of exceedances per year ``lambda = n_y zeta_u``.
 
@@ -1404,6 +1487,8 @@ class ExceedanceRate:
         return self.observations_per_year * self.probability
 
     @property
+    @_equation("EQ-EVA-RATE-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def annual_rate_standard_error(self) -> float:
         """Return ``n_y sqrt(zeta_u (1 - zeta_u)/n)``.
 
@@ -1416,6 +1501,9 @@ class ExceedanceRate:
         """
         return self.observations_per_year * math.sqrt(self.probability_variance)
 
+    @_equation("EQ-EVA-RATE-001")
+    @_equation("EQ-RISK-RP-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def probability_of_exceedance(self, years: float = 1.0) -> float:
         """Return ``1 - exp(-lambda t)``, the Poisson chance of any exceedance.
 
@@ -1441,6 +1529,8 @@ class ExceedanceRate:
         return -math.expm1(-self.annual_rate * exposure)
 
 
+@_equation("EQ-EVA-RATE-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def exceedance_rate(
     values: Iterable[float], threshold: float, *, observations_per_year: float = 1.0
 ) -> ExceedanceRate:
@@ -1496,6 +1586,7 @@ class DeclusteredExceedances:
     observation_count: int
 
     @property
+    @_source("REF-COLES-2001", where="Section 5.3", relation="background")
     def cluster_count(self) -> int:
         """Return the number of clusters.
 
@@ -1506,6 +1597,7 @@ class DeclusteredExceedances:
         return len(self.peaks)
 
     @property
+    @_source("REF-COLES-2001", where="Section 5.3", relation="background")
     def exceedance_count(self) -> int:
         """Return the total number of exceedances.
 
@@ -1516,6 +1608,8 @@ class DeclusteredExceedances:
         return sum(self.cluster_sizes)
 
     @property
+    @_equation("EQ-EVA-DECL-001")
+    @_source("REF-COLES-2001", where="Section 5.3", relation="background")
     def extremal_index(self) -> float:
         """Return the runs estimate ``theta = clusters / exceedances``.
 
@@ -1529,6 +1623,8 @@ class DeclusteredExceedances:
         return self.cluster_count / self.exceedance_count
 
     @property
+    @_equation("EQ-EVA-GPD-001")
+    @_source("REF-COLES-2001", where="Section 5.3", relation="background")
     def excesses(self) -> Vector:
         """Return the cluster-peak excesses ``peak - u``.
 
@@ -1539,6 +1635,8 @@ class DeclusteredExceedances:
         return tuple(peak - self.threshold for peak in self.peaks)
 
 
+@_equation("EQ-EVA-DECL-001")
+@_source("REF-COLES-2001", where="Section 5.3", relation="background")
 def decluster_runs(
     values: Iterable[float], threshold: float, run_length: int
 ) -> DeclusteredExceedances:
@@ -1605,6 +1703,8 @@ def decluster_runs(
     )
 
 
+@_equation("EQ-EVA-POT-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def pot_return_level(
     threshold: float,
     sigma: float,
@@ -1647,6 +1747,8 @@ def pot_return_level(
     return law.mu + law.sigma * _expm1_ratio(law.xi, log_m_zeta)
 
 
+@_equation("EQ-EVA-POT-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _log_m_zeta(zeta: float, frequency: float, period: float) -> float:
     """Return ``log(N n_y zeta_u)`` after validation.
 
@@ -1703,6 +1805,7 @@ class PeaksOverThresholdFit:
     declustered: DeclusteredExceedances | None = None
 
     @property
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def threshold(self) -> float:
         """Return the threshold ``u``.
 
@@ -1712,6 +1815,9 @@ class PeaksOverThresholdFit:
         """
         return self.gpd.threshold
 
+    @_equation("EQ-EVA-POT-001")
+    @_equation("EQ-RISK-RP-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def annual_exceedance_rate(self, level: float) -> float:
         """Return ``lambda S_GPD(level)``, the yearly rate of exceeding a level.
 
@@ -1737,6 +1843,10 @@ class PeaksOverThresholdFit:
             raise ValueError("level must not lie below the threshold")
         return self.rate.annual_rate * self.gpd.distribution.sf(point)
 
+    @_equation("EQ-EVA-POT-001")
+    @_equation("EQ-EVA-POT-002")
+    @_equation("EQ-EVA-RL-002")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
     def return_level(
         self, return_period: float, *, confidence: float = 0.95
     ) -> ReturnLevel:
@@ -1801,6 +1911,10 @@ class PeaksOverThresholdFit:
         return _delta_return_level(period, level, gradient, covariance, level_conf)
 
 
+@_equation("EQ-EVA-DECL-001")
+@_equation("EQ-EVA-GPD-001")
+@_equation("EQ-EVA-RATE-001")
+@_source("REF-COLES-2001", where="Sections 4.3 and 5.3", relation="background")
 def fit_pot(
     values: Iterable[float],
     threshold: float,

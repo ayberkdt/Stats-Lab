@@ -32,6 +32,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -60,6 +62,8 @@ _PRUNE = 1e-22
 _SAMPLE_STEP = 0.01
 
 
+@_equation("EQ-MEAS-GUM-061")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 @cache
 def gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]``.
@@ -134,6 +138,7 @@ class ScalePrior:
     lower: float = 0.0
     upper: float = math.inf
 
+    @_equation("EQ-MEAS-GUM-060")
     def __post_init__(self) -> None:
         """Validate the kind, the scale and the support.
 
@@ -159,6 +164,7 @@ class ScalePrior:
             raise ValueError("upper must exceed lower")
 
     @property
+    @_equation("EQ-MEAS-GUM-061")
     def tail_exponent(self) -> float:
         """Return ``k`` with ``pi(sigma) ~ sigma^-k`` as ``sigma`` grows.
 
@@ -174,6 +180,7 @@ class ScalePrior:
             return math.inf
         return {"uniform": 0.0, "log-uniform": 1.0, "half-cauchy": 2.0}[self.kind]
 
+    @_equation("EQ-MEAS-GUM-060")
     def log_density(self, sigma: float) -> float:
         """Return the log of the prior density at ``sigma``, up to a constant.
 
@@ -199,6 +206,7 @@ class ScalePrior:
         return -math.log1p(ratio * ratio)
 
 
+@_equation("EQ-MEAS-GUM-060")
 def half_normal_prior(
     scale: float, lower: float = 0.0, upper: float = math.inf
 ) -> ScalePrior:
@@ -219,6 +227,7 @@ def half_normal_prior(
     return ScalePrior("half-normal", scale, lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-060")
 def half_cauchy_prior(
     scale: float, lower: float = 0.0, upper: float = math.inf
 ) -> ScalePrior:
@@ -239,6 +248,7 @@ def half_cauchy_prior(
     return ScalePrior("half-cauchy", scale, lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-060")
 def uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
     """Return a uniform prior on ``(lower, upper)``, improper if unbounded.
 
@@ -256,6 +266,9 @@ def uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
     return ScalePrior("uniform", 1.0, lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_equation("EQ-MEAS-GUM-060")
+@_equation("EQ-MEAS-GUM-062")
 def log_uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior:
     """Return the log-uniform prior ``1 / sigma`` on ``(lower, upper)``.
 
@@ -278,6 +291,7 @@ def log_uniform_prior(lower: float = 0.0, upper: float = math.inf) -> ScalePrior
     return ScalePrior("log-uniform", 1.0, lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-060")
 def _log_kernel(prior: ScalePrior, n: int, ss: float, u: float) -> float:
     """Return the log density of ``u = log sigma`` up to a constant.
 
@@ -310,6 +324,7 @@ def _log_kernel(prior: ScalePrior, n: int, ss: float, u: float) -> float:
     return log_prior - (n - 2) * u - 0.5 * ss * math.exp(-2.0 * u)
 
 
+@_equation("EQ-MEAS-GUM-061")
 def _moment_exists(prior: ScalePrior, n: int, order: float) -> bool:
     """Return whether ``E[sigma^order | x]`` is finite.
 
@@ -333,6 +348,7 @@ def _moment_exists(prior: ScalePrior, n: int, order: float) -> bool:
     return n + prior.tail_exponent > order + 2.0
 
 
+@_equation("EQ-MEAS-GUM-060")
 def _log_range(prior: ScalePrior, n: int, ss: float) -> tuple[float, float]:
     """Return the interval of ``log sigma`` that carries the posterior.
 
@@ -420,6 +436,7 @@ class ScaleMixturePosterior:
     log_range: tuple[float, float]
 
     @property
+    @_equation("EQ-MEAS-GUM-001")
     def scale(self) -> float:
         """Return the Type A scale ``s / sqrt(n)`` of the readings.
 
@@ -432,6 +449,7 @@ class ScaleMixturePosterior:
         """
         return math.sqrt(self.sum_squares / ((self.count - 1) * self.count))
 
+    @_equation("EQ-MEAS-GUM-061")
     def sigma_moment(self, order: float) -> float | None:
         """Return ``E[sigma^order | x]`` or ``None`` if it is infinite.
 
@@ -452,6 +470,7 @@ class ScaleMixturePosterior:
         )
 
     @property
+    @_equation("EQ-MEAS-GUM-061")
     def expectation(self) -> float | None:
         """Return the posterior mean of ``mu``, ``None`` if it does not exist.
 
@@ -466,6 +485,7 @@ class ScaleMixturePosterior:
         return self.mean if _moment_exists(self.prior, self.count, 1.0) else None
 
     @property
+    @_equation("EQ-MEAS-GUM-061")
     def standard_deviation(self) -> float | None:
         """Return the posterior standard deviation of ``mu``.
 
@@ -482,6 +502,7 @@ class ScaleMixturePosterior:
             return None
         return math.sqrt(second / self.count)
 
+    @_equation("EQ-MEAS-GUM-061")
     def cdf(self, x: float) -> float:
         """Return ``P(mu <= x | readings)``.
 
@@ -501,6 +522,7 @@ class ScaleMixturePosterior:
             for w, s in zip(self.weights, self.sigma_nodes, strict=True)
         )
 
+    @_equation("EQ-MEAS-GUM-061")
     def survival(self, x: float) -> float:
         """Return ``P(mu > x | readings)`` without cancellation.
 
@@ -520,6 +542,7 @@ class ScaleMixturePosterior:
             for w, s in zip(self.weights, self.sigma_nodes, strict=True)
         )
 
+    @_equation("EQ-MEAS-GUM-061")
     def pdf(self, x: float) -> float:
         """Return the posterior density of the mean at ``x``.
 
@@ -541,6 +564,7 @@ class ScaleMixturePosterior:
             for w, s in zip(self.weights, self.sigma_nodes, strict=True)
         )
 
+    @_equation("EQ-MEAS-GUM-061")
     def quantile(self, p: float) -> float:
         """Return the ``p`` quantile of the mean by bisection.
 
@@ -582,6 +606,7 @@ class ScaleMixturePosterior:
                 break
         return self.mean + 0.5 * (low + high)
 
+    @_equation("EQ-MEAS-GUM-061")
     def interval(self, probability: float) -> tuple[float, float]:
         """Return the equal-tail credible interval of the mean.
 
@@ -603,6 +628,8 @@ class ScaleMixturePosterior:
         upper = self.quantile(0.5 * (1.0 + probability))
         return 2.0 * self.mean - upper, upper
 
+    @_equation("EQ-MEAS-GUM-060")
+    @_equation("EQ-MEAS-GUM-065")
     def sample(
         self, size: int, seed: int | RandomStream, label: str = "scale-prior"
     ) -> tuple[float, ...]:
@@ -659,6 +686,9 @@ class ScaleMixturePosterior:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_equation("EQ-MEAS-GUM-060")
+@_equation("EQ-MEAS-GUM-061")
 def scale_prior_posterior(
     readings: Sequence[float],
     prior: ScalePrior,
@@ -742,6 +772,8 @@ def scale_prior_posterior(
     )
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_equation("EQ-MEAS-GUM-062")
 def power_prior_posterior(readings: Sequence[float], exponent: float) -> MeanPosterior:
     """Return the closed-form posterior of the mean for ``pi ~ sigma^-q``.
 

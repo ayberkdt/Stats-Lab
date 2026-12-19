@@ -40,6 +40,8 @@ from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -50,6 +52,11 @@ from uncertis.stats.processes.ctmc import BoundedValue, ContinuousTimeMarkovChai
 State = Hashable
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _rate(value: object, *, name: str) -> float:
     """Validate a non-negative finite rate.
 
@@ -74,6 +81,11 @@ def _rate(value: object, *, name: str) -> float:
     return rate
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_rate(value: object, *, name: str) -> float:
     """Validate a strictly positive finite rate.
 
@@ -98,6 +110,11 @@ def _positive_rate(value: object, *, name: str) -> float:
     return rate
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _crews(value: object, units: int) -> int:
     """Validate a number of repair crews (``None`` means one per unit).
 
@@ -155,6 +172,11 @@ class MarkovReliabilityModel:
     _absorbed: ContinuousTimeMarkovChain = field(init=False, repr=False)
     _failure_pairs: tuple[tuple[State, State], ...] = field(init=False, repr=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the state partition and the initial law.
 
@@ -196,6 +218,11 @@ class MarkovReliabilityModel:
         object.__setattr__(self, "_failure_pairs", pairs)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def initial_distribution(self) -> tuple[float, ...]:
         """Return the initial law as a probability vector in state order.
 
@@ -207,6 +234,7 @@ class MarkovReliabilityModel:
         return cast(tuple[float, ...], self.initial)
 
     @property
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def failure_transitions(self) -> tuple[tuple[State, State], ...]:
         """Return the ``(up, down)`` pairs with a positive rate.
 
@@ -217,6 +245,8 @@ class MarkovReliabilityModel:
         return self._failure_pairs
 
     @property
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def reliability_chain(self) -> ContinuousTimeMarkovChain:
         """Return the chain with every down state made absorbing.
 
@@ -230,6 +260,9 @@ class MarkovReliabilityModel:
         return self._absorbed
 
     # ---------------------------------------------------------------- time
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def availability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return the point availability ``A(t) = sum_(i in U) pi_i(t)``.
 
@@ -249,6 +282,8 @@ class MarkovReliabilityModel:
         """
         return self.chain.transient(self.initial, t, tolerance).total(self.up_states)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def unavailability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return ``1 - A(t)``, summed over the down states (no cancellation).
 
@@ -268,6 +303,8 @@ class MarkovReliabilityModel:
         """
         return self.chain.transient(self.initial, t, tolerance).total(self.down_states)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def availability_curve(
         self, times: Iterable[float], tolerance: float = 1e-12
     ) -> tuple[BoundedValue, ...]:
@@ -290,6 +327,14 @@ class MarkovReliabilityModel:
         solutions = self.chain.transient_many(self.initial, times, tolerance)
         return tuple(solution.total(self.up_states) for solution in solutions)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 8.5.2",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def reliability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return ``R(t) = Pr(no entry into a down state during [0, t])``.
 
@@ -313,6 +358,8 @@ class MarkovReliabilityModel:
         solution = self._absorbed.transient(self.initial, t, tolerance)
         return solution.total(self.up_states)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def unreliability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return ``1 - R(t)`` summed over the absorbing down states.
 
@@ -333,6 +380,8 @@ class MarkovReliabilityModel:
         solution = self._absorbed.transient(self.initial, t, tolerance)
         return solution.total(self.down_states)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def reliability_curve(
         self, times: Iterable[float], tolerance: float = 1e-12
     ) -> tuple[BoundedValue, ...]:
@@ -355,6 +404,9 @@ class MarkovReliabilityModel:
         solutions = self._absorbed.transient_many(self.initial, times, tolerance)
         return tuple(solution.total(self.up_states) for solution in solutions)
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def failure_frequency(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return the unconditional failure intensity ``w(t)`` at time ``t``.
 
@@ -380,6 +432,9 @@ class MarkovReliabilityModel:
         weights = tuple(flux.get(state, 0.0) for state in self.chain.states)
         return solution.weighted(weights)
 
+    @_equation("EQ-SYS-MKV-004")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def interval_availability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return the average availability ``(1/t) int_0^t A(s) ds``.
 
@@ -407,6 +462,9 @@ class MarkovReliabilityModel:
         total = occupancy.total(self.up_states)
         return BoundedValue(total.value / horizon, total.error_bound / horizon)
 
+    @_equation("EQ-SYS-MKV-004")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def expected_downtime(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return ``E[time spent in down states during [0, t]]``.
 
@@ -427,6 +485,9 @@ class MarkovReliabilityModel:
         occupancy = self.chain.expected_time_in_states(self.initial, t, tolerance)
         return occupancy.total(self.down_states)
 
+    @_equation("EQ-SYS-MKV-004")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def expected_failures(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return the expected number of system failures in ``[0, t]``.
 
@@ -454,6 +515,15 @@ class MarkovReliabilityModel:
         )
 
     # ---------------------------------------------------------- mean times
+    @_equation("EQ-SYS-MKV-002")
+    @_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 8.5.3, Eqs. (8.75) and (8.77)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def mean_time_to_failure(self) -> float:
         """Return the mean time to first failure (MTTF) from the initial law.
 
@@ -491,6 +561,7 @@ class MarkovReliabilityModel:
             absorbed = absorbed.make_absorbing(trapped_states)
         return absorbed.absorption(start).initial_mean_time
 
+    @_source("REF-NORRIS-1997", where="Section 3.6", relation="background")
     def _steady_law(self) -> tuple[float, ...]:
         """Return the limiting state law from the initial law.
 
@@ -500,6 +571,7 @@ class MarkovReliabilityModel:
         """
         return self.chain.limiting_distribution(self.initial)
 
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
     def _down_flux(self) -> dict[State, float]:
         """Return each up state's total rate into the down states.
 
@@ -512,6 +584,10 @@ class MarkovReliabilityModel:
             flux[source] += self.chain.rate(source, target)
         return flux
 
+    @_equation("EQ-PROC-CTMC-005")
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def steady_state_availability(self) -> float:
         """Return ``A = lim A(t) = sum_(i in U) pi_i``.
 
@@ -532,6 +608,8 @@ class MarkovReliabilityModel:
         law = self._steady_law()
         return math.fsum(law[self.chain.index(state)] for state in self.up_states)
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def steady_state_unavailability(self) -> float:
         """Return ``1 - A`` summed over down states (no cancellation).
 
@@ -548,6 +626,9 @@ class MarkovReliabilityModel:
         law = self._steady_law()
         return math.fsum(law[self.chain.index(state)] for state in self.down_states)
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def steady_state_failure_frequency(self) -> float:
         """Return ``w = sum_(i in U) pi_i sum_(j in D) q_ij``.
 
@@ -567,6 +648,7 @@ class MarkovReliabilityModel:
             law[self.chain.index(state)] * flux[state] for state in self.up_states
         )
 
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
     def _frequency_or_raise(self) -> float:
         """Return the steady-state failure frequency, rejecting zero.
 
@@ -585,6 +667,9 @@ class MarkovReliabilityModel:
             )
         return frequency
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def mean_up_time(self) -> float:
         """Return the steady-state mean up time ``MUT = A / w``.
 
@@ -600,6 +685,9 @@ class MarkovReliabilityModel:
         """
         return self.steady_state_availability() / self._frequency_or_raise()
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def mean_down_time(self) -> float:
         """Return the steady-state mean down time ``MDT = (1 - A) / w``.
 
@@ -615,6 +703,8 @@ class MarkovReliabilityModel:
         """
         return self.steady_state_unavailability() / self._frequency_or_raise()
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
     def mean_time_to_repair(self) -> float:
         """Return the system MTTR, i.e. the steady-state mean down time.
 
@@ -633,6 +723,9 @@ class MarkovReliabilityModel:
         """
         return self.mean_down_time()
 
+    @_equation("EQ-SYS-MKV-003")
+    @_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def mean_time_between_failures(self) -> float:
         """Return ``MTBF = MUT + MDT = 1 / w``.
 
@@ -649,6 +742,8 @@ class MarkovReliabilityModel:
         return 1.0 / self._frequency_or_raise()
 
 
+@_equation("EQ-SYS-MKV-001")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def from_states(
     states: Iterable[State],
     rates: Mapping[tuple[State, State], float] | Sequence[Sequence[float]],
@@ -680,6 +775,9 @@ def from_states(
     return MarkovReliabilityModel(chain, tuple(up_states), initial)
 
 
+@_equation("EQ-SYS-MKV-005")
+@_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def single_repairable_unit(
     failure_rate: float, repair_rate: float
 ) -> MarkovReliabilityModel:
@@ -713,6 +811,9 @@ def single_repairable_unit(
     return MarkovReliabilityModel(chain, ("up",), "up")
 
 
+@_equation("EQ-SYS-MKV-006")
+@_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def repairable_k_out_of_n(
     n: int,
     k: int,
@@ -776,6 +877,9 @@ def repairable_k_out_of_n(
     return MarkovReliabilityModel(chain, up_states, 0)
 
 
+@_equation("EQ-SYS-MKV-008")
+@_source("REF-BILLINTON-ALLAN-1992", where=None, relation="background")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def parallel_redundant_pair(
     failure_rate_1: float,
     failure_rate_2: float,
@@ -844,6 +948,9 @@ def parallel_redundant_pair(
     return MarkovReliabilityModel(chain, up, "both up")
 
 
+@_equation("EQ-SYS-MKV-007")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def standby_system(
     spares: int,
     failure_rate: float,
@@ -967,6 +1074,9 @@ def standby_system(
     return MarkovReliabilityModel(chain, up_states, name(0))
 
 
+@_equation("EQ-SYS-MKV-007")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
+@_source("REF-TRIVEDI-2002", where=None, relation="background")
 def load_sharing_pair(
     failure_rate: float,
     loaded_failure_rate: float,

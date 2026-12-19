@@ -54,6 +54,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from itertools import pairwise
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.random_streams import derive_seed
@@ -87,6 +88,7 @@ __all__ = [
 _SQRT_2PI = math.sqrt(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-QC-081")
 def _check_phi(phi: float) -> float:
     """Validate the AR(1) coefficient.
 
@@ -109,6 +111,7 @@ def _check_phi(phi: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-QC-080")
 def _check_horizon(horizon: int) -> int:
     """Validate a horizon.
 
@@ -130,6 +133,7 @@ def _check_horizon(horizon: int) -> int:
     return horizon
 
 
+@_equation("EQ-MEAS-QC-083")
 def _check_target(target_arl: float) -> float:
     """Validate a target run length.
 
@@ -152,6 +156,7 @@ def _check_target(target_arl: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-QC-080")
 def dar1_chain(
     steps: Sequence[tuple[int, float | Fraction]], phi: float | Fraction
 ) -> tuple[list[int], list[Fraction], list[list[Fraction]]]:
@@ -196,6 +201,7 @@ def dar1_chain(
     return values, pi, matrix
 
 
+@_equation("EQ-MEAS-QC-080")
 def _check_markov(
     values: Sequence[int],
     initial: Sequence[float | Fraction],
@@ -240,6 +246,7 @@ def _check_markov(
     return vals, init, rows
 
 
+@_equation("EQ-MEAS-QC-080")
 def _markov_rows(
     chain: tuple[list[int], list[Fraction], list[list[Fraction]]],
     design: tuple[int, int, int, int],
@@ -313,6 +320,7 @@ def _markov_rows(
     return rows, start
 
 
+@_equation("EQ-MEAS-QC-080")
 def _solve_exact(rows: list[dict[int, Fraction]]) -> list[Fraction]:
     """Solve ``(I - P) L = 1`` in rational arithmetic.
 
@@ -351,6 +359,7 @@ def _solve_exact(rows: list[dict[int, Fraction]]) -> list[Fraction]:
     return [aug[i][size] for i in range(size)]
 
 
+@_equation("EQ-MEAS-QC-080")
 def cusum_markov_lattice_arl(
     values: Sequence[int],
     initial: Sequence[float | Fraction],
@@ -395,6 +404,7 @@ def cusum_markov_lattice_arl(
     return 1 + sum((p * remaining[c] for c, p in start.items()), Fraction(0))
 
 
+@_equation("EQ-MEAS-QC-080")
 def cusum_markov_lattice_signal_probabilities(
     values: Sequence[int],
     initial: Sequence[float | Fraction],
@@ -450,6 +460,7 @@ def cusum_markov_lattice_signal_probabilities(
     return out
 
 
+@_equation("EQ-MEAS-QC-080")
 def cusum_lattice_dar1_arl(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -488,6 +499,7 @@ def cusum_lattice_dar1_arl(
     )
 
 
+@_equation("EQ-MEAS-QC-080")
 def cusum_lattice_dar1_signal_probabilities(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -535,6 +547,7 @@ def cusum_lattice_dar1_signal_probabilities(
     )
 
 
+@_equation("EQ-MEAS-QC-083")
 def cusum_lattice_dar1_limit(
     steps: Sequence[tuple[int, float | Fraction]],
     phi: float | Fraction,
@@ -619,6 +632,7 @@ class _GridChain:
     start: list[tuple[int, float]]
 
 
+@_equation("EQ-MEAS-QC-081")
 def _cell_moments(edges: Sequence[float]) -> list[tuple[float, float]]:
     """Return the conditional means and variances of the standard normal.
 
@@ -674,6 +688,7 @@ def _cell_moments(edges: Sequence[float]) -> list[tuple[float, float]]:
     return out
 
 
+@_equation("EQ-MEAS-QC-081")
 def _grid_chain(
     design: tuple[float, float, float, float],
     delta: float,
@@ -786,6 +801,7 @@ def _grid_chain(
     return _GridChain(rows, fill(table(0.0, 0.0), 0.0, 1.0))
 
 
+@_equation("EQ-MEAS-QC-081")
 def _solve_rows(rows: Sequence[Sequence[tuple[int, float]]]) -> list[float]:
     """Solve ``(I - P) L = 1`` for sparse substochastic rows.
 
@@ -807,6 +823,7 @@ def _solve_rows(rows: Sequence[Sequence[tuple[int, float]]]) -> list[float]:
     return list(lu_solve_probability_scale(tuple(map(tuple, system)), (1.0,) * size))
 
 
+@_equation("EQ-MEAS-QC-081")
 def _check_grid(n_states: int, n_z: int, z_span: float) -> tuple[int, int, float]:
     """Validate the grid sizes.
 
@@ -833,6 +850,7 @@ def _check_grid(n_states: int, n_z: int, z_span: float) -> tuple[int, int, float
     return _check_cells(n_states), n_z, span
 
 
+@_equation("EQ-MEAS-QC-081")
 def cusum_two_sided_arl_ar1(
     k: float,
     h: float,
@@ -886,6 +904,7 @@ def cusum_two_sided_arl_ar1(
     return 1.0 + math.fsum(p * remaining[c] for c, p in chain.start)
 
 
+@_equation("EQ-MEAS-QC-081")
 def cusum_two_sided_signal_probabilities_ar1(
     k: float,
     h: float,
@@ -947,6 +966,7 @@ def cusum_two_sided_signal_probabilities_ar1(
     return out
 
 
+@_equation("EQ-MEAS-QC-082")
 def cusum_two_sided_residual_arl(
     k: float,
     h: float,
@@ -1024,6 +1044,7 @@ class RunLengthStudy:
     max_length: int
 
 
+@_equation("EQ-MEAS-QC-083")
 def cusum_two_sided_run_length_study(
     k: float,
     h: float,
@@ -1119,6 +1140,7 @@ def cusum_two_sided_run_length_study(
     return RunLengthStudy(mean, math.sqrt(var / n_runs), n_runs, censored, max_length)
 
 
+@_equation("EQ-MEAS-QC-083")
 def cusum_two_sided_limit_ar1(
     target_arl: float,
     k: float,

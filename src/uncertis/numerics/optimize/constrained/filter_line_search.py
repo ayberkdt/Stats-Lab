@@ -64,6 +64,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg.dense import Vector, solve_spd
 from uncertis.numerics.optimize.constrained.nlp import NLPEvaluationError, NLPResult
 
@@ -119,6 +120,7 @@ class FilterOptions:
     kappa_resto: float = 0.9
     max_restoration_steps: int = 100
 
+    @_equation("EQ-OPT-FILTER-001")
     def __post_init__(self) -> None:
         """Validate the ranges.
 
@@ -222,6 +224,7 @@ class FilterNLPResult(NLPResult):
     globalization: str = "filter"
 
     @classmethod
+    @_equation("EQ-OPT-FILTER-001")
     def from_result(
         cls, result: NLPResult, statistics: FilterStatistics
     ) -> FilterNLPResult:
@@ -253,6 +256,7 @@ class FeasibilityFilter:
 
     """
 
+    @_equation("EQ-OPT-FILTER-001")
     def __init__(self, options: FilterOptions, theta_start: float) -> None:
         """Create an empty filter.
 
@@ -272,6 +276,7 @@ class FeasibilityFilter:
         self.max_size = 0
 
     @property
+    @_equation("EQ-OPT-FILTER-001")
     def entries(self) -> tuple[tuple[float, float], ...]:
         """Return the stored ``(theta, phi)`` corners.
 
@@ -281,6 +286,7 @@ class FeasibilityFilter:
         """
         return tuple(self._entries)
 
+    @_equation("EQ-OPT-FILTER-001")
     def reset(self) -> None:
         """Empty the filter (the barrier parameter changed).
 
@@ -292,6 +298,7 @@ class FeasibilityFilter:
             self._entries = []
         self.resets += 1
 
+    @_equation("EQ-OPT-FILTER-001")
     def acceptable(self, theta: float, phi: float) -> bool:
         """Return whether ``(theta, phi)`` is not dominated by any corner.
 
@@ -303,6 +310,7 @@ class FeasibilityFilter:
             return False
         return all(theta < t or phi < p for t, p in self._entries)
 
+    @_equation("EQ-OPT-FILTER-001")
     def augment(self, theta_k: float, phi_k: float) -> None:
         """Add the margin corner of the iterate ``(theta_k, phi_k)``.
 
@@ -321,6 +329,7 @@ class FeasibilityFilter:
         self.augmentations += 1
         self.max_size = max(self.max_size, len(self._entries))
 
+    @_equation("EQ-OPT-FILTER-001")
     def switching(self, alpha: float, slope: float, theta_k: float) -> bool:
         """Return the switching condition of an ``f`` step.
 
@@ -336,6 +345,7 @@ class FeasibilityFilter:
         opt = self.options
         return bool(alpha * (-slope) ** opt.s_phi > opt.delta * theta_k**opt.s_theta)
 
+    @_equation("EQ-OPT-FILTER-001")
     def classify(
         self,
         *,
@@ -372,6 +382,7 @@ class FeasibilityFilter:
             return "h"
         return None
 
+    @_equation("EQ-OPT-FILTER-001")
     def minimal_step(self, theta_k: float, slope: float, floor: float) -> float:
         """Return the step length below which no condition can hold.
 
@@ -426,6 +437,7 @@ class RestorationOutcome:
     violation_end: float
 
 
+@_equation("EQ-OPT-FILTER-002")
 def _all_finite(resid: Sequence[float], rows: Sequence[Sequence[float]]) -> bool:
     """Return whether every residual and every Jacobian entry is finite.
 
@@ -438,6 +450,7 @@ def _all_finite(resid: Sequence[float], rows: Sequence[Sequence[float]]) -> bool
     )
 
 
+@_equation("EQ-OPT-FILTER-002")
 def restore_feasibility(
     measure: Callable[[Vector], tuple[list[float], list[Vector]]],
     x: Sequence[float],

@@ -84,6 +84,8 @@ from multiprocessing import connection as _mp_connection
 from pathlib import Path
 from typing import Any, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.random_streams import RandomStream, derive_seed
 
@@ -148,6 +150,7 @@ class BlockExecutionError(RuntimeError):
 
     """
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(
         self,
         block_index: int | None,
@@ -201,6 +204,7 @@ class CheckpointError(ValueError):
 
     completed: dict[int, Any]
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(self, message: str, completed: dict[int, Any] | None = None) -> None:
         """Store the message and any finished results.
 
@@ -320,6 +324,7 @@ class BlockRunCancelled(RuntimeError):
 
     complete = False
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(
         self,
         n_blocks: int,
@@ -375,6 +380,7 @@ class CancelToken:
 
     """
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(self) -> None:
         """Create a token that is not cancelled.
 
@@ -384,6 +390,7 @@ class CancelToken:
         """
         self._event = threading.Event()
 
+    @_equation("EQ-RNG-BLOCK-001")
     def cancel(self) -> None:
         """Request cancellation; it cannot be undone.
 
@@ -393,6 +400,7 @@ class CancelToken:
         """
         self._event.set()
 
+    @_equation("EQ-RNG-BLOCK-001")
     def is_set(self) -> bool:
         """Return whether cancellation was requested.
 
@@ -437,6 +445,11 @@ class CheckpointStatus:
     temp_files: tuple[str, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_count(value: object, name: str, minimum: int) -> int:
     """Return an integer that is at least ``minimum``.
 
@@ -461,6 +474,7 @@ def _check_count(value: object, name: str, minimum: int) -> int:
     return value
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def block_ranges(n_samples: int, block_size: int) -> tuple[tuple[int, int], ...]:
     """Cut ``n_samples`` into fixed logical blocks of ``block_size``.
 
@@ -487,6 +501,9 @@ def block_ranges(n_samples: int, block_size: int) -> tuple[tuple[int, int], ...]
     return tuple((start, min(start + size, n)) for start in range(0, n, size))
 
 
+@_equation("EQ-RNG-BLOCK-001")
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def block_seed(root_seed: int, block_index: int) -> int:
     """Return the seed of logical block ``block_index``.
 
@@ -514,6 +531,9 @@ def block_seed(root_seed: int, block_index: int) -> int:
     return derive_seed(root_seed, "block", block_index)
 
 
+@_equation("EQ-RNG-BLOCK-001")
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def block_stream(root_seed: int, block_index: int) -> RandomStream:
     """Return the random stream of logical block ``block_index``.
 
@@ -534,6 +554,7 @@ def block_stream(root_seed: int, block_index: int) -> RandomStream:
     return RandomStream(block_seed(root_seed, block_index))
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def merge_tree(items: Sequence[T], combine: Callable[[T, T], T]) -> T:
     """Reduce ``items`` with a fixed pairwise merge tree.
 
@@ -570,6 +591,7 @@ def merge_tree(items: Sequence[T], combine: Callable[[T, T], T]) -> T:
     return level[0]
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _call_block(task: Callable[[int, RandomStream], Any], index: int, root: int) -> Any:
     """Run one block; this top-level function is what a worker executes.
 
@@ -599,6 +621,7 @@ class _RemoteError(RuntimeError):
 
     """
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(self, type_name: str, message: str) -> None:
         """Store the original class name and text.
 
@@ -614,6 +637,7 @@ class _RemoteError(RuntimeError):
         self.type_name = type_name
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _type_name(exc: BaseException) -> str:
     """Return the class name of an exception, or of the one a stand-in replaces.
 
@@ -630,6 +654,7 @@ def _type_name(exc: BaseException) -> str:
     return exc.type_name if isinstance(exc, _RemoteError) else type(exc).__name__
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _call_block_tracked(
     task: Callable[[int, RandomStream], Any],
     index: int,
@@ -678,6 +703,7 @@ def _call_block_tracked(
         )
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _worker_main(
     conn: Any,
     task: Callable[[int, RandomStream], Any],
@@ -743,6 +769,7 @@ class _Slot:
 
     """
 
+    @_equation("EQ-RNG-BLOCK-001")
     def __init__(
         self,
         context: Any,
@@ -774,6 +801,7 @@ class _Slot:
         self.index: int | None = None
         self.deadline: float | None = None
 
+    @_equation("EQ-RNG-BLOCK-001")
     def assign(self, index: int) -> None:
         """Hand a block to the worker; its clock starts at the start report.
 
@@ -791,6 +819,7 @@ class _Slot:
         self.index = index
         self.deadline = None
 
+    @_equation("EQ-RNG-BLOCK-001")
     def read(self) -> tuple[Any, ...] | None:
         """Return the reply of the running block, or ``None`` if none is ready.
 
@@ -818,6 +847,7 @@ class _Slot:
                 continue
             return tuple(message)
 
+    @_equation("EQ-RNG-BLOCK-001")
     def release(self) -> None:
         """Mark the worker idle after its block was answered.
 
@@ -828,6 +858,7 @@ class _Slot:
         self.index = None
         self.deadline = None
 
+    @_equation("EQ-RNG-BLOCK-001")
     def stop(self, graceful: bool) -> None:
         """End the worker: ask it to leave, or terminate it, then reap it.
 
@@ -856,6 +887,7 @@ class _Slot:
             process.close()
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _jsonable(result: Any, index: int) -> Any:
     """Return ``result`` as JSON-decoded plain data.
 
@@ -883,6 +915,7 @@ def _jsonable(result: Any, index: int) -> Any:
         ) from exc
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _write_atomic(path: Path, text: str) -> None:
     """Replace ``path`` by ``text`` through a temporary file in its directory.
 
@@ -938,6 +971,7 @@ def _write_atomic(path: Path, text: str) -> None:
         raise
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _manifest_text(
     header: dict[str, Any],
     blocks: dict[int, tuple[str, Any]],
@@ -984,6 +1018,7 @@ class _Obj(dict[str, Any]):
     repeated: list[str]
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _track_repeated_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Build a dict from JSON pairs and note the repeated keys.
 
@@ -1006,6 +1041,7 @@ def _track_repeated_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return out
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _parse_manifest(path: Path) -> dict[str, Any]:
     """Read a manifest file and check that it is intact.
 
@@ -1059,6 +1095,7 @@ def _parse_manifest(path: Path) -> dict[str, Any]:
     return doc
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _doc_blocks(
     path: Path, doc: dict[str, Any], n_blocks: int
 ) -> dict[int, tuple[str, Any]]:
@@ -1099,6 +1136,7 @@ def _doc_blocks(
     return blocks
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _doc_extras(
     path: Path, doc: dict[str, Any]
 ) -> tuple[tuple[BlockAttempt, ...], dict[str, str]]:
@@ -1141,6 +1179,7 @@ def _doc_extras(
     return tuple(attempts), dict(caps)
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _read_manifest(
     path: Path, header: dict[str, Any], n_blocks: int
 ) -> tuple[dict[int, tuple[str, Any]], tuple[BlockAttempt, ...], dict[str, str]]:
@@ -1176,6 +1215,7 @@ def _read_manifest(
     return blocks, attempts, caps
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _load_manifest(
     path: Path, header: dict[str, Any], n_blocks: int
 ) -> dict[int, tuple[str, Any]]:
@@ -1202,6 +1242,7 @@ def _load_manifest(
     return _read_manifest(path, header, n_blocks)[0]
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _temp_files(path: Path) -> list[Path]:
     """Return the temporary files that a write of this manifest creates.
 
@@ -1226,6 +1267,7 @@ def _temp_files(path: Path) -> list[Path]:
     )
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _adopt_temp(path: Path, header: dict[str, Any], n_blocks: int) -> str | None:
     """Recover a manifest from a complete temporary file when it is missing.
 
@@ -1268,6 +1310,7 @@ def _adopt_temp(path: Path, header: dict[str, Any], n_blocks: int) -> str | None
     return best_file.name
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def checkpoint_status(path: str | os.PathLike[str]) -> CheckpointStatus:
     """Report what a checkpoint holds, without running or changing anything.
 
@@ -1313,6 +1356,7 @@ def checkpoint_status(path: str | os.PathLike[str]) -> CheckpointStatus:
     )
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _thread_caps() -> dict[str, str]:
     """Return the thread-cap environment variables that are set.
 
@@ -1328,6 +1372,11 @@ def _thread_caps() -> dict[str, str]:
     return {n: os.environ[n] for n in THREAD_CAP_VARIABLES if n in os.environ}
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_retry_on(retry_on: object) -> tuple[type[Exception], ...]:
     """Validate the declared retryable exception types.
 
@@ -1360,6 +1409,11 @@ def _check_retry_on(retry_on: object) -> tuple[type[Exception], ...]:
     return types
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _cancel_check(cancel: object) -> Callable[[], bool] | None:
     """Turn a cancel token or callable into a zero-argument check.
 
@@ -1392,6 +1446,7 @@ def _cancel_check(cancel: object) -> Callable[[], bool] | None:
 _WAIT_CHUNK = 60
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _wait_any(handles: list[Any], timeout: float | None) -> list[Any]:
     """Wait until a pipe or process sentinel is ready, for any number of handles.
 
@@ -1424,6 +1479,11 @@ def _wait_any(handles: list[Any], timeout: float | None) -> list[Any]:
         time.sleep(0.005)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_timeout(timeout: object, executor: str) -> float | None:
     """Validate the per-block timeout.
 
@@ -1463,6 +1523,7 @@ def _check_timeout(timeout: object, executor: str) -> float | None:
     return float(timeout)
 
 
+@_equation("EQ-RNG-BLOCK-001")
 def _check_task_for_process(task: Callable[[int, RandomStream], Any]) -> None:
     """Refuse a callable that cannot be pickled, before any block runs.
 
@@ -1493,6 +1554,9 @@ def _check_task_for_process(task: Callable[[int, RandomStream], Any]) -> None:
         ) from exc
 
 
+@_equation("EQ-RNG-BLOCK-001")
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def run_blocks(
     task: Callable[[int, RandomStream], Any],
     n_blocks: int,

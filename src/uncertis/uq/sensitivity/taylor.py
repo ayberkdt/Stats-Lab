@@ -24,6 +24,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
 from uncertis.uq.sensitivity.analysis import central_difference_gradient
@@ -72,6 +74,8 @@ class TaylorImportanceResult:
     quantity: str | None = None
 
     @property
+    @_equation("EQ-SENS-TAYLOR-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5.4", relation="background")
     def taylor_standard_deviation(self) -> float:
         """Return ``sqrt(V_T)``, the linearized output standard deviation.
 
@@ -81,6 +85,8 @@ class TaylorImportanceResult:
         """
         return math.sqrt(self.taylor_variance)
 
+    @_equation("EQ-SENS-TAYLOR-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> eta_i^2``.
 
@@ -92,6 +98,8 @@ class TaylorImportanceResult:
             dict(zip(self.input_names, self.importance_factors, strict=True))
         )
 
+    @_equation("EQ-SENS-TAYLOR-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending importance-factor order.
 
@@ -106,6 +114,11 @@ class TaylorImportanceResult:
         return tuple(self.input_names[i] for i in order)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: Sequence[object], name: str) -> tuple[float, ...]:
     """Return a non-empty tuple of finite reals.
 
@@ -125,6 +138,8 @@ def _vector(values: Sequence[object], name: str) -> tuple[float, ...]:
     return result
 
 
+@_equation("EQ-SENS-LOCAL-001")
+@_source("REF-FORNBERG-1988", where=None, relation="background")
 def _relative_steps(point: Sequence[float], relative_step: float) -> tuple[float, ...]:
     """Return ``h_i = c |x_i|``, or ``c`` itself where ``x_i = 0``.
 
@@ -135,6 +150,20 @@ def _relative_steps(point: Sequence[float], relative_step: float) -> tuple[float
     return tuple(relative_step * abs(x) if x != 0.0 else relative_step for x in point)
 
 
+@_equation("EQ-SENS-LOCAL-001")
+@_equation("EQ-SENS-TAYLOR-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eqs. (5.5.7)-(5.5.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives linearized variance contributions from input derivatives and "
+        "covariances. The normalized factor definition is local."
+    ),
+)
+@_source("REF-FORNBERG-1988", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def quadratic_sum_importance(
     function: Callable[[tuple[float, ...]], float],
     point: Sequence[float],
@@ -225,6 +254,20 @@ def quadratic_sum_importance(
     )
 
 
+@_equation("EQ-SENS-LOCAL-001")
+@_equation("EQ-SENS-TAYLOR-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eqs. (5.5.7)-(5.5.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives first-order covariance propagation. The uncertainty model and "
+        "normalized importance-factor calculation are specific to the library."
+    ),
+)
+@_source("REF-FORNBERG-1988", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def taylor_importance_factors(
     model: ProbabilisticModel,
     quantity: str,

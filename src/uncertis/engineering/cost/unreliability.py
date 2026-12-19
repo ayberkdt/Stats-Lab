@@ -25,10 +25,17 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.engineering.risk import DecisionProblem
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative(value: object, *, name: str) -> float:
     """Validate a finite non-negative real.
 
@@ -52,6 +59,8 @@ def _non_negative(value: object, *, name: str) -> float:
     return result
 
 
+@_equation("EQ-COST-UNREL-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def discounted_rate_factor(horizon: float, discount_rate: float = 0.0) -> float:
     """Return ``int_0^H exp(-r t) dt``: present value of a unit cost rate.
 
@@ -76,6 +85,9 @@ def discounted_rate_factor(horizon: float, discount_rate: float = 0.0) -> float:
     return -math.expm1(-r * h) / r
 
 
+@_equation("EQ-COST-UNREL-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def expected_failure_cost(
     probabilities: Iterable[float], consequences: Iterable[float]
 ) -> float:
@@ -123,6 +135,11 @@ class FailureCostItem:
     frequency: float
     consequence_cost: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -172,6 +189,9 @@ class UnreliabilityCost:
     shares: Mapping[str, float]
 
 
+@_equation("EQ-COST-UNREL-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def cost_of_unreliability(
     items: Iterable[FailureCostItem], horizon: float, *, discount_rate: float = 0.0
 ) -> UnreliabilityCost:
@@ -220,6 +240,8 @@ def cost_of_unreliability(
     )
 
 
+@_equation("EQ-COST-CER-001")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 def cost_effectiveness_ratio(cost: float, effectiveness: float) -> float:
     """Return ``cost / effectiveness`` (for example cost per unit availability).
 
@@ -243,6 +265,8 @@ def cost_effectiveness_ratio(cost: float, effectiveness: float) -> float:
     return require_finite_real(cost, name="cost") / e
 
 
+@_equation("EQ-COST-CER-001")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 def incremental_cost_effectiveness(
     cost_a: float, effectiveness_a: float, cost_b: float, effectiveness_b: float
 ) -> float:
@@ -298,6 +322,11 @@ class DesignAlternative:
     failure_frequency: float = 0.0
     consequence_cost: float = 0.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -349,6 +378,10 @@ class AlternativeEvaluation:
     cost_per_reliability: float
 
 
+@_equation("EQ-COST-CER-001")
+@_equation("EQ-COST-UNREL-001")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def compare_alternatives(
     alternatives: Iterable[DesignAlternative],
     horizon: float,
@@ -399,6 +432,10 @@ def compare_alternatives(
     return tuple(sorted(rows, key=lambda row: row.total_cost))
 
 
+@_equation("EQ-COST-UNREL-001")
+@_equation("EQ-RISK-DEC-EVPI-001")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 4", relation="background")
 def reliability_decision_problem(
     alternatives: Sequence[DesignAlternative],
     scenarios: Sequence[str],

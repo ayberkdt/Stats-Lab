@@ -20,6 +20,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.inference.estimation.fitting import information_criteria
 from uncertis.stats.inference.regression._ml_tools import (
@@ -44,6 +46,11 @@ DispersionForm = Literal["nb2", "nb1"]
 _THETA_CEILING = 1e12
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count_response(response: Iterable[object], n: int) -> Vector:
     """Validate non-negative integer-valued counts, one per design row.
 
@@ -61,6 +68,12 @@ def _count_response(response: Iterable[object], n: int) -> Vector:
     return y
 
 
+@_equation("EQ-CNT-REG-001")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
 def _offsets(
     offset: Iterable[object] | None, exposure: Iterable[object] | None, n: int
 ) -> Vector:
@@ -86,6 +99,7 @@ def _offsets(
     return tuple(values)
 
 
+@_equation("EQ-CNT-REG-001")
 def _linear(rows: Matrix, beta: Sequence[float], offset: Vector) -> Vector:
     """Return ``X beta + o``.
 
@@ -99,6 +113,8 @@ def _linear(rows: Matrix, beta: Sequence[float], offset: Vector) -> Vector:
     )
 
 
+@_equation("EQ-CNT-REG-003")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.5", relation="background")
 def _digamma_difference(y: float, theta: float) -> float:
     """Return ``psi(y + theta) - psi(theta) = sum_(j<y) 1/(theta + j)``.
 
@@ -109,6 +125,8 @@ def _digamma_difference(y: float, theta: float) -> float:
     return math.fsum(1.0 / (theta + j) for j in range(int(y)))
 
 
+@_equation("EQ-CNT-REG-003")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.15", relation="background")
 def _trigamma_difference(y: float, theta: float) -> float:
     """Return ``psi'(theta) - psi'(y + theta) = sum_(j<y) 1/(theta + j)^2``.
 
@@ -119,6 +137,13 @@ def _trigamma_difference(y: float, theta: float) -> float:
     return math.fsum(1.0 / (theta + j) ** 2 for j in range(int(y)))
 
 
+@_equation("EQ-CNT-REG-003")
+@_equation("EQ-DIST-POIS-001")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
 def nb2_log_pmf(y: float, mu: float, theta: float) -> float:
     """Return the NB2 log mass with mean ``mu`` and size ``theta``.
 
@@ -226,6 +251,12 @@ class CountRegressionResult:
     converged: bool
     n_observations: int
 
+    @_equation("EQ-GLM-WALD-001")
+    @_source(
+        "REF-CAMERON-TRIVEDI-2013",
+        where="chapter \"Basic Count Regression\"",
+        relation="background",
+    )
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -249,6 +280,12 @@ class CountRegressionResult:
         """
         return normal_intervals(self.coefficients, self.standard_errors, level)
 
+    @_equation("EQ-CNT-REG-001")
+    @_source(
+        "REF-CAMERON-TRIVEDI-2013",
+        where="chapter \"Basic Count Regression\"",
+        relation="background",
+    )
     def incidence_rate_ratios(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float, float], ...]:
@@ -280,6 +317,12 @@ class CountRegressionResult:
             )
         )
 
+    @_equation("EQ-CNT-REG-001")
+    @_source(
+        "REF-CAMERON-TRIVEDI-2013",
+        where="chapter \"Basic Count Regression\"",
+        relation="background",
+    )
     def predict(
         self,
         rows: Iterable[Iterable[object]],
@@ -313,6 +356,9 @@ class CountRegressionResult:
         offsets = _offsets(offset, exposure, len(checked))
         return tuple(math.exp(e) for e in _linear(checked, self.coefficients, offsets))
 
+    @_equation("EQ-REG-AME-001")
+    @_source("REF-CAMERON-TRIVEDI-2013", where=None, relation="background")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5", relation="background")
     def average_marginal_effect(
         self, column: str | int, *, discrete: bool = False
     ) -> MarginalEffects:
@@ -377,6 +423,12 @@ class CountRegressionResult:
         )
 
 
+@_equation("EQ-CNT-REG-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _prepare(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -400,6 +452,8 @@ def _prepare(
     return rows, names, y, _offsets(offset, exposure, n)
 
 
+@_equation("EQ-CNT-REG-002")
+@_source("REF-WHITE-1982", where=None, relation="background")
 def _sandwich(rows: Matrix, bread: Matrix, scores: Vector) -> Matrix:
     """Return ``A^-1 (sum s_i^2 x_i x_i') A^-1`` with ``A^-1 = bread``.
 
@@ -427,6 +481,9 @@ def _sandwich(rows: Matrix, bread: Matrix, scores: Vector) -> Matrix:
     )
 
 
+@_equation("EQ-CNT-REG-001")
+@_equation("EQ-CNT-REG-002")
+@_equation("EQ-CNT-REG-003")
 def _build(
     model: str,
     rows: Matrix,
@@ -505,6 +562,12 @@ def _build(
     )
 
 
+@_equation("EQ-CNT-REG-002")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_covariance(covariance: str) -> None:
     """Validate the covariance kind.
 
@@ -516,6 +579,16 @@ def _check_covariance(covariance: str) -> None:
         raise ValueError("covariance must be 'model' or 'robust'")
 
 
+@_equation("EQ-CNT-REG-001")
+@_equation("EQ-CNT-REG-002")
+@_equation("EQ-GLM-IRLS-001")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 6", relation="background")
+@_source("REF-WHITE-1982", where=None, relation="background")
 def fit_poisson_regression(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -578,6 +651,12 @@ def fit_poisson_regression(
     )
 
 
+@_equation("EQ-CNT-REG-003")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
 def _nb_terms(
     rows: Matrix, y: Vector, offsets: Vector, parameters: Vector
 ) -> tuple[float, Vector, Matrix]:
@@ -637,6 +716,14 @@ def _nb_terms(
     return math.fsum(terms), tuple(gradient), tuple(tuple(r) for r in hessian)
 
 
+@_equation("EQ-CNT-REG-001")
+@_equation("EQ-CNT-REG-002")
+@_equation("EQ-CNT-REG-003")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
 def fit_negative_binomial_regression(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -801,6 +888,9 @@ class OverdispersionTest:
     n_observations: int
 
 
+@_equation("EQ-CNT-REG-004")
+@_source("REF-CAMERON-TRIVEDI-1990", where=None, relation="background")
+@_source("REF-CAMERON-TRIVEDI-2013", where=None, relation="background")
 def poisson_overdispersion_test(
     result: CountRegressionResult,
     *,

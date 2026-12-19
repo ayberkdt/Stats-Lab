@@ -19,6 +19,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -59,6 +61,7 @@ class BanditRun:
     cumulative_regret: tuple[float, ...] | None
 
     @property
+    @_source("REF-RUSSO-ETAL-2018", where="Example 3.1", relation="background")
     def total_reward(self) -> int:
         """Return the number of successes over the run.
 
@@ -69,6 +72,8 @@ class BanditRun:
         return sum(self.rewards)
 
     @property
+    @_equation("EQ-RISK-BANDIT-001")
+    @_source("REF-RUSSO-ETAL-2018", where="Chapter 3", relation="background")
     def posterior_means(self) -> tuple[float, ...]:
         """Return ``alpha_k / (alpha_k + beta_k)`` per action.
 
@@ -81,6 +86,8 @@ class BanditRun:
             for a, b in zip(self.posterior_alpha, self.posterior_beta, strict=True)
         )
 
+    @_equation("EQ-RISK-BANDIT-002")
+    @_source("REF-RUSSO-ETAL-2018", where="Chapter 3", relation="background")
     def probability_optimal(
         self, draws: int = 4000, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -125,6 +132,7 @@ class BanditRun:
         return tuple(win / count for win in wins)
 
 
+@_source("REF-RUSSO-ETAL-2018", where="Example 3.1", relation="background")
 def _priors(
     prior: tuple[float, float] | Sequence[tuple[float, float]], arms: int
 ) -> tuple[list[float], list[float]]:
@@ -157,6 +165,11 @@ def _priors(
     return alphas, betas
 
 
+@_equation("EQ-RISK-BANDIT-001")
+@_equation("EQ-RISK-BANDIT-002")
+@_equation("EQ-RISK-BANDIT-003")
+@_source("REF-RUSSO-ETAL-2018", where="Algorithms 3.1 and 3.2", relation="background")
+@_source("REF-THOMPSON-1933", where=None, relation="background")
 def bernoulli_bandit(
     environment: Sequence[float] | RewardFunction,
     horizon: int,

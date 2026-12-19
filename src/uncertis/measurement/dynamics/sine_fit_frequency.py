@@ -56,6 +56,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.timing_calibration import sine_fit
 from uncertis.numerics.linalg import (
@@ -190,6 +191,7 @@ class ClockErrorEffect:
     frequency_known: bool
 
 
+@_equation("EQ-MEAS-SIG-120")
 def _check_times(times: Sequence[float], minimum: int) -> Vector:
     """Return validated sampling times.
 
@@ -213,6 +215,7 @@ def _check_times(times: Sequence[float], minimum: int) -> Vector:
     return t
 
 
+@_equation("EQ-MEAS-SIG-120")
 def _positive(value: float, name: str) -> float:
     """Return a finite positive number.
 
@@ -236,6 +239,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-SIG-120")
 def sine_fit_frequency_jacobian(
     times: Sequence[float], sine: float, cosine: float, omega: float
 ) -> Matrix:
@@ -266,6 +270,7 @@ def sine_fit_frequency_jacobian(
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-SIG-120")
 def _residual_sum_squares(
     t: Vector, y: Vector, c: float, p: float, q: float, w: float
 ) -> float:
@@ -292,6 +297,7 @@ def _residual_sum_squares(
     )
 
 
+@_equation("EQ-MEAS-SIG-120")
 def _normal_equations(jac: Matrix, resid: Vector) -> tuple[Matrix, Vector]:
     """Return ``J' J`` and ``J' r``.
 
@@ -312,6 +318,7 @@ def _normal_equations(jac: Matrix, resid: Vector) -> tuple[Matrix, Vector]:
     return normal, rhs
 
 
+@_equation("EQ-MEAS-SIG-120")
 def fit_sine_unknown_frequency(
     times: Sequence[float],
     values: Sequence[float],
@@ -420,6 +427,7 @@ def fit_sine_unknown_frequency(
     )
 
 
+@_equation("EQ-MEAS-SIG-121")
 def _polar_jacobian(sine: float, cosine: float, with_omega: bool) -> Matrix:
     """Return the Jacobian of ``(R, phi[, w])`` in ``(c, p, q[, w])``.
 
@@ -451,6 +459,7 @@ def _polar_jacobian(sine: float, cosine: float, with_omega: bool) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-SIG-121")
 def _congruence(a: Matrix, cov: Matrix) -> Matrix:
     """Return ``A cov A'``.
 
@@ -468,6 +477,7 @@ def _congruence(a: Matrix, cov: Matrix) -> Matrix:
     return matmul(matmul(a, cov), transpose(a))
 
 
+@_equation("EQ-MEAS-SIG-121")
 def sine_fit_frequency_covariance(
     times: Sequence[float],
     sine: float,
@@ -527,6 +537,7 @@ def sine_fit_frequency_covariance(
     )
 
 
+@_equation("EQ-MEAS-SIG-122")
 def ar1_covariance(n: int, sd: float, rho: float) -> Matrix:
     """Return the covariance ``sd^2 rho^|i - j|`` of a stationary AR(1) sequence.
 
@@ -561,6 +572,8 @@ def ar1_covariance(n: int, sd: float, rho: float) -> Matrix:
     return tuple(tuple(s2 * r ** abs(i - j) for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-SIG-093")
+@_equation("EQ-MEAS-SIG-122")
 def sine_fit_ar1_clock_effect(
     times: Sequence[float],
     omega: float,

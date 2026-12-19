@@ -29,6 +29,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
@@ -48,6 +50,7 @@ class ScaleType(StrEnum):
     ABSOLUTE = "absolute"
 
     @property
+    @_source("REF-STEVENS-1946", where=None, relation="background")
     def strength(self) -> int:
         """Return the position in the order nominal < ... < absolute.
 
@@ -58,6 +61,7 @@ class ScaleType(StrEnum):
         return list(ScaleType).index(self)
 
     @property
+    @_source("REF-JCGM-200-2012", where="entries 1.30 and 2.1", relation="background")
     def is_measurement(self) -> bool:
         """Return whether values on this scale are quantities (not nominal).
 
@@ -129,6 +133,9 @@ class Meaningfulness:
     message: str
 
 
+@_equation("EQ-MEAS-SCALE-001")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_source("REF-VELLEMAN-WILKINSON-1993", where=None, relation="background")
 def meaningfulness(
     statistic: str, scale: ScaleType | str, *, strict: bool = False
 ) -> Meaningfulness:
@@ -169,6 +176,8 @@ def meaningfulness(
     return Meaningfulness(statistic, level, need, ok, message)
 
 
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_source("REF-STEVENS-1946", where=None, relation="background")
 def is_admissible(
     scale: ScaleType | str,
     original: Sequence[float],

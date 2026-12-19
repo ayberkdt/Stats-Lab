@@ -93,6 +93,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.engineering.risk.regions.ellipsoid import (
     Ellipsoid,
@@ -171,6 +173,7 @@ rule, whose accuracy is tied to the order [EQ-MEAS-CONF-070].
 """
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _plain_check_order(radial_order: int) -> int:
     """Return the number of radial nodes of the check of the plain rule.
 
@@ -188,6 +191,7 @@ def _plain_check_order(radial_order: int) -> int:
     return max(2, radial_order - max(1, radial_order // 8))
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _radial_tolerance(radial_order: int) -> float:
     """Return the relative tolerance of the radial integrals for an order.
 
@@ -207,6 +211,7 @@ def _radial_tolerance(radial_order: int) -> float:
     return float(max(1e-12, 10.0 ** (-(radial_order + 2) / 2.0)))
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _plain_suffices(
     problem: _Problem,
     region: Ellipsoid,
@@ -243,6 +248,7 @@ def _plain_suffices(
     return abs(check - joint) <= _PLAIN_TARGET * smallest
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _slot_of(
     direct: _DirectRisks, producer: bool
 ) -> tuple[float, float, float, float, bool]:
@@ -277,6 +283,7 @@ def _slot_of(
     )
 
 
+@_equation("EQ-MEAS-CONF-071")
 def scale_ellipsoid(ellipsoid: Ellipsoid, factor: float) -> Ellipsoid:
     """Return the ellipsoid with every semi-axis multiplied by ``factor``.
 
@@ -303,6 +310,7 @@ def scale_ellipsoid(ellipsoid: Ellipsoid, factor: float) -> Ellipsoid:
 
 
 @lru_cache(maxsize=16)
+@_equation("EQ-MEAS-CONF-070")
 def _gegenbauer_rule(
     order: int, lam: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -337,6 +345,7 @@ def _gegenbauer_rule(
 
 
 @lru_cache(maxsize=8)
+@_equation("EQ-MEAS-CONF-070")
 def _sphere_rule(k: int, n_theta: int, n_phi: int) -> tuple[tuple[Vec, float], ...]:
     """Return a product rule for the unit sphere of ``R^k``.
 
@@ -399,6 +408,7 @@ class _Kernel:
 
     """
 
+    @_equation("EQ-MEAS-CONF-060")
     def __init__(
         self,
         region: Ellipsoid,
@@ -445,6 +455,7 @@ class _Kernel:
         self.terms = 0
         self.isotropic = max(self.ratios) == 0.0
 
+    @_equation("EQ-MEAS-CONF-060")
     def _cdf(self, index: int) -> float:
         """Return ``P(chi2_(k + 2 index) <= argument)``, computed once.
 
@@ -463,6 +474,7 @@ class _Kernel:
             self._cdfs.append(float(ChiSquare(dof).cdf(self.argument)))
         return self._cdfs[index]
 
+    @_equation("EQ-MEAS-CONF-060")
     def _sf(self, index: int) -> float:
         """Return ``P(chi2_(k + 2 index) > argument)``, computed once.
 
@@ -482,6 +494,8 @@ class _Kernel:
             self._sfs.append(float(ChiSquare(dof).sf(self.argument)))
         return self._sfs[index]
 
+    @_equation("EQ-MEAS-CONF-060")
+    @_source("REF-RUBEN-1962", where=None, relation="background")
     def _weights(self, reading: Sequence[float], fast: bool) -> Iterator[float]:
         """Yield the mixture weights ``a_0, a_1, ...`` of a reading.
 
@@ -547,6 +561,8 @@ class _Kernel:
                 else 0.0
             )
 
+    @_equation("EQ-MEAS-CONF-060")
+    @_equation("EQ-MVN-BALL-001")
     def probability(
         self, reading: Sequence[float], fast: bool = False
     ) -> tuple[float, float, bool]:
@@ -578,6 +594,8 @@ class _Kernel:
                 return min(1.0, value), bound, True
         return min(1.0, value), bound, False
 
+    @_equation("EQ-MEAS-CONF-060")
+    @_source("REF-RUBEN-1962", where=None, relation="background")
     def complement(self, reading: Sequence[float]) -> tuple[float, float, bool]:
         """Return ``P(q not in T | y)`` as a sum of upper tails, with a bound.
 
@@ -720,6 +738,7 @@ class _DirectRisks:
     producer_complete: bool = True
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _log_density_parts(cov: Mat) -> tuple[Mat, float]:
     """Return the inverse of a covariance and the log of its normalizer.
 
@@ -739,6 +758,7 @@ def _log_density_parts(cov: Mat) -> tuple[Mat, float]:
     return inverse_spd(cov), -0.5 * (k * math.log(2.0 * math.pi) + log_det)
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _check_orders(radial_order: int, angular_order: int) -> None:
     """Validate the orders of the cubature.
 
@@ -769,6 +789,8 @@ class _Problem:
 
     """
 
+    @_equation("EQ-MEAS-CONF-070")
+    @_equation("EQ-MEAS-CONF-061")
     def __init__(
         self,
         tolerance: Ellipsoid,
@@ -818,6 +840,7 @@ class _Problem:
         self.max_terms = max_terms
         self.precision, self.log_norm = _log_density_parts(self.sy)
 
+    @_equation("EQ-MEAS-CONF-070")
     def density(self, y: Sequence[float]) -> float:
         """Return the density of the reading ``y``.
 
@@ -836,6 +859,7 @@ class _Problem:
         quad = math.fsum(a * b for a, b in zip(d, pd, strict=True))
         return math.exp(self.log_norm - 0.5 * quad)
 
+    @_equation("EQ-MEAS-CONF-070")
     def integrate(
         self, acceptance: Ellipsoid, radial_order: int, angular_order: int
     ) -> tuple[float, float, float, bool, int]:
@@ -890,6 +914,7 @@ class _Problem:
                 converged = converged and ok
         return total_f, total_p, bound_sum, converged, count
 
+    @_equation("EQ-MEAS-CONF-070")
     def density_mass(
         self, acceptance: Ellipsoid, radial_order: int, angular_order: int
     ) -> float:
@@ -928,6 +953,7 @@ class _Problem:
                 total += scale * w_ang * w_rad * r ** (k - 1) * self.density(y)
         return total
 
+    @_equation("EQ-MEAS-CONF-070")
     def ray_proxy(
         self,
         centre: Vec,
@@ -964,6 +990,8 @@ class _Problem:
             best = max(best, r ** (k - 1) * self.density(y))
         return weight * best
 
+    @_equation("EQ-MEAS-CONF-061")
+    @_equation("EQ-MEAS-CONF-070")
     def risks(
         self,
         acceptance: Ellipsoid,
@@ -1166,6 +1194,7 @@ class _Problem:
         )
 
 
+@_equation("EQ-MEAS-CONF-070")
 def _inverse_lower(lower: Mat) -> Mat:
     """Return the inverse of a lower triangular matrix with positive diagonal.
 
@@ -1193,6 +1222,18 @@ def _inverse_lower(lower: Mat) -> Mat:
     return tuple(tuple(cols[c][i] for c in range(k)) for i in range(k))
 
 
+@_equation("EQ-MEAS-CONF-060")
+@_equation("EQ-MEAS-CONF-070")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses the published risk events, generalized from scalar intervals to "
+        "ellipsoids."
+    ),
+)
 def ellipsoid_global_risks(
     tolerance: Ellipsoid,
     acceptance: Ellipsoid,
@@ -1514,6 +1555,18 @@ class EllipsoidGuardBand:
     evaluations: int
 
 
+@_equation("EQ-MEAS-CONF-070")
+@_equation("EQ-MEAS-CONF-071")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 8.3.2 and 9.5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source supports narrowing acceptance to control risk; the "
+        "ellipsoid scaling rule is local."
+    ),
+)
 def ellipsoid_guard_band(
     tolerance: Ellipsoid,
     prior_mean: Sequence[float],

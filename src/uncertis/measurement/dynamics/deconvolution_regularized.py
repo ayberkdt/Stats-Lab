@@ -54,6 +54,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import (
     Deconvolution,
@@ -88,6 +89,7 @@ _SYMMETRY_TOLERANCE = 1e-9
 _IMAGINARY_TOLERANCE = 1e-9
 
 
+@_equation("EQ-MEAS-SIG-061")
 def circulant_matrix(impulse_response: Sequence[float], size: int) -> Matrix:
     """Return the circulant matrix of a periodic convolution.
 
@@ -151,6 +153,8 @@ class RegularizedDeconvolution:
     mean_squared_error: float | None
 
 
+@_equation("EQ-MEAS-SIG-024")
+@_equation("EQ-MEAS-SIG-060")
 def regularized_deconvolution(
     impulse_response: Sequence[float],
     data: Sequence[float],
@@ -258,6 +262,7 @@ class WienerDeconvolution:
     transfer: tuple[complex, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-061")
     def sampling_variance(self) -> float:
         """Return the sampling variance of one sample of the estimate.
 
@@ -272,6 +277,7 @@ class WienerDeconvolution:
         return sum(self.sampling_spectrum) / len(self.sampling_spectrum)
 
     @property
+    @_equation("EQ-MEAS-SIG-061")
     def posterior_variance(self) -> float:
         """Return the posterior variance of one sample of the signal.
 
@@ -285,6 +291,7 @@ class WienerDeconvolution:
         """
         return sum(self.error_spectrum) / len(self.error_spectrum)
 
+    @_equation("EQ-MEAS-SIG-061")
     def bias_at(self, reference: Sequence[float]) -> Vector:
         """Return the bias ``(W H - 1) X`` of the estimate for a true signal.
 
@@ -312,6 +319,7 @@ class WienerDeconvolution:
         return tuple(v.real for v in idft(shifted))
 
 
+@_equation("EQ-MEAS-SIG-061")
 def _spectrum(value: float | Sequence[float], size: int, name: str) -> Vector:
     """Return a spectrum as a vector of ``size`` non-negative symmetric values.
 
@@ -346,6 +354,8 @@ def _spectrum(value: float | Sequence[float], size: int, name: str) -> Vector:
     return values
 
 
+@_equation("EQ-MEAS-SIG-024")
+@_equation("EQ-MEAS-SIG-061")
 def wiener_deconvolution(
     impulse_response: Sequence[float],
     data: Sequence[float],
@@ -454,6 +464,7 @@ class UncertainOperatorDeconvolution:
     flags: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-062")
     def estimate(self) -> Vector:
         """Return the deconvolved signal.
 
@@ -467,6 +478,7 @@ class UncertainOperatorDeconvolution:
         return self.deconvolution.estimate
 
     @property
+    @_equation("EQ-MEAS-SIG-063")
     def standard_uncertainties(self) -> Vector:
         """Return the standard uncertainties including the operator.
 
@@ -483,6 +495,7 @@ class UncertainOperatorDeconvolution:
         )
 
     @property
+    @_equation("EQ-MEAS-SIG-063")
     def joint_covariance(self) -> Matrix:
         """Return the covariance of ``(x_hat, h_hat)`` as one block matrix.
 
@@ -507,6 +520,7 @@ class UncertainOperatorDeconvolution:
         return top + bottom
 
 
+@_equation("EQ-MEAS-SIG-063")
 def _symmetric_matrix(
     values: Sequence[Sequence[float]], size: int, name: str
 ) -> Matrix:
@@ -546,6 +560,9 @@ def _symmetric_matrix(
     return matrix
 
 
+@_equation("EQ-MEAS-SIG-024")
+@_equation("EQ-MEAS-SIG-062")
+@_equation("EQ-MEAS-SIG-063")
 def uncertain_operator_deconvolution(
     impulse_response: Sequence[float],
     impulse_covariance: Sequence[Sequence[float]],

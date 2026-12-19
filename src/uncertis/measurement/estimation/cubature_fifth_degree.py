@@ -51,6 +51,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_smoother import (
     CubatureFiltered,
@@ -95,6 +97,7 @@ class FifthDegreeRule:
     weights: Vector
 
 
+@_equation("EQ-MEAS-FUS-052")
 def fifth_degree_rule(dimension: int) -> FifthDegreeRule:
     """Return the fifth-degree rule for the standard normal in ``n`` dimensions.
 
@@ -143,6 +146,7 @@ def fifth_degree_rule(dimension: int) -> FifthDegreeRule:
     return FifthDegreeRule(tuple(points), tuple(weights))
 
 
+@_equation("EQ-MEAS-FUS-052")
 def _points(mean: Vector, covariance: Matrix, rule: FifthDegreeRule) -> list[Vector]:
     """Return the points ``m + sqrt(P) xi`` of the rule.
 
@@ -172,6 +176,7 @@ def _points(mean: Vector, covariance: Matrix, rule: FifthDegreeRule) -> list[Vec
     ]
 
 
+@_equation("EQ-MEAS-FUS-052")
 def cubature5_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -213,6 +218,12 @@ def cubature5_expectation(
     )
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.192)-(3.195) and (4.40)-(4.42)",
+    relation="background",
+)
 def _predict(
     f: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -250,6 +261,12 @@ def _predict(
     return mu, pred, cross
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.196)-(3.199)",
+    relation="background",
+)
 def _update(
     h: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -309,6 +326,8 @@ def _update(
     return new_mean, new_cov, loglik
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_source("REF-SARKKA-2012-BOOKLET", where="Algorithm 3.27", relation="background")
 def _forward(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -354,6 +373,17 @@ def _forward(
     )
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.2, Algorithm 3.21; Section 3.3.5, p. 77",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the additive filtering recurrence and mentions higher-order "
+        "cubature. It does not provide this fifth-degree point rule."
+    ),
+)
 def cubature5_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -403,6 +433,17 @@ def cubature5_kalman_filter(
     return _forward(transition, observe, model)
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 4.3.1, Algorithm 4.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the additive Gaussian smoothing recurrence. This fifth-degree "
+        "rule is separately sourced."
+    ),
+)
 def cubature5_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

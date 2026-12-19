@@ -49,6 +49,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from operator import itemgetter
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import Gamma
@@ -108,6 +110,8 @@ class HSICResult:
     target_fraction: float = math.nan
     evaluations: int = 0
 
+    @_equation("EQ-SENS-HSIC-001")
+    @_source("REF-DA-VEIGA-2015", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> R2_HSIC``.
 
@@ -117,6 +121,8 @@ class HSICResult:
         """
         return dict(zip(self.input_names, self.r2_hsic, strict=True))
 
+    @_equation("EQ-SENS-HSIC-001")
+    @_source("REF-DA-VEIGA-2015", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names by decreasing ``R2_HSIC``.
 
@@ -127,6 +133,10 @@ class HSICResult:
         order = sorted(range(len(self.r2_hsic)), key=lambda i: -self.r2_hsic[i])
         return tuple(self.input_names[i] for i in order)
 
+    @_equation("EQ-SENS-HSIC-003")
+    @_equation("EQ-SENS-HSIC-004")
+    @_source("REF-DA-VEIGA-2015", where=None, relation="background")
+    @_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
     def independent(self, level: float = 0.05) -> tuple[str, ...]:
         """Return inputs for which independence is not rejected at ``level``.
 
@@ -182,6 +192,8 @@ class _Gram:
     full: tuple[array[float], ...] = ()
 
 
+@_source("REF-DA-VEIGA-2015", where=None, relation="background")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 def _bandwidth(values: Sequence[float], rule: str | float) -> float:
     """Return the Gaussian-kernel bandwidth of one variable.
 
@@ -217,6 +229,8 @@ def _bandwidth(values: Sequence[float], rule: str | float) -> float:
     return h
 
 
+@_equation("EQ-SENS-HSIC-001")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 def _gram(values: Sequence[float], bandwidth: float, *, keep_full: bool) -> _Gram:
     """Build the Gaussian Gram matrix ``exp(-(x_a - x_b)^2 / (2 h^2))``.
 
@@ -239,6 +253,7 @@ def _gram(values: Sequence[float], bandwidth: float, *, keep_full: bool) -> _Gra
     return _Gram(tuple(upper[:-1]), tuple(sums), math.fsum(sums), tuple(full))
 
 
+@_equation("EQ-SENS-HSIC-001")
 def _upper_inner(
     left: Sequence[array[float]], right: Sequence[Sequence[float]]
 ) -> float:
@@ -252,6 +267,9 @@ def _upper_inner(
     return 2.0 * pairs + len(left) + 1
 
 
+@_equation("EQ-SENS-HSIC-001")
+@_equation("EQ-SENS-HSIC-002")
+@_source("REF-SONG-ETAL-2012", where=None, relation="background")
 def _statistic(
     inner: float,
     k_sums: Sequence[float],
@@ -283,6 +301,8 @@ def _statistic(
     )
 
 
+@_equation("EQ-SENS-HSIC-003")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 def _gamma_p_value(x: _Gram, y: _Gram, biased: float) -> float:
     """Return the Gamma-approximation p-value of ``n HSIC_b``.
 
@@ -322,6 +342,8 @@ def _gamma_p_value(x: _Gram, y: _Gram, biased: float) -> float:
     return Gamma.from_scale(shape, scale).sf(n * biased)
 
 
+@_equation("EQ-SENS-HSIC-005")
+@_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
 def _target_values(
     values: Sequence[float], target: float | Callable[[float], float] | None
 ) -> tuple[tuple[float, ...], str | None, float]:
@@ -352,6 +374,17 @@ def _target_values(
     return transformed, description, fraction
 
 
+@_equation("EQ-SENS-HSIC-001")
+@_equation("EQ-SENS-HSIC-002")
+@_equation("EQ-SENS-HSIC-003")
+@_equation("EQ-SENS-HSIC-004")
+@_equation("EQ-SENS-HSIC-005")
+@_source("REF-DA-VEIGA-2015", where=None, relation="background")
+@_source("REF-GRETTON-ETAL-2005", where=None, relation="background")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
+@_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_source("REF-SONG-ETAL-2012", where=None, relation="background")
 def hsic_indices(
     inputs: Sequence[Sequence[float]],
     output: Sequence[float],
@@ -518,6 +551,9 @@ def hsic_indices(
     )
 
 
+@_equation("EQ-SENS-HSIC-004")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def _permutation_p_values(
     grams: Sequence[_Gram],
     gram_y: _Gram,
@@ -557,6 +593,14 @@ def _permutation_p_values(
     return [(1 + count) / (permutations + 1) for count in exceed]
 
 
+@_equation("EQ-SENS-HSIC-001")
+@_equation("EQ-SENS-HSIC-002")
+@_equation("EQ-SENS-HSIC-003")
+@_equation("EQ-SENS-HSIC-004")
+@_equation("EQ-SENS-HSIC-005")
+@_source("REF-DA-VEIGA-2015", where=None, relation="background")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
+@_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
 def model_hsic_indices(
     model: ProbabilisticModel,
     quantity: str,

@@ -84,6 +84,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core.random_streams import resolve_stream
 from uncertis.inverse._shared import int_at_least as _int_at_least
@@ -186,6 +188,7 @@ class FineGridData:
     inverse_crime: bool
 
 
+@_equation("EQ-INV-PDE2-001")
 def _vector(name: str, values: Sequence[float], length: int | None) -> list[float]:
     """Validate a vector of finite reals.
 
@@ -269,6 +272,8 @@ class EllipticDiffusion2D:
 
     """
 
+    @_equation("EQ-INV-PDE2-001")
+    @_equation("EQ-INV-PDE2-006")
     def __init__(
         self,
         nx: int,
@@ -368,6 +373,7 @@ class EllipticDiffusion2D:
         self._worst_residual = 0.0
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def nx(self) -> int:
         """Return the number of cells along ``x`` (read-only).
 
@@ -381,6 +387,7 @@ class EllipticDiffusion2D:
         return self._nx
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def ny(self) -> int:
         """Return the number of cells along ``y`` (read-only).
 
@@ -394,6 +401,7 @@ class EllipticDiffusion2D:
         return self._ny
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def lengths(self) -> tuple[float, float]:
         """Return the side lengths ``(Lx, Ly)`` (read-only).
 
@@ -407,6 +415,7 @@ class EllipticDiffusion2D:
         return self._lengths
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def sensors(self) -> tuple[tuple[float, float], ...]:
         """Return the sensor positions (read-only).
 
@@ -420,6 +429,7 @@ class EllipticDiffusion2D:
         return self._sensors
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def average_radius(self) -> float | None:
         """Return the averaging half-width (read-only).
 
@@ -433,6 +443,7 @@ class EllipticDiffusion2D:
         return self._average_radius
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def solver(self) -> str:
         """Return the linear solver name (read-only).
 
@@ -446,6 +457,7 @@ class EllipticDiffusion2D:
         return self._solver
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def tolerance(self) -> float:
         """Return the PCG relative residual tolerance (read-only).
 
@@ -459,6 +471,7 @@ class EllipticDiffusion2D:
         return self._tolerance
 
     @property
+    @_equation("EQ-INV-PDE2-001")
     def cell_centres(self) -> tuple[tuple[float, float], ...]:
         """Return the cell centres in flat order ``p = j nx + i``.
 
@@ -476,6 +489,7 @@ class EllipticDiffusion2D:
         )
 
     @property
+    @_equation("EQ-INV-PDE2-002")
     def input_dimension(self) -> int:
         """Return the number of parameters ``nx ny``.
 
@@ -489,6 +503,7 @@ class EllipticDiffusion2D:
         return self.nx * self.ny
 
     @property
+    @_equation("EQ-INV-PDE2-006")
     def output_dimension(self) -> int:
         """Return the number of observations.
 
@@ -502,6 +517,7 @@ class EllipticDiffusion2D:
         return len(self.sensors)
 
     @property
+    @_equation("EQ-INV-PDE2-004")
     def counts(self) -> PDESolveCounts:
         """Return the numbers of forward, tangent and adjoint solves.
 
@@ -517,6 +533,7 @@ class EllipticDiffusion2D:
         )
 
     @property
+    @_equation("EQ-INV-PDE2-005")
     def linear_iterations(self) -> int:
         """Return the total PCG iterations of all solves so far.
 
@@ -530,6 +547,7 @@ class EllipticDiffusion2D:
         return self._linear_iterations
 
     @property
+    @_equation("EQ-INV-PDE2-005")
     def linear_failures(self) -> int:
         """Return the number of linear solves that did not converge.
 
@@ -543,6 +561,7 @@ class EllipticDiffusion2D:
         return self._linear_failures
 
     @property
+    @_equation("EQ-INV-PDE2-005")
     def last_solve(self) -> LinearSolveRecord | None:
         """Return the record of the most recent linear solve.
 
@@ -556,6 +575,7 @@ class EllipticDiffusion2D:
         return self._last_record
 
     @property
+    @_equation("EQ-INV-PDE2-005")
     def worst_relative_residual(self) -> float:
         """Return the largest TRUE relative residual of any solve so far.
 
@@ -568,6 +588,7 @@ class EllipticDiffusion2D:
         """
         return self._worst_residual
 
+    @_equation("EQ-INV-PDE2-004")
     def reset_counts(self) -> None:
         """Zero the solve and iteration counters (not the cache).
 
@@ -582,6 +603,7 @@ class EllipticDiffusion2D:
         self._linear_failures = 0
         self._worst_residual = 0.0
 
+    @_equation("EQ-INV-PDE2-001")
     def refined(self, factor: int = 2) -> EllipticDiffusion2D:
         """Return the same problem on a grid refined by ``factor`` per direction.
 
@@ -615,6 +637,7 @@ class EllipticDiffusion2D:
             max_iterations=self._max_iterations,
         )
 
+    @_equation("EQ-INV-PDE2-006")
     def _build_observation(self) -> list[tuple[list[int], list[float]]]:
         """Assemble the sparse rows of the sensor operator ``H``.
 
@@ -674,6 +697,7 @@ class EllipticDiffusion2D:
             rows.append((idx, wts))
         return rows
 
+    @_equation("EQ-INV-PDE2-006")
     def _observe(self, u: Sequence[float]) -> list[float]:
         """Apply ``H`` to a cell vector.
 
@@ -692,6 +716,7 @@ class EllipticDiffusion2D:
             for idx, wts in self._observation
         ]
 
+    @_equation("EQ-INV-PDE2-006")
     def _observe_transpose(self, w: Sequence[float]) -> list[float]:
         """Apply ``H'`` to an observation vector.
 
@@ -711,6 +736,7 @@ class EllipticDiffusion2D:
                 out[i] += weight * value
         return out
 
+    @_equation("EQ-INV-PDE2-001")
     def _apply(self, ev: _Evaluation, u: Sequence[float]) -> list[float]:
         """Apply the stencil matrix ``K(x)`` without forming it.
 
@@ -744,6 +770,8 @@ class EllipticDiffusion2D:
                 out[p] = value
         return out
 
+    @_equation("EQ-INV-PDE2-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def _factorize(self, ev: _Evaluation) -> list[list[float]] | None:
         """Banded Cholesky factor ``K = L L'`` (lower band, bandwidth ``nx``).
 
@@ -783,6 +811,7 @@ class EllipticDiffusion2D:
             factor.append(lp)
         return factor
 
+    @_equation("EQ-INV-PDE2-005")
     def _cholesky_solve(
         self, factor: list[list[float]], rhs: Sequence[float]
     ) -> list[float]:
@@ -814,6 +843,8 @@ class EllipticDiffusion2D:
             u[p] = s / factor[p][0]
         return u
 
+    @_equation("EQ-INV-PDE2-005")
+    @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
     def _solve(self, ev: _Evaluation, rhs: Sequence[float]) -> list[float]:
         """Solve ``K u = rhs`` with the configured solver and record the outcome.
 
@@ -859,6 +890,8 @@ class EllipticDiffusion2D:
             self._linear_failures += 1
         return u
 
+    @_equation("EQ-INV-PDE2-005")
+    @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
     def _pcg(
         self, ev: _Evaluation, rhs: Sequence[float], b_norm: float
     ) -> tuple[list[float], int]:
@@ -900,6 +933,7 @@ class EllipticDiffusion2D:
             iterations += 1
         return u, iterations
 
+    @_equation("EQ-INV-PDE2-002")
     def _check_x(self, x: Sequence[float]) -> tuple[float, ...]:
         """Validate a parameter vector including the exponent range.
 
@@ -926,6 +960,8 @@ class EllipticDiffusion2D:
                 )
         return tuple(values)
 
+    @_equation("EQ-INV-PDE2-001")
+    @_equation("EQ-INV-PDE2-002")
     def _evaluate(self, x: Sequence[float]) -> _Evaluation:
         """Assemble and solve the state equation, using the cache when possible.
 
@@ -1009,6 +1045,7 @@ class EllipticDiffusion2D:
         self._cache = ev
         return ev
 
+    @_equation("EQ-INV-PDE2-005")
     def _require_converged(self, ev: _Evaluation) -> None:
         """Raise if the forward solve of an evaluation failed.
 
@@ -1029,6 +1066,7 @@ class EllipticDiffusion2D:
                 f"{ev.record.iterations} iterations"
             )
 
+    @_equation("EQ-INV-PDE2-005")
     def _checked_solve(self, ev: _Evaluation, rhs: Sequence[float]) -> list[float]:
         """Solve an auxiliary system and raise if it did not converge.
 
@@ -1056,6 +1094,7 @@ class EllipticDiffusion2D:
             )
         return u
 
+    @_equation("EQ-INV-PDE2-001")
     def state(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the cell-average state ``u(x)``.
 
@@ -1077,6 +1116,7 @@ class EllipticDiffusion2D:
         self._require_converged(ev)
         return tuple(ev.state)
 
+    @_equation("EQ-INV-PDE2-006")
     def value(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the sensor readings ``G(x) = H u(x)``.
 
@@ -1101,6 +1141,7 @@ class EllipticDiffusion2D:
             return (math.nan,) * self.output_dimension
         return tuple(self._observe(ev.state))
 
+    @_equation("EQ-INV-PDE2-003")
     def _face_energy(
         self, ev: _Evaluation, v: Sequence[float], u: Sequence[float]
     ) -> list[float]:
@@ -1154,6 +1195,7 @@ class EllipticDiffusion2D:
                     out[f * nx + i] -= flux
         return out
 
+    @_equation("EQ-INV-PDE2-003")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> tuple[float, ...]:
         """Apply the Jacobian: one tangent solve ``K du = -(dK/dx)[v] u``.
 
@@ -1180,6 +1222,7 @@ class EllipticDiffusion2D:
         self._tangent_solves += 1
         return tuple(self._observe(du))
 
+    @_equation("EQ-INV-PDE2-004")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Apply the transposed Jacobian: one adjoint solve ``K p = H' w``.
 
@@ -1237,6 +1280,7 @@ class EllipticDiffusion2D:
                     gradient[f * nx + i] -= t * ev.ry[at]
         return tuple(gradient)
 
+    @_equation("EQ-INV-PDE2-007")
     def flux_balance(self, x: Sequence[float]) -> FluxBalance2D:
         """Measure global conservation of the computed solution.
 
@@ -1273,6 +1317,8 @@ class EllipticDiffusion2D:
         return FluxBalance2D(outward, total, abs(outward - total))
 
 
+@_equation("EQ-INV-PDE2-001")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def synthetic_fine_grid_data(
     model: EllipticDiffusion2D,
     log_conductivity: Callable[[float, float], float],
@@ -1358,6 +1404,7 @@ class ExplicitStability:
     worst_mode: int
 
 
+@_equation("EQ-INV-PDE2-009")
 def explicit_stability_limit(
     diffusivity: float, spacing: float, *, dimension: int = 1
 ) -> float:
@@ -1388,6 +1435,7 @@ def explicit_stability_limit(
     return h * h / (2.0 * d * kappa)
 
 
+@_equation("EQ-INV-PDE2-009")
 def explicit_amplification_factors(
     diffusivity: float,
     spacing: float,
@@ -1435,6 +1483,8 @@ def explicit_amplification_factors(
     return tuple(1.0 - 4.0 * r * (a + b) for b in s2 for a in s2)
 
 
+@_equation("EQ-INV-PDE2-008")
+@_equation("EQ-INV-PDE2-009")
 def explicit_stability(
     diffusivity: float,
     spacing: float,
@@ -1536,6 +1586,8 @@ class HeatExplicitEuler1D(OperatorBase):
         "time_step",
     )
 
+    @_equation("EQ-INV-PDE2-008")
+    @_equation("EQ-INV-PDE2-011")
     def __init__(
         self,
         cells: int,
@@ -1615,6 +1667,7 @@ class HeatExplicitEuler1D(OperatorBase):
         except OverflowError:
             self.growth_bound = math.inf
 
+    @_equation("EQ-INV-PDE2-008")
     def _step(self, u: Sequence[float]) -> list[float]:
         """Apply ``T = I - dt D`` (symmetric, so also ``T'``).
 
@@ -1637,6 +1690,7 @@ class HeatExplicitEuler1D(OperatorBase):
             out[j] = u[j] + r * (left - 2.0 * u[j] + right)
         return out
 
+    @_equation("EQ-INV-PDE2-008")
     def final_state(self, u0: Sequence[float]) -> tuple[float, ...]:
         """Return ``T^N u0``, the state after all steps (no observation).
 
@@ -1659,6 +1713,7 @@ class HeatExplicitEuler1D(OperatorBase):
             u = self._step(u)
         return tuple(u)
 
+    @_equation("EQ-INV-PDE2-008")
     def _forward(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A`` by forward stepping.
 
@@ -1682,6 +1737,7 @@ class HeatExplicitEuler1D(OperatorBase):
                 out.extend(u[j] for j in self._nodes)
         return out
 
+    @_equation("EQ-INV-PDE2-010")
     def _transpose(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A'`` by the backward sweep ``mu <- P_k' y_k + T' mu``.
 
@@ -1709,6 +1765,7 @@ class HeatExplicitEuler1D(OperatorBase):
         return mu
 
 
+@_equation("EQ-INV-PDE2-009")
 def explicit_mode_growth(operator: HeatExplicitEuler1D, mode: int) -> float:
     """Measure the growth of one sine mode over the whole run.
 
@@ -1736,6 +1793,7 @@ def explicit_mode_growth(operator: HeatExplicitEuler1D, mode: int) -> float:
     return _norm(operator.final_state(s)) / _norm(s)
 
 
+@_equation("EQ-INV-PDE2-011")
 def explicit_heat_inverse_problem(
     operator: HeatExplicitEuler1D,
     data: Sequence[float],

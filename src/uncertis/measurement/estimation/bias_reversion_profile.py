@@ -103,6 +103,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.bias_reversion_estimate import (
     ReversionFit,
@@ -139,6 +140,7 @@ _BOUNDARY_GAIN = 1e-8
 _MIN_READINGS = 5
 
 
+@_equation("EQ-MEAS-FUS-102")
 def _record(
     times: Sequence[float],
     readings: Sequence[float],
@@ -180,6 +182,7 @@ def _record(
     return gaps, tuple(a - b for a, b in zip(y, ref, strict=True))
 
 
+@_equation("EQ-MEAS-FUS-102")
 def _positive(value: float, name: str) -> float:
     """Return ``value`` if it is finite and positive.
 
@@ -203,6 +206,7 @@ def _positive(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-FUS-122")
 def _nonnegative(value: float, name: str) -> float:
     """Return ``value`` if it is finite and not negative.
 
@@ -226,6 +230,7 @@ def _nonnegative(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-FUS-121")
 def _level_probability(value: float) -> float:
     """Return a confidence level in the open unit interval.
 
@@ -248,6 +253,7 @@ def _level_probability(value: float) -> float:
     return v
 
 
+@_equation("EQ-MEAS-FUS-102")
 def _transitions(gaps: Sequence[float], tau: float) -> tuple[tuple[float, float], ...]:
     """Return ``(phi, 1 - phi^2)`` for every gap.
 
@@ -266,6 +272,9 @@ def _transitions(gaps: Sequence[float], tau: float) -> tuple[tuple[float, float]
     return tuple((math.exp(-dt / tau), -math.expm1(-2.0 * dt / tau)) for dt in gaps)
 
 
+@_equation("EQ-MEAS-FUS-014")
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-120")
 def _passes(
     gaps: Sequence[float],
     z: Sequence[float],
@@ -325,6 +334,7 @@ def _passes(
     return log_s, see, sxe, sxx
 
 
+@_equation("EQ-MEAS-FUS-120")
 def _profile_value(moments: tuple[float, float, float, float], n: int) -> float:
     """Return the log-likelihood maximized over the level.
 
@@ -344,6 +354,8 @@ def _profile_value(moments: tuple[float, float, float, float], n: int) -> float:
     return -0.5 * (n * _LOG_TWO_PI + log_s + see - sxe * sxe / sxx)
 
 
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-120")
 def _level_value(
     moments: tuple[float, float, float, float], n: int, level: float
 ) -> float:
@@ -368,6 +380,7 @@ def _level_value(
     )
 
 
+@_equation("EQ-MEAS-FUS-104")
 def _spread(z: Sequence[float]) -> float:
     """Return the sample variance of the residuals.
 
@@ -424,6 +437,7 @@ class ReversionProfilePoint:
     sd_at_upper_edge: bool = False
 
 
+@_equation("EQ-MEAS-FUS-120")
 def _golden_newton(
     function: Callable[[float], float], low: float, high: float
 ) -> tuple[float, float]:
@@ -473,6 +487,7 @@ def _golden_newton(
     return x, fx
 
 
+@_equation("EQ-MEAS-FUS-120")
 def _profile_at(
     gaps: Sequence[float],
     z: Sequence[float],
@@ -553,6 +568,8 @@ def _profile_at(
     )
 
 
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-120")
 def reversion_profile_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -642,6 +659,8 @@ class ReversionProfileInterval:
     ends_verified: bool = True
 
 
+@_equation("EQ-MEAS-FUS-120")
+@_equation("EQ-MEAS-FUS-121")
 def _interval_from_record(
     gaps: Sequence[float],
     z: Sequence[float],
@@ -771,6 +790,9 @@ def _interval_from_record(
     )
 
 
+@_equation("EQ-MEAS-FUS-104")
+@_equation("EQ-MEAS-FUS-120")
+@_equation("EQ-MEAS-FUS-121")
 def reversion_profile_interval(
     times: Sequence[float],
     readings: Sequence[float],
@@ -859,6 +881,8 @@ class ReversionIntervalStudy:
     maximum_unconfirmed: int
 
 
+@_equation("EQ-MEAS-FUS-104")
+@_equation("EQ-MEAS-FUS-121")
 def reversion_interval_study(
     times: Sequence[float],
     noise_variance: float,
@@ -938,6 +962,8 @@ def reversion_interval_study(
     )
 
 
+@_equation("EQ-MEAS-FUS-102")
+@_equation("EQ-MEAS-FUS-122")
 def noisy_reversion_log_likelihood(
     times: Sequence[float],
     readings: Sequence[float],
@@ -1044,6 +1070,7 @@ class NoiseReversionFit:
     information_condition: float = math.nan
 
 
+@_equation("EQ-MEAS-FUS-122")
 def _noise_objective(
     gaps: Sequence[float], z: Sequence[float], boundary: bool
 ) -> Callable[[Sequence[float]], float]:
@@ -1086,6 +1113,7 @@ def _noise_objective(
     return objective
 
 
+@_equation("EQ-MEAS-FUS-122")
 def _noise_starts(
     gaps: Sequence[float], z: Sequence[float], boundary: bool
 ) -> list[tuple[float, ...]]:
@@ -1129,6 +1157,7 @@ def _noise_starts(
     return chosen
 
 
+@_equation("EQ-MEAS-FUS-122")
 def _maximize_noise(
     gaps: Sequence[float], z: Sequence[float], boundary: bool
 ) -> tuple[tuple[float, ...], float, bool]:
@@ -1163,6 +1192,8 @@ def _maximize_noise(
     return best.x, -best.value, best.converged
 
 
+@_equation("EQ-MEAS-FUS-104")
+@_equation("EQ-MEAS-FUS-123")
 def _wald(
     centre: float, variance: float, z_value: float, positive: bool
 ) -> tuple[float, float]:
@@ -1190,6 +1221,9 @@ def _wald(
     return (lo, hi)
 
 
+@_equation("EQ-MEAS-FUS-104")
+@_equation("EQ-MEAS-FUS-122")
+@_equation("EQ-MEAS-FUS-123")
 def fit_bias_reversion_unknown_noise(
     times: Sequence[float],
     readings: Sequence[float],
@@ -1316,6 +1350,8 @@ class NoiseReversionStudy:
     log_noise_error_se: float
 
 
+@_equation("EQ-MEAS-FUS-122")
+@_equation("EQ-MEAS-FUS-123")
 def noisy_reversion_study(
     times: Sequence[float],
     noise_variance: float,

@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from uncertis._scimeta import source as _source
 from uncertis.visualization.theme import (
     CATEGORY_ORDERS,
     ENTITY_STYLES,
@@ -38,6 +39,7 @@ CONTRACT_FILES = {
 """File name of the contract of each palette under ``docs/figures/``."""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _dashes(pattern: tuple[float, tuple[float, ...]] | None) -> Any:
     """Return a dash pattern in JSON form (``"-"`` for a solid line).
 
@@ -51,6 +53,7 @@ def _dashes(pattern: tuple[float, tuple[float, ...]] | None) -> Any:
     return [offset, list(sequence)]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def figure_set_contract(palette: ChartPalette) -> dict[str, Any]:
     """Return the figure-set contract for one palette as a datawiz set.
 
@@ -129,6 +132,7 @@ def figure_set_contract(palette: ChartPalette) -> dict[str, Any]:
     }
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def contract_text(palette: ChartPalette) -> str:
     """Return the contract of ``palette`` as the exact text of its JSON file.
 

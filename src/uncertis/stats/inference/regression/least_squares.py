@@ -6,6 +6,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.stats.inference.regression.linear_models import (
     _offset_shift,
@@ -33,6 +35,12 @@ class LinearRegressionResult:
     residual_variance: float
     r_squared: float
 
+    @_equation("EQ-REG-LINE-001")
+    @_source(
+        "REF-MONTGOMERY-PECK-VINING-2021",
+        where="Chapter 1",
+        relation="background",
+    )
     def predict(self, predictors: Iterable[object]) -> tuple[float, ...]:
         """Evaluate the fitted conditional-mean line at finite predictors.
 
@@ -53,6 +61,9 @@ class LinearRegressionResult:
         return tuple(self.intercept + self.slope * value for value in checked)
 
 
+@_equation("EQ-REG-DIAG-001")
+@_equation("EQ-REG-OLS-001")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapters 1-2", relation="background")
 def fit_simple_linear_regression(
     predictors: Iterable[object], observations: Iterable[object]
 ) -> LinearRegressionResult:

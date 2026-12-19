@@ -27,6 +27,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector, matmul
 from uncertis.stats.causal.double_ml import _wald_interval
 from uncertis.stats.inference import fit_linear_model
@@ -83,6 +85,7 @@ class InstrumentalVariablesResult:
     n_endogenous: int
     robust_kind: str
 
+    @_equation("EQ-CAUSAL-IV-001")
     def coefficient(self, name: str) -> float:
         """Return one coefficient by column name.
 
@@ -103,6 +106,7 @@ class InstrumentalVariablesResult:
             raise KeyError(f"unknown column {name!r}")
         return self.coefficients[self.column_names.index(name)]
 
+    @_equation("EQ-CAUSAL-IV-002")
     def confidence_interval(
         self, name: str, level: float = 0.95
     ) -> tuple[float, float]:
@@ -129,6 +133,11 @@ class InstrumentalVariablesResult:
         return _wald_interval(estimate, error, level)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _columns(
     values: Iterable[object] | Iterable[Iterable[object]], *, name: str, size: int
 ) -> Matrix:
@@ -164,6 +173,11 @@ def _columns(
     return rows
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _names(given: Sequence[str] | None, prefix: str, count: int) -> tuple[str, ...]:
     """Return user names or defaults ``prefix0, prefix1, ...``.
 
@@ -191,6 +205,11 @@ def _names(given: Sequence[str] | None, prefix: str, count: int) -> tuple[str, .
     return names
 
 
+@_equation("EQ-CAUSAL-IV-001")
+@_equation("EQ-CAUSAL-IV-002")
+@_equation("EQ-CAUSAL-IV-003")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 16", relation="background")
+@_source("REF-WHITE-1980", where=None, relation="background")
 def two_stage_least_squares(
     outcome: Iterable[object],
     endogenous: Iterable[object] | Iterable[Iterable[object]],

@@ -23,6 +23,8 @@ import warnings
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import ModelLimitState
@@ -55,6 +57,11 @@ _CLAMP = 1e300
 _STANDARD = Normal(0.0, 1.0)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_log_likelihood(
     log_likelihood: object,
 ) -> Callable[[Vector], float]:
@@ -69,6 +76,11 @@ def _require_log_likelihood(
     return log_likelihood
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _prior_dimension(prior: object, dimension: object) -> int:
     """Return the parameter dimension from the prior or the explicit count.
 
@@ -89,6 +101,8 @@ def _prior_dimension(prior: object, dimension: object) -> int:
     return prior.dimension
 
 
+@_equation("EQ-REL-BUS-001")
+@_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
 def bus_limit_state(
     log_likelihood: Callable[[Vector], float],
     prior: JointInput | None = None,
@@ -264,6 +278,8 @@ class BUSResult:
     constant_violations: int
     constant_violated: bool
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the sample mean of the posterior draws.
 
@@ -285,6 +301,8 @@ class BUSResult:
             for i in range(len(self.samples[0]))
         )
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the sample covariance (divisor ``n - 1``) of the draws.
 
@@ -316,6 +334,28 @@ class BUSResult:
         )
 
 
+@_equation("EQ-REL-BUS-001")
+@_equation("EQ-REL-BUS-002")
+@_equation("EQ-REL-BUS-003")
+@_equation("EQ-REL-SUBSET-001")
+@_equation("EQ-REL-SUBSET-003")
+@_equation("EQ-REL-SUBSET-004")
+@_equation("EQ-REL-SUBSET-005")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sampling conditional on nested limit states. Building a Bayesian "
+        "evidence event in an augmented space and mapping terminal draws to a "
+        "posterior are separate."
+    ),
+)
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-STRAUB-PAPAIOANNOU-2015", where=None, relation="background")
 def bus_subset_simulation(
     log_likelihood: Callable[[Vector], float],
     prior: JointInput | None = None,

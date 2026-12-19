@@ -21,6 +21,8 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics import digamma
 from uncertis.stats.information._units import InformationUnit, unit_factor
@@ -30,6 +32,11 @@ Points = tuple[tuple[float, ...], ...]
 _METRICS = ("euclidean", "chebyshev")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _points(samples: Iterable[object], *, name: str) -> Points:
     """Coerce scalars or equal-length vectors into a tuple of points.
 
@@ -65,6 +72,7 @@ def _points(samples: Iterable[object], *, name: str) -> Points:
     return tuple(points)
 
 
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
 def _neighbour_count(k: int, size: int) -> int:
     """Validate the neighbour order ``1 <= k < n``.
 
@@ -90,6 +98,7 @@ def _neighbour_count(k: int, size: int) -> int:
     return k
 
 
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
 def _distance_row(points: Points, index: int, metric: str) -> list[float]:
     """Return distances from one point to every point (``inf`` to itself).
 
@@ -123,6 +132,9 @@ def _distance_row(points: Points, index: int, metric: str) -> list[float]:
     return row
 
 
+@_equation("EQ-INFO-KLE-001")
+@_source("REF-KOZACHENKO-LEONENKO-1987", where=None, relation="background")
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
 def _log_unit_ball_volume(dimension: int, metric: str) -> float:
     """Return ``log V_d`` of the unit-radius ball for the chosen norm.
 
@@ -147,6 +159,9 @@ def _log_unit_ball_volume(dimension: int, metric: str) -> float:
     return 0.5 * dimension * math.log(math.pi) - math.lgamma(0.5 * dimension + 1.0)
 
 
+@_equation("EQ-INFO-KLE-001")
+@_source("REF-KOZACHENKO-LEONENKO-1987", where=None, relation="background")
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
 def kozachenko_leonenko_entropy(
     samples: Iterable[object],
     *,
@@ -205,6 +220,8 @@ def kozachenko_leonenko_entropy(
     return value * factor
 
 
+@_equation("EQ-INFO-KSG-001")
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
 def ksg_mutual_information(
     x: Iterable[object],
     y: Iterable[object],

@@ -27,6 +27,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Vector, as_vector
@@ -62,6 +64,7 @@ class CVPlusRegressor:
     alpha: float
 
     @property
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def size(self) -> int:
         """Return the number ``n`` of training points.
 
@@ -72,6 +75,7 @@ class CVPlusRegressor:
         return len(self.residuals)
 
     @property
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def folds(self) -> int:
         """Return the number ``K`` of folds (model fits).
 
@@ -82,6 +86,7 @@ class CVPlusRegressor:
         return len(self.fold_predictors)
 
     @property
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def model_fits(self) -> int:
         """Return the number of model fits spent, equal to ``K``.
 
@@ -91,6 +96,8 @@ class CVPlusRegressor:
         """
         return len(self.fold_predictors)
 
+    @_equation("EQ-CONF-012")
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the CV+ interval at one input.
 
@@ -129,6 +136,8 @@ class CVPlusRegressor:
         )
         return PredictionInterval(lower, upper, center)
 
+    @_equation("EQ-CONF-012")
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -150,6 +159,8 @@ class CVPlusRegressor:
         return tuple(self.interval(x) for x in xs)
 
 
+@_equation("EQ-CONF-012")
+@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
 def cv_plus_regression(
     fit: FitFunction,
     x_train: Sequence[Sequence[float]],

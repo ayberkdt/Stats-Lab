@@ -74,6 +74,8 @@ from dataclasses import dataclass
 from itertools import accumulate
 from typing import Any, Literal, Self, SupportsIndex, TypeAlias, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 from uncertis.numerics.linalg.operators import _vector
 
@@ -84,6 +86,11 @@ Triplet: TypeAlias = tuple[int, int, float]
 _ZERO_POLICIES = ("keep", "drop")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _dimension(value: object, name: str) -> int:
     """Return a nonnegative integer dimension.
 
@@ -109,6 +116,11 @@ def _dimension(value: object, name: str) -> int:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _index(value: object, name: str) -> int:
     """Return ``value`` as a Python ``int`` if it is an integer.
 
@@ -133,6 +145,11 @@ def _index(value: object, name: str) -> int:
     return operator.index(value)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite(value: object, name: str) -> float:
     """Return ``value`` as a finite float.
 
@@ -163,6 +180,7 @@ def _finite(value: object, name: str) -> float:
     return result
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _policy(explicit_zeros: str) -> str:
     """Validate the explicit-zero policy name.
 
@@ -186,6 +204,11 @@ def _policy(explicit_zeros: str) -> str:
     return explicit_zeros
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _shape(shape: object) -> tuple[int, int]:
     """Validate a ``(rows, columns)`` pair.
 
@@ -209,6 +232,7 @@ def _shape(shape: object) -> tuple[int, int]:
     return _dimension(shape[0], "rows"), _dimension(shape[1], "columns")
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _counting_order(keys: Sequence[int], order: Sequence[int], size: int) -> list[int]:
     """Stable counting sort of the positions ``order`` by ``keys[position]``.
 
@@ -240,6 +264,7 @@ def _counting_order(keys: Sequence[int], order: Sequence[int], size: int) -> lis
     return result
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _compress(
     majors: Sequence[int],
     minors: Sequence[int],
@@ -308,6 +333,7 @@ def _compress(
     return tuple(accumulate(pointer)), tuple(indices), tuple(data)
 
 
+@_equation("EQ-LINALG-SPARSE-002")
 def _flip(
     indptr: Sequence[int],
     indices: Sequence[int],
@@ -353,6 +379,7 @@ def _flip(
     return tuple(counts), tuple(new_indices), tuple(new_data)
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _rebuild(
     cls: type[_CompressedMatrix],
     shape: tuple[int, int],
@@ -399,6 +426,7 @@ class _CompressedMatrix:
     _indices: tuple[int, ...]
     _data: tuple[float, ...]
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __init__(
         self,
         shape: tuple[int, int],
@@ -474,6 +502,7 @@ class _CompressedMatrix:
         object.__setattr__(self, "_data", values)
 
     @classmethod
+    @_equation("EQ-LINALG-SPARSE-001")
     def _make(
         cls,
         shape: tuple[int, int],
@@ -503,6 +532,7 @@ class _CompressedMatrix:
         object.__setattr__(obj, "_data", data)
         return obj
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __setattr__(self, name: str, value: object) -> None:
         """Refuse assignment: the matrix is immutable.
 
@@ -515,6 +545,7 @@ class _CompressedMatrix:
         """
         raise AttributeError(f"{type(self).__name__} is immutable")
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __delattr__(self, name: str) -> None:
         """Refuse deletion: the matrix is immutable.
 
@@ -527,6 +558,7 @@ class _CompressedMatrix:
         """
         raise AttributeError(f"{type(self).__name__} is immutable")
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[Any, ...]:
         """Support ``pickle`` and ``copy`` of the immutable object.
 
@@ -542,6 +574,7 @@ class _CompressedMatrix:
             (type(self), self._shape, self._indptr, self._indices, self._data),
         )
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __eq__(self, other: object) -> bool:
         """Compare the format, shape and stored arrays.
 
@@ -563,6 +596,7 @@ class _CompressedMatrix:
             and self._data == other._data
         )
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __hash__(self) -> int:
         """Hash consistently with ``__eq__``.
 
@@ -577,6 +611,13 @@ class _CompressedMatrix:
             (type(self).__name__, self._shape, self._indptr, self._indices, self._data)
         )
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return the class, shape and number of stored entries.
 
@@ -587,6 +628,7 @@ class _CompressedMatrix:
         return f"{type(self).__name__}(shape={self._shape}, nnz={self.nnz})"
 
     @property
+    @_equation("EQ-LINALG-OP-001")
     def shape(self) -> tuple[int, int]:
         """Return ``(m, n)``.
 
@@ -597,6 +639,7 @@ class _CompressedMatrix:
         return self._shape
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def nnz(self) -> int:
         """Return the number of stored entries (explicit zeros included).
 
@@ -607,6 +650,7 @@ class _CompressedMatrix:
         return len(self._indices)
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def indptr(self) -> tuple[int, ...]:
         """Return the pointer tuple (length ``major + 1``).
 
@@ -617,6 +661,7 @@ class _CompressedMatrix:
         return self._indptr
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def indices(self) -> tuple[int, ...]:
         """Return the minor indices, sorted and unique inside each slice.
 
@@ -627,6 +672,7 @@ class _CompressedMatrix:
         return self._indices
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def data(self) -> tuple[float, ...]:
         """Return the stored values, aligned with ``indices``.
 
@@ -637,6 +683,7 @@ class _CompressedMatrix:
         return self._data
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def _major_size(self) -> int:
         """Return the number of major slices.
 
@@ -647,6 +694,7 @@ class _CompressedMatrix:
         return self._shape[0] if self._ROW_MAJOR else self._shape[1]
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def _minor_size(self) -> int:
         """Return the length of the minor axis.
 
@@ -656,6 +704,7 @@ class _CompressedMatrix:
         """
         return self._shape[1] if self._ROW_MAJOR else self._shape[0]
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def _shape_of(self, major: int, minor: int) -> tuple[int, int]:
         """Return ``(rows, columns)`` for the given major and minor sizes.
 
@@ -665,6 +714,7 @@ class _CompressedMatrix:
         """
         return (major, minor) if self._ROW_MAJOR else (minor, major)
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def _gather(self, vector: Vector) -> list[float]:
         """Return one sequential sum per major slice: ``sum_k d_k v[i_k]``.
 
@@ -688,6 +738,7 @@ class _CompressedMatrix:
             out[major] = total
         return out
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def _scatter(self, vector: Vector) -> list[float]:
         """Return the sums ``out[i_k] += d_k v[major]`` over the minor axis.
 
@@ -710,6 +761,8 @@ class _CompressedMatrix:
                 out[index[position]] += data[position] * weight
         return out
 
+    @_equation("EQ-LINALG-OP-001")
+    @_equation("EQ-LINALG-SPARSE-002")
     def matvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A x`` for ``x`` of length ``n``.
 
@@ -734,6 +787,8 @@ class _CompressedMatrix:
         out = self._gather(checked) if self._ROW_MAJOR else self._scatter(checked)
         return _vector(out, rows, "sparse matvec output")
 
+    @_equation("EQ-LINALG-OP-001")
+    @_equation("EQ-LINALG-SPARSE-002")
     def rmatvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A'y`` for ``y`` of length ``m`` without forming ``A'``.
 
@@ -759,6 +814,7 @@ class _CompressedMatrix:
         out = self._scatter(checked) if self._ROW_MAJOR else self._gather(checked)
         return _vector(out, columns, "sparse rmatvec output")
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def _flipped(self) -> tuple[tuple[int, ...], tuple[int, ...], tuple[float, ...]]:
         """Return the arrays of the other format of the same matrix.
 
@@ -774,6 +830,7 @@ class _CompressedMatrix:
             self._minor_size,
         )
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def transpose(self) -> Self:
         """Return ``A'`` in the same format, in ``O(nnz + m + n)``.
 
@@ -791,6 +848,7 @@ class _CompressedMatrix:
         rows, columns = self._shape
         return type(self)._make((columns, rows), *self._flipped())
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def diagonal(self) -> Vector:
         """Return the main diagonal (length ``min(m, n)``, zeros included).
 
@@ -811,6 +869,7 @@ class _CompressedMatrix:
             out.append(data[position] if found else 0.0)
         return tuple(out)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def entry(self, row: int, column: int) -> float:
         """Return ``A[row, column]`` (``0.0`` for a structural zero).
 
@@ -840,6 +899,7 @@ class _CompressedMatrix:
             return self._data[position]
         return 0.0
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_triplets(self) -> tuple[Triplet, ...]:
         """Return the stored entries as ``(row, column, value)`` in storage order.
 
@@ -859,6 +919,7 @@ class _CompressedMatrix:
                 out.append((row, column, self._data[position]))
         return tuple(out)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_dense(self, *, max_entries: int) -> Matrix:
         """Return the dense matrix as a tuple of row tuples.
 
@@ -890,6 +951,7 @@ class _CompressedMatrix:
             dense[row][column] = value
         return tuple(tuple(r) for r in dense)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def eliminate_zeros(self) -> Self:
         """Return a copy without the stored entries equal to ``0.0``.
 
@@ -913,6 +975,7 @@ class _CompressedMatrix:
             pointer.append(len(index))
         return type(self)._make(self._shape, tuple(pointer), tuple(index), tuple(data))
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def _with_data(self, data: Sequence[float], what: str) -> Self:
         """Return a copy with the same structure and new values.
 
@@ -935,6 +998,7 @@ class _CompressedMatrix:
             raise ValueError(f"{what} produced a nonfinite entry")
         return type(self)._make(self._shape, self._indptr, self._indices, values)
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def scale(self, factor: float) -> Self:
         """Return ``factor * A`` with the same stored structure.
 
@@ -955,6 +1019,7 @@ class _CompressedMatrix:
         alpha = _finite(factor, "factor")
         return self._with_data([alpha * v for v in self._data], "scale")
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def scale_rows(self, factors: Sequence[float]) -> Self:
         """Return ``diag(d) A`` (row ``i`` multiplied by ``d_i``).
 
@@ -974,6 +1039,7 @@ class _CompressedMatrix:
         weights = _vector(factors, self._shape[0], "row factors")
         return self._scaled(weights, self._ROW_MAJOR, "scale_rows")
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def scale_columns(self, factors: Sequence[float]) -> Self:
         """Return ``A diag(d)`` (column ``j`` multiplied by ``d_j``).
 
@@ -993,6 +1059,7 @@ class _CompressedMatrix:
         weights = _vector(factors, self._shape[1], "column factors")
         return self._scaled(weights, not self._ROW_MAJOR, "scale_columns")
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def _scaled(self, weights: Vector, by_major: bool, what: str) -> Self:
         """Multiply every entry by the weight of its major or minor index.
 
@@ -1008,6 +1075,7 @@ class _CompressedMatrix:
                 out[position] = data[position] * weights[key]
         return self._with_data(out, what)
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def shift_diagonal(self, shift: float) -> Self:
         """Return ``A + shift I`` for a square matrix, with the shift explicit.
 
@@ -1054,6 +1122,7 @@ class _CompressedMatrix:
             raise ValueError("shift_diagonal produced a nonfinite entry")
         return type(self)._make(self._shape, tuple(pointer), tuple(index), tuple(data))
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def row_norms(self, order: float = 2) -> Vector:
         """Return the vector norms of the rows.
 
@@ -1079,6 +1148,7 @@ class _CompressedMatrix:
         pointer, _, data = self._flipped()
         return _slice_norms(pointer, data, order)
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def column_norms(self, order: float = 2) -> Vector:
         """Return the vector norms of the columns.
 
@@ -1101,6 +1171,7 @@ class _CompressedMatrix:
         pointer, _, data = self._flipped()
         return _slice_norms(pointer, data, order)
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def submatrix(self, rows: Sequence[int], columns: Sequence[int]) -> Self:
         """Return ``A[rows, columns]`` in the selected order.
 
@@ -1144,6 +1215,7 @@ class _CompressedMatrix:
         shape = self._shape_of(len(majors), len(minors))
         return type(self)._make(shape, tuple(pointer), tuple(index), tuple(data))
 
+    @_equation("EQ-LINALG-SPARSE-003")
     def symmetry_report(self, *, tolerance: float = 0.0) -> SparseSymmetryReport:
         """Compare ``A`` with ``A'`` without allocating a dense matrix.
 
@@ -1223,6 +1295,7 @@ class _CompressedMatrix:
         )
 
 
+@_equation("EQ-LINALG-SPARSE-003")
 def _slice_norms(
     pointer: Sequence[int], values: Sequence[float], order: float
 ) -> Vector:
@@ -1252,6 +1325,7 @@ def _slice_norms(
     return tuple(out)
 
 
+@_equation("EQ-LINALG-SPARSE-003")
 def _check_order(order: float) -> None:
     """Validate the norm order.
 
@@ -1269,6 +1343,7 @@ def _check_order(order: float) -> None:
         raise ValueError("order must be 1, 2 or math.inf")
 
 
+@_equation("EQ-LINALG-SPARSE-003")
 def _selection(values: Sequence[int], size: int, name: str) -> list[int]:
     """Validate a list of distinct indices in ``[0, size)``.
 
@@ -1361,6 +1436,7 @@ class CSRMatrix(_CompressedMatrix):
     __slots__ = ()
     _ROW_MAJOR = True
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_csr(self) -> CSRMatrix:
         """Return the matrix itself (it is immutable).
 
@@ -1370,6 +1446,7 @@ class CSRMatrix(_CompressedMatrix):
         """
         return self
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def to_csc(self) -> CSCMatrix:
         """Return the same matrix in CSC format in ``O(nnz + m + n)``.
 
@@ -1405,6 +1482,7 @@ class CSCMatrix(_CompressedMatrix):
     __slots__ = ()
     _ROW_MAJOR = False
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_csc(self) -> CSCMatrix:
         """Return the matrix itself (it is immutable).
 
@@ -1414,6 +1492,7 @@ class CSCMatrix(_CompressedMatrix):
         """
         return self
 
+    @_equation("EQ-LINALG-SPARSE-002")
     def to_csr(self) -> CSRMatrix:
         """Return the same matrix in CSR format in ``O(nnz + m + n)``.
 
@@ -1452,6 +1531,7 @@ class COOBuilder:
 
     __slots__ = ("_columns", "_policy", "_rows", "_shape", "_values")
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __init__(
         self, shape: tuple[int, int], *, explicit_zeros: ExplicitZeros = "keep"
     ) -> None:
@@ -1468,6 +1548,7 @@ class COOBuilder:
         self._values: list[float] = []
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def shape(self) -> tuple[int, int]:
         """Return ``(m, n)``.
 
@@ -1478,6 +1559,7 @@ class COOBuilder:
         return self._shape
 
     @property
+    @_equation("EQ-LINALG-SPARSE-001")
     def explicit_zeros(self) -> str:
         """Return the explicit-zero policy.
 
@@ -1487,6 +1569,7 @@ class COOBuilder:
         """
         return self._policy
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def __len__(self) -> int:
         """Return the number of collected triplets (duplicates counted).
 
@@ -1496,6 +1579,7 @@ class COOBuilder:
         """
         return len(self._values)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def _check(self, row: object, column: object, value: object) -> Triplet:
         """Validate one triplet against the shape.
 
@@ -1515,6 +1599,7 @@ class COOBuilder:
             raise ValueError(f"column index {j} is outside [0, {columns})")
         return i, j, _finite(value, f"value at ({i}, {j})")
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def add(self, row: int, column: int, value: float) -> None:
         """Append one triplet.
 
@@ -1536,6 +1621,7 @@ class COOBuilder:
         self._columns.append(j)
         self._values.append(v)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def extend(self, triplets: Iterable[tuple[int, int, float]]) -> None:
         """Append several triplets, all or none.
 
@@ -1561,6 +1647,7 @@ class COOBuilder:
         self._columns.extend(t[1] for t in checked)
         self._values.extend(t[2] for t in checked)
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def triplets(self) -> tuple[Triplet, ...]:
         """Return the collected triplets in insertion order.
 
@@ -1570,6 +1657,7 @@ class COOBuilder:
         """
         return tuple(zip(self._rows, self._columns, self._values, strict=True))
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_csr(self) -> CSRMatrix:
         """Canonicalize into a :class:`CSRMatrix`.
 
@@ -1596,6 +1684,7 @@ class COOBuilder:
         result = CSRMatrix._make((rows, columns), *arrays)
         return result
 
+    @_equation("EQ-LINALG-SPARSE-001")
     def to_csc(self) -> CSCMatrix:
         """Canonicalize into a :class:`CSCMatrix` (same summation order).
 
@@ -1620,6 +1709,7 @@ class COOBuilder:
         return result
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def from_triplets(
     shape: tuple[int, int],
     triplets: Iterable[tuple[int, int, float]],
@@ -1659,6 +1749,7 @@ def from_triplets(
     return builder.to_csr() if format == "csr" else builder.to_csc()
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def from_dense(
     rows: Sequence[Sequence[float]],
     *,
@@ -1697,6 +1788,7 @@ def from_dense(
     )
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def to_csr(source: object) -> CSRMatrix:
     """Return ``source`` as a :class:`CSRMatrix`.
 
@@ -1727,6 +1819,7 @@ def to_csr(source: object) -> CSRMatrix:
     raise TypeError("cannot convert this object to CSRMatrix")
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def to_csc(source: object) -> CSCMatrix:
     """Return ``source`` as a :class:`CSCMatrix`.
 
@@ -1757,6 +1850,7 @@ def to_csc(source: object) -> CSCMatrix:
     raise TypeError("cannot convert this object to CSCMatrix")
 
 
+@_equation("EQ-LINALG-SPARSE-003")
 def sparse_diagonal(matrix: CSRMatrix | CSCMatrix) -> Vector:
     """Return the main diagonal of a sparse matrix (length ``min(m, n)``).
 
@@ -1773,6 +1867,7 @@ def sparse_diagonal(matrix: CSRMatrix | CSCMatrix) -> Vector:
     return matrix.diagonal()
 
 
+@_equation("EQ-LINALG-SPARSE-003")
 def sparse_symmetry_report(
     matrix: CSRMatrix | CSCMatrix, *, tolerance: float = 0.0
 ) -> SparseSymmetryReport:
@@ -1792,6 +1887,7 @@ def sparse_symmetry_report(
     return matrix.symmetry_report(tolerance=tolerance)
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def sparse_identity(size: int) -> CSRMatrix:
     """Return the ``n x n`` identity as a CSR matrix with ``n`` stored ones.
 
@@ -1810,6 +1906,7 @@ def sparse_identity(size: int) -> CSRMatrix:
     return result
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def sparse_from_diagonal(
     values: Sequence[float], *, explicit_zeros: ExplicitZeros = "keep"
 ) -> CSRMatrix:
@@ -1838,6 +1935,7 @@ def sparse_from_diagonal(
     return builder.to_csr()
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def sparse_add(
     a: _M,
     b: _M,
@@ -1903,6 +2001,7 @@ def sparse_add(
     return type(a)._make(a.shape, tuple(pointer), tuple(index), tuple(data))
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def sparse_kron(a: CSRMatrix | CSCMatrix, b: CSRMatrix | CSCMatrix) -> CSRMatrix:
     """Return the Kronecker product ``A (x) B`` as a CSR matrix.
 
@@ -1948,6 +2047,7 @@ def sparse_kron(a: CSRMatrix | CSCMatrix, b: CSRMatrix | CSCMatrix) -> CSRMatrix
     return result
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def sparse_poisson_1d(size: int, *, scale: float = 1.0) -> CSRMatrix:
     """Return the Dirichlet Poisson stencil ``scale * tridiag(-1, 2, -1)``.
 
@@ -1994,6 +2094,7 @@ def sparse_poisson_1d(size: int, *, scale: float = 1.0) -> CSRMatrix:
     return result
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def sparse_poisson_2d(nx: int, ny: int | None = None) -> CSRMatrix:
     """Return the five-point Dirichlet Laplacian as a Kronecker sum.
 
@@ -2051,6 +2152,7 @@ class BarStiffness:
     rigid_modes: tuple[Vector, ...]
 
     @property
+    @_equation("EQ-LINALG-SPARSE-004")
     def singular(self) -> bool:
         """Return whether a rigid mode remains (the matrix is singular).
 
@@ -2061,6 +2163,7 @@ class BarStiffness:
         return bool(self.rigid_modes)
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def assemble_bar_stiffness(
     num_nodes: int,
     elements: Sequence[tuple[int, int]],

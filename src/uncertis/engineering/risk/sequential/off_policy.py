@@ -38,6 +38,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -78,6 +80,7 @@ class LoggedBanditData:
     propensities: tuple[float, ...]
     n_actions: int
 
+    @_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and freeze the log.
 
@@ -125,6 +128,7 @@ class LoggedBanditData:
         object.__setattr__(self, "n_actions", arms)
 
     @property
+    @_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
     def size(self) -> int:
         """Return the number of logged records.
 
@@ -172,6 +176,7 @@ class OffPolicyEstimate:
     clipped_fraction: float
     terms: tuple[float, ...]
 
+    @_equation("EQ-RISK-OPE-005")
     def interval(self, z: float = 1.959963984540054) -> tuple[float, float]:
         """Return the normal-approximation interval ``value -+ z se``.
 
@@ -199,6 +204,11 @@ class OffPolicyEstimate:
         return (self.value - half, self.value + half)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_data(data: object) -> LoggedBanditData:
     """Return ``data`` if it is a :class:`LoggedBanditData`.
 
@@ -212,6 +222,11 @@ def _require_data(data: object) -> LoggedBanditData:
     return data
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _target_probabilities(
     data: LoggedBanditData, target_policy: TargetPolicy
 ) -> tuple[tuple[float, ...], ...]:
@@ -244,6 +259,11 @@ def _target_probabilities(
     return tuple(rows)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _clip_value(clip: float | None) -> float | None:
     """Validate an optional positive weight cap.
 
@@ -260,6 +280,8 @@ def _clip_value(clip: float | None) -> float | None:
     return cap
 
 
+@_equation("EQ-RISK-OPE-001")
+@_equation("EQ-RISK-OPE-005")
 def _weights(
     data: LoggedBanditData,
     probabilities: Sequence[Sequence[float]],
@@ -285,6 +307,8 @@ def _weights(
     )
 
 
+@_equation("EQ-MC-ESS-001")
+@_source("REF-OWEN-2013", where="Section 9.3", relation="background")
 def _effective_sample_size(weights: Sequence[float]) -> float:
     """Return ``(sum w)^2 / sum w^2``, or ``0`` when all weights vanish.
 
@@ -298,6 +322,7 @@ def _effective_sample_size(weights: Sequence[float]) -> float:
     return math.fsum(weights) ** 2 / square
 
 
+@_equation("EQ-RISK-OPE-005")
 def _mean_and_error(terms: Sequence[float]) -> tuple[float, float]:
     """Return the mean and ``s / sqrt(n)`` with the ``n - 1`` divisor.
 
@@ -311,6 +336,7 @@ def _mean_and_error(terms: Sequence[float]) -> tuple[float, float]:
     return mean, math.sqrt(variance / n)
 
 
+@_equation("EQ-RISK-OPE-003")
 def _model_table(
     data: LoggedBanditData, reward_model: RewardModel
 ) -> tuple[tuple[float, ...], ...]:
@@ -333,6 +359,9 @@ def _model_table(
     )
 
 
+@_equation("EQ-RISK-OPE-001")
+@_equation("EQ-RISK-OPE-005")
+@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
 def inverse_propensity_score(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -387,6 +416,18 @@ def inverse_propensity_score(
     )
 
 
+@_equation("EQ-RISK-OPE-002")
+@_equation("EQ-RISK-OPE-005")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.2, Eqs. (9.6)-(9.7)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the self-normalized ratio estimator, applied here to policy "
+        "weights and rewards."
+    ),
+)
 def self_normalized_ips(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -455,6 +496,9 @@ def self_normalized_ips(
     )
 
 
+@_equation("EQ-RISK-OPE-003")
+@_equation("EQ-RISK-OPE-005")
+@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
 def direct_method(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -509,6 +553,9 @@ def direct_method(
     )
 
 
+@_equation("EQ-RISK-OPE-004")
+@_equation("EQ-RISK-OPE-005")
+@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
 def doubly_robust(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -574,6 +621,7 @@ def doubly_robust(
     )
 
 
+@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
 def logged_bandit_data(
     records: Iterable[tuple[object, int, float, float]], *, n_actions: int
 ) -> LoggedBanditData:

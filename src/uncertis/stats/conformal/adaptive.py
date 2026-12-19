@@ -33,6 +33,8 @@ from collections import deque
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
@@ -42,6 +44,7 @@ from uncertis.stats.conformal.quantile import conformal_rank
 from uncertis.stats.conformal.regression import PredictionInterval
 
 
+@_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
 def _level(value: object, name: str) -> float:
     """Validate a miscoverage level strictly inside ``(0, 1)``.
 
@@ -92,6 +95,7 @@ class AdaptiveConformalPredictor:
         "_window",
     )
 
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
     def __init__(
         self,
         alpha: float = 0.1,
@@ -135,6 +139,7 @@ class AdaptiveConformalPredictor:
             self._remember(value)
 
     @property
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
     def alpha(self) -> float:
         """Return the target miscoverage level.
 
@@ -145,6 +150,7 @@ class AdaptiveConformalPredictor:
         return self._target
 
     @property
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2.1", relation="background")
     def gamma(self) -> float:
         """Return the step size.
 
@@ -155,6 +161,7 @@ class AdaptiveConformalPredictor:
         return self._gamma
 
     @property
+    @_equation("EQ-CONF-ACI-001")
     def current_alpha(self) -> float:
         """Return the level ``alpha_t`` used by the next interval.
 
@@ -165,6 +172,7 @@ class AdaptiveConformalPredictor:
         return self._alpha_t
 
     @property
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
     def errors(self) -> tuple[bool, ...]:
         """Return the miss indicators ``err_1, ..., err_T`` recorded so far.
 
@@ -174,6 +182,12 @@ class AdaptiveConformalPredictor:
         """
         return tuple(self._errors)
 
+    @_equation("EQ-CONF-ACI-002")
+    @_source(
+        "REF-GIBBS-CANDES-2021",
+        where="Section 1.1 and Section 4.1",
+        relation="background",
+    )
     def radius(self) -> float:
         """Return the score threshold ``q_t``, the ``(1 - alpha_t)`` quantile.
 
@@ -204,6 +218,8 @@ class AdaptiveConformalPredictor:
             return math.inf
         return self._sorted[rank - 1]
 
+    @_equation("EQ-CONF-ACI-002")
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2", relation="background")
     def interval(self, prediction: float, scale: float = 1.0) -> PredictionInterval:
         """Return the current interval ``prediction +/- q_t scale``.
 
@@ -237,6 +253,9 @@ class AdaptiveConformalPredictor:
             centre - radius * spread, centre + radius * spread, centre
         )
 
+    @_equation("EQ-CONF-ACI-001")
+    @_equation("EQ-CONF-ACI-002")
+    @_source("REF-GIBBS-CANDES-2021", where="Equation 2", relation="background")
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score one revealed response, record the miss, and step ``alpha_t``.
 
@@ -269,6 +288,8 @@ class AdaptiveConformalPredictor:
         self._remember(score)
         return missed
 
+    @_equation("EQ-CONF-ACI-003")
+    @_source("REF-GIBBS-CANDES-2021", where="Proposition 4.1", relation="background")
     def long_run_bound(self) -> float:
         """Return ``(max(alpha_1, 1 - alpha_1) + gamma) / (gamma T)``.
 
@@ -290,6 +311,7 @@ class AdaptiveConformalPredictor:
         start = self._initial_alpha
         return (max(start, 1.0 - start) + self._gamma) / (self._gamma * steps)
 
+    @_source("REF-GIBBS-CANDES-2021", where="Section 2.2", relation="background")
     def _remember(self, score: float) -> None:
         """Append a score to the history, evicting the oldest beyond the window.
 
@@ -329,6 +351,7 @@ class AdaptiveConformalResult:
     long_run_bound: float
 
     @property
+    @_equation("EQ-CONF-ACI-003")
     def miscoverage_rate(self) -> float:
         """Return the realized miss frequency ``mean(err_t)``.
 
@@ -338,6 +361,7 @@ class AdaptiveConformalResult:
         """
         return sum(self.errors) / len(self.errors)
 
+    @_source("REF-GIBBS-CANDES-2021", where="Equation 4", relation="background")
     def local_coverage(self, width: int) -> tuple[float, ...]:
         """Return trailing-window coverage frequencies ``1 - mean(err)``.
 
@@ -368,6 +392,14 @@ class AdaptiveConformalResult:
         return tuple(result)
 
 
+@_equation("EQ-CONF-ACI-001")
+@_equation("EQ-CONF-ACI-002")
+@_equation("EQ-CONF-ACI-003")
+@_source(
+    "REF-GIBBS-CANDES-2021",
+    where="Equation 2 and Proposition 4.1",
+    relation="background",
+)
 def adaptive_conformal_intervals(
     predictions: Sequence[object],
     observations: Sequence[object],

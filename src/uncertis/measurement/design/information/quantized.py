@@ -111,6 +111,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -162,6 +163,7 @@ _SCORE_FAR = 10.0
 _SCORE_NARROW = 1e-2
 
 
+@_equation("EQ-MEAS-DES-130")
 def _pdf(x: float) -> float:
     """Return the standard normal density.
 
@@ -178,6 +180,7 @@ def _pdf(x: float) -> float:
     return _INV_SQRT_2PI * math.exp(-0.5 * x * x)
 
 
+@_equation("EQ-MEAS-DES-130")
 def _cdf(x: float) -> float:
     """Return the standard normal distribution function.
 
@@ -194,6 +197,7 @@ def _cdf(x: float) -> float:
     return 0.5 * math.erfc(-x / _SQRT2)
 
 
+@_equation("EQ-MEAS-DES-131")
 def _psi(x: float) -> float:
     """Return the first integral of the normal distribution function.
 
@@ -230,6 +234,7 @@ class Quantizer:
     dither: str = "none"
     width: float | None = None
 
+    @_equation("EQ-MEAS-DES-131")
     def __post_init__(self) -> None:
         """Validate the step, the scheme and the width.
 
@@ -264,6 +269,7 @@ class Quantizer:
             object.__setattr__(self, "width", float(width))
 
     @property
+    @_equation("EQ-MEAS-DES-131")
     def dither_width(self) -> float:
         """Return the dither width as a float.
 
@@ -276,6 +282,7 @@ class Quantizer:
         """
         return 0.0 if self.width is None else float(self.width)
 
+    @_equation("EQ-MEAS-DES-130")
     def index(self, value: float) -> int:
         """Return the bin index of a value.
 
@@ -353,6 +360,7 @@ class QuantizedDesign:
     evaluated: int
 
 
+@_equation("EQ-MEAS-DES-142")
 def _far_mass_bound(alpha: float) -> float:
     """Return an upper bound of the mass of a dithered bin far in a tail.
 
@@ -376,6 +384,9 @@ def _far_mass_bound(alpha: float) -> float:
     return _INV_SQRT_2PI * math.exp(-0.5 * alpha * alpha) / alpha
 
 
+@_equation("EQ-MEAS-DES-130")
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-142")
 def _bin_arrays(
     mean: float,
     sd: float,
@@ -476,6 +487,9 @@ def _bin_arrays(
     return BinLaw(tuple(indices), tuple(probs), tuple(dmu), tuple(dsd))
 
 
+@_equation("EQ-MEAS-DES-130")
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-142")
 def _bin_law(
     mean: float, sd: float, quantizer: Quantizer, tail: float, negligible: float
 ) -> BinLaw:
@@ -516,6 +530,9 @@ def _bin_law(
     return _bin_arrays(mu, s, quantizer, k_lo, k_hi, negligible)
 
 
+@_equation("EQ-MEAS-DES-130")
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-142")
 def bin_probabilities(
     mean: float, sd: float, quantizer: Quantizer, *, tail: float = _TAIL
 ) -> BinLaw:
@@ -546,6 +563,7 @@ def bin_probabilities(
     return _bin_law(mean, sd, quantizer, tail, 0.0)
 
 
+@_equation("EQ-MEAS-DES-132")
 def subtractive_density(
     z: float, mean: float, sd: float, step: float
 ) -> tuple[float, float, float]:
@@ -577,6 +595,7 @@ def subtractive_density(
     return g, d_m, d_s
 
 
+@_equation("EQ-MEAS-DES-132")
 def _point_info_subtractive(sd: float, step: float, panels: int) -> Matrix:
     """Return the information of a subtractively dithered reading.
 
@@ -608,6 +627,10 @@ def _point_info_subtractive(sd: float, step: float, panels: int) -> Matrix:
     return ((a * scale, b * scale), (b * scale, c * scale))
 
 
+@_equation("EQ-MEAS-DES-130")
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-132")
+@_equation("EQ-MEAS-DES-142")
 def quantized_point_information(
     mean: float, sd: float, quantizer: Quantizer, *, panels: int = 4000
 ) -> Matrix:
@@ -653,6 +676,7 @@ def quantized_point_information(
     return ((a, b), (b, c))
 
 
+@_equation("EQ-MEAS-DES-133")
 def relative_information_loss(
     mean: float, sd: float, quantizer: Quantizer
 ) -> tuple[float, float]:
@@ -675,6 +699,7 @@ def relative_information_loss(
     return 1.0 - info[0][0] * sd * sd, 1.0 - info[1][1] * sd * sd / 2.0
 
 
+@_equation("EQ-MEAS-DES-104")
 def _gradients(
     model: HeteroscedasticModel, theta: Sequence[float], d: float
 ) -> tuple[float, float, Vector, Vector]:
@@ -697,6 +722,7 @@ def _gradients(
     return mu, sigma, g_mu, g_sd
 
 
+@_equation("EQ-MEAS-DES-104")
 def _push(info: Matrix, g_mu: Vector, g_sd: Vector) -> Matrix:
     """Map a ``(mu, sigma)`` information to the parameter vector.
 
@@ -724,6 +750,9 @@ def _push(info: Matrix, g_mu: Vector, g_sd: Vector) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-104")
+@_equation("EQ-MEAS-DES-130")
+@_equation("EQ-MEAS-DES-133")
 def quantized_information(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -776,6 +805,7 @@ def quantized_information(
     return QuantizedInformation(total, free)
 
 
+@_equation("EQ-MEAS-DES-139")
 def _score_in_log_space(mean: float, sd: float, k: int, step: float) -> bool:
     """Return whether an undithered observed bin is scored in log space.
 
@@ -803,6 +833,9 @@ def _score_in_log_space(mean: float, sd: float, k: int, step: float) -> bool:
     return near >= _SCORE_FAR or width * (near + width) <= _SCORE_NARROW
 
 
+@_equation("EQ-MEAS-DES-134")
+@_equation("EQ-MEAS-DES-139")
+@_equation("EQ-MEAS-DES-142")
 def quantized_score(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -896,6 +929,8 @@ def quantized_score(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-132")
 def simulate_quantized_readings(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -935,6 +970,7 @@ def simulate_quantized_readings(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-134")
 def best_quantized_design(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -1008,6 +1044,7 @@ def best_quantized_design(
     )
 
 
+@_equation("EQ-MEAS-DES-134")
 def best_dither_width(
     model: HeteroscedasticModel,
     theta: Sequence[float],

@@ -5,7 +5,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 
+
+@_equation("EQ-MC-VAR-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def sample_variance(values: Sequence[float]) -> float:
     """Return the unbiased sample variance (zero for one value).
 

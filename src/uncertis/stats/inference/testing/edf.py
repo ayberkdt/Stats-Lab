@@ -9,6 +9,8 @@ from fractions import Fraction
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
     SurvivalFunction,
@@ -58,6 +60,8 @@ class KolmogorovSmirnovResult:
     sample_size: int
     method: str = _KS_ASYMPTOTIC_LABEL
 
+    @_equation("EQ-INF-GOF-KS-001")
+    @_source("REF-NIST-GOF", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate probability-valued fields, sample size, and method label.
 
@@ -112,6 +116,8 @@ class AndersonDarlingResult:
     p_value: float | None = None
     method: str | None = None
 
+    @_equation("EQ-INF-GOF-AD-001")
+    @_source("REF-NIST-GOF", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the discrepancy, sample size, p-value, and method label.
 
@@ -174,6 +180,8 @@ class CramerVonMisesResult:
     p_value: float
     method: str = _CVM_CF_LABEL
 
+    @_equation("EQ-INF-GOF-CVM-001")
+    @_source("REF-STEPHENS-1974", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the statistic, sample size, p-value, and method label.
 
@@ -208,6 +216,18 @@ class CramerVonMisesResult:
         )
 
 
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-INF-GOF-KS-002")
+@_equation("EQ-INF-GOF-KS-003")
+@_equation("EQ-INF-GOF-KS-004")
+@_source("REF-BIRNBAUM-TINGEY-1951", where=None, relation="background")
+@_source("REF-MARSAGLIA-TSANG-WANG-2003", where=None, relation="background")
+@_source(
+    "REF-NIST-GOF",
+    where="Kolmogorov-Smirnov Goodness-of-Fit Test",
+    relation="background",
+)
+@_source("REF-NOE-1972", where=None, relation="background")
 def kolmogorov_smirnov_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,
@@ -271,6 +291,12 @@ def kolmogorov_smirnov_test(
     )
 
 
+@_equation("EQ-INF-GOF-KS-003")
+@_equation("EQ-INF-GOF-KS-004")
+@_source("REF-BIRNBAUM-TINGEY-1951", where=None, relation="background")
+@_source("REF-ESARY-PROSCHAN-WALKUP-1967", where=None, relation="background")
+@_source("REF-MARSAGLIA-TSANG-WANG-2003", where=None, relation="background")
+@_source("REF-NOE-1972", where=None, relation="background")
 def kolmogorov_exact_sf(count: int, statistic: float) -> float:
     """Return the exact two-sided one-sample KS tail ``P(D_n >= d)``.
 
@@ -323,6 +349,8 @@ def kolmogorov_exact_sf(count: int, statistic: float) -> float:
     return min(1.0, max(0.0, 1.0 - _kolmogorov_noe_cdf(count, statistic)))
 
 
+@_equation("EQ-INF-GOF-KS-003")
+@_source("REF-BIRNBAUM-TINGEY-1951", where=None, relation="background")
 def smirnov_one_sided_sf(count: int, statistic: float) -> float:
     """Return the exact one-sided tail ``P(D_n^+ >= d)`` (Birnbaum-Tingey).
 
@@ -367,6 +395,8 @@ def smirnov_one_sided_sf(count: int, statistic: float) -> float:
     return min(1.0, statistic * total * math.exp(peak))
 
 
+@_equation("EQ-INF-GOF-KS-004")
+@_source("REF-NOE-1972", where=None, relation="background")
 def _kolmogorov_noe_cdf(count: int, statistic: float) -> float:
     """Return ``P(D_n < d)`` by Noé's recursion over the boundary crossings.
 
@@ -455,6 +485,15 @@ def _kolmogorov_noe_cdf(count: int, statistic: float) -> float:
     return min(1.0, math.exp(log_probability))
 
 
+@_equation("EQ-INF-GOF-AD-001")
+@_equation("EQ-INF-GOF-AD-003")
+@_equation("EQ-INF-GOF-AD-004")
+@_source(
+    "REF-MARSAGLIA-MARSAGLIA-2004",
+    where="Sections 1 and 3",
+    relation="background",
+)
+@_source("REF-NIST-GOF", where="Anderson-Darling Test", relation="background")
 def anderson_darling_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,
@@ -523,6 +562,16 @@ def anderson_darling_test(
     return AndersonDarlingResult(statistic, count, p_value, method)
 
 
+@_equation("EQ-INF-GOF-CVM-001")
+@_equation("EQ-INF-GOF-CVM-004")
+@_equation("EQ-INF-GOF-CVM-005")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_source(
+    "REF-CSORGO-FARAWAY-1996",
+    where="Equations 1.8 and 1.10",
+    relation="background",
+)
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def cramer_von_mises_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,
@@ -577,6 +626,8 @@ def cramer_von_mises_test(
     )
 
 
+@_equation("EQ-INF-GOF-KS-001")
+@_source("REF-NIST-GOF", where=None, relation="background")
 def _cdf_probability(distribution: CumulativeDistribution, value: float) -> float:
     """Evaluate and validate one null-CDF probability.
 
@@ -598,6 +649,12 @@ def _cdf_probability(distribution: CumulativeDistribution, value: float) -> floa
     return require_probability(distribution.cdf(value), name="distribution.cdf(x)")
 
 
+@_equation("EQ-INF-GOF-KS-002")
+@_source(
+    "REF-NIST-GOF",
+    where="Kolmogorov-Smirnov Goodness-of-Fit Test",
+    relation="background",
+)
 def _kolmogorov_survival(argument: float) -> float:
     """Evaluate the limiting Kolmogorov survival function stably.
 
@@ -668,6 +725,8 @@ class TwoSampleKolmogorovSmirnovResult:
     method: str
     exact: bool
 
+    @_equation("EQ-INF-GOF-KS2-001")
+    @_source("REF-HODGES-1958", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate probability fields and sample sizes.
 
@@ -691,6 +750,16 @@ class TwoSampleKolmogorovSmirnovResult:
                 raise ValueError(f"{name} must be positive")
 
 
+@_equation("EQ-INF-GOF-KS2-001")
+@_equation("EQ-INF-GOF-KS2-002")
+@_equation("EQ-INF-GOF-KS2-003")
+@_source("REF-HODGES-1958", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
+@_source(
+    "REF-NIST-GOF",
+    where="Kolmogorov-Smirnov Goodness-of-Fit Test",
+    relation="background",
+)
 def kolmogorov_smirnov_two_sample_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -773,6 +842,8 @@ def kolmogorov_smirnov_two_sample_test(
     )
 
 
+@_equation("EQ-INF-GOF-KS2-002")
+@_source("REF-HODGES-1958", where=None, relation="background")
 def _smirnov_exact_tail(
     m: int, n: int, threshold: int, block_ends: set[int]
 ) -> float:

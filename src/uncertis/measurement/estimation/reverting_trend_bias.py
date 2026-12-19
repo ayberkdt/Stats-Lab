@@ -53,6 +53,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.measurement.estimation.bias_dynamics import (
@@ -188,6 +189,7 @@ class RevertingTrendBiasModel:
     rate_prior_variance: float = 1.0
     initial_time: float = 0.0
 
+    @_equation("EQ-MEAS-FUS-110")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -206,6 +208,7 @@ class RevertingTrendBiasModel:
         _check_common(self, ("rate_prior_variance",), ())
 
     @property
+    @_equation("EQ-MEAS-FUS-082")
     def stationary_variance(self) -> float:
         """Return the stationary variance ``q_b tau / 2`` of the deviation.
 
@@ -218,6 +221,7 @@ class RevertingTrendBiasModel:
         """
         return self.to_mean_reverting().stationary_variance
 
+    @_equation("EQ-MEAS-FUS-110")
     def with_reversion_time(self, reversion_time: float) -> RevertingTrendBiasModel:
         """Return a copy with another time constant.
 
@@ -233,6 +237,8 @@ class RevertingTrendBiasModel:
         """
         return replace(self, reversion_time=reversion_time)
 
+    @_equation("EQ-MEAS-FUS-082")
+    @_equation("EQ-MEAS-FUS-110")
     def to_mean_reverting(self) -> MeanRevertingBiasModel:
         """Return the mean-reverting model with the same rates and priors.
 
@@ -262,6 +268,8 @@ class RevertingTrendBiasModel:
             self.initial_time,
         )
 
+    @_equation("EQ-MEAS-FUS-083")
+    @_equation("EQ-MEAS-FUS-110")
     def to_trending(self) -> TrendingBiasModel:
         """Return the trending model that this model equals without reversion.
 
@@ -301,6 +309,8 @@ class RevertingTrendBiasModel:
             initial_time=self.initial_time,
         )
 
+    @_equation("EQ-MEAS-FUS-082")
+    @_equation("EQ-MEAS-FUS-110")
     def _discretize(self, dt: float) -> tuple[Matrix, Matrix]:
         """Return ``(F, Q)`` of ``(x, d, c)`` over ``dt``.
 
@@ -321,6 +331,7 @@ class RevertingTrendBiasModel:
             ((q2[0][0], 0.0, 0.0), (0.0, q2[1][1], 0.0), (0.0, 0.0, 0.0)),
         )
 
+    @_equation("EQ-MEAS-FUS-110")
     def _readings(
         self,
         fast_times: Sequence[float],
@@ -376,6 +387,8 @@ class RevertingTrendBiasModel:
         ]
         return out
 
+    @_equation("EQ-MEAS-FUS-014")
+    @_equation("EQ-MEAS-FUS-111")
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -446,6 +459,8 @@ class RevertingTrendBiasModel:
             run,
         )
 
+    @_equation("EQ-MEAS-FUS-082")
+    @_equation("EQ-MEAS-FUS-110")
     def _fuse_held_rate(
         self,
         fast_times: Sequence[float],
@@ -517,6 +532,8 @@ class RevertingTrendBiasModel:
             inner.run,
         )
 
+    @_equation("EQ-MEAS-FUS-082")
+    @_equation("EQ-MEAS-FUS-110")
     def simulate(
         self,
         n_fast: int,

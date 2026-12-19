@@ -47,6 +47,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 __all__ = ["ConstraintScaling", "VariableScaling"]
@@ -54,6 +56,7 @@ __all__ = ["ConstraintScaling", "VariableScaling"]
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _positive_scales(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Validate a non-empty sequence of positive finite scales.
 
@@ -78,6 +81,7 @@ def _positive_scales(values: Sequence[float], name: str) -> tuple[float, ...]:
     return checked
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _vector(values: Sequence[float], length: int, name: str) -> tuple[float, ...]:
     """Validate a finite real vector of a given length.
 
@@ -99,6 +103,7 @@ def _vector(values: Sequence[float], length: int, name: str) -> tuple[float, ...
     return checked
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _matrix(
     rows: Sequence[Sequence[float]], height: int, width: int, name: str
 ) -> Matrix:
@@ -119,6 +124,7 @@ def _matrix(
     return tuple(_vector(row, width, f"{name}[{i}]") for i, row in enumerate(rows))
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _product3(v: float, a: float, b: float) -> float:
     """Return ``v * a * b``, trying another order if an intermediate overflows.
 
@@ -139,6 +145,7 @@ def _product3(v: float, a: float, b: float) -> float:
     return result
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _mul_div(v: float, a: float, b: float) -> float:
     """Return ``v * a / b``, trying another order if an intermediate overflows.
 
@@ -155,6 +162,7 @@ def _mul_div(v: float, a: float, b: float) -> float:
     return result
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _scaled_entry(h: float, si: float, sj: float) -> float:
     """Return ``s_i h s_j`` as ``(s_i s_j) h``, symmetric in ``i`` and ``j``.
 
@@ -175,6 +183,7 @@ def _scaled_entry(h: float, si: float, sj: float) -> float:
     return _product3(h, low, high)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _unscaled_entry(h: float, si: float, sj: float) -> float:
     """Return ``h / (s_i s_j)``, the same bits for ``(i, j)`` and ``(j, i)``.
 
@@ -189,6 +198,7 @@ def _unscaled_entry(h: float, si: float, sj: float) -> float:
     return (h / high) / low
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _finite_result(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return ``values`` as a tuple, refusing an overflow to a non-finite number.
 
@@ -221,6 +231,7 @@ class VariableScaling:
 
     scales: tuple[float, ...]
 
+    @_equation("EQ-NUM-SCALE-001")
     def __post_init__(self) -> None:
         """Validate and freeze the scales.
 
@@ -235,6 +246,7 @@ class VariableScaling:
         object.__setattr__(self, "scales", _positive_scales(self.scales, "scales"))
 
     @property
+    @_equation("EQ-NUM-SCALE-001")
     def dimension(self) -> int:
         """Return the number of variables.
 
@@ -244,6 +256,7 @@ class VariableScaling:
         """
         return len(self.scales)
 
+    @_equation("EQ-NUM-SCALE-001")
     def to_physical(self, z: Sequence[float]) -> tuple[float, ...]:
         """Return ``x = S z``.
 
@@ -266,6 +279,7 @@ class VariableScaling:
             [s * v for s, v in zip(self.scales, zv, strict=True)], "x"
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def to_scaled(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return ``z = S^-1 x``.
 
@@ -288,6 +302,7 @@ class VariableScaling:
             [v / s for s, v in zip(self.scales, xv, strict=True)], "z"
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def gradient_to_scaled(self, gradient: Sequence[float]) -> tuple[float, ...]:
         """Return ``g_z = S g_x`` (the gradient of ``z -> f(S z)``).
 
@@ -310,6 +325,7 @@ class VariableScaling:
             [s * v for s, v in zip(self.scales, gv, strict=True)], "gradient"
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def gradient_to_physical(self, gradient: Sequence[float]) -> tuple[float, ...]:
         """Return ``g_x = S^-1 g_z`` (recover the unscaled gradient).
 
@@ -332,6 +348,7 @@ class VariableScaling:
             [v / s for s, v in zip(self.scales, gv, strict=True)], "gradient"
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def hessian_to_scaled(self, hessian: Sequence[Sequence[float]]) -> Matrix:
         """Return ``H_z = S H_x S`` (entries ``(s_i s_j) H_ij``).
 
@@ -360,6 +377,7 @@ class VariableScaling:
             for i in range(n)
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def hessian_to_physical(self, hessian: Sequence[Sequence[float]]) -> Matrix:
         """Return ``H_x = S^-1 H_z S^-1`` (entries ``H_ij / (s_i s_j)``).
 
@@ -387,6 +405,7 @@ class VariableScaling:
             for i in range(n)
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def jacobian_to_scaled(self, jacobian: Sequence[Sequence[float]]) -> Matrix:
         """Return ``J_z = J_x S`` (column ``j`` times ``s_j``).
 
@@ -411,6 +430,7 @@ class VariableScaling:
             for row in rows
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def jacobian_to_physical(self, jacobian: Sequence[Sequence[float]]) -> Matrix:
         """Return ``J_x = J_z S^-1`` (column ``j`` divided by ``s_j``).
 
@@ -435,6 +455,7 @@ class VariableScaling:
             for row in rows
         )
 
+    @_equation("EQ-NUM-SCALE-001")
     def function_to_scaled(
         self, function: Callable[[tuple[float, ...]], float]
     ) -> Callable[[Sequence[float]], float]:
@@ -464,6 +485,7 @@ class VariableScaling:
 
         return scaled
 
+    @_equation("EQ-NUM-SCALE-001")
     def gradient_function_to_scaled(
         self, gradient: Callable[[tuple[float, ...]], Sequence[float]]
     ) -> Callable[[Sequence[float]], tuple[float, ...]]:
@@ -491,6 +513,7 @@ class VariableScaling:
 
         return scaled
 
+    @_equation("EQ-NUM-SCALE-001")
     def hessian_action_to_scaled(
         self,
         action: Callable[[tuple[float, ...], tuple[float, ...]], Sequence[float]],
@@ -520,6 +543,7 @@ class VariableScaling:
 
         return scaled
 
+    @_equation("EQ-NUM-SCALE-002")
     def stationarity_to_scaled(
         self, residual: Sequence[float], *, objective_scale: float = 1.0
     ) -> tuple[float, ...]:
@@ -551,6 +575,7 @@ class VariableScaling:
         )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _rows(
     rows: Sequence[Sequence[float]], width: int, name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -595,6 +620,7 @@ class ConstraintScaling:
     row_scales: tuple[float, ...]
     objective_scale: float = 1.0
 
+    @_equation("EQ-NUM-SCALE-002")
     def __post_init__(self) -> None:
         """Validate and freeze the scales.
 
@@ -616,6 +642,7 @@ class ConstraintScaling:
         object.__setattr__(self, "objective_scale", omega)
 
     @property
+    @_equation("EQ-NUM-SCALE-002")
     def rows(self) -> int:
         """Return the number of constraint rows.
 
@@ -625,6 +652,7 @@ class ConstraintScaling:
         """
         return len(self.row_scales)
 
+    @_equation("EQ-NUM-SCALE-002")
     def values_to_scaled(self, values: Sequence[float]) -> tuple[float, ...]:
         """Return ``c_hat = T c``.
 
@@ -647,6 +675,7 @@ class ConstraintScaling:
             [t * v for t, v in zip(self.row_scales, cv, strict=True)], "values"
         )
 
+    @_equation("EQ-NUM-SCALE-002")
     def values_to_physical(self, values: Sequence[float]) -> tuple[float, ...]:
         """Return ``c = T^-1 c_hat``.
 
@@ -669,6 +698,8 @@ class ConstraintScaling:
             [v / t for t, v in zip(self.row_scales, cv, strict=True)], "values"
         )
 
+    @_equation("EQ-NUM-SCALE-001")
+    @_equation("EQ-NUM-SCALE-002")
     def jacobian_to_scaled(
         self,
         jacobian: Sequence[Sequence[float]],
@@ -711,6 +742,7 @@ class ConstraintScaling:
             for t, row in zip(self.row_scales, rows, strict=True)
         )
 
+    @_equation("EQ-NUM-SCALE-002")
     def multipliers_to_physical(
         self, multipliers: Sequence[float]
     ) -> tuple[float, ...]:
@@ -738,6 +770,7 @@ class ConstraintScaling:
             "multipliers",
         )
 
+    @_equation("EQ-NUM-SCALE-002")
     def multipliers_to_scaled(self, multipliers: Sequence[float]) -> tuple[float, ...]:
         """Return ``lambda_hat = omega T^-1 lambda``.
 

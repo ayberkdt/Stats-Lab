@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.stats.distributions import StudentT, Triangular, Uniform
 from uncertis.uq.gum.functional import Curve, FunctionalPropagation
@@ -97,6 +99,17 @@ Matrix = tuple[tuple[float, ...], ...]
 # ------------------------------------------------------------ input laws
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.2.1-6.4.2.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the rectangular density, midpoint, spread and sampling "
+        "transformation."
+    ),
+)
 def rectangular_law(center: float, halfwidth: float) -> Uniform:
     """Return the rectangular law on ``[center - a, center + a]``.
 
@@ -125,6 +138,17 @@ def rectangular_law(center: float, halfwidth: float) -> Uniform:
     return Uniform(c - a, c + a)
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.5.1-6.4.5.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the symmetric triangular density, variance and sampling via two "
+        "uniform draws."
+    ),
+)
 def triangular_law(center: float, halfwidth: float) -> Triangular:
     """Return the symmetric triangular law on ``[center - a, center + a]``.
 
@@ -153,6 +177,27 @@ def triangular_law(center: float, halfwidth: float) -> Triangular:
     return Triangular(c - a, c, c + a)
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.9.3-6.4.9.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the location-scale Student-t density and central t sampling with "
+        "a scale transformation."
+    ),
+)
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E22, p. 70; Example E32, p. 87",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Specifies shifting and rescaling a Student-t law to a prescribed "
+        "spread. No probability-box construction is asserted."
+    ),
+)
 def student_t_law(dof: float, mean: float, standard_deviation: float) -> StudentT:
     """Return the scaled and shifted ``t`` law with a given spread.
 
@@ -178,6 +223,17 @@ def student_t_law(dof: float, mean: float, standard_deviation: float) -> Student
     return scaled_student_t(dof, mean, standard_deviation)
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.2.3, 6.4.5.3 and 6.4.9.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the expectations and variances for the rectangular, triangular "
+        "and t input laws."
+    ),
+)
 def law_moments(law: Any) -> tuple[float, float]:
     """Return the mean and variance of an input law.
 
@@ -230,6 +286,27 @@ class LinearCurveMoments:
     standard_uncertainties: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.1.2 and 5.2.2, Eqs. (10), (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The uncertainty laws supply linear variance propagation used for the "
+        "specified curve model."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.2.3, 6.4.5.3, 6.4.9.4 and 9.2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The input moment formulas and additive model support the local "
+        "coefficient-wise propagation."
+    ),
+)
 def linear_curve_moments(
     coefficients: Sequence[Sequence[float]],
     laws: Sequence[Any],
@@ -288,6 +365,27 @@ def linear_curve_moments(
     )
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4 and 7.3-7.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Draws from assigned input distributions followed by model evaluation; "
+        "the output curve is a local application."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.3.1, 7.4.1 and 7.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The independent-input Monte Carlo rule is used with curve values as "
+        "vector outputs."
+    ),
+)
 def propagate_functional_laws(
     curve: Curve,
     laws: Sequence[Any],
@@ -388,6 +486,7 @@ class MomentComparison:
     max_abs_z_u: float
 
 
+@_equation("EQ-MEAS-GUM-040")
 def _z(difference: float, error: float) -> float:
     """Return ``difference / error`` with the zero-error conventions.
 
@@ -408,6 +507,17 @@ def _z(difference: float, error: float) -> float:
     return 0.0 if difference == 0.0 else math.inf
 
 
+@_equation("EQ-MEAS-GUM-040")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 7.9 monitors batch stabilization. The specific z-score"
+        " check against known curve moments was not located."
+    ),
+)
 def check_against_moments(
     propagation: FunctionalPropagation, moments: LinearCurveMoments
 ) -> MomentComparison:
@@ -454,6 +564,7 @@ def check_against_moments(
 # ------------------------------------------------------ interval arithmetic
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _down(x: float, steps: int = 1) -> float:
     """Return ``x`` moved down by ``steps`` units in the last place.
 
@@ -473,6 +584,7 @@ def _down(x: float, steps: int = 1) -> float:
     return x
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _up(x: float, steps: int = 1) -> float:
     """Return ``x`` moved up by ``steps`` units in the last place.
 
@@ -517,6 +629,7 @@ class Interval:
     lo: float
     hi: float
 
+    @_equation("EQ-MEAS-GUM-041")
     def __post_init__(self) -> None:
         """Validate the ends.
 
@@ -535,6 +648,7 @@ class Interval:
         object.__setattr__(self, "hi", hi)
 
     @property
+    @_equation("EQ-MEAS-GUM-041")
     def width(self) -> float:
         """Return ``hi - lo``.
 
@@ -548,6 +662,7 @@ class Interval:
         return self.hi - self.lo
 
     @property
+    @_equation("EQ-MEAS-GUM-041")
     def midpoint(self) -> float:
         """Return the midpoint.
 
@@ -560,6 +675,7 @@ class Interval:
         """
         return self.lo + (self.hi - self.lo) / 2.0
 
+    @_equation("EQ-MEAS-GUM-041")
     def contains(self, x: float) -> bool:
         """Return whether ``x`` lies in the interval.
 
@@ -575,6 +691,7 @@ class Interval:
         """
         return self.lo <= x <= self.hi
 
+    @_equation("EQ-MEAS-GUM-042")
     def hull(self, other: Interval) -> Interval:
         """Return the smallest interval holding both.
 
@@ -590,6 +707,7 @@ class Interval:
         """
         return Interval(min(self.lo, other.lo), max(self.hi, other.hi))
 
+    @_equation("EQ-MEAS-GUM-041")
     def __neg__(self) -> Interval:
         """Return the exact negation.
 
@@ -602,6 +720,7 @@ class Interval:
         """
         return Interval(-self.hi, -self.lo)
 
+    @_equation("EQ-MEAS-GUM-041")
     def __add__(self, other: object) -> Interval:
         """Add an interval or a number with outward rounding.
 
@@ -622,6 +741,7 @@ class Interval:
 
     __radd__ = __add__
 
+    @_equation("EQ-MEAS-GUM-041")
     def __sub__(self, other: object) -> Interval:
         """Subtract an interval or a number with outward rounding.
 
@@ -640,6 +760,7 @@ class Interval:
             return NotImplemented
         return _checked(_down(self.lo - o.hi), _up(self.hi - o.lo))
 
+    @_equation("EQ-MEAS-GUM-041")
     def __rsub__(self, other: object) -> Interval:
         """Subtract this interval from a number.
 
@@ -658,6 +779,7 @@ class Interval:
             return NotImplemented
         return o - self
 
+    @_equation("EQ-MEAS-GUM-041")
     def __mul__(self, other: object) -> Interval:
         """Multiply by an interval or a number with outward rounding.
 
@@ -679,6 +801,7 @@ class Interval:
 
     __rmul__ = __mul__
 
+    @_equation("EQ-MEAS-GUM-041")
     def __truediv__(self, other: object) -> Interval:
         """Divide by an interval or a number with outward rounding.
 
@@ -703,6 +826,7 @@ class Interval:
         q = (self.lo / o.lo, self.lo / o.hi, self.hi / o.lo, self.hi / o.hi)
         return _checked(_down(min(q)), _up(max(q)))
 
+    @_equation("EQ-MEAS-GUM-041")
     def __rtruediv__(self, other: object) -> Interval:
         """Divide a number by this interval.
 
@@ -724,6 +848,7 @@ class Interval:
             return NotImplemented
         return o / self
 
+    @_equation("EQ-MEAS-GUM-041")
     def __pow__(self, n: int) -> Interval:
         """Raise to an integer power.
 
@@ -760,6 +885,7 @@ class Interval:
         return _checked(0.0, _up(max(a, b)))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _coerce(value: object) -> Interval | None:
     """Return a point interval for a real number, or ``None``.
 
@@ -780,6 +906,7 @@ def _coerce(value: object) -> Interval | None:
     return Interval(float(value), float(value))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _checked(lo: float, hi: float) -> Interval:
     """Build an interval, refusing an overflow to infinity.
 
@@ -802,6 +929,7 @@ def _checked(lo: float, hi: float) -> Interval:
     return Interval(lo, hi)
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _as_interval(value: object, name: str = "x") -> Interval:
     """Return an interval for an interval or a real number.
 
@@ -825,6 +953,7 @@ def _as_interval(value: object, name: str = "x") -> Interval:
     return out
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_abs(x: Interval | float) -> Interval:
     """Return the exact range of ``|x|``.
 
@@ -849,6 +978,7 @@ def interval_abs(x: Interval | float) -> Interval:
     return Interval(0.0, max(-v.lo, v.hi))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_sqrt(x: Interval | float) -> Interval:
     """Return an enclosure of the square root.
 
@@ -874,6 +1004,7 @@ def interval_sqrt(x: Interval | float) -> Interval:
     return Interval(max(0.0, _down(math.sqrt(v.lo))), _up(math.sqrt(v.hi)))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_exp(x: Interval | float) -> Interval:
     """Return an enclosure of the exponential.
 
@@ -894,6 +1025,7 @@ def interval_exp(x: Interval | float) -> Interval:
     return _checked(max(0.0, _down(math.exp(v.lo), _ULPS)), _up(math.exp(v.hi), _ULPS))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_log(x: Interval | float) -> Interval:
     """Return an enclosure of the natural logarithm.
 
@@ -919,6 +1051,7 @@ def interval_log(x: Interval | float) -> Interval:
     return Interval(_down(math.log(v.lo), _ULPS), _up(math.log(v.hi), _ULPS))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _periodic_range(
     v: Interval, fn: Callable[[float], float], shift: float
 ) -> Interval:
@@ -951,6 +1084,7 @@ def _periodic_range(
     return Interval(max(-1.0, _down(lo, _ULPS)), min(1.0, _up(hi, _ULPS)))
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_sin(x: Interval | float) -> Interval:
     """Return an enclosure of the sine.
 
@@ -971,6 +1105,7 @@ def interval_sin(x: Interval | float) -> Interval:
     return _periodic_range(_as_interval(x), math.sin, math.pi / 2.0)
 
 
+@_equation("EQ-MEAS-GUM-041")
 def interval_cos(x: Interval | float) -> Interval:
     """Return an enclosure of the cosine.
 
@@ -991,6 +1126,7 @@ def interval_cos(x: Interval | float) -> Interval:
     return _periodic_range(_as_interval(x), math.cos, 0.0)
 
 
+@_equation("EQ-MEAS-GUM-041")
 def _box(box: Sequence[Interval | tuple[float, float]]) -> tuple[Interval, ...]:
     """Normalise a box of input intervals.
 
@@ -1045,6 +1181,7 @@ class IntervalEnclosure:
     converged: bool
 
     @property
+    @_equation("EQ-MEAS-GUM-041")
     def width(self) -> float:
         """Return ``upper - lower``.
 
@@ -1058,6 +1195,7 @@ class IntervalEnclosure:
         return self.upper - self.lower
 
 
+@_equation("EQ-MEAS-GUM-041")
 def natural_extension(
     f: Callable[[Sequence[Interval]], Interval | float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1091,6 +1229,7 @@ def natural_extension(
     return IntervalEnclosure(out.lo, out.hi, None, None, "natural", 1, 1, True)
 
 
+@_equation("EQ-MEAS-GUM-042")
 def monotone_range(
     f: Callable[[Sequence[float]], float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1131,6 +1270,7 @@ def monotone_range(
     return IntervalEnclosure(lo, hi, lo, hi, "monotone", 2, 1, True)
 
 
+@_equation("EQ-MEAS-GUM-042")
 def monotonicity_violations(
     f: Callable[[Sequence[float]], float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1193,6 +1333,7 @@ def monotonicity_violations(
     return tuple(sorted(bad))
 
 
+@_equation("EQ-MEAS-GUM-042")
 def _split(box: tuple[Interval, ...]) -> tuple[tuple[Interval, ...], ...] | None:
     """Bisect a box along its widest input.
 
@@ -1216,6 +1357,7 @@ def _split(box: tuple[Interval, ...]) -> tuple[tuple[Interval, ...], ...] | None
     return left, right
 
 
+@_equation("EQ-MEAS-GUM-042")
 def _minimise(
     f: Callable[[Sequence[Interval]], Interval | float],
     box: tuple[Interval, ...],
@@ -1287,6 +1429,7 @@ def _minimise(
     return min(lower, best), best, evaluations, len(heap), converged
 
 
+@_equation("EQ-MEAS-GUM-042")
 def refine_range(
     f: Callable[[Sequence[Interval]], Interval | float],
     box: Sequence[Interval | tuple[float, float]],
@@ -1366,6 +1509,7 @@ def refine_range(
 # ------------------------------------------------------------- p-boxes
 
 
+@_equation("EQ-MEAS-GUM-043")
 def _is_sorted(values: Sequence[float]) -> bool:
     """Return whether a sequence is nondecreasing.
 
@@ -1427,6 +1571,7 @@ class PBox:
     lower: tuple[float, ...]
     upper: tuple[float, ...]
 
+    @_equation("EQ-MEAS-GUM-043")
     def __post_init__(self) -> None:
         """Validate the cells.
 
@@ -1452,6 +1597,7 @@ class PBox:
         object.__setattr__(self, "upper", hi)
 
     @property
+    @_equation("EQ-MEAS-GUM-043")
     def n(self) -> int:
         """Return the number of cells.
 
@@ -1464,6 +1610,7 @@ class PBox:
         """
         return len(self.lower)
 
+    @_equation("EQ-MEAS-GUM-043")
     def cdf_bounds(self, x: float) -> tuple[float, float]:
         """Return the bounds of the distribution function at ``x``.
 
@@ -1483,6 +1630,7 @@ class PBox:
         n = self.n
         return bisect_right(self.upper, x) / n, bisect_right(self.lower, x) / n
 
+    @_equation("EQ-MEAS-GUM-043")
     def cdf_table(self, points: Sequence[float]) -> CdfBounds:
         """Return the distribution-function bounds at several points.
 
@@ -1503,6 +1651,7 @@ class PBox:
         pairs = [self.cdf_bounds(x) for x in pts]
         return CdfBounds(pts, tuple(p[0] for p in pairs), tuple(p[1] for p in pairs))
 
+    @_equation("EQ-MEAS-GUM-043")
     def quantile_bounds(self, probability: float) -> tuple[float, float]:
         """Return an interval holding the ``p`` quantile of the variable.
 
@@ -1532,6 +1681,7 @@ class PBox:
         j = min(n - 1, max(0, math.ceil(n * p + 1e-9) - 1))
         return self.lower[k], self.upper[j]
 
+    @_equation("EQ-MEAS-GUM-043")
     def mean_bounds(self) -> tuple[float, float]:
         """Return bounds of the mean of the variable.
 
@@ -1550,6 +1700,7 @@ class PBox:
         return math.fsum(self.lower) / n, math.fsum(self.upper) / n
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_from_quantile_bounds(
     q_small: Callable[[float], float], q_large: Callable[[float], float], n: int
 ) -> PBox:
@@ -1591,6 +1742,7 @@ def pbox_from_quantile_bounds(
     return PBox(lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_from_law(law: Any, n: int) -> PBox:
     """Discretise a precisely known law (both bounds equal).
 
@@ -1614,6 +1766,7 @@ def pbox_from_law(law: Any, n: int) -> PBox:
     return pbox_from_quantile_bounds(law.quantile, law.quantile, n)
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_envelope(laws: Sequence[Any], n: int) -> PBox:
     """Discretise the envelope of a finite family of laws.
 
@@ -1650,6 +1803,7 @@ def pbox_envelope(laws: Sequence[Any], n: int) -> PBox:
     )
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_from_interval(lo: float, hi: float, n: int) -> PBox:
     """Return the vacuous p-box of a variable known only to lie in ``[lo, hi]``.
 
@@ -1681,6 +1835,7 @@ def pbox_from_interval(lo: float, hi: float, n: int) -> PBox:
     return PBox((a,) * n, (b,) * n)
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_condense(box: PBox, cells: int) -> PBox:
     """Reduce the number of cells, keeping the bounds outward.
 
@@ -1711,6 +1866,7 @@ def pbox_condense(box: PBox, cells: int) -> PBox:
     return PBox(lower, upper)
 
 
+@_equation("EQ-MEAS-GUM-043")
 def pbox_negate(box: PBox) -> PBox:
     """Return the p-box of ``-X``.
 
@@ -1733,6 +1889,7 @@ def pbox_negate(box: PBox) -> PBox:
     )
 
 
+@_equation("EQ-MEAS-GUM-044")
 def _paired(x: PBox, y: PBox, cells: int | None) -> int:
     """Check the size of a pairing of two p-boxes.
 
@@ -1763,6 +1920,7 @@ def _paired(x: PBox, y: PBox, cells: int | None) -> int:
     return pairs
 
 
+@_equation("EQ-MEAS-GUM-044")
 def pbox_sum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X + Y`` for independent ``X`` and ``Y``.
 
@@ -1801,6 +1959,7 @@ def pbox_sum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     return out if cells is None else pbox_condense(out, cells)
 
 
+@_equation("EQ-MEAS-GUM-044")
 def pbox_product(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X Y`` for independent ``X`` and ``Y``.
 
@@ -1848,6 +2007,7 @@ def pbox_product(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
 # ------------------------------------------------------------- Frechet
 
 
+@_equation("EQ-MEAS-GUM-045")
 def _candidates(breaks: Sequence[float]) -> list[float]:
     """Return one point in every constant piece of a set of step functions.
 
@@ -1873,6 +2033,7 @@ def _candidates(breaks: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-045")
 def _partner(s: float, t: float, *, product: bool, up: bool) -> float:
     """Return ``s - t`` or ``s / t`` rounded outward only if it is inexact.
 
@@ -1901,6 +2062,7 @@ def _partner(s: float, t: float, *, product: bool, up: bool) -> float:
     return _up(q) if up else _down(q)
 
 
+@_equation("EQ-MEAS-GUM-045")
 def _frechet_sum(x: PBox, y: PBox, s: float) -> tuple[float, float]:
     """Return the Frechet bounds of ``P(X + Y <= s)`` for p-box marginals.
 
@@ -1935,6 +2097,7 @@ def _frechet_sum(x: PBox, y: PBox, s: float) -> tuple[float, float]:
     return lower, upper
 
 
+@_equation("EQ-MEAS-GUM-045")
 def _frechet_product(x: PBox, y: PBox, s: float) -> tuple[float, float]:
     """Return the Frechet bounds of ``P(X Y <= s)`` for nonnegative variables.
 
@@ -1991,6 +2154,7 @@ def _frechet_product(x: PBox, y: PBox, s: float) -> tuple[float, float]:
     return lower, upper
 
 
+@_equation("EQ-MEAS-GUM-045")
 def frechet_cdf_bounds(
     x: PBox, y: PBox, points: Sequence[float], *, operation: str = "sum"
 ) -> CdfBounds:

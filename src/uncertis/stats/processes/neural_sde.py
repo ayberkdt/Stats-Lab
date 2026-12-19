@@ -28,6 +28,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -59,6 +61,11 @@ class VectorSamplePath:
     states: tuple[State, ...]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def terminal(self) -> State:
         """Return the state at the final time.
 
@@ -68,6 +75,11 @@ class VectorSamplePath:
         """
         return self.states[-1]
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def coordinate(self, index: int) -> SamplePath:
         """Return one coordinate as a scalar :class:`SamplePath`.
 
@@ -121,6 +133,11 @@ class NeuralSDE:
     drift_network: MLP = field(init=False, repr=False)
     diffusion_network: MLP | None = field(init=False, repr=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the specification and build the networks.
 
@@ -165,6 +182,7 @@ class NeuralSDE:
         )
 
     @property
+    @_equation("EQ-PROC-NSDE-002")
     def parameter_count(self) -> int:
         """Return the total number of drift and diffusion parameters.
 
@@ -179,6 +197,7 @@ class NeuralSDE:
         )
         return self.drift_network.parameter_count + extra
 
+    @_equation("EQ-PROC-NSDE-002")
     def _standardized(self, x: Sequence[Any]) -> list[Any]:
         """Return ``(x - shift) / scale``.
 
@@ -200,6 +219,8 @@ class NeuralSDE:
         assert self.shift is not None and self.scale is not None
         return [(v - c) / s for v, c, s in zip(x, self.shift, self.scale, strict=True)]
 
+    @_equation("EQ-NN-GLOROT-001")
+    @_equation("EQ-PROC-NSDE-002")
     def initial_parameters(
         self,
         seed: int | RandomStream,
@@ -251,6 +272,7 @@ class NeuralSDE:
             network[len(network) - self.dimension + j] = bias
         return drift + tuple(network)
 
+    @_equation("EQ-PROC-NSDE-002")
     def _split(self, parameters: Sequence[Any]) -> tuple[Sequence[Any], Sequence[Any]]:
         """Split the flat vector into drift and diffusion parts.
 
@@ -274,6 +296,7 @@ class NeuralSDE:
         cut = self.drift_network.parameter_count
         return parameters[:cut], parameters[cut:]
 
+    @_equation("EQ-PROC-NSDE-002")
     def drift(self, parameters: Sequence[Any], x: Sequence[Any]) -> list[Any]:
         """Return the drift ``a(x) = scale * N(u)``.
 
@@ -293,6 +316,7 @@ class NeuralSDE:
         assert self.scale is not None
         return [s * v for s, v in zip(self.scale, output, strict=True)]
 
+    @_equation("EQ-PROC-NSDE-002")
     def diffusion_coefficients(
         self, parameters: Sequence[Any], x: Sequence[Any]
     ) -> list[Any]:
@@ -317,6 +341,8 @@ class NeuralSDE:
         output = self.diffusion_network.forward(rest, self._standardized(x))
         return [self.minimum_diffusion + v for v in output]
 
+    @_equation("EQ-PROC-NSDE-001")
+    @_source("REF-IACUS-2008", where="Chapter 3", relation="background")
     def transition_negative_log_likelihood(
         self,
         parameters: Sequence[Any],
@@ -351,6 +377,7 @@ class NeuralSDE:
         return total
 
 
+@_equation("EQ-PROC-NSDE-001")
 def _path_transitions(
     path: SamplePath | VectorSamplePath | Sequence[float | Sequence[float]],
     step: float | None,
@@ -431,6 +458,7 @@ class NeuralSDEFit:
     transitions: int
     mean_negative_log_likelihood: float
 
+    @_equation("EQ-PROC-NSDE-002")
     def drift(self, x: float | Sequence[float]) -> State:
         """Return the fitted drift at one state.
 
@@ -447,6 +475,7 @@ class NeuralSDEFit:
         state = (x,) if isinstance(x, int | float) else tuple(x)
         return tuple(float(v) for v in self.model.drift(self.parameters, state))
 
+    @_equation("EQ-PROC-NSDE-002")
     def diffusion(self, x: float | Sequence[float]) -> State:
         """Return the fitted diagonal diffusion at one state.
 
@@ -465,6 +494,7 @@ class NeuralSDEFit:
             float(v) for v in self.model.diffusion_coefficients(self.parameters, state)
         )
 
+    @_equation("EQ-PROC-NSDE-002")
     def drift_on_grid(
         self, grid: Sequence[float | Sequence[float]]
     ) -> tuple[tuple[State, State], ...]:
@@ -486,6 +516,9 @@ class NeuralSDEFit:
             rows.append((state, self.drift(state)))
         return tuple(rows)
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-PROC-SDE-001")
+    @_equation("EQ-PROC-SDE-002")
     def to_scalar_sde(self) -> ScalarSDE:
         """Return the fitted one-dimensional model as a :class:`ScalarSDE`.
 
@@ -539,6 +572,13 @@ class NeuralSDEFit:
 
         return ScalarSDE(a, b, b_x)
 
+    @_equation("EQ-PROC-SDE-001")
+    @_equation("EQ-PROC-SDE-002")
+    @_source(
+        "REF-KLOEDEN-PLATEN-1992",
+        where="Sections 10.2-10.3",
+        relation="background",
+    )
     def simulate(
         self,
         initial: float | Sequence[float],
@@ -610,6 +650,10 @@ class NeuralSDEFit:
         return VectorSamplePath(uniform_grid(end, count), tuple(states))
 
 
+@_equation("EQ-PROC-NSDE-001")
+@_source("REF-IACUS-2008", where="Chapter 3", relation="background")
+@_source("REF-KINGMA-BA-2015", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
 def fit_neural_sde(
     model: NeuralSDE,
     paths: Sequence[SamplePath | VectorSamplePath | Sequence[float | Sequence[float]]],

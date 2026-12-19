@@ -86,6 +86,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
@@ -117,6 +119,7 @@ _CRITERIA = ("e", "g", "c")
 Score = tuple[int, float, float]
 
 
+@_equation("EQ-MEAS-DOE-130")
 def _is_singular(values: Sequence[float]) -> bool:
     """Say whether an information with these eigenvalues counts as singular.
 
@@ -136,6 +139,7 @@ def _is_singular(values: Sequence[float]) -> bool:
     return top <= 0.0 or min(values) <= _SINGULAR * top
 
 
+@_equation("EQ-MEAS-DOE-110")
 def _quadratic_form(inv: Sequence[Sequence[float]], row: Sequence[float]) -> float:
     """Return ``row' inv row``.
 
@@ -160,6 +164,8 @@ def _quadratic_form(inv: Sequence[Sequence[float]], row: Sequence[float]) -> flo
     return total
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-130")
 def _make_score(
     criterion: str,
     ratio: float,
@@ -231,6 +237,7 @@ def _make_score(
     return score
 
 
+@_equation("EQ-MEAS-DOE-130")
 def _improves(new: Score, best: Score) -> bool:
     """Say whether a score is better than the best one by the minimum gain.
 
@@ -297,6 +304,7 @@ class SplitPlotEGCResult:
     truncated_starts: int
 
 
+@_equation("EQ-MEAS-DOE-130")
 def _prepare(
     criterion: str,
     ratio: float,
@@ -367,6 +375,8 @@ def _prepare(
     return eta, checked, rows, _make_score(criterion, eta, model, checked, rows)
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-130")
 def _exchange_once(
     plots: list[list[list[float]]],
     n_hard: int,
@@ -437,6 +447,7 @@ def _exchange_once(
     return best, evaluations, True
 
 
+@_equation("EQ-MEAS-DOE-130")
 def _check_levels(levels: Sequence[float]) -> list[float]:
     """Validate the candidate levels.
 
@@ -459,6 +470,19 @@ def _check_levels(levels: Sequence[float]) -> list[float]:
     return grid
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-130")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Optimal Split-Plot Designs, pp. 351-352",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes split-plot restriction and coordinate exchange for "
+        "D-optimality. E/G/c objectives and the actual branches and sweep logic "
+        "are additional."
+    ),
+)
 def split_plot_egc_exchange(
     plot_sizes: Sequence[int],
     n_hard: int,
@@ -575,6 +599,18 @@ def split_plot_egc_exchange(
     )
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-130")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Optimal Split-Plot Designs, pp. 351-352",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the coordinate-exchange context for split-plot optimization. The "
+        "warm-start single-design E/G/c search is a separate implementation."
+    ),
+)
 def split_plot_egc_improve(
     plots: Plots,
     n_hard: int,
@@ -690,6 +726,7 @@ class SplitPlotGMaximum:
     truncated_starts: int
 
 
+@_equation("EQ-MEAS-DOE-131")
 def _project(
     point: list[float],
     lower: Sequence[float],
@@ -723,6 +760,18 @@ def _project(
     return [x * radius / norm for x in point]
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-131")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eq. (8), p. 349",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the prediction variance at each point. The global or multistart "
+        "maximization over box and ball constraints is outside the paper."
+    ),
+)
 def split_plot_g_maximum(
     plots: Plots,
     ratio: float,

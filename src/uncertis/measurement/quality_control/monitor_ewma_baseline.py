@@ -64,6 +64,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_delay_ar1 import _gauss_legendre
@@ -90,6 +91,7 @@ _MEAN_TOP = 9.0
 _PANEL_PROBABILITIES = (0.001, 0.02, 0.15, 0.4, 0.6, 0.85, 0.98, 0.999)
 
 
+@_equation("EQ-MEAS-QC-084")
 def _check_design(smoothing: float, m: int) -> tuple[float, int]:
     """Validate the EWMA weight and the baseline size.
 
@@ -115,6 +117,7 @@ def _check_design(smoothing: float, m: int) -> tuple[float, int]:
     return lam, m
 
 
+@_equation("EQ-MEAS-QC-084")
 def _check_states(n_states: int) -> int:
     """Validate the number of cells of the run-length chain.
 
@@ -141,6 +144,7 @@ def _check_states(n_states: int) -> int:
     return n_states
 
 
+@_equation("EQ-MEAS-QC-084")
 def _check_count(value: int, name: str, upper: int) -> int:
     """Validate a quadrature order.
 
@@ -166,6 +170,7 @@ def _check_count(value: int, name: str, upper: int) -> int:
     return value
 
 
+@_equation("EQ-MEAS-QC-084")
 def ewma_baseline_conditional_arl(
     smoothing: float,
     width: float,
@@ -211,6 +216,7 @@ def ewma_baseline_conditional_arl(
     return ewma_arl(lam, big_l * ratio, shift=offset, n_states=_check_states(n_states))
 
 
+@_equation("EQ-MEAS-QC-085")
 def ewma_width_for_arl(
     smoothing: float,
     target_arl: float,
@@ -266,6 +272,7 @@ def ewma_width_for_arl(
     return _illinois(gap, low, high, 1e-11)
 
 
+@_equation("EQ-MEAS-QC-084")
 def _mean_rule(order: int) -> tuple[list[float], list[float]]:
     """Return a quadrature rule for ``|Z|`` with ``Z`` standard normal.
 
@@ -300,6 +307,7 @@ def _mean_rule(order: int) -> tuple[list[float], list[float]]:
     return z_out, w_out
 
 
+@_equation("EQ-MEAS-QC-084")
 def _scale_rule(
     m: int, order: int, tail: float
 ) -> tuple[list[float], list[float], float]:
@@ -361,6 +369,7 @@ class EstimatedBaselineRunLength:
     missing_mass: float
 
 
+@_equation("EQ-MEAS-QC-084")
 def ewma_arl_estimated_baseline(
     smoothing: float,
     width: float,
@@ -445,6 +454,7 @@ def ewma_arl_estimated_baseline(
     )
 
 
+@_equation("EQ-MEAS-QC-085")
 def _width_nodes(
     lam: float, tau: float, m: int, n_mean: int, n_states: int
 ) -> tuple[list[float], list[float]]:
@@ -478,6 +488,7 @@ def _width_nodes(
     return list(zw), widths
 
 
+@_equation("EQ-MEAS-QC-085")
 def ewma_exceedance_probability(
     smoothing: float,
     width: float,
@@ -579,6 +590,8 @@ class EstimatedBaselineLimit:
     estimate_scale: bool
 
 
+@_equation("EQ-MEAS-QC-085")
+@_equation("EQ-MEAS-QC-086")
 def ewma_limit_estimated_baseline(
     smoothing: float,
     m: int,
@@ -685,6 +698,7 @@ class BaselineChartStudy:
     n_censored: int
 
 
+@_equation("EQ-MEAS-QC-085")
 def ewma_estimated_baseline_study(
     smoothing: float,
     width: float,

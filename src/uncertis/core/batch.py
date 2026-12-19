@@ -29,6 +29,9 @@ from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 Point = tuple[float, ...]
 BatchModel = Callable[[Sequence[Point]], Iterable[Any]]
 ResultT = TypeVar("ResultT")
@@ -55,6 +58,7 @@ class EvaluationRequest:
     label: str = "model"
     stage: str = ""
 
+    @_equation("EQ-BATCH-001")
     def __post_init__(self) -> None:
         """Validate the label and require at least one point.
 
@@ -74,6 +78,7 @@ class EvaluationRequest:
             raise ValueError("an evaluation request needs at least one point")
 
     @property
+    @_equation("EQ-BATCH-001")
     def size(self) -> int:
         """Return the number of requested evaluations.
 
@@ -87,6 +92,7 @@ class EvaluationRequest:
         return len(self.points)
 
 
+@_equation("EQ-BATCH-001")
 def request(
     points: Iterable[Iterable[float]], *, label: str = "model", stage: str = ""
 ) -> EvaluationRequest:
@@ -119,6 +125,7 @@ def request(
     return EvaluationRequest(points=rows, label=label, stage=stage)
 
 
+@_equation("EQ-BATCH-001")
 def scalar_outputs(values: Iterable[Any], count: int) -> tuple[float, ...]:
     """Coerce one scalar output per requested point to a tuple of floats.
 
@@ -151,6 +158,7 @@ def scalar_outputs(values: Iterable[Any], count: int) -> tuple[float, ...]:
     return result
 
 
+@_equation("EQ-BATCH-001")
 def vector_outputs(
     values: Iterable[Iterable[Any]], count: int, *, width: int | None = None
 ) -> tuple[Point, ...]:
@@ -187,6 +195,7 @@ def vector_outputs(
     return rows
 
 
+@_equation("EQ-BATCH-001")
 def batch_from_pointwise(function: Callable[[Point], Any]) -> BatchModel:
     """Wrap a function of one point as a batch model.
 
@@ -248,6 +257,8 @@ class AskTellSession(Generic[ResultT]):
 
     """
 
+    @_equation("EQ-BATCH-001")
+    @_source("REF-PEP-342", where=None, relation="background")
     def __init__(self, procedure: Procedure[ResultT]) -> None:
         """Start the procedure and stop at its first request.
 
@@ -270,6 +281,7 @@ class AskTellSession(Generic[ResultT]):
         self.requests = 0
         self._advance(None)
 
+    @_source("REF-PEP-342", where=None, relation="background")
     def _advance(self, values: Sequence[Any] | None) -> None:
         """Resume the procedure until its next request or its return.
 
@@ -298,6 +310,7 @@ class AskTellSession(Generic[ResultT]):
         self._pending = pending
 
     @property
+    @_equation("EQ-BATCH-001")
     def done(self) -> bool:
         """Return whether the procedure has returned its result.
 
@@ -311,6 +324,7 @@ class AskTellSession(Generic[ResultT]):
         return self._done
 
     @property
+    @_equation("EQ-BATCH-001")
     def evaluations(self) -> dict[str, int]:
         """Return the number of answered evaluations per model label.
 
@@ -323,6 +337,7 @@ class AskTellSession(Generic[ResultT]):
         """
         return dict(self._evaluations)
 
+    @_equation("EQ-BATCH-001")
     def ask(self) -> EvaluationRequest | None:
         """Return the pending request without consuming it.
 
@@ -336,6 +351,8 @@ class AskTellSession(Generic[ResultT]):
         """
         return self._pending
 
+    @_equation("EQ-BATCH-001")
+    @_source("REF-PEP-342", where=None, relation="background")
     def tell(self, values: Iterable[Any]) -> None:
         """Answer the pending request and advance the procedure.
 
@@ -367,6 +384,7 @@ class AskTellSession(Generic[ResultT]):
         self._advance(outputs)
 
     @property
+    @_equation("EQ-BATCH-001")
     def result(self) -> ResultT:
         """Return the value returned by the finished procedure.
 
@@ -385,6 +403,8 @@ class AskTellSession(Generic[ResultT]):
         return self._result  # type: ignore[return-value]
 
 
+@_equation("EQ-BATCH-001")
+@_source("REF-PEP-342", where=None, relation="background")
 def run_procedure(
     procedure: Procedure[ResultT],
     models: BatchModel | Mapping[str, BatchModel],

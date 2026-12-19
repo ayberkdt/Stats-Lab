@@ -80,6 +80,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import (
     Ellipsoid,
     _spd,
@@ -141,6 +143,7 @@ class LotEllipsoidItem:
     error_covariance: Mat
     count: int = 1
 
+    @_equation("EQ-MEAS-CONF-110")
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -220,6 +223,7 @@ class EllipsoidLotRisks:
     converged: bool
 
 
+@_equation("EQ-MEAS-CONF-110")
 def _groups(items: Sequence[LotEllipsoidItem]) -> tuple[LotEllipsoidItem, ...]:
     """Validate the groups of a lot.
 
@@ -244,6 +248,7 @@ def _groups(items: Sequence[LotEllipsoidItem]) -> tuple[LotEllipsoidItem, ...]:
     return groups
 
 
+@_equation("EQ-MEAS-CONF-110")
 def _combine(
     parts: Sequence[tuple[int, EllipsoidGlobalRisks]],
 ) -> tuple[float, float, float]:
@@ -267,6 +272,18 @@ def _combine(
     return p_acc, p_conf, p_joint
 
 
+@_equation("EQ-MEAS-CONF-070")
+@_equation("EQ-MEAS-CONF-110")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Joint false-decision event probabilities generalize the single-item "
+        "formula to a lot."
+    ),
+)
 def ellipsoid_lot_risks(
     items: Sequence[LotEllipsoidItem],
     *,
@@ -397,6 +414,18 @@ class EllipsoidLotGuardBand:
     evaluations: int
 
 
+@_equation("EQ-MEAS-CONF-110")
+@_equation("EQ-MEAS-CONF-111")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 8.3.2 and 9.5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The target-risk guard-band principle is reused for multiple "
+        "ellipsoidal acceptance regions."
+    ),
+)
 def ellipsoid_lot_guard_band(
     items: Sequence[LotEllipsoidItem],
     target_consumer_risk: float,

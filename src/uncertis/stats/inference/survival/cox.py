@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, inverse_spd, solve_spd
 from uncertis.stats.inference.survival.data import SurvivalData, covariate_rows
@@ -51,6 +53,7 @@ class PartialLikelihood:
     information: Matrix
 
 
+@_source("REF-COX-1972", where=None, relation="background")
 def _groups(
     data: SurvivalData,
 ) -> list[tuple[float, list[int], list[int]]]:
@@ -72,6 +75,8 @@ def _groups(
     return groups
 
 
+@_source("REF-BRESLOW-1974", where=None, relation="background")
+@_source("REF-EFRON-1977", where=None, relation="background")
 def _check_ties(ties: object) -> TieMethod:
     """Validate the tie-handling label.
 
@@ -86,6 +91,11 @@ def _check_ties(ties: object) -> TieMethod:
     raise ValueError(f"ties must be one of {_TIES}")
 
 
+@_equation("EQ-SURV-COX-001")
+@_equation("EQ-SURV-COX-002")
+@_source("REF-BRESLOW-1974", where=None, relation="background")
+@_source("REF-COX-1972", where=None, relation="background")
+@_source("REF-EFRON-1977", where=None, relation="background")
 def _partial_likelihood(
     data: SurvivalData,
     rows: tuple[tuple[float, ...], ...],
@@ -151,6 +161,12 @@ def _partial_likelihood(
     )
 
 
+@_equation("EQ-SURV-COX-001")
+@_equation("EQ-SURV-COX-002")
+@_source("REF-BRESLOW-1974", where=None, relation="background")
+@_source("REF-COX-1972", where=None, relation="background")
+@_source("REF-EFRON-1977", where=None, relation="background")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
 def cox_partial_likelihood(
     data: SurvivalData,
     covariates: Sequence[Sequence[float]],
@@ -262,6 +278,9 @@ class CoxModelResult:
     baseline_cumulative_hazard: Vector
     baseline_reference: float = 0.0
 
+    @_equation("EQ-SURV-COX-004")
+    @_source("REF-BRESLOW-1974", where=None, relation="background")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
     def survival(self, time: float, covariates: Sequence[float]) -> float:
         """Return ``S(t | x) = exp(-H_0(t) exp(x' beta))``.
 
@@ -298,6 +317,7 @@ class CoxModelResult:
         )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.3", relation="background")
 def _solve_step(information: Matrix, score: Vector) -> Vector:
     """Return the Newton step ``I^-1 U``.
 
@@ -317,6 +337,14 @@ def _solve_step(information: Matrix, score: Vector) -> Vector:
         ) from error
 
 
+@_equation("EQ-SURV-COX-001")
+@_equation("EQ-SURV-COX-002")
+@_equation("EQ-SURV-COX-003")
+@_equation("EQ-SURV-COX-004")
+@_source("REF-BRESLOW-1974", where=None, relation="background")
+@_source("REF-COX-1972", where=None, relation="background")
+@_source("REF-EFRON-1977", where=None, relation="background")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
 def fit_cox_model(
     data: SurvivalData,
     covariates: Sequence[Sequence[float]],
@@ -455,6 +483,8 @@ def fit_cox_model(
     )
 
 
+@_equation("EQ-SURV-COX-004")
+@_source("REF-BRESLOW-1974", where=None, relation="background")
 def _breslow_baseline(
     data: SurvivalData, rows: tuple[tuple[float, ...], ...], beta: Vector
 ) -> tuple[Vector, Vector, float]:

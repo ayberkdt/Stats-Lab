@@ -12,6 +12,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -30,6 +32,7 @@ VectorMap = Callable[[Vector], Sequence[float]]
 JacobianMap = Callable[[Vector], Sequence[Sequence[float]]]
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _checked_step(relative_step: object) -> float:
     """Validate a positive finite relative finite-difference step.
 
@@ -43,6 +46,8 @@ def _checked_step(relative_step: object) -> float:
     return step
 
 
+@_equation("EQ-OPT-FD-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _jacobian(
     function: VectorMap,
     jacobian: JacobianMap | None,
@@ -105,6 +110,11 @@ class TransformedDensity:
     jacobian_of_inverse: JacobianMap | None = None
     relative_step: float = 1e-6
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the callables and the finite-difference step.
 
@@ -125,6 +135,8 @@ class TransformedDensity:
             raise TypeError("jacobian_of_inverse must be callable or None")
         object.__setattr__(self, "relative_step", _checked_step(self.relative_step))
 
+    @_equation("EQ-MVN-JAC-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.6", relation="background")
     def _preimage(self, value: Sequence[float]) -> tuple[Vector, Vector]:
         """Return the validated point ``y`` and its preimage ``x = g^-1(y)``.
 
@@ -140,6 +152,10 @@ class TransformedDensity:
             raise ValueError("inverse_map must preserve dimension")
         return point, preimage
 
+    @_equation("EQ-LINALG-008")
+    @_equation("EQ-MVN-JAC-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
+    @_source("REF-MAGNUS-NEUDECKER-2019", where="Chapter 9", relation="background")
     def log_abs_det_jacobian(self, value: Sequence[float]) -> float:
         """Return ``log |det J_(g^-1)(y)|``.
 
@@ -176,6 +192,12 @@ class TransformedDensity:
         except ValueError as error:
             raise ValueError("Jacobian of the inverse map is singular") from error
 
+    @_equation("EQ-MVN-JAC-001")
+    @_source(
+        "REF-CASELLA-BERGER-2002",
+        where="Sections 2.1, 4.3, and 4.6",
+        relation="background",
+    )
     def log_pdf(self, value: Sequence[float]) -> float:
         """Return ``log p_Y(y) = log p_X(g^-1(y)) + log |det J_(g^-1)(y)|``.
 
@@ -207,6 +229,8 @@ class TransformedDensity:
             return -math.inf
         return base_value + self.log_abs_det_jacobian(value)
 
+    @_equation("EQ-MVN-JAC-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.6", relation="background")
     def pdf(self, value: Sequence[float]) -> float:
         """Return ``p_Y(y)``.
 
@@ -228,6 +252,8 @@ class TransformedDensity:
         """
         return math.exp(self.log_pdf(value))
 
+    @_equation("EQ-MVN-JAC-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.6", relation="background")
     def __call__(self, value: Sequence[float]) -> float:
         """Return ``log p_Y(y)``; an alias of :meth:`log_pdf`.
 
@@ -238,6 +264,18 @@ class TransformedDensity:
         return self.log_pdf(value)
 
 
+@_equation("EQ-MVN-JAC-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 2.1 and 4.3, Theorem 2.1.5 and Eq. (4.3.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives density change of variables and the multivariate Jacobian "
+        "formula. The function's inverse-map and log-density API are local."
+    ),
+)
+@_source("REF-MAGNUS-NEUDECKER-2019", where="Chapter 9", relation="background")
 def transformed_density(
     log_pdf: LogDensityFunction,
     inverse_map: VectorMap,
@@ -294,6 +332,8 @@ class DeltaMethodResult:
     evaluations: int
 
     @property
+    @_equation("EQ-MVN-DELTA-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5.4", relation="background")
     def standard_errors(self) -> Vector:
         """Return the approximate output standard deviations.
 
@@ -307,6 +347,20 @@ class DeltaMethodResult:
         )
 
 
+@_equation("EQ-LINALG-007")
+@_equation("EQ-MVN-DELTA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eq. (5.5.9) and Theorem 5.5.28",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives first-order variance propagation and the multivariate "
+        "linearization principle. The library returns outputs and covariances "
+        "for several functions."
+    ),
+)
+@_source("REF-MAGNUS-NEUDECKER-2019", where="Chapter 5", relation="background")
 def delta_method(
     function: VectorMap,
     mean: Sequence[float],

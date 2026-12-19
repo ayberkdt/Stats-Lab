@@ -31,6 +31,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
     require_finite_real,
@@ -62,6 +64,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-DE-BOOR-1972", where=None, relation="background")
 def _check_knots(
     knots: Iterable[object], degree: object
 ) -> tuple[tuple[float, ...], int]:
@@ -84,6 +87,8 @@ def _check_knots(
     return t, p
 
 
+@_equation("EQ-SMOOTH-001")
+@_source("REF-DE-BOOR-1972", where=None, relation="background")
 def _basis_values(x: float, t: Sequence[float], p: int) -> tuple[int, list[float]]:
     """Return the first nonzero index and the ``p + 1`` nonzero B-spline values.
 
@@ -113,6 +118,8 @@ def _basis_values(x: float, t: Sequence[float], p: int) -> tuple[int, list[float
     return span - p, values
 
 
+@_equation("EQ-SMOOTH-001")
+@_source("REF-DE-BOOR-1972", where=None, relation="background")
 def bspline_basis(x: float, knots: Iterable[float], degree: int = 3) -> Vector:
     """Evaluate every B-spline ``B_{i,p}`` of a knot vector at one point.
 
@@ -149,6 +156,9 @@ def bspline_basis(x: float, knots: Iterable[float], degree: int = 3) -> Vector:
     return tuple(row)
 
 
+@_equation("EQ-SMOOTH-001")
+@_source("REF-DE-BOOR-1972", where=None, relation="background")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
 def bspline_design_matrix(
     points: Iterable[float], knots: Iterable[float], degree: int = 3
 ) -> Matrix:
@@ -183,6 +193,8 @@ def bspline_design_matrix(
     return tuple(rows)
 
 
+@_equation("EQ-SMOOTH-002")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
 def uniform_knots(
     lower: float, upper: float, segments: int = 20, degree: int = 3
 ) -> tuple[float, ...]:
@@ -226,6 +238,8 @@ def uniform_knots(
     return tuple(knots)
 
 
+@_equation("EQ-SMOOTH-002")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
 def difference_penalty(size: int, order: int = 2) -> Matrix:
     """Return the difference penalty ``D_d' D_d`` on ``size`` coefficients.
 
@@ -278,6 +292,8 @@ def difference_penalty(size: int, order: int = 2) -> Matrix:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SMOOTH-006")
+@_source("REF-NYCHKA-1988", where=None, relation="background")
 def _critical_value(level: object) -> float:
     """Return the two-sided normal critical value of a confidence level.
 
@@ -316,6 +332,8 @@ class SmoothBand:
     level: float
 
 
+@_equation("EQ-SMOOTH-006")
+@_source("REF-NYCHKA-1988", where=None, relation="background")
 def _band(points: Vector, estimate: Vector, errors: Vector, level: float) -> SmoothBand:
     """Assemble a band from estimates and standard errors.
 
@@ -334,6 +352,11 @@ def _band(points: Vector, estimate: Vector, errors: Vector, level: float) -> Smo
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _xy_weights(
     x: Iterable[float], y: Iterable[float], weights: Iterable[float] | None
 ) -> tuple[Vector, Vector, Vector]:
@@ -406,6 +429,8 @@ class PSplineFit:
     covariance: Matrix
     profile: tuple[tuple[float, float], ...]
 
+    @_equation("EQ-SMOOTH-001")
+    @_equation("EQ-SMOOTH-002")
     def predict(self, points: Iterable[float]) -> Vector:
         """Evaluate the fitted spline ``sum_j beta_j B_j(x)``.
 
@@ -425,6 +450,9 @@ class PSplineFit:
         design = bspline_design_matrix(points, self.knots, self.degree)
         return matvec(design, self.coefficients)
 
+    @_equation("EQ-SMOOTH-006")
+    @_source("REF-NYCHKA-1988", where=None, relation="background")
+    @_source("REF-WAHBA-1983", where=None, relation="background")
     def band(self, points: Iterable[float], level: float = 0.95) -> SmoothBand:
         """Return the pointwise Bayesian confidence band at ``points``.
 
@@ -452,6 +480,7 @@ class PSplineFit:
         return _band(xs, estimate, errors, level)
 
 
+@_equation("EQ-SMOOTH-006")
 def _scaled_off_diagonal(value: float, exponent: int) -> float:
     """Return ``value * 2**exponent`` for a covariance entry off the diagonal.
 
@@ -474,6 +503,8 @@ def _scaled_off_diagonal(value: float, exponent: int) -> float:
         ) from None
 
 
+@_equation("EQ-SMOOTH-001")
+@_source("REF-DE-BOOR-1972", where=None, relation="background")
 def _origin_free_design(
     xs: Vector,
     lower: float,
@@ -508,6 +539,15 @@ def _origin_free_design(
     return bspline_design_matrix([v - centre for v in xs], shifted_knots, p)
 
 
+@_equation("EQ-SMOOTH-001")
+@_equation("EQ-SMOOTH-002")
+@_equation("EQ-SMOOTH-003")
+@_equation("EQ-SMOOTH-004")
+@_equation("EQ-SMOOTH-005")
+@_equation("EQ-SMOOTH-006")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_source("REF-WOOD-2011", where=None, relation="background")
+@_source("REF-WOOD-2017", where="Chapters 5 and 6", relation="background")
 def fit_pspline(
     x: Iterable[float],
     y: Iterable[float],
@@ -676,6 +716,7 @@ class _Band:
 
     """
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
     def __init__(self, size: int, width: int) -> None:
         """Create a zero band matrix.
 
@@ -687,6 +728,7 @@ class _Band:
         self.width = width
         self.upper = [[0.0] * size for _ in range(width + 1)]
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
     def get(self, i: int, j: int) -> float:
         """Return ``M[i][j]`` (zero outside the band).
 
@@ -699,6 +741,8 @@ class _Band:
         k = j - i
         return self.upper[k][i] if k <= self.width else 0.0
 
+    @_equation("EQ-SMOOTH-008")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
     def factor(self) -> tuple[list[float], list[list[float]]]:
         """Return ``d`` and ``u`` of ``M = U' D U`` (``u[k][i] = U[i][i+k]``).
 
@@ -731,6 +775,7 @@ class _Band:
         return d, u
 
     @staticmethod
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
     def solve(
         d: list[float], u: list[list[float]], rhs: Sequence[float]
     ) -> list[float]:
@@ -752,6 +797,8 @@ class _Band:
         return z
 
     @staticmethod
+    @_equation("EQ-SMOOTH-008")
+    @_source("REF-HUTCHINSON-DEHOOG-1985", where=None, relation="background")
     def inverse_band(d: list[float], u: list[list[float]]) -> list[list[float]]:
         """Return the band ``s[k][i] = (M^-1)[i][i+k]`` by Hutchinson-de Hoog.
 
@@ -818,6 +865,8 @@ class _ReinschSystem:
 
     """
 
+    @_equation("EQ-SMOOTH-007")
+    @_source("REF-GREEN-SILVERMAN-1994", where=None, relation="background")
     def __init__(self, x: Vector, y: Vector, w: Vector) -> None:
         """Precompute ``Q``, ``R``, ``Q'W^-1Q``, ``Q'y``, and ``log det R``.
 
@@ -854,6 +903,8 @@ class _ReinschSystem:
         d_r, _ = r.factor()
         self.log_det_r = math.fsum(math.log(v) for v in d_r)
 
+    @_equation("EQ-SMOOTH-008")
+    @_source("REF-WOOD-2017", where="Chapter 6", relation="background")
     def scale(self) -> float:
         """Return ``tr(W)/tr(K)``, the unit-free centre of the ``lambda`` search.
 
@@ -876,6 +927,10 @@ class _ReinschSystem:
                 trace_k += rinv * qq
         return math.fsum(self.w) / trace_k if trace_k > 0.0 else 1.0
 
+    @_equation("EQ-SMOOTH-007")
+    @_equation("EQ-SMOOTH-008")
+    @_source("REF-HUTCHINSON-DEHOOG-1985", where=None, relation="background")
+    @_source("REF-REINSCH-1967", where=None, relation="background")
     def solve(self, lam: float) -> _Reinsch:
         """Return the fit at ``lambda`` in ``O(n)`` operations.
 
@@ -948,6 +1003,10 @@ class _ReinschSystem:
             log_det=log_det,
         )
 
+    @_equation("EQ-SMOOTH-004")
+    @_equation("EQ-SMOOTH-005")
+    @_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
+    @_source("REF-WOOD-2011", where=None, relation="background")
     def criterion(self, method: str, lam: float, fit: _Reinsch) -> float:
         """Return GCV or REML of a smoothing-spline fit.
 
@@ -1007,6 +1066,8 @@ class SmoothingSplineFit:
     weights: Vector
     profile: tuple[tuple[float, float], ...]
 
+    @_equation("EQ-SMOOTH-007")
+    @_source("REF-GREEN-SILVERMAN-1994", where=None, relation="background")
     def predict(self, points: Iterable[float]) -> Vector:
         """Evaluate the natural cubic spline; it is linear beyond the end knots.
 
@@ -1048,6 +1109,9 @@ class SmoothingSplineFit:
             )
         return tuple(out)
 
+    @_equation("EQ-SMOOTH-006")
+    @_source("REF-NYCHKA-1988", where=None, relation="background")
+    @_source("REF-WAHBA-1983", where=None, relation="background")
     def band(self, level: float = 0.95) -> SmoothBand:
         """Return the Bayesian pointwise band at the knots.
 
@@ -1078,6 +1142,9 @@ class SmoothingSplineFit:
 _LINE_TOLERANCE = 4.0
 
 
+@_equation("EQ-SMOOTH-007")
+@_equation("EQ-SMOOTH-008")
+@_source("REF-GREEN-SILVERMAN-1994", where=None, relation="background")
 def _straight_line_fit(
     xs: Vector, ys: Vector, ws: Vector, method: str
 ) -> SmoothingSplineFit | None:
@@ -1161,6 +1228,7 @@ def _straight_line_fit(
 _SCALE_WINDOW = 100
 
 
+@_equation("EQ-SMOOTH-007")
 def _origin_centre(values: Sequence[float]) -> float:
     """Return a centre to subtract from values far from zero, or ``0.0``.
 
@@ -1180,6 +1248,7 @@ def _origin_centre(values: Sequence[float]) -> float:
     return mean if abs(mean) > max(values) - min(values) else 0.0
 
 
+@_equation("EQ-SMOOTH-007")
 def _power_of_two_exponent(size: float) -> int:
     """Return the exponent ``e`` that brings ``size`` into ``[1/2, 1)``, or ``0``.
 
@@ -1196,6 +1265,7 @@ def _power_of_two_exponent(size: float) -> int:
     return exponent if abs(exponent) > _SCALE_WINDOW else 0
 
 
+@_equation("EQ-SMOOTH-007")
 def _scaled_back(value: float, exponent: int, what: str) -> float:
     """Return ``value * 2**exponent``, refusing results the float range lacks.
 
@@ -1215,6 +1285,11 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _centred(values: Sequence[float], centre: float) -> Vector:
     """Return ``values - centre`` (the values themselves when ``centre`` is zero).
 
@@ -1227,6 +1302,7 @@ def _centred(values: Sequence[float], centre: float) -> Vector:
     return tuple(value - centre for value in values)
 
 
+@_equation("EQ-SMOOTH-007")
 def _working_response(ys: Sequence[float]) -> tuple[float, int, Vector]:
     """Return the centre, the binary exponent and the centred, scaled responses.
 
@@ -1247,6 +1323,16 @@ def _working_response(ys: Sequence[float]) -> tuple[float, int, Vector]:
     return centre, exponent, work
 
 
+@_equation("EQ-SMOOTH-003")
+@_equation("EQ-SMOOTH-004")
+@_equation("EQ-SMOOTH-005")
+@_equation("EQ-SMOOTH-007")
+@_equation("EQ-SMOOTH-008")
+@_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
+@_source("REF-GREEN-SILVERMAN-1994", where=None, relation="background")
+@_source("REF-HUTCHINSON-DEHOOG-1985", where=None, relation="background")
+@_source("REF-REINSCH-1967", where=None, relation="background")
+@_source("REF-WOOD-2011", where=None, relation="background")
 def fit_smoothing_spline(
     x: Iterable[float],
     y: Iterable[float],

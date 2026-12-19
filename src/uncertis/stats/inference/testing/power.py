@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
     require_finite_real,
@@ -41,6 +43,7 @@ Design = Literal["one-sample", "two-sample", "paired"]
 _DESIGNS: tuple[str, ...] = ("one-sample", "two-sample", "paired")
 
 
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _check_design(design: object) -> Design:
     """Validate a mean-test design label.
 
@@ -72,6 +75,7 @@ def _check_design(design: object) -> Design:
 _UNIT_WINDOW = 100
 
 
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _unit_exponent(*samples: Sequence[float]) -> int:
     """Return the binary exponent that brings the samples' peak into ``[1/2, 1)``.
 
@@ -89,6 +93,7 @@ def _unit_exponent(*samples: Sequence[float]) -> int:
     return exponent if abs(exponent) > _UNIT_WINDOW else 0
 
 
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _in_unit(sample: Sequence[float], exponent: int) -> tuple[float, ...]:
     """Return the sample multiplied by ``2**-exponent`` (exact).
 
@@ -101,6 +106,7 @@ def _in_unit(sample: Sequence[float], exponent: int) -> tuple[float, ...]:
     return tuple(math.ldexp(value, -exponent) for value in sample)
 
 
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _sample_with_variation(values: Iterable[object], name: str) -> tuple[float, ...]:
     """Materialize a sample of at least two values with positive variance.
 
@@ -126,6 +132,18 @@ def _sample_with_variation(values: Iterable[object], name: str) -> tuple[float, 
     return sample
 
 
+@_equation("EQ-INF-T-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Chapter 8, Exercise 8.41, p. 409",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the degrees-of-freedom weighted pooled variance for independent "
+        "samples with common variance."
+    ),
+)
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def pooled_standard_deviation(
     first: Iterable[object], second: Iterable[object]
 ) -> float:
@@ -174,6 +192,8 @@ def pooled_standard_deviation(
     return restored
 
 
+@_equation("EQ-INF-T-002")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 11", relation="background")
 def _pooled_deviation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return the pooled standard deviation of two samples in their own unit.
 
@@ -192,6 +212,8 @@ def _pooled_deviation(a: Sequence[float], b: Sequence[float]) -> float:
     return math.sqrt(pooled_variance)
 
 
+@_equation("EQ-INF-ES-001")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def cohens_d(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -258,6 +280,8 @@ def cohens_d(
     return (statistics.fmean(a) - statistics.fmean(b)) / _pooled_deviation(a, b)
 
 
+@_equation("EQ-INF-ES-001")
+@_source("REF-HEDGES-1981", where=None, relation="background")
 def hedges_correction(degrees_of_freedom: float) -> float:
     """Return Hedges' exact small-sample bias-correction factor ``J(m)``.
 
@@ -288,6 +312,9 @@ def hedges_correction(degrees_of_freedom: float) -> float:
     )
 
 
+@_equation("EQ-INF-ES-001")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_source("REF-HEDGES-1981", where=None, relation="background")
 def hedges_g(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -330,6 +357,8 @@ def hedges_g(
     return hedges_correction(m) * d
 
 
+@_equation("EQ-INF-POWER-001")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _noncentrality(effect_size: float, sample_size: int, design: Design) -> float:
     """Return the noncentrality ``delta`` of a standardized mean test.
 
@@ -351,6 +380,7 @@ def _noncentrality(effect_size: float, sample_size: int, design: Design) -> floa
     return effect_size * math.sqrt(sample_size)
 
 
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def _check_power_inputs(
     effect_size: float,
     sample_size: int,
@@ -388,6 +418,9 @@ def _check_power_inputs(
     return d, n, level, check_alternative(alternative), _check_design(design)
 
 
+@_equation("EQ-INF-POWER-001")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
 def z_test_power(
     effect_size: float,
     sample_size: int,
@@ -438,6 +471,14 @@ def z_test_power(
     return standard_normal_cdf(-delta - critical)
 
 
+@_equation("EQ-INF-DIST-NCT-001")
+@_equation("EQ-INF-POWER-002")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
+@_source(
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
+    where="noncentral t chapter",
+    relation="background",
+)
 def t_test_power(
     effect_size: float,
     sample_size: int,
@@ -526,6 +567,10 @@ class SampleSizeResult:
     method: str
 
 
+@_equation("EQ-INF-POWER-001")
+@_equation("EQ-INF-POWER-002")
+@_equation("EQ-INF-POWER-003")
+@_source("REF-COHEN-1988", where="Chapter 2", relation="background")
 def required_sample_size(
     effect_size: float,
     *,

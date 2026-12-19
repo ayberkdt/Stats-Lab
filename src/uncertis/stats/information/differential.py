@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
 from uncertis.numerics import digamma, log_minus_digamma
@@ -51,6 +53,11 @@ _ASYMPTOTIC_SHAPE = 15.0
 _SERIES_RATIO = 0.5
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, *, name: str) -> float:
     """Validate a positive finite parameter.
 
@@ -74,6 +81,8 @@ def _positive(value: float, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-INFO-DH-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
 def normal_entropy(sigma: float, *, unit: InformationUnit = "nats") -> float:
     """Return ``h = log(sigma sqrt(2 pi e))`` for ``Normal(mu, sigma^2)``.
 
@@ -100,6 +109,7 @@ def normal_entropy(sigma: float, *, unit: InformationUnit = "nats") -> float:
     return (math.log(scale) + 0.5 * _LOG_TWO_PI_E) * factor
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _spd(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
     """Validate a symmetric positive-definite covariance matrix.
 
@@ -135,6 +145,8 @@ def _spd(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
     return checked
 
 
+@_equation("EQ-INFO-DH-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.4", relation="background")
 def multivariate_normal_entropy(
     covariance: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -163,6 +175,8 @@ def multivariate_normal_entropy(
     return 0.5 * (len(matrix) * _LOG_TWO_PI_E + log_det) * factor
 
 
+@_equation("EQ-INFO-DH-002")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
 def uniform_entropy(
     lower: float, upper: float, *, unit: InformationUnit = "nats"
 ) -> float:
@@ -191,6 +205,8 @@ def uniform_entropy(
     return math.log(law.upper - law.lower) * factor
 
 
+@_equation("EQ-INFO-DH-002")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
 def exponential_entropy(rate: float, *, unit: InformationUnit = "nats") -> float:
     """Return ``h = 1 - log lambda`` for ``Exponential(lambda)``.
 
@@ -215,6 +231,20 @@ def exponential_entropy(rate: float, *, unit: InformationUnit = "nats") -> float
     return (1.0 - math.log(_positive(rate, name="rate"))) * factor
 
 
+@_equation("EQ-INFO-DH-003")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.2(i), Eqs. (5.2.1)-(5.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the gamma normalization and its logarithmic derivative. The "
+        "gamma-law entropy is assembled from gamma-law expectations."
+    ),
+)
 def gamma_entropy(
     shape: float, rate: float = 1.0, *, unit: InformationUnit = "nats"
 ) -> float:
@@ -261,6 +291,21 @@ def gamma_entropy(
     return (value - math.log(lam)) * factor
 
 
+@_equation("EQ-INFO-DH-003")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.2(i), Eq. (5.2.2); Section 5.12, Eq. (5.12.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the digamma as the log-gamma derivative and the beta "
+        "normalization. Differentiation of that normalization gives the terms "
+        "used for beta entropy."
+    ),
+)
 def beta_entropy(alpha: float, beta: float, *, unit: InformationUnit = "nats") -> float:
     """Return the ``Beta(a, b)`` entropy.
 
@@ -300,6 +345,8 @@ def beta_entropy(alpha: float, beta: float, *, unit: InformationUnit = "nats") -
     return beta_entropy_nats(a, b) * factor
 
 
+@_equation("EQ-INFO-DH-004")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
 def lognormal_entropy(
     mu: float, sigma: float, *, unit: InformationUnit = "nats"
 ) -> float:
@@ -328,6 +375,9 @@ def lognormal_entropy(
     return (location + normal_entropy(sigma)) * factor
 
 
+@_equation("EQ-INFO-DH-005")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
 def gev_entropy(sigma: float, xi: float, *, unit: InformationUnit = "nats") -> float:
     """Return ``h = log sigma + gamma_E (1 + xi) + 1`` for the GEV law.
 
@@ -358,6 +408,13 @@ def gev_entropy(sigma: float, xi: float, *, unit: InformationUnit = "nats") -> f
     return (math.log(scale) + EULER_GAMMA * (1.0 + shape) + 1.0) * factor
 
 
+@_equation("EQ-DIST-GPD-003")
+@_equation("EQ-INFO-DH-001")
+@_equation("EQ-INFO-DH-002")
+@_equation("EQ-INFO-DH-003")
+@_equation("EQ-INFO-DH-004")
+@_equation("EQ-INFO-DH-005")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
 def differential_entropy(law: object, *, unit: InformationUnit = "nats") -> float:
     """Return the closed-form differential entropy of a supported law.
 
@@ -406,6 +463,10 @@ def differential_entropy(law: object, *, unit: InformationUnit = "nats") -> floa
     raise TypeError(f"no closed-form entropy for {type(law).__name__}")
 
 
+@_equation("EQ-INFO-KLG-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
 def kl_normal(
     mu0: float,
     sigma0: float,
@@ -461,6 +522,21 @@ def kl_normal(
     return max(value, 0.0) * factor
 
 
+@_equation("EQ-INFO-KLG-002")
+@_equation("EQ-LINALG-005")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives positive-definite factors and triangular solves used in the "
+        "divergence evaluation. The Gaussian divergence identity is separate."
+    ),
+)
 def kl_multivariate_normal(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -533,6 +609,9 @@ def kl_multivariate_normal(
     return max(value, 0.0) * factor
 
 
+@_equation("EQ-INFO-KLG-002")
+@_equation("EQ-LINALG-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 4.2 and 8.5", relation="background")
 def _whitened_difference_eigenvalues(
     covariance0: Matrix, covariance1: Matrix, lower1: Matrix
 ) -> Vector:

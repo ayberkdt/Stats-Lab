@@ -38,6 +38,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_matrix_gain import (
@@ -66,6 +68,7 @@ Vector = tuple[float, ...]
 _ESTIMATORS = ("ml", "unbiased", "pooled")
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return a matrix of lists as nested tuples.
 
@@ -82,6 +85,8 @@ def _freeze(rows: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-CAL-060")
+@_equation("EQ-MEAS-CAL-090")
 def _kron(left: Matrix, right: Matrix) -> Matrix:
     """Return the Kronecker product ``left kron right``.
 
@@ -102,6 +107,7 @@ def _kron(left: Matrix, right: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _symmetric_part(matrix: Matrix) -> Matrix:
     """Return ``(M + M') / 2``.
 
@@ -121,6 +127,7 @@ def _symmetric_part(matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _coefficient_matrix(theta: Vector, p: int, width: int) -> Matrix:
     """Return the ``p`` by ``q + 1`` coefficient matrix of a stacked vector.
 
@@ -139,6 +146,7 @@ def _coefficient_matrix(theta: Vector, p: int, width: int) -> Matrix:
     return tuple(tuple(theta[j * width : (j + 1) * width]) for j in range(p))
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _augment(xs: Matrix) -> Matrix:
     """Return the reference vectors with a trailing one.
 
@@ -155,6 +163,7 @@ def _augment(xs: Matrix) -> Matrix:
     return tuple(tuple(row) + (1.0,) for row in xs)
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _check_estimator(estimator: str) -> None:
     """Raise unless the estimator name is known.
 
@@ -173,6 +182,7 @@ def _check_estimator(estimator: str) -> None:
         raise ValueError(f"estimator must be one of {_ESTIMATORS}")
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _groups(replicates: Sequence[object]) -> tuple[Matrix, ...]:
     """Return the replicate readings of each standard as matrices.
 
@@ -228,6 +238,7 @@ class _Sufficient:
     cross: Matrix
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _sufficient(x: Sequence[object], replicates: Sequence[object]) -> _Sufficient:
     """Collect the sufficient statistics of a replicate calibration.
 
@@ -283,6 +294,7 @@ def _sufficient(x: Sequence[object], replicates: Sequence[object]) -> _Sufficien
     )
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _gls(stats: _Sufficient, precision: Matrix) -> Matrix:
     """Return the generalised least-squares coefficients for a precision.
 
@@ -307,6 +319,7 @@ def _gls(stats: _Sufficient, precision: Matrix) -> Matrix:
     return _coefficient_matrix(theta, p, width)
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _lack_of_fit(stats: _Sufficient, coef: Matrix) -> Matrix:
     """Return ``L = sum m_i r_i r_i'`` for the residuals of the mean readings.
 
@@ -332,6 +345,7 @@ def _lack_of_fit(stats: _Sufficient, coef: Matrix) -> Matrix:
     return _freeze(out)
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _add(left: Matrix, right: Matrix, scale: float) -> Matrix:
     """Return ``(left + right) * scale`` entrywise.
 
@@ -353,6 +367,7 @@ def _add(left: Matrix, right: Matrix, scale: float) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CAL-090")
 def replicate_gain_log_likelihood(
     x: Sequence[object],
     replicates: Sequence[object],
@@ -452,6 +467,7 @@ class ReplicateGainFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-090")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -462,6 +478,7 @@ class ReplicateGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-090")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -472,6 +489,7 @@ class ReplicateGainFit:
         return len(self.gain[0])
 
     @property
+    @_equation("EQ-MEAS-CAL-090")
     def n_readings(self) -> int:
         """Return the total number of readings ``N``.
 
@@ -482,6 +500,7 @@ class ReplicateGainFit:
         return sum(self.counts)
 
     @property
+    @_equation("EQ-MEAS-CAL-090")
     def within_covariance(self) -> Matrix | None:
         """Return the pooled within-standard covariance ``W / (N - n)``.
 
@@ -497,6 +516,7 @@ class ReplicateGainFit:
             return None
         return tuple(tuple(v / dof for v in row) for row in self.within)
 
+    @_equation("EQ-MEAS-CAL-090")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a reference vector.
 
@@ -519,6 +539,7 @@ class ReplicateGainFit:
         gx = matvec(self.gain, xs)
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
+    @_equation("EQ-MEAS-CAL-090")
     def as_matrix_gain_fit(self) -> MatrixGainFit:
         """Return the fit as a :class:`MatrixGainFit` for the inverse step.
 
@@ -543,6 +564,7 @@ class ReplicateGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-090")
 def replicate_gain_fit(
     x: Sequence[object],
     replicates: Sequence[object],
@@ -667,6 +689,7 @@ def replicate_gain_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-090")
 def _spd_inverse(matrix: Matrix) -> Matrix:
     """Return the inverse of a covariance, with a clear error if singular.
 
@@ -731,6 +754,7 @@ class ReplicateGainInverse:
     new_replicates: int
 
     @property
+    @_equation("EQ-MEAS-CAL-091")
     def u_x(self) -> Vector:
         """Return the standard uncertainties of ``x`` with the correction.
 
@@ -740,6 +764,7 @@ class ReplicateGainInverse:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.x)))
 
+    @_equation("EQ-MEAS-CAL-091")
     def mahalanobis_squared(
         self, x_true: Sequence[float], *, corrected: bool = True
     ) -> float:
@@ -768,6 +793,7 @@ class ReplicateGainInverse:
         pd = matvec(inverse_spd(cov), d)
         return math.fsum(a * b for a, b in zip(d, pd, strict=True))
 
+    @_equation("EQ-MEAS-CAL-091")
     def region_radius_squared(
         self, level: float = 0.95, *, corrected: bool = True
     ) -> float:
@@ -805,6 +831,7 @@ class ReplicateGainInverse:
         d2 = self.dof - q + 1
         return q * self.dof / d2 * float(FisherF(q, d2).quantile(lv))
 
+    @_equation("EQ-MEAS-CAL-091")
     def contains(
         self, x_true: Sequence[float], level: float = 0.95, *, corrected: bool = True
     ) -> bool:
@@ -827,6 +854,17 @@ class ReplicateGainInverse:
         ) <= self.region_radius_squared(level, corrected=corrected)
 
 
+@_equation("EQ-MEAS-CAL-091")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "A matching inverse calibration with replicate-level gain structure was "
+        "not located."
+    ),
+)
 def replicate_gain_inverse_prediction(
     fit: ReplicateGainFit,
     y_new: Sequence[float],
@@ -947,6 +985,7 @@ class PerStandardGainFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-092")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -957,6 +996,7 @@ class PerStandardGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-092")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -966,6 +1006,7 @@ class PerStandardGainFit:
         """
         return len(self.gain[0])
 
+    @_equation("EQ-MEAS-CAL-092")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a reference vector.
 
@@ -988,6 +1029,7 @@ class PerStandardGainFit:
         gx = matvec(self.gain, xs)
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
+    @_equation("EQ-MEAS-CAL-092")
     def as_matrix_gain_fit(self) -> MatrixGainFit:
         """Return the fit as a :class:`MatrixGainFit` for the inverse step.
 
@@ -1011,6 +1053,7 @@ class PerStandardGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-092")
 def per_standard_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1098,6 +1141,7 @@ def per_standard_gain_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _mean_vector(gain: Matrix, offset: Vector, point: Vector) -> Vector:
     """Return ``G x + b``.
 
@@ -1116,6 +1160,7 @@ def _mean_vector(gain: Matrix, offset: Vector, point: Vector) -> Vector:
     return tuple(a + c for a, c in zip(matvec(gain, point), offset, strict=True))
 
 
+@_equation("EQ-MEAS-CAL-093")
 def _validate_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1158,6 +1203,7 @@ def _validate_study(
     return g, b, xs, x0
 
 
+@_equation("EQ-MEAS-CAL-093")
 def _sample_covariance(outer: list[list[float]], sums: list[float], r: int) -> Matrix:
     """Return the sample covariance from running sums.
 
@@ -1221,6 +1267,7 @@ class ReplicateGainCoverageStudy:
     empirical_covariance: Matrix
 
 
+@_equation("EQ-MEAS-CAL-093")
 def replicate_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -1385,6 +1432,7 @@ class PerStandardCoverageStudy:
     empirical_covariance_common: Matrix
 
 
+@_equation("EQ-MEAS-CAL-093")
 def per_standard_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

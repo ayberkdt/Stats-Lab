@@ -82,6 +82,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.filtering.kalman import Observation
 from uncertis.inverse.filtering.state_space import NonlinearStateSpace, _covariance
 from uncertis.inverse.filtering.state_space_dual_derivatives import _seeds
@@ -106,6 +108,7 @@ VectorSpec = Callable[[Sequence[float]], Sequence[float]] | Sequence[float]
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-FILT-EKF-002")
 def _value(entry: Scalar) -> float:
     """Return the real value of a scalar that may be a dual number.
 
@@ -122,6 +125,7 @@ def _value(entry: Scalar) -> float:
     return float(entry.value) if isinstance(entry, Dual) else float(entry)
 
 
+@_equation("EQ-FILT-EKF-002")
 def _scalar(entry: object, name: str) -> Scalar:
     """Validate one entry returned by a model function.
 
@@ -153,6 +157,7 @@ def _scalar(entry: object, name: str) -> Scalar:
     return float(entry)
 
 
+@_equation("EQ-FILT-EKF-002")
 def _rows(raw: object, rows: int, cols: int, name: str) -> Rows:
     """Validate a matrix returned by a model function.
 
@@ -181,6 +186,7 @@ def _rows(raw: object, rows: int, cols: int, name: str) -> Rows:
     return matrix
 
 
+@_equation("EQ-FILT-EKF-002")
 def _column(raw: object, size: int, name: str) -> Column:
     """Validate a vector returned by a model function.
 
@@ -205,6 +211,7 @@ def _column(raw: object, size: int, name: str) -> Column:
     return vector
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _times(a: Rows, b: Rows) -> Rows:
     """Return the matrix product ``A B``.
 
@@ -219,6 +226,7 @@ def _times(a: Rows, b: Rows) -> Rows:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _flip(a: Rows) -> Rows:
     """Return the transpose.
 
@@ -229,6 +237,7 @@ def _flip(a: Rows) -> Rows:
     return tuple(tuple(col) for col in zip(*a, strict=True))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _plus(a: Rows, b: Rows, scale: float = 1.0) -> Rows:
     """Return ``A + scale B``.
 
@@ -242,6 +251,7 @@ def _plus(a: Rows, b: Rows, scale: float = 1.0) -> Rows:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _sandwich(a: Rows, p: Rows) -> Rows:
     """Return ``A P A'``.
 
@@ -252,6 +262,7 @@ def _sandwich(a: Rows, p: Rows) -> Rows:
     return _times(_times(a, p), _flip(a))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _apply(a: Rows, v: Column) -> Column:
     """Return ``A v``.
 
@@ -262,6 +273,7 @@ def _apply(a: Rows, v: Column) -> Column:
     return tuple(sum(x * y for x, y in zip(row, v, strict=True)) for row in a)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _identity(size: int) -> Rows:
     """Return the identity matrix.
 
@@ -274,6 +286,7 @@ def _identity(size: int) -> Rows:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _factor(a: Rows, step: int) -> Rows:
     """Return the lower Cholesky factor of the innovation covariance.
 
@@ -309,6 +322,7 @@ def _factor(a: Rows, step: int) -> Rows:
     return tuple(tuple(row) for row in lower)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward(lower: Rows, b: Column) -> Column:
     """Solve ``L x = b`` by forward substitution.
 
@@ -323,6 +337,7 @@ def _forward(lower: Rows, b: Column) -> Column:
     return tuple(x)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _backward(lower: Rows, b: Column) -> Column:
     """Solve ``L' x = b`` by back substitution.
 
@@ -418,6 +433,8 @@ class ExtendedKalmanObjective:
     state_dimension: int
     observation_dimension: int
 
+    @_equation("EQ-FILT-EKF-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate the dimensions and the callables.
 
@@ -448,6 +465,7 @@ class ExtendedKalmanObjective:
             if not callable(function):
                 raise TypeError(f"{name} must be callable")
 
+    @_equation("EQ-FILT-EKF-002")
     def _call(
         self, name: str, function: Callable[..., object], *args: object
     ) -> object:
@@ -481,6 +499,7 @@ class ExtendedKalmanObjective:
                 "fallback in this class."
             ) from error
 
+    @_equation("EQ-FILT-EKF-002")
     def _object(self, spec: object, name: str, theta: Sequence[Scalar]) -> object:
         """Evaluate a parameter object that is a function or a constant.
 
@@ -492,6 +511,8 @@ class ExtendedKalmanObjective:
             return self._call(name, spec, theta)
         return spec
 
+    @_equation("EQ-FILT-EKF-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def _covariance(
         self,
         name: str,
@@ -540,6 +561,9 @@ class ExtendedKalmanObjective:
             for i in range(size)
         )
 
+    @_equation("EQ-FILT-EKF-001")
+    @_equation("EQ-FILT-EKF-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def _recursion(
         self, theta: Sequence[Scalar], data: tuple[Observation, ...]
     ) -> tuple[Scalar, list[Scalar], list[Column]]:
@@ -634,6 +658,7 @@ class ExtendedKalmanObjective:
             means.append(mean)
         return total, terms, means
 
+    @_equation("EQ-FILT-EKF-002")
     def _data(self, observations: Sequence[Observation]) -> tuple[Observation, ...]:
         """Validate a record of observations.
 
@@ -667,6 +692,9 @@ class ExtendedKalmanObjective:
             checked.append(vector)
         return tuple(checked)
 
+    @_equation("EQ-FILT-EKF-001")
+    @_equation("EQ-FILT-EKF-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def log_likelihood(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> float:
@@ -698,6 +726,7 @@ class ExtendedKalmanObjective:
         total, _, _ = self._recursion(point, self._data(observations))
         return _value(total)
 
+    @_equation("EQ-FILT-EKF-002")
     def _theta(self, theta: Sequence[float]) -> tuple[float, ...]:
         """Validate the parameter vector.
 
@@ -710,6 +739,10 @@ class ExtendedKalmanObjective:
             raise ValueError(f"theta must have length {self.n_parameters}")
         return values
 
+    @_equation("EQ-FILT-EKF-002")
+    @_equation("EQ-FILT-KF-006")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def evaluate(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> ExtendedKalmanScoreResult:
@@ -774,6 +807,9 @@ class ExtendedKalmanObjective:
             tuple(tuple(_value(v) for v in mean) for mean in means),
         )
 
+    @_equation("EQ-FILT-EKF-002")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def score(
         self, theta: Sequence[float], observations: Sequence[Observation]
     ) -> tuple[float, ...]:
@@ -800,6 +836,8 @@ class ExtendedKalmanObjective:
         """
         return self.evaluate(theta, observations).score
 
+    @_equation("EQ-FILT-EKF-001")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def at(self, theta: Sequence[float]) -> NonlinearStateSpace:
         """Return the model at one parameter value for the existing EKF.
 

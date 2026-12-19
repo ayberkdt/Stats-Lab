@@ -38,6 +38,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.data.dataset_csv import (
     _BOM,
     DECLARED_FORMATS,
@@ -78,6 +80,7 @@ _CSV_KEYS = ("delimiter", "decimal", "units_row", "id_column", "key_columns")
 _JSONL_KEYS = ("kind", "units_line", "id_column", "key_columns")
 
 
+@_equation("EQ-MEAS-QC-008")
 def format_kind(fmt: CsvFormat | JsonlFormat) -> str:
     """Return ``"csv"``, ``"tsv"`` or ``"jsonl"`` for a format.
 
@@ -99,6 +102,7 @@ def format_kind(fmt: CsvFormat | JsonlFormat) -> str:
     raise TypeError("a CsvFormat or a JsonlFormat is required")
 
 
+@_equation("EQ-MEAS-OBS-005")
 def declared_text_format(manifest: DatasetManifest) -> str | None:
     """Return the text format a manifest declares in its parser field.
 
@@ -117,6 +121,7 @@ def declared_text_format(manifest: DatasetManifest) -> str | None:
     return _DECLARED.get(manifest.parser)
 
 
+@_equation("EQ-MEAS-QC-008")
 def text_format_from_dict(data: Mapping[str, Any]) -> CsvFormat | JsonlFormat:
     """Rebuild a format from its ``as_dict`` data.
 
@@ -152,6 +157,7 @@ def text_format_from_dict(data: Mapping[str, Any]) -> CsvFormat | JsonlFormat:
     raise ValueError("a text format record has the keys of neither format")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _default_format(kind: str | None) -> CsvFormat | JsonlFormat:
     """Return the default format of a declared kind.
 
@@ -169,6 +175,7 @@ def _default_format(kind: str | None) -> CsvFormat | JsonlFormat:
     return CsvFormat()
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_declared(manifest: DatasetManifest, fmt: CsvFormat | JsonlFormat) -> None:
     """Refuse a format that the manifest does not declare.
 
@@ -200,6 +207,7 @@ def _check_declared(manifest: DatasetManifest, fmt: CsvFormat | JsonlFormat) -> 
         )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _parser_of(kind: str) -> str:
     """Return the parser name that declares a kind.
 
@@ -213,6 +221,9 @@ def _parser_of(kind: str) -> str:
     return next(name for name, k in _DECLARED.items() if k == kind)
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
+@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
 def read_dataset_table(
     manifest: DatasetManifest,
     root: str | Path,
@@ -277,6 +288,7 @@ def read_dataset_table(
     )
 
 
+@_equation("EQ-MEAS-QC-008")
 def indication_csv_text(
     raw: bytes,
     manifest: DatasetManifest,

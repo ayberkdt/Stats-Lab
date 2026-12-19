@@ -38,6 +38,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -52,6 +54,18 @@ _SUPPORT_THRESHOLD = 1e-10
 _POLISH_EVERY = 20
 
 
+@_equation("EQ-CAUSAL-SC-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.1; Section 16.5, Algorithm 16.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the convex QP and nonnegative active-set background under which "
+        "the simplex projection falls. The sorting-based threshold algorithm is "
+        "separate."
+    ),
+)
 def project_to_simplex(values: Iterable[object]) -> Vector:
     """Project a vector onto the probability simplex in Euclidean norm.
 
@@ -117,6 +131,8 @@ class SimplexWeights:
     converged: bool
 
 
+@_equation("EQ-CAUSAL-SC-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 16", relation="background")
 def _support_solve(
     gram: Matrix, linear: Vector, support: list[int], size: int
 ) -> Vector | None:
@@ -165,6 +181,20 @@ def _support_solve(
     return tuple(weights)
 
 
+@_equation("EQ-CAUSAL-SC-001")
+@_equation("EQ-CAUSAL-SC-002")
+@_source("REF-ABADIE-DIAMOND-HAINMUELLER-2010", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.1; Section 16.5, Algorithm 16.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives convex quadratic optimization with inequality constraints after "
+        "forming the donor objective and simplex constraints. The synthetic "
+        "control formulation is separate."
+    ),
+)
 def synthetic_control_weights(
     treated_predictors: Iterable[object],
     donor_predictors: Iterable[Iterable[object]],
@@ -340,6 +370,7 @@ def synthetic_control_weights(
     )
 
 
+@_equation("EQ-CAUSAL-SC-003")
 def _rmspe(values: Vector) -> float:
     """Return the root mean squared value of a gap path.
 
@@ -397,6 +428,11 @@ class SyntheticControlResult:
     converged: bool
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_panel(
     treated_outcome: Iterable[object],
     donor_outcomes: Iterable[Iterable[object]],
@@ -433,6 +469,9 @@ def _validated_panel(
     return y1, y0
 
 
+@_equation("EQ-CAUSAL-SC-001")
+@_equation("EQ-CAUSAL-SC-003")
+@_source("REF-ABADIE-DIAMOND-HAINMUELLER-2010", where=None, relation="background")
 def synthetic_control(
     treated_outcome: Iterable[object],
     donor_outcomes: Iterable[Iterable[object]],
@@ -553,6 +592,9 @@ class PlaceboInference:
     all_converged: bool
 
 
+@_equation("EQ-CAUSAL-SC-003")
+@_equation("EQ-CAUSAL-SC-004")
+@_source("REF-ABADIE-DIAMOND-HAINMUELLER-2010", where=None, relation="background")
 def synthetic_control_placebo(
     treated_outcome: Iterable[object],
     donor_outcomes: Iterable[Iterable[object]],

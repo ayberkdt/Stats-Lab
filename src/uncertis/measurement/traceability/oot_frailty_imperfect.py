@@ -91,6 +91,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -146,6 +147,7 @@ class _Cancellation(ValueError):
     """
 
 
+@_equation("EQ-MEAS-TRC-070")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -169,6 +171,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-072")
 def _non_negative(value: float, name: str) -> float:
     """Validate a finite non-negative number.
 
@@ -192,6 +195,7 @@ def _non_negative(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-072")
 def _probability(value: float, name: str) -> float:
     """Validate a number in the closed unit interval.
 
@@ -241,6 +245,7 @@ class _Prepared:
     records: tuple[IntervalOotRecord, ...]
 
 
+@_equation("EQ-MEAS-TRC-070")
 def _prepare(groups: Sequence[Sequence[IntervalOotRecord]]) -> list[_Prepared]:
     """Validate the groups and take the logarithms of their bounds.
 
@@ -291,6 +296,7 @@ def _prepare(groups: Sequence[Sequence[IntervalOotRecord]]) -> list[_Prepared]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-071")
 def _series_h(x: float) -> float:
     """Return ``log(1 + x) - x / (1 + x)`` without cancellation for small ``x``.
 
@@ -315,6 +321,8 @@ def _series_h(x: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-TRC-070")
+@_equation("EQ-MEAS-TRC-071")
 def _group_value(
     prep: _Prepared, mu: float, beta: float, theta: float
 ) -> tuple[float, float, float, float]:
@@ -416,6 +424,8 @@ def _group_value(
     return ell, g_mu, g_rho, g_lam
 
 
+@_equation("EQ-MEAS-TRC-070")
+@_equation("EQ-MEAS-TRC-071")
 def _total(
     preps: Sequence[_Prepared], mu: float, beta: float, theta: float
 ) -> tuple[float, float, float, float]:
@@ -450,6 +460,8 @@ def _total(
     return ell, g_mu, g_rho, g_lam
 
 
+@_equation("EQ-MEAS-TRC-030")
+@_equation("EQ-MEAS-TRC-070")
 def frailty_weibull_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -490,6 +502,7 @@ def frailty_weibull_loglikelihood(
     return _total(preps, math.log(scale), shape, var)[0]
 
 
+@_equation("EQ-MEAS-TRC-071")
 def frailty_weibull_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -569,6 +582,7 @@ class FrailtyWeibullFit:
     converged: bool
 
     @property
+    @_equation("EQ-MEAS-TRC-071")
     def lr_statistic(self) -> float:
         """Return twice the log-likelihood gain over the model without frailty.
 
@@ -581,6 +595,7 @@ class FrailtyWeibullFit:
         """
         return max(2.0 * (self.loglik - self.loglik_no_frailty), 0.0)
 
+    @_equation("EQ-MEAS-TRC-070")
     def conditional_survival(self, time: float, frailty: float = 1.0) -> float:
         """Return ``exp(-z (t / eta)^beta)`` for a given frailty ``z``.
 
@@ -602,6 +617,7 @@ class FrailtyWeibullFit:
         z = _non_negative(frailty, "frailty")
         return math.exp(-z * (t / self.eta) ** self.beta)
 
+    @_equation("EQ-MEAS-TRC-070")
     def survival(self, time: float) -> float:
         """Return the marginal in-tolerance probability of a new instrument.
 
@@ -627,6 +643,7 @@ class FrailtyWeibullFit:
         return math.exp(-math.log1p(self.theta * h) / self.theta)
 
 
+@_equation("EQ-MEAS-TRC-070")
 def _flat(preps: Sequence[_Prepared]) -> list[IntervalOotRecord]:
     """Return all the records of the prepared groups.
 
@@ -643,6 +660,7 @@ def _flat(preps: Sequence[_Prepared]) -> list[IntervalOotRecord]:
     return [rec for p in preps for rec in p.records]
 
 
+@_equation("EQ-MEAS-TRC-071")
 def _fit_from_interval(
     fit: IntervalWeibullFit, preps: Sequence[_Prepared], held: bool
 ) -> FrailtyWeibullFit:
@@ -680,6 +698,8 @@ def _fit_from_interval(
     )
 
 
+@_equation("EQ-MEAS-TRC-070")
+@_equation("EQ-MEAS-TRC-071")
 def fit_frailty_weibull(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,
@@ -857,6 +877,7 @@ class ImperfectCheckCosts:
     downtime_preventive: float = 0.0
     downtime_cost_rate: float = 0.0
 
+    @_equation("EQ-MEAS-TRC-073")
     def __post_init__(self) -> None:
         """Validate the costs.
 
@@ -910,6 +931,7 @@ class ImperfectCheckedCycle:
     expected_cost: float
 
 
+@_equation("EQ-MEAS-TRC-072")
 def _operating(
     age: float, tau: float, p: float, eta: float, beta: float
 ) -> tuple[float, float]:
@@ -973,6 +995,7 @@ def _operating(
     return length, found
 
 
+@_equation("EQ-MEAS-TRC-072")
 def imperfect_checked_cycle(
     age: float,
     interval: float,
@@ -1046,6 +1069,7 @@ def imperfect_checked_cycle(
     )
 
 
+@_equation("EQ-MEAS-TRC-073")
 def imperfect_checked_cost_rate(
     age: float,
     interval: float,
@@ -1114,6 +1138,7 @@ class OptimalImperfectCheckedAge:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-073")
 def optimal_imperfect_checked_age(
     interval: float,
     detection_probability: float,
@@ -1240,6 +1265,7 @@ def optimal_imperfect_checked_age(
     )
 
 
+@_equation("EQ-MEAS-TRC-073")
 def simulate_imperfect_checked_replacement(
     age: float,
     interval: float,

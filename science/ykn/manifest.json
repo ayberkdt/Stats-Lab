@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "source_root": "src",
+  "attribution_roots": ["src/uncertis"],
+  "complete_attribution": true,
+  "static_documented_names": ["__init__", "__new__", "__lt__", "__le__", "__gt__", "__ge__"],
+  "implementation_dependencies": true,
+  "shim": "src/uncertis/_scimeta.py",
+  "source_files": [
+    "src/uncertis/measurement/estimation/positive_cubature.py",
+    "src/uncertis/measurement/estimation/directional_cubature.py",
+    "src/uncertis/engineering/aerospace/orbit_uncertainty.py"
+  ],
+  "reference_indexes": [
+    "docs/equation-registry.md",
+    "docs/references.md"
+  ],
+  "contracts": "science/ykn/contracts.json",
+  "notes": "science/ykn/notes.json"
+}

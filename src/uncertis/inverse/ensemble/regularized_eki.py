@@ -44,6 +44,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -156,6 +158,7 @@ class TikhonovEnsembleResult:
     seed: int
 
     @property
+    @_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
     def ensemble_size(self) -> int:
         """Return the number of members ``J``.
 
@@ -166,6 +169,7 @@ class TikhonovEnsembleResult:
         return len(self.ensemble)
 
     @property
+    @_equation("EQ-INV-TEKI-005")
     def mean(self) -> Vector:
         """Return the final ensemble mean, the TEKI point estimate.
 
@@ -181,6 +185,16 @@ class TikhonovEnsembleResult:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-TEKI-001")
+@_equation("EQ-INV-TEKI-002")
+@_equation("EQ-INV-TEKI-003")
+@_source("REF-BISHOP-ETHERTON-MAJUMDAR-2001", where=None, relation="background")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+@_source(
+    "REF-IGLESIAS-LAW-STUART-2013",
+    where="Section 2, Algorithm 1",
+    relation="background",
+)
 def ensemble_kalman_update(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -342,6 +356,11 @@ def ensemble_kalman_update(
     )
 
 
+@_equation("EQ-INV-TEKI-004")
+@_equation("EQ-INV-TEKI-005")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+@_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
+@_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
 def tikhonov_ensemble_kalman_inversion(
     forward: Callable[[Vector], Sequence[float]],
     data: Sequence[float],
@@ -527,6 +546,11 @@ def tikhonov_ensemble_kalman_inversion(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, name: str) -> Vector:
     """Return a finite real vector as a tuple of floats.
 
@@ -554,6 +578,12 @@ def _vector(values: object, name: str) -> Vector:
     )
 
 
+@_equation("EQ-INV-TEKI-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_update_inputs(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -604,6 +634,7 @@ def _validate_update_inputs(
     return members, preds, observed
 
 
+@_equation("EQ-INV-TEKI-001")
 def _mean(rows: Sequence[Vector]) -> Vector:
     """Return the componentwise mean of equal-length vectors.
 
@@ -615,6 +646,7 @@ def _mean(rows: Sequence[Vector]) -> Vector:
     return tuple(math.fsum(row[i] for row in rows) / count for i in range(len(rows[0])))
 
 
+@_equation("EQ-INV-TEKI-002")
 def _make_solver(
     anomalies_z: Sequence[Vector], alpha: float, solve: str
 ) -> Callable[[Vector], Vector]:
@@ -692,6 +724,7 @@ def _make_solver(
     return ensemble_space
 
 
+@_equation("EQ-INV-TEKI-001")
 def _apply_gain(anomalies_x: Sequence[Vector], coefficients: Vector) -> Vector:
     """Return ``X c`` for scaled parameter anomalies ``X`` (``J`` columns).
 
@@ -707,6 +740,8 @@ def _apply_gain(anomalies_x: Sequence[Vector], coefficients: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INV-TEKI-003")
+@_source("REF-BISHOP-ETHERTON-MAJUMDAR-2001", where=None, relation="background")
 def _square_root_transform(anomalies_z: Sequence[Vector], alpha: float) -> Matrix:
     """Return ``T = (I_J + Zw' Zw / alpha)^-1/2`` by symmetric eigen-decomposition.
 

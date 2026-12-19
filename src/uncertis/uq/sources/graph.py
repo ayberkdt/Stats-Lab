@@ -34,6 +34,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RECORD_SCHEMA_VERSION,
     RandomStream,
@@ -141,6 +143,7 @@ class MeasurementSource:
     degrees_of_freedom: float = math.inf
     description: str = ""
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -166,6 +169,7 @@ class MeasurementSource:
         object.__setattr__(self, "scope", SourceScope(self.scope))
         object.__setattr__(self, "law", SourceLaw(self.law))
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-compatible description.
 
@@ -192,6 +196,7 @@ class MeasurementSource:
         }
 
     @classmethod
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def from_dict(cls, data: Mapping[str, object]) -> MeasurementSource:
         """Rebuild a source from :meth:`to_dict` output.
 
@@ -218,6 +223,8 @@ class MeasurementSource:
             description=str(data.get("description", "")),
         )
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_equation("EQ-MEAS-SRC-002")
     def canonical_json(self) -> str:
         """Return the canonical JSON text of the versioned source record.
 
@@ -240,6 +247,13 @@ class MeasurementSource:
         record.update(self.to_dict())
         return canonical_json(record)
 
+    @_equation("EQ-MEAS-SRC-002")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return ``"sha256:<hex>"`` of the canonical JSON text.
 
@@ -254,6 +268,7 @@ class MeasurementSource:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-002")
     def from_json(cls, text: str) -> MeasurementSource:
         """Rebuild a source from :meth:`canonical_json` text.
 
@@ -320,6 +335,7 @@ class SourceObservation:
     sensitivities: Mapping[str, float]
     scope_keys: Mapping[str, str] = field(default_factory=dict)
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the fields and freeze the mappings.
 
@@ -364,6 +380,7 @@ class SourceGraph:
     sources: Sequence[MeasurementSource]
     observations: Sequence[SourceObservation]
 
+    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate identifiers, references and scope keys.
 
@@ -404,6 +421,7 @@ class SourceGraph:
         object.__setattr__(self, "observations", observations)
 
     @property
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def observation_ids(self) -> tuple[str, ...]:
         """Return observation identifiers in graph order.
 
@@ -414,6 +432,7 @@ class SourceGraph:
         """
         return tuple(o.observation_id for o in self.observations)
 
+    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
     def _instance(self, obs: SourceObservation, source: MeasurementSource) -> str:
         """Return the key of the latent instance an observation draws from.
 
@@ -437,6 +456,7 @@ class SourceGraph:
             key = obs.scope_keys[source.scope.value]
         return f"{source.source_id}|{source.scope.value}|{key}"
 
+    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
     def latent_instances(self) -> tuple[str, ...]:
         """Return the distinct latent instances in first-use order.
 
@@ -456,6 +476,13 @@ class SourceGraph:
                 seen.setdefault(self._instance(obs, by_id[sid]), None)
         return tuple(seen)
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, Note 2; Annex H.2.3, Eq. (H.9)",
+        review="locator_checked",
+        relation="background",
+    )
     def design_matrix(self) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...]]:
         """Return latent instances and the sensitivity matrix ``A``.
 
@@ -477,6 +504,13 @@ class SourceGraph:
             rows.append(tuple(row))
         return instances, tuple(rows)
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, Note 2; Annex H.2.3, Eq. (H.9)",
+        review="locator_checked",
+        relation="background",
+    )
     def covariance(self) -> tuple[tuple[float, ...], ...]:
         """Return the observation covariance ``A Sigma_s A^T``.
 
@@ -501,6 +535,13 @@ class SourceGraph:
             for i in range(n)
         )
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, Eq. (16)",
+        review="locator_checked",
+        relation="background",
+    )
     def combination_variance(
         self, weights: Mapping[str, float] | Sequence[float]
     ) -> float:
@@ -537,6 +578,7 @@ class SourceGraph:
             w[i] * cov[i][j] * w[j] for i in range(len(w)) for j in range(len(w))
         )
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def subset(self, observation_ids: Sequence[str]) -> SourceGraph:
         """Return the graph restricted to some observations, in the given order.
 
@@ -568,6 +610,8 @@ class SourceGraph:
         used = {sid for o in kept for sid in o.sensitivities}
         return SourceGraph([s for s in self.sources if s.source_id in used], kept)
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_source("REF-JCGM-101-2008", where=None, relation="background")
     def sample(
         self, realizations: int, seed: int | RandomStream
     ) -> list[tuple[float, ...]]:
@@ -610,6 +654,7 @@ class SourceGraph:
             )
         return out
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-compatible description in canonical order.
 
@@ -635,6 +680,7 @@ class SourceGraph:
         }
 
     @classmethod
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def from_dict(cls, data: Mapping[str, object]) -> SourceGraph:
         """Rebuild a graph from :meth:`to_dict` output.
 
@@ -656,6 +702,7 @@ class SourceGraph:
         ]
         return cls(sources, observations)
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def content_hash(self) -> str:
         """Return the SHA-256 of the canonical JSON description.
 

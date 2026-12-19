@@ -24,6 +24,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_finite_real
 from uncertis.stats.descriptive.accumulator_state import (
     ACCUMULATOR_STATE_VERSION,
@@ -82,6 +84,7 @@ class LogWeightAccumulator:
 
     __slots__ = ("_count", "_zeros", "_shift", "_s1", "_s2", "_policy", "_excluded")
 
+    @_equation("EQ-STAT-STREAM-008")
     def __init__(
         self, log_weights: Iterable[float] = (), *, nonfinite: str = "raise"
     ) -> None:
@@ -110,6 +113,8 @@ class LogWeightAccumulator:
         self._s2 = 0.0
         self.extend(log_weights)
 
+    @_equation("EQ-MC-ESS-001")
+    @_equation("EQ-STAT-STREAM-008")
     def push(self, log_weight: float) -> None:
         """Add one log-weight in constant time and memory.
 
@@ -152,6 +157,7 @@ class LogWeightAccumulator:
             self._s2 = self._s2 * ratio * ratio + 1.0
             self._shift = value
 
+    @_equation("EQ-STAT-STREAM-008")
     def push_weight(self, weight: float) -> None:
         """Add one weight given on the linear scale.
 
@@ -173,6 +179,7 @@ class LogWeightAccumulator:
         w = require_non_negative_finite_real(weight, name="weight")
         self.push(-math.inf if w == 0.0 else math.log(w))
 
+    @_equation("EQ-STAT-STREAM-008")
     def extend(self, log_weights: Iterable[float]) -> None:
         """Add every log-weight of an iterable, one at a time.
 
@@ -190,6 +197,7 @@ class LogWeightAccumulator:
         for value in log_weights:
             self.push(value)
 
+    @_equation("EQ-STAT-STREAM-008")
     def merge(self, other: LogWeightAccumulator) -> LogWeightAccumulator:
         """Return the accumulator of the concatenated streams.
 
@@ -243,6 +251,7 @@ class LogWeightAccumulator:
         return result
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def count(self) -> int:
         """Return the number of log-weights consumed, zero weights included.
 
@@ -258,6 +267,7 @@ class LogWeightAccumulator:
         return self._count
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def zero_count(self) -> int:
         """Return the number of zero weights (``log w = -inf``).
 
@@ -271,6 +281,7 @@ class LogWeightAccumulator:
         return self._zeros
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def positive_count(self) -> int:
         """Return the number of positive weights.
 
@@ -284,6 +295,7 @@ class LogWeightAccumulator:
         return self._count - self._zeros
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_policy(self) -> str:
         """Return the non-finite policy, ``"raise"`` or ``"count"``.
 
@@ -297,6 +309,7 @@ class LogWeightAccumulator:
         return self._policy
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_counts(self) -> NonFiniteCounts:
         """Return the counts of the excluded NaN and ``+inf`` log-weights.
 
@@ -309,6 +322,7 @@ class LogWeightAccumulator:
         """
         return self._excluded
 
+    @_equation("EQ-STAT-STREAM-009")
     def require_no_exclusions(self) -> None:
         """Raise if any log-weight was excluded as non-finite.
 
@@ -324,6 +338,7 @@ class LogWeightAccumulator:
                 f"{self._excluded.total} non-finite log-weight(s) were excluded"
             )
 
+    @_equation("EQ-STAT-STREAM-008")
     def _require_positive(self) -> None:
         """Raise when no positive weight has been seen.
 
@@ -338,6 +353,7 @@ class LogWeightAccumulator:
             raise ValueError("at least one positive weight is required")
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def log_total_weight(self) -> float:
         """Return ``log sum_i w_i``.
 
@@ -356,6 +372,7 @@ class LogWeightAccumulator:
         return self._shift + math.log(self._s1)
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def log_sum_squared_weights(self) -> float:
         """Return ``log sum_i w_i^2``.
 
@@ -377,6 +394,7 @@ class LogWeightAccumulator:
         return 2.0 * self._shift + math.log(self._s2)
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def log_max_weight(self) -> float:
         """Return ``log max_i w_i``.
 
@@ -394,6 +412,8 @@ class LogWeightAccumulator:
         return self._shift
 
     @property
+    @_equation("EQ-MC-ESS-001")
+    @_equation("EQ-STAT-STREAM-008")
     def effective_sample_size(self) -> float:
         """Return the Kish effective sample size ``(sum w)^2 / sum w^2``.
 
@@ -418,6 +438,7 @@ class LogWeightAccumulator:
         return min(max(ess, 1.0), float(self.positive_count))
 
     @property
+    @_equation("EQ-STAT-STREAM-008")
     def max_normalized_weight(self) -> float:
         """Return ``max_i w_i / sum_i w_i``.
 
@@ -439,6 +460,7 @@ class LogWeightAccumulator:
         self._require_positive()
         return 1.0 / self._s1
 
+    @_equation("EQ-STAT-STREAM-008")
     def normalized_weight(self, log_weight: float) -> float:
         """Return ``w / sum_i w_i`` for one log-weight.
 
@@ -473,6 +495,7 @@ class LogWeightAccumulator:
             return 0.0
         return math.exp(value - self._shift) / self._s1
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -502,6 +525,7 @@ class LogWeightAccumulator:
         }
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> LogWeightAccumulator:
         """Rebuild an accumulator from :meth:`to_state` output.
 
@@ -586,6 +610,13 @@ class LogWeightAccumulator:
         result._excluded = excluded
         return result
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
 

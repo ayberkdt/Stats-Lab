@@ -36,6 +36,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.design.factorial.two_level import (
     LETTERS,
@@ -89,6 +91,7 @@ class SplitPlotPlan:
     whole_plot_order: tuple[int, ...]
 
     @property
+    @_equation("EQ-MEAS-DOE-006")
     def factors(self) -> str:
         """Return all factor letters, whole-plot factors first.
 
@@ -99,6 +102,7 @@ class SplitPlotPlan:
         return self.whole_factors + self.sub_factors
 
     @property
+    @_equation("EQ-MEAS-DOE-006")
     def n_runs(self) -> int:
         """Return the number of runs ``N``.
 
@@ -109,6 +113,7 @@ class SplitPlotPlan:
         return len(self.rows)
 
     @property
+    @_equation("EQ-MEAS-DOE-006")
     def n_whole_plots(self) -> int:
         """Return the number of whole plots, the independent units of the top stratum.
 
@@ -119,6 +124,7 @@ class SplitPlotPlan:
         return len(self.whole_plot_order)
 
     @property
+    @_equation("EQ-MEAS-DOE-006")
     def runs_per_whole_plot(self) -> int:
         """Return the number ``m`` of sub-plot runs in each whole plot.
 
@@ -129,6 +135,7 @@ class SplitPlotPlan:
         return self.n_runs // self.n_whole_plots
 
     @property
+    @_equation("EQ-MEAS-DOE-006")
     def whole_plot_setting_changes(self) -> int:
         """Return how often the whole-plot settings are set in execution order.
 
@@ -151,6 +158,20 @@ class SplitPlotPlan:
         return count
 
 
+@_equation("EQ-MEAS-DOE-006")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=(
+        "What Is a Split-Plot Design, pp. 340-341; Full Factorial Split-Plot "
+        "Designs, p. 345"
+    ),
+    review="equation_read",
+    relation="background",
+    note=(
+        "Specifies random assignment of treatments to whole plots and separate "
+        "assignment of subplots within each whole plot. Seed handling is local."
+    ),
+)
 def randomized_split_plot(
     whole_factors: int,
     sub_factors: int,
@@ -280,6 +301,7 @@ class SplitPlotAnalysis:
     variance_whole: float
     naive_degrees_of_freedom: int
 
+    @_equation("EQ-MEAS-DOE-006")
     def effect(self, word: str) -> SplitPlotEffect:
         """Return one effect by its word.
 
@@ -302,6 +324,7 @@ class SplitPlotAnalysis:
         raise KeyError(word)
 
 
+@_equation("EQ-MEAS-DOE-001")
 def _all_words(letters: str) -> list[str]:
     """List every non-empty effect word of the factors, by order then letters.
 
@@ -322,6 +345,7 @@ def _all_words(letters: str) -> list[str]:
     ]
 
 
+@_equation("EQ-MEAS-DOE-006")
 def _check_plan(plan: SplitPlotPlan, response: Sequence[float]) -> list[float]:
     """Validate the plan balance and the response length.
 
@@ -351,6 +375,18 @@ def _check_plan(plan: SplitPlotPlan, response: Sequence[float]) -> list[float]:
     return y
 
 
+@_equation("EQ-MEAS-DOE-006")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Analysis of Split-Plot Experiments, Table 11 and Eq. (9), pp. 354-356",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives appropriate error strata for fixed-effect tests and the balanced "
+        "variance-component mean squares. The implementation computes these "
+        "from cell and group totals."
+    ),
+)
 def analyze_split_plot(
     plan: SplitPlotPlan, response: Sequence[float]
 ) -> SplitPlotAnalysis:
@@ -445,6 +481,18 @@ def analyze_split_plot(
     )
 
 
+@_equation("EQ-MEAS-DOE-006")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="The General Case: Restricted Maximum Likelihood Estimation, pp. 357-359",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses REML for the unbalanced split-plot mixed model. Profiling "
+        "and the library's numerical treatment of the boundary are separate."
+    ),
+)
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def split_plot_reml(
     plan: SplitPlotPlan, response: Sequence[float]
 ) -> LinearMixedModelResult:
@@ -490,6 +538,22 @@ def split_plot_reml(
     )
 
 
+@_equation("EQ-MEAS-DOE-010")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=(
+        "What Is a Split-Plot Design, pp. 340-341; Full Factorial Split-Plot "
+        "Designs, p. 345"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the two assignment strata used for restricted permutations. "
+        "The null test and finite-sampling p-value correction are outside these "
+        "design guidelines."
+    ),
+)
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def split_plot_randomization_test(
     plan: SplitPlotPlan,
     response: Sequence[float],

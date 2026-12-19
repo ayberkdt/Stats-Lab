@@ -86,6 +86,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TypeAlias
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -153,6 +155,11 @@ __all__ = [
 
 
 # ---------------------------------------------------------------- validation
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _open_probability(value: object, *, name: str) -> float:
     """Validate a probability strictly inside ``(0, 1)``.
 
@@ -176,6 +183,11 @@ def _open_probability(value: object, *, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a finite positive real.
 
@@ -199,6 +211,11 @@ def _positive(value: object, *, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count(value: object, *, name: str, minimum: int = 0) -> int:
     """Validate an integer count of at least ``minimum``.
 
@@ -223,6 +240,7 @@ def _count(value: object, *, name: str, minimum: int = 0) -> int:
     return result
 
 
+@_equation("EQ-AERO-REL-001")
 def _binomial_cdf(x: int, n: int, p: float) -> float:
     """Return ``P(X <= x)`` for ``X ~ Binomial(n, p)`` by an exact log-sum.
 
@@ -292,6 +310,20 @@ class DemonstrationPlan:
     producer_risk: float | None
 
 
+@_equation("EQ-AERO-REL-001")
+@_equation("EQ-AERO-REL-003")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Appendix B.1, Eq. (B-4), p. B-1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the binomial likelihood of a success or failure count. The "
+        "acceptance threshold and minimal demonstration plan are not defined "
+        "there."
+    ),
+)
 def demonstration_plan(
     reliability: float,
     confidence: float,
@@ -342,6 +374,18 @@ def demonstration_plan(
     )
 
 
+@_equation("EQ-AERO-REL-003")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Appendix B.1, Eq. (B-4), p. B-1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the binomial probabilities used to evaluate candidate plans. The "
+        "producer-risk threshold and minimum-plan search are local."
+    ),
+)
 def smallest_plan_for_producer_risk(
     reliability: float,
     confidence: float,
@@ -393,6 +437,18 @@ def smallest_plan_for_producer_risk(
     raise ValueError(f"no plan with at most {limit} failures meets the producer risk")
 
 
+@_equation("EQ-AERO-REL-002")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), p. 406, Eq. (5) and p. 407, item (2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the upper-tail binomial inversion underlying the one-sided lower "
+        "reliability limit."
+    ),
+)
 def reliability_lower_bound(tests: int, failures: int, confidence: float) -> float:
     """Return the exact one-sided Clopper-Pearson lower bound on reliability.
 
@@ -430,6 +486,18 @@ def reliability_lower_bound(tests: int, failures: int, confidence: float) -> flo
     return float(Beta(float(s), float(f + 1)).quantile(1.0 - level))
 
 
+@_equation("EQ-AERO-REL-003")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Appendix B.1, Eq. (B-4), p. B-1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the binomial mass summed for an acceptance region. The specific "
+        "plan and operating characteristic are application-specific."
+    ),
+)
 def operating_characteristic(
     tests: int, allowed_failures: int, reliabilities: Iterable[float]
 ) -> tuple[float, ...]:
@@ -466,6 +534,9 @@ def operating_characteristic(
     )
 
 
+@_equation("EQ-AERO-REL-004")
+@_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def heritage_prior(
     successes: int,
     failures: int,
@@ -509,6 +580,18 @@ def heritage_prior(
     return Beta(root.alpha + w * s, root.beta + w * f)
 
 
+@_equation("EQ-AERO-REL-004")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.4, Beta-binomial posterior mean, p. 35",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Identifies alpha plus beta as the conjugate prior's equivalent "
+        "observation count in the weighted mean interpretation."
+    ),
+)
+@_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
 def equivalent_prior_tests(prior: Beta) -> float:
     """Return the equivalent number of tests ``alpha + beta`` of a Beta prior.
 
@@ -537,6 +620,18 @@ def equivalent_prior_tests(prior: Beta) -> float:
     return prior.alpha + prior.beta
 
 
+@_equation("EQ-AERO-REL-004")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.4, Beta prior and posterior distributions, pp. 35-36",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Beta posterior parameters from counts. Applying the "
+        "reliability threshold to its tail is the local demonstration rule."
+    ),
+)
+@_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
 def bayesian_demonstration_confidence(
     prior: Beta, tests: int, failures: int, required_reliability: float
 ) -> float:
@@ -576,6 +671,18 @@ def bayesian_demonstration_confidence(
     return float(posterior.sf(target))
 
 
+@_equation("EQ-AERO-REL-004")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.4, Beta prior and posterior distributions, pp. 35-36",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Beta posterior for each candidate test count and observed "
+        "failure count. The minimum-test criterion and search are local."
+    ),
+)
+@_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
 def bayesian_demonstration_size(
     prior: Beta,
     required_reliability: float,
@@ -646,6 +753,18 @@ def bayesian_demonstration_size(
     return high
 
 
+@_equation("EQ-AERO-REL-005")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Chapter 2, Exercise 16; Section 2.4, Beta prior and posterior distributions",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Integrates the binomial law against the Beta prior. The demonstration "
+        "acceptance threshold and summing its passing counts are local."
+    ),
+)
+@_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
 def predictive_pass_probability(
     prior: Beta, tests: int, allowed_failures: int
 ) -> float:
@@ -715,6 +834,9 @@ class TimeOnTestPlan:
     failure_rate: float
 
 
+@_equation("EQ-AERO-REL-006")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source("REF-KECECIOGLU-1993", where=None, relation="background")
 def exponential_test_time(
     reliability: float,
     confidence: float,
@@ -759,6 +881,9 @@ def exponential_test_time(
     return TimeOnTestPlan(total, total / t_m, rate)
 
 
+@_equation("EQ-AERO-REL-006")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source("REF-KECECIOGLU-1993", where=None, relation="background")
 def weibull_demonstration_units(
     reliability: float,
     confidence: float,
@@ -842,6 +967,9 @@ class GrowthAssessment:
     growth_detected: bool
 
 
+@_equation("EQ-AERO-REL-007")
+@_source("REF-CROW-1974", where=None, relation="background")
+@_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
 def nhpp_mission_reliability(
     fit: CrowAMSAAFit, mission_duration: float, *, start_time: float | None = None
 ) -> float:
@@ -884,6 +1012,9 @@ def nhpp_mission_reliability(
     return math.exp(-expected)
 
 
+@_equation("EQ-AERO-REL-007")
+@_source("REF-CROW-1974", where=None, relation="background")
+@_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
 def assess_test_campaign(
     failure_times: Iterable[float],
     end_time: float | None,
@@ -974,6 +1105,11 @@ class BetaMixture:
     weights: tuple[float, ...]
     components: tuple[Beta, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the weights and components.
 
@@ -995,6 +1131,8 @@ class BetaMixture:
         object.__setattr__(self, "weights", weights)
         object.__setattr__(self, "components", components)
 
+    @_equation("EQ-AERO-REL-010")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def moment(self, order: int) -> float:
         """Return the raw moment ``E[p^m] = sum_j w_j prod_i (a_j+i)/(a_j+b_j+i)``.
 
@@ -1021,6 +1159,7 @@ class BetaMixture:
         return total
 
     @property
+    @_equation("EQ-AERO-REL-008")
     def mean(self) -> float:
         """Return the mixture mean ``sum_j w_j a_j / (a_j + b_j)``.
 
@@ -1031,6 +1170,7 @@ class BetaMixture:
         return self.moment(1)
 
     @property
+    @_equation("EQ-AERO-REL-008")
     def variance(self) -> float:
         """Return the mixture variance ``E[p^2] - E[p]^2``.
 
@@ -1040,6 +1180,7 @@ class BetaMixture:
         """
         return self.moment(2) - self.moment(1) ** 2
 
+    @_equation("EQ-AERO-REL-008")
     def cdf(self, x: float) -> float:
         """Return ``sum_j w_j F_j(x)``.
 
@@ -1059,6 +1200,7 @@ class BetaMixture:
             for w, c in zip(self.weights, self.components, strict=True)
         )
 
+    @_equation("EQ-AERO-REL-008")
     def sf(self, x: float) -> float:
         """Return ``P(p > x)``.
 
@@ -1078,6 +1220,7 @@ class BetaMixture:
             for w, c in zip(self.weights, self.components, strict=True)
         )
 
+    @_equation("EQ-AERO-REL-008")
     def quantile(self, probability: float) -> float:
         """Return the ``probability`` quantile by bisection on :meth:`cdf`.
 
@@ -1101,6 +1244,7 @@ class BetaMixture:
                 high = middle
         return 0.5 * (low + high)
 
+    @_equation("EQ-AERO-REL-008")
     def flipped(self) -> BetaMixture:
         """Return the mixture of ``1 - p`` (reliability to failure probability).
 
@@ -1115,6 +1259,9 @@ class BetaMixture:
             self.weights, tuple(Beta(c.beta, c.alpha) for c in self.components)
         )
 
+    @_equation("EQ-AERO-REL-008")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
     def update(self, events: int, non_events: int) -> MixtureUpdate:
         """Condition on ``e`` events and ``n`` non-events (a Bernoulli sequence).
 
@@ -1153,6 +1300,7 @@ class BetaMixture:
         )
         return MixtureUpdate(posterior, top + math.log(total))
 
+    @_equation("EQ-AERO-REL-008")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -1195,6 +1343,11 @@ class BetaMixture:
 Law: TypeAlias = Beta | BetaMixture | float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_law(value: object, *, name: str) -> Law:
     """Validate an epistemic input law (Beta, Beta mixture, or a constant).
 
@@ -1218,6 +1371,7 @@ def _check_law(value: object, *, name: str) -> Law:
     return require_probability(value, name=name)
 
 
+@_equation("EQ-AERO-REL-010")
 def _law_moment(law: Law, order: int) -> float:
     """Return the raw moment ``E[x^m]`` of an input law.
 
@@ -1242,6 +1396,7 @@ def _law_moment(law: Law, order: int) -> float:
     return law**order
 
 
+@_equation("EQ-AERO-REL-011")
 def _draw(law: Law, size: int, stream: RandomStream) -> tuple[float, ...]:
     """Draw ``size`` values from an input law.
 
@@ -1263,6 +1418,7 @@ def _draw(law: Law, size: int, stream: RandomStream) -> tuple[float, ...]:
 
 
 # ------------------------------------------- 3. engine-out capability cluster
+@_equation("EQ-AERO-REL-009")
 def _cluster_probabilities(
     engines: int, required: int, q: float, beta: float, c: float
 ) -> tuple[float, float, float]:
@@ -1353,6 +1509,11 @@ class EngineClusterModel:
     ccf_beta: float = 0.0
     catastrophic_fraction: float = 0.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the cluster definition.
 
@@ -1383,6 +1544,9 @@ class EngineClusterModel:
             ),
         )
 
+    @_equation("EQ-AERO-REL-009")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def outcomes(self) -> ClusterOutcomes:
         """Return the exact three-way outcome probabilities.
 
@@ -1406,6 +1570,8 @@ class EngineClusterModel:
             )
         )
 
+    @_equation("EQ-AERO-REL-009")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def success_probability(self) -> float:
         """Return the mission success probability of the cluster.
 
@@ -1421,6 +1587,9 @@ class EngineClusterModel:
         """
         return self.outcomes().success
 
+    @_equation("EQ-AERO-REL-009")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def system_model(self, *, catastrophe_only: bool = False) -> SystemModel:
         """Return the exact BDD model that the closed form must reproduce.
 
@@ -1458,6 +1627,9 @@ class EngineClusterModel:
         )
         return SystemModel(series(*parts), models, groups, ccf_basis="probability")
 
+    @_equation("EQ-AERO-REL-009")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def system_outcomes(self) -> ClusterOutcomes:
         """Return the outcome probabilities computed on the exact BDD.
 
@@ -1505,6 +1677,11 @@ class ClusterUncertainty:
     ccf_beta: Law = 0.0
     catastrophic_fraction: Law = 0.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the structure and the laws.
 
@@ -1533,6 +1710,7 @@ class ClusterUncertainty:
             _check_law(self.catastrophic_fraction, name="catastrophic_fraction"),
         )
 
+    @_equation("EQ-AERO-REL-011")
     def laws(self, prefix: str = "") -> dict[str, Law]:
         """Return the named laws, keyed ``prefix + parameter``.
 
@@ -1552,6 +1730,8 @@ class ClusterUncertainty:
             f"{prefix}catastrophic_fraction": self.catastrophic_fraction,
         }
 
+    @_equation("EQ-AERO-REL-009")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def success(self, values: Mapping[str, float], prefix: str = "") -> float:
         """Return the cluster success probability at one parameter draw.
 
@@ -1582,6 +1762,7 @@ class ClusterUncertainty:
 _Polynomial: TypeAlias = dict[tuple[int, int, int], float]
 
 
+@_equation("EQ-AERO-REL-010")
 def _poly_mul(left: _Polynomial, right: _Polynomial) -> _Polynomial:
     """Return the product of two polynomials in ``(q, beta, c)``.
 
@@ -1604,6 +1785,7 @@ def _poly_mul(left: _Polynomial, right: _Polynomial) -> _Polynomial:
     return result
 
 
+@_equation("EQ-AERO-REL-010")
 def _poly_add(left: _Polynomial, right: _Polynomial, scale: float = 1.0) -> _Polynomial:
     """Return ``left + scale * right``.
 
@@ -1625,6 +1807,8 @@ def _poly_add(left: _Polynomial, right: _Polynomial, scale: float = 1.0) -> _Pol
     return result
 
 
+@_equation("EQ-AERO-REL-009")
+@_equation("EQ-AERO-REL-010")
 def _success_polynomial(engines: int, required: int, *, with_ccf: bool) -> _Polynomial:
     """Return ``P(success)`` as a polynomial in ``(q, beta, c)``.
 
@@ -1660,6 +1844,18 @@ def _success_polynomial(engines: int, required: int, *, with_ccf: bool) -> _Poly
     return _poly_mul(_poly_add(one, q_ccf, -1.0), total)
 
 
+@_equation("EQ-AERO-REL-010")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.4, Beta prior and posterior distributions; Appendix A.1, Beta",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Beta law used for uncertain success probability. The moments "
+        "after the cluster common-cause composition are not in the book."
+    ),
+)
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def cluster_reliability_moments(uncertainty: ClusterUncertainty) -> tuple[float, float]:
     """Return the exact mean and variance of the cluster success probability.
 
@@ -1748,6 +1944,7 @@ class ReliabilityDistribution:
     sobol_samples: int
 
     @property
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return the uncertain inputs sorted by total-effect index, largest first.
 
@@ -1763,6 +1960,7 @@ class ReliabilityDistribution:
         return tuple(self.input_names[i] for i in order)
 
 
+@_equation("EQ-AERO-REL-011")
 def _empirical_quantile(sorted_values: Sequence[float], level: float) -> float:
     """Return the type-7 (linear interpolation) quantile of sorted data.
 
@@ -1784,6 +1982,19 @@ def _empirical_quantile(sorted_values: Sequence[float], level: float) -> float:
     return sorted_values[low] * (1.0 - fraction) + sorted_values[high] * fraction
 
 
+@_equation("EQ-AERO-REL-011")
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the variance-based first and total effect estimators used in the "
+        "optional sensitivity phase. Epistemic draws and credible intervals are "
+        "separate."
+    ),
+)
 def propagate_reliability(
     model: Callable[[Mapping[str, float]], float],
     inputs: Mapping[str, Law],
@@ -1891,6 +2102,19 @@ def propagate_reliability(
     )
 
 
+@_equation("EQ-AERO-REL-011")
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The delegated Sobol phase uses these pick-freeze estimators. The "
+        "cluster probability, uncertain inputs and interval calculation are "
+        "local."
+    ),
+)
 def cluster_reliability_distribution(
     uncertainty: ClusterUncertainty,
     *,
@@ -1957,6 +2181,11 @@ class LaunchVehicleDesign:
     upper_ignition_failure: float
     upper_stage: EngineClusterModel
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the probabilities and the stage models.
 
@@ -1981,6 +2210,7 @@ class LaunchVehicleDesign:
         )
 
 
+@_equation("EQ-AERO-REL-012")
 def _stage_heading(
     name: str, outcomes: ClusterOutcomes, nxt: Heading | Outcome
 ) -> Heading:
@@ -2015,6 +2245,18 @@ def _stage_heading(
     )
 
 
+@_equation("EQ-AERO-REL-012")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Section 4.3.2.2, Figure 4-7; Appendix D, Figures D-18 and D-19",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives general event-tree structure and launch examples. The vehicle's "
+        "particular stages and dependencies are locally defined."
+    ),
+)
 def launch_event_tree(design: LaunchVehicleDesign) -> EventTree:
     """Build the launch event tree of the vehicle.
 
@@ -2066,6 +2308,18 @@ def launch_event_tree(design: LaunchVehicleDesign) -> EventTree:
     return EventTree("launch_attempt", 1.0, root)
 
 
+@_equation("EQ-AERO-REL-012")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Section 4.3.2.2, Figure 4-7 and Table 4-2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the event-tree paths from an initiating event to end states. The "
+        "particular vehicle branch probabilities are model inputs."
+    ),
+)
 def vehicle_outcome_probabilities(design: LaunchVehicleDesign) -> Mapping[str, float]:
     """Return the probability of each end state from the event tree.
 
@@ -2086,6 +2340,18 @@ def vehicle_outcome_probabilities(design: LaunchVehicleDesign) -> Mapping[str, f
     return MappingProxyType(dict(launch_event_tree(design).outcome_frequencies()))
 
 
+@_equation("EQ-AERO-REL-012")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Section 4.3.2.2, Figure 4-7 and Table 4-2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides the path and end-state calculation in an event tree. The rule "
+        "identifying this vehicle's mission success is local."
+    ),
+)
 def vehicle_reliability(design: LaunchVehicleDesign) -> float:
     """Return the probability of mission success from the event tree.
 
@@ -2126,6 +2392,11 @@ class VehicleUncertainty:
     upper_ignition_failure: Law
     upper_stage: ClusterUncertainty
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the stage uncertainties and laws.
 
@@ -2148,6 +2419,30 @@ class VehicleUncertainty:
         )
 
 
+@_equation("EQ-AERO-REL-011")
+@_equation("EQ-AERO-REL-012")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Chapter 12, Figure 12-5 and Tables 12-1 and 12-2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Illustrates uncertainty propagation through an event tree with "
+        "uncertain basic events. The particular laws and sampling in the "
+        "vehicle model are local."
+    ),
+)
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the estimators used by the delegated Sobol analysis. Vehicle "
+        "fault-tree composition and the distribution of success probability are "
+        "local."
+    ),
+)
 def vehicle_reliability_distribution(
     uncertainty: VehicleUncertainty,
     *,

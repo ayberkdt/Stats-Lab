@@ -36,6 +36,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Vector
 from uncertis.numerics.linalg.operators import OperatorBase
 from uncertis.numerics.transforms.circulant import CirculantOperator, _column
@@ -81,6 +83,8 @@ class ToeplitzOperator(OperatorBase):
         "transform_length",
     )
 
+    @_equation("EQ-NUM-CONV-005")
+    @_equation("EQ-NUM-TOEP-001")
     def __init__(
         self,
         first_column: Sequence[float],
@@ -153,6 +157,7 @@ class ToeplitzOperator(OperatorBase):
         super().__init__(rows, columns, name="Toeplitz")
 
     @property
+    @_equation("EQ-NUM-TOEP-001")
     def is_symmetric(self) -> bool:
         """Return whether the matrix is square with ``t_(-k) == t_k``, exactly.
 
@@ -165,6 +170,8 @@ class ToeplitzOperator(OperatorBase):
         """
         return self.first_column == self.first_row
 
+    @_equation("EQ-NUM-CONV-002")
+    @_equation("EQ-NUM-TOEP-001")
     def _transformed(self, vector: Vector, conjugate: bool) -> list[float]:
         """Return the circular convolution or correlation with the generator.
 
@@ -203,6 +210,7 @@ class ToeplitzOperator(OperatorBase):
         values = [value / size for value in inverse_sum(product)]
         return _restore_all(values, True, own + self._shift)
 
+    @_equation("EQ-NUM-TOEP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``T x``, rows ``n - 1 .. m + n - 2`` of the convolution.
 
@@ -217,6 +225,7 @@ class ToeplitzOperator(OperatorBase):
             )
         return self._transformed(vector, False)[columns - 1 : rows + columns - 1]
 
+    @_equation("EQ-NUM-TOEP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``T'y``, the correlation of the generator with ``y``.
 
@@ -235,6 +244,7 @@ class ToeplitzOperator(OperatorBase):
         return values[-(columns - 1) :] + values[:1]
 
 
+@_equation("EQ-NUM-TOEP-002")
 def _square_generators(operator: ToeplitzOperator) -> tuple[list[float], list[float]]:
     """Return the two generating halves of a square Toeplitz operator.
 
@@ -263,6 +273,9 @@ def _square_generators(operator: ToeplitzOperator) -> tuple[list[float], list[fl
     return list(operator.first_column), list(operator.first_row)
 
 
+@_equation("EQ-NUM-TOEP-002")
+@_source("REF-CHAN-NG-1996", where=None, relation="background")
+@_source("REF-STRANG-1986", where=None, relation="background")
 def strang_circulant(operator: ToeplitzOperator) -> CirculantOperator:
     """Return Strang's circulant approximation of a square Toeplitz matrix.
 
@@ -299,6 +312,9 @@ def strang_circulant(operator: ToeplitzOperator) -> CirculantOperator:
     return CirculantOperator(column, backend=operator.backend)
 
 
+@_equation("EQ-NUM-TOEP-002")
+@_source("REF-CHAN-1988", where=None, relation="background")
+@_source("REF-CHAN-NG-1996", where=None, relation="background")
 def chan_circulant(operator: ToeplitzOperator) -> CirculantOperator:
     """Return T. Chan's circulant approximation of a square Toeplitz matrix.
 

@@ -60,6 +60,7 @@ from dataclasses import dataclass
 from operator import mul
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.numerics.linalg import inverse_spd, symmetric_eigen
@@ -77,6 +78,7 @@ Method = Literal["gaussian_max", "wild"]
 Multiplier = Literal["gaussian", "rademacher"]
 
 
+@_equation("EQ-MEAS-INT-090")
 def _check_curves(curves: Sequence[Sequence[float]], minimum: int) -> list[list[float]]:
     """Validate a rectangular array of curves.
 
@@ -108,6 +110,7 @@ def _check_curves(curves: Sequence[Sequence[float]], minimum: int) -> list[list[
     return rows
 
 
+@_equation("EQ-MEAS-INT-090")
 def _trapezoid_weights(grid: tuple[float, ...]) -> tuple[float, ...]:
     """Return the trapezoid quadrature weights of a strictly increasing grid.
 
@@ -182,6 +185,7 @@ class FunctionalPCA:
     n_curves: int
     notes: tuple[str, ...]
 
+    @_equation("EQ-MEAS-INT-091")
     def reconstruct(
         self, n_components: int | None = None
     ) -> tuple[tuple[float, ...], ...]:
@@ -218,6 +222,7 @@ class FunctionalPCA:
             out.append(tuple(row))
         return tuple(out)
 
+    @_equation("EQ-MEAS-INT-090")
     def transform(
         self, curves: Sequence[Sequence[float]]
     ) -> tuple[tuple[float, ...], ...]:
@@ -256,6 +261,7 @@ class FunctionalPCA:
             for row in rows
         )
 
+    @_equation("EQ-MEAS-INT-103")
     def truncation_error(self, n_components: int) -> float:
         """Return the mean squared weighted error of a truncated reconstruction.
 
@@ -282,6 +288,7 @@ class FunctionalPCA:
             raise ValueError("n_components must lie between 0 and the retained count")
         return self.total_variance - math.fsum(self.eigenvalues[:n_components])
 
+    @_equation("EQ-MEAS-INT-103")
     def components_for(self, fraction: float) -> int:
         """Return the smallest number of components explaining a fraction.
 
@@ -323,6 +330,11 @@ class FunctionalPCA:
         return len(self.cumulative_fractions)
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-INT-090")
+@_equation("EQ-MEAS-INT-091")
+@_equation("EQ-MEAS-INT-102")
+@_equation("EQ-MEAS-INT-103")
 def functional_pca(
     curves: Sequence[Sequence[float]],
     *,
@@ -501,6 +513,7 @@ class ConcurrentBand:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-092")
 def _check_design(design: Sequence[Sequence[float]], n: int) -> list[list[float]]:
     """Validate the design matrix of the concurrent model.
 
@@ -532,6 +545,7 @@ def _check_design(design: Sequence[Sequence[float]], n: int) -> list[list[float]
     return x
 
 
+@_equation("EQ-MEAS-INT-093")
 def _coefficient_constants(
     cols: list[list[float]],
     hat: list[list[float]],
@@ -609,6 +623,8 @@ def _coefficient_constants(
     return consts, sorted(joint)[rank - 1]
 
 
+@_equation("EQ-MEAS-INT-092")
+@_equation("EQ-MEAS-INT-093")
 def concurrent_functional_band(
     curves: Sequence[Sequence[float]],
     design: Sequence[Sequence[float]],

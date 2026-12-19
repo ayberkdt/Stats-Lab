@@ -53,6 +53,9 @@ import math
 from collections.abc import Sequence
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "DEFAULT_MAX_COEFFICIENTS",
     "MonomialBasis",
@@ -81,6 +84,11 @@ class SeriesSizeError(ValueError):
     """
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count(value: object, name: str, minimum: int) -> int:
     """Validate an integer argument with a lower limit.
 
@@ -100,6 +108,19 @@ def _count(value: object, name: str, minimum: int) -> int:
     return value
 
 
+@_equation("EQ-DA-BASIS-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The publisher confirms a chapter on Taylor and tensor coefficients. "
+        "Its available preview did not expose the bounded-total-degree monomial "
+        "count."
+    ),
+)
 def coefficient_count(dimension: int, order: int) -> int:
     """Return the number of monomials of total degree at most ``order``.
 
@@ -126,6 +147,8 @@ def coefficient_count(dimension: int, order: int) -> int:
     return math.comb(d + p, p)
 
 
+@_equation("EQ-DA-PRODUCT-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def product_term_count(dimension: int, order: int) -> int:
     """Return the number of coefficient products of one full multiplication.
 
@@ -156,6 +179,7 @@ def product_term_count(dimension: int, order: int) -> int:
     return math.comb(2 * d + p, p)
 
 
+@_equation("EQ-DA-BASIS-001")
 def _compositions(total: int, caps: Sequence[int]) -> list[MultiIndex]:
     """Return the multi-indices of a given degree, first exponent decreasing.
 
@@ -218,6 +242,7 @@ class MonomialBasis:
         "_rows",
     )
 
+    @_equation("EQ-DA-BASIS-001")
     def __init__(
         self,
         dimension: int,
@@ -279,6 +304,7 @@ class MonomialBasis:
         self._rows: list[tuple[int, ...] | None] = [None] * len(exponents)
 
     @staticmethod
+    @_equation("EQ-DA-BASIS-001")
     def _capped_count(order: int, caps: Sequence[int]) -> int:
         """Count the multi-indices of a box-restricted total-degree set.
 
@@ -303,6 +329,7 @@ class MonomialBasis:
     # -- description -------------------------------------------------------
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def dimension(self) -> int:
         """Return the number of variables.
 
@@ -313,6 +340,7 @@ class MonomialBasis:
         return self._dimension
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def order(self) -> int:
         """Return the largest total degree.
 
@@ -323,6 +351,7 @@ class MonomialBasis:
         return self._order
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def max_degrees(self) -> tuple[int, ...] | None:
         """Return the box of largest exponents, or ``None`` without a box.
 
@@ -333,6 +362,7 @@ class MonomialBasis:
         return self._caps
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def size(self) -> int:
         """Return the number of monomials.
 
@@ -343,6 +373,7 @@ class MonomialBasis:
         return len(self._exponents)
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def exponents(self) -> tuple[MultiIndex, ...]:
         """Return the multi-indices in basis order (position 0 is the constant).
 
@@ -353,6 +384,7 @@ class MonomialBasis:
         return self._exponents
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def degrees(self) -> tuple[int, ...]:
         """Return the total degree of each monomial, in basis order.
 
@@ -363,6 +395,7 @@ class MonomialBasis:
         return self._degrees
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def degree_offsets(self) -> tuple[int, ...]:
         """Return the first position of each degree, with the size appended.
 
@@ -375,6 +408,13 @@ class MonomialBasis:
         """
         return self._offsets
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a constructor-like description.
 
@@ -385,6 +425,7 @@ class MonomialBasis:
         box = "" if self._caps is None else f", max_degrees={self._caps}"
         return f"MonomialBasis({self._dimension}, {self._order}{box})"
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _key(self) -> tuple[int, int, tuple[int, ...] | None]:
         """Return the data that identify the basis.
 
@@ -394,6 +435,13 @@ class MonomialBasis:
         """
         return (self._dimension, self._order, self._caps)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__eq__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __eq__(self, other: object) -> bool:
         """Compare dimension, order and box.
 
@@ -405,6 +453,13 @@ class MonomialBasis:
             return NotImplemented
         return self is other or self._key() == other._key()
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash dimension, order and box.
 
@@ -416,6 +471,8 @@ class MonomialBasis:
 
     # -- indexing ----------------------------------------------------------
 
+    @_equation("EQ-DA-BASIS-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def position(self, exponents: Sequence[int]) -> int:
         """Return the position of a multi-index in the basis order.
 
@@ -454,6 +511,7 @@ class MonomialBasis:
             )
         return found
 
+    @_equation("EQ-DA-BASIS-001")
     def contains(self, exponents: Sequence[int]) -> bool:
         """Return whether a multi-index belongs to the truncation.
 
@@ -469,6 +527,8 @@ class MonomialBasis:
         """
         return tuple(exponents) in self._positions
 
+    @_equation("EQ-DA-PRODUCT-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def product_row(self, position: int) -> tuple[int, ...]:
         """Return the positions of the products with one monomial.
 
@@ -510,6 +570,8 @@ class MonomialBasis:
             self._rows[position] = row
         return row
 
+    @_equation("EQ-DA-BASIS-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def meet(self, other: MonomialBasis) -> MonomialBasis:
         """Return the basis of the monomials that two bases share.
 
@@ -549,6 +611,7 @@ class MonomialBasis:
             caps = tuple(min(a, b) for a, b in zip(mine, theirs, strict=True))
         return monomial_basis(self._dimension, order, caps)
 
+    @_equation("EQ-DA-BASIS-001")
     def lowered(self) -> MonomialBasis:
         """Return the basis of order one less (the order of a derivative).
 
@@ -565,6 +628,7 @@ class MonomialBasis:
 
 
 @lru_cache(maxsize=64)
+@_equation("EQ-DA-BASIS-001")
 def _cached_basis(
     dimension: int, order: int, caps: tuple[int, ...] | None, limit: int
 ) -> MonomialBasis:
@@ -577,6 +641,8 @@ def _cached_basis(
     return MonomialBasis(dimension, order, max_degrees=caps, max_coefficients=limit)
 
 
+@_equation("EQ-DA-BASIS-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def monomial_basis(
     dimension: int,
     order: int,

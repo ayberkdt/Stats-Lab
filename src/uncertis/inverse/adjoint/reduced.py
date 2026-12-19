@@ -82,6 +82,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.forward.elliptic import adjoint_gradient
 from uncertis.numerics import rk4_adjoint_gradient
 
@@ -121,6 +123,7 @@ class StateSolveError(RuntimeError):
 
     """
 
+    @_equation("EQ-INV-REDUCED-002")
     def __init__(self, message: str, result: StateSolveResult) -> None:
         """Store the message and the refused result.
 
@@ -440,6 +443,7 @@ class TaylorTestResult:
 class _Differentiable(Protocol):
     """Structural type accepted by :func:`taylor_test`."""
 
+    @_equation("EQ-INV-REDUCED-003")
     def value(self, m: Sequence[Number]) -> Number:
         """Return ``J(m)``.
 
@@ -449,6 +453,7 @@ class _Differentiable(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-REDUCED-003")
     def gradient(self, m: Sequence[Number]) -> ReducedGradient:
         """Return the gradient record at ``m``.
 
@@ -464,6 +469,7 @@ class _Differentiable(Protocol):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _check_vector(name: str, values: Sequence[Number], size: int) -> Vec:
     """Return ``values`` as a tuple after checking length and finiteness.
 
@@ -497,6 +503,7 @@ def _check_vector(name: str, values: Sequence[Number], size: int) -> Vec:
     return tuple(out)
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _sup(values: Sequence[Number]) -> Number:
     """Return ``max |v_i|`` (zero for an empty sequence).
 
@@ -507,6 +514,7 @@ def _sup(values: Sequence[Number]) -> Number:
     return max((abs(v) for v in values), default=0)
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _finite(values: Sequence[Number]) -> bool:
     """Return whether every entry is a finite real number.
 
@@ -517,6 +525,7 @@ def _finite(values: Sequence[Number]) -> bool:
     return all(math.isfinite(v) for v in values)
 
 
+@_equation("EQ-INV-REDUCED-001")
 def _dot(a: Sequence[Number], b: Sequence[Number]) -> Number:
     """Return ``a'b`` without leaving the number type of the entries.
 
@@ -544,6 +553,7 @@ class _DenseLU:
 
     """
 
+    @_equation("EQ-INV-REDUCED-001")
     def __init__(self, rows: Rows) -> None:
         """Factorize ``rows``.
 
@@ -582,6 +592,7 @@ class _DenseLU:
         self._perm = perm
         self.order = n
 
+    @_equation("EQ-INV-REDUCED-001")
     def solve(self, rhs: Sequence[Number]) -> list[Number]:
         """Solve ``A x = rhs``.
 
@@ -606,6 +617,7 @@ class _DenseLU:
             z[i] = z[i] / a[i][i]
         return z
 
+    @_equation("EQ-INV-REDUCED-001")
     def solve_transpose(self, rhs: Sequence[Number]) -> list[Number]:
         """Solve ``A' x = rhs`` with the same factors.
 
@@ -642,6 +654,7 @@ class _RowsOperator:
 
     """
 
+    @_equation("EQ-LINALG-OP-001")
     def __init__(self, rows: Rows) -> None:
         """Store the rows.
 
@@ -663,6 +676,7 @@ class _RowsOperator:
             raise ValueError("the rows of a matrix must have equal length")
         self.shape = (len(self.rows), width)
 
+    @_equation("EQ-LINALG-OP-001")
     def matvec(self, vector: Sequence[Number]) -> Sequence[Number]:
         """Return ``A x``.
 
@@ -672,6 +686,7 @@ class _RowsOperator:
         """
         return [_dot(r, vector) for r in self.rows]
 
+    @_equation("EQ-LINALG-OP-001")
     def rmatvec(self, vector: Sequence[Number]) -> Sequence[Number]:
         """Return ``A' y``.
 
@@ -688,6 +703,7 @@ class _RowsOperator:
         return out
 
 
+@_equation("EQ-LINALG-OP-001")
 def _operator(value: Any) -> Any:
     """Return an object with ``shape``, ``matvec`` and ``rmatvec``.
 
@@ -700,6 +716,7 @@ def _operator(value: Any) -> Any:
     return _RowsOperator(value)
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _term_sizes(op: Any, absolute: Any, vector: Sequence[Number]) -> list[Number]:
     """Return ``|M||v|``, or ``|M v|`` without the entrywise ``|M|``.
 
@@ -715,6 +732,8 @@ def _term_sizes(op: Any, absolute: Any, vector: Sequence[Number]) -> list[Number
     return [abs(x) for x in op.matvec(vector)]
 
 
+@_equation("EQ-INV-REDUCED-001")
+@_equation("EQ-LINALG-OP-001")
 def affine_residual_model(
     a: Any,
     b: Any,
@@ -873,6 +892,7 @@ def affine_residual_model(
     )
 
 
+@_equation("EQ-INV-REDUCED-001")
 def misfit_objective(
     observation: Any,
     data: Sequence[Number],
@@ -1006,6 +1026,7 @@ def misfit_objective(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _cache_key(point: Vec, version: int) -> tuple[Any, ...]:
     """Return the cache key of ``point``: type and value, floats by bit pattern.
 
@@ -1031,6 +1052,7 @@ class _Entry:
 
     __slots__ = ("gradient", "key", "result")
 
+    @_equation("EQ-INV-REDUCED-002")
     def __init__(self, key: tuple[Any, ...], result: StateSolveResult) -> None:
         """Store the key and the state result.
 
@@ -1074,6 +1096,7 @@ class ReducedFunctional:
 
     """
 
+    @_equation("EQ-INV-REDUCED-002")
     def __init__(
         self,
         model: ResidualModel,
@@ -1131,6 +1154,7 @@ class ReducedFunctional:
         self._counts = dict.fromkeys(ReducedFunctionalCounts.__slots__, 0)
 
     @property
+    @_equation("EQ-INV-REDUCED-002")
     def counts(self) -> ReducedFunctionalCounts:
         """Return a snapshot of the work counters.
 
@@ -1140,6 +1164,7 @@ class ReducedFunctional:
         """
         return ReducedFunctionalCounts(**self._counts)
 
+    @_equation("EQ-INV-REDUCED-002")
     def reset_counts(self) -> None:
         """Set every counter to zero (the cache is kept).
 
@@ -1150,6 +1175,7 @@ class ReducedFunctional:
         for key in self._counts:
             self._counts[key] = 0
 
+    @_equation("EQ-INV-REDUCED-002")
     def invalidate(self) -> None:
         """Drop the cached state; the next request solves again.
 
@@ -1161,6 +1187,7 @@ class ReducedFunctional:
 
     # -- state ---------------------------------------------------------
 
+    @_equation("EQ-INV-REDUCED-001")
     def _residual(self, u: Vec, m: Vec) -> Vec:
         """Return ``R(u, m)`` as a tuple and count the call.
 
@@ -1181,6 +1208,7 @@ class ReducedFunctional:
             raise ValueError("the residual callback returned a wrong length")
         return tuple(out)
 
+    @_equation("EQ-INV-REDUCED-002")
     def _scale(self, u: Vec, m: Vec, start_norm: Number) -> Number:
         """Return the scale of the acceptance test at ``u``.
 
@@ -1201,6 +1229,7 @@ class ReducedFunctional:
             raise ValueError("residual_scale must return a finite number >= 0")
         return value
 
+    @_equation("EQ-INV-REDUCED-001")
     def _newton(self, m: Vec, start: Vec) -> StateSolveResult:
         """Run the damped Newton iteration ``u <- u - t R_u^-1 R``.
 
@@ -1245,6 +1274,8 @@ class ReducedFunctional:
                 return _result(u, rn, scale, tol, it, linear, "stagnation")
         return _result(u, rn, scale, tol, 0, linear, "max_iterations")
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-INV-REDUCED-002")
     def _solve(self, m: Vec) -> StateSolveResult:
         """Solve the state equation at ``m`` and verify the residual.
 
@@ -1292,6 +1323,7 @@ class ReducedFunctional:
             status = "stagnation"
         return _result(u, rn, scale, tol, iterations, 0, status)
 
+    @_equation("EQ-INV-REDUCED-002")
     def _get(self, m: Sequence[Number]) -> tuple[_Entry, Vec, bool]:
         """Return the cache entry for ``m``, solving on a miss.
 
@@ -1311,6 +1343,7 @@ class ReducedFunctional:
         self._entry = entry
         return entry, point, False
 
+    @_equation("EQ-INV-REDUCED-002")
     def state(self, m: Sequence[Number]) -> StateSolveResult:
         """Solve the state equation at ``m`` (cached).
 
@@ -1330,6 +1363,7 @@ class ReducedFunctional:
         """
         return self._get(m)[0].result
 
+    @_equation("EQ-INV-REDUCED-002")
     def _converged_entry(self, m: Sequence[Number]) -> tuple[_Entry, Vec, bool]:
         """Return the entry for ``m``, refusing an unconverged state.
 
@@ -1346,6 +1380,7 @@ class ReducedFunctional:
             )
         return entry, point, hit
 
+    @_equation("EQ-INV-REDUCED-001")
     def value(self, m: Sequence[Number]) -> Number:
         """Return ``J(m) = Q(u(m), m)`` (one cached state solve).
 
@@ -1370,6 +1405,8 @@ class ReducedFunctional:
             raise ValueError("the goal value is not finite")
         return value
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-INV-REDUCED-002")
     def gradient(self, m: Sequence[Number]) -> ReducedGradient:
         """Return the value, adjoint and gradient at ``m``.
 
@@ -1453,6 +1490,7 @@ class ReducedFunctional:
         entry.gradient = record
         return record
 
+    @_equation("EQ-INV-REDUCED-001")
     def directional_derivative(
         self, m: Sequence[Number], direction: Sequence[Number]
     ) -> DirectionalDerivative:
@@ -1527,6 +1565,7 @@ class ReducedFunctional:
         )
 
 
+@_equation("EQ-INV-REDUCED-002")
 def _result(
     u: Vec,
     norm: Number,
@@ -1576,6 +1615,7 @@ class _Recorder:
 
     """
 
+    @_equation("EQ-INV-PDE-008")
     def __init__(self, model: Any) -> None:
         """Wrap ``model``.
 
@@ -1587,6 +1627,7 @@ class _Recorder:
         self.output_dimension = model.output_dimension
         self.predicted: tuple[float, ...] = ()
 
+    @_equation("EQ-INV-PDE-008")
     def value(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return and remember ``G(x)``.
 
@@ -1597,6 +1638,7 @@ class _Recorder:
         self.predicted = tuple(self._model.value(x))
         return self.predicted
 
+    @_equation("EQ-INV-PDE-008")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Return the model's ``G'(x)' w``.
 
@@ -1632,6 +1674,8 @@ class ForwardMapFunctional:
 
     """
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-INV-PDE-008")
     def __init__(
         self,
         model: Any,
@@ -1677,6 +1721,7 @@ class ForwardMapFunctional:
         self._counts = dict.fromkeys(ReducedFunctionalCounts.__slots__, 0)
 
     @property
+    @_equation("EQ-INV-REDUCED-002")
     def counts(self) -> ReducedFunctionalCounts:
         """Return a snapshot of the counters.
 
@@ -1686,6 +1731,7 @@ class ForwardMapFunctional:
         """
         return ReducedFunctionalCounts(**self._counts)
 
+    @_equation("EQ-INV-REDUCED-002")
     def invalidate(self) -> None:
         """Drop the cached record.
 
@@ -1695,6 +1741,8 @@ class ForwardMapFunctional:
         """
         self._entry = None
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-INV-REDUCED-002")
     def _record(self, m: Sequence[float]) -> ReducedGradient:
         """Return the (cached) value and gradient record at ``m``.
 
@@ -1743,6 +1791,7 @@ class ForwardMapFunctional:
         self._entry = (key, record)
         return record
 
+    @_equation("EQ-INV-REDUCED-001")
     def value(self, m: Sequence[float]) -> float:
         """Return ``J(m)``; the forward and adjoint solves are cached together.
 
@@ -1764,6 +1813,8 @@ class ForwardMapFunctional:
             raise ValueError("the functional is not finite at this point")
         return float(record.value)
 
+    @_equation("EQ-INV-PDE-008")
+    @_equation("EQ-INV-REDUCED-001")
     def gradient(self, m: Sequence[float]) -> ReducedGradient:
         """Return the value and gradient record at ``m``.
 
@@ -1806,6 +1857,8 @@ class Rk4ReducedFunctional:
 
     """
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-NUM-ODE-007")
     def __init__(
         self,
         rhs: Callable[..., Sequence[Any]],
@@ -1891,6 +1944,7 @@ class Rk4ReducedFunctional:
         self.recomputed_steps = 0
 
     @property
+    @_equation("EQ-INV-REDUCED-002")
     def counts(self) -> ReducedFunctionalCounts:
         """Return a snapshot of the counters.
 
@@ -1902,6 +1956,7 @@ class Rk4ReducedFunctional:
         """
         return ReducedFunctionalCounts(**self._counts)
 
+    @_equation("EQ-INV-REDUCED-002")
     def invalidate(self) -> None:
         """Drop the cached record.
 
@@ -1911,6 +1966,8 @@ class Rk4ReducedFunctional:
         """
         self._entry = None
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-NUM-ODE-007")
     def _record(self, theta: Sequence[float]) -> ReducedGradient:
         """Return the cached record at ``theta`` or run both sweeps.
 
@@ -1958,6 +2015,8 @@ class Rk4ReducedFunctional:
         self._entry = (key, record)
         return record
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-NUM-ODE-007")
     def value(self, theta: Sequence[float]) -> float:
         """Return the discrete objective ``Q(theta)``.
 
@@ -1976,6 +2035,8 @@ class Rk4ReducedFunctional:
         """
         return float(self._record(theta).value)
 
+    @_equation("EQ-INV-REDUCED-001")
+    @_equation("EQ-NUM-ODE-007")
     def gradient(self, theta: Sequence[float]) -> ReducedGradient:
         """Return the objective and its exact discrete gradient.
 
@@ -2000,6 +2061,17 @@ class Rk4ReducedFunctional:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-REDUCED-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 2.1, Theorem 2.1; Section 8.1, Eq. (8.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-order expansion and second-order remainder used in the "
+        "derivative comparison. The diagnostic slope criterion is local."
+    ),
+)
 def taylor_test(
     functional: _Differentiable,
     m: Sequence[Number],

@@ -64,6 +64,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.design.blocking.crossover import (
     CrossoverDesign,
@@ -131,6 +133,7 @@ _MAX_BRUTE_FORCE_COMPONENTS = 8
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-060")
 def _exact_lower(lower: Sequence[float | int | Fraction]) -> list[Fraction]:
     """Convert lower bounds to exact fractions and check their sum.
 
@@ -156,6 +159,8 @@ def _exact_lower(lower: Sequence[float | int | Fraction]) -> list[Fraction]:
     return bounds
 
 
+@_equation("EQ-MEAS-DOE-060")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def to_pseudo_components(
     rows: Sequence[Sequence[float]],
     lower: Sequence[float],
@@ -199,6 +204,8 @@ def to_pseudo_components(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DOE-060")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def from_pseudo_components(
     rows: Sequence[Sequence[float]], lower: Sequence[float]
 ) -> tuple[Row, ...]:
@@ -229,6 +236,8 @@ def from_pseudo_components(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-009")
+@_equation("EQ-MEAS-DOE-061")
 def _terms_exact(point: Sequence[Fraction], model: str) -> list[Fraction]:
     """Evaluate the Scheffe terms of a point in exact arithmetic.
 
@@ -259,6 +268,7 @@ def _terms_exact(point: Sequence[Fraction], model: str) -> list[Fraction]:
     return values
 
 
+@_equation("EQ-MEAS-DOE-061")
 def _matmul_exact(
     left: Sequence[Sequence[Fraction]], right: Sequence[Sequence[Fraction]]
 ) -> list[list[Fraction]]:
@@ -312,6 +322,7 @@ class PseudoCoefficientMap:
     forward: Matrix
     inverse: Matrix
 
+    @_equation("EQ-MEAS-DOE-061")
     def to_actual(self, coefficients: Sequence[float]) -> tuple[float, ...]:
         """Map pseudo-component coefficients to actual-component ones.
 
@@ -330,6 +341,7 @@ class PseudoCoefficientMap:
         """
         return _apply(self.forward, coefficients)
 
+    @_equation("EQ-MEAS-DOE-061")
     def to_pseudo(self, coefficients: Sequence[float]) -> tuple[float, ...]:
         """Map actual-component coefficients to pseudo-component ones.
 
@@ -349,6 +361,7 @@ class PseudoCoefficientMap:
         return _apply(self.inverse, coefficients)
 
 
+@_equation("EQ-MEAS-DOE-061")
 def _apply(matrix: Matrix, vector: Sequence[float]) -> tuple[float, ...]:
     """Apply an exact matrix to a float vector.
 
@@ -375,6 +388,9 @@ def _apply(matrix: Matrix, vector: Sequence[float]) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-MEAS-DOE-061")
+@_source("REF-CORNELL-2002", where=None, relation="background")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def pseudo_coefficient_map(
     lower: Sequence[float | int | Fraction], model: str = "quadratic"
 ) -> PseudoCoefficientMap:
@@ -483,6 +499,7 @@ class BoundedScheffeFit:
     coefficient_discrepancy: float
     fitted_discrepancy: float
 
+    @_equation("EQ-MEAS-DOE-061")
     def predict(self, point: Sequence[float]) -> float:
         """Return the fitted response at an actual-component point.
 
@@ -499,6 +516,9 @@ class BoundedScheffeFit:
         return self.pseudo_fit.predict(to_pseudo_components([point], self.lower)[0])
 
 
+@_equation("EQ-MEAS-DOE-060")
+@_equation("EQ-MEAS-DOE-061")
+@_source("REF-SCHEFFE-1958", where=None, relation="background")
 def fit_scheffe_bounded(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -577,6 +597,8 @@ def fit_scheffe_bounded(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-062")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def enumerate_vertices_bruteforce(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> tuple[tuple[Fraction, ...], ...]:
@@ -671,6 +693,8 @@ class BoundedMixtureCandidates:
     supports_model: bool
 
 
+@_equation("EQ-MEAS-DOE-062")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def bounded_mixture_candidates(
     lower: Sequence[float | int | Fraction],
     upper: Sequence[float | int | Fraction],
@@ -739,6 +763,7 @@ def bounded_mixture_candidates(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-063")
 def prime_power_factors(order: int) -> tuple[int, ...]:
     """Split an order into its prime-power factors.
 
@@ -776,6 +801,8 @@ def prime_power_factors(order: int) -> tuple[int, ...]:
     return tuple(factors)
 
 
+@_equation("EQ-MEAS-DOE-018")
+@_equation("EQ-MEAS-DOE-063")
 def graeco_latin_direct_product(
     first: tuple[Square, Square], second: tuple[Square, Square]
 ) -> tuple[Square, Square]:
@@ -839,6 +866,8 @@ def graeco_latin_direct_product(
     return result
 
 
+@_equation("EQ-MEAS-DOE-032")
+@_equation("EQ-MEAS-DOE-063")
 def graeco_latin_square(order: int) -> tuple[Square, Square]:
     """Return a Graeco-Latin square of an order built from prime-power factors.
 
@@ -919,6 +948,7 @@ class GraecoLatinCount:
     exactly_once: bool
 
 
+@_equation("EQ-MEAS-DOE-063")
 def count_graeco_latin_pairs(
     latin: Sequence[Sequence[int]], greek: Sequence[Sequence[int]]
 ) -> GraecoLatinCount:
@@ -998,6 +1028,7 @@ def count_graeco_latin_pairs(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-064")
 def _coded_rows(design: CrossoverDesign, carryover: bool) -> list[list[list[int]]]:
     """Return the coded effect columns of every observation, by subject.
 
@@ -1026,6 +1057,7 @@ def _coded_rows(design: CrossoverDesign, carryover: bool) -> list[list[list[int]
     return out
 
 
+@_equation("EQ-MEAS-DOE-064")
 def subject_mean_spread(
     design: CrossoverDesign, *, carryover: bool = False
 ) -> Fraction:
@@ -1059,6 +1091,7 @@ def subject_mean_spread(
     return spread
 
 
+@_equation("EQ-MEAS-DOE-064")
 def _complete(free: Sequence[float]) -> tuple[float, ...]:
     """Complete a sum-to-zero vector from its free coordinates.
 
@@ -1075,6 +1108,7 @@ def _complete(free: Sequence[float]) -> tuple[float, ...]:
     return (*free, -math.fsum(free))
 
 
+@_equation("EQ-MEAS-DOE-064")
 def _completed_factor(
     covariance: Sequence[Sequence[float]], offset: int, levels: int, scale: float
 ) -> tuple[tuple[float, ...], ...]:
@@ -1162,6 +1196,7 @@ class RandomSubjectCrossoverFit:
     converged: bool
     mixed: LinearMixedModelResult
 
+    @_equation("EQ-MEAS-DOE-064")
     def _difference(self, offset: int, levels: int, a: int, b: int) -> ContrastTest:
         """Test a difference of two sum-to-zero effects.
 
@@ -1189,6 +1224,7 @@ class RandomSubjectCrossoverFit:
             weights[offset + k] = float(row_a[k] - row_b[k])
         return self.mixed.test_contrast(weights)
 
+    @_equation("EQ-MEAS-DOE-064")
     def direct_difference(self, a: int, b: int) -> ContrastTest:
         """Test the difference of two direct effects.
 
@@ -1211,6 +1247,7 @@ class RandomSubjectCrossoverFit:
         offset = 1 + (len(self.period) - 1)
         return self._difference(offset, levels, a, b)
 
+    @_equation("EQ-MEAS-DOE-064")
     def carryover_difference(self, a: int, b: int) -> ContrastTest:
         """Test the difference of two carryover effects.
 
@@ -1235,6 +1272,8 @@ class RandomSubjectCrossoverFit:
         return self._difference(offset, levels, a, b)
 
 
+@_equation("EQ-MEAS-DOE-064")
+@_source("REF-BATES-ETAL-2015", where=None, relation="background")
 def analyze_crossover_random_subjects(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],
@@ -1366,6 +1405,8 @@ class FixedSubjectComparison:
     sigma2_difference: float | None
 
 
+@_equation("EQ-MEAS-DOE-052")
+@_equation("EQ-MEAS-DOE-064")
 def compare_with_fixed_subject_ls(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],

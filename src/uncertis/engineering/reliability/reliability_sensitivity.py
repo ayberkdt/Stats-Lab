@@ -40,6 +40,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -56,6 +58,8 @@ ScalarLimitState = Callable[[Vector], float]
 _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
 
 
+@_equation("EQ-REL-RSENS-001")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def normal_parameter_names(inputs: int, design: int = 0) -> tuple[str, ...]:
     """Return the names of the parameter vector of a normal-input problem.
 
@@ -90,6 +94,9 @@ def normal_parameter_names(inputs: int, design: int = 0) -> tuple[str, ...]:
     )
 
 
+@_equation("EQ-REL-RSENS-001")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_source("REF-HOHENBICHLER-RACKWITZ-1986", where=None, relation="background")
 def normal_input_limit_state(
     limit_state: Callable[..., float], inputs: int, design: int = 0
 ) -> ParametricLimitState:
@@ -181,6 +188,8 @@ class FORMSensitivityResult:
     stop_reason: str
 
 
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 def _form_search(
     limit_state: ParametricLimitState,
     theta: Vector,
@@ -232,6 +241,10 @@ def _form_search(
     return u, grad, ok, message, count
 
 
+@_equation("EQ-REL-RSENS-001")
+@_equation("EQ-REL-RSENS-002")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_source("REF-HOHENBICHLER-RACKWITZ-1986", where=None, relation="background")
 def form_sensitivities(
     limit_state: ParametricLimitState,
     parameters: Sequence[float],
@@ -327,6 +340,9 @@ def form_sensitivities(
     )
 
 
+@_equation("EQ-REL-RSENS-001")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-HOHENBICHLER-RACKWITZ-1986", where=None, relation="background")
 def form_sensitivities_finite_difference(
     limit_state: ParametricLimitState,
     parameters: Sequence[float],
@@ -400,6 +416,9 @@ def form_sensitivities_finite_difference(
     return tuple(out)
 
 
+@_equation("EQ-REL-RSENS-003")
+@_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def normal_scores(
     x: Sequence[float], mean: Sequence[float], std: Sequence[float]
 ) -> Vector:
@@ -437,6 +456,9 @@ def normal_scores(
     )
 
 
+@_equation("EQ-REL-RSENS-004")
+@_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def score_function_estimator(
     failed: Sequence[bool], scores: Sequence[Sequence[float]]
 ) -> tuple[Vector, Vector]:
@@ -526,6 +548,8 @@ class ScoreSensitivityResult:
     stop_reason: str
 
 
+@_equation("EQ-REL-RSENS-003")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def _check_normal_inputs(
     mean: Sequence[float], std: Sequence[float]
 ) -> tuple[Vector, Vector]:
@@ -545,6 +569,10 @@ def _check_normal_inputs(
     return m, s
 
 
+@_equation("EQ-REL-RSENS-003")
+@_equation("EQ-REL-RSENS-004")
+@_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def score_function_monte_carlo(
     limit_state: ScalarLimitState,
     mean: Sequence[float],
@@ -615,6 +643,23 @@ def score_function_monte_carlo(
     )
 
 
+@_equation("EQ-REL-RSENS-003")
+@_equation("EQ-REL-RSENS-005")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the nested-event samples and failure probability product "
+        "required by the sensitivity routine. Mean and variance score-function "
+        "derivatives are not analyzed there."
+    ),
+)
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-SONG-LU-QIAO-2009", where=None, relation="background")
 def score_function_subset(
     limit_state: ScalarLimitState,
     mean: Sequence[float],
@@ -845,6 +890,8 @@ class FailureSobolResult:
     bins: int
 
 
+@_equation("EQ-REL-RSENS-006")
+@_source("REF-SALTELLI-2008", where=None, relation="background")
 def _binned_indices(
     columns: Sequence[Sequence[float]], failed: Sequence[bool], bins: int
 ) -> Vector:
@@ -875,6 +922,9 @@ def _binned_indices(
     return tuple(out)
 
 
+@_equation("EQ-REL-RSENS-006")
+@_source("REF-SALTELLI-2008", where=None, relation="background")
+@_source("REF-SOBOL-1993", where=None, relation="background")
 def failure_indicator_sobol(
     samples: Sequence[Sequence[float]],
     failed: Sequence[bool],

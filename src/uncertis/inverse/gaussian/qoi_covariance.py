@@ -58,6 +58,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
 from uncertis.inverse.function_space.matrix_free import MatrixFreeLIS
@@ -84,6 +86,7 @@ _RESIDUAL_SLACK = 10.0
 """Allowed ratio of the true to the requested relative residual."""
 
 
+@_equation("EQ-INV-LG-010")
 def _qoi_operator(qoi: object, size: int) -> LinearOperator:
     """Return the QoI operator ``G`` (``q x size``) after validation.
 
@@ -106,6 +109,7 @@ def _qoi_operator(qoi: object, size: int) -> LinearOperator:
     return operator
 
 
+@_equation("EQ-INV-LG-006")
 def _noise_matrix(new_noise: object, count: int) -> Matrix:
     """Return the dense ``count x count`` covariance of the new observations.
 
@@ -141,6 +145,7 @@ def _noise_matrix(new_noise: object, count: int) -> Matrix:
     return _symmetric_from_columns(columns)
 
 
+@_equation("EQ-INV-LG-006")
 def _add_matrices(left: Matrix, right: Matrix) -> Matrix:
     """Return the entrywise sum of two equally sized matrices.
 
@@ -154,6 +159,7 @@ def _add_matrices(left: Matrix, right: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-INV-LG-010")
 def _gram(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix:
     """Return the matrix ``[left_i . right_j]`` (symmetrized when equal).
 
@@ -213,6 +219,9 @@ class QoICovariance:
     factor_columns: int
 
 
+@_equation("EQ-INV-LG-003")
+@_equation("EQ-INV-LG-010")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def qoi_posterior_covariance(
     operator: object,
     *,
@@ -397,6 +406,8 @@ class QoILowRankCovariance:
     factor_counts: OperatorCounts
 
 
+@_equation("EQ-INV-LG-007")
+@_equation("EQ-INV-LG-011")
 def qoi_low_rank_covariance(
     posterior: LowRankGaussianPosterior | MatrixFreeLIS,
     *,

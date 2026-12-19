@@ -15,6 +15,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, inverse_spd, solve_spd
 from uncertis.numerics.optimize import central_jacobian
 from uncertis.stats.inference.regression.linear_models import _validate_level
@@ -53,6 +55,8 @@ class NewtonOutcome:
     converged: bool
 
 
+@_equation("EQ-OPT-FD-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def numerical_hessian(gradient: GradientFunction, x: Vector) -> Matrix:
     """Return the symmetrized central-difference Jacobian of a gradient.
 
@@ -75,6 +79,7 @@ def numerical_hessian(gradient: GradientFunction, x: Vector) -> Matrix:
     )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 3", relation="background")
 def _damped_direction(gradient: Vector, hessian: Matrix) -> Vector:
     """Solve ``(-H + lambda I) d = g`` with the smallest working damping.
 
@@ -99,6 +104,7 @@ def _damped_direction(gradient: Vector, hessian: Matrix) -> Vector:
     return tuple(value / scale for value in gradient)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 3", relation="background")
 def newton_maximize(
     objective: Objective,
     gradient: GradientFunction,
@@ -185,6 +191,7 @@ def newton_maximize(
     )
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 10.1", relation="background")
 def inverse_information(hessian: Matrix) -> Matrix:
     """Return ``(-H)^-1``, the inverse observed information.
 
@@ -211,6 +218,8 @@ def inverse_information(hessian: Matrix) -> Matrix:
         ) from error
 
 
+@_equation("EQ-GLM-WALD-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 10.3", relation="background")
 def wald_table(estimates: Vector, covariance: Matrix) -> tuple[Vector, Vector, Vector]:
     """Return standard errors, Wald ratios, and two-sided normal p-values.
 
@@ -236,6 +245,8 @@ def wald_table(estimates: Vector, covariance: Matrix) -> tuple[Vector, Vector, V
     return errors, ratios, p_values
 
 
+@_equation("EQ-GLM-WALD-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 10.4", relation="background")
 def normal_intervals(
     estimates: Vector, errors: Vector, level: float
 ) -> tuple[tuple[float, float], ...]:
@@ -291,6 +302,8 @@ class MarginalEffects:
     standard_errors: Vector
     covariance: Matrix
 
+    @_equation("EQ-REG-AME-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5", relation="background")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return normal Wald intervals for every average marginal effect.
 
@@ -310,6 +323,8 @@ class MarginalEffects:
         return normal_intervals(self.estimates, self.standard_errors, level)
 
 
+@_equation("EQ-REG-AME-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 5.5", relation="background")
 def delta_method_effects(
     effect: Callable[[Vector], Vector],
     parameters: Vector,
@@ -364,6 +379,11 @@ def delta_method_effects(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def resolve_column(names: tuple[str, ...], column: str | int) -> int:
     """Return the index of a design column given by name or position.
 
@@ -394,6 +414,7 @@ def resolve_column(names: tuple[str, ...], column: str | int) -> int:
     return column
 
 
+@_equation("EQ-REG-AME-001")
 def set_column(rows: Matrix, index: int, value: float) -> Matrix:
     """Return a copy of the design with one column set to a constant.
 
@@ -414,6 +435,7 @@ def set_column(rows: Matrix, index: int, value: float) -> Matrix:
     )
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def log1pexp(value: float) -> float:
     """Return ``log(1 + exp(value))`` without overflow.
 

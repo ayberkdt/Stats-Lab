@@ -92,6 +92,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -116,6 +118,7 @@ _EPS = sys.float_info.epsilon
 """Unit roundoff scale of the rounding floor of the true-residual gate."""
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the compensated inner product.
 
@@ -129,6 +132,7 @@ def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     return math.fsum(map(mul, left, right))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _axpy(alpha: float, x: Sequence[float], y: Sequence[float]) -> list[float]:
     """Return ``alpha x + y``.
 
@@ -142,6 +146,7 @@ def _axpy(alpha: float, x: Sequence[float], y: Sequence[float]) -> list[float]:
     return [alpha * a + b for a, b in zip(x, y, strict=False)]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _scale(alpha: float, x: Sequence[float]) -> list[float]:
     """Return ``alpha x``.
 
@@ -152,6 +157,8 @@ def _scale(alpha: float, x: Sequence[float]) -> list[float]:
     return [alpha * a for a in x]
 
 
+@_equation("EQ-LINALG-KRY-007")
+@_source("REF-PAIGE-SAUNDERS-1982", where="Section 4", relation="background")
 def _sym_ortho(a: float, b: float) -> tuple[float, float, float]:
     """Return a stable plane rotation ``(c, s, r)`` with ``[c s; -s c][a; b] = [r; 0]``.
 
@@ -167,6 +174,11 @@ def _sym_ortho(a: float, b: float) -> tuple[float, float, float]:
     return a / r, b / r, r
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_own_arithmetic(error: BaseException) -> None:
     """Re-raise ``error`` unless it came from this module's own arithmetic.
 
@@ -198,6 +210,11 @@ def _require_own_arithmetic(error: BaseException) -> None:
         tb = tb.tb_next
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_tolerance(value: object, name: str, *, allow_zero: bool = True) -> float:
     """Validate a finite non-negative tolerance.
 
@@ -282,6 +299,7 @@ class KrylovResult:
     method: str
 
     @property
+    @_equation("EQ-LINALG-PMR-002")
     def stopped_by_callback(self) -> bool:
         """Whether the caller's callback ended the run.
 
@@ -296,6 +314,7 @@ class KrylovResult:
         return self.stop_reason == "callback"
 
     @property
+    @_source("REF-PAIGE-SAUNDERS-1982", where="Section 6", relation="background")
     def relative_residual_norm(self) -> float:
         """Return the recomputed residual scaled by the initial residual.
 
@@ -322,6 +341,7 @@ class KrylovResult:
         return self.true_residual_norm / initial
 
     @property
+    @_source("REF-PAIGE-SAUNDERS-1982", where="Section 6", relation="background")
     def relative_normal_residual_norm(self) -> float:
         """Return the final normal residual scaled by the initial one.
 
@@ -345,6 +365,11 @@ class KrylovResult:
         return self.normal_residual_norm / initial
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def operator_products(self) -> int:
         """Return the total number of operator applications of the run.
 
@@ -361,6 +386,7 @@ class KrylovResult:
         return self.counts.forward + self.counts.transpose
 
     @property
+    @_equation("EQ-LINALG-PMR-002")
     def succeeded(self) -> bool:
         """Return whether the run is a success: ``status == "converged"``.
 
@@ -377,6 +403,7 @@ class KrylovResult:
         return self.status == "converged"
 
     @property
+    @_equation("EQ-LINALG-PMR-002")
     def status(self) -> str:
         """Return the specification status of the run.
 
@@ -450,6 +477,7 @@ _STATUS_OF_REASON = {
 """Specification status of the non-converged stop reasons."""
 
 
+@_equation("EQ-LINALG-OP-001")
 def _setup(
     operator: LinearOperator,
     data: Sequence[float],
@@ -477,6 +505,11 @@ def _setup(
     return counted, b, x0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _reject_text(values: object, name: str) -> None:
     """Refuse text and complex numbers where a real vector is required.
 
@@ -504,6 +537,8 @@ def _reject_text(values: object, name: str) -> None:
             raise TypeError(f"{name} must be a sequence of real numbers")
 
 
+@_equation("EQ-LINALG-KRY-005")
+@_source("REF-PAIGE-SAUNDERS-1982", where="Section 6", relation="background")
 def _recomputed_normal(
     counted: CountingOperator,
     b: Vector,
@@ -524,6 +559,7 @@ def _recomputed_normal(
     return _norm(r), _norm(s)
 
 
+@_source("REF-PAIGE-SAUNDERS-1982", where="Section 6", relation="background")
 def _normal_stop_kept(
     normal: float,
     threshold: float,
@@ -549,6 +585,7 @@ def _normal_stop_kept(
     return normal <= _TRUE_SLACK * max(threshold, floor)
 
 
+@_source("REF-PAIGE-SAUNDERS-1982", where="Section 6", relation="background")
 def _finish(
     counted: CountingOperator,
     b: Vector,
@@ -617,6 +654,19 @@ def _finish(
     )
 
 
+@_equation("EQ-LINALG-KRY-005")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.8.1, Eqs. (2.54)-(2.57)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives conjugate-gradient iteration for linear least squares. Damping "
+        "in the library uses the standard augmented least-squares "
+        "representation."
+    ),
+)
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def cgls(
     operator: LinearOperator,
     data: Sequence[float],
@@ -805,6 +855,10 @@ def cgls(
     )
 
 
+@_equation("EQ-LINALG-KRY-006")
+@_equation("EQ-LINALG-KRY-007")
+@_source("REF-GOLUB-KAHAN-1965", where=None, relation="background")
+@_source("REF-PAIGE-SAUNDERS-1982", where="Section 4", relation="background")
 def lsqr(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1053,6 +1107,9 @@ def lsqr(
     )
 
 
+@_equation("EQ-LINALG-KRY-006")
+@_equation("EQ-LINALG-KRY-008")
+@_source("REF-FONG-SAUNDERS-2011", where=None, relation="background")
 def lsmr(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1319,6 +1376,7 @@ def lsmr(
     )
 
 
+@_equation("EQ-LINALG-KRY-011")
 def _preconditioner_breakdown(value: float, iteration: int, raises: bool) -> None:
     """Raise for a non-positive ``r'P r`` when requested.
 
@@ -1341,6 +1399,9 @@ def _preconditioner_breakdown(value: float, iteration: int, raises: bool) -> Non
         )
 
 
+@_equation("EQ-LINALG-KRY-004")
+@_equation("EQ-LINALG-KRY-011")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def conjugate_gradient(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1602,6 +1663,11 @@ class SpectralNormEstimate:
     counts: OperatorCounts
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _gaussian_vector(stream: RandomStream, size: int) -> list[float]:
     """Return ``size`` standard normal draws from a stream.
 
@@ -1613,6 +1679,17 @@ def _gaussian_vector(stream: RandomStream, size: int) -> list[float]:
     return [generator.gauss(0.0, 1.0) for _ in range(size)]
 
 
+@_equation("EQ-LINALG-KRY-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.2, pp. 450-457; Section 2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives symmetric power iteration. Applying it to the transpose product "
+        "and taking the square root estimates the largest singular value."
+    ),
+)
 def power_iteration(
     operator: LinearOperator,
     *,
@@ -1705,6 +1782,7 @@ class BackwardErrorEstimate:
     counts: OperatorCounts
 
 
+@_equation("EQ-LINALG-PMR-002")
 def normwise_backward_error(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1808,6 +1886,8 @@ class LanczosResult:
     counts: OperatorCounts
 
 
+@_equation("EQ-LINALG-KRY-002")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def _lanczos_recurrence(
     counted: CountingOperator,
     start: list[float],
@@ -1869,6 +1949,18 @@ def _lanczos_recurrence(
     return basis, alphas, betas, breakdown
 
 
+@_equation("EQ-LINALG-KRY-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 10.1, Algorithm 10.1.1, pp. 546-555",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the symmetric Lanczos tridiagonalization and Ritz extraction "
+        "from the projected matrix."
+    ),
+)
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def lanczos_eigenpairs(
     operator: LinearOperator,
     steps: int,
@@ -1985,6 +2077,8 @@ class TraceEstimate:
     counts: OperatorCounts
 
 
+@_equation("EQ-LINALG-KRY-003")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def hutchinson_trace(
     operator: LinearOperator,
     *,
@@ -2064,6 +2158,7 @@ class RandomizedSVD:
     counts: OperatorCounts
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _binade_unit(peak: float) -> float:
     """Return a power of two bringing ``peak`` to at most two, or ``1.0``.
 
@@ -2082,6 +2177,8 @@ def _binade_unit(peak: float) -> float:
     return 1.0
 
 
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
     """Return an orthonormal basis (as columns) of the span of ``columns``.
 
@@ -2098,6 +2195,12 @@ def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
     return [[factor.q[i][j] for i in range(rows)] for j in range(len(columns))]
 
 
+@_equation("EQ-LINALG-KRY-009")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="Algorithms 4.4 and 5.1",
+    relation="background",
+)
 def randomized_svd(
     operator: LinearOperator,
     rank: int,

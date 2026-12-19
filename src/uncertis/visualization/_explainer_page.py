@@ -28,6 +28,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.messages import format_number
 from uncertis.visualization.accessibility import legible_colour
 from uncertis.visualization.theme import BAND_ALPHA, GRAPHITE, PORCELAIN, ChartPalette
@@ -62,6 +64,7 @@ class Frame:
     bottom: float = 58.0
 
     @property
+    @_source("REF-W3C-SVG2-2018", where=None, relation="background")
     def x0(self) -> float:
         """Return the left edge of the plot area.
 
@@ -72,6 +75,7 @@ class Frame:
         return self.left
 
     @property
+    @_source("REF-W3C-SVG2-2018", where=None, relation="background")
     def x1(self) -> float:
         """Return the right edge of the plot area.
 
@@ -82,6 +86,7 @@ class Frame:
         return self.width - self.right
 
     @property
+    @_source("REF-W3C-SVG2-2018", where=None, relation="background")
     def y0(self) -> float:
         """Return the top edge of the plot area.
 
@@ -92,6 +97,7 @@ class Frame:
         return self.top
 
     @property
+    @_source("REF-W3C-SVG2-2018", where=None, relation="background")
     def y1(self) -> float:
         """Return the bottom edge of the plot area (the x baseline).
 
@@ -124,6 +130,7 @@ class Scale:
     end: float
     log: bool = False
 
+    @_source("REF-W3C-SVG2-2018", where=None, relation="background")
     def __call__(self, value: float) -> float:
         """Return the user-unit coordinate of a data value.
 
@@ -140,6 +147,7 @@ class Scale:
         return self.start + share * (self.end - self.start)
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def number(value: float) -> str:
     """Return a coordinate with one decimal and no trailing ``.0``.
 
@@ -151,6 +159,8 @@ def number(value: float) -> str:
     return text[:-2] if text.endswith(".0") else text
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def tag(name: str, attributes: Mapping[str, object], content: str | None = None) -> str:
     """Return one element with escaped attribute values.
 
@@ -176,6 +186,7 @@ def tag(name: str, attributes: Mapping[str, object], content: str | None = None)
     return f"<{name}{text}>{content}</{name}>"
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def path(xs: Sequence[float], ys: Sequence[float], sx: Scale, sy: Scale) -> str:
     """Return the ``d`` attribute of a polyline through data points.
 
@@ -187,6 +198,7 @@ def path(xs: Sequence[float], ys: Sequence[float], sx: Scale, sy: Scale) -> str:
     return "M" + " L".join(points)
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def band_path(
     xs: Sequence[float],
     lower: Sequence[float],
@@ -208,6 +220,7 @@ def band_path(
     return "M" + " L".join(top + bottom) + " Z"
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def tick_label(value: float, spec: str, locale: str) -> str:
     """Return a localized tick label with a typographic minus sign.
 
@@ -219,6 +232,8 @@ def tick_label(value: float, spec: str, locale: str) -> str:
     return MINUS + text[1:] if text.startswith("-") else text
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def axes(
     frame: Frame,
     sx: Scale,
@@ -332,6 +347,7 @@ def axes(
     return "".join(parts)
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def spread(
     targets: Sequence[float], gap: float, low: float, high: float
 ) -> list[float]:
@@ -367,6 +383,19 @@ def spread(
     return result
 
 
+@_source(
+    "REF-W3C-SVG2-2018",
+    where="Sections 5.1.4, 5.8 and 8.6",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Success Criterion 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def svg_chart(
     chart_id: str,
     frame: Frame,
@@ -406,6 +435,12 @@ def svg_chart(
     )
 
 
+@_equation("EQ-VIZ-WCAG-002")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where='Definition "contrast ratio"',
+    relation="background",
+)
 def _palette_tokens(palette: ChartPalette, surface: str) -> str:
     """Return the CSS custom properties of one palette.
 
@@ -432,6 +467,8 @@ def _palette_tokens(palette: ChartPalette, surface: str) -> str:
     return "; ".join(tokens) + ";"
 
 
+@_source("REF-W3C-MEDIAQUERIES-5", where=None, relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def stylesheet() -> str:
     """Return the page stylesheet with light and dark palette tokens.
 
@@ -563,6 +600,13 @@ _SCRIPT = """
 """
 
 
+@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source(
+    "REF-WHATWG-HTML",
+    where="Section 4.12.1 (the script element)",
+    review="locator_checked",
+    relation="background",
+)
 def script() -> str:
     """Return the state-selection script of every explainer page.
 
@@ -578,6 +622,12 @@ def script() -> str:
     return _SCRIPT
 
 
+@_source(
+    "REF-WHATWG-HTML",
+    where="Section 4.12.1 (the script element)",
+    review="locator_checked",
+    relation="background",
+)
 def json_block(element_id: str, payload: object) -> str:
     """Return a ``<script type="application/json">`` block that cannot end early.
 
@@ -620,6 +670,7 @@ class States:
     initial_index: int
     initial_mode: int = 0
 
+    @_source("REF-WHATWG-HTML", where=None, relation="background")
     def initial(self) -> Update:
         """Return the merged update of the initial state.
 
@@ -638,6 +689,7 @@ class States:
             merged["text"].update(update.get("text", {}))
         return merged
 
+    @_source("REF-WHATWG-HTML", where=None, relation="background")
     def payload(self) -> dict[str, object]:
         """Return the JSON payload read by the page script.
 
@@ -653,6 +705,8 @@ class States:
         }
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def dynamic(
     name: str,
     element_id: str,

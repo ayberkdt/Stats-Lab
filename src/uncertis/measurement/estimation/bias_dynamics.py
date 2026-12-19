@@ -47,6 +47,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.measurement.estimation.bias_drift import (
@@ -73,6 +74,7 @@ _REFERENCE = "reference"
 _NORMAL_95 = 1.959963984540054
 
 
+@_equation("EQ-MEAS-FUS-082")
 def _check_common(
     model: object, rates: Sequence[str], positives: Sequence[str]
 ) -> None:
@@ -99,6 +101,7 @@ def _check_common(
             raise ValueError(f"{name} must be positive")
 
 
+@_equation("EQ-MEAS-FUS-073")
 def _readings(
     fast_variance: float,
     reference_variance: float,
@@ -163,6 +166,7 @@ def _readings(
     return out
 
 
+@_equation("EQ-MEAS-FUS-014")
 def _log_likelihood(fusion_run: AsyncFusion) -> float:
     """Return the Gaussian log density of the readings from the innovations.
 
@@ -184,6 +188,7 @@ def _log_likelihood(fusion_run: AsyncFusion) -> float:
     )
 
 
+@_equation("EQ-MEAS-FUS-014")
 def _pack(run: AsyncFusion, loglik: float, level: float) -> BiasDriftFusion:
     """Pack a filter run into the result of the random-walk module.
 
@@ -266,6 +271,7 @@ class MeanRevertingBiasModel:
     bias_prior_variance: float = 1.0
     initial_time: float = 0.0
 
+    @_equation("EQ-MEAS-FUS-082")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -301,6 +307,7 @@ class MeanRevertingBiasModel:
             require_finite_real(getattr(self, name), name=name)
 
     @property
+    @_equation("EQ-MEAS-FUS-082")
     def stationary_variance(self) -> float:
         """Return the stationary variance ``q_b tau / 2`` of the bias.
 
@@ -315,6 +322,8 @@ class MeanRevertingBiasModel:
             return 0.0
         return self.drift_rate * self.reversion_time / 2.0
 
+    @_equation("EQ-MEAS-FUS-073")
+    @_equation("EQ-MEAS-FUS-082")
     def to_random_walk(self) -> BiasDriftModel:
         """Return the random-walk bias model with the same rates.
 
@@ -343,6 +352,7 @@ class MeanRevertingBiasModel:
             self.initial_time,
         )
 
+    @_equation("EQ-MEAS-FUS-084")
     def to_constant_bias(self) -> BiasDriftModel:
         """Return the model that treats the bias as a constant.
 
@@ -355,6 +365,7 @@ class MeanRevertingBiasModel:
         """
         return self.to_random_walk().ignoring_drift()
 
+    @_equation("EQ-MEAS-FUS-082")
     def with_reversion_time(self, reversion_time: float) -> MeanRevertingBiasModel:
         """Return a copy with another time constant.
 
@@ -370,6 +381,7 @@ class MeanRevertingBiasModel:
         """
         return replace(self, reversion_time=reversion_time)
 
+    @_equation("EQ-MEAS-FUS-082")
     def transition_factor(self, dt: float) -> float:
         """Return ``phi = exp(-dt / tau)``.
 
@@ -393,6 +405,7 @@ class MeanRevertingBiasModel:
             return 1.0
         return math.exp(-h / self.reversion_time)
 
+    @_equation("EQ-MEAS-FUS-082")
     def innovation_variance(self, dt: float) -> float:
         """Return ``Var w = (q_b tau / 2) (1 - phi^2)`` over ``dt``.
 
@@ -421,6 +434,7 @@ class MeanRevertingBiasModel:
         tau = self.reversion_time
         return -(self.drift_rate * tau / 2.0) * math.expm1(-2.0 * h / tau)
 
+    @_equation("EQ-MEAS-FUS-082")
     def _discretize(self, dt: float) -> tuple[Matrix, Matrix]:
         """Return ``(F, Q)`` of ``(x, d)`` over ``dt``.
 
@@ -440,6 +454,8 @@ class MeanRevertingBiasModel:
             ((self.quantity_rate * dt, 0.0), (0.0, self.innovation_variance(dt))),
         )
 
+    @_equation("EQ-MEAS-FUS-014")
+    @_equation("EQ-MEAS-FUS-082")
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -489,6 +505,7 @@ class MeanRevertingBiasModel:
         )
         return _pack(run, _log_likelihood(run), self.bias_level)
 
+    @_equation("EQ-MEAS-FUS-082")
     def simulate(
         self,
         n_fast: int,
@@ -600,6 +617,7 @@ class TrendingBiasModel:
     slope_prior_variance: float = 1.0
     initial_time: float = 0.0
 
+    @_equation("EQ-MEAS-FUS-083")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -630,6 +648,7 @@ class TrendingBiasModel:
         ):
             require_finite_real(getattr(self, name), name=name)
 
+    @_equation("EQ-MEAS-FUS-084")
     def to_random_walk(self) -> BiasDriftModel:
         """Return the random-walk bias model with the same level rate.
 
@@ -656,6 +675,7 @@ class TrendingBiasModel:
             self.initial_time,
         )
 
+    @_equation("EQ-MEAS-FUS-083")
     def _block(self, dt: float) -> tuple[float, float, float]:
         """Return the process covariance of ``(b, c)`` over ``dt``.
 
@@ -673,6 +693,7 @@ class TrendingBiasModel:
         qb, qc = self.level_rate, self.slope_rate
         return (qb * dt + qc * dt**3 / 3.0, qc * dt**2 / 2.0, qc * dt)
 
+    @_equation("EQ-MEAS-FUS-083")
     def _discretize(self, dt: float) -> tuple[Matrix, Matrix]:
         """Return ``(F, Q)`` of ``(x, b, c)`` over ``dt``.
 
@@ -696,6 +717,8 @@ class TrendingBiasModel:
             ),
         )
 
+    @_equation("EQ-MEAS-FUS-014")
+    @_equation("EQ-MEAS-FUS-083")
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -755,6 +778,7 @@ class TrendingBiasModel:
         return _pack(run, _log_likelihood(run), 0.0)
 
     @staticmethod
+    @_equation("EQ-MEAS-FUS-083")
     def slope_estimate(
         fusion: BiasDriftFusion, *, filtered: bool = False
     ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -779,6 +803,7 @@ class TrendingBiasModel:
         )
         return (tuple(m[2] for m in means), tuple(c[2][2] for c in covs))
 
+    @_equation("EQ-MEAS-FUS-083")
     def simulate(
         self,
         n_fast: int,
@@ -857,6 +882,7 @@ class TrendingBiasModel:
 class _FusesBias(Protocol):
     """A model that fuses the two sensors' readings."""
 
+    @_equation("EQ-MEAS-FUS-084")
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -885,6 +911,7 @@ class _FusesBias(Protocol):
 class _SimulatesBias(Protocol):
     """A model that simulates records of the scenario."""
 
+    @_equation("EQ-MEAS-FUS-084")
     def simulate(
         self, n_fast: int, fast_period: float, reference_every: int, seed: int
     ) -> BiasDriftRecord:
@@ -940,6 +967,7 @@ class BiasModelScore:
     mean_log_likelihood: float
 
 
+@_equation("EQ-MEAS-FUS-084")
 def bias_misspecification_study(
     truth: _SimulatesBias,
     assumed: Mapping[str, _FusesBias],

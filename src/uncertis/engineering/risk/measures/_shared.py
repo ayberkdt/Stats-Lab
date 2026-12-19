@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 
 
+@_equation("EQ-RISK-DRO-003")
 def exact_fraction(value: object, *, name: str) -> Fraction:
     """Return a finite real number as the exact fraction it denotes.
 

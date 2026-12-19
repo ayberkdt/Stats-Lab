@@ -43,6 +43,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.rotations import Quaternion, skew
 from uncertis.measurement.frames.time_frames import FramedVector, FrameRotation
@@ -64,6 +66,7 @@ Vector = tuple[float, ...]
 _SYMMETRY_TOLERANCE = 1e-12
 
 
+@_equation("EQ-MEAS-TIME-071")
 def _madd(a: Matrix, b: Matrix) -> Matrix:
     """Return ``a + b`` entrywise.
 
@@ -84,6 +87,7 @@ def _madd(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-071")
 def _sandwich(j: Matrix, s: Matrix) -> Matrix:
     """Return the symmetric matrix ``J S J^T``.
 
@@ -105,6 +109,7 @@ def _sandwich(j: Matrix, s: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-070")
 def _matvec(a: Matrix, v: Sequence[float]) -> Vector:
     """Return ``a v``.
 
@@ -122,6 +127,7 @@ def _matvec(a: Matrix, v: Sequence[float]) -> Vector:
     return tuple(sum(row[j] * v[j] for j in range(len(v))) for row in a)
 
 
+@_equation("EQ-MEAS-TIME-071")
 def _cross(u: Sequence[float], v: Sequence[float]) -> Vector:
     """Return the cross product of two three-vectors.
 
@@ -143,6 +149,7 @@ def _cross(u: Sequence[float], v: Sequence[float]) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-TIME-070")
 def rotation_zyx(yaw: float, pitch: float, roll: float) -> Matrix:
     """Return ``R = R_z(yaw) R_y(pitch) R_x(roll)`` in closed form.
 
@@ -169,6 +176,7 @@ def rotation_zyx(yaw: float, pitch: float, roll: float) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-070")
 def euler_rate_matrix(yaw: float, pitch: float) -> Matrix:
     """Return ``E`` with ``omega = E (yaw', pitch', roll')`` in the target frame.
 
@@ -194,6 +202,7 @@ def euler_rate_matrix(yaw: float, pitch: float) -> Matrix:
     return ((0.0, -sy, cy * cp), (0.0, cy, sy * cp), (1.0, 0.0, -sp))
 
 
+@_equation("EQ-MEAS-TIME-072")
 def _euler_rate_partials(yaw: float, pitch: float) -> tuple[Matrix, Matrix]:
     """Return ``dE/d yaw`` and ``dE/d pitch``.
 
@@ -215,6 +224,7 @@ def _euler_rate_partials(yaw: float, pitch: float) -> tuple[Matrix, Matrix]:
     return d_yaw, d_pitch
 
 
+@_equation("EQ-MEAS-TIME-071")
 def _checked_covariance(matrix: Sequence[Sequence[float]], size: int) -> Matrix:
     """Return a symmetric coefficient covariance of the given size.
 
@@ -282,6 +292,7 @@ class AttitudePolynomial:
     covariance: Matrix | None = None
     epoch: float = 0.0
 
+    @_equation("EQ-MEAS-TIME-070")
     def __post_init__(self) -> None:
         """Validate the labels, the coefficients and the covariance.
 
@@ -315,6 +326,7 @@ class AttitudePolynomial:
             )
 
     @property
+    @_equation("EQ-MEAS-TIME-070")
     def degree(self) -> int:
         """Return the degree of the polynomials.
 
@@ -327,6 +339,7 @@ class AttitudePolynomial:
         """
         return len(self.coefficients[0]) - 1
 
+    @_equation("EQ-MEAS-TIME-070")
     def angles(self, time: float) -> Vector:
         """Return ``(yaw, pitch, roll)`` at a time.
 
@@ -345,6 +358,7 @@ class AttitudePolynomial:
             sum(c * tau**k for k, c in enumerate(row)) for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-TIME-070")
     def angle_rates(self, time: float) -> Vector:
         """Return the time derivatives of the three angles at a time.
 
@@ -364,6 +378,7 @@ class AttitudePolynomial:
             for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-TIME-071")
     def time_matrix(self, time: float) -> Matrix:
         """Return ``T`` with ``angles = T c`` for the stacked coefficients.
 
@@ -380,6 +395,7 @@ class AttitudePolynomial:
         """
         return self._powers(time, rates=False)
 
+    @_equation("EQ-MEAS-TIME-072")
     def rate_matrix(self, time: float) -> Matrix:
         """Return ``T'`` with ``angle_rates = T' c``.
 
@@ -395,6 +411,7 @@ class AttitudePolynomial:
         """
         return self._powers(time, rates=True)
 
+    @_equation("EQ-MEAS-TIME-071")
     def _powers(self, time: float, *, rates: bool) -> Matrix:
         """Return the matrix of powers of time or of their derivatives.
 
@@ -422,6 +439,7 @@ class AttitudePolynomial:
             rows.append(tuple(row))
         return tuple(rows)
 
+    @_equation("EQ-MEAS-TIME-070")
     def matrix(self, time: float) -> Matrix:
         """Return the rotation matrix ``R(t)``.
 
@@ -437,6 +455,7 @@ class AttitudePolynomial:
         """
         return rotation_zyx(*self.angles(time))
 
+    @_equation("EQ-MEAS-TIME-070")
     def quaternion(self, time: float) -> Quaternion:
         """Return the unit quaternion of the attitude at a time.
 
@@ -452,6 +471,7 @@ class AttitudePolynomial:
         """
         return Quaternion.from_euler_zyx(*self.angles(time))
 
+    @_equation("EQ-MEAS-TIME-070")
     def frame_rotation(self, time: float) -> FrameRotation:
         """Return the labelled rotation ``source -> target`` at a time.
 
@@ -467,6 +487,7 @@ class AttitudePolynomial:
         """
         return FrameRotation(self.source, self.target, self.matrix(time))
 
+    @_equation("EQ-MEAS-TIME-070")
     def gimbal_margin(self, time: float) -> float:
         """Return ``|cos(pitch)|`` at a time.
 
@@ -483,6 +504,7 @@ class AttitudePolynomial:
         """
         return abs(math.cos(self.angles(time)[1]))
 
+    @_equation("EQ-MEAS-TIME-071")
     def angle_covariance(self, time: float) -> Matrix:
         """Return the covariance of the three angles at a time, ``T S T^T``.
 
@@ -551,6 +573,7 @@ class AngularVelocity:
     frame: str
     unit: str
 
+    @_equation("EQ-MEAS-TIME-072")
     def to_framed(self) -> FramedVector:
         """Return the angular velocity as a :class:`FramedVector`.
 
@@ -564,6 +587,17 @@ class AngularVelocity:
         return FramedVector(self.values, self.frame, self.unit, self.covariance)
 
 
+@_equation("EQ-MEAS-TIME-071")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source gives propagation of correlated input errors; the rotation "
+        "model is local."
+    ),
+)
 def rotate_at_time(
     attitude: AttitudePolynomial,
     vector: FramedVector,
@@ -628,6 +662,17 @@ def rotate_at_time(
     return TimedRotation(time, result, rot, jac, attitude.angle_covariance(time))
 
 
+@_equation("EQ-MEAS-TIME-071")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The small-angle sensitivities are propagated by the covariance law; "
+        "their geometry is local."
+    ),
+)
 def attitude_error_covariance(
     attitude: AttitudePolynomial, time: float, *, error_in: str = "target"
 ) -> Matrix:
@@ -665,6 +710,17 @@ def attitude_error_covariance(
     return _sandwich(transpose(attitude.matrix(time)), target)
 
 
+@_equation("EQ-MEAS-TIME-072")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the sensitivity-covariance form; the angular velocity "
+        "extraction is local."
+    ),
+)
 def angular_velocity_at(
     attitude: AttitudePolynomial, time: float, *, frame: str = "target"
 ) -> AngularVelocity:

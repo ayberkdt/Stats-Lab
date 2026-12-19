@@ -33,6 +33,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -83,6 +85,7 @@ class CumulativeIncidenceEstimate:
     size: int
 
     @property
+    @_equation("EQ-SURV-CIF-002")
     def standard_errors(self) -> Vector:
         """Return the standard errors ``sqrt(Var F_k(t_j))``.
 
@@ -92,6 +95,8 @@ class CumulativeIncidenceEstimate:
         """
         return tuple(math.sqrt(value) for value in self.variance)
 
+    @_equation("EQ-SURV-CIF-001")
+    @_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
     def incidence_at(self, time: float) -> float:
         """Evaluate the right-continuous step function ``F_k(t)``.
 
@@ -118,6 +123,8 @@ class CumulativeIncidenceEstimate:
         index = bisect.bisect_right(self.times, point)
         return 0.0 if index == 0 else self.incidence[index - 1]
 
+    @_equation("EQ-SURV-CIF-002")
+    @_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
     def interval_at(self, time: float) -> tuple[float, float]:
         """Return the pointwise confidence interval of ``F_k`` at ``time``.
 
@@ -145,6 +152,7 @@ class CumulativeIncidenceEstimate:
         return self.lower[index - 1], self.upper[index - 1]
 
 
+@_equation("EQ-SURV-CIF-001")
 def _cause_table(
     times: Iterable[object], causes: Iterable[object]
 ) -> tuple[tuple[tuple[float, int, dict[int, int]], ...], tuple[int, ...], float, int]:
@@ -203,6 +211,9 @@ def _cause_table(
     return tuple(rows), present, max(observed), len(observed)
 
 
+@_equation("EQ-SURV-CIF-001")
+@_equation("EQ-SURV-CIF-002")
+@_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
 def _incidence(
     rows: tuple[tuple[float, int, dict[int, int]], ...],
     cause: int,
@@ -286,6 +297,10 @@ def _incidence(
     )
 
 
+@_equation("EQ-SURV-CIF-001")
+@_equation("EQ-SURV-CIF-002")
+@_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
+@_source("REF-GREENWOOD-1926", where=None, relation="background")
 def cumulative_incidence(
     times: Iterable[object],
     causes: Iterable[object],
@@ -350,6 +365,9 @@ def cumulative_incidence(
     return _incidence(rows, label, z, float(confidence), last_time, size)
 
 
+@_equation("EQ-SURV-CIF-001")
+@_equation("EQ-SURV-CIF-002")
+@_source("REF-AALEN-JOHANSEN-1978", where=None, relation="background")
 def cumulative_incidence_curves(
     times: Iterable[object], causes: Iterable[object], *, confidence: float = 0.95
 ) -> Mapping[int, CumulativeIncidenceEstimate]:

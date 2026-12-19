@@ -85,6 +85,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.uq.pbox.intervals import CdfBounds, PBox
 
 __all__ = [
@@ -98,6 +99,7 @@ _MAX_SUBATOMS = 2_000_000
 Dyadic = tuple[int, int] | float
 
 
+@_equation("EQ-MEAS-GUM-120")
 def _require_positive_divisor(y: PBox) -> None:
     """Require a divisor whose support stays above zero with finite left ends.
 
@@ -122,6 +124,7 @@ def _require_positive_divisor(y: PBox) -> None:
         raise ValueError("a divisor cell concentrated at +inf is not allowed")
 
 
+@_equation("EQ-MEAS-GUM-120")
 def _split(values: Sequence[float]) -> list[Dyadic]:
     """Return the exact dyadic form ``(m, e)`` of floats, ``value = m / 2**e``.
 
@@ -146,6 +149,7 @@ def _split(values: Sequence[float]) -> list[Dyadic]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-120")
 def _units(
     parts: Sequence[Dyadic], shift: int, factor: int = 1, extra: int = 0
 ) -> list[int | float]:
@@ -173,6 +177,7 @@ def _units(
     ]
 
 
+@_equation("EQ-MEAS-GUM-045")
 def _candidates(breaks: Sequence[int], unit: int) -> list[int]:
     """Return one exact point in every constant piece of step functions.
 
@@ -198,6 +203,7 @@ def _candidates(breaks: Sequence[int], unit: int) -> list[int]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-120")
 def _frechet_at_zero(
     x: tuple[list[Dyadic], list[Dyadic]],
     y: tuple[list[Dyadic], list[Dyadic]],
@@ -271,6 +277,8 @@ def _frechet_at_zero(
     return float(Fraction(best_lower, total)), float(Fraction(best_upper, total))
 
 
+@_equation("EQ-MEAS-GUM-045")
+@_equation("EQ-MEAS-GUM-120")
 def signed_quotient_cdf_bounds(x: PBox, y: PBox, points: Sequence[float]) -> CdfBounds:
     """Bound ``P(X / Y <= z)`` for a numerator of any sign, under any dependence.
 
@@ -346,6 +354,7 @@ class SignedQuotientCoupling:
     probability: float
 
 
+@_equation("EQ-MEAS-GUM-121")
 def _atoms(values: Sequence[float], name: str) -> list[float]:
     """Return sorted finite atoms.
 
@@ -369,6 +378,7 @@ def _atoms(values: Sequence[float], name: str) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-121")
 def signed_quotient_extremal_coupling(
     x_atoms: Sequence[float],
     y_atoms: Sequence[float],

@@ -40,6 +40,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.stats.inference.mcmc.core import quantile_effective_sample_size
 
@@ -73,6 +75,8 @@ class ThinningRule:
     antithetic: bool
 
 
+@_equation("EQ-MEAS-FUS-042")
+@_source("REF-TALTS-ETAL-2018", where="Section 5.1", relation="background")
 def _min_quantile_ess(chain: Sequence[float], quantiles: int) -> float:
     """Return the smallest effective sample size of the quantile indicators.
 
@@ -96,6 +100,18 @@ def _min_quantile_ess(chain: Sequence[float], quantiles: int) -> float:
     return min(values) if values else float(len(chain))
 
 
+@_equation("EQ-MEAS-FUS-042")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1, Autocorrelation in MCMC algorithms",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes minimum indicator ESS across quantiles and an initial stride "
+        "of two for antithetic draws. The paper uses a ceiling where the code "
+        "rounds."
+    ),
+)
 def thinning_rule(chain: Sequence[float], *, quantiles: int = 19) -> ThinningRule:
     """Return the thinning step of Section 5.1 for one scalar chain.
 
@@ -140,6 +156,17 @@ def thinning_rule(chain: Sequence[float], *, quantiles: int = 19) -> ThinningRul
     return ThinningRule(neff, max(1, round(len(values) / neff)), False)
 
 
+@_equation("EQ-MEAS-FUS-042")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1, Algorithm 2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Specifies uniformly thinning correlated states and truncating their "
+        "ordered sequence to the target length."
+    ),
+)
 def thin_chain(
     chain: Sequence[Sequence[float]], stride: int, length: int
 ) -> list[tuple[float, ...]]:
@@ -174,6 +201,17 @@ def thin_chain(
     return [tuple(chain[stride * (i + 1) - 1]) for i in range(length)]
 
 
+@_equation("EQ-MEAS-FUS-042")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives generation, thinning and truncation by ESS. Deterministic "
+        "restart and the library's stride selection are implementation choices."
+    ),
+)
 def thinned_posterior_sampler(
     chain_sampler: Callable[[object, RandomStream, int], Sequence[Sequence[float]]],
     draws: int,

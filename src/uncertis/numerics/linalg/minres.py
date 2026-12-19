@@ -67,6 +67,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -95,6 +97,7 @@ _SINGULAR = 8.0 * 2.220446049250313e-16
 __all__ = ["check_operator_symmetry", "minres"]
 
 
+@_equation("EQ-LINALG-KRY-012")
 def check_operator_symmetry(
     operator: LinearOperator,
     *,
@@ -146,6 +149,9 @@ def check_operator_symmetry(
         )
 
 
+@_equation("EQ-LINALG-KRY-012")
+@_equation("EQ-LINALG-PMR-001")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def minres(
     operator: LinearOperator,
     data: Sequence[float],

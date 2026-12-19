@@ -72,6 +72,8 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import zeros as _zeros
 from uncertis.measurement.calibration.calibration_gain_quadratic import (
@@ -100,6 +102,7 @@ _MIN_UNIQUE_POINTS = 5
 _MERGE_PER_TOLERANCE = 1e3
 
 
+@_equation("EQ-MEAS-CAL-100")
 def full_cubic_terms(q: int) -> tuple[tuple[int, int, int], ...]:
     """Return every product ``x_a x_b x_c`` with ``a <= b <= c``.
 
@@ -122,6 +125,7 @@ def full_cubic_terms(q: int) -> tuple[tuple[int, int, int], ...]:
     return tuple((a, b, c) for a in range(q) for b in range(a, q) for c in range(b, q))
 
 
+@_equation("EQ-MEAS-CAL-100")
 def cube_terms(q: int) -> tuple[tuple[int, int, int], ...]:
     """Return the cubes ``x_k^3`` of ``q`` quantities (no mixed products).
 
@@ -143,6 +147,7 @@ def cube_terms(q: int) -> tuple[tuple[int, int, int], ...]:
     return tuple((k, k, k) for k in range(q))
 
 
+@_equation("EQ-MEAS-CAL-100")
 def _check_triples(
     terms: Sequence[Sequence[int]], q: int
 ) -> tuple[tuple[int, int, int], ...]:
@@ -180,6 +185,7 @@ def _check_triples(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-100")
 def _features(x: Vector, monomials: Terms) -> Vector:
     """Return ``(x, monomials of x, 1)``.
 
@@ -197,6 +203,7 @@ def _features(x: Vector, monomials: Terms) -> Vector:
     return (*x, *(math.prod(x[i] for i in term) for term in monomials), 1.0)
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _monomial_derivatives(
     x: Vector, term: tuple[int, ...]
 ) -> tuple[float, Vector, Matrix]:
@@ -234,6 +241,7 @@ def _monomial_derivatives(
     return math.prod(x[i] for i in term), tuple(grad), _freeze(hess)
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _feature_gradient(x: Vector, monomials: Terms) -> Matrix:
     """Return the derivative of the features with respect to ``x``.
 
@@ -310,6 +318,7 @@ class CubicGainFit:
     min_pivot: float
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -320,6 +329,7 @@ class CubicGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -330,6 +340,7 @@ class CubicGainFit:
         return len(self.gain[0])
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def n_quadratic(self) -> int:
         """Return the number of quadratic terms ``m``.
 
@@ -340,6 +351,7 @@ class CubicGainFit:
         return len(self.quadratic_terms)
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def n_cubic(self) -> int:
         """Return the number of cubic terms ``r``.
 
@@ -350,6 +362,7 @@ class CubicGainFit:
         return len(self.cubic_terms)
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def monomials(self) -> Terms:
         """Return the quadratic index pairs followed by the cubic triples.
 
@@ -360,6 +373,7 @@ class CubicGainFit:
         return (*self.quadratic_terms, *self.cubic_terms)
 
     @property
+    @_equation("EQ-MEAS-CAL-100")
     def coefficients(self) -> Matrix:
         """Return the coefficients of every channel as ``(G_j, c_j, d_j, b_j)``.
 
@@ -372,6 +386,7 @@ class CubicGainFit:
             for j in range(self.n_channels)
         )
 
+    @_equation("EQ-MEAS-CAL-100")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + Q(x) + C(x) + b`` for a vector.
 
@@ -397,6 +412,7 @@ class CubicGainFit:
             for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-CAL-101")
     def jacobian(self, x: Sequence[float]) -> Matrix:
         """Return ``d f / d x = G + dQ/dx + dC/dx`` at a reference vector.
 
@@ -425,6 +441,7 @@ class CubicGainFit:
             for row in self.coefficients
         )
 
+    @_equation("EQ-MEAS-CAL-100")
     def as_quadratic_fit(self) -> QuadraticGainFit:
         """Return the fit as a :class:`QuadraticGainFit` when it has no cubic term.
 
@@ -454,6 +471,7 @@ class CubicGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-100")
 def _rank_check(gram: Matrix, tolerance: float) -> float:
     """Return the smallest pivot of a unit-diagonal Gram matrix.
 
@@ -496,6 +514,7 @@ def _rank_check(gram: Matrix, tolerance: float) -> float:
     return smallest
 
 
+@_equation("EQ-MEAS-CAL-100")
 def cubic_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -682,6 +701,7 @@ class CubicGainInverse(MatrixGainInverse):
     unconverged_runs: int
 
     @property
+    @_equation("EQ-MEAS-CAL-102")
     def unique(self) -> bool:
         """Return whether the search found exactly one point and was complete.
 
@@ -708,6 +728,7 @@ class CubicGainInverse(MatrixGainInverse):
         )
 
     @property
+    @_equation("EQ-MEAS-CAL-102")
     def note(self) -> str:
         """Return sentences stating which branch produced the estimate.
 
@@ -772,6 +793,7 @@ class CubicGainInverse(MatrixGainInverse):
         return "; ".join(parts)
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _model_terms(
     fit: CubicGainFit, x: Vector
 ) -> tuple[Vector, Matrix, tuple[Matrix, ...]]:
@@ -826,6 +848,7 @@ def _model_terms(
     return tuple(mean), tuple(jac), tuple(hess)
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _objective(fit: CubicGainFit, y0: Vector, w: Matrix, x: Vector) -> float:
     """Return the weighted squared residual ``r' W r`` at a point.
 
@@ -847,6 +870,7 @@ def _objective(fit: CubicGainFit, y0: Vector, w: Matrix, x: Vector) -> float:
     return math.fsum(a * b for a, b in zip(r, wr, strict=True))
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _stationarity(
     fit: CubicGainFit, y0: Vector, w: Matrix, x: Vector
 ) -> tuple[Vector, Vector, Matrix, Matrix, Matrix, Vector]:
@@ -912,6 +936,7 @@ class _Run:
     settled: bool
 
 
+@_equation("EQ-MEAS-CAL-101")
 def _newton(
     fit: CubicGainFit,
     y0: Vector,
@@ -1007,6 +1032,7 @@ def _newton(
     )
 
 
+@_equation("EQ-MEAS-CAL-102")
 def _grid_axes(fit: CubicGainFit, grid_points: int) -> tuple[tuple[float, ...], ...]:
     """Return the grid values of every quantity over the calibrated range.
 
@@ -1037,6 +1063,7 @@ def _grid_axes(fit: CubicGainFit, grid_points: int) -> tuple[tuple[float, ...], 
     )
 
 
+@_equation("EQ-MEAS-CAL-102")
 def _scan_starts(
     fit: CubicGainFit,
     y0: Vector,
@@ -1091,6 +1118,18 @@ def _scan_starts(
     return len(found), [points[flat] for _, flat in found[:n_starts]]
 
 
+@_equation("EQ-MEAS-CAL-101")
+@_equation("EQ-MEAS-CAL-102")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Annex H.3 treats a linear calibration curve. Solving for multiple "
+        "roots of a cubic gain model was not located."
+    ),
+)
 def cubic_gain_inverse_prediction(
     fit: CubicGainFit,
     y_new: Sequence[float],

@@ -34,12 +34,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 BASE_DIMENSIONS: tuple[str, ...] = ("L", "M", "T", "I", "Theta", "N", "J")
 """Symbols of the seven SI base dimensions, in SI Brochure order."""
 
 
+@_source("REF-BIPM-SI-2019", where=None, relation="background")
 def _exponent(value: object) -> Fraction:
     """Return a rational dimension exponent.
 
@@ -86,6 +89,7 @@ class Dimension:
 
     exponents: tuple[Fraction, ...]
 
+    @_source("REF-BIPM-SI-2019", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and normalise the exponents.
 
@@ -104,6 +108,12 @@ class Dimension:
         object.__setattr__(self, "exponents", values)
 
     @classmethod
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def of(cls, **powers: int | Fraction | str) -> Dimension:
         """Build a dimension from named base exponents.
 
@@ -128,6 +138,12 @@ class Dimension:
         return cls(tuple(_exponent(powers.get(k, 0)) for k in BASE_DIMENSIONS))
 
     @property
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def is_dimensionless(self) -> bool:
         """Return whether every exponent is zero.
 
@@ -138,6 +154,12 @@ class Dimension:
         """
         return all(e == 0 for e in self.exponents)
 
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def multiply(self, other: Dimension) -> Dimension:
         """Return the dimension of a product of quantities.
 
@@ -156,6 +178,12 @@ class Dimension:
             tuple(a + b for a, b in zip(self.exponents, other.exponents, strict=True))
         )
 
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def divide(self, other: Dimension) -> Dimension:
         """Return the dimension of a quotient of quantities.
 
@@ -174,6 +202,12 @@ class Dimension:
             tuple(a - b for a, b in zip(self.exponents, other.exponents, strict=True))
         )
 
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def power(self, exponent: int | Fraction) -> Dimension:
         """Return the dimension of a quantity raised to a rational power.
 
@@ -191,6 +225,12 @@ class Dimension:
         p = _exponent(exponent)
         return Dimension(tuple(a * p for a in self.exponents))
 
+    @_source(
+        "REF-BIPM-SI-2019",
+        where="9th edition, version 4.01, Section 2.3.3, Table 3",
+        review="locator_checked",
+        relation="background",
+    )
     def __str__(self) -> str:
         """Return a readable product of base symbols, ``"1"`` if dimensionless.
 
@@ -240,6 +280,7 @@ class Unit:
     offset: float = 0.0
     name: str = ""
 
+    @_source("REF-JCGM-200-2012", where="entry 1.9", relation="background")
     def __post_init__(self) -> None:
         """Validate the unit fields.
 
@@ -268,6 +309,15 @@ class Unit:
         )
 
     @property
+    @_source(
+        "REF-BIPM-SI-2019",
+        where=(
+            "9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius "
+            "temperature)"
+        ),
+        review="locator_checked",
+        relation="background",
+    )
     def is_affine(self) -> bool:
         """Return whether the unit has a non-zero offset.
 
@@ -278,6 +328,16 @@ class Unit:
         """
         return self.offset != 0.0
 
+    @_equation("EQ-MEAS-UNIT-001")
+    @_source(
+        "REF-BIPM-SI-2019",
+        where=(
+            "9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius "
+            "temperature)"
+        ),
+        review="locator_checked",
+        relation="background",
+    )
     def to_si(self, value: float) -> float:
         """Express a value of this unit in the coherent SI unit of its kind.
 
@@ -293,6 +353,16 @@ class Unit:
         """
         return self.scale * require_finite_real(value, name="value") + self.offset
 
+    @_equation("EQ-MEAS-UNIT-001")
+    @_source(
+        "REF-BIPM-SI-2019",
+        where=(
+            "9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius "
+            "temperature)"
+        ),
+        review="locator_checked",
+        relation="background",
+    )
     def from_si(self, value: float) -> float:
         """Express a coherent SI value in this unit.
 
@@ -315,6 +385,12 @@ _POINT_KINDS = frozenset({TEMPERATURE})
 _DIFFERENCE_KIND: Mapping[str, str] = {TEMPERATURE: TEMPERATURE_DIFFERENCE}
 
 
+@_source(
+    "REF-BIPM-SI-2019",
+    where="9th edition, version 4.01, Section 2.3.3, Table 3",
+    review="locator_checked",
+    relation="background",
+)
 def _d(**powers: int) -> Dimension:
     """Return ``Dimension.of(**powers)``.
 
@@ -396,6 +472,7 @@ UNIT_REGISTRY: Mapping[str, Unit] = {
 """Registered units keyed by symbol (read-only by convention)."""
 
 
+@_source("REF-BIPM-SI-2019", where=None, relation="background")
 def unit(symbol: str) -> Unit:
     """Return a registered unit by its exact symbol.
 
@@ -420,6 +497,7 @@ def unit(symbol: str) -> Unit:
         raise KeyError(f"unit {symbol!r} is not registered") from None
 
 
+@_source("REF-JCGM-200-2012", where="entry 1.9", relation="background")
 def _resolve(value: Unit | str) -> Unit:
     """Return a :class:`Unit` from a unit or a registered symbol.
 
@@ -444,6 +522,8 @@ def _resolve(value: Unit | str) -> Unit:
     raise TypeError("expected a Unit or a registered unit symbol")
 
 
+@_source("REF-BIPM-SI-2019", where=None, relation="background")
+@_source("REF-JCGM-200-2012", where="entry 1.2", relation="background")
 def check_compatible(source: Unit | str, target: Unit | str) -> tuple[Unit, Unit]:
     """Require that two units measure the same kind of quantity.
 
@@ -477,6 +557,13 @@ def check_compatible(source: Unit | str, target: Unit | str) -> tuple[Unit, Unit
     return a, b
 
 
+@_equation("EQ-MEAS-UNIT-001")
+@_source(
+    "REF-BIPM-SI-2019",
+    where="9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius temperature)",
+    review="locator_checked",
+    relation="background",
+)
 def conversion_map(source: Unit | str, target: Unit | str) -> tuple[float, float]:
     """Return ``(a, b)`` such that a value converts as ``x_target = a x + b``.
 
@@ -498,6 +585,13 @@ def conversion_map(source: Unit | str, target: Unit | str) -> tuple[float, float
     return a.scale / b.scale, (a.offset - b.offset) / b.scale
 
 
+@_equation("EQ-MEAS-UNIT-001")
+@_source(
+    "REF-BIPM-SI-2019",
+    where="9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius temperature)",
+    review="locator_checked",
+    relation="background",
+)
 def convert_value(value: float, source: Unit | str, target: Unit | str) -> float:
     """Convert a value between compatible units.
 
@@ -521,6 +615,18 @@ def convert_value(value: float, source: Unit | str, target: Unit | str) -> float
     return a * require_finite_real(value, name="value") + b
 
 
+@_equation("EQ-MEAS-UNIT-002")
+@_source("REF-BIPM-SI-2019", where=None, relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The correlated-input covariance law is the basis; scaling rows and "
+        "columns is the local vector form."
+    ),
+)
 def convert_covariance(
     covariance: Sequence[Sequence[float]],
     sources: Sequence[Unit | str],
@@ -579,6 +685,7 @@ class QuantityValue:
     value: float
     unit: Unit
 
+    @_source("REF-JCGM-200-2012", where="entry 1.19", relation="background")
     def __post_init__(self) -> None:
         """Validate the value and resolve the unit.
 
@@ -594,6 +701,16 @@ class QuantityValue:
         object.__setattr__(self, "value", require_finite_real(self.value, name="value"))
         object.__setattr__(self, "unit", _resolve(self.unit))
 
+    @_equation("EQ-MEAS-UNIT-001")
+    @_source(
+        "REF-BIPM-SI-2019",
+        where=(
+            "9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius "
+            "temperature)"
+        ),
+        review="locator_checked",
+        relation="background",
+    )
     def to(self, target: Unit | str) -> QuantityValue:
         """Return the same quantity expressed in another compatible unit.
 
@@ -614,6 +731,12 @@ class QuantityValue:
         return QuantityValue(convert_value(self.value, self.unit, goal), goal)
 
 
+@_source(
+    "REF-BIPM-SI-2019",
+    where="9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius temperature)",
+    review="locator_checked",
+    relation="background",
+)
 def difference_unit(source: Unit | str) -> Unit:
     """Return the unit of a difference of two values of ``source``.
 
@@ -642,6 +765,12 @@ def difference_unit(source: Unit | str) -> Unit:
     return Unit(f"{u.symbol}_diff", u.dimension, kind, u.scale, 0.0)
 
 
+@_source(
+    "REF-BIPM-SI-2019",
+    where="9th edition, version 4.01, Section 2.3.1 (kelvin and Celsius temperature)",
+    review="locator_checked",
+    relation="background",
+)
 def quantity_difference(first: QuantityValue, second: QuantityValue) -> QuantityValue:
     """Return ``first - second`` in the difference unit of ``first``.
 
@@ -665,6 +794,8 @@ def quantity_difference(first: QuantityValue, second: QuantityValue) -> Quantity
     return QuantityValue(first.value - other.value, difference_unit(first.unit))
 
 
+@_source("REF-BIPM-SI-2019", where=None, relation="background")
+@_source("REF-JCGM-200-2012", where="entry 1.2", relation="background")
 def quantity_sum(first: QuantityValue, second: QuantityValue) -> QuantityValue:
     """Return ``first + second`` for two quantities of one additive kind.
 
@@ -754,6 +885,8 @@ _PREFIXABLE = frozenset(
 _LOGARITHMIC = frozenset({"dB", "dBm", "dBW", "dBV", "B", "Np", "bel", "neper"})
 
 
+@_equation("EQ-MEAS-UNIT-003")
+@_source("REF-BIPM-SI-PREFIXES", where=None, relation="background")
 def _factor(token: str) -> tuple[float, Dimension, Unit | None]:
     """Return the scale, dimension and atomic unit of one factor ``sym[^n]``.
 
@@ -817,6 +950,8 @@ def _factor(token: str) -> tuple[float, Dimension, Unit | None]:
     return scale, atom.dimension.power(exponent), single
 
 
+@_equation("EQ-MEAS-UNIT-003")
+@_source("REF-BIPM-SI-PREFIXES", where=None, relation="background")
 def parse_unit(text: str, *, kind: str | None = None) -> Unit:
     """Parse a restricted, unambiguous unit expression.
 
@@ -892,6 +1027,7 @@ def parse_unit(text: str, *, kind: str | None = None) -> Unit:
     return Unit(s, dim, kind, scale, 0.0)
 
 
+@_equation("EQ-MEAS-UNIT-004")
 def power_level_db(ratio: float) -> float:
     """Return the level ``10 log10(P / P0)`` of a power ratio in decibels.
 
@@ -911,6 +1047,7 @@ def power_level_db(ratio: float) -> float:
     return 10.0 * math.log10(r)
 
 
+@_equation("EQ-MEAS-UNIT-004")
 def amplitude_level_db(ratio: float) -> float:
     """Return the level ``20 log10(A / A0)`` of an amplitude ratio in decibels.
 

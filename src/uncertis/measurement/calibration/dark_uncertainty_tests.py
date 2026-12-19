@@ -38,6 +38,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_bayes import DarkUncertaintyFit
 from uncertis.measurement.comparison.meta_heterogeneity import tau2_boundary_lr
@@ -64,6 +65,7 @@ __all__ = [
 # --------------------------------------------------------------- the law
 
 
+@_equation("EQ-MEAS-CAL-040")
 def boundary_lr_p_value(statistic: float) -> float:
     """Return ``P(T >= t)`` for ``T ~ (1/2) chi^2_0 + (1/2) chi^2_1``.
 
@@ -91,6 +93,7 @@ def boundary_lr_p_value(statistic: float) -> float:
     return 0.5 * float(ChiSquare(1).sf(t))
 
 
+@_equation("EQ-MEAS-CAL-040")
 def boundary_lr_critical_value(level: float = 0.05) -> float:
     """Return the upper critical value of the boundary mixture law.
 
@@ -120,6 +123,7 @@ def boundary_lr_critical_value(level: float = 0.05) -> float:
 # ------------------------------------------------------- consensus test
 
 
+@_equation("EQ-MEAS-CAL-041")
 def effective_uncertainties(
     u: Sequence[float], reference_uncertainty: float | Sequence[float] = 0.0
 ) -> tuple[float, ...]:
@@ -162,6 +166,7 @@ def effective_uncertainties(
     )
 
 
+@_equation("EQ-MEAS-CAL-041")
 def consensus_with_reference_uncertainty(
     x: Sequence[float],
     u: Sequence[float],
@@ -247,6 +252,7 @@ class DarkUncertaintyTest:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-CAL-040")
 def _lr_statistic(
     x: Sequence[float], v: Sequence[float], restricted: bool
 ) -> tuple[float, float]:
@@ -268,6 +274,8 @@ def _lr_statistic(
     return tau2_boundary_lr(x, v, restricted=restricted)
 
 
+@_equation("EQ-MEAS-CAL-040")
+@_equation("EQ-MEAS-CAL-041")
 def dark_uncertainty_lr_test(
     x: Sequence[float],
     u: Sequence[float],
@@ -344,6 +352,7 @@ def dark_uncertainty_lr_test(
     )
 
 
+@_equation("EQ-MEAS-CAL-040")
 def line_dark_uncertainty_p_value(fit: DarkUncertaintyFit) -> float:
     """Return the boundary p-value of the dark-uncertainty fit of a line.
 
@@ -407,6 +416,7 @@ class BoundaryNullStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-040")
 def boundary_lr_null_study(
     u: Sequence[float],
     *,

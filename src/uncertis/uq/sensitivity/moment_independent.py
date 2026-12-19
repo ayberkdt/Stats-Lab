@@ -48,6 +48,8 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.descriptive import gaussian_kde, kde_bandwidth
 from uncertis.uq.sensitivity.regression_based import _validated_sample
@@ -94,6 +96,8 @@ class BorgonovoResult:
     permutations: int
     sample_size: int
 
+    @_equation("EQ-SENS-DELTA-001")
+    @_source("REF-BORGONOVO-2007", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> raw delta``.
 
@@ -139,6 +143,8 @@ class PawnResult:
     permutations: int
     sample_size: int
 
+    @_equation("EQ-SENS-PAWN-001")
+    @_source("REF-PIANOSI-WAGENER-2015", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> PAWN index``.
 
@@ -149,6 +155,8 @@ class PawnResult:
         return dict(zip(self.input_names, self.index, strict=True))
 
 
+@_equation("EQ-SENS-GIVEN-001")
+@_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
 def _class_edges(n: int, classes: int) -> tuple[int, ...]:
     """Return the boundaries of ``classes`` consecutive classes of ``n`` rows.
 
@@ -161,6 +169,7 @@ def _class_edges(n: int, classes: int) -> tuple[int, ...]:
     return tuple(m * n // classes for m in range(classes + 1))
 
 
+@_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
 def _check_partitions(partitions: int | None, n: int, minimum: int) -> int:
     """Return a validated number of classes.
 
@@ -190,6 +199,8 @@ def _check_partitions(partitions: int | None, n: int, minimum: int) -> int:
     return classes
 
 
+@_equation("EQ-SENS-DELTA-002")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def _check_permutations(permutations: int) -> int:
     """Return a validated permutation count.
 
@@ -219,6 +230,8 @@ class _HistogramDelta:
 
     __slots__ = ("_bin", "_bins", "_edges", "_pooled")
 
+    @_equation("EQ-SENS-DELTA-001")
+    @_source("REF-BORGONOVO-2007", where=None, relation="background")
     def __init__(self, y: Sequence[float], edges: Sequence[int], bins: int) -> None:
         """Assign every output to a bin of (nearly) equal pooled frequency.
 
@@ -240,6 +253,8 @@ class _HistogramDelta:
             pooled[b] += 1
         self._pooled = [count / n for count in pooled]
 
+    @_equation("EQ-SENS-DELTA-001")
+    @_source("REF-BORGONOVO-2007", where=None, relation="background")
     def __call__(self, order: Sequence[int]) -> float:
         """Return ``(1/2) sum_m (n_m/n) sum_b |p_b - p_mb|`` for a row order.
 
@@ -271,6 +286,9 @@ class _KernelDelta:
 
     __slots__ = ("_edges", "_grid", "_pooled", "_step", "_y")
 
+    @_equation("EQ-STAT-KDE-001")
+    @_equation("EQ-STAT-KDE-003")
+    @_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
     def __init__(self, y: Sequence[float], edges: Sequence[int], grid: int) -> None:
         """Evaluate the unconditional density on an equally spaced grid.
 
@@ -296,6 +314,9 @@ class _KernelDelta:
         density = gaussian_kde(y, bandwidth=h)
         self._pooled = tuple(density.pdf(point) for point in self._grid)
 
+    @_equation("EQ-SENS-DELTA-001")
+    @_equation("EQ-STAT-KDE-001")
+    @_source("REF-BORGONOVO-2007", where=None, relation="background")
     def __call__(self, order: Sequence[int]) -> float:
         """Return ``(1/2) sum_m (n_m/n) int |f_Y - f_m| dy`` for a row order.
 
@@ -324,6 +345,9 @@ class _KernelDelta:
         return 0.5 * total
 
 
+@_equation("EQ-SENS-DELTA-002")
+@_equation("EQ-SENS-HSIC-004")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def _null_summary(
     observed: Sequence[float], null: Sequence[float]
 ) -> tuple[tuple[float, ...], float, tuple[float, ...]]:
@@ -341,6 +365,12 @@ def _null_summary(
     return tuple(item - level for item in observed), level, p_values
 
 
+@_equation("EQ-SENS-DELTA-001")
+@_equation("EQ-SENS-DELTA-002")
+@_equation("EQ-STAT-KDE-001")
+@_source("REF-BORGONOVO-2007", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
 def borgonovo_delta(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],
@@ -446,6 +476,8 @@ def borgonovo_delta(
     )
 
 
+@_equation("EQ-SENS-PAWN-001")
+@_source("REF-PIANOSI-WAGENER-2015", where=None, relation="background")
 def _summary(values: Sequence[float], statistic: str) -> float:
     """Return the median, mean, or maximum of the class KS distances.
 
@@ -464,6 +496,8 @@ def _summary(values: Sequence[float], statistic: str) -> float:
     return 0.5 * (ordered[middle - 1] + ordered[middle])
 
 
+@_equation("EQ-SENS-PAWN-001")
+@_source("REF-PIANOSI-WAGENER-2015", where=None, relation="background")
 def _class_ks(
     below: Sequence[int],
     upto: Sequence[int],
@@ -503,6 +537,10 @@ def _class_ks(
     return tuple(distances)
 
 
+@_equation("EQ-SENS-DELTA-002")
+@_equation("EQ-SENS-PAWN-001")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_source("REF-PIANOSI-WAGENER-2015", where=None, relation="background")
 def pawn_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

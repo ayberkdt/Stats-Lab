@@ -36,6 +36,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, require_probability
 from uncertis.engineering.cost.life_cycle import LifeCycleCostModel
 from uncertis.engineering.cost.moments import (
@@ -50,6 +52,9 @@ FAMILIES = ("lognormal", "normal")
 DEFAULT_LEVELS = (0.5, 0.7, 0.8, 0.9)
 
 
+@_equation("EQ-COST-MOM-002")
+@_source("REF-GARVEY-2000", where=None, relation="background")
+@_source("REF-JKB-1994", where="Chapter 14", relation="background")
 def fit_total_distribution(
     mean: float, standard_deviation: float, family: str = "lognormal"
 ) -> LogNormal | Normal:
@@ -88,6 +93,13 @@ def fit_total_distribution(
     return LogNormal(math.log(m) - 0.5 * sigma2, math.sqrt(sigma2))
 
 
+@_equation("EQ-RISK-VAR-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 2, Definition 1, p. 362",
+    review="locator_checked",
+    relation="background",
+)
 def _sample_quantile(ordered: Sequence[float], level: float) -> float:
     """Return the lower empirical quantile ``x_(ceil(n q))`` of sorted data.
 
@@ -168,6 +180,8 @@ class CostRiskResult:
     rows: tuple[ConfidenceLevelRow, ...]
     notes: tuple[str, ...]
 
+    @_equation("EQ-COST-MOM-002")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def analytic_cdf(self, cost: float) -> float:
         """Return the fitted S-curve ``P(C <= cost)``.
 
@@ -180,6 +194,8 @@ class CostRiskResult:
         """
         return float(self.analytic_law.cdf(require_finite_real(cost, name="cost")))
 
+    @_equation("EQ-COST-SCURVE-001")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def monte_carlo_cdf(self, cost: float) -> float:
         """Return the empirical S-curve: the fraction of totals ``<= cost``.
 
@@ -193,6 +209,8 @@ class CostRiskResult:
         value = require_finite_real(cost, name="cost")
         return bisect.bisect_right(self.samples, value) / len(self.samples)
 
+    @_equation("EQ-COST-SCURVE-001")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def confidence_of_point_estimate(self) -> tuple[float, float]:
         """Return ``(analytic, Monte Carlo)`` confidence of the point estimate.
 
@@ -211,6 +229,9 @@ class CostRiskResult:
             self.monte_carlo_cdf(self.point_estimate),
         )
 
+    @_equation("EQ-COST-MOM-002")
+    @_equation("EQ-COST-SCURVE-001")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def s_curve(self, points: int = 101) -> tuple[tuple[float, float, float], ...]:
         """Return ``(cost, analytic CDF, Monte Carlo CDF)`` on a cost grid.
 
@@ -236,6 +257,13 @@ class CostRiskResult:
         return tuple((c, self.analytic_cdf(c), self.monte_carlo_cdf(c)) for c in grid)
 
 
+@_equation("EQ-COST-MOM-001")
+@_equation("EQ-COST-MOM-002")
+@_equation("EQ-COST-SCURVE-001")
+@_equation("EQ-MOD-NATAF-002")
+@_source("REF-GARVEY-2000", where=None, relation="background")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source("REF-NASA-CEH-2015", where=None, relation="background")
 def cost_risk_analysis(
     elements: Sequence[RandomInput],
     correlation: Sequence[Sequence[float]] | None = None,
@@ -372,6 +400,10 @@ def cost_risk_analysis(
     )
 
 
+@_equation("EQ-COST-LCC-001")
+@_equation("EQ-COST-MOM-001")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+@_source("REF-NASA-CEH-2015", where=None, relation="background")
 def life_cycle_cost_risk(
     model: LifeCycleCostModel,
     correlation: Sequence[Sequence[float]] | None = None,
@@ -461,6 +493,11 @@ class JointConfidenceLevel:
     sample_size: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _paired(
     costs: Iterable[float], schedules: Iterable[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -487,6 +524,8 @@ def _paired(
     return c, s
 
 
+@_equation("EQ-COST-JCL-001")
+@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
 def joint_confidence_level(
     costs: Iterable[float],
     schedules: Iterable[float],
@@ -531,6 +570,8 @@ def joint_confidence_level(
     )
 
 
+@_equation("EQ-COST-JCL-001")
+@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
 def cost_for_joint_confidence(
     costs: Iterable[float],
     schedules: Iterable[float],

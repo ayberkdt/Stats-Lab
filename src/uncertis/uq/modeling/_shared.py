@@ -4,9 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def indices(indices: Sequence[int], dimension: int) -> tuple[int, ...]:
     """Validate a non-empty sequence of distinct coordinate indices.
 

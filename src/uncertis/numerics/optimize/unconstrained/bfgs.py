@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -48,6 +50,15 @@ _MAX_LINE_SEARCH = 60
 _ROUNDING_FACTOR = 16.0
 
 
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-BFGS-002")
+@_equation("EQ-OPT-WOLFE-001")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 3.1, 3.5, and 6.1",
+    relation="background",
+)
 def _bfgs_core(
     function: ScalarFunction,
     gradient: Callable[[Vector], Vector],
@@ -238,6 +249,7 @@ def _bfgs_core(
     return x, value, g, max_iterations, False, "iteration limit reached"
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _stated_noise(
     value_noise: Callable[[Vector, float], float] | None, x: Vector, value: float
 ) -> float:
@@ -259,6 +271,7 @@ def _stated_noise(
     return stated
 
 
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
 def _relative_gradient(g: Vector, x: Vector, value: float, scales: Vector) -> float:
     """Return the scale-free relative gradient of Dennis and Schnabel.
 
@@ -275,6 +288,7 @@ def _relative_gradient(g: Vector, x: Vector, value: float, scales: Vector) -> fl
     ) / max(abs(value), 1.0)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _unrepresentable_resolution(
     resolution: Callable[[Vector, float], float] | None, x: Vector, value: float
 ) -> str | None:
@@ -297,6 +311,8 @@ def _unrepresentable_resolution(
     )
 
 
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _gradient_verdict(
     g_norm: float,
     tolerance: float,
@@ -329,6 +345,8 @@ def _gradient_verdict(
     return None
 
 
+@_equation("EQ-OPT-WOLFE-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.5", relation="background")
 def _strong_wolfe(
     function: ScalarFunction,
     gradient: Callable[[Vector], Vector],
@@ -483,6 +501,11 @@ def _strong_wolfe(
     return best
 
 
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 3.5, Equations 3.57-3.59",
+    relation="background",
+)
 def _interpolate(
     low: float,
     low_value: float,
@@ -524,6 +547,22 @@ def _interpolate(
     return candidate
 
 
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-BFGS-002")
+@_equation("EQ-OPT-BOX-001")
+@_equation("EQ-OPT-WOLFE-001")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 7.2", relation="background")
+@_source("REF-JAMES-ROOS-1975", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1; Section 3.5, Algorithms 3.5-3.6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the inverse-Hessian BFGS update and the strong Wolfe line-search "
+        "and zoom procedures."
+    ),
+)
 def minimize_bfgs(
     function: ScalarFunction,
     x0: Sequence[float],

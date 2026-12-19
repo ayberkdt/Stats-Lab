@@ -16,6 +16,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import Dual, ReverseVariable
 
@@ -23,6 +25,7 @@ LOG_TWO_PI = math.log(2.0 * math.pi)
 Point = tuple[float, ...]
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def primal(value: Any) -> float:
     """Return the innermost float of a float, dual, or tape variable.
 
@@ -42,6 +45,11 @@ def primal(value: Any) -> float:
     return float(value)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def as_points(data: object, *, name: str = "data", minimum: int = 1) -> list[Point]:
     """Validate a data set of points and return it as tuples of floats.
 
@@ -83,6 +91,11 @@ def as_points(data: object, *, name: str = "data", minimum: int = 1) -> list[Poi
     return points
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite(value: object, name: str) -> float:
     """Return one coordinate as a finite float.
 
@@ -103,6 +116,11 @@ def _finite(value: object, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def as_point(value: object, dimension: int, *, name: str = "x") -> Point:
     """Validate one point of a known dimension.
 
@@ -129,6 +147,11 @@ def as_point(value: object, dimension: int, *, name: str = "x") -> Point:
     return point
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def positive_real(value: object, *, name: str) -> float:
     """Validate a positive finite real setting.
 
@@ -148,6 +171,7 @@ def positive_real(value: object, *, name: str) -> float:
     return result
 
 
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def resolve(seed: int | RandomStream) -> RandomStream:
     """Return ``seed`` as a :class:`RandomStream`.
 
@@ -165,6 +189,8 @@ def resolve(seed: int | RandomStream) -> RandomStream:
     return RandomStream(seed)
 
 
+@_equation("EQ-GEN-FLOW-001")
+@_source("REF-PAPAMAKARIOS-ETAL-2021", where="Section 2.1", relation="background")
 def standard_normal_log_density(z: Sequence[Any]) -> Any:
     """Return ``log N(z; 0, I)`` for floats or tape variables.
 
@@ -184,6 +210,8 @@ def standard_normal_log_density(z: Sequence[Any]) -> Any:
     return -0.5 * total - 0.5 * len(z) * LOG_TWO_PI
 
 
+@_equation("EQ-GEN-DIAG-002")
+@_source("REF-OWEN-2013", where="Chapter 2", relation="background")
 def mean_and_standard_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and its standard error ``s / sqrt(n)``.
 

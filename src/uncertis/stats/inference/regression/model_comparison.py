@@ -26,6 +26,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import as_vector
 from uncertis.stats.inference.regression.linear_models import (
     DesignMatrix,
@@ -107,6 +109,7 @@ class AnovaTable:
     rows: tuple[AnovaRow, ...]
     fit: LinearModelResult
 
+    @_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
     def row(self, term: str) -> AnovaRow:
         """Return the row of one term.
 
@@ -144,6 +147,11 @@ class BreuschPaganTest:
     studentized: bool
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _same_data(first: LinearModelResult, second: LinearModelResult) -> bool:
     """Return whether two fits used the same response and weights.
 
@@ -165,6 +173,7 @@ def _same_data(first: LinearModelResult, second: LinearModelResult) -> bool:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _spans(full: LinearModelResult, reduced: LinearModelResult) -> bool:
     """Return whether the full design spans every column of the reduced one.
 
@@ -184,6 +193,8 @@ def _spans(full: LinearModelResult, reduced: LinearModelResult) -> bool:
     return True
 
 
+@_equation("EQ-LM-ANOVA-001")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 def nested_f_test(reduced: LinearModelResult, full: LinearModelResult) -> NestedFTest:
     """Test whether the extra columns of ``full`` explain significant variance.
 
@@ -232,6 +243,7 @@ def nested_f_test(reduced: LinearModelResult, full: LinearModelResult) -> Nested
     )
 
 
+@_source("REF-FOX-WEISBERG-2019", where=None, relation="background")
 def _factors_of(term: str) -> frozenset[str]:
     """Return the factor names of ``"A:B"``-style term names.
 
@@ -242,6 +254,11 @@ def _factors_of(term: str) -> frozenset[str]:
     return frozenset(part.strip() for part in term.split(":"))
 
 
+@_equation("EQ-LM-ANOVA-001")
+@_equation("EQ-LM-ANOVA-002")
+@_source("REF-FOX-WEISBERG-2019", where=None, relation="background")
+@_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def linear_model_anova(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -383,6 +400,9 @@ def linear_model_anova(
     return AnovaTable(kind=kind, rows=tuple(table), fit=full)
 
 
+@_equation("EQ-LM-ANOVA-002")
+@_source("REF-FOX-WEISBERG-2019", where=None, relation="background")
+@_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
 def factorial_design(
     factors: Mapping[str, Sequence[object]],
     *,
@@ -505,6 +525,9 @@ def factorial_design(
     )
 
 
+@_equation("EQ-LM-BP-001")
+@_source("REF-BREUSCH-PAGAN-1979", where=None, relation="background")
+@_source("REF-KOENKER-1981", where=None, relation="background")
 def breusch_pagan_test(
     fit: LinearModelResult,
     variance_design: Iterable[Iterable[object]] | None = None,
@@ -576,6 +599,9 @@ def breusch_pagan_test(
     )
 
 
+@_equation("EQ-LM-DW-001")
+@_source("REF-DURBIN-WATSON-1950", where=None, relation="background")
+@_source("REF-DURBIN-WATSON-1951", where=None, relation="background")
 def durbin_watson(residuals: LinearModelResult | Iterable[object]) -> float:
     """Return the Durbin-Watson statistic of residuals in their natural order.
 

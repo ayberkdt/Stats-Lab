@@ -61,6 +61,8 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.design.blocking.crossover import (
     CrossoverDesign,
     _effect_row,
@@ -161,6 +163,7 @@ class SplitPlotKRFit:
     tests: tuple[SplitPlotEffectTest, ...]
     fit: LinearMixedModelResult = field(repr=False)
 
+    @_equation("EQ-MEAS-DOE-050")
     def effect(self, name: str) -> SplitPlotEffectTest:
         """Return one test by name.
 
@@ -183,6 +186,7 @@ class SplitPlotKRFit:
         raise KeyError(f"unknown effect {name!r}")
 
 
+@_equation("EQ-MEAS-DOE-050")
 def _levels(values: Sequence[Hashable]) -> tuple[Hashable, ...]:
     """Return the distinct values, sorted when they are comparable.
 
@@ -204,6 +208,7 @@ def _levels(values: Sequence[Hashable]) -> tuple[Hashable, ...]:
         return distinct
 
 
+@_equation("EQ-MEAS-DOE-050")
 def _split_plot_layout(
     whole_plot: Sequence[Hashable],
     a_level: Sequence[Hashable],
@@ -252,6 +257,7 @@ def _split_plot_layout(
     return a_levels, b_levels, cells
 
 
+@_equation("EQ-MEAS-DOE-050")
 def _contrast_rows(a: int, b: int) -> dict[str, list[list[float]]]:
     """Return the cell-means contrasts of A, B and A:B.
 
@@ -297,6 +303,7 @@ def _contrast_rows(a: int, b: int) -> dict[str, list[list[float]]]:
     return {"A": rows_a, "B": rows_b, "A:B": rows_ab}
 
 
+@_equation("EQ-MEAS-DOE-050")
 def _quadratic_form(matrix: Sequence[Sequence[float]], v: Sequence[float]) -> float:
     """Return ``v' M v``.
 
@@ -316,6 +323,9 @@ def _quadratic_form(matrix: Sequence[Sequence[float]], v: Sequence[float]) -> fl
     )
 
 
+@_equation("EQ-LMM-009")
+@_equation("EQ-MEAS-DOE-050")
+@_source("REF-HALEKOH-HOJSGAARD-2014", where="Appendix A.1", relation="background")
 def analyze_split_plot_kr(
     whole_plot: Sequence[Hashable],
     a_level: Sequence[Hashable],
@@ -446,6 +456,13 @@ class ClassicalSplitPlotTest:
     p_value: float
 
 
+@_equation("EQ-MEAS-DOE-051")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 14.4",
+    review="locator_checked",
+    relation="background",
+)
 def classical_split_plot_anova(
     whole_plot: Sequence[Hashable],
     a_level: Sequence[Hashable],
@@ -544,6 +561,7 @@ def classical_split_plot_anova(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-053")
 def extra_period_design(design: CrossoverDesign) -> CrossoverDesign:
     """Return the design with its last period repeated as an extra period.
 
@@ -564,6 +582,7 @@ def extra_period_design(design: CrossoverDesign) -> CrossoverDesign:
     )
 
 
+@_equation("EQ-MEAS-DOE-053")
 def complete_permutation_design(treatments: int) -> CrossoverDesign:
     """Return the design with every order of the treatments once.
 
@@ -618,6 +637,8 @@ class LagBalance:
     balanced: bool
 
 
+@_equation("EQ-MEAS-DOE-030")
+@_equation("EQ-MEAS-DOE-053")
 def lag_balance(design: CrossoverDesign, lag: int = 1) -> LagBalance:
     """Count the ordered pairs of treatments ``lag`` periods apart.
 
@@ -660,6 +681,7 @@ def lag_balance(design: CrossoverDesign, lag: int = 1) -> LagBalance:
     )
 
 
+@_equation("EQ-MEAS-DOE-052")
 def _completed_factor(
     inverse: Sequence[Sequence[Fraction]], offset: int, t: int
 ) -> tuple[tuple[Fraction, ...], ...]:
@@ -747,6 +769,7 @@ class CrossoverCarryoverFit:
     carryover2_factor: tuple[tuple[Fraction, ...], ...]
     residuals: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-MEAS-DOE-052")
     def difference(self, kind: str, a: int, b: int) -> tuple[float, Fraction]:
         """Return the estimate of an effect difference and its variance factor.
 
@@ -783,6 +806,9 @@ class CrossoverCarryoverFit:
         return values[a] - values[b], variance
 
 
+@_equation("EQ-MEAS-DOE-031")
+@_equation("EQ-MEAS-DOE-052")
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def analyze_crossover_carryover(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],

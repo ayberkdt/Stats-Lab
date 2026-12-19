@@ -53,6 +53,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -112,6 +113,7 @@ class UniversalProcess:
     anytime_p_value: float
 
     @property
+    @_equation("EQ-MEAS-PLAN-090")
     def rejects(self) -> bool:
         """Return whether the null was rejected at some ``n``.
 
@@ -125,6 +127,7 @@ class UniversalProcess:
         return self.stop_index is not None
 
 
+@_equation("EQ-MEAS-PLAN-090")
 def _alternative(value: str) -> str:
     """Validate the direction of the alternative.
 
@@ -146,6 +149,7 @@ def _alternative(value: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-090")
 def _process(
     logs: Sequence[float], null_value: float, alternative: str, level: float
 ) -> UniversalProcess:
@@ -173,6 +177,7 @@ def _process(
     )
 
 
+@_equation("EQ-MEAS-PLAN-090")
 def _project(value: float, centre: float, alternative: str) -> float:
     """Move an estimate onto the alternative side of the null value.
 
@@ -196,6 +201,7 @@ def _project(value: float, centre: float, alternative: str) -> float:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-090")
 def one_sided_t_log_e_process(
     observations: Sequence[float],
     mu0: float = 0.0,
@@ -274,6 +280,7 @@ def one_sided_t_log_e_process(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-090")
 def one_sided_t_e_process(
     observations: Sequence[float],
     *,
@@ -331,6 +338,7 @@ def one_sided_t_e_process(
     return _process(logs, null_mean, side, level)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _bits(observations: Sequence[float]) -> list[int]:
     """Return the readings as zeros and ones.
 
@@ -358,6 +366,7 @@ def _bits(observations: Sequence[float]) -> list[int]:
     return out
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _open_rate(value: float, name: str) -> float:
     """Validate a rate in the open unit interval.
 
@@ -381,6 +390,7 @@ def _open_rate(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _xlogy(x: float, y: float) -> float:
     """Return ``x log y`` with the convention ``0 log y = 0``.
 
@@ -398,6 +408,7 @@ def _xlogy(x: float, y: float) -> float:
     return 0.0 if x == 0.0 else x * math.log(y)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _log_null_max(n: int, s: int, p0: float, alternative: str) -> float:
     """Return the log of the likelihood maximised over the null.
 
@@ -423,6 +434,7 @@ def _log_null_max(n: int, s: int, p0: float, alternative: str) -> float:
     return _xlogy(s, q) + _xlogy(n - s, 1.0 - q)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _log_marginal(n: int, s: int, a: float, b: float) -> float:
     """Return ``log B(a + s, b + n - s) - log B(a, b)``.
 
@@ -459,6 +471,7 @@ def _log_marginal(n: int, s: int, a: float, b: float) -> float:
     return _lbeta(a + s, b + n - s) - _lbeta(a, b)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def _beta_prior(a: float, b: float) -> tuple[float, float]:
     """Validate the Beta prior of the plug-in estimate.
 
@@ -479,6 +492,7 @@ def _beta_prior(a: float, b: float) -> tuple[float, float]:
     return _positive(a, "prior_a"), _positive(b, "prior_b")
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def bernoulli_log_numerator(
     observations: Sequence[float],
     *,
@@ -534,6 +548,7 @@ def bernoulli_log_numerator(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def bernoulli_log_e_process(
     observations: Sequence[float],
     p0: float,
@@ -589,6 +604,7 @@ def bernoulli_log_e_process(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-091")
 def bernoulli_e_process(
     observations: Sequence[float],
     *,
@@ -669,6 +685,7 @@ class BernoulliExactCrossing:
     mean_stop: float
 
 
+@_equation("EQ-MEAS-PLAN-092")
 def bernoulli_exact_crossing(
     true_rate: float,
     null_rate: float,
@@ -820,6 +837,7 @@ class OneSidedStudy:
     exact_rejection: float
 
 
+@_equation("EQ-MEAS-PLAN-092")
 def _summary(
     stops: Sequence[int | None], two_sided: int, reps: int
 ) -> tuple[float, float, float, float]:
@@ -843,6 +861,8 @@ def _summary(
     return rate, math.sqrt(rate * (1.0 - rate) / reps), mean_stop, two_sided / reps
 
 
+@_equation("EQ-MEAS-PLAN-090")
+@_equation("EQ-MEAS-PLAN-092")
 def simulate_one_sided_t_study(
     true_mean: float,
     null_mean: float,
@@ -947,6 +967,8 @@ def simulate_one_sided_t_study(
     )
 
 
+@_equation("EQ-MEAS-PLAN-091")
+@_equation("EQ-MEAS-PLAN-092")
 def simulate_bernoulli_study(
     true_rate: float,
     null_rate: float,

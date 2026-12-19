@@ -36,6 +36,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement.frames.time_frames import LeapSecondTable
 
@@ -105,6 +107,7 @@ _NTP_ORIGIN: Final[date] = date(1900, 1, 1)
 _DAY: Final[int] = 86400
 
 
+@_equation("EQ-MEAS-TIME-010")
 def ntp_to_date(ntp_seconds: int) -> date:
     """Return the calendar date of an NTP timestamp on a day boundary.
 
@@ -127,6 +130,7 @@ def ntp_to_date(ntp_seconds: int) -> date:
     return _NTP_ORIGIN + timedelta(days=days)
 
 
+@_equation("EQ-MEAS-TIME-010")
 def date_to_ntp(day: date) -> int:
     """Return the NTP seconds of the midnight that starts a date.
 
@@ -143,6 +147,8 @@ def date_to_ntp(day: date) -> int:
     return (day - _NTP_ORIGIN).days * _DAY
 
 
+@_equation("EQ-MEAS-TIME-010")
+@_source("REF-IANA-LEAP-SECONDS-LIST", where=None, relation="background")
 def leap_list_hash(
     rows: tuple[tuple[int, int, str], ...] = IANA_LEAP_SECOND_ROWS,
     *,
@@ -175,6 +181,7 @@ def leap_list_hash(
     return " ".join(hexdigest[i : i + 8] for i in range(0, 40, 8))
 
 
+@_equation("EQ-MEAS-TIME-010")
 def _build_table() -> LeapSecondTable:
     """Build the table from the module data.
 
@@ -194,6 +201,7 @@ IANA_LEAP_SECOND_TABLE: Final[LeapSecondTable] = _build_table()
 """``TAI - UTC`` from 1972-01-01 up to, excluding, the expiry 2027-06-28."""
 
 
+@_equation("EQ-MEAS-TIME-010")
 def tai_minus_utc(day: date, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE) -> float:
     """Return ``TAI - UTC`` in seconds at the start of a UTC date.
 
@@ -249,6 +257,7 @@ class UtcCalendar:
     second: int
     fraction: float = 0.0
 
+    @_equation("EQ-MEAS-TIME-012")
     def __post_init__(self) -> None:
         """Validate the ranges of the fields.
 
@@ -266,6 +275,7 @@ class UtcCalendar:
         if not 0.0 <= self.fraction < 1.0:
             raise ValueError("fraction must be in [0, 1)")
 
+    @_equation("EQ-MEAS-TIME-012")
     def isoformat(self) -> str:
         """Return the extended-format string with the designator ``Z``.
 
@@ -288,6 +298,8 @@ class UtcCalendar:
         return text + "Z"
 
 
+@_equation("EQ-MEAS-TIME-011")
+@_equation("EQ-MEAS-TIME-012")
 def parse_iso8601_utc(
     text: str, table: LeapSecondTable | None = IANA_LEAP_SECOND_TABLE
 ) -> UtcCalendar:
@@ -345,6 +357,7 @@ def parse_iso8601_utc(
     return calendar
 
 
+@_equation("EQ-MEAS-TIME-011")
 def _step_at_midnight(table: LeapSecondTable, midnight: float) -> float:
     """Return the offset change ``d_k - d_(k-1)`` at a threshold, or 0.
 
@@ -366,6 +379,8 @@ def _step_at_midnight(table: LeapSecondTable, midnight: float) -> float:
     return 0.0
 
 
+@_equation("EQ-MEAS-TIME-011")
+@_equation("EQ-MEAS-TIME-012")
 def _check_leap_day(calendar: UtcCalendar, table: LeapSecondTable | None) -> None:
     """Refuse the second 60 off a leap-second day.
 
@@ -407,6 +422,7 @@ def _check_leap_day(calendar: UtcCalendar, table: LeapSecondTable | None) -> Non
         )
 
 
+@_equation("EQ-MEAS-TIME-012")
 def _ntp_of(calendar: UtcCalendar) -> float:
     """Return the UTC reading in NTP seconds, an inserted second not counted.
 
@@ -429,6 +445,9 @@ def _ntp_of(calendar: UtcCalendar) -> float:
     return whole + calendar.fraction
 
 
+@_equation("EQ-MEAS-TIME-010")
+@_equation("EQ-MEAS-TIME-011")
+@_equation("EQ-MEAS-TIME-012")
 def utc_calendar_to_tai(
     calendar: UtcCalendar, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:
@@ -466,6 +485,8 @@ def utc_calendar_to_tai(
     return TimeStamp(ntp + table.utc_to_tai_offset(ntp), TimeScale.TAI, table.epoch)
 
 
+@_equation("EQ-MEAS-TIME-010")
+@_equation("EQ-MEAS-TIME-012")
 def utc_text_to_tai(
     text: str, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:
@@ -488,6 +509,8 @@ def utc_text_to_tai(
     return utc_calendar_to_tai(parse_iso8601_utc(text, table), table)
 
 
+@_equation("EQ-MEAS-TIME-010")
+@_equation("EQ-MEAS-TIME-012")
 def tai_to_utc_calendar(
     stamp: TimeStamp, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> UtcCalendar:

@@ -21,6 +21,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.checked import (
     _BINARY64_DIGITS,
     _EPS,
@@ -107,6 +109,7 @@ class _Diagnosis:
     warnings: tuple[str, ...]
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 10.3", relation="background")
 def _gradient_cosine(jacobian: Matrix, r: Vector) -> float:
     """Return ``max_j |J_j' r| / (||J_j|| ||r||)`` over nonzero columns.
 
@@ -140,6 +143,12 @@ def _gradient_cosine(jacobian: Matrix, r: Vector) -> float:
     return min(best, 1.0)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 10.2 and 10.3",
+    relation="background",
+)
 def _diagnose(
     point: Vector,
     residual: Callable[[Vector], Sequence[float]],
@@ -223,6 +232,8 @@ def _diagnose(
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 10.2", relation="background")
 def _covariance_verdict(
     converged: bool, diagnosis: _Diagnosis, residuals: int, parameters: int
 ) -> tuple[bool, str]:
@@ -274,6 +285,28 @@ def _covariance_verdict(
     )
 
 
+@_equation("EQ-OPT-LM-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.5, pp. 288-297",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the rank-deficient linearized least-squares calculation. The "
+        "nonlinear optimality checker is separate."
+    ),
+)
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23)-(10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the nonlinear least-squares iterations used for the candidate. "
+        "The independent checking criteria need separate support."
+    ),
+)
 def least_squares_checked(
     residual: Callable[[Vector], Sequence[float]],
     initial: Sequence[float],

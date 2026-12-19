@@ -46,6 +46,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import (
     dft,
@@ -80,6 +82,7 @@ _EPS = 1e-12
 _NOISE_TYPES = {2: "W PM", 1: "F PM", 0: "W FM", -1: "F FM", -2: "RW FM"}
 
 
+@_source("REF-WELCH-1967", where=None, relation="background")
 def _floats(values: Sequence[float], name: str) -> list[float]:
     """Return finite floats from a sequence.
 
@@ -97,6 +100,7 @@ def _floats(values: Sequence[float], name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
+@_source("REF-WELCH-1967", where=None, relation="background")
 def _positive(value: float, name: str) -> float:
     """Return a finite positive float.
 
@@ -158,6 +162,9 @@ class LombScargle:
     sum_squares: float
 
 
+@_equation("EQ-MEAS-SIG-009")
+@_source("REF-LOMB-1976", where=None, relation="background")
+@_source("REF-SCARGLE-1982", where=None, relation="background")
 def lomb_scargle(
     t: Sequence[float],
     y: Sequence[float],
@@ -230,6 +237,8 @@ def lomb_scargle(
     )
 
 
+@_equation("EQ-MEAS-SIG-009")
+@_source("REF-SCARGLE-1982", where=None, relation="background")
 def _classical_reduction(times: list[float], yc: list[float], omega: float) -> float:
     """Return ``Delta SS`` of the classical Lomb-Scargle model.
 
@@ -263,6 +272,8 @@ def _classical_reduction(times: list[float], yc: list[float], omega: float) -> f
     return yc_c * yc_c / cc + yc_s * yc_s / ss
 
 
+@_equation("EQ-MEAS-SIG-009")
+@_source("REF-LOMB-1976", where=None, relation="background")
 def _floating_reduction(times: list[float], yc: list[float], omega: float) -> float:
     """Return ``Delta SS`` of the floating-mean sinusoid fit.
 
@@ -339,6 +350,9 @@ class CrossSpectrum:
     dof: float
 
 
+@_equation("EQ-MEAS-SIG-003")
+@_equation("EQ-MEAS-SIG-010")
+@_source("REF-WELCH-1967", where=None, relation="background")
 def cross_spectrum(
     x: Sequence[float],
     y: Sequence[float],
@@ -483,6 +497,8 @@ class ShortTimeFourier:
     fs: float
     n_samples: int
 
+    @_equation("EQ-MEAS-SIG-001")
+    @_equation("EQ-MEAS-SIG-011")
     def frame_energy(self, index: int) -> float:
         """Return ``(1/L) sum_k |X_k|^2`` of one frame from its one-sided bins.
 
@@ -511,6 +527,8 @@ class ShortTimeFourier:
             total += abs(spec[length // 2]) ** 2
         return total / length
 
+    @_equation("EQ-MEAS-SIG-001")
+    @_equation("EQ-MEAS-SIG-011")
     def reconstruct(self) -> tuple[float, ...]:
         """Return the overlap-add reconstruction of the analysed record.
 
@@ -548,6 +566,9 @@ class ShortTimeFourier:
         )
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-MEAS-SIG-011")
+@_source("REF-HARRIS-1978", where=None, relation="background")
 def stft(
     x: Sequence[float],
     fs: float,
@@ -638,6 +659,9 @@ class MultitaperDensity:
     dof: float
 
 
+@_equation("EQ-MEAS-SIG-012")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def sine_tapers(length: int, count: int) -> tuple[tuple[float, ...], ...]:
     """Return orthonormal sine tapers.
 
@@ -675,6 +699,9 @@ def sine_tapers(length: int, count: int) -> tuple[tuple[float, ...], ...]:
     )
 
 
+@_equation("EQ-MEAS-SIG-012")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -735,6 +762,12 @@ def multitaper_psd(
 # ----------------------------------------------- Allan intervals, noise type
 
 
+@_equation("EQ-MEAS-SIG-013")
+@_source(
+    "REF-RILEY-2008",
+    where="Equations (44) and (45) and Table 5",
+    relation="background",
+)
 def allan_edf(n_phase: int, m: int, alpha: int) -> float:
     """Return the equivalent degrees of freedom of the overlapping Allan variance.
 
@@ -812,6 +845,12 @@ def allan_edf(n_phase: int, m: int, alpha: int) -> float:
     return edf
 
 
+@_equation("EQ-MEAS-SIG-013")
+@_source(
+    "REF-RILEY-2008",
+    where="Equations (44) and (45) and Table 5",
+    relation="background",
+)
 def allan_confidence_interval(
     deviation: float, edf: float, confidence: float = math.erf(1.0 / math.sqrt(2.0))
 ) -> tuple[float, float]:
@@ -883,6 +922,8 @@ class NoiseIdentification:
     n_used: int
 
 
+@_equation("EQ-MEAS-SIG-014")
+@_source("REF-RILEY-2008", where="Section 5.5", relation="background")
 def identify_noise_lag1(
     z: Sequence[float], *, dmin: int = 0, dmax: int = 2
 ) -> NoiseIdentification:
@@ -977,6 +1018,9 @@ class AllanInterval:
     n_phase: int
 
 
+@_equation("EQ-MEAS-SIG-013")
+@_equation("EQ-MEAS-SIG-014")
+@_source("REF-RILEY-2008", where=None, relation="background")
 def allan_deviation_interval(
     y: Sequence[float],
     tau0: float,
@@ -1036,6 +1080,7 @@ def allan_deviation_interval(
 # ------------------------------------------------------- second-order sensor
 
 
+@_equation("EQ-MEAS-SIG-017")
 def _expm(matrix: list[list[float]]) -> list[list[float]]:
     """Return the matrix exponential by scaling and squaring.
 
@@ -1109,6 +1154,7 @@ class ZohSecondOrder:
     bd: tuple[float, float]
     dt: float
 
+    @_equation("EQ-MEAS-SIG-017")
     def run(
         self, inputs: Sequence[float], initial: tuple[float, float] = (0.0, 0.0)
     ) -> tuple[float, ...]:
@@ -1184,6 +1230,7 @@ class SecondOrderSensor:
     zeta: float
     gain: float = 1.0
 
+    @_equation("EQ-MEAS-SIG-015")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -1200,6 +1247,7 @@ class SecondOrderSensor:
         require_finite_real(self.gain, name="gain")
 
     @property
+    @_equation("EQ-MEAS-SIG-015")
     def natural_frequency_hz(self) -> float:
         """Return ``omega_n / (2 pi)`` in hertz.
 
@@ -1213,6 +1261,7 @@ class SecondOrderSensor:
         return self.omega_n / (2.0 * math.pi)
 
     @property
+    @_equation("EQ-MEAS-SIG-015")
     def regime(self) -> str:
         """Return ``underdamped``, ``critical`` or ``overdamped``.
 
@@ -1229,6 +1278,7 @@ class SecondOrderSensor:
             return "overdamped"
         return "critical"
 
+    @_equation("EQ-MEAS-SIG-015")
     def overshoot(self) -> float:
         """Return the fractional step overshoot ``exp(-pi zeta / sqrt(1 - zeta^2))``.
 
@@ -1247,6 +1297,7 @@ class SecondOrderSensor:
             return 0.0
         return math.exp(-math.pi * self.zeta / math.sqrt(1.0 - self.zeta**2))
 
+    @_equation("EQ-MEAS-SIG-015")
     def step_response(self, t: float, level: float = 1.0) -> float:
         """Return the response at time ``t`` to a step of height ``level``.
 
@@ -1297,6 +1348,7 @@ class SecondOrderSensor:
             )
         return self.gain * lvl * core
 
+    @_equation("EQ-MEAS-SIG-015")
     def frequency_response(self, f_hz: float) -> complex:
         """Return ``H(j omega) = K wn^2 / (wn^2 - omega^2 + 2 j zeta wn omega)``.
 
@@ -1323,6 +1375,8 @@ class SecondOrderSensor:
         wn = self.omega_n
         return self.gain * wn * wn / complex(wn * wn - w * w, 2.0 * self.zeta * wn * w)
 
+    @_equation("EQ-MEAS-SIG-015")
+    @_equation("EQ-MEAS-SIG-016")
     def sinusoid_error(
         self, f_hz: float, amplitude: float = 1.0
     ) -> SinusoidDynamicError:
@@ -1355,6 +1409,7 @@ class SecondOrderSensor:
             f_hz, abs(h), cmath.phase(h), ratio, rel, abs(amp) * abs(h - k)
         )
 
+    @_equation("EQ-MEAS-SIG-017")
     def zoh(self, dt: float) -> ZohSecondOrder:
         """Return the exact zero-order-hold discretization at interval ``dt``.
 

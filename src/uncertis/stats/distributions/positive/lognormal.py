@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -41,6 +43,13 @@ class LogNormal(ContinuousDistribution):
     mu: float = 0.0
     sigma: float = 1.0
 
+    @_equation("EQ-DIST-LN-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.9",
+        review="locator_checked",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalize log-location and log-scale parameters.
 
@@ -60,6 +69,13 @@ class LogNormal(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-LN-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.9",
+        review="locator_checked",
+        relation="background",
+    )
     def support(self) -> RealSupport:
         """Return strictly positive real support.
 
@@ -69,6 +85,12 @@ class LogNormal(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=False)
 
+    @_equation("EQ-DIST-LN-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def log_pdf(self, x: float) -> float:
         """Evaluate the natural logarithm of the lognormal density.
 
@@ -101,6 +123,12 @@ class LogNormal(ContinuousDistribution):
             - 0.5 * admath.log(2.0 * math.pi)
         )
 
+    @_equation("EQ-DIST-LN-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def pdf(self, x: float) -> float:
         """Evaluate the lognormal probability density.
 
@@ -124,6 +152,14 @@ class LogNormal(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-LN-002")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.9",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the lognormal cumulative distribution function.
 
@@ -150,6 +186,14 @@ class LogNormal(ContinuousDistribution):
         z = (math.log(point) - self.mu) / (self.sigma * math.sqrt(2.0))
         return 0.5 * math.erfc(-z)
 
+    @_equation("EQ-DIST-LN-002")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.9",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct lognormal survival function.
 
@@ -176,6 +220,8 @@ class LogNormal(ContinuousDistribution):
         z = (math.log(point) - self.mu) / (self.sigma * math.sqrt(2.0))
         return 0.5 * math.erfc(z)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the normal law of ``log x``.
 
@@ -200,6 +246,8 @@ class LogNormal(ContinuousDistribution):
             return -math.inf
         return Normal(self.mu, self.sigma).log_cdf(math.log(x))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the normal law of ``log x``.
 
@@ -221,6 +269,20 @@ class LogNormal(ContinuousDistribution):
         """
         return Normal(self.mu, self.sigma).log_sf(math.log(x))
 
+    @_equation("EQ-DIST-LN-003")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.9",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source(
+        "REF-PYTHON-STATISTICS",
+        where="Python 3.12 statistics: statistics.NormalDist",
+        review="locator_checked",
+        relation="background",
+        note="Statistics primitives used directly by the implementation.",
+    )
     def quantile(self, probability: float) -> float:
         """Return the lognormal generalized inverse CDF.
 
@@ -257,6 +319,9 @@ class LogNormal(ContinuousDistribution):
         except OverflowError as error:
             raise OverflowError("lognormal quantile exceeds float range") from error
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
+    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -295,6 +360,12 @@ class LogNormal(ContinuousDistribution):
             raise OverflowError("lognormal quantile exceeds float range") from error
 
     @property
+    @_equation("EQ-DIST-LN-004")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def mean(self) -> float:
         """Return the lognormal expected value.
 
@@ -317,6 +388,12 @@ class LogNormal(ContinuousDistribution):
         return result
 
     @property
+    @_equation("EQ-DIST-LN-004")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def variance(self) -> float:
         """Return the lognormal variance.
 
@@ -344,6 +421,12 @@ class LogNormal(ContinuousDistribution):
         return finite_or_overflow(result, "lognormal", "variance")
 
     @property
+    @_equation("EQ-DIST-LN-004")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def std(self) -> float:
         """Return the standard deviation ``exp(mu + sigma^2 / 2) sqrt(expm1(sigma^2))``.
 
@@ -365,6 +448,12 @@ class LogNormal(ContinuousDistribution):
             ) from error
         return finite_or_overflow(result, "lognormal", "standard deviation")
 
+    @_equation("EQ-DIST-LN-004")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Lognormal Distribution",
+        relation="background",
+    )
     def _log_std(self) -> float:
         """Return ``mu + sigma^2 / 2 + log(expm1(sigma^2)) / 2``.
 
@@ -387,6 +476,8 @@ class LogNormal(ContinuousDistribution):
             log_expm1 = 2.0 * math.log(self.sigma) + math.log(ratio)
         return self.mu + 0.5 * squared_scale + 0.5 * log_expm1
 
+    @_equation("EQ-DIST-LN-003")
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

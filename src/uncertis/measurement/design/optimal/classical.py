@@ -30,6 +30,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from numbers import Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -54,6 +56,11 @@ Basis = Callable[[Vector], Sequence[float]]
 _CRITERIA = ("D", "A", "E", "I")
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _as_point(value: object) -> Vector:
     """Normalize a scalar or a sequence into a design-point vector.
 
@@ -71,6 +78,11 @@ def _as_point(value: object) -> Vector:
     raise TypeError("a design point must be a real number or a sequence of reals")
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _as_points(values: Sequence[object], *, name: str) -> tuple[Vector, ...]:
     """Normalize a non-empty collection of design points of equal dimension.
 
@@ -86,6 +98,7 @@ def _as_points(values: Sequence[object], *, name: str) -> tuple[Vector, ...]:
     return points
 
 
+@_equation("EQ-OED-INFO-001")
 def _basis_vector(basis: Basis, point: Vector, size: int | None = None) -> Vector:
     """Evaluate a regression basis and validate its length.
 
@@ -101,6 +114,8 @@ def _basis_vector(basis: Basis, point: Vector, size: int | None = None) -> Vecto
     return values
 
 
+@_equation("EQ-OED-INFO-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def _moment_matrix(rows: Sequence[Vector], weights: Sequence[float]) -> Matrix:
     """Return ``sum_i w_i f_i f_i'`` for evaluated basis rows.
 
@@ -118,6 +133,7 @@ def _moment_matrix(rows: Sequence[Vector], weights: Sequence[float]) -> Matrix:
     )
 
 
+@_equation("EQ-LINALG-006")
 def _safe_log_det(matrix: Matrix) -> float:
     """Return ``log det M`` or ``-inf`` when ``M`` is not positive definite.
 
@@ -131,6 +147,7 @@ def _safe_log_det(matrix: Matrix) -> float:
         return -math.inf
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _safe_inverse(matrix: Matrix) -> Matrix | None:
     """Return ``M^-1`` or ``None`` when ``M`` is not positive definite.
 
@@ -214,6 +231,7 @@ class _Frame:
     half_log_det: float
     condition: float
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.5", relation="background")
     def certify_values(self) -> None:
         """Refuse when variances and inverse-based criteria cannot be vouched for.
 
@@ -228,6 +246,7 @@ class _Frame:
         if self.condition > _MAX_CONDITION_VALUES:
             raise ValueError(_ILL_CONDITIONED.format(self.condition))
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def coordinates(self, row: Vector) -> Vector:
         """Return ``g = R^-T S^-1 f`` by forward substitution.
 
@@ -245,6 +264,7 @@ class _Frame:
             solution.append(accumulated / self.r[k][k])
         return tuple(solution)
 
+    @_equation("EQ-OED-KW-001")
     def variance(self, row: Vector) -> float:
         """Return ``d = f' M^-1 f = g' g`` for a basis vector ``f``.
 
@@ -256,6 +276,8 @@ class _Frame:
         return math.fsum(c * c for c in g)
 
 
+@_equation("EQ-OED-INFO-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 5.1-5.3", relation="background")
 def _frame(rows: Sequence[Vector], weights: Sequence[float]) -> _Frame | None:
     """Return the equivalent well-conditioned basis, or ``None`` if singular.
 
@@ -305,6 +327,7 @@ def _frame(rows: Sequence[Vector], weights: Sequence[float]) -> _Frame | None:
     return _Frame(scale, r, r_inverse, half, condition)
 
 
+@_equation("EQ-OED-INFO-001")
 def _vanishing_function_note(rows: Sequence[Vector]) -> str:
     """Return a sentence naming a basis function that is zero at every point.
 
@@ -325,6 +348,7 @@ def _vanishing_function_note(rows: Sequence[Vector]) -> str:
     return ""
 
 
+@_equation("EQ-OED-INFO-001")
 def _design_frame(design: ApproximateDesign, basis: Basis) -> _Frame | None:
     """Return the frame of a design's weighted support points.
 
@@ -335,6 +359,8 @@ def _design_frame(design: ApproximateDesign, basis: Basis) -> _Frame | None:
     return _frame(_rows(basis, design.points), design.weights)
 
 
+@_equation("EQ-LINALG-006")
+@_equation("EQ-OED-INFO-001")
 def _log_det_of(rows: Sequence[Vector], weights: Sequence[float]) -> float:
     """Return ``log det M`` of weighted basis rows, ``-inf`` if singular.
 
@@ -374,6 +400,7 @@ class ApproximateDesign:
     points: tuple[Vector, ...]
     weights: Vector
 
+    @_equation("EQ-OED-INFO-001")
     def __post_init__(self) -> None:
         """Validate and normalize points and weights.
 
@@ -394,6 +421,7 @@ class ApproximateDesign:
         object.__setattr__(self, "weights", tuple(w / total for w in weights))
 
     @classmethod
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def uniform(cls, points: Sequence[object]) -> ApproximateDesign:
         """Return the design with equal weight on every point.
 
@@ -411,6 +439,11 @@ class ApproximateDesign:
         return cls(normalized, tuple(1.0 / len(normalized) for _ in normalized))
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the number of design variables per point.
 
@@ -421,6 +454,7 @@ class ApproximateDesign:
         return len(self.points[0])
 
     @property
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def support_size(self) -> int:
         """Return the number of points with positive weight.
 
@@ -430,6 +464,7 @@ class ApproximateDesign:
         """
         return sum(w > 0.0 for w in self.weights)
 
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def condensed(
         self, *, merge_distance: float = 0.0, min_weight: float = 0.0
     ) -> ApproximateDesign:
@@ -514,6 +549,7 @@ class ExactDesign:
     points: tuple[Vector, ...]
     counts: tuple[int, ...]
 
+    @_equation("EQ-OED-ROUND-001")
     def __post_init__(self) -> None:
         """Validate points and replicate counts.
 
@@ -535,6 +571,7 @@ class ExactDesign:
         object.__setattr__(self, "counts", counts)
 
     @property
+    @_source("REF-PUKELSHEIM-RIEDER-1992", where=None, relation="background")
     def size(self) -> int:
         """Return the total number of runs ``n``.
 
@@ -544,6 +581,8 @@ class ExactDesign:
         """
         return sum(self.counts)
 
+    @_equation("EQ-OED-INFO-001")
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def as_approximate(self) -> ApproximateDesign:
         """Return the approximate design with weights ``n_i / n``.
 
@@ -554,6 +593,11 @@ class ExactDesign:
         total = self.size
         return ApproximateDesign(self.points, tuple(c / total for c in self.counts))
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def runs(self) -> tuple[Vector, ...]:
         """Return every run, with replicates listed consecutively.
 
@@ -568,6 +612,7 @@ class ExactDesign:
         )
 
 
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def polynomial_basis(degree: int) -> Basis:
     """Return the univariate polynomial basis ``f(x) = (1, x, ..., x^degree)``.
 
@@ -644,6 +689,7 @@ class LocalLinearization:
         default_factory=EvaluationCounter, compare=False, repr=False
     )
 
+    @_equation("EQ-OED-LOCAL-001")
     def __post_init__(self) -> None:
         """Validate the response, nominal parameter, and step.
 
@@ -662,6 +708,10 @@ class LocalLinearization:
         object.__setattr__(self, "nominal", nominal)
         object.__setattr__(self, "relative_step", step)
 
+    @_equation("EQ-OED-LOCAL-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-BOX-LUCAS-1959", where=None, relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def __call__(self, point: Vector) -> Vector:
         """Return ``d eta(point, theta) / d theta`` at the nominal parameter.
 
@@ -696,6 +746,7 @@ class LocalLinearization:
         return gradient
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluations(self) -> int:
         """Return response evaluations used so far.
 
@@ -711,6 +762,9 @@ class LocalLinearization:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-OED-INFO-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def information_matrix(design: ApproximateDesign, basis: Basis) -> Matrix:
     """Return the normalized information matrix ``M(xi)`` of a design.
 
@@ -735,6 +789,7 @@ def information_matrix(design: ApproximateDesign, basis: Basis) -> Matrix:
     return _moment_matrix(rows, design.weights)
 
 
+@_equation("EQ-OED-INFO-001")
 def _rows(basis: Basis, points: Sequence[Vector]) -> tuple[Vector, ...]:
     """Evaluate a basis on points with a common length check.
 
@@ -748,6 +803,9 @@ def _rows(basis: Basis, points: Sequence[Vector]) -> tuple[Vector, ...]:
     )
 
 
+@_equation("EQ-OED-KW-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
 def standardized_variances(
     design: ApproximateDesign, basis: Basis, points: Sequence[object]
 ) -> Vector:
@@ -790,6 +848,9 @@ def standardized_variances(
     )
 
 
+@_equation("EQ-OED-CRIT-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def design_criterion(
     design: ApproximateDesign,
     basis: Basis,
@@ -867,6 +928,11 @@ def design_criterion(
     ) / len(targets)
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _square(value: float) -> float:
     """Return ``value * value`` (``inf`` instead of an overflow error).
 
@@ -877,6 +943,7 @@ def _square(value: float) -> float:
     return value * value
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
 def _smallest_eigenvalue(rows: Sequence[Vector], weights: Sequence[float]) -> float:
     """Return ``lambda_min(M)`` as the square of the smallest singular value.
 
@@ -897,6 +964,8 @@ def _smallest_eigenvalue(rows: Sequence[Vector], weights: Sequence[float]) -> fl
     return smallest * smallest
 
 
+@_equation("EQ-OED-CRIT-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def d_efficiency(
     design: ApproximateDesign, reference: ApproximateDesign, basis: Basis
 ) -> float:
@@ -971,6 +1040,10 @@ class EquivalenceCheck:
     satisfied: bool
 
 
+@_equation("EQ-OED-KW-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
+@_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
 def equivalence_check(
     design: ApproximateDesign,
     basis: Basis,
@@ -1067,6 +1140,13 @@ class OptimalDesignResult:
     basis_evaluations: int
 
 
+@_equation("EQ-OED-FW-001")
+@_equation("EQ-OED-KW-001")
+@_equation("EQ-OED-MULT-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
+@_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
+@_source("REF-WYNN-1970", where=None, relation="background")
 def d_optimal_design(
     candidates: Sequence[object],
     basis: Basis,
@@ -1224,6 +1304,8 @@ def d_optimal_design(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-OED-ROUND-001")
+@_source("REF-PUKELSHEIM-RIEDER-1992", where=None, relation="background")
 def efficient_rounding(design: ApproximateDesign, runs: int) -> ExactDesign:
     """Round an approximate design to an exact ``n``-run design.
 
@@ -1310,6 +1392,10 @@ class ExchangeResult:
     converged: bool
 
 
+@_equation("EQ-OED-EXCH-001")
+@_equation("EQ-OED-INFO-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def exchange_exact_design(
     design: ExactDesign,
     candidates: Sequence[object],

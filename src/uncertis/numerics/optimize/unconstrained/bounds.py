@@ -10,6 +10,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector
 
 Bounds = Sequence[tuple[float | None, float | None]]
@@ -45,6 +47,11 @@ class BoxTransform:
     upper: Vector
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def from_bounds(cls, bounds: Bounds, size: int) -> BoxTransform:
         """Validate ``(low, high)`` pairs (``None`` or infinite for no bound).
 
@@ -82,6 +89,8 @@ class BoxTransform:
             upper.append(high)
         return cls(tuple(lower), tuple(upper))
 
+    @_equation("EQ-OPT-BOX-001")
+    @_source("REF-JAMES-ROOS-1975", where=None, relation="background")
     def to_inner(self, x: Vector) -> Vector:
         """Map a point in the closed box to unconstrained coordinates.
 
@@ -125,6 +134,8 @@ class BoxTransform:
                 inner.append(value)
         return tuple(inner)
 
+    @_equation("EQ-OPT-BOX-001")
+    @_source("REF-JAMES-ROOS-1975", where=None, relation="background")
     def to_outer(self, z: Vector) -> Vector:
         """Map unconstrained coordinates to the box (clamped against rounding).
 
@@ -155,6 +166,8 @@ class BoxTransform:
             outer.append(min(max(x, low), high))
         return tuple(outer)
 
+    @_equation("EQ-OPT-BOX-001")
+    @_source("REF-JAMES-ROOS-1975", where=None, relation="background")
     def derivative(self, z: Vector) -> Vector:
         """Return the diagonal Jacobian ``dx_i/dz_i``.
 

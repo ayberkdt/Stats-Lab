@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -87,6 +89,8 @@ class MovingParticlesResult:
     converged: bool
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def beta(self) -> float:
         """Return the generalized reliability index of the estimate.
 
@@ -100,6 +104,10 @@ class MovingParticlesResult:
         return generalized_reliability_index(self.probability)
 
     @property
+    @_equation("EQ-REL-MP-001")
+    @_source(
+        "REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background"
+    )
     def variance(self) -> float:
         """Return the ideal variance ``p^2 (p^(-1/N) - 1)`` at the estimate.
 
@@ -113,6 +121,10 @@ class MovingParticlesResult:
         return (self.probability * self.coefficient_of_variation) ** 2
 
 
+@_equation("EQ-INF-COUNT-003")
+@_equation("EQ-REL-MP-002")
+@_source("REF-GARWOOD-1936", where=None, relation="background")
+@_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
 def moving_particles_interval(
     moves: int, particles: int, confidence: float = 0.95
 ) -> tuple[float, float]:
@@ -158,6 +170,22 @@ def moving_particles_interval(
     )
 
 
+@_equation("EQ-REL-MP-001")
+@_equation("EQ-REL-MP-002")
+@_equation("EQ-REL-PCN-001")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eq. (4.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian-preserving pCN proposal used as a mutation. The "
+        "moving-particle estimator and constrained acceptance rule are "
+        "separate."
+    ),
+)
+@_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
+@_source("REF-WALTER-2015", where=None, relation="background")
 def moving_particles(
     limit_state: ModelLimitState,
     particles: int = 100,

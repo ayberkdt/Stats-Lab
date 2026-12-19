@@ -32,6 +32,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -108,6 +110,8 @@ class MLBLUEAllocation:
     message: str
 
     @property
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def relative_gap(self) -> float:
         """Return ``1 - lower_bound / continuous_variance``.
 
@@ -121,6 +125,8 @@ class MLBLUEAllocation:
         return 1.0 - self.lower_bound / self.continuous_variance
 
     @property
+    @_equation("EQ-MC-MF-011")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def variance_ratio(self) -> float:
         """Return ``variance / mc_variance`` (below one favors MLBLUE).
 
@@ -187,6 +193,8 @@ class MultifidelityComparison:
     mfmc_models: tuple[int, ...]
     mlblue_groups: Groups
 
+    @_equation("EQ-MC-MF-011")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def row(self, method: str) -> MultifidelityComparisonRow:
         """Return the row of one method.
 
@@ -209,6 +217,8 @@ class MultifidelityComparison:
         raise ValueError(f"unknown method {method!r}")
 
     @property
+    @_equation("EQ-MC-MF-011")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def best(self) -> MultifidelityComparisonRow:
         """Return the row with the smallest integer-allocation variance.
 
@@ -218,6 +228,8 @@ class MultifidelityComparison:
         """
         return min(self.rows, key=lambda item: item.variance)
 
+    @_equation("EQ-MC-MF-011")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def format(self) -> str:
         """Return the table as aligned plain text.
 
@@ -244,6 +256,7 @@ class MultifidelityComparison:
 # --------------------------------------------------------------------------
 
 
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def mlblue_groups(models: int, *, max_size: int | None = None) -> Groups:
     """Return all non-empty model groups up to a size limit.
 
@@ -281,6 +294,11 @@ def mlblue_groups(models: int, *, max_size: int | None = None) -> Groups:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_groups(groups: Iterable[Iterable[int]], size: int) -> Groups:
     """Return validated model groups as sorted index tuples.
 
@@ -313,6 +331,8 @@ def _as_groups(groups: Iterable[Iterable[int]], size: int) -> Groups:
     return tuple(result)
 
 
+@_equation("EQ-MC-MF-009")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def _group_inverses(matrix: Matrix, groups: Groups) -> list[Matrix]:
     """Return ``C_k^-1`` for every group.
 
@@ -326,6 +346,8 @@ def _group_inverses(matrix: Matrix, groups: Groups) -> list[Matrix]:
     ]
 
 
+@_equation("EQ-MC-MF-009")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def _blue_solve(
     size: int,
     groups: Groups,
@@ -371,6 +393,11 @@ def _blue_solve(
     return full
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_group_counts(samples: Sequence[float], groups: Groups) -> list[float]:
     """Return validated non-negative group sample counts.
 
@@ -390,6 +417,8 @@ def _as_group_counts(samples: Sequence[float], groups: Groups) -> list[float]:
     return counts
 
 
+@_equation("EQ-MC-MF-009")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def mlblue_variance(
     covariance: Iterable[Iterable[object]],
     groups: Iterable[Iterable[int]],
@@ -430,6 +459,8 @@ def mlblue_variance(
     return _blue_solve(len(matrix), sets, _group_inverses(matrix, sets), counts)[0]
 
 
+@_equation("EQ-MC-MF-009")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def mlblue_estimate(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,
@@ -552,6 +583,8 @@ class _ShareProblem:
 
     __slots__ = ("size", "groups", "blocks", "floor", "last")
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def __init__(
         self, matrix: Matrix, groups: Groups, group_costs: Vector, floor: float
     ) -> None:
@@ -573,6 +606,8 @@ class _ShareProblem:
             )
         ]
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def evaluate(self, shares: Sequence[float]) -> tuple[float, list[float]]:
         """Return ``g(theta)`` and the sensitivities ``d_k = v' A_k v``.
 
@@ -599,6 +634,8 @@ class _ShareProblem:
             )
         return column[0], sensitivities
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 2", relation="background")
     def shares(self, point: Sequence[float]) -> list[float]:
         """Return ``theta_k = (1 - eps) z_k^2 / sum_j z_j^2 + eps / K``.
 
@@ -613,6 +650,8 @@ class _ShareProblem:
         scale = (1.0 - self.floor) / total
         return [scale * value * value + base for value in point]
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def _at(self, point: Vector) -> tuple[float, list[float]]:
         """Return :meth:`evaluate` at ``theta(z)``, remembering the last point.
 
@@ -628,6 +667,8 @@ class _ShareProblem:
             self.last = (key, self.evaluate(self.shares(key)))
         return self.last[1]
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def objective(self, point: Vector) -> float:
         """Return ``log g(theta(z))``.
 
@@ -640,6 +681,8 @@ class _ShareProblem:
             raise ValueError("the normalized variance is not positive")
         return math.log(value)
 
+    @_equation("EQ-MC-MF-010")
+    @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
     def gradient(self, point: Vector) -> list[float]:
         """Return the gradient of ``log g`` with respect to ``z``.
 
@@ -663,6 +706,9 @@ class _ShareProblem:
         ]
 
 
+@_equation("EQ-MC-MF-010")
+@_source("REF-CROCI-WILLCOX-WRIGHT-2023", where=None, relation="background")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def _solve_shares(
     problem: _ShareProblem, tolerance: float, max_restarts: int
 ) -> tuple[list[float], float, float, int, bool, str]:
@@ -737,6 +783,8 @@ def _solve_shares(
     return best_shares, best_value, best_bound, iterations, converged, message
 
 
+@_equation("EQ-MC-MF-010")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def _round_allocation(
     matrix: Matrix,
     groups: Groups,
@@ -870,6 +918,10 @@ def _round_allocation(
     return counts, current
 
 
+@_equation("EQ-MC-MF-009")
+@_equation("EQ-MC-MF-010")
+@_source("REF-CROCI-WILLCOX-WRIGHT-2023", where=None, relation="background")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def mlblue_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -989,6 +1041,14 @@ def mlblue_allocation(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-MF-011")
+@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016",
+    where="Section 3",
+    relation="background",
+)
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def compare_multifidelity_estimators(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],

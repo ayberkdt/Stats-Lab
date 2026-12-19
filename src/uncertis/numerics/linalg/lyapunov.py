@@ -63,6 +63,9 @@ from fractions import Fraction
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "discretize_linear_sde",
     "lyapunov_residual",
@@ -79,6 +82,7 @@ _TAYLOR_TERMS = 18
 _EPSILON = sys.float_info.epsilon
 
 
+@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
 def _magnitude(value: Number) -> Number:
     """Return ``|value|`` with the type of the value kept.
 
@@ -89,6 +93,11 @@ def _magnitude(value: Number) -> Number:
     return -value if value < 0 else value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _square(matrix: object, exact: bool, name: str) -> _Rows:
     """Validate a square matrix and return it in the requested arithmetic.
 
@@ -136,6 +145,13 @@ def _square(matrix: object, exact: bool, name: str) -> _Rows:
     return rows
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _total(terms: list[Number], exact: bool) -> Number:
     """Sum exactly, or with a compensated sum in floating point.
 
@@ -148,6 +164,12 @@ def _total(terms: list[Number], exact: bool) -> Number:
     return math.fsum(cast(list[float], terms))
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.12, Algorithm 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matmul(left: _Rows, right: _Rows, exact: bool) -> _Rows:
     """Return the product of two square matrices of one size.
 
@@ -166,6 +188,7 @@ def _matmul(left: _Rows, right: _Rows, exact: bool) -> _Rows:
     ]
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _freeze(matrix: _Rows) -> MatrixResult:
     """Return the matrix as a tuple of tuples.
 
@@ -176,6 +199,11 @@ def _freeze(matrix: _Rows) -> MatrixResult:
     return tuple(tuple(row) for row in matrix)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_symmetric(matrix: _Rows, name: str) -> None:
     """Raise unless the matrix equals its transpose exactly.
 
@@ -196,6 +224,8 @@ def _check_symmetric(matrix: _Rows, name: str) -> None:
                 )
 
 
+@_equation("EQ-LINALG-LTI-001")
+@_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
 def matrix_exponential(
     matrix: Sequence[Sequence[float | Fraction]], *, exact: bool = False
 ) -> MatrixResult:
@@ -275,6 +305,19 @@ def matrix_exponential(
     return _freeze(result)
 
 
+@_equation("EQ-LINALG-LTI-002")
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The cited edition formulates discrete-time transitions. No matching "
+        "exponential-integral discretization for the continuous-time SDE was "
+        "located."
+    ),
+)
+@_source("REF-VAN-LOAN-1978", where=None, relation="background")
 def discretize_linear_sde(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],
@@ -354,6 +397,7 @@ def discretize_linear_sde(
     return _freeze(transition), _freeze(noise)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _solve_linear(system: _Rows, rhs: list[Number], exact: bool) -> list[Number]:
     """Solve a square linear system by elimination with partial pivoting.
 
@@ -391,6 +435,27 @@ def _solve_linear(system: _Rows, rhs: list[Number], exact: bool) -> list[Number]
     return solution
 
 
+@_equation("EQ-LINALG-LTI-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 7.6, Algorithm 7.6.2 and pp. 398-400",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses the Lyapunov equation as a special case of the Sylvester "
+        "equation. The library uses its own linear-system reduction."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No continuous-time Lyapunov solver or matching equation-based "
+        "algorithm was located in this edition."
+    ),
+)
 def solve_continuous_lyapunov(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],
@@ -461,6 +526,17 @@ def solve_continuous_lyapunov(
     return _freeze(solution)
 
 
+@_equation("EQ-LINALG-LTI-003")
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The cited edition's discrete-time treatment does not establish this "
+        "continuous-time Lyapunov residual."
+    ),
+)
 def lyapunov_residual(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],
@@ -510,6 +586,8 @@ def lyapunov_residual(
     return worst
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _semidefinite_defect(matrix: _Rows, exact: bool) -> Number:
     """Return how far a symmetric matrix is from positive semidefinite.
 
@@ -545,6 +623,17 @@ def _semidefinite_defect(matrix: _Rows, exact: bool) -> Number:
     return Fraction(0) if exact else 0.0
 
 
+@_equation("EQ-LINALG-LTI-003")
+@_source(
+    "REF-SARKKA-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The cited edition does not give the stationary covariance equation for "
+        "the continuous-time diffusion used by this function."
+    ),
+)
 def stationary_covariance(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],

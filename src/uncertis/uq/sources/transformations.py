@@ -35,6 +35,8 @@ import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -82,6 +84,7 @@ class Transformation:
     output_dim: int | None = None
     description: str = ""
 
+    @_equation("EQ-MEAS-SRC-013")
     def __post_init__(self) -> None:
         """Validate the identifier and the declared dimensions.
 
@@ -111,6 +114,7 @@ class Transformation:
                 raise ValueError("dimensions must be positive integers")
 
     @property
+    @_equation("EQ-MEAS-SRC-013")
     def identifier(self) -> str:
         """Return ``"<name>@<version>"``.
 
@@ -123,6 +127,7 @@ class Transformation:
         """
         return f"{self.name}@{self.version}"
 
+    @_equation("EQ-MEAS-SRC-013")
     def _check_input(self, x: Sequence[float]) -> Vector:
         """Validate an input vector against the declared dimension.
 
@@ -149,6 +154,7 @@ class Transformation:
             )
         return values
 
+    @_equation("EQ-MEAS-SRC-013")
     def __call__(self, x: Sequence[float]) -> Vector:
         """Evaluate the map.
 
@@ -178,6 +184,7 @@ class Transformation:
             )
         return out
 
+    @_equation("EQ-MEAS-SRC-013")
     def jacobian_at(self, x: Sequence[float]) -> Matrix:
         """Evaluate the Jacobian matrix ``J[i][j] = df_i/dx_j``.
 
@@ -216,6 +223,7 @@ class TransformationRegistry:
 
     """
 
+    @_equation("EQ-MEAS-SRC-013")
     def __init__(self) -> None:
         """Create an empty registry.
 
@@ -225,6 +233,7 @@ class TransformationRegistry:
         """
         self._items: dict[str, Transformation] = {}
 
+    @_equation("EQ-MEAS-SRC-013")
     def register(self, transformation: Transformation) -> Transformation:
         """Add a transformation.
 
@@ -251,6 +260,7 @@ class TransformationRegistry:
         self._items[key] = transformation
         return transformation
 
+    @_equation("EQ-MEAS-SRC-013")
     def get(self, identifier: str) -> Transformation:
         """Return the transformation of an identifier.
 
@@ -275,6 +285,7 @@ class TransformationRegistry:
                 f"unknown transformation identifier {identifier!r}; known: {known}"
             ) from None
 
+    @_equation("EQ-MEAS-SRC-013")
     def __contains__(self, identifier: object) -> bool:
         """Return whether an identifier is registered.
 
@@ -290,6 +301,7 @@ class TransformationRegistry:
         """
         return identifier in self._items
 
+    @_equation("EQ-MEAS-SRC-013")
     def __len__(self) -> int:
         """Return the number of registered transformations.
 
@@ -302,6 +314,7 @@ class TransformationRegistry:
         """
         return len(self._items)
 
+    @_equation("EQ-MEAS-SRC-013")
     def identifiers(self) -> tuple[str, ...]:
         """Return the registered identifiers in sorted order.
 
@@ -314,6 +327,7 @@ class TransformationRegistry:
         """
         return tuple(sorted(self._items))
 
+    @_equation("EQ-MEAS-SRC-013")
     def latest(self, name: str) -> Transformation:
         """Return the highest registered version of a name.
 
@@ -335,6 +349,7 @@ class TransformationRegistry:
             raise ValueError(f"unknown transformation name {name!r}")
         return max(versions, key=lambda t: t.version)
 
+    @_equation("EQ-MEAS-SRC-013")
     def catalogue(self) -> list[dict[str, object]]:
         """Return the serialisable catalogue: identifier, shape, description.
 
@@ -356,6 +371,13 @@ class TransformationRegistry:
             for key in sorted(self._items)
         ]
 
+    @_equation("EQ-MEAS-SRC-013")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def fingerprint(self) -> str:
         """Return the SHA-256 of the canonical catalogue text.
 
@@ -374,6 +396,7 @@ class TransformationRegistry:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@_equation("EQ-MEAS-SRC-013")
 def _positive(x: Sequence[float], name: str) -> None:
     """Refuse a non-positive component.
 
@@ -392,6 +415,7 @@ def _positive(x: Sequence[float], name: str) -> None:
         raise ValueError(f"{name} needs positive inputs")
 
 
+@_equation("EQ-MEAS-SRC-013")
 def _diag(values: Sequence[float]) -> Matrix:
     """Return a diagonal matrix.
 
@@ -411,6 +435,17 @@ def _diag(values: Sequence[float]) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-SRC-013")
+@_source(
+    "REF-JCGM-102-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The publication supplies measurement models and propagation rules; "
+        "this software registry is a local API design."
+    ),
+)
 def default_transformations() -> TransformationRegistry:
     """Return a new registry holding the built-in catalogue (derived here).
 

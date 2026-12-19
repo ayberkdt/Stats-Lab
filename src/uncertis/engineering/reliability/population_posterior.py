@@ -27,6 +27,8 @@ import operator
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector
 from uncertis.uq.surrogates import (
     GaussianProcessRegression,
@@ -57,6 +59,7 @@ class PopulationPosterior(Protocol):
     """
 
     @property
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def population(self) -> Sequence[Vector]:
         """Return the candidate points.
 
@@ -67,6 +70,7 @@ class PopulationPosterior(Protocol):
         ...
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def means(self) -> Sequence[float]:
         """Return the predictive means over the population.
 
@@ -77,6 +81,7 @@ class PopulationPosterior(Protocol):
         ...
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def variances(self) -> Sequence[float]:
         """Return the predictive variances over the population.
 
@@ -87,6 +92,7 @@ class PopulationPosterior(Protocol):
         ...
 
     @property
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def training_points(self) -> Sequence[Vector]:
         """Return the inputs the posterior is conditioned on.
 
@@ -96,6 +102,7 @@ class PopulationPosterior(Protocol):
         """
         ...
 
+    @_equation("EQ-SUR-GP-003")
     def add_training(self, point: Sequence[float], value: float) -> None:
         """Condition on one more observation and update the population.
 
@@ -105,6 +112,7 @@ class PopulationPosterior(Protocol):
         """
         ...
 
+    @_equation("EQ-SUR-GP-003")
     def add_population(self, points: Sequence[Sequence[float]]) -> None:
         """Append candidate points with their predictions.
 
@@ -114,6 +122,7 @@ class PopulationPosterior(Protocol):
         """
         ...
 
+    @_equation("EQ-SUR-GP-003")
     def replace_population(self, points: Sequence[Sequence[float]]) -> None:
         """Drop the current candidates and predict at ``points`` instead.
 
@@ -166,6 +175,12 @@ class GaussianProcessPopulationPosterior:
 
     """
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def __init__(
         self,
         surrogate: GaussianProcessRegression,
@@ -205,6 +220,7 @@ class GaussianProcessPopulationPosterior:
         self.add_population(population)
 
     @property
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def population(self) -> list[Vector]:
         """Return the candidate points.
 
@@ -215,6 +231,7 @@ class GaussianProcessPopulationPosterior:
         return self._population
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def means(self) -> list[float]:
         """Return the predictive means ``mu`` over the population.
 
@@ -225,6 +242,7 @@ class GaussianProcessPopulationPosterior:
         return self.mu
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def variances(self) -> list[float]:
         """Return the predictive variances ``sigma^2`` over the population.
 
@@ -235,6 +253,7 @@ class GaussianProcessPopulationPosterior:
         return self.var
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def training_points(self) -> list[Vector]:
         """Return the inputs the posterior is conditioned on.
 
@@ -244,6 +263,9 @@ class GaussianProcessPopulationPosterior:
         """
         return self.training
 
+    @_equation("EQ-SUR-GP-001")
+    @_equation("EQ-SUR-GP-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def covariance(self, left: Vector, right: Vector) -> float:
         """Return the standardized-unit kernel ``k`` between two inputs.
 
@@ -254,6 +276,7 @@ class GaussianProcessPopulationPosterior:
         """
         return kernel_value(self.kernel, left, right, self.scales, self.signal)
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def _solve(self, column: Sequence[float]) -> list[float]:
         """Return ``L^-1 column`` by forward substitution (``fsum`` sums).
 
@@ -269,6 +292,8 @@ class GaussianProcessPopulationPosterior:
             )
         return solution
 
+    @_equation("EQ-SUR-GP-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def _extend_training(
         self, point: Sequence[float], value: float
     ) -> tuple[list[float], float]:
@@ -289,6 +314,13 @@ class GaussianProcessPopulationPosterior:
         self.training.append(point)
         return w, pivot
 
+    @_equation("EQ-REL-AKMCS-001")
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def add_training(self, point: Sequence[float], value: float) -> None:
         """Condition on one more observation and update the population.
 
@@ -309,6 +341,12 @@ class GaussianProcessPopulationPosterior:
             self.mu[index] += scale * entry * z_new
             self.var[index] -= scale * scale * entry * entry
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def add_population(self, points: Sequence[Sequence[float]]) -> None:
         """Append population points with their full posterior state.
 
@@ -327,6 +365,12 @@ class GaussianProcessPopulationPosterior:
                 scale * scale * (self.signal - math.fsum(map(operator.mul, v, v)))
             )
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def replace_population(
         self, points: Sequence[Sequence[float]], *, reuse: bool = False
     ) -> None:
@@ -391,6 +435,7 @@ class SurrogatePopulationPosterior:
 
     """
 
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def __init__(
         self,
         factory: SurrogateFactory,
@@ -429,6 +474,7 @@ class SurrogatePopulationPosterior:
         self.add_population(population)
 
     @staticmethod
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def _checked(surrogate: object) -> ProbabilisticSurrogate:
         """Return ``surrogate`` after checking the probabilistic interface.
 
@@ -442,6 +488,7 @@ class SurrogatePopulationPosterior:
             )
         return surrogate
 
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def _refit(self, previous: ProbabilisticSurrogate | None) -> ProbabilisticSurrogate:
         """Call the factory on the current training set.
 
@@ -452,6 +499,7 @@ class SurrogatePopulationPosterior:
         self.fits += 1
         return self._checked(self.factory(self.training, self.values, previous))
 
+    @_equation("EQ-SUR-GP-003")
     def _predict(self, point: Vector) -> tuple[float, float]:
         """Return a validated ``(mean, variance)`` with the variance floored at 0.
 
@@ -466,6 +514,7 @@ class SurrogatePopulationPosterior:
         return mean, max(variance, 0.0)
 
     @property
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def population(self) -> list[Vector]:
         """Return the candidate points.
 
@@ -476,6 +525,7 @@ class SurrogatePopulationPosterior:
         return self._population
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def means(self) -> list[float]:
         """Return the predictive means over the population.
 
@@ -486,6 +536,7 @@ class SurrogatePopulationPosterior:
         return self.mu
 
     @property
+    @_equation("EQ-SUR-GP-003")
     def variances(self) -> list[float]:
         """Return the predictive variances over the population.
 
@@ -496,6 +547,7 @@ class SurrogatePopulationPosterior:
         return self.var
 
     @property
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def training_points(self) -> list[Vector]:
         """Return the training inputs.
 
@@ -505,6 +557,8 @@ class SurrogatePopulationPosterior:
         """
         return self.training
 
+    @_equation("EQ-SUR-GP-003")
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def add_training(self, point: Sequence[float], value: float) -> None:
         """Append one observation, refit, and re-predict the population.
 
@@ -518,6 +572,7 @@ class SurrogatePopulationPosterior:
         for index, x in enumerate(self._population):
             self.mu[index], self.var[index] = self._predict(x)
 
+    @_equation("EQ-SUR-GP-003")
     def add_population(self, points: Sequence[Sequence[float]]) -> None:
         """Append candidate points with their predictions.
 
@@ -532,6 +587,7 @@ class SurrogatePopulationPosterior:
             self.mu.append(mean)
             self.var.append(variance)
 
+    @_equation("EQ-SUR-GP-003")
     def replace_population(self, points: Sequence[Sequence[float]]) -> None:
         """Drop the candidates and predict at ``points``, keeping the training set.
 

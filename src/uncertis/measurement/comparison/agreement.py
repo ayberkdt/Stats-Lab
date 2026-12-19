@@ -17,6 +17,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.descriptive.descriptive import (
     _corrected_cross_sum,
@@ -34,6 +36,7 @@ __all__ = [
 ]
 
 
+@_source("REF-BLAND-ALTMAN-1986", where=None, relation="background")
 def _pairs(
     a: Sequence[float], b: Sequence[float], minimum: int
 ) -> tuple[list[float], list[float]]:
@@ -64,6 +67,8 @@ def _pairs(
     return xs, ys
 
 
+@_equation("EQ-MEAS-AGR-002")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
 def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float | None:
     """Return Pearson's correlation of two paired finite samples.
 
@@ -94,6 +99,7 @@ def _correlation(xs: Sequence[float], ys: Sequence[float]) -> float | None:
     return max(-1.0, min(1.0, cross / (math.sqrt(x_total) * math.sqrt(y_total))))
 
 
+@_equation("EQ-MEAS-AGR-001")
 def _differences(xs: Sequence[float], ys: Sequence[float]) -> list[float]:
     """Return the paired differences ``x - y``.
 
@@ -119,6 +125,7 @@ def _differences(xs: Sequence[float], ys: Sequence[float]) -> list[float]:
     return diffs
 
 
+@_equation("EQ-MEAS-AGR-001")
 def _ldexp(value: float, exponent: int, what: str) -> float:
     """Return ``value * 2**exponent`` or refuse if it is not representable.
 
@@ -143,6 +150,7 @@ def _ldexp(value: float, exponent: int, what: str) -> float:
         raise ValueError(f"{what} is not representable as a float") from None
 
 
+@_equation("EQ-MEAS-AGR-002")
 def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return Pearson's correlation of two paired samples.
 
@@ -170,6 +178,8 @@ def pearson_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     return value
 
 
+@_equation("EQ-MEAS-AGR-002")
+@_source("REF-LIN-1989", where=None, relation="background")
 def concordance_correlation(a: Sequence[float], b: Sequence[float]) -> float:
     """Return Lin's concordance correlation coefficient (moment estimator).
 
@@ -252,6 +262,8 @@ class BlandAltman:
     trend_residual_sd: float
     trend_slope_se: float
 
+    @_equation("EQ-MEAS-AGR-001")
+    @_source("REF-POSSOLO-2015", where="Example E31", relation="background")
     def conversion(self) -> tuple[float, float, float]:
         """Solve the trend line for ``a`` as a function of ``b``.
 
@@ -281,6 +293,8 @@ class BlandAltman:
         )
 
 
+@_equation("EQ-MEAS-AGR-001")
+@_source("REF-BLAND-ALTMAN-1986", where=None, relation="background")
 def bland_altman(
     a: Sequence[float],
     b: Sequence[float],

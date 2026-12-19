@@ -42,6 +42,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.engineering.systems.bdd import BDD
 from uncertis.engineering.systems.components import ComponentModel
@@ -57,6 +59,7 @@ from uncertis.engineering.systems.structure import (
 )
 
 
+@_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
 def _phase_namer(phase: int) -> Callable[[str], str]:
     """Return ``component -> "<component>#<phase>"``.
 
@@ -96,6 +99,11 @@ class Phase:
     duration: float
     structure: Expression
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -177,6 +185,7 @@ class PhasedMission:
 
     """
 
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def __init__(
         self,
         phases: Sequence[Phase],
@@ -245,6 +254,7 @@ class PhasedMission:
         self._cumulative = tuple(cumulative)
 
     @property
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def phases(self) -> tuple[Phase, ...]:
         """Return the phases in mission order.
 
@@ -255,6 +265,7 @@ class PhasedMission:
         return self._phases
 
     @property
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def components(self) -> tuple[str, ...]:
         """Return the components used by at least one phase.
 
@@ -265,6 +276,8 @@ class PhasedMission:
         return self._components
 
     @property
+    @_source("REF-BRYANT-1986", where=None, relation="background")
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def bdd(self) -> BDD:
         """Return the mission BDD (variables ``"<component>#<phase>"``).
 
@@ -275,6 +288,7 @@ class PhasedMission:
         return self._bdd
 
     @property
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def mission_root(self) -> int:
         """Return the BDD node of ``AND_j phi_j(x_{., j})``.
 
@@ -284,6 +298,8 @@ class PhasedMission:
         """
         return self._cumulative[-1]
 
+    @_equation("EQ-SYS-PMS-001")
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def phase_of_failure(self, component: str) -> tuple[float, ...]:
         """Return ``P(K = 1), ..., P(K = J), P(K = J + 1)`` for a component.
 
@@ -338,6 +354,8 @@ class PhasedMission:
         result.append(previous_r)
         return tuple(result)
 
+    @_equation("EQ-SYS-PMS-001")
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def _probability(
         self, root: int, laws: Mapping[str, Sequence[float]]
     ) -> tuple[float, float]:
@@ -371,6 +389,8 @@ class PhasedMission:
             zero[node] = math.fsum(hits_zero)
         return min(1.0, one[root]), min(1.0, zero[root])
 
+    @_equation("EQ-SYS-PMS-001")
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def evaluate(self) -> PhasedMissionResult:
         """Return the exact mission reliability and per-phase diagnostics.
 
@@ -411,6 +431,8 @@ class PhasedMission:
             phase_failure_probability=tuple(failures),
         )
 
+    @_equation("EQ-SYS-PMS-001")
+    @_source("REF-ZANG-SUN-TRIVEDI-1999", where=None, relation="background")
     def reliability(self) -> float:
         """Return the exact mission success probability.
 

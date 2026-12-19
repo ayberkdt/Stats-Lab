@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.units import unit as lookup_unit
 from uncertis.measurement.data.limits import (
@@ -79,6 +81,7 @@ class IndicationRecord:
     line: int = 0
 
     @property
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def is_complete(self) -> bool:
         """Return whether the indication is present and the status is ``ok``.
 
@@ -108,6 +111,7 @@ class IndicationTable:
     records: tuple[IndicationRecord, ...]
     source: str = "<text>"
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def complete(self) -> tuple[IndicationRecord, ...]:
         """Return the records with an indication and status ``ok``.
 
@@ -121,6 +125,7 @@ class IndicationTable:
         """
         return tuple(r for r in self.records if r.is_complete)
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def excluded(self) -> tuple[IndicationRecord, ...]:
         """Return the records that are missing or flagged, with their reason kept.
 
@@ -134,6 +139,7 @@ class IndicationTable:
         """
         return tuple(r for r in self.records if not r.is_complete)
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def content_hash(self) -> str:
         """Return the SHA-256 of the records in canonical JSON.
 
@@ -162,6 +168,8 @@ class IndicationTable:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@_equation("EQ-MEAS-QC-008")
+@_source("REF-JCGM-200-2012", where="entry 4.1", relation="background")
 def read_indications_csv(
     data: str | Path,
     *,
@@ -256,6 +264,7 @@ def read_indications_csv(
     return IndicationTable(tuple(records), where)
 
 
+@_equation("EQ-MEAS-QC-008")
 def _limit_error(error: csv.Error, line: int) -> Exception:
     """Translate a CSV parser error into a limit error or ``ValueError``.
 
@@ -276,6 +285,7 @@ def _limit_error(error: csv.Error, line: int) -> Exception:
     return ValueError(f"line {line}: malformed CSV: {error}")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _limited_rows(reader: csv.DictReader[str]) -> Iterator[dict[str | Any, Any]]:
     """Yield the rows of a reader, translating parser errors.
 
@@ -304,6 +314,7 @@ def _limited_rows(reader: csv.DictReader[str]) -> Iterator[dict[str | Any, Any]]
         yield row
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_columns(header: Sequence[str], limits: ResourceLimits, line: int) -> None:
     """Refuse a header with too many or too long column names.
 
@@ -327,6 +338,7 @@ def _check_columns(header: Sequence[str], limits: ResourceLimits, line: int) -> 
         raise ResourceLimitError(f"line {line}: a column name exceeds the field limit")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_row(row: dict[Any, Any], limits: ResourceLimits, line: int) -> None:
     """Refuse a row with too many cells or an overlong field.
 
@@ -353,6 +365,7 @@ def _check_row(row: dict[Any, Any], limits: ResourceLimits, line: int) -> None:
             )
 
 
+@_source("REF-JCGM-200-2012", where="entry 4.1", relation="background")
 def records_to_csv(records: Sequence[IndicationRecord]) -> str:
     """Write records back to CSV text with every column.
 

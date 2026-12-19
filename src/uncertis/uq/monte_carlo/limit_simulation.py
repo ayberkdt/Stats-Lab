@@ -23,12 +23,19 @@ import random
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 
 Sampler = Callable[[random.Random], float]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_integer(value: object, *, name: str) -> int:
     """Validate a positive integer.
 
@@ -52,6 +59,11 @@ def _positive_integer(value: object, *, name: str) -> int:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sizes(values: Iterable[int]) -> tuple[int, ...]:
     """Validate and sort distinct positive checkpoint sizes.
 
@@ -93,6 +105,18 @@ class WeakLawPoint:
     standard_error: float
 
 
+@_equation("EQ-LIM-009")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.1, Theorem 5.5.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the decay of deviation probability in the weak law. Repeated "
+        "simulation at selected sample sizes is local."
+    ),
+)
+@_source("REF-WASSERMAN-2004", where="Chapter 5", relation="background")
 def simulate_weak_law(
     sampler: Sampler,
     mean: float,
@@ -177,6 +201,18 @@ class RunningMeanPaths:
     standard_errors: tuple[float, ...]
 
 
+@_equation("EQ-LIM-009")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.2, Theorem 5.5.9",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives almost-sure convergence of independent sample averages. "
+        "Trajectory simulation and display are local."
+    ),
+)
+@_source("REF-WASSERMAN-2004", where="Chapter 5", relation="background")
 def simulate_running_means(
     sampler: Sampler,
     mean: float,
@@ -269,6 +305,19 @@ class CLTSimulation:
     sampling_scale: float
 
 
+@_equation("EQ-LIM-009")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.3, Theorem 5.5.14",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the standard normal limit. Estimating its finite-sample distance "
+        "by a Monte Carlo empirical CDF is local."
+    ),
+)
+@_source("REF-DVORETZKY-KIEFER-WOLFOWITZ-1956", where=None, relation="background")
+@_source("REF-MASSART-1990", where=None, relation="background")
 def simulate_clt_distance(
     sampler: Sampler,
     mean: float,

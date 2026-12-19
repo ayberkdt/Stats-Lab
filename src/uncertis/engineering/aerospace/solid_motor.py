@@ -73,6 +73,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import SUMMERFIELD_RATIO
 from uncertis.numerics.ode.fixed_step import (
@@ -131,6 +133,7 @@ class NozzleFlowWarning(UserWarning):
 # --------------------------------------------------------------------------
 
 
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _positive(value: object, name: str) -> float:
     """Return a finite strictly positive float.
 
@@ -155,6 +158,7 @@ def _positive(value: object, name: str) -> float:
     return number
 
 
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _non_negative(value: object, name: str) -> float:
     """Return a finite non-negative float.
 
@@ -179,6 +183,8 @@ def _non_negative(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-SRM-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _require_exponent(exponent: object) -> float:
     """Return a burn-rate exponent in ``[0, 1)`` or refuse it.
 
@@ -208,6 +214,8 @@ def _require_exponent(exponent: object) -> float:
     return n
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _require_gamma(gamma: object) -> float:
     """Return a specific-heat ratio ``gamma > 1`` or refuse it.
 
@@ -236,6 +244,8 @@ def _require_gamma(gamma: object) -> float:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-SRM-001")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def burn_rate_coefficient(
     coefficient: float,
     temperature_sensitivity: float,
@@ -277,6 +287,8 @@ def burn_rate_coefficient(
     return a0 * math.exp(exponent)
 
 
+@_equation("EQ-AERO-SRM-001")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def burn_rate(
     pressure: float,
     coefficient: float,
@@ -314,6 +326,8 @@ def burn_rate(
     return float(a * (p / p_ref) ** n)
 
 
+@_equation("EQ-AERO-SRM-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def klemmung(burning_area: float, throat_area: float) -> float:
     """Return the ratio ``Kn = A_b / A_t`` of burning area to throat area.
 
@@ -340,6 +354,8 @@ def klemmung(burning_area: float, throat_area: float) -> float:
     )
 
 
+@_equation("EQ-AERO-SRM-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def equilibrium_pressure(
     coefficient: float,
     exponent: float,
@@ -394,6 +410,8 @@ def equilibrium_pressure(
     return result
 
 
+@_equation("EQ-AERO-SRM-003")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def chamber_rt(characteristic_velocity: float, gamma: float) -> float:
     """Return ``R T_c = (c* Gamma(gamma))^2`` of the combustion gas.
 
@@ -425,6 +443,8 @@ def chamber_rt(characteristic_velocity: float, gamma: float) -> float:
     return (c_star * _vandenkerckhove(g)) ** 2
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _vandenkerckhove(gamma: float) -> float:
     """Return ``Gamma(gamma)``, the Vandenkerckhove function of a perfect gas.
 
@@ -449,6 +469,7 @@ def _vandenkerckhove(gamma: float) -> float:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-SRM-006")
 def _log_area_ratio(mach: float, gamma: float) -> float:
     """Return ``ln(A / A*)`` of isentropic flow at Mach number ``mach``.
 
@@ -469,6 +490,8 @@ def _log_area_ratio(mach: float, gamma: float) -> float:
     )
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def exit_mach_number(gamma: float, expansion_ratio: float) -> float:
     """Return the supersonic exit Mach number of a nozzle of area ratio ``eps``.
 
@@ -503,6 +526,7 @@ def exit_mach_number(gamma: float, expansion_ratio: float) -> float:
 
 
 @lru_cache(maxsize=512)
+@_equation("EQ-AERO-SRM-006")
 def _exit_mach(gamma: float, eps: float) -> float:
     """Return the cached supersonic root of the area-Mach relation.
 
@@ -539,6 +563,8 @@ def _exit_mach(gamma: float, eps: float) -> float:
     return result.root
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def exit_pressure_ratio(gamma: float, expansion_ratio: float) -> float:
     """Return ``p_e / p_c`` of the isentropic nozzle of area ratio ``eps``.
 
@@ -567,6 +593,7 @@ def exit_pressure_ratio(gamma: float, expansion_ratio: float) -> float:
     return _nozzle_terms(_require_gamma(gamma), _eps_checked(expansion_ratio))[0]
 
 
+@_equation("EQ-AERO-SRM-006")
 def _eps_checked(expansion_ratio: object) -> float:
     """Return a validated expansion ratio ``eps >= 1``.
 
@@ -591,6 +618,8 @@ def _eps_checked(expansion_ratio: object) -> float:
 
 
 @lru_cache(maxsize=512)
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _nozzle_terms(gamma: float, eps: float) -> tuple[float, float]:
     """Return ``(p_e / p_c, C_F momentum term)`` of a nozzle of area ratio ``eps``.
 
@@ -614,6 +643,8 @@ def _nozzle_terms(gamma: float, eps: float) -> tuple[float, float]:
     return pi_e, momentum
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def ideal_thrust_coefficient(
     gamma: float,
     expansion_ratio: float,
@@ -661,6 +692,8 @@ def ideal_thrust_coefficient(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-SRM-004")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _classify(values: Sequence[float], tolerance: float) -> str:
     """Classify a burning-area history as neutral, progressive or regressive.
 
@@ -715,6 +748,8 @@ class GrainGeometry(ABC):
 
     @property
     @abstractmethod
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def web(self) -> float:
         """Return the web thickness: the web burned at burn-out, in m.
 
@@ -724,6 +759,8 @@ class GrainGeometry(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def burning_area(self, web_burned: float) -> float:
         """Return the burning area ``A_b(e)`` in m2.
 
@@ -745,6 +782,8 @@ class GrainGeometry(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def propellant_volume(self, web_burned: float) -> float:
         """Return the remaining propellant volume ``V_p(e)`` in m3.
 
@@ -764,6 +803,8 @@ class GrainGeometry(ABC):
 
         """
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def classification(self, *, tolerance: float = 0.02, samples: int = 201) -> str:
         """Classify the burning-area history over the web.
 
@@ -799,6 +840,7 @@ class GrainGeometry(ABC):
         values = [self.burning_area(web * i / (samples - 1)) for i in range(samples)]
         return _classify(values, tol)
 
+    @_equation("EQ-AERO-SRM-004")
     def _checked(self, web_burned: object) -> float:
         """Return a validated web burned.
 
@@ -845,6 +887,7 @@ class TubularGrain(GrainGeometry):
     length: float
     outer_burning: bool = False
 
+    @_equation("EQ-AERO-SRM-004")
     def __post_init__(self) -> None:
         """Validate the dimensions.
 
@@ -867,6 +910,7 @@ class TubularGrain(GrainGeometry):
         object.__setattr__(self, "outer_burning", bool(self.outer_burning))
 
     @property
+    @_equation("EQ-AERO-SRM-004")
     def web(self) -> float:
         """Return the web thickness in m.
 
@@ -877,6 +921,8 @@ class TubularGrain(GrainGeometry):
         full = self.outer_radius - self.inner_radius
         return 0.5 * full if self.outer_burning else full
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def burning_area(self, web_burned: float) -> float:
         """Return ``A_b(e)`` in m2.
 
@@ -905,6 +951,8 @@ class TubularGrain(GrainGeometry):
             return 2.0 * math.pi * self.length * (self.inner_radius + self.outer_radius)
         return 2.0 * math.pi * (self.inner_radius + e) * self.length
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def propellant_volume(self, web_burned: float) -> float:
         """Return ``V_p(e)`` in m3.
 
@@ -952,6 +1000,7 @@ class EndBurningGrain(GrainGeometry):
     radius: float
     length: float
 
+    @_equation("EQ-AERO-SRM-004")
     def __post_init__(self) -> None:
         """Validate the dimensions.
 
@@ -967,6 +1016,7 @@ class EndBurningGrain(GrainGeometry):
         object.__setattr__(self, "length", _positive(self.length, "length"))
 
     @property
+    @_equation("EQ-AERO-SRM-004")
     def web(self) -> float:
         """Return the web thickness (the grain length) in m.
 
@@ -976,6 +1026,8 @@ class EndBurningGrain(GrainGeometry):
         """
         return self.length
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def burning_area(self, web_burned: float) -> float:
         """Return ``A_b = pi R^2`` in m2 (zero beyond the web).
 
@@ -999,6 +1051,8 @@ class EndBurningGrain(GrainGeometry):
         e = self._checked(web_burned)
         return 0.0 if e > self.length else math.pi * self.radius**2
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def propellant_volume(self, web_burned: float) -> float:
         """Return ``V_p = pi R^2 (L - e)`` in m3 (zero beyond the web).
 
@@ -1051,6 +1105,7 @@ class BatesGrain(GrainGeometry):
     segment_length: float
     segments: int = 1
 
+    @_equation("EQ-AERO-SRM-004")
     def __post_init__(self) -> None:
         """Validate the dimensions and the segment count.
 
@@ -1078,6 +1133,7 @@ class BatesGrain(GrainGeometry):
         object.__setattr__(self, "segment_length", length)
 
     @property
+    @_equation("EQ-AERO-SRM-004")
     def web(self) -> float:
         """Return ``min((D - d_0) / 2, L / 2)`` in m.
 
@@ -1090,6 +1146,8 @@ class BatesGrain(GrainGeometry):
             0.5 * self.segment_length,
         )
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def burning_area(self, web_burned: float) -> float:
         """Return ``A_b(e)`` of all segments in m2 (zero beyond the web).
 
@@ -1120,6 +1178,8 @@ class BatesGrain(GrainGeometry):
         ends = 0.5 * math.pi * (self.outer_diameter**2 - u * u)
         return self.segments * (bore + ends)
 
+    @_equation("EQ-AERO-SRM-004")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def propellant_volume(self, web_burned: float) -> float:
         """Return ``V_p(e)`` of all segments in m3 (zero beyond the web).
 
@@ -1202,6 +1262,8 @@ class SolidMotorParameters:
     erosion_rate: float = 0.0
     ambient_pressure: float = 101325.0
 
+    @_equation("EQ-AERO-SRM-001")
+    @_equation("EQ-AERO-SRM-002")
     def __post_init__(self) -> None:
         """Validate every field.
 
@@ -1248,6 +1310,8 @@ class SolidMotorParameters:
             object.__setattr__(self, name, value)
 
     @property
+    @_equation("EQ-AERO-SRM-001")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def effective_coefficient(self) -> float:
         """Return ``a(T)`` at the initial grain temperature, in m/s.
 
@@ -1265,6 +1329,8 @@ class SolidMotorParameters:
             self.reference_temperature,
         )
 
+    @_equation("EQ-AERO-SRM-005")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def throat_area(self, time: float = 0.0) -> float:
         """Return the throat area ``pi (d_t / 2 + epsilon t)^2`` in m2.
 
@@ -1290,6 +1356,8 @@ class SolidMotorParameters:
         return math.pi * radius * radius
 
     @property
+    @_equation("EQ-AERO-SRM-006")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def exit_area(self) -> float:
         """Return the fixed nozzle exit area ``eps_0 A_t(0)`` in m2.
 
@@ -1302,6 +1370,8 @@ class SolidMotorParameters:
         """
         return self.expansion_ratio * self.throat_area(0.0)
 
+    @_equation("EQ-AERO-SRM-002")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def equilibrium_pressure(self, burning_area: float, time: float = 0.0) -> float:
         """Return the quasi-steady pressure for a burning area at ``time``.
 
@@ -1392,6 +1462,8 @@ class SolidMotorResult:
     flow_warnings: tuple[str, ...] = ()
 
     @property
+    @_equation("EQ-AERO-SRM-007")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def specific_impulse(self) -> float:
         """Return ``I_sp = I_t / (m_p g_0)`` in s.
 
@@ -1423,6 +1495,7 @@ class _Motor:
 
     """
 
+    @_equation("EQ-AERO-SRM-003")
     def __init__(
         self, grain: GrainGeometry, parameters: SolidMotorParameters, dilatation: bool
     ) -> None:
@@ -1457,6 +1530,7 @@ class _Motor:
                 f"({self.initial_volume!r} m3)"
             )
 
+    @_equation("EQ-AERO-SRM-005")
     def throat(self, time: float) -> float:
         """Return the eroded throat area in m2 without re-validating.
 
@@ -1467,6 +1541,7 @@ class _Motor:
         radius = self.throat_radius + self.erosion * time
         return math.pi * radius * radius
 
+    @_equation("EQ-AERO-SRM-002")
     def equilibrium(self, area: float, time: float) -> float:
         """Return the quasi-steady pressure of [EQ-AERO-SRM-002] in Pa.
 
@@ -1478,6 +1553,7 @@ class _Motor:
             (self.pressure_factor * area / self.throat(time)) ** self.pressure_power
         )
 
+    @_equation("EQ-AERO-SRM-003")
     def free_volume(self, web_burned: float) -> float:
         """Return the free gas volume ``V_c - V_p(e)`` in m3.
 
@@ -1487,6 +1563,8 @@ class _Motor:
         """
         return self.params.chamber_volume - self.grain.propellant_volume(web_burned)
 
+    @_equation("EQ-AERO-SRM-001")
+    @_equation("EQ-AERO-SRM-002")
     def quasi_rhs(self, time: float, state: Sequence[float]) -> tuple[float]:
         """Return ``de/dt = r(p_eq(e, t))`` for the state ``[e]``.
 
@@ -1499,6 +1577,7 @@ class _Motor:
         pressure = self.equilibrium(area, time)
         return (self.coefficient * (pressure / self.p_ref) ** self.exponent,)
 
+    @_equation("EQ-AERO-SRM-004")
     def burnout_quasi(self, time: float, state: Sequence[float]) -> float:
         """Return the remaining web ``w - e`` (event at burn-out).
 
@@ -1508,6 +1587,8 @@ class _Motor:
         """
         return self.web - state[0]
 
+    @_equation("EQ-AERO-SRM-001")
+    @_equation("EQ-AERO-SRM-003")
     def transient_rhs(self, time: float, state: Sequence[float]) -> tuple[float, float]:
         """Return ``(dp/dt, de/dt)`` of the gas mass balance for ``[p, e]``.
 
@@ -1529,6 +1610,7 @@ class _Motor:
             slope -= pressure * area * rate / volume
         return (slope, rate)
 
+    @_equation("EQ-AERO-SRM-004")
     def burnout_transient(self, time: float, state: Sequence[float]) -> float:
         """Return the remaining web ``w - e`` for the state ``[p, e]``.
 
@@ -1538,6 +1620,7 @@ class _Motor:
         """
         return self.web - state[1]
 
+    @_equation("EQ-AERO-SRM-003")
     def tail_rhs(self, time: float, state: Sequence[float]) -> tuple[float]:
         """Return ``dp/dt`` after burn-out (no generation, constant volume).
 
@@ -1550,6 +1633,7 @@ class _Motor:
         return (-rate * state[0],)
 
 
+@_equation("EQ-AERO-SRM-006")
 def _nozzle_state(
     parameters: SolidMotorParameters, throat_area: float
 ) -> tuple[float, float, float]:
@@ -1573,6 +1657,7 @@ def _nozzle_state(
     return pi_e, momentum, eps
 
 
+@_equation("EQ-AERO-SRM-006")
 def _thrust(parameters: SolidMotorParameters, pressure: float, time: float) -> float:
     """Return the ideal thrust ``C_F p A_t`` in N.
 
@@ -1594,6 +1679,7 @@ def _thrust(parameters: SolidMotorParameters, pressure: float, time: float) -> f
     return area * (pressure * coefficient - eps * parameters.ambient_pressure)
 
 
+@_equation("EQ-AERO-SRM-007")
 def _trapezoid(times: Sequence[float], values: Sequence[float]) -> float:
     """Return the trapezoid-rule integral of ``values`` over ``times``.
 
@@ -1614,6 +1700,7 @@ def _trapezoid(times: Sequence[float], values: Sequence[float]) -> float:
     )
 
 
+@_equation("EQ-AERO-SRM-003")
 def _tail_step(motor: _Motor, time: float) -> float:
     """Return a stable tail-off step: a quarter of the chamber emptying time.
 
@@ -1636,6 +1723,8 @@ def _tail_step(motor: _Motor, time: float) -> float:
     return 0.25 * tau
 
 
+@_equation("EQ-AERO-SRM-006")
+@_equation("EQ-AERO-SRM-007")
 def _tail_pressure_floor(
     parameters: SolidMotorParameters, peak: float, fraction: float, time: float
 ) -> float:
@@ -1662,6 +1751,8 @@ def _tail_pressure_floor(
     return max(fraction * peak, zero_thrust)
 
 
+@_equation("EQ-AERO-SRM-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _flow_warnings(
     parameters: SolidMotorParameters,
     times: Sequence[float],
@@ -1715,6 +1806,15 @@ def _flow_warnings(
     return tuple(entries)
 
 
+@_equation("EQ-AERO-SRM-001")
+@_equation("EQ-AERO-SRM-002")
+@_equation("EQ-AERO-SRM-003")
+@_equation("EQ-AERO-SRM-005")
+@_equation("EQ-AERO-SRM-006")
+@_equation("EQ-AERO-SRM-007")
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def simulate_solid_motor(
     grain: GrainGeometry,
     parameters: SolidMotorParameters,
@@ -1908,6 +2008,7 @@ class _SolidMotorForward:
 
     """
 
+    @_equation("EQ-AERO-SRM-007")
     def __init__(
         self,
         grain: GrainGeometry,
@@ -1926,6 +2027,8 @@ class _SolidMotorForward:
         self.mode = mode
         self.steps = steps
 
+    @_equation("EQ-AERO-SRM-007")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> Mapping[str, float]:
         """Run the motor for one realization of the uncertain inputs.
 
@@ -1975,6 +2078,9 @@ class _SolidMotorForward:
         }
 
 
+@_equation("EQ-AERO-SRM-001")
+@_equation("EQ-AERO-SRM-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def solid_motor_model(
     grain: GrainGeometry,
     nominal: SolidMotorParameters,

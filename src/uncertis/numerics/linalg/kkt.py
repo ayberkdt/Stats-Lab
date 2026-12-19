@@ -64,6 +64,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _fsum_dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import (
@@ -209,6 +211,7 @@ class SymmetricIndefiniteFactorization:
     scaling: tuple[float, ...]
     inertia_reliable: bool
 
+    @_equation("EQ-LINALG-KKT-001")
     def solve(self, right_hand_side: Sequence[float]) -> Vector:
         """Solve ``A x = b`` from the stored factors.
 
@@ -264,6 +267,17 @@ class SymmetricIndefiniteFactorization:
         return tuple(x)
 
 
+@_equation("EQ-LINALG-KKT-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.4, pp. 186-195",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives permuted symmetric block LDL-transpose factorization with "
+        "one-by-one and two-by-two pivots."
+    ),
+)
 def symmetric_indefinite_factorization(
     matrix: Sequence[Sequence[float]],
     *,
@@ -466,6 +480,7 @@ def symmetric_indefinite_factorization(
     )
 
 
+@_equation("EQ-LINALG-KKT-001")
 def _equilibration(matrix: Matrix) -> tuple[float, ...]:
     """Return powers of two ``s`` that roughly balance the rows of ``S A S``.
 
@@ -529,6 +544,7 @@ class IndefiniteSolve:
     factorization: SymmetricIndefiniteFactorization
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _residual(matrix: Matrix, x: Vector, b: Vector) -> Vector:
     """Return ``b - A x`` with compensated sums.
 
@@ -542,6 +558,18 @@ def _residual(matrix: Matrix, x: Vector, b: Vector) -> Vector:
     )
 
 
+@_equation("EQ-LINALG-FACT-001")
+@_equation("EQ-LINALG-KKT-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.4, pp. 186-195; Section 3.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives symmetric indefinite elimination and iterative refinement as "
+        "separate steps."
+    ),
+)
 def solve_symmetric_indefinite(
     matrix: Sequence[Sequence[float]],
     right_hand_side: Sequence[float],
@@ -633,6 +661,7 @@ def solve_symmetric_indefinite(
     )
 
 
+@_equation("EQ-LINALG-KKT-002")
 def assemble_kkt_matrix(
     hessian: Sequence[Sequence[float]],
     jacobian: Sequence[Sequence[float]] | None,
@@ -684,6 +713,11 @@ def assemble_kkt_matrix(
     return tuple(tuple(row) for row in rows)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _shift(value: object, name: str) -> float:
     """Validate a non-negative finite shift.
 
@@ -705,6 +739,11 @@ def _shift(value: object, name: str) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_operator(value: object, name: str) -> LinearOperator:
     """Return an operator from an operator or a dense matrix.
 
@@ -736,6 +775,7 @@ class SaddlePointOperator(OperatorBase):
 
     __slots__ = ("_a", "_dual_shift", "_h", "_primal_shift")
 
+    @_equation("EQ-LINALG-KKT-002")
     def __init__(
         self,
         hessian: object,
@@ -774,6 +814,7 @@ class SaddlePointOperator(OperatorBase):
         self._dual_shift = _shift(dual_shift, "dual_shift")
 
     @property
+    @_equation("EQ-LINALG-KKT-002")
     def primal_dimension(self) -> int:
         """Return ``n``, the number of primal unknowns.
 
@@ -784,6 +825,7 @@ class SaddlePointOperator(OperatorBase):
         return self._h.shape[0]
 
     @property
+    @_equation("EQ-LINALG-KKT-002")
     def constraint_count(self) -> int:
         """Return ``m``, the number of constraint rows.
 
@@ -794,6 +836,7 @@ class SaddlePointOperator(OperatorBase):
         return self._a.shape[0]
 
     @property
+    @_equation("EQ-LINALG-KKT-002")
     def primal_shift(self) -> float:
         """Return the explicit shift ``delta`` added to ``H``.
 
@@ -804,6 +847,7 @@ class SaddlePointOperator(OperatorBase):
         return self._primal_shift
 
     @property
+    @_equation("EQ-LINALG-KKT-002")
     def dual_shift(self) -> float:
         """Return the explicit shift ``gamma`` of the constraint block.
 
@@ -813,6 +857,7 @@ class SaddlePointOperator(OperatorBase):
         """
         return self._dual_shift
 
+    @_equation("EQ-LINALG-KKT-002")
     def split(self, vector: Sequence[float]) -> tuple[Vector, Vector]:
         """Split a vector of length ``n + m`` into ``(x, y)``.
 
@@ -835,6 +880,7 @@ class SaddlePointOperator(OperatorBase):
             raise ValueError(f"vector must have length {self.shape[0]}")
         return values[:n], values[n:]
 
+    @_equation("EQ-LINALG-KKT-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``K (x, y)``.
 
@@ -852,6 +898,7 @@ class SaddlePointOperator(OperatorBase):
         bottom = [a - gamma * yi for a, yi in zip(ax, y, strict=True)]
         return [*top, *bottom]
 
+    @_equation("EQ-LINALG-KKT-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``K' (x, y) = K (x, y)`` (the matrix is symmetric).
 
@@ -879,6 +926,7 @@ class SchurComplementOperator(OperatorBase):
 
     __slots__ = ("_a", "_dual_shift", "_h_solve", "solve_count")
 
+    @_equation("EQ-LINALG-KKT-002")
     def __init__(
         self,
         h_solve: Callable[[Vector], Sequence[float]],
@@ -910,6 +958,7 @@ class SchurComplementOperator(OperatorBase):
         self._dual_shift = _shift(dual_shift, "dual_shift")
         self.solve_count = 0
 
+    @_equation("EQ-LINALG-KKT-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``S y`` by one solve with ``H``.
 
@@ -923,6 +972,7 @@ class SchurComplementOperator(OperatorBase):
         gamma = self._dual_shift
         return [a + gamma * y for a, y in zip(aw, vector, strict=True)]
 
+    @_equation("EQ-LINALG-KKT-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``S' y = S y`` (the operator is symmetric).
 
@@ -933,6 +983,7 @@ class SchurComplementOperator(OperatorBase):
         return self._forward(vector)
 
 
+@_equation("EQ-LINALG-KKT-002")
 def dense_schur_complement(
     h_solve: Callable[[Vector], Sequence[float]],
     jacobian: object,
@@ -997,6 +1048,7 @@ class _Echelon:
     leftover: float
 
 
+@_equation("EQ-LINALG-KKT-004")
 def _echelon(
     matrix: Matrix, *, rank_tolerance: float, equilibrate: bool = True
 ) -> _Echelon:
@@ -1064,6 +1116,7 @@ def _echelon(
     )
 
 
+@_equation("EQ-LINALG-KKT-004")
 def _back_substitute(
     echelon: _Echelon, rhs: Sequence[float], free: int | None
 ) -> Vector:
@@ -1092,6 +1145,7 @@ def _back_substitute(
     return tuple(result)
 
 
+@_equation("EQ-LINALG-KKT-004")
 def _basic_solution(echelon: _Echelon, rhs: Sequence[float]) -> tuple[Vector, float]:
     """Return the basic solution (free unknowns zero) and the inconsistency gap.
 
@@ -1112,6 +1166,7 @@ def _basic_solution(echelon: _Echelon, rhs: Sequence[float]) -> tuple[Vector, fl
     return _back_substitute(echelon, c, None), gap
 
 
+@_equation("EQ-LINALG-KKT-004")
 def _null_basis(echelon: _Echelon) -> tuple[Vector, ...]:
     """Return a (not orthonormal) basis of the null space of the matrix.
 
@@ -1128,6 +1183,8 @@ def _null_basis(echelon: _Echelon) -> tuple[Vector, ...]:
     return tuple(vectors)
 
 
+@_equation("EQ-LINALG-KKT-004")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _orthonormal_null_space(
     matrix: Matrix, *, rank_tolerance: float
 ) -> tuple[Vector, ...]:
@@ -1208,6 +1265,7 @@ class ConstraintAnalysis:
     consistency_tolerance: float
 
     @property
+    @_equation("EQ-LINALG-KKT-004")
     def consistent(self) -> bool:
         """Return whether ``A x = b`` is solvable (no inconsistency found).
 
@@ -1218,6 +1276,17 @@ class ConstraintAnalysis:
         return self.status in ("full_row_rank", "redundant_consistent")
 
 
+@_equation("EQ-LINALG-KKT-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80; Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives singular-value and rank-deficient least-squares tools for "
+        "comparing equality constraints and their right-hand side."
+    ),
+)
 def analyze_equality_constraints(
     jacobian: Sequence[Sequence[float]],
     rhs: Sequence[float],
@@ -1432,6 +1501,7 @@ class SaddleSolveResult:
     feasibility_residual: float = 0.0
 
 
+@_equation("EQ-LINALG-KKT-005")
 def _saddle_block_residuals(
     saddle: SaddlePointOperator,
     solution: Sequence[float],
@@ -1472,6 +1542,8 @@ def _saddle_block_residuals(
     return out[0], out[1]
 
 
+@_equation("EQ-LINALG-KKT-005")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def solve_saddle_point_minres(
     saddle: SaddlePointOperator,
     rhs_primal: Sequence[float],

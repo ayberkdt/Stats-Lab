@@ -25,6 +25,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 
 __all__ = ["PooledEstimate", "rubin_pool"]
@@ -64,6 +65,7 @@ class PooledEstimate:
     df_adjusted: float | None
 
     @property
+    @_equation("EQ-MEAS-QC-010")
     def standard_error(self) -> float:
         """Return ``sqrt(T)``.
 
@@ -74,6 +76,7 @@ class PooledEstimate:
         return math.sqrt(self.total)
 
 
+@_equation("EQ-MEAS-QC-010")
 def rubin_pool(
     estimates: Sequence[float],
     variances: Sequence[float],

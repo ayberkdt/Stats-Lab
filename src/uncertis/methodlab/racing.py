@@ -26,6 +26,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -61,6 +63,8 @@ class EfficiencyRanking:
     log_standard_errors: tuple[float, ...]
 
     @property
+    @_equation("EQ-MLAB-WNV-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
     def best(self) -> str:
         """Return the name of the candidate with the smallest product.
 
@@ -70,6 +74,9 @@ class EfficiencyRanking:
         """
         return self.summaries[0].name
 
+    @_equation("EQ-MLAB-MCSE-002")
+    @_equation("EQ-MLAB-WNV-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
     def separated(self, z: float = 2.576) -> bool:
         """Return whether the best candidate is separated from the runner-up.
 
@@ -104,6 +111,9 @@ class EfficiencyRanking:
         return gap > z * spread
 
 
+@_equation("EQ-MLAB-MCSE-002")
+@_equation("EQ-MLAB-WNV-001")
+@_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
 def rank_by_efficiency(
     candidates: Sequence[Estimator],
     *,
@@ -198,6 +208,8 @@ class HalvingResult:
     budget: int
 
 
+@_equation("EQ-MLAB-SH-001")
+@_source("REF-KARNIN-KOREN-SOMEKH-2013", where=None, relation="background")
 def sequential_halving(
     candidates: int,
     pull: Pull,
@@ -311,6 +323,18 @@ class SequentialComparison:
     bound: float
 
 
+@_equation("EQ-INF-CS-001")
+@_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Sections 2.2 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses the sequential test threshold and a capital process on bounded "
+        "paired losses."
+    ),
+)
 def compare_sequentially(
     candidate: Pull,
     baseline: Pull,

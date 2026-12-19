@@ -56,6 +56,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.maps import TaylorMap
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
@@ -110,6 +112,11 @@ class PolynomialMoments:
     exact: bool
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _covariance_matrix(
     covariance: Sequence[Sequence[float | Fraction]], dimension: int, exact: bool
 ) -> list[list[Coefficient]]:
@@ -172,6 +179,9 @@ def _covariance_matrix(
     return matrix
 
 
+@_equation("EQ-DA-MOMENT-001")
+@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source("REF-STEIN-1981", where=None, relation="background")
 def _monomial_moments(
     matrix: list[list[Coefficient]], degree: int, exact: bool
 ) -> dict[MultiIndex, Coefficient]:
@@ -220,6 +230,9 @@ def _monomial_moments(
     return moments
 
 
+@_equation("EQ-DA-MOMENT-001")
+@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source("REF-STEIN-1981", where=None, relation="background")
 def gaussian_monomial_moments(
     covariance: Sequence[Sequence[float | Fraction]],
     degree: int,
@@ -274,6 +287,9 @@ def gaussian_monomial_moments(
     return _monomial_moments(matrix, degree, bool(exact))
 
 
+@_equation("EQ-DA-MOMENT-002")
+@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
 def gaussian_moments_of_map(
     taylor_map: TaylorMap,
     covariance: Sequence[Sequence[float | Fraction]],

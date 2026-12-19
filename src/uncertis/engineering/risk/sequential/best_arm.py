@@ -23,6 +23,8 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -77,6 +79,8 @@ class SequentialHalvingResult:
     pulls: tuple[int, ...]
 
 
+@_equation("EQ-RISK-SH-001")
+@_source("REF-KARNIN-KOREN-SOMEKH-2013", where=None, relation="background")
 def sequential_halving(
     pull: PullFunction,
     n_arms: int,

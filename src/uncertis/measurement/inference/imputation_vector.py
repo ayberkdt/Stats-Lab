@@ -37,6 +37,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf, f_sf
@@ -83,6 +85,7 @@ class VectorPooledEstimate:
     missing_information: tuple[float, ...]
     average_relative_increase: float | None
 
+    @_equation("EQ-MEAS-QC-017")
     def contrast(self, weights: Sequence[float]) -> tuple[float, float]:
         """Return the pooled estimate and total variance of ``c^T Q``.
 
@@ -111,6 +114,7 @@ class VectorPooledEstimate:
         return point, var
 
 
+@_equation("EQ-MEAS-QC-017")
 def _symmetric_matrix(
     rows: Sequence[Sequence[float]], p: int, name: str
 ) -> list[list[float]]:
@@ -144,6 +148,7 @@ def _symmetric_matrix(
     return matrix
 
 
+@_equation("EQ-MEAS-QC-017")
 def rubin_pool_vector(
     estimates: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -281,6 +286,7 @@ class PooledStatisticTest:
     p_value: float
 
 
+@_equation("EQ-MEAS-QC-030")
 def _positive_int(value: int, name: str) -> int:
     """Return ``value`` when it is an integer of at least one.
 
@@ -303,6 +309,8 @@ def _positive_int(value: int, name: str) -> int:
     return value
 
 
+@_equation("EQ-MEAS-QC-030")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
 def d1_degrees_of_freedom(k: int, m: int, relative_increase: float) -> float:
     """Return ``nu_1``, the denominator degrees of freedom of ``D_1``.
 
@@ -340,6 +348,8 @@ def d1_degrees_of_freedom(k: int, m: int, relative_increase: float) -> float:
     return t * (1.0 + 1.0 / k) * (1.0 + 1.0 / r1) ** 2 / 2.0
 
 
+@_equation("EQ-MEAS-QC-030")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.1", relation="background")
 def multivariate_wald_d1(
     pooled: VectorPooledEstimate,
     null_value: Sequence[float] | None = None,
@@ -404,6 +414,8 @@ def multivariate_wald_d1(
     return MultivariateWaldTest(d1, k, m, r1, k, nu1, p_value, tilde)
 
 
+@_equation("EQ-MEAS-QC-032")
+@_source("REF-VAN-BUUREN-2018", where="Section 5.3.2", relation="background")
 def pool_chi_square_d2(statistics: Sequence[float], k: int) -> PooledStatisticTest:
     """Pool ``m`` chi-square statistics of ``k`` degrees of freedom with ``D_2``.
 

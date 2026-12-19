@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Literal, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
     LogProbabilityDensity,
@@ -58,6 +60,7 @@ _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
 CrpsMethod = Literal["auto", "closed-form", "quadrature"]
 
 
+@_source("REF-GNEITING-RAFTERY-2007", where=None, relation="background")
 def _phi(z: float) -> float:
     """Return the standard normal density.
 
@@ -68,6 +71,11 @@ def _phi(z: float) -> float:
     return _INV_SQRT_TWO_PI * math.exp(-0.5 * z * z)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a finite, strictly positive real parameter.
 
@@ -86,6 +94,23 @@ def _positive(value: object, *, name: str) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-SCORE-CRPS-001")
+@_equation("EQ-VAL-SCORE-CRPS-002")
+@_equation("EQ-VAL-SCORE-CRPS-003")
+@_source("REF-FERRO-2014", where=None, relation="background")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Eqs. (20)-(21) and p. 367",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the empirical-distribution absolute-moment form and discusses "
+        "sorting for evaluation. The optional fair finite-ensemble denominator "
+        "is supplied separately."
+    ),
+)
+@_source("REF-HERSBACH-2000", where=None, relation="background")
+@_source("REF-MATHESON-WINKLER-1976", where=None, relation="background")
 def crps_ensemble(
     members: Sequence[float], observation: float, *, fair: bool = False
 ) -> float:
@@ -141,6 +166,20 @@ def crps_ensemble(
     return accuracy - spread / denominator
 
 
+@_equation("EQ-VAL-SCORE-CRPS-004")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Gaussian expression following Eq. (21), p. 367",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the same normal CDF and density expression with the opposite "
+        "score orientation."
+    ),
+)
+@_source(
+    "REF-GNEITING-RAFTERY-WESTVELD-GOLDMAN-2005", where=None, relation="background"
+)
 def crps_normal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Normal(mu, sigma)``.
 
@@ -174,6 +213,9 @@ def crps_normal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> floa
     return scale * (z * (2.0 * _big_phi(z) - 1.0) + 2.0 * _phi(z) - _INV_SQRT_PI)
 
 
+@_equation("EQ-VAL-SCORE-CRPS-005")
+@_source("REF-BARAN-LERCH-2015", where=None, relation="background")
+@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
 def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> float:
     """Return the closed-form CRPS of ``LogNormal(mu, sigma)``.
 
@@ -215,6 +257,8 @@ def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> f
     )
 
 
+@_equation("EQ-VAL-SCORE-CRPS-006")
+@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
 def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Logistic(mu, s)``.
 
@@ -249,6 +293,18 @@ def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
     return scale * (z - 2.0 * log_cdf - 1.0)
 
 
+@_equation("EQ-VAL-SCORE-CRPS-007")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Eqs. (20)-(21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the general CRPS expression. The specific exponential law closed "
+        "form and support split are a separate derivation."
+    ),
+)
+@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
 def crps_exponential(observation: float, rate: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Exponential(rate)``.
 
@@ -281,6 +337,18 @@ def crps_exponential(observation: float, rate: float = 1.0) -> float:
     return y + 2.0 * math.exp(-lam * y) / lam - 1.5 / lam
 
 
+@_equation("EQ-VAL-SCORE-CRPS-008")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Eqs. (20)-(21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Establishes the general score. The piecewise uniform-law expression "
+        "and boundary cases are an additional calculation."
+    ),
+)
+@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
 def crps_uniform(observation: float, lower: float = 0.0, upper: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Uniform(lower, upper)``.
 
@@ -321,6 +389,19 @@ def crps_uniform(observation: float, lower: float = 0.0, upper: float = 1.0) -> 
     return distance - width / 6.0
 
 
+@_equation("EQ-VAL-QUAD-DE-001")
+@_equation("EQ-VAL-SCORE-CRPS-009")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Eq. (20); Section 6.1, Eq. (41)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the CRPS definition and the single-quantile score. The quantile "
+        "integral and double-exponential quadrature are separate."
+    ),
+)
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def crps_quadrature(
     distribution: CumulativeDistribution,
     observation: float,
@@ -398,6 +479,20 @@ def crps_quadrature(
     return max(0.0, 2.0 * total)
 
 
+@_equation("EQ-VAL-SCORE-CRPS-004")
+@_equation("EQ-VAL-SCORE-CRPS-009")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.2, Eqs. (20)-(21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines CRPS and gives its absolute-moment identity plus a Gaussian "
+        "special case. The additional closed forms and dispatch are outside "
+        "those equations."
+    ),
+)
+@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
 def crps_distribution(
     distribution: CumulativeDistribution,
     observation: float,
@@ -455,6 +550,17 @@ def crps_distribution(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-SCORE-LOG-001")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.1, Eq. (19)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the log density score. The routine changes orientation to a "
+        "loss and handles zero density explicitly."
+    ),
+)
 def log_score(distribution: object, observation: float) -> float:
     """Return the logarithmic (ignorance) score ``-log f(y)``.
 
@@ -496,6 +602,18 @@ def log_score(distribution: object, observation: float) -> float:
     raise TypeError("distribution must expose log_pdf, pdf, log_pmf, or pmf")
 
 
+@_equation("EQ-VAL-SCORE-DSS-001")
+@_source("REF-DAWID-SEBASTIANI-1999", where=None, relation="background")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.4, Eqs. (25) and (27)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the scalar score as the negative standardized squared error "
+        "minus log variance. The code returns the loss-oriented sign."
+    ),
+)
 def dawid_sebastiani_score(observation: float, mean: float, variance: float) -> float:
     """Return the Dawid-Sebastiani score ``(y - mu)^2 / s^2 + ln s^2``.
 
@@ -533,6 +651,11 @@ def dawid_sebastiani_score(observation: float, mean: float, variance: float) -> 
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vectors(
     members: Sequence[Sequence[float]], observation: Sequence[float]
 ) -> tuple[tuple[tuple[float, ...], ...], tuple[float, ...]]:
@@ -551,6 +674,7 @@ def _vectors(
     return vectors, y
 
 
+@_source("REF-GNEITING-RAFTERY-2007", where=None, relation="background")
 def _euclidean(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Euclidean distance between two equal-length vectors.
 
@@ -563,6 +687,20 @@ def _euclidean(first: Sequence[float], second: Sequence[float]) -> float:
     )
 
 
+@_equation("EQ-VAL-SCORE-ES-001")
+@_source("REF-FERRO-2014", where=None, relation="background")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 4.3, Eq. (22)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the powered Euclidean distance score from observation and "
+        "forecast pairs. The package uses loss sign and separately offers a "
+        "finite-ensemble correction."
+    ),
+)
+@_source("REF-GNEITING-STANBERRY-ETAL-2008", where=None, relation="background")
 def energy_score(
     members: Sequence[Sequence[float]],
     observation: Sequence[float],
@@ -609,6 +747,8 @@ def energy_score(
     return accuracy - pairs / denominator
 
 
+@_equation("EQ-VAL-SCORE-VS-001")
+@_source("REF-SCHEUERER-HAMILL-2015", where=None, relation="background")
 def variogram_score(
     members: Sequence[Sequence[float]],
     observation: Sequence[float],
@@ -672,6 +812,17 @@ def variogram_score(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-SCORE-QS-001")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 6.1, Theorem 6 and Eq. (41)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the quantile score at the chosen level, with sign reversed to "
+        "produce the routine's nonnegative loss."
+    ),
+)
 def pinball_loss(quantile: float, observation: float, level: float) -> float:
     """Return the pinball (quantile) loss of a level-``tau`` quantile forecast.
 
@@ -706,6 +857,11 @@ def pinball_loss(quantile: float, observation: float, level: float) -> float:
     return (indicator - tau) * (q - y)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _alpha(value: object) -> float:
     """Validate a miscoverage level strictly inside ``(0, 1)``.
 
@@ -719,6 +875,18 @@ def _alpha(value: object) -> float:
     return alpha
 
 
+@_equation("EQ-VAL-SCORE-IS-001")
+@_source("REF-BRACHER-RAY-GNEITING-REICH-2021", where=None, relation="background")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 6.2, Eq. (43)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives interval width plus distance outside either endpoint penalized "
+        "by two divided by the tail error rate."
+    ),
+)
 def interval_score(
     lower: float, upper: float, observation: float, alpha: float
 ) -> float:
@@ -787,6 +955,9 @@ class WeightedIntervalScore:
     levels: int
 
 
+@_equation("EQ-VAL-SCORE-IS-001")
+@_equation("EQ-VAL-SCORE-WIS-001")
+@_source("REF-BRACHER-RAY-GNEITING-REICH-2021", where=None, relation="background")
 def weighted_interval_score(
     observation: float,
     median: float,
@@ -850,6 +1021,11 @@ def weighted_interval_score(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _binary(values: Sequence[object]) -> tuple[float, ...]:
     """Validate binary outcomes given as bools or the numbers 0 and 1.
 
@@ -870,6 +1046,11 @@ def _binary(values: Sequence[object]) -> tuple[float, ...]:
     return tuple(result)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _probability_forecasts(
     probabilities: Sequence[float], outcomes: Sequence[object]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -888,6 +1069,19 @@ def _probability_forecasts(
     return forecasts, observed
 
 
+@_equation("EQ-VAL-SCORE-BS-001")
+@_source(
+    "REF-GNEITING-RAFTERY-2007",
+    where="Section 3.1, Example 1; Section 4.2, Eq. (20)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The categorical quadratic score reduces, up to a positive scale and "
+        "orientation, to squared probability error in the binary case. The "
+        "function averages that binary loss."
+    ),
+)
+@_source("REF-MURPHY-1973", where=None, relation="background")
 def brier_score(probabilities: Sequence[float], outcomes: Sequence[object]) -> float:
     """Return the mean Brier score ``(1/N) sum (f_i - o_i)^2``.
 
@@ -956,6 +1150,7 @@ class BrierDecomposition:
     observed_frequencies: tuple[float, ...]
 
     @property
+    @_equation("EQ-VAL-SCORE-BSDEC-002")
     def identity_residual(self) -> float:
         """Return ``score - (REL - RES + UNC + WBV - WBC)`` (rounding only).
 
@@ -972,6 +1167,11 @@ class BrierDecomposition:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _bin_index(value: float, edges: Sequence[float]) -> int:
     """Return the bin of ``value`` for half-open bins, the last one closed.
 
@@ -986,6 +1186,10 @@ def _bin_index(value: float, edges: Sequence[float]) -> int:
     return last
 
 
+@_equation("EQ-VAL-SCORE-BSDEC-001")
+@_equation("EQ-VAL-SCORE-BSDEC-002")
+@_source("REF-MURPHY-1973", where=None, relation="background")
+@_source("REF-STEPHENSON-COELHO-JOLLIFFE-2008", where=None, relation="background")
 def brier_decomposition(
     probabilities: Sequence[float],
     outcomes: Sequence[object],
@@ -1071,6 +1275,7 @@ def brier_decomposition(
     )
 
 
+@_source("REF-BROCKER-SMITH-2007", where=None, relation="background")
 def reliability_bin_edges(bins: int | Sequence[float]) -> tuple[float, ...]:
     """Return validated probability-bin edges spanning ``[0, 1]``.
 

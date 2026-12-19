@@ -5,10 +5,15 @@ from __future__ import annotations
 import math
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 InformationUnit = Literal["nats", "bits"]
 UNITS: tuple[str, ...] = ("nats", "bits")
 
 
+@_equation("EQ-INFO-H-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def unit_factor(unit: str) -> float:
     """Return the factor converting nats to ``unit``.
 

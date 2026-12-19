@@ -25,11 +25,14 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import AutodiffUnsupportedError, Dual, ReverseVariable, admath
 from uncertis.numerics.autodiff.forward import _TapeOperand
 from uncertis.stats.generative._common import primal
 
 
+@_equation("EQ-GEN-EBM-005")
 def _is_scalar(value: object) -> bool:
     """Return whether ``value`` is a constant with respect to the input point.
 
@@ -66,6 +69,7 @@ class LaplacianJet(_TapeOperand):
     gradient: tuple[Any, ...]
     laplacian: Any
 
+    @_equation("EQ-GEN-EBM-005")
     def __init__(
         self, value: Any, gradient: tuple[Any, ...], laplacian: Any = None
     ) -> None:
@@ -82,6 +86,7 @@ class LaplacianJet(_TapeOperand):
     # -- seeds ---------------------------------------------------------------
 
     @classmethod
+    @_equation("EQ-GEN-EBM-005")
     def seeds(
         cls, point: Sequence[float], *, laplacian: bool
     ) -> tuple[LaplacianJet, ...]:
@@ -111,6 +116,7 @@ class LaplacianJet(_TapeOperand):
 
     # -- helpers -------------------------------------------------------------
 
+    @_equation("EQ-GEN-EBM-005")
     def _scale(self, factor: Any) -> LaplacianJet:
         """Return ``factor * self`` for a constant factor.
 
@@ -125,6 +131,7 @@ class LaplacianJet(_TapeOperand):
             laplacian,
         )
 
+    @_equation("EQ-GEN-EBM-005")
     def _shift(self, constant: Any) -> LaplacianJet:
         """Return ``self + constant`` for a constant.
 
@@ -134,6 +141,8 @@ class LaplacianJet(_TapeOperand):
         """
         return LaplacianJet(self.value + constant, self.gradient, self.laplacian)
 
+    @_equation("EQ-GEN-EBM-005")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
     def _compose(self, value: Any, first: Any, second: Any) -> LaplacianJet:
         """Return the jet of ``phi(self)`` from ``phi``, ``phi'`` and ``phi''``.
 
@@ -151,6 +160,7 @@ class LaplacianJet(_TapeOperand):
 
     # -- arithmetic ----------------------------------------------------------
 
+    @_equation("EQ-GEN-EBM-005")
     def __add__(self, other: object) -> LaplacianJet:
         """Return the jet of a sum.
 
@@ -175,6 +185,7 @@ class LaplacianJet(_TapeOperand):
             return self._shift(other)
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
     def __radd__(self, other: object) -> LaplacianJet:
         """Return the jet of ``constant + self``.
 
@@ -186,6 +197,7 @@ class LaplacianJet(_TapeOperand):
             return self._shift(other)
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
     def __neg__(self) -> LaplacianJet:
         """Return the jet of ``-self``.
 
@@ -195,6 +207,7 @@ class LaplacianJet(_TapeOperand):
         """
         return self._scale(-1.0)
 
+    @_equation("EQ-GEN-EBM-005")
     def __pos__(self) -> LaplacianJet:
         """Return the jet unchanged.
 
@@ -204,6 +217,7 @@ class LaplacianJet(_TapeOperand):
         """
         return self
 
+    @_equation("EQ-GEN-EBM-005")
     def __sub__(self, other: object) -> LaplacianJet:
         """Return the jet of a difference.
 
@@ -217,6 +231,7 @@ class LaplacianJet(_TapeOperand):
             return self._shift(-other)  # type: ignore[operator]
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
     def __rsub__(self, other: object) -> LaplacianJet:
         """Return the jet of ``constant - self``.
 
@@ -228,6 +243,8 @@ class LaplacianJet(_TapeOperand):
             return (-self)._shift(other)
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
     def __mul__(self, other: object) -> LaplacianJet:
         """Return the jet of a product (product rule).
 
@@ -257,6 +274,7 @@ class LaplacianJet(_TapeOperand):
             return self._scale(other)
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
     def __rmul__(self, other: object) -> LaplacianJet:
         """Return the jet of ``constant * self``.
 
@@ -268,6 +286,7 @@ class LaplacianJet(_TapeOperand):
             return self._scale(other)
         return NotImplemented
 
+    @_equation("EQ-GEN-EBM-005")
     def __truediv__(self, other: object) -> LaplacianJet:
         """Return the jet of ``self / constant``.
 
@@ -284,6 +303,12 @@ class LaplacianJet(_TapeOperand):
 
     # -- comparisons (innermost value) ---------------------------------------
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__lt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __lt__(self, other: object) -> bool:
         """Compare innermost values.
 
@@ -293,6 +318,12 @@ class LaplacianJet(_TapeOperand):
         """
         return primal(self.value) < _value(other)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__le__",
+        review="locator_checked",
+        relation="background",
+    )
     def __le__(self, other: object) -> bool:
         """Compare innermost values.
 
@@ -302,6 +333,12 @@ class LaplacianJet(_TapeOperand):
         """
         return primal(self.value) <= _value(other)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__gt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __gt__(self, other: object) -> bool:
         """Compare innermost values.
 
@@ -311,6 +348,12 @@ class LaplacianJet(_TapeOperand):
         """
         return primal(self.value) > _value(other)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__ge__",
+        review="locator_checked",
+        relation="background",
+    )
     def __ge__(self, other: object) -> bool:
         """Compare innermost values.
 
@@ -320,6 +363,7 @@ class LaplacianJet(_TapeOperand):
         """
         return primal(self.value) >= _value(other)
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __float__(self) -> float:
         """Refuse conversion, which would discard the derivatives.
 
@@ -336,6 +380,8 @@ class LaplacianJet(_TapeOperand):
 
     # -- elementary functions ------------------------------------------------
 
+    @_equation("EQ-GEN-EBM-005")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
     def _admath(self, name: str, arguments: tuple[object, ...]) -> Any:
         """Evaluate ``admath.<name>`` on the jet by the chain rule.
 
@@ -371,6 +417,7 @@ class LaplacianJet(_TapeOperand):
         raise AutodiffUnsupportedError(f"admath.{name} on a LaplacianJet")
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _value(other: object) -> float:
     """Return the innermost float of a comparison operand.
 

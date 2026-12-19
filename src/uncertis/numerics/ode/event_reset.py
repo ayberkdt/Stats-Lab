@@ -98,6 +98,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError, Dual
@@ -182,6 +184,7 @@ class EventResetError(ValueError):
 
     """
 
+    @_equation("EQ-NUM-ODE-010")
     def __init__(self, reason: str, message: str) -> None:
         """Store the reason and the message.
 
@@ -325,6 +328,7 @@ class EventResetAdjointGradient:
     )
 
 
+@_equation("EQ-NUM-ODE-010")
 def _check_settings(
     step: float,
     final_time: float,
@@ -369,6 +373,7 @@ def _check_settings(
     return h, end, start, band, count
 
 
+@_equation("EQ-NUM-ODE-010")
 def _search_limit(
     final_time: float, t0: float, h: float, max_steps: int
 ) -> tuple[int, bool]:
@@ -388,6 +393,7 @@ def _search_limit(
     return min(max_steps, natural), max_steps < natural
 
 
+@_equation("EQ-NUM-ODE-010")
 def _not_found(
     error: EventNotFoundError, final_time: float, h: float, limit: int, cut: bool
 ) -> EventResetError:
@@ -411,6 +417,7 @@ def _not_found(
     )
 
 
+@_equation("EQ-NUM-ODE-010")
 def _require_before_horizon(
     time: float, final_time: float, h: float, margin: float
 ) -> None:
@@ -441,6 +448,7 @@ def _require_before_horizon(
         )
 
 
+@_equation("EQ-NUM-ODE-010")
 def _post_steps(final_time: float, time: float, h: float, after: int | None) -> int:
     """Return the number ``N`` of RK4 steps from the reset to ``T``.
 
@@ -453,6 +461,7 @@ def _post_steps(final_time: float, time: float, h: float, after: int | None) -> 
     return max(1, math.ceil((final_time - time) / h))
 
 
+@_equation("EQ-NUM-ODE-010")
 def _scaled_rhs(rhs: ParametricRhs, final_time: float, p: int) -> ParametricRhs:
     """Return the right-hand side of the run after the reset in the time ``u``.
 
@@ -488,6 +497,7 @@ def _scaled_rhs(rhs: ParametricRhs, final_time: float, p: int) -> ParametricRhs:
     return scaled
 
 
+@_equation("EQ-NUM-ODE-010")
 def _plain_reset(
     reset: ResetMap, time: float, state: Sequence[float], theta: Sequence[float]
 ) -> list[float]:
@@ -506,6 +516,7 @@ def _plain_reset(
     return _vector(out, len(state), "reset(t, x, theta)")
 
 
+@_equation("EQ-NUM-ODE-010")
 def _reset_derivatives(
     reset: ResetMap, time: float, state: Sequence[float], theta: Sequence[float]
 ) -> tuple[list[float], list[float], Matrix, Matrix]:
@@ -548,6 +559,8 @@ def _reset_derivatives(
     return values, r_t, r_x, r_theta
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-010")
 def _reset_pullback(
     reset: ResetMap,
     time: float,
@@ -588,6 +601,8 @@ def _reset_pullback(
     return vector[0], vector[1 : 1 + n], vector[1 + n :]
 
 
+@_equation("EQ-NUM-ODE-006")
+@_equation("EQ-NUM-ODE-010")
 def _screen_post_run(
     model: _Model,
     start: float,
@@ -666,6 +681,20 @@ def _screen_post_run(
         t, y, g, rate = t_new, y_new, g_new, rate_new
 
 
+@_equation("EQ-NUM-ODE-004")
+@_equation("EQ-NUM-ODE-005")
+@_equation("EQ-NUM-ODE-006")
+@_equation("EQ-NUM-ODE-010")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives forward tangent propagation. Jump conditions at a reset and "
+        "corrections for event timing require separate sources."
+    ),
+)
 def rk4_event_reset_sensitivity(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -819,6 +848,20 @@ def rk4_event_reset_sensitivity(
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-009")
+@_equation("EQ-NUM-ODE-010")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the reverse sweep on the differentiable path. The event-reset "
+        "and crossing-time terms are outside this source location."
+    ),
+)
 def rk4_event_reset_adjoint_gradient(
     rhs: ParametricRhs,
     event: ParametricEvent,

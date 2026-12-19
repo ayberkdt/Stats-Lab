@@ -28,6 +28,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_finite_real, require_probability
@@ -93,6 +95,7 @@ class ClassicalTestResult:
     sample_sizes: tuple[int, ...]
     effect_size: float | None = None
 
+    @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -108,6 +111,11 @@ class ClassicalTestResult:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _groups(
     groups: Sequence[Iterable[object]], minimum: int = 1
 ) -> tuple[tuple[float, ...], ...]:
@@ -130,6 +138,8 @@ def _groups(
     return samples
 
 
+@_equation("EQ-INF-KW-001")
+@_source("REF-KRUSKAL-WALLIS-1952", where=None, relation="background")
 def _kruskal_exact_p(
     doubled_ranks: Sequence[int], sizes: Sequence[int], observed: int, lcm: int
 ) -> float:
@@ -176,6 +186,9 @@ def _kruskal_exact_p(
     return extreme / count
 
 
+@_equation("EQ-INF-KW-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 6", relation="background")
+@_source("REF-KRUSKAL-WALLIS-1952", where=None, relation="background")
 def kruskal_wallis_test(
     *groups: Iterable[object],
     method: str = "auto",
@@ -268,6 +281,11 @@ def kruskal_wallis_test(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _blocks(
     blocks: Iterable[Iterable[object]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -292,6 +310,9 @@ def _blocks(
     return rows
 
 
+@_equation("EQ-INF-FRIEDMAN-001")
+@_source("REF-FRIEDMAN-1937", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 7", relation="background")
 def friedman_test(blocks: Iterable[Iterable[object]]) -> ClassicalTestResult:
     """Run the Friedman test of equal treatment effects in complete blocks.
 
@@ -345,6 +366,10 @@ def friedman_test(blocks: Iterable[Iterable[object]]) -> ClassicalTestResult:
     )
 
 
+@_equation("EQ-INF-BINOM-001")
+@_equation("EQ-INF-SIGN-001")
+@_source("REF-DIXON-MOOD-1946", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 3", relation="background")
 def sign_test(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -406,6 +431,9 @@ def sign_test(
     return replace(result, method="exact sign test")
 
 
+@_equation("EQ-INF-ANOVA-001")
+@_equation("EQ-INF-LEVENE-001")
+@_source("REF-BROWN-FORSYTHE-1974", where=None, relation="background")
 def levene_test(*groups: Iterable[object], center: str = "mean") -> ClassicalTestResult:
     """Run Levene's test (or Brown-Forsythe's) of equal variances.
 
@@ -459,6 +487,8 @@ def levene_test(*groups: Iterable[object], center: str = "mean") -> ClassicalTes
     )
 
 
+@_equation("EQ-INF-LEVENE-001")
+@_source("REF-BROWN-FORSYTHE-1974", where=None, relation="background")
 def brown_forsythe_test(*groups: Iterable[object]) -> ClassicalTestResult:
     """Run the Brown-Forsythe test: Levene's test centred on group medians.
 
@@ -483,6 +513,8 @@ def brown_forsythe_test(*groups: Iterable[object]) -> ClassicalTestResult:
     return levene_test(*groups, center="median")
 
 
+@_equation("EQ-INF-BARTLETT-001")
+@_source("REF-BARTLETT-1937", where=None, relation="background")
 def bartlett_test(*groups: Iterable[object]) -> ClassicalTestResult:
     """Run Bartlett's test of equal variances for normal groups.
 
@@ -535,6 +567,9 @@ def bartlett_test(*groups: Iterable[object]) -> ClassicalTestResult:
     )
 
 
+@_equation("EQ-INF-FLIGNER-001")
+@_source("REF-CONOVER-JOHNSON-JOHNSON-1981", where=None, relation="background")
+@_source("REF-FLIGNER-KILLEEN-1976", where=None, relation="background")
 def fligner_killeen_test(*groups: Iterable[object]) -> ClassicalTestResult:
     """Run the Fligner-Killeen (median-centred) test of equal variances.
 
@@ -604,6 +639,9 @@ def fligner_killeen_test(*groups: Iterable[object]) -> ClassicalTestResult:
     )
 
 
+@_equation("EQ-INF-DIST-F-001")
+@_equation("EQ-INF-WELCH-ANOVA-001")
+@_source("REF-WELCH-1951", where=None, relation="background")
 def welch_anova(*groups: Iterable[object]) -> ClassicalTestResult:
     """Compare several means without assuming equal variances (Welch's F test).
 
@@ -676,6 +714,8 @@ _SW_G = (-2.273, 0.459)
 _SW_SMALL = 1e-19
 
 
+@_equation("EQ-INF-SW-001")
+@_source("REF-ROYSTON-1995", where=None, relation="background")
 def _poly(coefficients: Sequence[float], x: float) -> float:
     """Evaluate ``c_0 + c_1 x + ... + c_m x^m`` by Horner's rule.
 
@@ -689,6 +729,9 @@ def _poly(coefficients: Sequence[float], x: float) -> float:
     return value
 
 
+@_equation("EQ-INF-SW-001")
+@_source("REF-ROYSTON-1992", where=None, relation="background")
+@_source("REF-ROYSTON-1995", where=None, relation="background")
 def shapiro_wilk_coefficients(size: int) -> tuple[float, ...]:
     """Return Royston's approximate Shapiro-Wilk coefficients ``a_1 .. a_{n/2}``.
 
@@ -749,6 +792,10 @@ def shapiro_wilk_coefficients(size: int) -> tuple[float, ...]:
     return tuple(a)
 
 
+@_equation("EQ-INF-SW-001")
+@_source("REF-ROYSTON-1992", where=None, relation="background")
+@_source("REF-ROYSTON-1995", where=None, relation="background")
+@_source("REF-SHAPIRO-WILK-1965", where=None, relation="background")
 def shapiro_wilk_test(values: Iterable[object]) -> ClassicalTestResult:
     """Run the Shapiro-Wilk test of normality (Royston's algorithm AS R94).
 
@@ -830,6 +877,8 @@ def shapiro_wilk_test(values: Iterable[object]) -> ClassicalTestResult:
     )
 
 
+@_equation("EQ-INF-COCHRANQ-001")
+@_source("REF-COCHRAN-1950", where=None, relation="background")
 def cochran_q_test(table: Iterable[Iterable[object]]) -> ClassicalTestResult:
     """Run Cochran's Q test of equal success rates in matched binary data.
 
@@ -938,6 +987,7 @@ class PairwiseComparisonResult:
     adjustment: MultipleTestingResult | None
     df: float | None
 
+    @_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
     def comparison(self, first: int, second: int) -> PairwiseComparison:
         """Return the comparison of groups ``first`` and ``second``.
 
@@ -962,6 +1012,10 @@ class PairwiseComparisonResult:
         raise KeyError((first, second))
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_equation("EQ-INF-TUKEY-001")
+@_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
+@_source("REF-KRAMER-1956", where=None, relation="background")
 def tukey_hsd_test(
     *groups: Iterable[object], confidence: float = 0.95
 ) -> PairwiseComparisonResult:
@@ -1042,6 +1096,11 @@ def tukey_hsd_test(
     )
 
 
+@_equation("EQ-INF-DUNN-001")
+@_equation("EQ-INF-MT-001")
+@_equation("EQ-INF-MT-002")
+@_source("REF-DUNN-1964", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 6", relation="background")
 def dunn_test(
     *groups: Iterable[object],
     adjustment: AdjustmentMethod = "holm",

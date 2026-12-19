@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import log_beta
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions._special import (
@@ -36,6 +38,8 @@ _MAX_BISECTIONS = 48
 _GAUSS_NODES, _GAUSS_WEIGHTS = _gauss_legendre_rule(_GAUSS_ORDER)
 
 
+@_equation("EQ-INF-DIST-NCT-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _gauss_panel(function: Callable[[float], float], low: float, high: float) -> float:
     """Return the fixed-order Gauss-Legendre estimate on ``[low, high]``.
 
@@ -51,6 +55,8 @@ def _gauss_panel(function: Callable[[float], float], low: float, high: float) ->
     )
 
 
+@_equation("EQ-INF-DIST-NCT-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 6", relation="background")
 def _adaptive_integral(
     function: Callable[[float], float],
     breakpoints: list[float],
@@ -97,6 +103,27 @@ def _adaptive_integral(
     return math.fsum(pieces)
 
 
+@_equation("EQ-INF-DIST-NORM-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Normal Distribution, pp. 102-103",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the standard normal density and standardization. The numerical "
+        "CDF evaluation is separate."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eq. (7.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines erfc, from which the central and tail representations of the "
+        "normal cumulative probability follow after rescaling."
+    ),
+)
 def standard_normal_cdf(value: float) -> float:
     """Return the standard normal distribution function ``Phi(z)``.
 
@@ -121,6 +148,27 @@ def standard_normal_cdf(value: float) -> float:
     return 0.5 * math.erfc(-z * _SQRT_HALF)
 
 
+@_equation("EQ-INF-DIST-NORM-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Normal Distribution, pp. 102-103",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the standard normal law whose complementary cumulative "
+        "probability is computed. Stable tail evaluation is separate."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eq. (7.2.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The defining erfc integral gives the normal survival as one half erfc "
+        "at the rescaled argument."
+    ),
+)
 def standard_normal_sf(value: float) -> float:
     """Return the standard normal survival function ``1 - Phi(z)``.
 
@@ -145,6 +193,11 @@ def standard_normal_sf(value: float) -> float:
     return 0.5 * math.erfc(z * _SQRT_HALF)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_df(value: float, name: str) -> float:
     """Validate a strictly positive finite degrees-of-freedom parameter.
 
@@ -169,6 +222,8 @@ def _positive_df(value: float, name: str) -> float:
     return checked
 
 
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _beta_at_small_argument(x: float, log_x: float, a: float, b: float) -> float:
     """Return ``I_x(a, b)`` when ``x`` may be too small to be a normal double.
 
@@ -190,6 +245,9 @@ def _beta_at_small_argument(x: float, log_x: float, a: float, b: float) -> float
     return math.exp(exponent) if exponent > -745.2 else 0.0
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-NUM-BETA-001")
+@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
 def _student_t_beta(t: float, nu: float) -> float:
     """Return ``I_x(nu/2, 1/2)`` at ``x = nu/(nu + t^2)`` with its complement.
 
@@ -216,6 +274,28 @@ def _student_t_beta(t: float, nu: float) -> float:
     return regularized_beta_pair(nu / total, square / total, 0.5 * nu, 0.5)
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-NUM-BETA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.3.2, Definition 5.3.4, Eq. (5.3.6)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Student-t density and scale. The incomplete-beta tail "
+        "evaluation is separately sourced."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.1)-(8.17.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the incomplete-beta function used after transforming the t tail. "
+        "The t-specific argument and shape are separate."
+    ),
+)
 def student_t_sf(value: float, degrees_of_freedom: float) -> float:
     """Return the Student-t upper tail ``P(T >= t)`` for ``nu`` degrees of freedom.
 
@@ -246,6 +326,29 @@ def student_t_sf(value: float, degrees_of_freedom: float) -> float:
     return tail if t > 0.0 else 1.0 - tail
 
 
+@_equation("EQ-DIST-T-001")
+@_equation("EQ-NUM-BETA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 8.3, Example 8.3.28, p. 398",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the absolute-t two-sided p-value using both symmetric null "
+        "tails."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.1)-(8.17.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the regularized beta function used in the absolute Student "
+        "statistic's tail. Combining symmetric t tails is a distributional "
+        "step."
+    ),
+)
 def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
     """Return the two-sided Student-t tail probability ``P(|T| >= |t|)``.
 
@@ -274,6 +377,28 @@ def student_t_two_sided_p(value: float, degrees_of_freedom: float) -> float:
     return _student_t_beta(t, nu)
 
 
+@_equation("EQ-INF-DIST-CHI2-001")
+@_equation("EQ-NUM-GAMMA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.3.1, Theorem 5.3.1 and text on p. 219",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the chi-square as a gamma law. The implementation obtains the "
+        "upper tail with a regularized gamma function."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 8.2(i), Eqs. (8.2.2), (8.2.4)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the upper regularized gamma function that gives the chi-square "
+        "survival after scaling the shape and argument by one half."
+    ),
+)
 def chi_square_sf(value: float, degrees_of_freedom: float) -> float:
     """Return the chi-square upper tail ``P(X >= x)`` for ``k`` degrees of freedom.
 
@@ -302,6 +427,28 @@ def chi_square_sf(value: float, degrees_of_freedom: float) -> float:
     return regularized_gamma_q(0.5 * k, 0.5 * x)
 
 
+@_equation("EQ-INF-DIST-F-001")
+@_equation("EQ-NUM-BETA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.3.2, Definition 5.3.6 and Theorem 5.3.8",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the F law from independent scaled chi-square variates and its "
+        "density. The numerical beta-tail evaluation is separate."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.1)-(8.17.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives incomplete-beta normalization and reflection. The transformation "
+        "from an F variate to a beta variate is a distributional calculation."
+    ),
+)
 def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
     """Return the Fisher-Snedecor F upper tail ``P(F >= f)``.
 
@@ -342,6 +489,14 @@ def f_sf(value: float, numerator_df: float, denominator_df: float) -> float:
     return regularized_beta_pair(d2 / total, scaled / total, 0.5 * d2, 0.5 * d1)
 
 
+@_equation("EQ-INF-DIST-NCT-001")
+@_equation("EQ-INF-DIST-NCT-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapters 2 and 6", relation="background")
+@_source(
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1995",
+    where="noncentral t chapter",
+    relation="background",
+)
 def noncentral_t_cdf(
     value: float, degrees_of_freedom: float, noncentrality: float
 ) -> float:

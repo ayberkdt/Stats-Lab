@@ -29,6 +29,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ParamSpec, TypeVar
 
+from uncertis._scimeta import source as _source
+
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
 
@@ -62,6 +64,7 @@ class ChartPalette:
     sequential: tuple[str, ...]
 
     @property
+    @_source("REF-MATPLOTLIB", where=None, relation="background")
     def observed(self) -> str:
         """Return the hue reserved for observed or simulated data.
 
@@ -72,6 +75,7 @@ class ChartPalette:
         return self.series[0]
 
     @property
+    @_source("REF-MATPLOTLIB", where=None, relation="background")
     def model(self) -> str:
         """Return the hue reserved for model, fit, or prediction curves.
 
@@ -144,6 +148,7 @@ CONTEXT_WIDTH = 1.4
 PATH_WIDTH = 0.7
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _default_palette() -> ChartPalette:
     """Return the palette named by ``UNCERTIS_CHART_THEME`` (default light).
 
@@ -171,6 +176,7 @@ MATPLOTLIB_MISSING = (
 )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def active_palette() -> ChartPalette:
     """Return the palette of the innermost active theme context.
 
@@ -211,6 +217,7 @@ the remaining categorical slots for members of one family (chains,
 forecasters) that have no observed/model meaning."""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def role_colour(role: str, palette: ChartPalette | None = None) -> str:
     """Return the colour of a semantic role in a palette.
 
@@ -263,6 +270,7 @@ class EntityStyle:
     dashes: tuple[float, tuple[float, ...]] | None = None
     width: float = LINE_WIDTH
 
+    @_source("REF-MATPLOTLIB", where=None, relation="background")
     def colour(self, palette: ChartPalette | None = None) -> str:
         """Return the entity colour in ``palette`` (the active one by default).
 
@@ -330,6 +338,7 @@ ENTITY_STYLES: dict[str, EntityStyle] = {
 """Entity name (as written in the figure) to its fixed encoding."""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def entity_style(name: str) -> EntityStyle:
     """Return the fixed encoding of a recurring entity.
 
@@ -358,6 +367,7 @@ def entity_style(name: str) -> EntityStyle:
         ) from None
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def entity_colour(name: str, palette: ChartPalette | None = None) -> str:
     """Return the colour of a recurring entity in ``palette``.
 
@@ -396,6 +406,7 @@ class Quantity:
     axis: str = "x"
 
     @property
+    @_source("REF-MATPLOTLIB", where=None, relation="background")
     def label(self) -> str:
         """Return the axis title, ``"Name [unit]"`` or ``"Name"``.
 
@@ -463,6 +474,7 @@ CATEGORY_ORDERS: dict[str, tuple[str, ...]] = {
 """Families whose members appear in a fixed order in every figure."""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def axis_title(key: str) -> str:
     """Return the axis title of a recurring quantity.
 
@@ -496,6 +508,7 @@ _SYMBOL_WORDS = frozenset(
 )  # fmt: skip
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def sentence_case(text: str) -> str:
     """Capitalize the first word of an axis title unless it is a symbol.
 
@@ -525,6 +538,7 @@ def sentence_case(text: str) -> str:
     return text
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def share_limits(axes: Sequence[Any], *, axis: str = "y") -> tuple[float, float]:
     """Give compared axes (in one or several figures) one common range.
 
@@ -559,6 +573,7 @@ def share_limits(axes: Sequence[Any], *, axis: str = "y") -> tuple[float, float]
     return float(low), float(high)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def pyplot() -> Any:
     """Import and return Matplotlib's plotting interface on demand.
 
@@ -579,6 +594,7 @@ def pyplot() -> Any:
     return plt
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def matplotlib_available() -> bool:
     """Return whether the optional Matplotlib dependency can be imported.
 
@@ -594,6 +610,7 @@ def matplotlib_available() -> bool:
 
 
 @functools.lru_cache(maxsize=1)
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _installed_font_names() -> frozenset[str]:
     """Return the family names Matplotlib can resolve on this machine.
 
@@ -606,6 +623,7 @@ def _installed_font_names() -> frozenset[str]:
     return frozenset(entry.name for entry in font_manager.fontManager.ttflist)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def available_font_stack() -> list[str]:
     """Return the preferred font families that are actually installed.
 
@@ -624,6 +642,7 @@ def available_font_stack() -> list[str]:
     return stack if "DejaVu Sans" in stack else [*stack, "DejaVu Sans"]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def rc_parameters(palette: ChartPalette) -> dict[str, object]:
     """Return Matplotlib rcParams implementing the theme rules.
 
@@ -697,6 +716,7 @@ def rc_parameters(palette: ChartPalette) -> dict[str, object]:
     }
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @contextmanager
 def chart_theme(palette: ChartPalette = PORCELAIN) -> Iterator[ChartPalette]:
     """Activate the chart theme for the enclosed plotting code.
@@ -730,6 +750,7 @@ def chart_theme(palette: ChartPalette = PORCELAIN) -> Iterator[ChartPalette]:
         _ACTIVE.pop()
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def themed(function: Callable[_P, _R]) -> Callable[_P, _R]:
     """Run a plotting function inside the active chart theme.
 
@@ -761,6 +782,7 @@ def themed(function: Callable[_P, _R]) -> Callable[_P, _R]:
     return wrapper
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def new_axes(
     ax: Any | None = None, *, figsize: tuple[float, float] | None = None
 ) -> Any:
@@ -786,6 +808,7 @@ def new_axes(
     return axes
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def style_axes(ax: Any) -> None:
     """Apply quiet-axis rules to an axes created outside the theme.
 
@@ -818,6 +841,7 @@ SUBTITLE_GID = "uncertis-subtitle"
 """Artist id of the subtitle drawn by :func:`title_block`."""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def title_block(ax: Any, title: str, subtitle: str | None = None) -> None:
     """Draw a left-aligned assertion title with an optional muted subtitle.
 
@@ -859,6 +883,7 @@ def title_block(ax: Any, title: str, subtitle: str | None = None) -> None:
         note_artist.set_gid(SUBTITLE_GID)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _title_case(title: str) -> str:
     """Capitalize a title unless its first word is an identifier.
 
@@ -872,6 +897,7 @@ def _title_case(title: str) -> str:
     return title[:1].upper() + title[1:]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def title_artists(ax: Any) -> list[Any]:
     """Return the title and subtitle artists drawn by :func:`title_block`.
 
@@ -895,6 +921,7 @@ def title_artists(ax: Any) -> list[Any]:
     ]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def retitle(ax: Any, title: str, subtitle: str | None = None) -> None:
     """Replace the text of a title block, keeping its style and placement.
 
@@ -924,6 +951,7 @@ def retitle(ax: Any, title: str, subtitle: str | None = None) -> None:
         artists[SUBTITLE_GID].set_text(subtitle)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def source_note(ax: Any, text: str) -> None:
     """Add a small muted provenance note under the plot, right-aligned.
 
@@ -949,6 +977,7 @@ def source_note(ax: Any, text: str) -> None:
     )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def axis_labels(
     ax: Any,
     x: str | None = None,
@@ -980,6 +1009,7 @@ def axis_labels(
         ax.set_ylabel(sentence_case(f"{y} [{y_unit}]" if y_unit else y))
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def band(
     ax: Any,
     x: Sequence[float],
@@ -1039,6 +1069,7 @@ def band(
     )
 
 
+@_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
 def monotone_cubic(
     x: Sequence[float], y: Sequence[float], *, samples: int = 16
 ) -> tuple[list[float], list[float]]:
@@ -1114,6 +1145,7 @@ def monotone_cubic(
     return out_x, out_y
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def gradient_area(
     ax: Any,
     x: Sequence[float],
@@ -1172,6 +1204,7 @@ def gradient_area(
     return image
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def line(
     ax: Any,
     x: Sequence[float],
@@ -1235,6 +1268,7 @@ def line(
     )[0]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def points(
     ax: Any,
     x: Sequence[float],
@@ -1297,6 +1331,7 @@ def points(
     )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def reference_line(
     ax: Any,
     *,
@@ -1384,6 +1419,7 @@ def reference_line(
     return artist
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def direct_labels(
     ax: Any,
     items: Sequence[tuple[float, float, str, str]],
@@ -1439,6 +1475,7 @@ def direct_labels(
         )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def note(
     ax: Any,
     text: str,
@@ -1481,6 +1518,7 @@ def note(
     )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def sequential_colormap(palette: ChartPalette | None = None) -> Any:
     """Return a single-hue light-to-dark colormap for magnitudes.
 
@@ -1500,6 +1538,7 @@ def sequential_colormap(palette: ChartPalette | None = None) -> Any:
     return LinearSegmentedColormap.from_list("uncertis-sequential", list(ramp))
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def ordered_colours(count: int, palette: ChartPalette | None = None) -> list[str]:
     """Return colours for ordered members (steps, decreasing ``eps``).
 
@@ -1536,6 +1575,12 @@ def ordered_colours(count: int, palette: ChartPalette | None = None) -> list[str
     return [to_hex(ramp(min(1.0, 0.55 + 0.15 * index))) for index in range(count)]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _wrap_wide_titles(figure: Any, renderer: Any) -> None:
     """Break axes titles that are wider than the figure into several lines.
 
@@ -1568,6 +1613,12 @@ def _wrap_wide_titles(figure: Any, renderer: Any) -> None:
             text.set_text(textwrap.fill(content, width=characters))
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def fit_text_to_canvas(figure: Any) -> None:
     """Enlarge the canvas so every visible artist lies inside the figure box.
 
@@ -1628,6 +1679,9 @@ def fit_text_to_canvas(figure: Any) -> None:
     figure.canvas.draw()
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PNG-SPEC-2003", where="Section 11.3.4", relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def save_figure(
     figure: Any,
     path: str | Path,

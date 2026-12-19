@@ -17,6 +17,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.quadrature.result import truncation_term
 
 # Nodes run until min(x, 1 - x) reaches about 1e-300 on the unit scale,
@@ -60,6 +62,8 @@ class DEQuadrature:
     skipped_nodes: int = 0
 
 
+@_equation("EQ-VAL-QUAD-DE-001")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def tanh_sinh(
     integrand: Callable[[float, float], float],
     lower: float,
@@ -223,6 +227,7 @@ def tanh_sinh(
     return DEQuadrature(estimate, error, evaluations, converged, skipped)
 
 
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def warn_if_unreliable(
     result: DEQuadrature, what: str, *, stacklevel: int = 3
 ) -> float:
@@ -260,6 +265,7 @@ Breakpoint = float | tuple[float, float]
 """A breakpoint ``u`` or a pair ``(u, 1 - u)`` with an exact complement."""
 
 
+@_equation("EQ-VAL-QUAD-DE-001")
 def _canonical_breakpoint(point: Breakpoint) -> tuple[float, float]:
     """Return ``(u, 1 - u)`` keeping the precise coordinate of each half.
 
@@ -280,6 +286,8 @@ def _canonical_breakpoint(point: Breakpoint) -> tuple[float, float]:
     return 1.0 - complement, complement
 
 
+@_equation("EQ-VAL-QUAD-DE-001")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def tanh_sinh_pieces(
     integrand: Callable[[float, float], float],
     breakpoints: Sequence[Breakpoint],
@@ -353,6 +361,7 @@ def tanh_sinh_pieces(
     )
 
 
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def sign_change_points(
     function: Callable[[float, float], float],
     *,

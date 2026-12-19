@@ -45,6 +45,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _scalar
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import hypot_norm as _norm
@@ -71,6 +73,11 @@ class _NonFiniteError(ArithmeticError):
     """
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_vector(values: Sequence[float], name: str, size: int | None = None) -> Vector:
     """Return ``values`` as a finite float tuple, optionally of a given length.
 
@@ -104,6 +111,11 @@ def _as_vector(values: Sequence[float], name: str, size: int | None = None) -> V
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _nonnegative(value: float, name: str) -> float:
     """Return a finite non-negative scalar.
 
@@ -128,6 +140,11 @@ def _nonnegative(value: float, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a finite strictly positive scalar.
 
@@ -152,6 +169,11 @@ def _positive(value: float, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _per_entry(
     value: float | Sequence[float] | None,
     size: int,
@@ -191,6 +213,11 @@ def _per_entry(
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Validate a callback output; non-finite entries raise the internal signal.
 
@@ -222,6 +249,11 @@ def _check_vector(values: Sequence[float], size: int, name: str) -> Vector:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_scalar(value: float, name: str) -> float:
     """Validate a callback scalar output.
 
@@ -253,6 +285,8 @@ def _check_scalar(value: float, name: str) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-OPT-PROX-001")
+@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
 def soft_threshold(
     vector: Sequence[float], threshold: float | Sequence[float]
 ) -> Vector:
@@ -284,6 +318,8 @@ def soft_threshold(
     )
 
 
+@_equation("EQ-OPT-PROX-001")
+@_equation("EQ-OPT-PROX-002")
 def prox_l1(
     vector: Sequence[float],
     step: float,
@@ -338,6 +374,7 @@ def prox_l1(
     return tuple(out)
 
 
+@_equation("EQ-OPT-PROX-002")
 def prox_nonnegative_l1(
     vector: Sequence[float],
     step: float,
@@ -371,6 +408,7 @@ def prox_nonnegative_l1(
     return tuple(max(a - t * b, 0.0) for a, b in zip(v, w, strict=True))
 
 
+@_equation("EQ-OPT-PROX-002")
 def project_box(
     vector: Sequence[float],
     lower: float | Sequence[float] | None = None,
@@ -402,6 +440,7 @@ def project_box(
     return tuple(min(max(a, li), ui) for a, li, ui in zip(v, lo, hi, strict=True))
 
 
+@_equation("EQ-OPT-PROX-003")
 def prox_elastic_net(
     vector: Sequence[float],
     step: float,
@@ -443,6 +482,7 @@ def prox_elastic_net(
     return tuple(item / scale for item in shrunk)
 
 
+@_equation("EQ-OPT-PROX-004")
 def _validated_groups(
     groups: Sequence[Sequence[int]], size: int
 ) -> tuple[tuple[int, ...], ...]:
@@ -484,6 +524,7 @@ def _validated_groups(
     return tuple(checked)
 
 
+@_equation("EQ-OPT-PROX-004")
 def prox_group_l2(
     vector: Sequence[float],
     step: float,
@@ -530,6 +571,7 @@ def prox_group_l2(
     return tuple(out)
 
 
+@_equation("EQ-OPT-PROX-005")
 def project_l2_ball(vector: Sequence[float], radius: float) -> Vector:
     """Return the projection onto ``{||x||_2 <= radius}``.
 
@@ -556,6 +598,7 @@ def project_l2_ball(vector: Sequence[float], radius: float) -> Vector:
     return tuple(r * a / nrm for a in v)
 
 
+@_equation("EQ-OPT-PROX-005")
 def project_linf_ball(
     vector: Sequence[float], radius: float | Sequence[float]
 ) -> Vector:
@@ -583,6 +626,8 @@ def project_linf_ball(
     return tuple(min(max(a, -b), b) for a, b in zip(v, r, strict=True))
 
 
+@_equation("EQ-OPT-PROX-005")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
 def project_pointwise_l2_ball(
     vector: Sequence[float],
     radius: float | Sequence[float],
@@ -630,6 +675,7 @@ def project_pointwise_l2_ball(
     return tuple(out)
 
 
+@_equation("EQ-OPT-PROX-005")
 def prox_pointwise_l2(
     vector: Sequence[float],
     step: float,
@@ -726,6 +772,9 @@ class ProximalGradientResult:
     method: str
 
 
+@_equation("EQ-OPT-PROX-006")
+@_equation("EQ-OPT-PROX-007")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 def _proximal_gradient(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -925,6 +974,7 @@ def _proximal_gradient(
     )
 
 
+@_equation("EQ-OPT-PROX-006")
 def _proximal_gradient_checked(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1001,6 +1051,10 @@ def _proximal_gradient_checked(
     )
 
 
+@_equation("EQ-OPT-PROX-006")
+@_equation("EQ-OPT-PROX-007")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
 def ista(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1076,6 +1130,9 @@ def ista(
     )
 
 
+@_equation("EQ-OPT-PROX-006")
+@_equation("EQ-OPT-PROX-007")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 def fista(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1207,6 +1264,10 @@ class PDHGResult:
     operator_counts: OperatorCounts
 
 
+@_equation("EQ-OPT-PROX-008")
+@_equation("EQ-OPT-PROX-009")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source("REF-CHAMBOLLE-POCK-2016", where=None, relation="background")
 def primal_dual_hybrid_gradient(
     operator: LinearOperator,
     prox_primal: ProxMap,
@@ -1442,6 +1503,9 @@ class ADMMResult:
     operator_counts: OperatorCounts
 
 
+@_equation("EQ-OPT-PROX-010")
+@_equation("EQ-OPT-PROX-011")
+@_source("REF-BOYD-ETAL-2011", where=None, relation="background")
 def admm(
     operator: LinearOperator,
     x_update: Callable[[Vector, float, Vector], Vector],

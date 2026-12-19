@@ -75,6 +75,8 @@ import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -166,6 +168,7 @@ class TMCMCResult:
     evaluations: int
 
     @property
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def stages(self) -> int:
         """Return the number of completed stages.
 
@@ -176,6 +179,7 @@ class TMCMCResult:
         return len(self.exponents) - 1
 
     @property
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def dimension(self) -> int:
         """Return the state dimension.
 
@@ -185,6 +189,7 @@ class TMCMCResult:
         """
         return len(self.names)
 
+    @_equation("EQ-INF-TMCMC-001")
     def _require_converged(self) -> None:
         """Raise unless the run reached exponent one.
 
@@ -202,6 +207,8 @@ class TMCMCResult:
             )
 
     @property
+    @_equation("EQ-INF-TMCMC-006")
+    @_source("REF-BECK-YUEN-2004", where=None, relation="background")
     def expected_log_likelihood(self) -> float:
         """Return the sample mean of ``log L`` at the posterior samples.
 
@@ -218,6 +225,8 @@ class TMCMCResult:
         self._require_converged()
         return math.fsum(self.log_likelihoods) / len(self.log_likelihoods)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the posterior sample mean.
 
@@ -235,6 +244,8 @@ class TMCMCResult:
         count = len(self.particles)
         return _weighted_mean(self.particles, tuple(1.0 / count for _ in range(count)))
 
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the posterior sample covariance (divisor ``N``).
 
@@ -255,6 +266,8 @@ class TMCMCResult:
         )
 
 
+@_equation("EQ-INF-TMCMC-002")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def _coefficient_of_variation(values: Sequence[float], increment: float) -> float:
     """Return the coefficient of variation of ``exp(increment * values)``.
 
@@ -284,6 +297,9 @@ def _coefficient_of_variation(values: Sequence[float], increment: float) -> floa
     return math.sqrt(max(0.0, second / (first * first) - 1.0))
 
 
+@_equation("EQ-INF-TMCMC-002")
+@_source("REF-BETZ-PAPAIOANNOU-STRAUB-2016", where=None, relation="background")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def _next_exponent(
     log_likelihoods: Sequence[float], current: float, target: float
 ) -> float | None:
@@ -340,6 +356,7 @@ def _next_exponent(
     return min(1.0, beta + low)
 
 
+@_equation("EQ-INF-TMCMC-001")
 def _checked_value(value: float, label: str) -> float:
     """Return ``value`` as a float, rejecting NaN and ``+inf``.
 
@@ -356,6 +373,12 @@ def _checked_value(value: float, label: str) -> float:
     return number
 
 
+@_equation("EQ-INF-TMCMC-001")
+@_equation("EQ-INF-TMCMC-002")
+@_equation("EQ-INF-TMCMC-003")
+@_equation("EQ-INF-TMCMC-004")
+@_source("REF-BETZ-PAPAIOANNOU-STRAUB-2016", where=None, relation="background")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def transitional_mcmc(
     prior_sampler: PriorSampler,
     log_prior: LogDensity,
@@ -624,6 +647,7 @@ def transitional_mcmc(
     )
 
 
+@_equation("EQ-INF-TMCMC-001")
 def _mean_or_nan(values: Sequence[float]) -> float:
     """Return the mean of ``values``, NaN if any value is ``-inf``.
 
@@ -663,6 +687,8 @@ class EvidenceDecomposition:
     data_fit_standard_error: float
 
 
+@_equation("EQ-INF-TMCMC-006")
+@_source("REF-BECK-YUEN-2004", where=None, relation="background")
 def decompose_log_evidence(result: TMCMCResult) -> EvidenceDecomposition:
     """Split ``log Z`` into posterior-mean log-likelihood minus relative entropy.
 
@@ -722,6 +748,7 @@ class ModelSelection:
     prior_probabilities: tuple[float, ...]
     posterior_probabilities: tuple[float, ...]
 
+    @_equation("EQ-INF-TMCMC-005")
     def _index(self, name: str) -> int:
         """Return the position of ``name``.
 
@@ -736,6 +763,8 @@ class ModelSelection:
             raise ValueError(f"unknown model {name!r}")
         return self.names.index(name)
 
+    @_equation("EQ-INF-TMCMC-005")
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def log_bayes_factor(self, numerator: str, denominator: str) -> float:
         """Return ``log (Z_numerator / Z_denominator)``.
 
@@ -762,6 +791,8 @@ class ModelSelection:
             return math.nan
         return a - b
 
+    @_equation("EQ-INF-TMCMC-005")
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def bayes_factor(self, numerator: str, denominator: str) -> float:
         """Return ``Z_numerator / Z_denominator`` (``inf`` on overflow).
 
@@ -788,6 +819,7 @@ class ModelSelection:
         return math.exp(value) if value < 709.0 else math.inf
 
     @property
+    @_source("REF-BECK-YUEN-2004", where=None, relation="background")
     def best(self) -> str:
         """Return the model with the largest posterior probability.
 
@@ -799,6 +831,7 @@ class ModelSelection:
         return self.names[top]
 
 
+@_equation("EQ-INF-TMCMC-005")
 def _prior_probabilities(
     names: tuple[str, ...], priors: Mapping[str, float] | Sequence[float] | None
 ) -> tuple[float, ...]:
@@ -829,6 +862,9 @@ def _prior_probabilities(
     return values
 
 
+@_equation("EQ-INF-TMCMC-005")
+@_source("REF-BECK-YUEN-2004", where=None, relation="background")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
 def model_class_selection(
     evidences: Mapping[str, float | TMCMCResult],
     prior_probabilities: Mapping[str, float] | Sequence[float] | None = None,
@@ -912,6 +948,8 @@ class ModelAveragedPredictive:
     model_names: tuple[str, ...]
     selection: ModelSelection
 
+    @_equation("EQ-INF-TMCMC-007")
+    @_source("REF-HOETING-ETAL-1999", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the sample mean of the mixture.
 
@@ -925,6 +963,8 @@ class ModelAveragedPredictive:
         count = len(self.draws)
         return _weighted_mean(self.draws, tuple(1.0 / count for _ in range(count)))
 
+    @_equation("EQ-INF-TMCMC-007")
+    @_source("REF-HOETING-ETAL-1999", where=None, relation="background")
     def model_frequencies(self) -> dict[str, float]:
         """Return the fraction of draws from each model.
 
@@ -942,6 +982,9 @@ class ModelAveragedPredictive:
         }
 
 
+@_equation("EQ-INF-TMCMC-007")
+@_source("REF-BECK-YUEN-2004", where=None, relation="background")
+@_source("REF-HOETING-ETAL-1999", where=None, relation="background")
 def model_averaged_predictive(
     results: Mapping[str, TMCMCResult],
     predictors: Mapping[str, PredictiveSampler],
@@ -1036,6 +1079,7 @@ class HierarchicalCalibrationResult:
     fixed_scale: Vector
 
     @property
+    @_equation("EQ-INF-TMCMC-003")
     def log_evidence(self) -> float:
         """Return the TMCMC log evidence of the hierarchical model.
 
@@ -1045,6 +1089,7 @@ class HierarchicalCalibrationResult:
         """
         return self.tmcmc.log_evidence
 
+    @_equation("EQ-INF-TMCMC-008")
     def _blocks(self) -> tuple[int, int, int]:
         """Return the offsets of ``(log sigma, theta_1)`` and the state length.
 
@@ -1057,6 +1102,8 @@ class HierarchicalCalibrationResult:
         theta_start = d if self.scale_fixed else 2 * d
         return sigma_start, theta_start, theta_start + self.tests * d
 
+    @_equation("EQ-INF-TMCMC-008")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def hyper_mean_draws(self) -> tuple[Vector, ...]:
         """Return the posterior draws of the population mean ``mu``.
 
@@ -1074,6 +1121,8 @@ class HierarchicalCalibrationResult:
         d = self.dimension
         return tuple(p[:d] for p in self.tmcmc.particles)
 
+    @_equation("EQ-INF-TMCMC-008")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def hyper_scale_draws(self) -> tuple[Vector, ...]:
         """Return the posterior draws of the population scale ``sigma``.
 
@@ -1095,6 +1144,8 @@ class HierarchicalCalibrationResult:
             tuple(math.exp(v) for v in p[start:end]) for p in self.tmcmc.particles
         )
 
+    @_equation("EQ-INF-TMCMC-008")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def test_draws(self, index: int) -> tuple[Vector, ...]:
         """Return the posterior draws of the parameters of test ``index``.
 
@@ -1120,6 +1171,8 @@ class HierarchicalCalibrationResult:
         lo = base + index * d
         return tuple(p[lo : lo + d] for p in self.tmcmc.particles)
 
+    @_equation("EQ-INF-TMCMC-008")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def new_test_draws(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -1162,6 +1215,7 @@ class HierarchicalCalibrationResult:
         return tuple(output)
 
 
+@_equation("EQ-INF-TMCMC-008")
 def _per_dimension(value: float | Sequence[float], dimension: int, name: str) -> Vector:
     """Broadcast a scalar or validate a sequence to a vector of length ``d``.
 
@@ -1180,6 +1234,7 @@ def _per_dimension(value: float | Sequence[float], dimension: int, name: str) ->
     return vector
 
 
+@_equation("EQ-INF-TMCMC-008")
 def _log_normal_density(x: float, mean: float, std: float) -> float:
     """Return ``log N(x; mean, std^2)``.
 
@@ -1191,6 +1246,19 @@ def _log_normal_density(x: float, mean: float, std: float) -> float:
     return -0.5 * z * z - math.log(std) - _LOG_SQRT_2PI
 
 
+@_equation("EQ-INF-TMCMC-008")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the normal observation- or group-level population template. The "
+        "custom calibration hierarchy and transitional Monte Carlo are "
+        "separate."
+    ),
+)
 def hierarchical_calibration(
     test_log_likelihoods: Sequence[LogDensity],
     *,

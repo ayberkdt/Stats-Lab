@@ -99,6 +99,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, symmetric_eigen
@@ -263,6 +265,7 @@ class LocalDelayedAcceptanceResult:
     exact_target: bool = True
 
 
+@_equation("EQ-INV-LOCAL-001")
 def _basis_size(dimension: int, order: int) -> int:
     """Return the number of polynomial terms ``p``.
 
@@ -275,6 +278,7 @@ def _basis_size(dimension: int, order: int) -> int:
     return (dimension + 1) * (dimension + 2) // 2
 
 
+@_equation("EQ-INV-LOCAL-001")
 def _basis(local: Sequence[float], order: int) -> list[float]:
     """Return ``[1, u, u_j u_l (j <= l)]`` for local coordinates ``u``.
 
@@ -291,6 +295,7 @@ def _basis(local: Sequence[float], order: int) -> list[float]:
     return row
 
 
+@_equation("EQ-INV-LOCAL-001")
 def _require_order(order: object) -> int:
     """Validate the polynomial order.
 
@@ -303,6 +308,7 @@ def _require_order(order: object) -> int:
     return int(order)
 
 
+@_equation("EQ-INV-LOCAL-006")
 def _positive_int(value: object, name: str, *, minimum: int = 1) -> int:
     """Validate an integer ``>= minimum``.
 
@@ -317,6 +323,7 @@ def _positive_int(value: object, name: str, *, minimum: int = 1) -> int:
     return value
 
 
+@_equation("EQ-INV-LOCAL-001")
 def _scales(
     length_scales: float | Sequence[float] | None, n: int, name: str = "length_scales"
 ) -> tuple[float, ...]:
@@ -352,6 +359,7 @@ def _scales(
     return values
 
 
+@_equation("EQ-INV-LOCAL-001")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a finite float tuple.
 
@@ -365,6 +373,9 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return result
 
 
+@_equation("EQ-INV-LOCAL-001")
+@_equation("EQ-INV-LOCAL-002")
+@_source("REF-CONRAD-MARZOUK-PILLAI-SMITH-2016", where=None, relation="background")
 def local_weighted_fit(
     points: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -446,6 +457,8 @@ def local_weighted_fit(
     return _fit(pts, vals, x, order_value, k, scale, limit)
 
 
+@_equation("EQ-INV-LOCAL-001")
+@_equation("EQ-INV-LOCAL-002")
 def _fit(
     pts: Sequence[Vector],
     vals: Sequence[Vector],
@@ -556,6 +569,7 @@ class _Problem:
 
     __slots__ = ("calls", "data", "forward", "log_prior", "noise")
 
+    @_equation("EQ-INV-LOCAL-004")
     def __init__(
         self,
         forward: ForwardMap,
@@ -595,6 +609,7 @@ class _Problem:
             raise ValueError("noise_std must be positive")
         self.calls = 0
 
+    @_equation("EQ-INV-LOCAL-006")
     def true(self, point: Vector) -> Vector:
         """Evaluate and count the true forward map.
 
@@ -611,6 +626,7 @@ class _Problem:
             raise ValueError("forward returned a non-finite value")
         return result
 
+    @_equation("EQ-INV-LOCAL-004")
     def loglik(self, output: Sequence[float]) -> float:
         """Return the Gaussian log-likelihood up to an additive constant.
 
@@ -637,6 +653,7 @@ class _Problem:
             )
         return -0.5 * total
 
+    @_equation("EQ-INV-LOCAL-004")
     def prior(self, point: Vector) -> float:
         """Return the validated log-prior.
 
@@ -649,6 +666,7 @@ class _Problem:
             raise ValueError("log_prior returned NaN or +inf")
         return value
 
+    @_equation("EQ-INV-LOCAL-002")
     def indicator(self, fit: LocalFit) -> float:
         """Return the cross-validation indicator of an ``ok`` fit.
 
@@ -669,6 +687,7 @@ class _Problem:
         return worst
 
 
+@_equation("EQ-INV-LOCAL-004")
 def _check_common(
     samples: object, burn_in: object, step: float | Sequence[float], n: int
 ) -> tuple[float, ...]:
@@ -683,6 +702,10 @@ def _check_common(
     return _scales(step, n, "step")
 
 
+@_equation("EQ-INV-LOCAL-003")
+@_equation("EQ-INV-LOCAL-004")
+@_equation("EQ-INV-LOCAL-006")
+@_source("REF-CONRAD-MARZOUK-PILLAI-SMITH-2016", where=None, relation="background")
 def local_approximation_metropolis(
     forward: ForwardMap,
     data: Sequence[float],
@@ -924,6 +947,9 @@ def local_approximation_metropolis(
     )
 
 
+@_equation("EQ-INV-LOCAL-005")
+@_equation("EQ-INV-LOCAL-006")
+@_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
 def local_approximation_delayed_acceptance(
     forward: ForwardMap,
     data: Sequence[float],

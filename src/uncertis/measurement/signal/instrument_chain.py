@@ -41,6 +41,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import (
     AffineResponse,
@@ -96,6 +97,7 @@ class AccuracyStatement:
     provenance: str
     coverage_factor: float | None = None
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __post_init__(self) -> None:
         """Validate the statement.
 
@@ -119,6 +121,7 @@ class AccuracyStatement:
             if self.coverage_factor is None or not self.coverage_factor > 0.0:
                 raise ValueError("a normal statement needs a positive coverage factor")
 
+    @_equation("EQ-MEAS-NOISE-006")
     def standard_uncertainty(self) -> float:
         """Return the standard uncertainty implied by the statement.
 
@@ -171,6 +174,7 @@ class InstrumentSpec:
     accuracy: AccuracyStatement | None = None
     limitations: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __post_init__(self) -> None:
         """Validate the record.
 
@@ -191,6 +195,7 @@ class InstrumentSpec:
             if not (math.isfinite(a) and math.isfinite(b) and a <= b):
                 raise ValueError(f"environment limits of {name!r} are invalid")
 
+    @_equation("EQ-MEAS-NOISE-006")
     def in_range(self, value: float) -> bool:
         """Return whether ``value`` lies inside the specified range.
 
@@ -207,6 +212,7 @@ class InstrumentSpec:
         lo, hi = self.measurement_range
         return lo <= require_finite_real(value, name="value") <= hi
 
+    @_equation("EQ-MEAS-NOISE-006")
     def environment_violations(
         self, conditions: Mapping[str, float]
     ) -> tuple[str, ...]:
@@ -230,6 +236,8 @@ class InstrumentSpec:
         return tuple(sorted(bad))
 
     @property
+    @_equation("EQ-MEAS-INST-002")
+    @_equation("EQ-MEAS-NOISE-006")
     def resolution_standard_uncertainty(self) -> float | None:
         """Return the standard uncertainty of the resolution, if declared.
 
@@ -246,6 +254,7 @@ class InstrumentSpec:
         return self.resolution / math.sqrt(12.0)
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def accuracy_standard_uncertainty(self) -> float | None:
         """Return the standard uncertainty of the stated accuracy.
 
@@ -277,6 +286,7 @@ class ChainStage(ABC):
     name: str = "stage"
 
     @abstractmethod
+    @_equation("EQ-MEAS-NOISE-006")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return the stage output for ``values`` sampled at interval ``dt``.
 
@@ -293,6 +303,7 @@ class ChainStage(ABC):
 
         """
 
+    @_equation("EQ-MEAS-NOISE-006")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return the noise-free output (default: the input unchanged).
 
@@ -311,6 +322,7 @@ class ChainStage(ABC):
         del dt
         return list(values)
 
+    @_equation("EQ-MEAS-NOISE-006")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``d output / d input`` at ``value`` and a warning, if any.
 
@@ -339,6 +351,7 @@ class ResponseStage(ChainStage):
 
     name = "response"
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(self, response: AffineResponse | PolynomialResponse) -> None:
         """Store the response.
 
@@ -351,6 +364,7 @@ class ResponseStage(ChainStage):
         """
         self.response = response
 
+    @_equation("EQ-MEAS-INST-003")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``h(q)`` for every sample.
 
@@ -369,6 +383,7 @@ class ResponseStage(ChainStage):
         del dt, rng
         return [float(self.response.forward(v)) for v in values]
 
+    @_equation("EQ-MEAS-INST-003")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return the same as :meth:`apply`; the response is deterministic.
 
@@ -386,6 +401,7 @@ class ResponseStage(ChainStage):
         del dt
         return [float(self.response.forward(v)) for v in values]
 
+    @_equation("EQ-MEAS-INST-003")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``h'(q)``.
 
@@ -427,6 +443,7 @@ class DriftStage(ChainStage):
 
     name = "drift"
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(self, drift: LinearDrift) -> None:
         """Store the drift.
 
@@ -439,6 +456,7 @@ class DriftStage(ChainStage):
         """
         self.drift = drift
 
+    @_equation("EQ-MEAS-NOISE-002")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``values + d(k dt)``.
 
@@ -457,6 +475,7 @@ class DriftStage(ChainStage):
         del rng
         return self.apply_latent(values, dt)
 
+    @_equation("EQ-MEAS-NOISE-002")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return ``values + d(k dt)``; the drift is deterministic.
 
@@ -485,6 +504,7 @@ class NoiseStage(ChainStage):
 
     name = "noise"
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(self, model: NoiseModel) -> None:
         """Store the noise model.
 
@@ -497,6 +517,7 @@ class NoiseStage(ChainStage):
         """
         self.model = model
 
+    @_equation("EQ-MEAS-NOISE-001")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``values + noise``.
 
@@ -526,6 +547,7 @@ class ClipStage(ChainStage):
 
     name = "clip"
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(self, lower: float, upper: float) -> None:
         """Store the bounds.
 
@@ -546,6 +568,7 @@ class ClipStage(ChainStage):
             raise ValueError("lower must be below upper")
         self.lower, self.upper = lo, hi
 
+    @_equation("EQ-MEAS-NOISE-006")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return the values clipped to the bounds.
 
@@ -564,6 +587,7 @@ class ClipStage(ChainStage):
         del dt, rng
         return [min(max(v, self.lower), self.upper) for v in values]
 
+    @_equation("EQ-MEAS-NOISE-006")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return the same as :meth:`apply`; clipping is deterministic.
 
@@ -581,6 +605,7 @@ class ClipStage(ChainStage):
         del dt
         return [min(max(v, self.lower), self.upper) for v in values]
 
+    @_equation("EQ-MEAS-NOISE-006")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return 1 inside the bounds, 0 outside, ``nan`` at a bound.
 
@@ -610,6 +635,7 @@ class QuantizeStage(ChainStage):
 
     name = "quantize"
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(self, quantizer: Quantizer, dither: Dither | None = None) -> None:
         """Store the quantizer and the dither.
 
@@ -624,6 +650,8 @@ class QuantizeStage(ChainStage):
         self.quantizer = quantizer
         self.dither = dither
 
+    @_equation("EQ-MEAS-INST-001")
+    @_equation("EQ-MEAS-NOISE-005")
     def readings(
         self, values: Sequence[float], rng: random.Random
     ) -> tuple[DitheredReading, ...]:
@@ -650,6 +678,7 @@ class QuantizeStage(ChainStage):
                 out.append(dithered_reading(self.quantizer, v, self.dither, rng))
         return tuple(out)
 
+    @_equation("EQ-MEAS-NOISE-005")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return the value estimates of the readings.
 
@@ -668,6 +697,7 @@ class QuantizeStage(ChainStage):
         del dt
         return [r.estimate for r in self.readings(values, rng)]
 
+    @_equation("EQ-MEAS-NOISE-006")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return 0 with a warning: the code is a step function.
 
@@ -713,6 +743,7 @@ class ChainResult:
     output: tuple[float, ...]
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def codes(self) -> tuple[int, ...]:
         """Return the raw integer codes.
 
@@ -731,6 +762,7 @@ class ChainResult:
         return tuple(r.reading.code for r in self.readings)
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def raw(self) -> tuple[QuantizedReading, ...]:
         """Return the quantized readings (code, value, status).
 
@@ -784,6 +816,7 @@ class MeasurementChain:
 
     """
 
+    @_equation("EQ-MEAS-NOISE-006")
     def __init__(
         self, stages: Sequence[ChainStage], spec: InstrumentSpec | None = None
     ) -> None:
@@ -811,6 +844,7 @@ class MeasurementChain:
         self.spec = spec
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def stage_names(self) -> tuple[str, ...]:
         """Return the declared order of the stages.
 
@@ -824,6 +858,7 @@ class MeasurementChain:
         return tuple(s.name for s in self.stages)
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def quantize_stage(self) -> QuantizeStage | None:
         """Return the quantizer stage, if any.
 
@@ -837,6 +872,7 @@ class MeasurementChain:
         last = self.stages[-1]
         return last if isinstance(last, QuantizeStage) else None
 
+    @_equation("EQ-MEAS-NOISE-006")
     def _exact_noise_sd(self) -> float | None:
         """Return the white-noise sigma when the likelihood is exact.
 
@@ -863,6 +899,7 @@ class MeasurementChain:
         return noise.model.sigma
 
     @property
+    @_equation("EQ-MEAS-NOISE-006")
     def capabilities(self) -> dict[str, bool]:
         """Return what the chain supports.
 
@@ -886,6 +923,7 @@ class MeasurementChain:
             or (quant is not None and quant.dither is not None),
         }
 
+    @_equation("EQ-MEAS-NOISE-006")
     def predict_latent(self, q: Sequence[float], dt: float = 1.0) -> tuple[float, ...]:
         """Return the noise-free prediction for the quantities ``q``.
 
@@ -908,6 +946,7 @@ class MeasurementChain:
             values = stage.apply_latent(values, dt)
         return tuple(values)
 
+    @_equation("EQ-MEAS-NOISE-006")
     def simulate(
         self, q: Sequence[float], dt: float, rng: random.Random
     ) -> ChainResult:
@@ -944,6 +983,8 @@ class MeasurementChain:
             analog = tuple(values)
         return ChainResult(self.stage_names, latent, analog, readings, tuple(values))
 
+    @_equation("EQ-MEAS-INST-001")
+    @_equation("EQ-MEAS-NOISE-006")
     def log_likelihood(
         self,
         codes: Sequence[int],
@@ -1001,6 +1042,7 @@ class MeasurementChain:
             for c, m in zip(codes, mu, strict=True)
         )
 
+    @_equation("EQ-MEAS-NOISE-006")
     def linearize(self, q: Sequence[float], dt: float = 1.0) -> Linearization:
         """Return the diagonal derivative of the latent map at ``q``.
 

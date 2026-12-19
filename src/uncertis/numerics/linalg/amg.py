@@ -84,6 +84,8 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import (
     Matrix,
@@ -253,6 +255,7 @@ class _LevelData:
 
     __slots__ = ("coarse_size", "inv_diag", "p_rows", "rows")
 
+    @_equation("EQ-LINALG-AMG-003")
     def __init__(
         self,
         rows: tuple[tuple[tuple[int, float], ...], ...],
@@ -283,6 +286,11 @@ class _LevelData:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _csr(matrix: object, name: str) -> CSRMatrix:
     """Return a square non-empty CSR matrix or raise.
 
@@ -303,6 +311,11 @@ def _csr(matrix: object, name: str) -> CSRMatrix:
     return matrix
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _integer(value: object, name: str, low: int, high: int | None = None) -> int:
     """Return an integer in ``[low, high]`` or raise.
 
@@ -319,6 +332,7 @@ def _integer(value: object, name: str, low: int, high: int | None = None) -> int
     return value
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _rows_of(matrix: CSRMatrix) -> _Rows:
     """Return the rows of a CSR matrix as lists of ``(column, value)``.
 
@@ -333,6 +347,7 @@ def _rows_of(matrix: CSRMatrix) -> _Rows:
     ]
 
 
+@_equation("EQ-LINALG-SPARSE-001")
 def _to_csr(rows: Sequence[Sequence[tuple[int, float]]], columns: int) -> CSRMatrix:
     """Build a CSR matrix from rows of ``(column, value)`` pairs.
 
@@ -351,6 +366,7 @@ def _to_csr(rows: Sequence[Sequence[tuple[int, float]]], columns: int) -> CSRMat
     return CSRMatrix((len(rows), columns), pointer, index, data)
 
 
+@_equation("EQ-LINALG-AMG-001")
 def _diagonal(rows: _Rows, level: int) -> list[float]:
     """Return the diagonal of a matrix given by rows, which must be positive.
 
@@ -378,6 +394,7 @@ def _diagonal(rows: _Rows, level: int) -> list[float]:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-AMG-001")
 def _strong_rows(
     rows: _Rows, diag: Sequence[float], theta: float, counts: _Counts | None
 ) -> list[list[int]]:
@@ -404,6 +421,7 @@ def _strong_rows(
     return strong
 
 
+@_equation("EQ-LINALG-AMG-001")
 def amg_strength_of_connection(
     matrix: CSRMatrix | CSCMatrix, strength_threshold: float = 0.08
 ) -> tuple[tuple[int, ...], ...]:
@@ -444,6 +462,7 @@ def amg_strength_of_connection(
     return tuple(tuple(r) for r in _strong_rows(rows, _diagonal(rows, 0), theta, None))
 
 
+@_equation("EQ-LINALG-AMG-001")
 def _aggregate(
     rows: _Rows, strong: Sequence[Sequence[int]], counts: _Counts | None
 ) -> list[int]:
@@ -495,6 +514,7 @@ def _aggregate(
     return agg
 
 
+@_equation("EQ-LINALG-AMG-001")
 def amg_aggregate(
     matrix: CSRMatrix | CSCMatrix,
     strong: Sequence[Sequence[int]] | None = None,
@@ -567,6 +587,7 @@ def amg_aggregate(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-AMG-002")
 def _prolongator(
     rows: _Rows,
     diag: Sequence[float],
@@ -640,6 +661,7 @@ def _prolongator(
     return p_rows, damping, bound, unsmoothed, fallback
 
 
+@_equation("EQ-LINALG-AMG-002")
 def _galerkin(
     rows: _Rows,
     p_rows: _Rows,
@@ -761,6 +783,7 @@ class AMGPreconditioner(OperatorBase):
         "transpose_applications",
     )
 
+    @_equation("EQ-LINALG-AMG-003")
     def __init__(
         self,
         data: tuple[_LevelData, ...],
@@ -817,6 +840,7 @@ class AMGPreconditioner(OperatorBase):
         self.applications = 0
         self.transpose_applications = 0
 
+    @_equation("EQ-LINALG-AMG-002")
     def operator_at(self, level: int) -> CSRMatrix:
         """Return the matrix ``A_l`` of a level (``A_0`` is the fine matrix).
 
@@ -837,6 +861,7 @@ class AMGPreconditioner(OperatorBase):
             raise ValueError(f"level must be in [0, {len(self._matrices) - 1}]")
         return self._matrices[level]
 
+    @_equation("EQ-LINALG-AMG-002")
     def prolongator_at(self, level: int) -> CSRMatrix:
         """Return the prolongator ``P_l`` from level ``l + 1`` to level ``l``.
 
@@ -857,6 +882,7 @@ class AMGPreconditioner(OperatorBase):
             raise ValueError(f"level must be in [0, {len(self._prolongators) - 1}]")
         return self._prolongators[level]
 
+    @_equation("EQ-LINALG-AMG-003")
     def _smooth(
         self, data: _LevelData, x: list[float], b: Sequence[float], forward: bool
     ) -> None:
@@ -874,6 +900,7 @@ class AMGPreconditioner(OperatorBase):
                 s -= v * x[j]
             x[i] += s * inv[i]
 
+    @_equation("EQ-LINALG-AMG-003")
     def _cycle(self, level: int, b: Sequence[float]) -> list[float]:
         """Return one V-cycle for ``A_l x = b`` from ``x = 0``.
 
@@ -910,6 +937,7 @@ class AMGPreconditioner(OperatorBase):
             self._smooth(data, x, b, False)
         return x
 
+    @_equation("EQ-LINALG-AMG-003")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Apply one V-cycle (the action of ``M^-1``).
 
@@ -920,6 +948,7 @@ class AMGPreconditioner(OperatorBase):
         self.applications += 1
         return self._cycle(0, vector)
 
+    @_equation("EQ-LINALG-AMG-003")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Apply the transpose of ``M^-1``, which is ``M^-1`` itself.
 
@@ -931,6 +960,7 @@ class AMGPreconditioner(OperatorBase):
         return self._cycle(0, vector)
 
 
+@_equation("EQ-LINALG-AMG-003")
 def _apply_cost(
     sizes: Sequence[int],
     nnz: Sequence[int],
@@ -957,6 +987,9 @@ def _apply_cost(
     return total
 
 
+@_equation("EQ-LINALG-AMG-001")
+@_equation("EQ-LINALG-AMG-002")
+@_equation("EQ-LINALG-AMG-003")
 def smoothed_aggregation_amg(
     matrix: CSRMatrix | CSCMatrix,
     *,

@@ -50,6 +50,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -97,6 +99,7 @@ class NonlinearExperimentModel:
     prior_covariance: Matrix
     noise_std: float | Callable[[float], float]
 
+    @_equation("EQ-OED-EIG-001")
     def __post_init__(self) -> None:
         """Validate the prior and the noise specification.
 
@@ -129,6 +132,7 @@ class NonlinearExperimentModel:
         object.__setattr__(self, "prior_covariance", cov)
 
     @property
+    @_equation("EQ-OED-EIG-001")
     def dimension(self) -> int:
         """Return the parameter dimension ``p``.
 
@@ -141,6 +145,7 @@ class NonlinearExperimentModel:
         """
         return len(self.prior_mean)
 
+    @_equation("EQ-DES-NOED-003")
     def _factor(self) -> Matrix:
         """Return the lower Cholesky factor of the prior covariance.
 
@@ -153,6 +158,7 @@ class NonlinearExperimentModel:
         """
         return cholesky(self.prior_covariance)
 
+    @_equation("EQ-DES-NOED-001")
     def _draw(self, factor: Matrix, generator: random.Random) -> Vector:
         """Draw one prior sample.
 
@@ -173,6 +179,7 @@ class NonlinearExperimentModel:
             for i in range(len(factor))
         )
 
+    @_equation("EQ-DES-NOED-001")
     def _scales(self, design: Sequence[float]) -> Vector:
         """Return the noise standard deviation of each design point.
 
@@ -199,6 +206,7 @@ class NonlinearExperimentModel:
             return out
         return (float(self.noise_std),) * len(design)
 
+    @_equation("EQ-DES-NOED-001")
     def _predict(self, theta: Vector, design: Sequence[float]) -> Vector:
         """Return the noise-free predictions of a design.
 
@@ -252,6 +260,11 @@ class EIGEstimate:
     model_evaluations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_design(model: NonlinearExperimentModel, design: Sequence[float]) -> Vector:
     """Validate a design.
 
@@ -279,6 +292,7 @@ def _check_design(model: NonlinearExperimentModel, design: Sequence[float]) -> V
     return points
 
 
+@_equation("EQ-DES-NOED-001")
 def _log_kernel(y: Vector, g: Vector, inverse_scale: Vector) -> float:
     """Return the Gaussian log likelihood without its constant.
 
@@ -301,6 +315,7 @@ def _log_kernel(y: Vector, g: Vector, inverse_scale: Vector) -> float:
     return -0.5 * total
 
 
+@_equation("EQ-DES-NOED-001")
 def _mean_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and its standard error.
 
@@ -318,6 +333,22 @@ def _mean_error(values: Sequence[float]) -> tuple[float, float]:
     return mean, statistics.stdev(values) / math.sqrt(len(values))
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-OED-EIG-001")
+@_equation("EQ-OED-NMC-001")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (9)-(10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Shows the indexed inner prior draws and outer prior-predictive "
+        "average. The paper's cheaper shared-batch implementation is discussed "
+        "separately."
+    ),
+)
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_monte_carlo_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -392,6 +423,20 @@ def nested_monte_carlo_eig(
     )
 
 
+@_equation("EQ-DES-NOED-002")
+@_equation("EQ-OED-NMC-001")
+@_source("REF-FOSTER-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (9)-(10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the nested estimator used as context and describes batch reuse "
+        "for computation. It does not prove the prior contrastive lower bound "
+        "implemented here."
+    ),
+)
 def contrastive_lower_bound_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -458,6 +503,21 @@ def contrastive_lower_bound_eig(
     )
 
 
+@_equation("EQ-DES-NOED-003")
+@_equation("EQ-OED-EIG-LIN-001")
+@_equation("EQ-OED-LAP-001")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper evaluates expected utility using nested Monte Carlo and "
+        "polynomial surrogates. No prior-draw Gauss-Newton log-determinant "
+        "approximation was located."
+    ),
+)
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -545,6 +605,20 @@ def laplace_eig(
     )
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-DES-NOED-002")
+@_equation("EQ-DES-NOED-003")
+@_source("REF-FOSTER-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (8)-(10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the EIG objective and supports the nested Monte Carlo branch. "
+        "The contrastive and Laplace branches are separate approximations."
+    ),
+)
 def estimate_eig(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -617,6 +691,11 @@ class NonlinearDesignResult:
     model_evaluations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_candidates(candidates: Sequence[float]) -> Vector:
     """Validate the candidate points.
 
@@ -642,6 +721,28 @@ def _check_candidates(candidates: Sequence[float]) -> Vector:
     return points
 
 
+@_equation("EQ-DES-NOED-004")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3); Sections 4.2 and 5.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the design objective and discusses evaluation for nonlinear "
+        "models. Exhaustive enumeration of the candidate set is local."
+    ),
+)
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Sections 2.3-2.4, Eqs. (8)-(11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the design score and compares grid search with stochastic "
+        "optimization. Enumerating fixed-size combinations and resolving ties "
+        "are package choices."
+    ),
+)
 def exhaustive_nonlinear_design(
     model: NonlinearExperimentModel,
     candidates: Sequence[float],
@@ -727,6 +828,29 @@ def exhaustive_nonlinear_design(
     )
 
 
+@_equation("EQ-DES-NOED-004")
+@_equation("EQ-OED-GREEDY-001")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3); Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the expected information utility. The implementation's greedy "
+        "ordering and reused simulation draws are local."
+    ),
+)
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Sections 2.3 and 5.2, Eqs. (8)-(10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides the design objective and an example for more than one "
+        "measurement. Appending a greedily selected candidate by incremental "
+        "score is local."
+    ),
+)
 def greedy_nonlinear_design(
     model: NonlinearExperimentModel,
     candidates: Sequence[float],
@@ -813,6 +937,18 @@ def greedy_nonlinear_design(
     )
 
 
+@_equation("EQ-DES-NOED-005")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The synthetic model in Section 5.1, Eq. (28), is a "
+        "cubic-plus-exponential function of design and parameter. It is not "
+        "this log-rate exponential-decay model."
+    ),
+)
 def exponential_decay_model(
     *,
     amplitude: float,
@@ -872,6 +1008,18 @@ def exponential_decay_model(
     )
 
 
+@_equation("EQ-DES-NOED-006")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The application sections study an algebraic one-parameter model and "
+        "combustion kinetics. They do not give the one-dimensional "
+        "inverse-square source-location model."
+    ),
+)
 def source_location_model(
     *,
     strength: float,

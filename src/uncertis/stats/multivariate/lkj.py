@@ -18,6 +18,8 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -30,6 +32,8 @@ CORRELATION_TOLERANCE = 1e-9
 """Absolute tolerance on unit diagonals, unit row norms, and symmetry."""
 
 
+@_equation("EQ-DIST-LKJ-001")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def _checked_parameters(dimension: object, eta: object) -> tuple[int, float]:
     """Validate the matrix order ``d >= 2`` and the shape ``eta > 0``.
 
@@ -50,6 +54,8 @@ def _checked_parameters(dimension: object, eta: object) -> tuple[int, float]:
     return order, shape
 
 
+@_equation("EQ-DIST-LKJ-003")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def cpc_shape(dimension: int, column: int, eta: float) -> float:
     """Return the Beta shape ``b_j = eta + (d - 2 - j) / 2`` of column ``j``.
 
@@ -74,6 +80,8 @@ def cpc_shape(dimension: int, column: int, eta: float) -> float:
     return eta + 0.5 * (dimension - 2 - column)
 
 
+@_equation("EQ-DIST-LKJ-001")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def lkj_log_normalizer(dimension: int, eta: float) -> float:
     """Return ``log c_d(eta)``, the log normalizing constant of LKJ(eta).
 
@@ -111,6 +119,8 @@ def lkj_log_normalizer(dimension: int, eta: float) -> float:
     return math.fsum(terms)
 
 
+@_equation("EQ-DIST-LKJ-003")
+@_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
 def _beta_symmetric(shape: float, generator: random.Random) -> float:
     """Draw ``2 B - 1`` with ``B ~ Beta(shape, shape)`` from two gamma variates.
 
@@ -126,6 +136,8 @@ def _beta_symmetric(shape: float, generator: random.Random) -> float:
     return (a - b) / (a + b)
 
 
+@_equation("EQ-PPL-TRANSFORM-005")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def _cholesky_from_cpcs(dimension: int, cpcs: dict[tuple[int, int], float]) -> Matrix:
     """Build the Cholesky factor of a correlation matrix from its CPCs.
 
@@ -149,6 +161,8 @@ def _cholesky_from_cpcs(dimension: int, cpcs: dict[tuple[int, int], float]) -> M
     return tuple(rows)
 
 
+@_equation("EQ-DIST-LKJ-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _gram(lower: Matrix) -> Matrix:
     """Return ``L L'`` with an exact unit diagonal for a unit-row-norm ``L``.
 
@@ -170,6 +184,8 @@ def _gram(lower: Matrix) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-DIST-LKJ-003")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def _draw_factors(
     dimension: int, eta: float, size: int, seed: int | RandomStream | None
 ) -> tuple[Matrix, ...]:
@@ -214,6 +230,8 @@ class LKJCholesky:
     dimension: int
     eta: float = 1.0
 
+    @_equation("EQ-DIST-LKJ-002")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the order and the shape.
 
@@ -230,6 +248,8 @@ class LKJCholesky:
         object.__setattr__(self, "eta", shape)
 
     @property
+    @_equation("EQ-DIST-LKJ-001")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def log_normalizer(self) -> float:
         """Return ``log c_d(eta)``.
 
@@ -239,6 +259,13 @@ class LKJCholesky:
         """
         return lkj_log_normalizer(self.dimension, self.eta)
 
+    @_equation("EQ-DIST-LKJ-002")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
+    @_source(
+        "REF-STAN-FUNCTIONS-REFERENCE-2-36",
+        where='Section "Cholesky LKJ correlation distribution"',
+        relation="background",
+    )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the log-density at a Cholesky factor of a correlation matrix.
 
@@ -282,6 +309,9 @@ class LKJCholesky:
             for k in range(1, d)
         ) - self.log_normalizer
 
+    @_equation("EQ-DIST-LKJ-003")
+    @_equation("EQ-PPL-TRANSFORM-005")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Matrix, ...]:
@@ -326,6 +356,8 @@ class LKJCorrelation:
     dimension: int
     eta: float = 1.0
 
+    @_equation("EQ-DIST-LKJ-001")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the order and the shape.
 
@@ -342,6 +374,8 @@ class LKJCorrelation:
         object.__setattr__(self, "eta", shape)
 
     @property
+    @_equation("EQ-DIST-LKJ-001")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def log_normalizer(self) -> float:
         """Return ``log c_d(eta)``.
 
@@ -351,6 +385,8 @@ class LKJCorrelation:
         """
         return lkj_log_normalizer(self.dimension, self.eta)
 
+    @_equation("EQ-DIST-LKJ-001")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate ``(eta - 1) log det(Omega) - log c_d`` at a correlation matrix.
 
@@ -392,6 +428,8 @@ class LKJCorrelation:
         log_det = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(d))
         return (self.eta - 1.0) * log_det - self.log_normalizer
 
+    @_equation("EQ-DIST-LKJ-003")
+    @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Matrix, ...]:

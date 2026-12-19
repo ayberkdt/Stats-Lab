@@ -60,6 +60,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RECORD_SCHEMA_VERSION,
     canonical_json,
@@ -123,6 +125,7 @@ class SourceForwardModel:
 
     """
 
+    @_equation("EQ-MEAS-SRC-022")
     def __init__(self, likelihood: SourceLikelihood, n_parameters: int) -> None:
         """Store the likelihood.
 
@@ -143,6 +146,7 @@ class SourceForwardModel:
         self._n = int(n_parameters)
 
     @property
+    @_equation("EQ-MEAS-SRC-022")
     def input_dimension(self) -> int:
         """Return the number of parameters.
 
@@ -156,6 +160,7 @@ class SourceForwardModel:
         return self._n
 
     @property
+    @_equation("EQ-MEAS-SRC-022")
     def output_dimension(self) -> int:
         """Return the number of observations.
 
@@ -168,6 +173,7 @@ class SourceForwardModel:
         """
         return self._likelihood.size
 
+    @_equation("EQ-MEAS-SRC-022")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``m(x)``.
 
@@ -183,6 +189,7 @@ class SourceForwardModel:
         """
         return self._likelihood.mean(x)
 
+    @_equation("EQ-MEAS-SRC-022")
     def jacobian(self, x: Sequence[float]) -> Matrix:
         """Return ``J(x) = dm/dtheta``.
 
@@ -198,6 +205,7 @@ class SourceForwardModel:
         """
         return self._likelihood.jacobian(x)
 
+    @_equation("EQ-MEAS-SRC-022")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v``.
 
@@ -218,6 +226,7 @@ class SourceForwardModel:
             for row in self.jacobian(x)
         )
 
+    @_equation("EQ-MEAS-SRC-022")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w``.
 
@@ -240,6 +249,8 @@ class SourceForwardModel:
         )
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-SRC-023")
 def _data_digest(data: Sequence[float]) -> str:
     """Return the digest of a data vector.
 
@@ -295,6 +306,7 @@ class SourceInverseRun:
     run_digest: str
 
     @staticmethod
+    @_equation("EQ-MEAS-SRC-023")
     def _body(
         label: str,
         seed: int,
@@ -345,6 +357,8 @@ class SourceInverseRun:
         }
 
     @staticmethod
+    @_equation("EQ-MEAS-OBS-005")
+    @_equation("EQ-MEAS-SRC-023")
     def _digest(body: Mapping[str, object]) -> str:
         """Return the digest of the headed body.
 
@@ -366,6 +380,7 @@ class SourceInverseRun:
         )
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-023")
     def create(
         cls,
         *,
@@ -431,6 +446,7 @@ class SourceInverseRun:
             cls._digest(body),
         )
 
+    @_equation("EQ-MEAS-SRC-023")
     def to_dict(self) -> dict[str, object]:
         """Return the JSON-compatible record with its header.
 
@@ -461,6 +477,8 @@ class SourceInverseRun:
             "run_digest": self.run_digest,
         }
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_equation("EQ-MEAS-SRC-023")
     def canonical_json(self) -> str:
         """Return the canonical JSON text of the record.
 
@@ -475,6 +493,7 @@ class SourceInverseRun:
         return canonical_json(self.to_dict())
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-023")
     def from_dict(cls, data: Mapping[str, object]) -> SourceInverseRun:
         """Read a record and verify its digest against the content.
 
@@ -530,6 +549,7 @@ class SourceInverseRun:
         return run
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-023")
     def from_json(cls, text: str) -> SourceInverseRun:
         """Read a record from :meth:`canonical_json` text.
 
@@ -552,6 +572,8 @@ class SourceInverseRun:
             raise ValueError("document is not a SourceInverseRun")
         return cls.from_dict(document)
 
+    @_equation("EQ-MEAS-SRC-014")
+    @_equation("EQ-MEAS-SRC-023")
     def matches(self, graph: SourceGraph, data: Sequence[float]) -> bool:
         """Return whether a graph and a data vector are the recorded ones.
 
@@ -609,6 +631,7 @@ class SourceInverseProblem:
     mean_model_id: str | None
     data_transformation_id: str | None
 
+    @_equation("EQ-MEAS-SRC-022")
     def study(
         self, *, seed: int = 0, label: str = "Source graph inverse study"
     ) -> InverseStudy:
@@ -627,6 +650,7 @@ class SourceInverseProblem:
         """
         return InverseStudy(self.problem, seed=seed, label=label)
 
+    @_equation("EQ-MEAS-SRC-022")
     def whitened(self, theta: Sequence[float]) -> Vector:
         """Return the prior-whitened coordinates ``z = (theta - mean) / sd``.
 
@@ -646,6 +670,8 @@ class SourceInverseProblem:
             for t, m, s in zip(theta, self.prior_mean, self.prior_sd, strict=True)
         )
 
+    @_equation("EQ-MEAS-SRC-012")
+    @_equation("EQ-MEAS-SRC-022")
     def log_likelihood(self, theta: Sequence[float]) -> float:
         """Return the normalized log-density of the data at ``theta``.
 
@@ -668,6 +694,8 @@ class SourceInverseProblem:
             + self.log_jacobian
         )
 
+    @_equation("EQ-MEAS-SRC-014")
+    @_equation("EQ-MEAS-SRC-023")
     def run(
         self, *, seed: int = 0, label: str = "Source graph inverse study"
     ) -> SourceInverseRun:
@@ -703,6 +731,9 @@ class SourceInverseProblem:
         )
 
 
+@_equation("EQ-MEAS-SRC-012")
+@_equation("EQ-MEAS-SRC-022")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def source_inverse_problem(
     likelihood: SourceLikelihood,
     graph: SourceGraph,

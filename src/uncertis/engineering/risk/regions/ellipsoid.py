@@ -46,6 +46,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import (
     cholesky,
@@ -77,6 +79,7 @@ Vec = tuple[float, ...]
 Mat = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-CONF-060")
 def _vector(values: Sequence[float], name: str, size: int | None = None) -> Vec:
     """Validate a vector of finite reals.
 
@@ -106,6 +109,7 @@ def _vector(values: Sequence[float], name: str, size: int | None = None) -> Vec:
     return out
 
 
+@_equation("EQ-MEAS-CONF-060")
 def _spd(rows: Sequence[Sequence[float]], name: str, size: int) -> Mat:
     """Validate a symmetric positive definite matrix of a given size.
 
@@ -155,6 +159,7 @@ class Ellipsoid:
     matrix: Mat
     level: float = 1.0
 
+    @_equation("EQ-MEAS-CONF-060")
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -174,6 +179,7 @@ class Ellipsoid:
         object.__setattr__(self, "level", level)
 
     @classmethod
+    @_equation("EQ-MEAS-CONF-060")
     def ball(cls, center: Sequence[float], radius: float) -> Ellipsoid:
         """Return the ball of a given radius.
 
@@ -201,6 +207,7 @@ class Ellipsoid:
         return cls(c, eye, r * r)
 
     @property
+    @_equation("EQ-MEAS-CONF-060")
     def dimension(self) -> int:
         """Return the number of components ``k``.
 
@@ -213,6 +220,7 @@ class Ellipsoid:
         """
         return len(self.center)
 
+    @_equation("EQ-MEAS-CONF-060")
     def contains(self, point: Sequence[float]) -> bool:
         """Return whether a point is in the closed ellipsoid.
 
@@ -257,6 +265,8 @@ class EllipsoidProbability:
     converged: bool
 
 
+@_equation("EQ-MEAS-CONF-060")
+@_source("REF-RUBEN-1962", where=None, relation="background")
 def ellipsoid_probability(
     ellipsoid: Ellipsoid,
     mean: Sequence[float],
@@ -350,6 +360,7 @@ class EllipsoidSpecificRisk:
     risk_resolution: float = 0.0
 
 
+@_equation("EQ-MEAS-CONF-061")
 def _posterior(
     prior_mean: Vec | None, prior_cov: Mat | None, error_cov: Mat
 ) -> tuple[Mat, Mat, Vec]:
@@ -379,6 +390,8 @@ def _posterior(
     return s, matmul(s, pe), matvec(matmul(s, pq), prior_mean)
 
 
+@_equation("EQ-MEAS-CONF-060")
+@_source("REF-RUBEN-1962", where=None, relation="background")
 def _ball_upper_tail(
     mean: Vec,
     covariance: Mat,
@@ -470,6 +483,17 @@ def _ball_upper_tail(
     return math.fsum(terms), math.inf, False
 
 
+@_equation("EQ-MEAS-CONF-061")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1 and 9.3.2, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses the guide's conditional conformance event with an ellipsoidal "
+        "tolerance set."
+    ),
+)
 def ellipsoid_specific_risk(
     reading: Sequence[float],
     tolerance_region: Ellipsoid,

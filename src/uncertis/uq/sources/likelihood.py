@@ -40,6 +40,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -84,6 +86,7 @@ class SourceLikelihood:
 
     """
 
+    @_equation("EQ-MEAS-SRC-012")
     def __init__(
         self,
         graph: SourceGraph,
@@ -147,6 +150,7 @@ class SourceLikelihood:
         self._log_det = 2.0 * math.fsum(math.log(self._lower[i][i]) for i in range(n))
 
     @property
+    @_equation("EQ-MEAS-SRC-012")
     def size(self) -> int:
         """Return the number of observations.
 
@@ -159,6 +163,7 @@ class SourceLikelihood:
         """
         return self._n
 
+    @_equation("EQ-MEAS-SRC-001")
     def noise_matrix(self) -> Matrix:
         """Return the covariance ``Sigma = A Sigma_s A^T``.
 
@@ -172,6 +177,7 @@ class SourceLikelihood:
         """
         return self._sigma
 
+    @_equation("EQ-MEAS-SRC-001")
     def noise_variances(self) -> Vector | None:
         """Return the diagonal of ``Sigma`` if the matrix is diagonal.
 
@@ -190,6 +196,7 @@ class SourceLikelihood:
                     return None
         return tuple(self._sigma[i][i] for i in range(self._n))
 
+    @_equation("EQ-MEAS-SRC-012")
     def log_det_covariance(self) -> float:
         """Return ``ln det Sigma`` from the Cholesky factor.
 
@@ -202,6 +209,7 @@ class SourceLikelihood:
         """
         return self._log_det
 
+    @_equation("EQ-MEAS-SRC-012")
     def mean(self, theta: Sequence[float]) -> Vector:
         """Return the mean ``m(theta)``.
 
@@ -217,6 +225,7 @@ class SourceLikelihood:
         """
         return self._mean_model(theta)
 
+    @_equation("EQ-MEAS-SRC-012")
     def jacobian(self, theta: Sequence[float]) -> Matrix:
         """Return ``J = dm/dtheta`` (observations by parameters).
 
@@ -232,6 +241,7 @@ class SourceLikelihood:
         """
         return self._mean_model.jacobian_at(theta)
 
+    @_equation("EQ-MEAS-SRC-012")
     def _transformed(self, data: Sequence[float]) -> tuple[Vector, float]:
         """Return the data in the Gaussian scale and the log Jacobian term.
 
@@ -257,6 +267,7 @@ class SourceLikelihood:
         jac = self._data_transformation.jacobian_at(y)
         return z, log_abs_determinant(jac)
 
+    @_equation("EQ-MEAS-SRC-012")
     def residual(self, theta: Sequence[float], data: Sequence[float]) -> Vector:
         """Return ``r = T(y) - m(theta)``.
 
@@ -275,6 +286,8 @@ class SourceLikelihood:
         m = self.mean(theta)
         return tuple(a - b for a, b in zip(z, m, strict=True))
 
+    @_equation("EQ-MEAS-SRC-012")
+    @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
     def log_likelihood(self, theta: Sequence[float], data: Sequence[float]) -> float:
         """Return the log-density of the data at ``theta``.
 
@@ -297,6 +310,7 @@ class SourceLikelihood:
         quad = math.fsum(a * b for a, b in zip(r, w, strict=True))
         return -0.5 * (self._n * _LOG_TWO_PI + self._log_det + quad) + log_jac
 
+    @_equation("EQ-MEAS-SRC-012")
     def gradient(self, theta: Sequence[float], data: Sequence[float]) -> Vector:
         """Return ``d log L / d theta = J^T Sigma^-1 r``.
 
@@ -315,6 +329,7 @@ class SourceLikelihood:
         w = cholesky_solve(self._lower, r)
         return matvec(transpose(self.jacobian(theta)), w)
 
+    @_equation("EQ-MEAS-SRC-012")
     def information(self, theta: Sequence[float]) -> Matrix:
         """Return the Fisher information ``J^T Sigma^-1 J``.
 

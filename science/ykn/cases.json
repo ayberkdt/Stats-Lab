@@ -1,0 +1,199 @@
+[
+  {
+    "claim_id": "uncertis.positive_gaussian_rule#small_moments",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_measurement_positive_cubature.TestRules::test_all_monomials_small_dimensions"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "standard_gaussian_small_monomials"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_measurement_positive_cubature.TestRules::test_all_monomials_small_dimensions"
+    }
+  },
+  {
+    "claim_id": "uncertis.positive_cubature_expectation#isserlis_fixture",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_measurement_positive_cubature.TestPropagation::test_quadratic_expectation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "isserlis_quartic"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_measurement_positive_cubature.TestPropagation::test_quadratic_expectation"
+    }
+  },
+  {
+    "claim_id": "uncertis.positive_cubature_transform#linear_fixture",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_measurement_positive_cubature.TestPropagation::test_linear_map"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "positive_linear_map"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_measurement_positive_cubature.TestPropagation::test_linear_map"
+    }
+  },
+  {
+    "claim_id": "uncertis.directional_gaussian_rule#product_moments",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_measurement_directional_cubature.DirectionalRuleTests::test_product_polynomials_are_exact"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "directional_product_polynomials"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_measurement_directional_cubature.DirectionalRuleTests::test_product_polynomials_are_exact"
+    }
+  },
+  {
+    "claim_id": "uncertis.directional_cubature_transform#linear_fixture",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_measurement_directional_cubature.DirectionalTransformTests::test_linear_map"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "directional_linear_map"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_measurement_directional_cubature.DirectionalTransformTests::test_linear_map"
+    }
+  },
+  {
+    "claim_id": "uncertis.semi_major_axis_gradient#central_difference_fixture",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_orbit_uncertainty.SemiMajorAxisGradientTests::test_matches_central_differences"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "nominal_sma_central_difference"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "tests.test_aerospace_orbit_uncertainty.SemiMajorAxisGradientTests::test_matches_central_differences"
+    }
+  },
+  {
+    "claim_id": "uncertis.semi_major_axis_gradient#real_cartesian_derivatives",
+    "kind": "formal_proof",
+    "cases": [
+      "science.ykn.test_sma_formal::test_sma_cartesian_kernel_and_axioms"
+    ],
+    "scope": {
+      "domain": {
+        "set": [
+          "vis_viva_nonzero_denominator_positive_squared_norm"
+        ]
+      },
+      "arithmetic": {
+        "set": [
+          "real"
+        ]
+      },
+      "gravitational_parameter": {
+        "set": [
+          "nonzero"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "formal_proof",
+      "revision": "Lean 4.33.1 with repository-pinned Mathlib v4.33.1"
+    }
+  },
+  {
+    "claim_id": "uncertis.orbital_cubature_transform#identity_fixture",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "tests.test_aerospace_orbit_uncertainty.OrbitalCubatureTests::test_identity_propagation_returns_the_input_moments"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "orbital_identity_map"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "hand_derivation",
+      "revision": "tests.test_aerospace_orbit_uncertainty.OrbitalCubatureTests::test_identity_propagation_returns_the_input_moments"
+    }
+  },
+  {
+    "claim_id": "uncertis.orbital_cubature_transform#two_body_mean_error_fixture",
+    "kind": "code_test",
+    "cases": [
+      "tests.test_aerospace_orbit_uncertainty.OrbitalCubatureTests::test_mean_error_after_long_propagation"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "orbital_two_body_100_periods"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "none",
+      "revision": "tests.test_aerospace_orbit_uncertainty.OrbitalCubatureTests::test_mean_error_after_long_propagation",
+      "shared_dependencies": [
+        "directional_cubature_transform"
+      ]
+    }
+  },
+  {
+    "claim_id": "uncertis.orbital_cubature_transform#two_body_tensor_reference",
+    "kind": "independent_numerical_test",
+    "cases": [
+      "science.ykn.test_orbital_reference::test_independent_tensor_reference"
+    ],
+    "scope": {
+      "fixture": {
+        "set": [
+          "orbital_two_body_100_periods"
+        ]
+      }
+    },
+    "oracle": {
+      "kind": "independent_implementation",
+      "revision": "science.ykn.test_orbital_reference::test_independent_tensor_reference",
+      "shared_dependencies": [
+        "tests.test_aerospace_orbit_uncertainty.kepler_propagate",
+        "tests.test_aerospace_orbit_uncertainty.nominal_state"
+      ]
+    }
+  }
+]

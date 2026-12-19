@@ -9,6 +9,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Literal, Protocol, overload, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonblank_string as _require_non_empty_text
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.verification.evaluation import (
@@ -75,6 +77,7 @@ class UncertaintySource:
     kind: UncertaintySourceKind
     unit: str | None = None
 
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1 and 4", relation="background")
     def __post_init__(self) -> None:
         """Validate descriptive fields and explicit enum classifications.
 
@@ -114,6 +117,7 @@ class QuantityOfInterest:
     description: str
     unit: str | None = None
 
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
     def __post_init__(self) -> None:
         """Validate the quantity name, description, and optional unit.
 
@@ -143,6 +147,8 @@ class ForwardModel(Protocol):
 
     """
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> Mapping[str, float]:
         """Evaluate named outputs for one finite parameter realization.
 
@@ -197,6 +203,8 @@ def evaluate_model(  # noqa: D418 - the documentation contract needs one
     ...
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
 def evaluate_model(
     model: ForwardModel,
     parameters: Mapping[str, object],
@@ -294,6 +302,8 @@ def evaluate_model(
         return None
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
 def select_outputs(
     outputs: object, quantities: Sequence[QuantityOfInterest]
 ) -> Mapping[str, float]:

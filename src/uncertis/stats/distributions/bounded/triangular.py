@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -41,6 +43,8 @@ class Triangular(ContinuousDistribution):
     mode: float
     upper: float
 
+    @_equation("EQ-DIST-TRI-001")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def __post_init__(self) -> None:
         """Validate the ordering ``a <= c <= b`` with ``a < b``.
 
@@ -66,6 +70,8 @@ class Triangular(ContinuousDistribution):
         object.__setattr__(self, "upper", upper)
 
     @property
+    @_equation("EQ-DIST-TRI-001")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def support(self) -> RealSupport:
         """Return the closed interval ``[a, b]``.
 
@@ -78,6 +84,8 @@ class Triangular(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-TRI-001")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def _width(self) -> float:
         """Return ``b - a``.
 
@@ -87,6 +95,8 @@ class Triangular(ContinuousDistribution):
         """
         return self.upper - self.lower
 
+    @_equation("EQ-DIST-TRI-001")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the piecewise-linear triangular density.
 
@@ -117,6 +127,8 @@ class Triangular(ContinuousDistribution):
             return 2.0 * ((point - a) / (c - a)) / self._width
         return 2.0 * ((b - point) / (b - c)) / self._width
 
+    @_equation("EQ-DIST-TRI-001")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the triangular log-density.
 
@@ -140,6 +152,8 @@ class Triangular(ContinuousDistribution):
         density = self.pdf(x)
         return admath.log(density) if density > 0.0 else -math.inf
 
+    @_equation("EQ-DIST-TRI-002")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the triangular CDF from the nearer endpoint.
 
@@ -171,6 +185,8 @@ class Triangular(ContinuousDistribution):
             return ((point - a) / self._width) * ((point - a) / (c - a))
         return 1.0 - ((b - point) / self._width) * ((b - point) / (b - c))
 
+    @_equation("EQ-DIST-TRI-002")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct triangular survival function.
 
@@ -201,6 +217,8 @@ class Triangular(ContinuousDistribution):
             return ((b - point) / self._width) * ((b - point) / (b - c))
         return 1.0 - ((point - a) / self._width) * ((point - a) / (c - a))
 
+    @_equation("EQ-DIST-TRI-003")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def _from_tails(self, lower: float, upper: float) -> float:
         """Invert using whichever of ``p`` and ``q = 1 - p`` lies in its branch.
 
@@ -229,6 +247,8 @@ class Triangular(ContinuousDistribution):
             return min(a + width * math.sqrt(lower * split), b)
         return max(b - width * math.sqrt(upper * ((b - c) / width)), a)
 
+    @_equation("EQ-DIST-TRI-003")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form triangular quantile.
 
@@ -252,6 +272,9 @@ class Triangular(ContinuousDistribution):
         p = require_probability(probability, name="probability")
         return self._from_tails(p, 1.0 - p)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_equation("EQ-DIST-TRI-003")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function without forming ``1 - q``.
 
@@ -276,6 +299,8 @@ class Triangular(ContinuousDistribution):
         return self._from_tails(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-TRI-004")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = (a + b + c) / 3``.
 
@@ -289,6 +314,8 @@ class Triangular(ContinuousDistribution):
         return (self.lower + self.mode + self.upper) / 3.0
 
     @property
+    @_equation("EQ-DIST-TRI-004")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def variance(self) -> float:
         """Return ``(a^2 + b^2 + c^2 - ab - ac - bc) / 18``.
 
@@ -314,6 +341,8 @@ class Triangular(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-TRI-004")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``(b-a) sqrt((1 - u v) / 18)``.
 
@@ -326,6 +355,8 @@ class Triangular(ContinuousDistribution):
         """
         return self._width * math.sqrt(self._variance_unit())
 
+    @_equation("EQ-DIST-TRI-004")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def _variance_unit(self) -> float:
         """Return the variance in units of ``(b-a)^2``, ``(1 - u v) / 18``.
 
@@ -342,6 +373,8 @@ class Triangular(ContinuousDistribution):
         return (1.0 - left * right) / 18.0
 
     @property
+    @_equation("EQ-DIST-TRI-005")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def skewness(self) -> float:
         """Return ``sqrt 2 (a+b-2c)(2a-b-c)(a-2b+c) / (5 (18 Var)^(3/2))``.
 
@@ -365,6 +398,8 @@ class Triangular(ContinuousDistribution):
         return math.sqrt(2.0) * product / (5.0 * math.pow(spread, 1.5))
 
     @property
+    @_equation("EQ-DIST-TRI-005")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``-3/5``.
 
@@ -378,6 +413,8 @@ class Triangular(ContinuousDistribution):
         return -0.6
 
     @property
+    @_equation("EQ-DIST-TRI-005")
+    @_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
     def entropy(self) -> float:
         """Return ``1/2 + log((b - a)/2)``.
 
@@ -390,6 +427,8 @@ class Triangular(ContinuousDistribution):
         """
         return 0.5 + math.log(0.5 * self._width)
 
+    @_equation("EQ-DIST-TRI-003")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

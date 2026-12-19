@@ -39,6 +39,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, cholesky, cholesky_solve
@@ -67,6 +69,11 @@ class GaussianMeasure:
     mean: float = 0.0
     sd: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -103,6 +110,11 @@ class UniformMeasure:
     lower: float = 0.0
     upper: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the interval.
 
@@ -122,6 +134,11 @@ class UniformMeasure:
 QuadratureMeasure = GaussianMeasure | UniformMeasure
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_measure(measure: object) -> QuadratureMeasure:
     """Return ``measure`` if it is a supported one-dimensional measure.
 
@@ -138,6 +155,20 @@ def _require_measure(measure: object) -> QuadratureMeasure:
     return measure
 
 
+@_equation("EQ-SUR-BQ-002")
+@_equation("EQ-SUR-BQ-003")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eqs. (7.2.1)-(7.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian integrals used in the uniform-measure branch. The "
+        "kernel-specific antiderivative and Gaussian convolution are derived "
+        "separately."
+    ),
+)
+@_source("REF-OHAGAN-1991", where=None, relation="background")
 def kernel_mean(measure: QuadratureMeasure, x: float, length_scale: float) -> float:
     """Return ``int exp(-(t - x)^2 / (2 ell^2)) pi(dt)`` for one coordinate.
 
@@ -182,6 +213,19 @@ def kernel_mean(measure: QuadratureMeasure, x: float, length_scale: float) -> fl
     return ell * _SQRT_HALF_PI * difference / width
 
 
+@_equation("EQ-SUR-BQ-002")
+@_equation("EQ-SUR-BQ-003")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eqs. (7.2.1)-(7.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives erf and erfc used in the uniform-measure branch. The two-kernel "
+        "integration and Gaussian branch are separate derivations."
+    ),
+)
+@_source("REF-OHAGAN-1991", where=None, relation="background")
 def kernel_double_integral(measure: QuadratureMeasure, length_scale: float) -> float:
     """Return ``int int exp(-(t - u)^2 / (2 ell^2)) pi(dt) pi(du)``.
 
@@ -268,6 +312,8 @@ class BayesianQuadratureResult:
     converged: bool = True
 
     @property
+    @_equation("EQ-SUR-BQ-001")
+    @_source("REF-OHAGAN-1991", where=None, relation="background")
     def standard_deviation(self) -> float:
         """Return the posterior standard deviation of the integral.
 
@@ -278,6 +324,20 @@ class BayesianQuadratureResult:
         return math.sqrt(self.variance)
 
 
+@_equation("EQ-SUR-BQ-001")
+@_equation("EQ-SUR-BQ-002")
+@_equation("EQ-SUR-BQ-003")
+@_source("REF-OHAGAN-1991", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.8, p. 194",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes integration against a measure using posterior GP moments. "
+        "The product-measure kernel integrals are supplied locally."
+    ),
+)
 def bayesian_quadrature(
     points: Sequence[Sequence[float]],
     values: Sequence[float],

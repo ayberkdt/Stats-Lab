@@ -29,6 +29,7 @@ import math
 from collections.abc import Iterable, Sequence
 from itertools import pairwise
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
@@ -56,6 +57,7 @@ class CusumMonitor:
 
     """
 
+    @_equation("EQ-MEAS-QC-011")
     def __init__(
         self,
         k: float,
@@ -80,6 +82,7 @@ class CusumMonitor:
         self.two_sided = two_sided
         self.reset()
 
+    @_equation("EQ-MEAS-QC-011")
     def reset(self) -> None:
         """Return to the zero state.
 
@@ -91,6 +94,7 @@ class CusumMonitor:
         self.lower = 0.0
         self.count = 0
 
+    @_equation("EQ-MEAS-QC-011")
     def update(self, value: float) -> bool:
         """Process one observation.
 
@@ -112,6 +116,7 @@ class CusumMonitor:
         self.count += 1
         return self.upper >= self.h or self.lower >= self.h
 
+    @_equation("EQ-MEAS-QC-011")
     def run_length(self, values: Iterable[float]) -> int | None:
         """Return the number of observations up to the first signal.
 
@@ -150,6 +155,7 @@ class EwmaMonitor:
 
     """
 
+    @_equation("EQ-MEAS-QC-011")
     def __init__(
         self,
         smoothing: float,
@@ -173,6 +179,7 @@ class EwmaMonitor:
         self.limit = self.width * math.sqrt(self.smoothing / (2.0 - self.smoothing))
         self.reset()
 
+    @_equation("EQ-MEAS-QC-011")
     def reset(self) -> None:
         """Return to the zero state.
 
@@ -183,6 +190,7 @@ class EwmaMonitor:
         self.value = 0.0
         self.count = 0
 
+    @_equation("EQ-MEAS-QC-011")
     def update(self, value: float) -> bool:
         """Process one observation.
 
@@ -202,6 +210,7 @@ class EwmaMonitor:
         self.count += 1
         return abs(self.value) >= self.limit
 
+    @_equation("EQ-MEAS-QC-011")
     def run_length(self, values: Iterable[float]) -> int | None:
         """Return the number of observations up to the first signal.
 
@@ -221,6 +230,7 @@ class EwmaMonitor:
         return None
 
 
+@_equation("EQ-MEAS-QC-012")
 def _solve_arl(matrix: Sequence[Sequence[float]]) -> float:
     """Solve ``(I - P) L = 1`` and return the first component.
 
@@ -242,6 +252,7 @@ def _solve_arl(matrix: Sequence[Sequence[float]]) -> float:
     return float(lu_solve_probability_scale(system, (1.0,) * size)[0])
 
 
+@_equation("EQ-MEAS-QC-012")
 def _cusum_cell(value: float, width: float, cells: int) -> int:
     """Return the cell of a nonnegative CUSUM value, clipping below at zero.
 
@@ -262,6 +273,7 @@ def _cusum_cell(value: float, width: float, cells: int) -> int:
     return min(cells - 1, int(math.floor(value / width + 0.5)))
 
 
+@_equation("EQ-MEAS-QC-012")
 def cusum_arl(
     k: float,
     h: float,
@@ -337,6 +349,7 @@ def cusum_arl(
     return _solve_arl(rows2)
 
 
+@_equation("EQ-MEAS-QC-012")
 def _interval_point(lo: float, hi: float) -> float:
     """Return a point strictly inside an interval with possibly infinite ends.
 
@@ -358,6 +371,7 @@ def _interval_point(lo: float, hi: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-QC-012")
 def ewma_arl(
     smoothing: float,
     width: float,

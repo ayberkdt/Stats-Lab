@@ -12,6 +12,8 @@ import math
 import sys
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.stats.information._units import InformationUnit, unit_factor
 
@@ -21,6 +23,7 @@ _LOG_TWO = math.log(2.0)
 Table = tuple[tuple[float, ...], ...]
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 def _log_ratio(numerator: float, denominator: float) -> float:
     """Return ``log(numerator/denominator)`` for positive arguments.
 
@@ -47,6 +50,7 @@ def _log_ratio(numerator: float, denominator: float) -> float:
     return math.log(numerator) - math.log(denominator)
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def _pmf(values: Iterable[object], *, name: str) -> tuple[float, ...]:
     """Validate a finite PMF.
 
@@ -79,6 +83,7 @@ def _pmf(values: Iterable[object], *, name: str) -> tuple[float, ...]:
     return probabilities
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
 def _joint(table: Iterable[Iterable[object]]) -> Table:
     """Validate a rectangular joint PMF table.
 
@@ -113,6 +118,8 @@ def _joint(table: Iterable[Iterable[object]]) -> Table:
     return rows
 
 
+@_equation("EQ-INFO-H-002")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
 def marginals(joint: Iterable[Iterable[object]]) -> tuple[tuple[float, ...], ...]:
     """Return the marginal PMFs ``(p_X, p_Y)`` of a joint table.
 
@@ -140,6 +147,8 @@ def marginals(joint: Iterable[Iterable[object]]) -> tuple[tuple[float, ...], ...
     return row_sums, column_sums
 
 
+@_equation("EQ-INFO-H-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def _plogp_sum(values: Iterable[float]) -> float:
     """Return ``-sum p log p`` with ``0 log 0 = 0``.
 
@@ -160,6 +169,8 @@ def _plogp_sum(values: Iterable[float]) -> float:
     return -math.fsum(p * math.log(p) for p in values if p > 0.0) + 0.0
 
 
+@_equation("EQ-INFO-H-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def entropy(pmf: Iterable[object], *, unit: InformationUnit = "nats") -> float:
     """Return the Shannon entropy ``H(X) = -sum p log p``.
 
@@ -184,6 +195,8 @@ def entropy(pmf: Iterable[object], *, unit: InformationUnit = "nats") -> float:
     return max(_plogp_sum(_pmf(pmf, name="pmf")), 0.0) * factor
 
 
+@_equation("EQ-INFO-H-002")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
 def joint_entropy(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -211,6 +224,8 @@ def joint_entropy(
     return max(_plogp_sum(v for row in rows for v in row), 0.0) * factor
 
 
+@_equation("EQ-INFO-H-002")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
 def conditional_entropy(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -245,6 +260,8 @@ def conditional_entropy(
     return (max(-math.fsum(terms), 0.0) + 0.0) * factor
 
 
+@_equation("EQ-INFO-MI-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.4", relation="background")
 def mutual_information(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -288,6 +305,7 @@ def mutual_information(
     return max(math.fsum(terms), 0.0) * factor
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 def _pair(
     p: Iterable[object], q: Iterable[object]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -313,6 +331,8 @@ def _pair(
     return first, second
 
 
+@_equation("EQ-INFO-KL-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 def kl_divergence(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -352,6 +372,8 @@ def kl_divergence(
     return max(math.fsum(terms), 0.0) * factor
 
 
+@_equation("EQ-INFO-KL-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 def cross_entropy(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -387,6 +409,9 @@ def cross_entropy(
     return math.fsum(terms) * factor
 
 
+@_equation("EQ-INFO-JS-001")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
+@_source("REF-LIN-1991", where=None, relation="background")
 def jensen_shannon_divergence(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:

@@ -37,6 +37,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import accumulate
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -98,6 +100,7 @@ class ABCResult:
     stopped_by: str
 
     @property
+    @_equation("EQ-ABC-REJ-001")
     def tolerance(self) -> float:
         """Return the tolerance of the final population.
 
@@ -108,6 +111,10 @@ class ABCResult:
         return self.tolerances[-1]
 
     @property
+    @_equation("EQ-FILT-PF-002")
+    @_source(
+        "REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background"
+    )
     def effective_sample_size(self) -> float:
         """Return ``1 / sum_i w_i^2`` of the final weights.
 
@@ -120,6 +127,10 @@ class ABCResult:
         """
         return 1.0 / math.fsum(w * w for w in self.weights)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source(
+        "REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background"
+    )
     def mean(self) -> Vector:
         """Return the weighted mean of the accepted parameters.
 
@@ -132,6 +143,10 @@ class ABCResult:
         """
         return _weighted_mean(self.parameters, self.weights)
 
+    @_equation("EQ-MC-VAR-001")
+    @_source(
+        "REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background"
+    )
     def covariance(self) -> Matrix:
         """Return the weighted covariance ``sum w (theta - m)(theta - m)'``.
 
@@ -145,6 +160,7 @@ class ABCResult:
         return _weighted_covariance(self.parameters, self.weights)
 
 
+@_equation("EQ-MC-MEAN-001")
 def _weighted_mean(points: Sequence[Vector], weights: Sequence[float]) -> Vector:
     """Return ``sum_i w_i x_i`` for normalized weights.
 
@@ -158,6 +174,7 @@ def _weighted_mean(points: Sequence[Vector], weights: Sequence[float]) -> Vector
     )
 
 
+@_equation("EQ-MC-VAR-001")
 def _weighted_covariance(points: Sequence[Vector], weights: Sequence[float]) -> Matrix:
     """Return ``sum_i w_i (x_i - m)(x_i - m)'`` for normalized weights.
 
@@ -179,6 +196,7 @@ def _weighted_covariance(points: Sequence[Vector], weights: Sequence[float]) -> 
     )
 
 
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def euclidean_distance(simulated: Vector, observed: Vector) -> float:
     """Return the Euclidean distance between two summary vectors.
 
@@ -211,6 +229,7 @@ class _Problem:
 
     """
 
+    @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
     def __init__(
         self,
         simulator: Simulator,
@@ -239,6 +258,7 @@ class _Problem:
         self.simulations = 0
         self.dimension: int | None = None
 
+    @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
     def prior_draw(self, generator: random.Random) -> Vector:
         """Draw one prior parameter and check its dimension.
 
@@ -250,6 +270,7 @@ class _Problem:
         self.check_dimension(theta)
         return theta
 
+    @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
     def check_dimension(self, theta: Vector) -> None:
         """Record or check the parameter dimension.
 
@@ -264,6 +285,7 @@ class _Problem:
         elif len(theta) != self.dimension:
             raise ValueError("parameter draws must share one dimension")
 
+    @_equation("EQ-ABC-REJ-001")
     def simulate(self, theta: Vector, generator: random.Random) -> float:
         """Simulate one summary and return its distance to the observation.
 
@@ -281,6 +303,11 @@ class _Problem:
         return value
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _labels(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
     """Return parameter names, defaulting to ``theta0, theta1, ...``.
 
@@ -296,6 +323,11 @@ def _labels(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
     return labels
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _budget(max_simulations: int | None, default: int) -> int:
     """Validate a simulation budget.
 
@@ -312,6 +344,9 @@ def _budget(max_simulations: int | None, default: int) -> int:
     return budget
 
 
+@_equation("EQ-ABC-REJ-001")
+@_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def abc_rejection(
     simulator: Simulator,
     prior_sampler: PriorSampler,
@@ -420,6 +455,7 @@ def abc_rejection(
     )
 
 
+@_equation("EQ-ABC-PMC-001")
 def _log_kernel_mixture(
     whitened: Vector,
     previous: Sequence[Vector],
@@ -446,6 +482,10 @@ def _log_kernel_mixture(
     return top + math.log(math.fsum(math.exp(term - top) for term in terms))
 
 
+@_equation("EQ-ABC-PMC-001")
+@_equation("EQ-ABC-REJ-001")
+@_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def abc_smc(
     simulator: Simulator,
     prior_sampler: PriorSampler,

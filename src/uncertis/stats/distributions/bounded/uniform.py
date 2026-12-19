@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -37,6 +39,8 @@ class Uniform(ContinuousDistribution):
     lower: float = 0.0
     upper: float = 1.0
 
+    @_equation("EQ-DIST-UNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize interval endpoints.
 
@@ -56,6 +60,8 @@ class Uniform(ContinuousDistribution):
         object.__setattr__(self, "upper", upper)
 
     @property
+    @_equation("EQ-DIST-UNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def support(self) -> RealSupport:
         """Return the closed finite interval support.
 
@@ -66,6 +72,8 @@ class Uniform(ContinuousDistribution):
         return RealSupport(self.lower, self.upper, lower_closed=True, upper_closed=True)
 
     @property
+    @_equation("EQ-DIST-UNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def width(self) -> float:
         """Return interval width ``upper-lower``.
 
@@ -75,6 +83,8 @@ class Uniform(ContinuousDistribution):
         """
         return self.upper - self.lower
 
+    @_equation("EQ-DIST-UNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate natural log density at ``x``.
 
@@ -100,6 +110,8 @@ class Uniform(ContinuousDistribution):
             return -math.inf
         return -admath.log(self.width)
 
+    @_equation("EQ-DIST-UNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the continuous uniform density at ``x``.
 
@@ -123,6 +135,8 @@ class Uniform(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-UNIF-002")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the continuous uniform cumulative distribution.
 
@@ -150,6 +164,8 @@ class Uniform(ContinuousDistribution):
             return 1.0
         return (point - self.lower) / self.width
 
+    @_equation("EQ-DIST-UNIF-002")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct survival probability ``P(X>x)``.
 
@@ -177,6 +193,8 @@ class Uniform(ContinuousDistribution):
             return 0.0
         return (self.upper - point) / self.width
 
+    @_equation("EQ-DIST-UNIF-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form generalized inverse CDF.
 
@@ -207,6 +225,8 @@ class Uniform(ContinuousDistribution):
             return self.upper
         return min(self.lower + target * self.width, self.upper)
 
+    @_equation("EQ-DIST-UNIF-006")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 2", relation="background")
     def hazard(self, x: float) -> float:
         """Return uniform hazard where survival probability is positive.
 
@@ -234,6 +254,9 @@ class Uniform(ContinuousDistribution):
             raise ValueError("hazard requires positive survival probability")
         return 1.0 / (self.upper - point)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
+    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -268,6 +291,8 @@ class Uniform(ContinuousDistribution):
         return max(self.upper - q * (self.upper - self.lower), self.lower)
 
     @property
+    @_equation("EQ-DIST-UNIF-003")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def mean(self) -> float:
         """Return midpoint expectation ``(lower+upper)/2``.
 
@@ -284,6 +309,8 @@ class Uniform(ContinuousDistribution):
         return 0.5 * total
 
     @property
+    @_equation("EQ-DIST-UNIF-004")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def variance(self) -> float:
         """Return variance ``width^2/12``.
 
@@ -304,6 +331,8 @@ class Uniform(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-UNIF-004")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``width / sqrt(12)``.
 
@@ -320,6 +349,8 @@ class Uniform(ContinuousDistribution):
             return self.upper / root - self.lower / root
         return width / root
 
+    @_equation("EQ-DIST-UNIF-005")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

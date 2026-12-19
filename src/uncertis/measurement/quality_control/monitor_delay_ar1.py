@@ -46,6 +46,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.numerics.linalg.dense import lu_solve_probability_scale
@@ -64,6 +65,7 @@ _RESIDUAL_SPAN = 8.0
 _RESIDUAL_QUAD = 64
 
 
+@_equation("EQ-MEAS-QC-051")
 def _legendre(order: int, x: float) -> tuple[float, float]:
     """Return ``P_n(x)`` and ``P_n'(x)``.
 
@@ -85,6 +87,7 @@ def _legendre(order: int, x: float) -> tuple[float, float]:
     return p, order * (x * p - p_prev) / (x * x - 1.0)
 
 
+@_equation("EQ-MEAS-QC-051")
 def _gauss_legendre(order: int) -> tuple[list[float], list[float]]:
     """Return the Gauss-Legendre rule on ``[-1, 1]``.
 
@@ -135,6 +138,7 @@ class _Interp:
     nodes: tuple[float, ...]
     bary: tuple[float, ...]
 
+    @_equation("EQ-MEAS-QC-051")
     def basis(self, x: float) -> list[float]:
         """Return the Lagrange basis values at one point.
 
@@ -160,6 +164,7 @@ class _Interp:
         return [t / total for t in terms]
 
 
+@_equation("EQ-MEAS-QC-051")
 def _chebyshev(count: int, low: float, high: float) -> _Interp:
     """Build Chebyshev nodes on ``[low, high]``.
 
@@ -212,6 +217,7 @@ class _Problem:
     quad: int
 
     @property
+    @_equation("EQ-MEAS-QC-051")
     def size(self) -> int:
         """Return the number of unknowns ``n_y n_z``.
 
@@ -222,6 +228,7 @@ class _Problem:
         return len(self.y.nodes) * len(self.z.nodes)
 
     @property
+    @_equation("EQ-MEAS-QC-011")
     def start(self) -> float:
         """Return the statistic at which the chart starts.
 
@@ -233,6 +240,7 @@ class _Problem:
         return 0.0
 
 
+@_equation("EQ-MEAS-QC-011")
 def _ewma_problem(
     smoothing: float, width: float, n_y: int, n_z: int, span: float, quad: int
 ) -> _Problem:
@@ -266,6 +274,7 @@ def _ewma_problem(
     )
 
 
+@_equation("EQ-MEAS-QC-011")
 def _cusum_problem(
     allowance: float, threshold: float, n_y: int, n_z: int, span: float, quad: int
 ) -> _Problem:
@@ -298,6 +307,7 @@ def _cusum_problem(
     )
 
 
+@_equation("EQ-MEAS-QC-051")
 def _pieces(prob: _Problem, y: float, shift: float) -> list[tuple[float, float, bool]]:
     """Return the integration pieces of the next noise value.
 
@@ -327,6 +337,7 @@ def _pieces(prob: _Problem, y: float, shift: float) -> list[tuple[float, float, 
     return [(-c, min(edge, c), True), (max(edge, -c), min(top, c), False)]
 
 
+@_equation("EQ-MEAS-QC-011")
 def _updated(prob: _Problem, y: float, z_next: float, shift: float) -> float:
     """Return the statistic after one reading that does not signal.
 
@@ -350,6 +361,7 @@ def _updated(prob: _Problem, y: float, z_next: float, shift: float) -> float:
     return max(0.0, y + r - prob.allowance)
 
 
+@_equation("EQ-MEAS-QC-051")
 def _tensors(
     prob: _Problem,
     rule: tuple[list[float], list[float]],
@@ -390,6 +402,7 @@ def _tensors(
     return out
 
 
+@_equation("EQ-MEAS-QC-050")
 def _density(z_next: float, mean: float, sd: float) -> float:
     """Return the normal density of the next noise value.
 
@@ -409,6 +422,7 @@ def _density(z_next: float, mean: float, sd: float) -> float:
     return math.exp(-0.5 * d * d) / (sd * _SQRT_2PI)
 
 
+@_equation("EQ-MEAS-QC-051")
 def _combine(
     tens: list[tuple[float, float, list[float]]], mean: float, sd: float, size: int
 ) -> list[float]:
@@ -435,6 +449,7 @@ def _combine(
     return row
 
 
+@_equation("EQ-MEAS-QC-051")
 def _matrix(prob: _Problem, phi: float, shift: float) -> list[list[float]]:
     """Return the Nystroem matrix ``P`` of the (statistic, noise) chain.
 
@@ -461,6 +476,7 @@ def _matrix(prob: _Problem, phi: float, shift: float) -> list[list[float]]:
     return rows
 
 
+@_equation("EQ-MEAS-QC-051")
 def _initial(prob: _Problem, shift: float) -> list[float]:
     """Return the functional that maps node values to the first-step mean.
 
@@ -485,6 +501,8 @@ def _initial(prob: _Problem, shift: float) -> list[float]:
 _RUN_LENGTH_FLOOR = 1.0 - 1e-6
 
 
+@_equation("EQ-MEAS-QC-012")
+@_equation("EQ-MEAS-QC-051")
 def _remaining(matrix: list[list[float]]) -> list[float]:
     """Solve ``(I - P) u = 1``.
 
@@ -526,6 +544,7 @@ def _remaining(matrix: list[list[float]]) -> list[float]:
     return solution
 
 
+@_equation("EQ-MEAS-QC-052")
 def _apply(matrix: list[list[float]], vec: list[float]) -> list[float]:
     """Return ``P v``.
 
@@ -543,6 +562,7 @@ def _apply(matrix: list[list[float]], vec: list[float]) -> list[float]:
     return [math.fsum(a * b for a, b in zip(row, vec, strict=True)) for row in matrix]
 
 
+@_equation("EQ-MEAS-QC-052")
 def _delay(
     prob: _Problem,
     phi_cond: float,
@@ -597,6 +617,7 @@ def _delay(
     return num / den
 
 
+@_equation("EQ-MEAS-QC-018")
 def _check_phi(phi: float) -> float:
     """Validate the AR(1) coefficient.
 
@@ -619,6 +640,7 @@ def _check_phi(phi: float) -> float:
     return phi
 
 
+@_equation("EQ-MEAS-QC-051")
 def _check_span(z_span: float) -> float:
     """Validate the half-width of the noise range.
 
@@ -641,6 +663,7 @@ def _check_span(z_span: float) -> float:
     return span
 
 
+@_equation("EQ-MEAS-QC-052")
 def _check_time(change_time: int) -> None:
     """Validate the number of in-control readings before the change.
 
@@ -662,6 +685,7 @@ def _check_time(change_time: int) -> None:
         raise ValueError("change_time must be a non-negative integer")
 
 
+@_equation("EQ-MEAS-QC-011")
 def _check_ewma(smoothing: float, width: float) -> tuple[float, float]:
     """Validate the EWMA design.
 
@@ -686,6 +710,7 @@ def _check_ewma(smoothing: float, width: float) -> tuple[float, float]:
     return lam, big_l
 
 
+@_equation("EQ-MEAS-QC-011")
 def _check_cusum(k: float, h: float) -> tuple[float, float]:
     """Validate the CUSUM design.
 
@@ -710,6 +735,8 @@ def _check_cusum(k: float, h: float) -> tuple[float, float]:
     return k, h
 
 
+@_equation("EQ-MEAS-QC-050")
+@_equation("EQ-MEAS-QC-052")
 def ewma_delay_ar1(
     smoothing: float,
     width: float,
@@ -770,6 +797,7 @@ def ewma_delay_ar1(
     return _delay(prob, phi, change_time, delta, delta)
 
 
+@_equation("EQ-MEAS-QC-050")
 def ewma_arl_ar1(
     smoothing: float,
     width: float,
@@ -819,6 +847,8 @@ def ewma_arl_ar1(
     )
 
 
+@_equation("EQ-MEAS-QC-050")
+@_equation("EQ-MEAS-QC-052")
 def cusum_delay_ar1(
     k: float,
     h: float,
@@ -874,6 +904,7 @@ def cusum_delay_ar1(
     return _delay(prob, phi, change_time, delta, delta)
 
 
+@_equation("EQ-MEAS-QC-050")
 def cusum_arl_ar1(
     k: float,
     h: float,
@@ -923,6 +954,7 @@ def cusum_arl_ar1(
     )
 
 
+@_equation("EQ-MEAS-QC-053")
 def _residual_shifts(phi: float, shift: float, change_time: int) -> tuple[float, float]:
     """Return the shifts the residual chart sees after the change.
 
@@ -946,6 +978,7 @@ def _residual_shifts(phi: float, shift: float, change_time: int) -> tuple[float,
     return first, shift * (1.0 - phi) / s
 
 
+@_equation("EQ-MEAS-QC-053")
 def _residual_problem(prob: _Problem) -> _Problem:
     """Return the memoryless version of a problem for independent residuals.
 
@@ -971,6 +1004,7 @@ def _residual_problem(prob: _Problem) -> _Problem:
     )
 
 
+@_equation("EQ-MEAS-QC-053")
 def ewma_residual_delay(
     smoothing: float,
     width: float,
@@ -1029,6 +1063,7 @@ def ewma_residual_delay(
     return _delay(prob, 0.0, change_time, first, later)
 
 
+@_equation("EQ-MEAS-QC-053")
 def cusum_residual_delay(
     k: float,
     h: float,

@@ -58,6 +58,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_level as _confidence_level
 from uncertis.inverse.filtering.kalman import KalmanFilterResult
 from uncertis.numerics.linalg import (
@@ -230,6 +232,7 @@ class CovarianceRealismResult:
     cvm_p_value: float | None = None
 
 
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
 def _covariance_factor(covariance: Iterable[Iterable[float]], size: int) -> Matrix:
     """Return the Cholesky factor of a validated covariance of order ``size``.
 
@@ -247,6 +250,9 @@ def _covariance_factor(covariance: Iterable[Iterable[float]], size: int) -> Matr
     return cholesky(matrix)
 
 
+@_equation("EQ-FILT-NEES-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
 def nees(error: Iterable[float], covariance: Iterable[Iterable[float]]) -> float:
     """Return the normalised squared error ``e' P^-1 e``.
 
@@ -280,6 +286,8 @@ def nees(error: Iterable[float], covariance: Iterable[Iterable[float]]) -> float
     return math.fsum(v * v for v in whitened)
 
 
+@_equation("EQ-FILT-NEES-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_series(
     errors: Sequence[Iterable[float]],
     covariances: Sequence[Iterable[Iterable[float]]],
@@ -311,6 +319,8 @@ def nees_series(
     return tuple(nees(e, c) for e, c in zip(errors, covariances, strict=True))
 
 
+@_equation("EQ-FILT-NEES-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_from_filter(
     result: KalmanFilterResult,
     truth: Sequence[Iterable[float]],
@@ -358,6 +368,7 @@ def nees_from_filter(
     return nees_series(errors, tuple(s.covariance for s in chosen))
 
 
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def _verdict(statistic: float, lower: float, upper: float) -> str:
     """Return the verdict of a statistic against two-sided bounds.
 
@@ -373,6 +384,8 @@ def _verdict(statistic: float, lower: float, upper: float) -> str:
     return "consistent"
 
 
+@_equation("EQ-FILT-NEES-002")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_test(
     runs: Sequence[Sequence[float]], *, dimension: int, confidence: float = 0.95
 ) -> NeesResult:
@@ -446,6 +459,8 @@ def nees_test(
     )
 
 
+@_equation("EQ-FILT-NEES-002")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nees_test_from_filters(
     results: Sequence[KalmanFilterResult],
     truths: Sequence[Sequence[Iterable[float]]],
@@ -489,6 +504,8 @@ def nees_test_from_filters(
     )
 
 
+@_equation("EQ-FILT-NEES-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nis_series(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -526,6 +543,8 @@ def nis_series(
     return tuple(values)
 
 
+@_equation("EQ-FILT-NIS-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nis_test(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -578,6 +597,8 @@ def nis_test(
     )
 
 
+@_equation("EQ-FILT-NIS-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def nis_test_from_filter(
     result: KalmanFilterResult, *, confidence: float = 0.95, burn_in: int = 0
 ) -> NisResult:
@@ -610,6 +631,11 @@ def nis_test_from_filter(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _burn_in(burn_in: int) -> int:
     """Return a non-negative integer burn-in.
 
@@ -629,6 +655,9 @@ def _burn_in(burn_in: int) -> int:
     return burn_in
 
 
+@_equation("EQ-FILT-WHITE-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-LJUNG-BOX-1978", where=None, relation="background")
 def innovation_whiteness_test(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -742,6 +771,22 @@ def innovation_whiteness_test(
     )
 
 
+@_equation("EQ-FILT-REALISM-001")
+@_equation("EQ-INF-GOF-CVM-004")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-HORWOOD-ETAL-2014", where=None, relation="background")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix I, Sections I.4-I.5, Eqs. (I-7), (I-9) and (I-10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives squared Mahalanobis errors, chi-square consistency and the "
+        "Cramer-von Mises approach. The callable uses seeded simulation to "
+        "calibrate its test."
+    ),
+)
 def covariance_realism(
     errors: Sequence[Iterable[float]],
     covariances: Sequence[Iterable[Iterable[float]]],

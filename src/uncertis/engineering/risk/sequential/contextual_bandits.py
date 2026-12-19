@@ -35,6 +35,8 @@ import random
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -56,6 +58,11 @@ from uncertis.numerics.linalg import (
 ContextSampler = Callable[[random.Random], Sequence[Sequence[float]]]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _feature(values: Iterable[object], dimension: int, *, name: str) -> Vector:
     """Validate one feature vector of the given dimension.
 
@@ -72,6 +79,11 @@ def _feature(values: Iterable[object], dimension: int, *, name: str) -> Vector:
     return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _features(
     contexts: Iterable[Iterable[object]], dimension: int, n_arms: int | None
 ) -> tuple[Vector, ...]:
@@ -95,6 +107,7 @@ def _features(
     return rows
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _identity(dimension: int) -> list[list[float]]:
     """Return a mutable identity matrix.
 
@@ -135,6 +148,8 @@ class LinUCB:
         "n_arms",
     )
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def __init__(self, n_arms: int, dimension: int, *, alpha: float = 1.0) -> None:
         """Start every arm at ``A_a = I`` and ``b_a = 0``.
 
@@ -155,6 +170,11 @@ class LinUCB:
         self._response = [[0.0] * d for _ in range(self.n_arms)]
         self._pulls = [0] * self.n_arms
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _arm(self, arm: object) -> int:
         """Validate an arm index.
 
@@ -169,6 +189,7 @@ class LinUCB:
         return index
 
     @property
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def pulls(self) -> tuple[int, ...]:
         """Return how often each arm was updated.
 
@@ -178,6 +199,8 @@ class LinUCB:
         """
         return tuple(self._pulls)
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def design(self, arm: int) -> Matrix:
         """Return ``A_a = I + sum x x'`` accumulated directly.
 
@@ -196,6 +219,7 @@ class LinUCB:
         """
         return tuple(tuple(row) for row in self._design[self._arm(arm)])
 
+    @_equation("EQ-RISK-LINUCB-002")
     def inverse_design(self, arm: int) -> Matrix:
         """Return ``A_a^-1`` as maintained by rank-one updates.
 
@@ -214,6 +238,8 @@ class LinUCB:
         """
         return tuple(tuple(row) for row in self._inverse[self._arm(arm)])
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def response(self, arm: int) -> Vector:
         """Return ``b_a = sum r x`` of the arm.
 
@@ -232,6 +258,8 @@ class LinUCB:
         """
         return tuple(self._response[self._arm(arm)])
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def theta(self, arm: int) -> Vector:
         """Return the ridge estimate ``theta_a = A_a^-1 b_a``.
 
@@ -251,6 +279,8 @@ class LinUCB:
         index = self._arm(arm)
         return tuple(_dot(row, self._response[index]) for row in self._inverse[index])
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def bonus(self, arm: int, context: Iterable[object]) -> float:
         """Return the exploration bonus ``alpha sqrt(x' A_a^-1 x)``.
 
@@ -273,6 +303,7 @@ class LinUCB:
         x = _feature(context, self.dimension, name="context")
         return self.alpha * math.sqrt(max(self._quadratic(index, x), 0.0))
 
+    @_equation("EQ-RISK-LINUCB-001")
     def _quadratic(self, arm: int, x: Vector) -> float:
         """Return ``x' A_a^-1 x``.
 
@@ -282,6 +313,8 @@ class LinUCB:
         """
         return _dot(x, [_dot(row, x) for row in self._inverse[arm]])
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def scores(self, contexts: Iterable[Iterable[object]]) -> tuple[float, ...]:
         """Return ``theta_a' x_a + alpha sqrt(x_a' A_a^-1 x_a)`` per arm.
 
@@ -305,6 +338,8 @@ class LinUCB:
             for a, x in enumerate(rows)
         )
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def select(self, contexts: Iterable[Iterable[object]]) -> int:
         """Return the arm with the largest score (lowest index on ties).
 
@@ -323,6 +358,9 @@ class LinUCB:
         """
         return _argmax(self.scores(contexts))
 
+    @_equation("EQ-RISK-LINUCB-001")
+    @_equation("EQ-RISK-LINUCB-002")
+    @_source("REF-LI-ETAL-2010", where=None, relation="background")
     def update(self, arm: int, context: Iterable[object], reward: float) -> None:
         """Add one observation ``(x, r)`` to the model of ``arm``.
 
@@ -380,6 +418,8 @@ class LinearThompsonSampling:
 
     __slots__ = ("_design", "_response", "_rng", "_updates", "dimension", "v")
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def __init__(
         self,
         dimension: int,
@@ -403,6 +443,7 @@ class LinearThompsonSampling:
         self._rng = resolve_stream(seed).child("linear-thompson").generator()
 
     @property
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def updates(self) -> int:
         """Return the number of observations absorbed.
 
@@ -412,6 +453,8 @@ class LinearThompsonSampling:
         """
         return self._updates
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def design(self) -> Matrix:
         """Return ``B = I + sum x x'``.
 
@@ -424,6 +467,8 @@ class LinearThompsonSampling:
         """
         return tuple(tuple(row) for row in self._design)
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def posterior_mean(self) -> Vector:
         """Return ``mu_hat = B^-1 f``.
 
@@ -436,6 +481,8 @@ class LinearThompsonSampling:
         """
         return cholesky_solve(cholesky(self.design()), tuple(self._response))
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def posterior_covariance(self) -> Matrix:
         """Return the sampling covariance ``v^2 B^-1``.
 
@@ -451,6 +498,8 @@ class LinearThompsonSampling:
             tuple(scale * value for value in row) for row in inverse_spd(self.design())
         )
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def sample_parameter(self) -> Vector:
         """Draw ``theta_tilde ~ N(B^-1 f, v^2 B^-1)``.
 
@@ -471,6 +520,8 @@ class LinearThompsonSampling:
         deviation = solve_upper(transpose(lower), z)
         return tuple(m + self.v * e for m, e in zip(mean, deviation, strict=True))
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def select(self, contexts: Iterable[Iterable[object]]) -> int:
         """Draw a parameter and return ``argmax_a x_a' theta_tilde``.
 
@@ -492,6 +543,8 @@ class LinearThompsonSampling:
         theta = self.sample_parameter()
         return _argmax([_dot(x, theta) for x in rows])
 
+    @_equation("EQ-RISK-LINTS-001")
+    @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
     def update(self, arm: int, context: Iterable[object], reward: float) -> None:
         """Add one observation: ``B += x x'`` and ``f += r x``.
 
@@ -544,6 +597,7 @@ class LinearBanditRun:
     pulls: tuple[int, ...]
 
     @property
+    @_equation("EQ-RISK-LINUCB-003")
     def horizon(self) -> int:
         """Return the number of rounds.
 
@@ -554,6 +608,7 @@ class LinearBanditRun:
         return len(self.actions)
 
     @property
+    @_equation("EQ-RISK-LINUCB-003")
     def total_reward(self) -> float:
         """Return the sum of observed rewards.
 
@@ -564,6 +619,7 @@ class LinearBanditRun:
         return math.fsum(self.rewards)
 
     @property
+    @_equation("EQ-RISK-LINUCB-003")
     def final_regret(self) -> float:
         """Return the cumulative pseudo-regret after the last round.
 
@@ -573,6 +629,7 @@ class LinearBanditRun:
         """
         return self.cumulative_regret[-1]
 
+    @_equation("EQ-RISK-LINUCB-003")
     def regret_per_round(self, rounds: int | None = None) -> float:
         """Return the cumulative pseudo-regret after ``rounds`` over ``rounds``.
 
@@ -600,6 +657,7 @@ class LinearBanditRun:
         return self.cumulative_regret[count - 1] / count
 
 
+@_equation("EQ-RISK-LINUCB-003")
 def _unit_contexts(n_arms: int, dimension: int) -> ContextSampler:
     """Return a sampler of independent uniformly distributed unit vectors.
 
@@ -629,6 +687,11 @@ def _unit_contexts(n_arms: int, dimension: int) -> ContextSampler:
     return sampler
 
 
+@_equation("EQ-RISK-LINTS-001")
+@_equation("EQ-RISK-LINUCB-001")
+@_equation("EQ-RISK-LINUCB-003")
+@_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
+@_source("REF-LI-ETAL-2010", where=None, relation="background")
 def simulate_linear_bandit(
     policy: LinUCB | LinearThompsonSampling | str,
     parameters: Sequence[float] | Sequence[Sequence[float]],

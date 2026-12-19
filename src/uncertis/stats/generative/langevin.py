@@ -29,6 +29,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import reverse_value_and_gradient
@@ -65,6 +67,7 @@ class LangevinResult:
     thin: int
     gradient_evaluations: int
 
+    @_equation("EQ-GEN-DIAG-002")
     def mean(self) -> Point:
         """Return the coordinate-wise sample mean of the retained states.
 
@@ -77,6 +80,8 @@ class LangevinResult:
         return tuple(math.fsum(s[i] for s in self.samples) / n for i in range(d))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _reverse_value_and_gradient(log_density: LogDensity) -> ValueAndGradient:
     """Return ``x -> (log pi(x), grad log pi(x))`` by reverse mode.
 
@@ -97,6 +102,8 @@ def _reverse_value_and_gradient(log_density: LogDensity) -> ValueAndGradient:
     return evaluate
 
 
+@_equation("EQ-GEN-LANG-002")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def _checked(
     oracle: ValueAndGradient, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]] | None:
@@ -120,6 +127,9 @@ def _checked(
     return value, values
 
 
+@_equation("EQ-GEN-LANG-001")
+@_equation("EQ-GEN-LANG-002")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def sample_langevin(
     log_density: LogDensity,
     initial: object,

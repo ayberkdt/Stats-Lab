@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.mixed_unbalanced import (
@@ -93,6 +94,7 @@ class ArmVariance:
     sigma_slope: float = 0.0
     correlation: float = 0.0
 
+    @_equation("EQ-MEAS-PLAN-093")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -111,6 +113,7 @@ class ArmVariance:
         if not -1.0 <= rho <= 1.0:
             raise ValueError("correlation must lie in [-1, 1]")
 
+    @_equation("EQ-MEAS-PLAN-093")
     def covariance(self) -> tuple[tuple[float, float], tuple[float, float]]:
         """Return the covariance ``G`` of the random intercept and slope.
 
@@ -126,6 +129,7 @@ class ArmVariance:
         return ((sb * sb, off), (off, ss * ss))
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def _arms(
     control: ArmVariance, treated: ArmVariance | None
 ) -> tuple[ArmVariance, ArmVariance]:
@@ -151,6 +155,7 @@ def _arms(
     return control, other
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def _rows(arm: int, visits: Sequence[int]) -> list[tuple[float, float, float]]:
     """Return the fixed-effect rows ``(1, arm, visit)`` of one cluster.
 
@@ -168,6 +173,7 @@ def _rows(arm: int, visits: Sequence[int]) -> list[tuple[float, float, float]]:
     return [(1.0, float(arm), float(v)) for v in visits]
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def _middle(
     rows: Sequence[tuple[float, float, float]], arm: ArmVariance
 ) -> tuple[list[list[float]], list[list[float]]]:
@@ -214,6 +220,7 @@ def _middle(
     return xtz, big
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def _cluster_terms(
     cluster: Cluster, arm: ArmVariance
 ) -> tuple[list[list[float]], list[list[float]], list[list[float]], float]:
@@ -239,6 +246,7 @@ def _cluster_terms(
     return xtx, xtz, big, arm.sigma_within**2
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def random_slope_information(
     clusters: Sequence[Cluster],
     control: ArmVariance,
@@ -282,6 +290,7 @@ def random_slope_information(
     return tuple(tuple(row) for row in total)
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def random_slope_contrast_variance(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -316,6 +325,7 @@ def random_slope_contrast_variance(
     return float(inverse_spd(info)[1][1])
 
 
+@_equation("EQ-MEAS-PLAN-094")
 def random_slope_known_variance_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -360,6 +370,7 @@ def random_slope_known_variance_power(
     return normal.cdf(delta / se - z) + normal.cdf(-delta / se - z)
 
 
+@_equation("EQ-MEAS-PLAN-094")
 def _draw_dataset(
     rng: random.Random,
     control: Sequence[int],
@@ -419,6 +430,7 @@ def _draw_dataset(
     return clusters, y
 
 
+@_equation("EQ-MEAS-PLAN-093")
 def _known_analysis(
     clusters: Sequence[Cluster],
     y: Sequence[float],
@@ -469,6 +481,9 @@ def _known_analysis(
     return beta1, math.sqrt(cov[1][1])
 
 
+@_equation("EQ-MEAS-PLAN-010")
+@_equation("EQ-MEAS-PLAN-093")
+@_equation("EQ-MEAS-PLAN-094")
 def simulate_random_slope_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

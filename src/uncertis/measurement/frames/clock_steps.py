@@ -30,6 +30,7 @@ from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.numerics.linalg import inverse_spd, matmul, transpose
@@ -63,6 +64,7 @@ class ExtrapolatedTime:
     model_error: float
     distance: float
 
+    @_equation("EQ-MEAS-TIME-063")
     def interval(self, coverage_factor: float = 1.96) -> tuple[float, float]:
         """Return the interval of the absolute time in seconds.
 
@@ -125,6 +127,7 @@ class SteppedClockModel:
     absolute_scale: TimeScale
     absolute_epoch: str
 
+    @_equation("EQ-MEAS-TIME-062")
     def __post_init__(self) -> None:
         """Validate the sizes.
 
@@ -141,6 +144,7 @@ class SteppedClockModel:
             raise ValueError("one offset per segment, a rate, a drift, a covariance")
 
     @property
+    @_equation("EQ-MEAS-TIME-062")
     def segments(self) -> int:
         """Return the number of segments, one more than the steps.
 
@@ -153,6 +157,7 @@ class SteppedClockModel:
         """
         return len(self.step_epochs) + 1
 
+    @_equation("EQ-MEAS-TIME-062")
     def segment_of(self, reading: float) -> int:
         """Return the segment of a reading.
 
@@ -169,6 +174,7 @@ class SteppedClockModel:
         """
         return bisect_right(self.step_epochs, reading)
 
+    @_equation("EQ-MEAS-TIME-062")
     def _gradient(self, reading: float) -> tuple[float, ...]:
         """Return ``dy/d(parameters)`` at a reading.
 
@@ -189,6 +195,7 @@ class SteppedClockModel:
         tail = (x, 0.5 * x * x)[: len(self.parameters) - k]
         return (*indicator, *tail)
 
+    @_equation("EQ-MEAS-TIME-063")
     def _quadratic_form(self, vector: Sequence[float]) -> float:
         """Return ``v' C v`` for a vector over the parameters.
 
@@ -209,6 +216,7 @@ class SteppedClockModel:
             for j in range(p)
         )
 
+    @_equation("EQ-MEAS-TIME-062")
     def step_size(self, step: int) -> tuple[float, float]:
         """Return the size of one step and its standard uncertainty.
 
@@ -233,6 +241,7 @@ class SteppedClockModel:
         value = self.parameters[step] - self.parameters[step - 1]
         return value, math.sqrt(max(self._quadratic_form(vector), 0.0))
 
+    @_equation("EQ-MEAS-TIME-063")
     def to_absolute(
         self,
         reading: TimeStamp,
@@ -293,6 +302,8 @@ class SteppedClockModel:
         )
 
 
+@_equation("EQ-MEAS-TIME-043")
+@_equation("EQ-MEAS-TIME-062")
 def fit_stepped_clock_model(
     readings: Sequence[float],
     absolute: Sequence[float],

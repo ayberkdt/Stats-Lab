@@ -51,6 +51,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
@@ -84,6 +86,7 @@ Layout = Sequence[Sequence[Sequence[Sequence[float]]]]
 Responses = Sequence[Sequence[Sequence[float]]]
 
 
+@_equation("EQ-MEAS-DOE-090")
 def _check_model(model: str) -> None:
     """Refuse an unknown model name.
 
@@ -101,6 +104,7 @@ def _check_model(model: str) -> None:
         raise ValueError(f"model must be one of {_MODELS}")
 
 
+@_equation("EQ-MEAS-DOE-093")
 def _check_ratio(value: float, name: str) -> float:
     """Return a finite nonnegative variance ratio.
 
@@ -124,6 +128,7 @@ def _check_ratio(value: float, name: str) -> float:
     return eta
 
 
+@_equation("EQ-MEAS-DOE-091")
 def model_term_exponents(
     n_factors: int, model: str = "interactions"
 ) -> list[tuple[int, ...]]:
@@ -179,6 +184,7 @@ def model_term_exponents(
     return terms
 
 
+@_equation("EQ-MEAS-DOE-091")
 def _interval_moment(power: int, lower: float, upper: float) -> float:
     """Return the mean of ``x^power`` for ``x`` uniform on ``[lower, upper]``.
 
@@ -199,6 +205,7 @@ def _interval_moment(power: int, lower: float, upper: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-DOE-091")
 def region_moment_matrix(
     n_factors: int,
     model: str = "interactions",
@@ -263,6 +270,7 @@ def region_moment_matrix(
     return out
 
 
+@_equation("EQ-MEAS-DOE-090")
 def _a_from_information(info: Sequence[Sequence[float]]) -> float:
     """Return ``tr(M^-1)`` or infinity for a singular information.
 
@@ -283,6 +291,7 @@ def _a_from_information(info: Sequence[Sequence[float]]) -> float:
     return math.fsum(inv[i][i] for i in range(len(inv)))
 
 
+@_equation("EQ-MEAS-DOE-090")
 def _i_from_information(
     info: Sequence[Sequence[float]], moments: Sequence[Sequence[float]]
 ) -> float:
@@ -307,6 +316,20 @@ def _i_from_information(
     return math.fsum(inv[a][b] * moments[b][a] for a in range(p) for b in range(p))
 
 
+@_equation("EQ-MEAS-DOE-090")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=(
+        "Split-Plot Designs for Response Surface Experiments, Eqs. (6) and (8), "
+        "p. 349"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information inverse and a moment-weighted trace. The A "
+        "criterion here uses the unweighted trace, which is a separate choice."
+    ),
+)
 def split_plot_a_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> float:
@@ -335,6 +358,18 @@ def split_plot_a_criterion(
     return _a_from_information(split_plot_information(plots, ratio, model))
 
 
+@_equation("EQ-MEAS-DOE-090")
+@_equation("EQ-MEAS-DOE-091")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eq. (8), p. 349",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the trace of inverse information times region moment matrix. The "
+        "function normalizes the moments for its specified box."
+    ),
+)
 def split_plot_i_criterion(
     plots: Plots,
     ratio: float,
@@ -412,6 +447,8 @@ class SplitPlotCriterionResult:
     upper: float
 
 
+@_equation("EQ-MEAS-DOE-090")
+@_equation("EQ-MEAS-DOE-092")
 def _loss(
     plots: Plots,
     ratio: float,
@@ -447,6 +484,7 @@ def _loss(
         return math.inf
 
 
+@_equation("EQ-MEAS-DOE-092")
 def _improves(candidate: float, best: float) -> bool:
     """Tell whether ``candidate`` beats ``best`` by more than the tolerance.
 
@@ -469,6 +507,8 @@ def _improves(candidate: float, best: float) -> bool:
     return candidate < best - _MIN_GAIN * max(1.0, abs(best))
 
 
+@_equation("EQ-MEAS-DOE-090")
+@_equation("EQ-MEAS-DOE-092")
 def _exchange_loss(
     plots: list[list[list[float]]],
     n_hard: int,
@@ -543,6 +583,18 @@ def _exchange_loss(
     return best, evaluations
 
 
+@_equation("EQ-MEAS-DOE-090")
+@_equation("EQ-MEAS-DOE-092")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Optimal Split-Plot Designs, pp. 351-352; Eqs. (5) and (8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes coordinate exchange for D and gives the integrated variance "
+        "criterion. This finite-level, multistart A/I/D search is an extension."
+    ),
+)
 def split_plot_criterion_exchange(
     plot_sizes: Sequence[int],
     n_hard: int,
@@ -669,6 +721,7 @@ def split_plot_criterion_exchange(
 # ----------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-093")
 def _check_layout(layout: Layout) -> int:
     """Validate a three-stratum layout and return the number of factors.
 
@@ -704,6 +757,8 @@ def _check_layout(layout: Layout) -> int:
     return q
 
 
+@_equation("EQ-MEAS-DOE-093")
+@_equation("EQ-MEAS-DOE-094")
 def _three_stratum_sums(
     layout: Layout,
     responses: Responses | None,
@@ -777,6 +832,19 @@ def _three_stratum_sums(
     return info, rhs
 
 
+@_equation("EQ-MEAS-DOE-080")
+@_equation("EQ-MEAS-DOE-093")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Equation (6) supplies two variance components. The separate Jones and "
+        "Goos 2009 paper is listed but this review does not derive the "
+        "three-component information matrix."
+    ),
+)
 def split_split_plot_information(
     layout: Layout,
     ratio_whole: float,
@@ -817,6 +885,17 @@ def split_split_plot_information(
     return info
 
 
+@_equation("EQ-MEAS-DOE-093")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eq. (5), p. 349",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the determinant of GLS information as design criterion. The "
+        "third variance stratum comes from extending the two-level model."
+    ),
+)
 def split_split_plot_d_criterion(
     layout: Layout,
     ratio_whole: float,
@@ -868,6 +947,19 @@ class SplitSplitPlotFit:
     unit_covariance: tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-DOE-093")
+@_equation("EQ-MEAS-DOE-094")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The GLS discussion is for two levels of randomization. No fit for the "
+        "implemented whole-plot, subplot and within-subplot covariance was "
+        "found."
+    ),
+)
 def split_split_plot_gls(
     layout: Layout,
     responses: Responses,
@@ -958,6 +1050,7 @@ class ThreeStratumMeanSquares:
     ems_c: float
 
 
+@_equation("EQ-MEAS-DOE-095")
 def _spread(effects: Sequence[float] | None, count: int, name: str) -> float:
     """Return the sum of squared deviations of the effects from their mean.
 
@@ -985,6 +1078,18 @@ def _spread(effects: Sequence[float] | None, count: int, name: str) -> float:
     return math.fsum((v - mean) ** 2 for v in values)
 
 
+@_equation("EQ-MEAS-DOE-095")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Table 11 gives two-stratum expected mean squares. It does not supply "
+        "the expected mean squares for three nested randomization strata "
+        "computed here."
+    ),
+)
 def balanced_three_stratum_mean_squares(
     n_a: int,
     replicates: int,

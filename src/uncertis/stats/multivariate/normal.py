@@ -13,6 +13,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import (
@@ -50,6 +52,8 @@ class MultivariateNormal:
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
     _factor: CholeskyFactorization = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def __post_init__(self) -> None:
         """Normalize vectors and validate covariance through Cholesky factorization.
 
@@ -98,6 +102,8 @@ class MultivariateNormal:
         object.__setattr__(self, "_factor", factor)
 
     @property
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def dimension(self) -> int:
         """Return vector dimension.
 
@@ -107,6 +113,8 @@ class MultivariateNormal:
         """
         return len(self.mean)
 
+    @_equation("EQ-DIST-MVN-002")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def mahalanobis_squared(self, value: Iterable[float]) -> float:
         """Return squared Mahalanobis distance from the mean.
 
@@ -137,6 +145,10 @@ class MultivariateNormal:
         solved = self._factor.solve_lower(centered)
         return math.fsum(component * component for component in solved)
 
+    @_equation("EQ-DIST-MVN-002")
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def _variable_mahalanobis_squared(self, point: Vector) -> float:
         """Return the squared Mahalanobis distance for variable entries.
 
@@ -177,6 +189,9 @@ class MultivariateNormal:
             solved.append(residual / lower[row][row])
         return admath.fsum(component * component for component in solved)
 
+    @_equation("EQ-DIST-MVN-001")
+    @_equation("EQ-DIST-MVN-002")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def log_pdf(self, value: Iterable[float]) -> float:
         """Evaluate the multivariate normal log-density.
 
@@ -209,6 +224,8 @@ class MultivariateNormal:
             + quadratic
         )
 
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def pdf(self, value: Iterable[float]) -> float:
         """Evaluate the multivariate normal probability density.
 
@@ -231,6 +248,8 @@ class MultivariateNormal:
         """
         return math.exp(self.log_pdf(value))
 
+    @_equation("EQ-DIST-MVN-003")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
     def marginal(self, index: int) -> Normal:
         """Return one univariate normal marginal.
 
@@ -257,6 +276,11 @@ class MultivariateNormal:
             raise IndexError("index outside distribution dimension")
         return Normal(self.mean[index], math.sqrt(self.covariance[index][index]))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _checked_indices(self, indices: Iterable[int]) -> tuple[int, ...]:
         """Validate a non-empty list of distinct in-range component indices.
 
@@ -291,6 +315,9 @@ class MultivariateNormal:
             raise ValueError("indices must be distinct")
         return selected
 
+    @_equation("EQ-DIST-MVN-006")
+    @_source("REF-BISHOP-2006", where="Section 2.3.2", relation="background")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
     def marginal_subset(self, indices: Iterable[int]) -> MultivariateNormal:
         """Return the joint marginal law of a subset of components.
 
@@ -320,6 +347,9 @@ class MultivariateNormal:
             tuple(tuple(self.covariance[i][j] for j in selected) for i in selected),
         )
 
+    @_equation("EQ-DIST-MVN-007")
+    @_source("REF-BISHOP-2006", where="Section 2.3.1", relation="background")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
     def conditional(
         self, indices: Iterable[int], values: Iterable[float]
     ) -> MultivariateNormal:
@@ -390,6 +420,8 @@ class MultivariateNormal:
         )
         return MultivariateNormal(mean, covariance)
 
+    @_equation("EQ-DIST-MVN-004")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
     def correlation(self, first: int, second: int) -> float:
         """Return the Pearson correlation between two components.
 
@@ -417,6 +449,9 @@ class MultivariateNormal:
             first_law.sigma * second_law.sigma
         )
 
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:

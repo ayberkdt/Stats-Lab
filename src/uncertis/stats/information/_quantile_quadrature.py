@@ -13,12 +13,16 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 _INV_SQRT_TWO = 1.0 / math.sqrt(2.0)
 _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
 
 
+@_equation("EQ-OT-W1D-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Remark 2.30", relation="background")
 def lower_tail(z: float) -> float:
     """Return the standard normal lower-tail probability ``Phi(-|z|)``.
 
@@ -38,6 +42,8 @@ def lower_tail(z: float) -> float:
     return 0.5 * math.erfc(abs(z) * _INV_SQRT_TWO)
 
 
+@_equation("EQ-OT-W1D-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Remark 2.30", relation="background")
 def quantile_at(law: object, z: float) -> float:
     """Return ``Q(Phi(z))`` using ``isf`` for upper-tail nodes when available.
 
@@ -70,6 +76,8 @@ def quantile_at(law: object, z: float) -> float:
     return float(quantile(1.0 - tail))
 
 
+@_equation("EQ-OT-W1D-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 def simpson_normal_nodes(
     intervals: int, z_max: float
 ) -> tuple[tuple[float, float], ...]:
@@ -116,6 +124,8 @@ def simpson_normal_nodes(
     return tuple(nodes)
 
 
+@_equation("EQ-OT-W1D-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 def quantile_expectation(
     function: Callable[[float], float],
     *,

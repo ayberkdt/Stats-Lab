@@ -26,6 +26,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 
 __all__ = [
@@ -70,6 +71,7 @@ class ExperimentRun:
     data_digest: str = ""
     seed: int | None = None
 
+    @_equation("EQ-MEAS-QC-015")
     def __post_init__(self) -> None:
         """Validate identifiers, record identifiers and conditions.
 
@@ -92,6 +94,7 @@ class ExperimentRun:
             canonical_json(value)
             object.__setattr__(self, name, value)
 
+    @_equation("EQ-MEAS-QC-015")
     def as_dict(self) -> dict[str, Any]:
         """Return the run as plain data.
 
@@ -110,6 +113,7 @@ class ExperimentRun:
             "seed": self.seed,
         }
 
+    @_equation("EQ-MEAS-QC-015")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical run.
 
@@ -119,6 +123,7 @@ class ExperimentRun:
         """
         return sha256_digest(canonical_json(self.as_dict()))
 
+    @_equation("EQ-MEAS-QC-015")
     def as_node(self, node_id: str | None = None) -> ProvenanceNode:
         """Return the run as a root ``data`` node of a provenance graph.
 
@@ -163,6 +168,7 @@ class ProvenanceNode:
     config: Mapping[str, Any] = field(default_factory=dict)
     parents: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-QC-015")
     def __post_init__(self) -> None:
         """Validate the kind and its required fields.
 
@@ -194,6 +200,7 @@ class ProvenanceNode:
         object.__setattr__(self, "config", config)
         object.__setattr__(self, "parents", tuple(self.parents))
 
+    @_equation("EQ-MEAS-QC-015")
     def as_dict(self) -> dict[str, Any]:
         """Return the node as plain data.
 
@@ -225,6 +232,7 @@ class ProvenanceGraph:
 
     nodes: tuple[ProvenanceNode, ...] = ()
 
+    @_equation("EQ-MEAS-QC-015")
     def add(self, node: ProvenanceNode) -> ProvenanceGraph:
         """Return a new graph with ``node`` appended.
 
@@ -249,6 +257,7 @@ class ProvenanceGraph:
             raise ValueError(f"unknown parent node(s): {missing}")
         return ProvenanceGraph((*self.nodes, node))
 
+    @_equation("EQ-MEAS-QC-015")
     def digests(self) -> dict[str, str]:
         """Return the digest of every node.
 
@@ -270,6 +279,7 @@ class ProvenanceGraph:
             result[node.node_id] = sha256_digest(canonical_json(body))
         return result
 
+    @_equation("EQ-MEAS-QC-015")
     def descendants(self, node_id: str) -> tuple[str, ...]:
         """Return the identifiers downstream of a node, in insertion order.
 
@@ -296,6 +306,7 @@ class ProvenanceGraph:
                 out.append(node.node_id)
         return tuple(out)
 
+    @_equation("EQ-MEAS-QC-015")
     def canonical_json(self) -> str:
         """Return the deterministic JSON with the schema version and digests.
 
@@ -313,6 +324,7 @@ class ProvenanceGraph:
         }
         return canonical_json(doc)
 
+    @_equation("EQ-MEAS-QC-015")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -323,6 +335,7 @@ class ProvenanceGraph:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-QC-015")
     def from_json(cls, text: str) -> ProvenanceGraph:
         """Rebuild a graph from canonical JSON, checking it.
 

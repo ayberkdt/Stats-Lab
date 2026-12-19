@@ -22,6 +22,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -34,6 +36,7 @@ from uncertis.numerics.optimize import minimize_bfgs
 Vector = tuple[float, ...]
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _logit(probability: float) -> float:
     """Return ``log(p / (1 - p))``.
 
@@ -50,6 +53,9 @@ def _logit(probability: float) -> float:
     return math.log(probability / (1.0 - probability))
 
 
+@_equation("EQ-TS-ES-001")
+@_equation("EQ-TS-ES-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
 def _errors(
     data: Sequence[float], alpha: float, beta: float | None, initial: Sequence[float]
 ) -> tuple[list[float], list[float], float, float]:
@@ -86,6 +92,9 @@ def _errors(
     return errors, fits, level, trend
 
 
+@_equation("EQ-TS-ES-001")
+@_equation("EQ-TS-ES-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
 def _concentrate(
     data: Sequence[float], alpha: float, beta: float | None
 ) -> tuple[Vector, float]:
@@ -170,6 +179,9 @@ class ExponentialSmoothingFit:
     variance: float
     converged: bool
 
+    @_equation("EQ-TS-ES-001")
+    @_equation("EQ-TS-ES-002")
+    @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
     def forecast(self, steps: int) -> Vector:
         """Return point forecasts ``l_n + h b_n`` for ``h = 1..steps``.
 
@@ -196,6 +208,11 @@ class ExponentialSmoothingFit:
         return tuple(self.level + k * slope for k in range(1, h + 1))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _parameter(value: float | None, name: str) -> float | None:
     """Validate an optional smoothing parameter in ``(0, 1)``.
 
@@ -221,6 +238,10 @@ def _parameter(value: float | None, name: str) -> float | None:
     return result
 
 
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-TS-ES-001")
+@_equation("EQ-TS-ES-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
 def _fit(
     data: Vector, alpha: float | None, beta: float | None, holt: bool
 ) -> ExponentialSmoothingFit:
@@ -299,6 +320,9 @@ def _fit(
     )
 
 
+@_equation("EQ-TS-ES-001")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
+@_source("REF-HOLT-2004", where=None, relation="background")
 def simple_exponential_smoothing(
     series: Iterable[float], *, alpha: float | None = None
 ) -> ExponentialSmoothingFit:
@@ -328,6 +352,9 @@ def simple_exponential_smoothing(
     return _fit(data, _parameter(alpha, "alpha"), None, holt=False)
 
 
+@_equation("EQ-TS-ES-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 10", relation="background")
+@_source("REF-HOLT-2004", where=None, relation="background")
 def holt_linear(
     series: Iterable[float],
     *,

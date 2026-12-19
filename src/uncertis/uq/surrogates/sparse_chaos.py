@@ -31,6 +31,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, householder_qr
@@ -102,6 +104,11 @@ class LeastAngleRegressionPath:
     scales: Vector
 
 
+@_source(
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+    where="Section 2",
+    relation="background",
+)
 def _standardize_columns(
     columns: Sequence[Sequence[float]],
 ) -> tuple[list[list[float]], list[float], list[float], list[bool]]:
@@ -151,6 +158,11 @@ class _LeastAngle:
 
     """
 
+    @_source(
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+        where=None,
+        relation="background",
+    )
     def __init__(
         self,
         columns: list[list[float]],
@@ -197,6 +209,9 @@ class _LeastAngle:
         self.stop_level = 1e-12 * initial
         self.pending = self._argmax() if initial > 0.0 and max_active > 0 else None
 
+    @_source(
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+    )
     def _argmax(self) -> int | None:
         """Return the available column of largest absolute correlation.
 
@@ -211,6 +226,7 @@ class _LeastAngle:
                 best, level = j, abs(self.correlations[j])
         return best
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def _try_add(self, j: int) -> bool:
         """Append column ``j`` to the Cholesky factor of the active Gram matrix.
 
@@ -239,6 +255,7 @@ class _LeastAngle:
         self.available[j] = False
         return True
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def _gram_solve(self, right: Sequence[float]) -> list[float]:
         """Return ``G^-1 b`` from the Cholesky factor ``G = L L'``.
 
@@ -257,6 +274,12 @@ class _LeastAngle:
             solution[i] = (forward[i] - below) / self.cholesky[i][i]
         return solution
 
+    @_equation("EQ-SUR-SPCE-001")
+    @_source(
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+        where="Section 2",
+        relation="background",
+    )
     def _advance(self) -> int | None:
         """Move along the equiangular direction to the next knot.
 
@@ -305,6 +328,10 @@ class _LeastAngle:
             self.correlations[j] -= gamma * value
         return entering
 
+    @_equation("EQ-SUR-SPCE-001")
+    @_source(
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+    )
     def step(self) -> int | None:
         """Activate the pending column and advance to the next knot.
 
@@ -333,6 +360,10 @@ class _LeastAngle:
         return None
 
 
+@_equation("EQ-SUR-SPCE-001")
+@_source(
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
 def least_angle_regression(
     matrix: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -418,6 +449,7 @@ class _NestedLeastSquares:
 
     """
 
+    @_equation("EQ-SUR-PCE-006")
     def __init__(self, response: Vector, variance: float) -> None:
         """Start from the constant column ``Psi_0 = 1``.
 
@@ -442,6 +474,7 @@ class _NestedLeastSquares:
         self.residual = [y - center for y in response]
         self.leverage = [1.0 / count] * count
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2.8", relation="background")
     def add(self, column: Sequence[float]) -> bool:
         """Append one column; return ``False`` if it is numerically dependent.
 
@@ -483,6 +516,7 @@ class _NestedLeastSquares:
         return True
 
     @property
+    @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
     def terms(self) -> int:
         """Return the number of columns ``P`` in the current set.
 
@@ -492,6 +526,10 @@ class _NestedLeastSquares:
         """
         return len(self.q)
 
+    @_equation("EQ-SUR-PCE-006")
+    @_equation("EQ-SUR-SPCE-003")
+    @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+    @_source("REF-CHAPELLE-VAPNIK-BENGIO-2002", where=None, relation="background")
     def corrected_loo(self) -> float:
         """Return the relative corrected LOO error of the current set.
 
@@ -511,6 +549,14 @@ class _NestedLeastSquares:
         return loo * _corrected_loo_factor(self.count, self.terms, self.trace)
 
 
+@_equation("EQ-SUR-SPCE-001")
+@_equation("EQ-SUR-SPCE-002")
+@_equation("EQ-SUR-SPCE-003")
+@_equation("EQ-SUR-SPCE-004")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source(
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
 def _select_path(
     indices: tuple[MultiIndex, ...],
     columns: Sequence[Sequence[float]],
@@ -592,6 +638,8 @@ def _select_path(
     return tuple(order), tuple(path), best_step
 
 
+@_equation("EQ-SUR-PCE-002")
+@_equation("EQ-SUR-PCE-003")
 def _univariate_tables(
     standardized: Sequence[Vector], basis: str, degree: int
 ) -> list[list[Vector]]:
@@ -605,6 +653,7 @@ def _univariate_tables(
     return [[family(value, degree) for value in point] for point in standardized]
 
 
+@_equation("EQ-SUR-PCE-001")
 def _basis_column(tables: Sequence[Sequence[Vector]], alpha: MultiIndex) -> list[float]:
     """Return ``Psi_alpha`` at every design point from univariate tables.
 
@@ -622,6 +671,7 @@ def _basis_column(tables: Sequence[Sequence[Vector]], alpha: MultiIndex) -> list
     return column
 
 
+@_equation("EQ-SUR-PCE-004")
 def _validated_degrees(degrees: Iterable[int]) -> tuple[int, ...]:
     """Return the distinct requested degrees in increasing order.
 
@@ -641,6 +691,7 @@ def _validated_degrees(degrees: Iterable[int]) -> tuple[int, ...]:
     return tuple(sorted(set(values)))
 
 
+@_equation("EQ-SUR-PCE-004")
 def _validated_norms(q_norms: Sequence[float]) -> tuple[float, ...]:
     """Return the requested hyperbolic norms after range checks.
 
@@ -659,6 +710,17 @@ def _validated_norms(q_norms: Sequence[float]) -> tuple[float, ...]:
     return values
 
 
+@_equation("EQ-SUR-PCE-004")
+@_equation("EQ-SUR-PCE-005")
+@_equation("EQ-SUR-SPCE-001")
+@_equation("EQ-SUR-SPCE-002")
+@_equation("EQ-SUR-SPCE-003")
+@_equation("EQ-SUR-SPCE-004")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-CHAPELLE-VAPNIK-BENGIO-2002", where=None, relation="background")
+@_source(
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
 def sparse_polynomial_chaos_from_samples(
     inputs: JointInput,
     points: Sequence[Sequence[float]],
@@ -832,6 +894,12 @@ def sparse_polynomial_chaos_from_samples(
     )
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SUR-SPCE-004")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source(
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
 def fit_sparse_polynomial_chaos(
     model: ProbabilisticModel,
     quantity: str | None = None,

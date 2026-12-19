@@ -47,6 +47,7 @@ from __future__ import annotations
 import math
 from typing import NamedTuple
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.quadrature.gauss_kronrod import (
     G7_WEIGHTS,
     K15_NODES,
@@ -114,6 +115,7 @@ class IntervalMass(NamedTuple):
     status: str
 
 
+@_equation("EQ-MEAS-DES-137")
 def _log_phi(high: float, low: float) -> float:
     """Return ``log phi(z)`` of the double-double ``z = high + low``.
 
@@ -138,6 +140,7 @@ def _log_phi(high: float, low: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-DES-137")
 def _phi(high: float, low: float) -> float:
     """Return ``phi(z)`` for ``|z| < 35`` with a correctly scaled exponent.
 
@@ -158,6 +161,7 @@ def _phi(high: float, low: float) -> float:
     return math.exp(-0.5 * square) * math.exp(-0.5 * trailing) * _INV_SQRT_2PI
 
 
+@_equation("EQ-MEAS-DES-137")
 def _mills(high: float, low: float) -> float:
     """Return the Mills ratio ``(1 - Phi(z))/phi(z)`` for ``z >= 0``.
 
@@ -181,6 +185,8 @@ def _mills(high: float, low: float) -> float:
     return 1.0 / fraction
 
 
+@_equation("EQ-DIST-TN-005")
+@_equation("EQ-MEAS-DES-137")
 def _series_total(anchor: float, width: float) -> float:
     """Return ``int_0^w exp(-anchor s - s^2/2) ds`` by its Taylor series.
 
@@ -217,6 +223,7 @@ def _series_total(anchor: float, width: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-DES-137")
 def _plain(edge: float, mu: float, sigma: float) -> float:
     """Return ``(edge - mu)/sigma`` in one rounding step, overflow as infinity.
 
@@ -238,6 +245,7 @@ def _plain(edge: float, mu: float, sigma: float) -> float:
     return z if math.isfinite(z) else math.copysign(math.inf, edge - mu)
 
 
+@_equation("EQ-MEAS-DES-137")
 def _standardize(edge: float, mu: float, sigma: float) -> tuple[float, float]:
     """Return the double-double standardized edge, infinities kept.
 
@@ -262,6 +270,7 @@ def _standardize(edge: float, mu: float, sigma: float) -> tuple[float, float]:
     return high, low
 
 
+@_equation("EQ-MEAS-DES-137")
 def log_gaussian_interval_mass(
     lower: float, upper: float, mu: float, sigma: float
 ) -> IntervalMass:
@@ -304,6 +313,7 @@ def log_gaussian_interval_mass(
     return _interval_mass(lower, upper, mu, sigma, True)
 
 
+@_equation("EQ-MEAS-DES-137")
 def log_interval_mass_value(
     lower: float, upper: float, mu: float, sigma: float
 ) -> float:
@@ -328,6 +338,7 @@ def log_interval_mass_value(
     return _interval_mass(lower, upper, mu, sigma, False).log_mass
 
 
+@_equation("EQ-MEAS-DES-137")
 def _interval_mass(
     lower: float, upper: float, mu: float, sigma: float, derivatives: bool
 ) -> IntervalMass:
@@ -414,6 +425,7 @@ def _interval_mass(
     return IntervalMass(log_mass, d_mu, d_sigma, INTERVAL_OK)
 
 
+@_equation("EQ-MEAS-DES-138")
 def log_gaussian_density(
     x: float, mu: float, sigma: float
 ) -> tuple[float, float, float]:
@@ -502,6 +514,7 @@ class DitheredMass(NamedTuple):
     mass: float
 
 
+@_equation("EQ-MEAS-DES-142")
 def _dither_frame(
     lower: float, upper: float, mu: float
 ) -> tuple[float, float, float, bool]:
@@ -526,6 +539,7 @@ def _dither_frame(
     return lower, upper, mu, False
 
 
+@_equation("EQ-MEAS-DES-142")
 def dithered_nearer_corner(
     lower: float, upper: float, width: float, mu: float, sigma: float
 ) -> float:
@@ -555,6 +569,7 @@ def dithered_nearer_corner(
     return math.copysign(math.inf, (hi - centre) + 0.5 * width)
 
 
+@_equation("EQ-MEAS-DES-142")
 def dithered_far_regime(
     lower: float,
     upper: float,
@@ -613,6 +628,7 @@ def dithered_far_regime(
     return box <= _DITHER_LOSS * reach * reach
 
 
+@_equation("EQ-MEAS-DES-142")
 def _dither_integrals(
     alpha: float, narrow: float, wide: float
 ) -> tuple[float, float, float, float]:
@@ -689,6 +705,7 @@ def _dither_integrals(
     return total0, total1, total2, scale
 
 
+@_equation("EQ-MEAS-DES-142")
 def _dither_integrals_near(
     alpha: float, narrow: float, wide: float
 ) -> tuple[float, float, float, float]:
@@ -755,6 +772,8 @@ def _dither_integrals_near(
     return total0, total1, total2, peak
 
 
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-142")
 def log_dithered_interval_mass(
     lower: float, upper: float, width: float, mu: float, sigma: float
 ) -> DitheredMass:

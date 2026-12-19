@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import TypeVar
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.random_streams import derive_seed
 
 __all__ = ["SeedLineage", "run_named_tasks"]
@@ -52,6 +53,7 @@ class SeedLineage:
     stage: str = "tasks"
     issued: dict[str, int] = field(default_factory=dict)
 
+    @_equation("EQ-MEAS-OBS-006")
     def __post_init__(self) -> None:
         """Validate the root seed and the stage name.
 
@@ -67,6 +69,7 @@ class SeedLineage:
         if not self.stage:
             raise ValueError("stage must be nonempty")
 
+    @_equation("EQ-MEAS-OBS-006")
     def seed(self, name: str) -> int:
         """Return the seed of a task, and record it.
 
@@ -90,6 +93,7 @@ class SeedLineage:
         self.issued[name] = value
         return value
 
+    @_equation("EQ-MEAS-OBS-006")
     def claim(self, names: Sequence[str]) -> dict[str, int]:
         """Issue seeds for several tasks, refusing repeated names.
 
@@ -110,6 +114,7 @@ class SeedLineage:
             raise ValueError("task names must be distinct")
         return {name: self.seed(name) for name in names}
 
+    @_equation("EQ-MEAS-OBS-006")
     def generator(self, name: str) -> random.Random:
         """Return a fresh Mersenne Twister seeded for the task.
 
@@ -125,6 +130,7 @@ class SeedLineage:
         """
         return random.Random(self.seed(name))
 
+    @_equation("EQ-MEAS-OBS-006")
     def record(self) -> tuple[tuple[str, int], ...]:
         """Return the issued seeds as ``(path, seed)`` pairs, sorted by path.
 
@@ -140,6 +146,7 @@ class SeedLineage:
         )
 
 
+@_equation("EQ-MEAS-OBS-006")
 def run_named_tasks(
     lineage: SeedLineage,
     names: Sequence[str],

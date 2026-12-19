@@ -37,6 +37,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
@@ -46,6 +48,8 @@ from uncertis.uq.surrogates.gaussian_process import KERNELS, kernel_value
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-SUR-SK-001")
+@_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
 def _covariance(
     kernel: str,
     points: Sequence[Vector],
@@ -67,6 +71,9 @@ def _covariance(
     return tuple(rows)
 
 
+@_equation("EQ-SUR-SK-001")
+@_equation("EQ-SUR-SK-003")
+@_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
 def _profile(
     kernel: str,
     points: Sequence[Vector],
@@ -165,6 +172,8 @@ class StochasticKriging:
     _solved_ones: Vector = field(init=False, repr=False, compare=False)
     _ones_total: float = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-SK-001")
+    @_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
     def __post_init__(self) -> None:
         """Factorize ``S_M + S_e`` once for all predictions.
 
@@ -197,6 +206,9 @@ class StochasticKriging:
         object.__setattr__(self, "_solved_ones", solved_ones)
         object.__setattr__(self, "_ones_total", total)
 
+    @_equation("EQ-SUR-SK-001")
+    @_equation("EQ-SUR-SK-002")
+    @_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the predictor of the mean response and its MSE at ``x``.
 
@@ -249,6 +261,8 @@ class StochasticKriging:
             variance += gap * gap / self._ones_total
         return mean, max(variance, 0.0)
 
+    @_equation("EQ-SUR-SK-001")
+    @_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the stochastic kriging predictor ``Yhat(x)``.
 
@@ -268,6 +282,7 @@ class StochasticKriging:
         return self.predict_with_variance(x)[0]
 
 
+@_equation("EQ-SUR-SK-003")
 def _bound_hits(
     theta: Sequence[float], bounds: Sequence[tuple[float, float]]
 ) -> tuple[str, ...]:
@@ -287,6 +302,9 @@ def _bound_hits(
     return tuple(hits)
 
 
+@_equation("EQ-SUR-SK-001")
+@_equation("EQ-SUR-SK-003")
+@_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
 def stochastic_kriging_from_summaries(
     points: Sequence[Sequence[float]],
     means: Sequence[float],
@@ -471,6 +489,9 @@ def stochastic_kriging_from_summaries(
     )
 
 
+@_equation("EQ-SUR-SK-001")
+@_equation("EQ-SUR-SK-003")
+@_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
 def fit_stochastic_kriging(
     points: Sequence[Sequence[float]],
     replicates: Sequence[Sequence[float]],

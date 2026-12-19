@@ -17,6 +17,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.stats.inference.testing._hypothesis import check_level
 
@@ -49,6 +51,7 @@ class MultipleTestingResult:
     error_rate: str
 
     @property
+    @_source("REF-BENJAMINI-HOCHBERG-1995", where=None, relation="background")
     def rejection_count(self) -> int:
         """Return the number of rejected hypotheses.
 
@@ -62,6 +65,12 @@ class MultipleTestingResult:
         return sum(self.rejected)
 
 
+@_equation("EQ-INF-MT-001")
+@_equation("EQ-INF-MT-002")
+@_source("REF-BENJAMINI-HOCHBERG-1995", where=None, relation="background")
+@_source("REF-BENJAMINI-YEKUTIELI-2001", where=None, relation="background")
+@_source("REF-HOLM-1979", where=None, relation="background")
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
 def adjust_p_values(
     p_values: Iterable[object],
     *,

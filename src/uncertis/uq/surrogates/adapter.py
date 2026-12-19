@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
 
@@ -30,6 +32,7 @@ class Surrogate(Protocol):
 
     """
 
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the surrogate prediction at a physical input vector.
 
@@ -57,6 +60,7 @@ class ProbabilisticSurrogate(Surrogate, Protocol):
 
     """
 
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the predictive mean and non-negative variance at ``x``.
 
@@ -83,6 +87,7 @@ class SurrogateFactory(Protocol):
 
     """
 
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def __call__(
         self,
         points: Sequence[Sequence[float]],
@@ -115,6 +120,7 @@ class SurrogateModel:
     input_names: tuple[str, ...]
     surrogates: Mapping[str, Surrogate]
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate names and surrogate interfaces.
 
@@ -139,6 +145,8 @@ class SurrogateModel:
         object.__setattr__(self, "input_names", names)
         object.__setattr__(self, "surrogates", MappingProxyType(surrogates))
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> Mapping[str, float]:
         """Evaluate every surrogate at one named input realization.
 
@@ -170,6 +178,9 @@ class SurrogateModel:
         }
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
+@_source("REF-SUDRET-2008", where=None, relation="background")
 def surrogate_probabilistic_model(
     model: ProbabilisticModel,
     surrogates: Mapping[str, Surrogate],

@@ -92,6 +92,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.inference._shared import (
     solve_upper_transpose as _solve_upper_transpose,
@@ -181,6 +183,7 @@ class LowRankMeanBasis:
     noise_factor: Matrix
 
     @property
+    @_equation("EQ-MEAS-FUS-143")
     def dimension(self) -> int:
         """Return the number ``n`` of parameters.
 
@@ -194,6 +197,7 @@ class LowRankMeanBasis:
         return len(self.delta)
 
     @property
+    @_equation("EQ-MEAS-FUS-143")
     def triplets(self) -> int:
         """Return the number of computed singular triplets.
 
@@ -207,6 +211,7 @@ class LowRankMeanBasis:
         return len(self.prior_directions)
 
     @property
+    @_equation("EQ-MEAS-FUS-141")
     def resolved(self) -> int:
         """Return the number of generalized eigenvalues above one.
 
@@ -220,6 +225,7 @@ class LowRankMeanBasis:
         """
         return sum(1 for d in self.delta if d * d > 1.0)
 
+    @_equation("EQ-MEAS-FUS-140")
     def _check_rank(self, rank: int | None) -> int:
         """Return a validated order, ``n`` when ``rank`` is ``None``.
 
@@ -246,6 +252,12 @@ class LowRankMeanBasis:
             raise ValueError("rank must be an integer between 0 and the dimension")
         return rank
 
+    @_equation("EQ-MEAS-FUS-140")
+    @_source(
+        "REF-SPANTINI-ETAL-2015",
+        where="Theorem 4.1 and Remark 4",
+        relation="background",
+    )
     def low_rank_matrix(self, rank: int | None = None) -> Matrix:
         """Return the optimal map of rank at most ``r`` (Theorem 4.1).
 
@@ -279,6 +291,12 @@ class LowRankMeanBasis:
             for a in range(n)
         )
 
+    @_equation("EQ-MEAS-FUS-141")
+    @_source(
+        "REF-SPANTINI-ETAL-2015",
+        where="Theorems 2.3 and 4.2",
+        relation="background",
+    )
     def update_covariance(self, rank: int | None = None) -> Matrix:
         """Return the covariance ``Gamma_r`` of Theorem 2.3.
 
@@ -312,6 +330,12 @@ class LowRankMeanBasis:
             for a in range(n)
         )
 
+    @_equation("EQ-MEAS-FUS-141")
+    @_source(
+        "REF-SPANTINI-ETAL-2015",
+        where="Theorems 2.3 and 4.2",
+        relation="background",
+    )
     def low_rank_update_matrix(self, rank: int | None = None) -> Matrix:
         """Return the optimal low-rank update map (Theorem 4.2).
 
@@ -355,6 +379,8 @@ class LowRankMeanBasis:
             for a in range(n)
         )
 
+    @_equation("EQ-MEAS-FUS-142")
+    @_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
     def exact_matrix(self) -> Matrix:
         """Return the map of the exact posterior mean.
 
@@ -381,6 +407,8 @@ class LowRankMeanBasis:
         # the rows of Gamma G' K^-1.
         return solved
 
+    @_equation("EQ-MEAS-FUS-140")
+    @_equation("EQ-MEAS-FUS-141")
     def matrix(self, kind: str, rank: int | None = None) -> Matrix:
         """Return the map of one kind of approximation.
 
@@ -406,6 +434,8 @@ class LowRankMeanBasis:
             return self.exact_matrix()
         raise ValueError("kind must be 'low_rank', 'low_rank_update' or 'exact'")
 
+    @_equation("EQ-MEAS-FUS-140")
+    @_equation("EQ-MEAS-FUS-141")
     def posterior_mean(
         self, data: Sequence[float], kind: str = "low_rank", rank: int | None = None
     ) -> Vector:
@@ -436,6 +466,9 @@ class LowRankMeanBasis:
         shift = matvec(self.matrix(kind, rank), centred)
         return tuple(m + s for m, s in zip(self.prior_mean, shift, strict=True))
 
+    @_equation("EQ-MEAS-FUS-140")
+    @_equation("EQ-MEAS-FUS-141")
+    @_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
     def bayes_risk(self, kind: str, rank: int | None = None) -> float:
         """Return the closed-form minimum Bayes risk of an order.
 
@@ -462,6 +495,7 @@ class LowRankMeanBasis:
         tail = math.fsum(d**power for d in self.delta[r:])
         return float(self.dimension) + tail
 
+    @_equation("EQ-MEAS-FUS-142")
     def risk_of_matrix(self, matrix: Sequence[Sequence[float]]) -> float:
         """Return the Bayes risk of an arbitrary linear map of the data.
 
@@ -514,6 +548,8 @@ class LowRankMeanBasis:
             for j in range(n)
         )
 
+    @_equation("EQ-MEAS-FUS-140")
+    @_equation("EQ-MEAS-FUS-141")
     def risk_table(
         self, ranks: Sequence[int] | None = None
     ) -> tuple[LowRankMeanRisk, ...]:
@@ -544,6 +580,7 @@ class LowRankMeanBasis:
         )
 
 
+@_equation("EQ-MEAS-FUS-142")
 def _data_covariance(g: Matrix, gamma: Matrix, sigma: Matrix) -> Matrix:
     """Return ``C = G Gamma G' + Sigma``, the covariance of the data.
 
@@ -566,6 +603,7 @@ def _data_covariance(g: Matrix, gamma: Matrix, sigma: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-FUS-143")
 def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a finite symmetric square matrix as nested tuples.
 
@@ -592,6 +630,18 @@ def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
     return symmetrize(rows, name=name)
 
 
+@_equation("EQ-MEAS-FUS-143")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Theorem 2.4.8",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports SVD-based low-rank approximation. Optimality of the posterior "
+        "mean under a probabilistic loss requires its separate source."
+    ),
+)
+@_source("REF-SPANTINI-ETAL-2015", where="Remark 4", relation="background")
 def posterior_mean_low_rank(
     forward: Sequence[Sequence[float]],
     noise_covariance: Sequence[Sequence[float]],
@@ -678,6 +728,7 @@ def posterior_mean_low_rank(
     )
 
 
+@_equation("EQ-MEAS-FUS-143")
 def _information_gain(g: Matrix, lower_noise: Matrix) -> Matrix:
     """Return ``G' Sigma^-1`` from the Cholesky factor of ``Sigma``.
 

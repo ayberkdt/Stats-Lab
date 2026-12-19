@@ -36,6 +36,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -111,6 +113,8 @@ class UnscentedInversionResult:
     forward_evaluations: int
     model_calls: int
 
+    @_equation("EQ-INV-UKI-002")
+    @_source("REF-HUANG-SCHNEIDER-STUART-2022", where=None, relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return the posterior mean of ``theta`` keyed by name.
 
@@ -128,6 +132,8 @@ class UnscentedInversionResult:
             dict(zip(self.parameter_names, self.posterior_mean, strict=True))
         )
 
+    @_equation("EQ-INV-UKI-002")
+    @_source("REF-HUANG-SCHNEIDER-STUART-2022", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the posterior covariance of ``theta``.
 
@@ -143,6 +149,7 @@ class UnscentedInversionResult:
         """
         return self.posterior_covariance
 
+    @_source("REF-HUANG-SCHNEIDER-STUART-2022", where=None, relation="background")
     def summary(self) -> str:
         """Return a one-paragraph description of the run.
 
@@ -176,6 +183,11 @@ class UnscentedInversionResult:
         )
 
 
+@_equation("EQ-INV-UKI-001")
+@_equation("EQ-INV-UKI-002")
+@_equation("EQ-INV-UKI-003")
+@_source("REF-HUANG-SCHNEIDER-STUART-2022", where=None, relation="background")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def unscented_kalman_inversion(
     problem: CalibrationProblem,
     *,
@@ -418,6 +430,7 @@ def unscented_kalman_inversion(
     )
 
 
+@_equation("EQ-INV-UKI-001")
 def _diagonal_roots(matrix: Matrix) -> Vector:
     """Return the square roots of the diagonal of a covariance matrix.
 
@@ -428,6 +441,8 @@ def _diagonal_roots(matrix: Matrix) -> Vector:
     return tuple(math.sqrt(max(matrix[k][k], 0.0)) for k in range(len(matrix)))
 
 
+@_equation("EQ-INV-UKI-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def _sigma_points(
     mean: Vector, covariance: Matrix, kappa: float
 ) -> tuple[list[Vector], Vector]:
@@ -462,6 +477,8 @@ def _sigma_points(
     return points, weights
 
 
+@_equation("EQ-INV-UKI-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def _physical_moments(
     problem: CalibrationProblem, mean: Vector, covariance: Matrix, kappa: float
 ) -> tuple[Vector, Matrix]:

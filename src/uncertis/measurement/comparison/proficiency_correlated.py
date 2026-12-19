@@ -40,6 +40,8 @@ from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.measurement.comparison.proficiency import Decision, classify_score
 from uncertis.numerics.linalg import cholesky, solve_spd
@@ -62,6 +64,7 @@ _SYMMETRY = 1e-12
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-MSA-070")
 def _matrix(covariance: Sequence[Sequence[float]]) -> list[list[float]]:
     """Validate and symmetrise a covariance matrix.
 
@@ -97,6 +100,7 @@ def _matrix(covariance: Sequence[Sequence[float]]) -> list[list[float]]:
     return rows
 
 
+@_equation("EQ-MEAS-MSA-070")
 def _vector(values: Sequence[float], n: int, name: str) -> list[float]:
     """Validate a vector of ``n`` finite reals.
 
@@ -120,6 +124,8 @@ def _vector(values: Sequence[float], n: int, name: str) -> list[float]:
     return [require_finite_real(v, name=name) for v in values]
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-MSA-070")
 def stated_covariance(
     u: Sequence[float], correlation: Sequence[Sequence[float]] | None = None
 ) -> Matrix:
@@ -168,6 +174,8 @@ def stated_covariance(
     return tuple(tuple(us[i] * us[j] * r[i][j] for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-MSA-070")
 def shared_standard_covariance(
     u_own: Sequence[float],
     shared: Mapping[Hashable, float],
@@ -254,6 +262,7 @@ class JointConsensus:
     cov_with_results: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-MSA-070")
 def _model(covariance: Sequence[Sequence[float]], tau2: float) -> list[list[float]]:
     """Return ``S = U + tau^2 I`` after validation.
 
@@ -280,6 +289,7 @@ def _model(covariance: Sequence[Sequence[float]], tau2: float) -> list[list[floa
     return s
 
 
+@_equation("EQ-MEAS-MSA-070")
 def _precision_weights(s: list[list[float]]) -> tuple[list[float], float]:
     """Return the normalized weights and ``1' S^-1 1`` of a covariance.
 
@@ -304,6 +314,8 @@ def _precision_weights(s: list[list[float]]) -> tuple[list[float], float]:
     return [v / total for v in g], total
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-MSA-070")
 def joint_consensus(
     x: Sequence[float], covariance: Sequence[Sequence[float]], *, tau2: float = 0.0
 ) -> JointConsensus:
@@ -415,6 +427,9 @@ class JointScores:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-ILC-004")
+@_equation("EQ-MEAS-MSA-071")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def joint_scores(
     x: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -593,6 +608,8 @@ class JointScoreStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-071")
+@_equation("EQ-MEAS-MSA-072")
 def joint_score_study(
     covariance: Sequence[Sequence[float]],
     *,

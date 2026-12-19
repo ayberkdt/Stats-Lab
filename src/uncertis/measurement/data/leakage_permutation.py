@@ -39,6 +39,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
+from uncertis._scimeta import equation as _equation
+
 __all__ = ["LeakagePermutationResult", "leakage_permutation_test"]
 
 _REL_TOL = 1e-12
@@ -75,6 +77,7 @@ class LeakagePermutationResult:
     mean_error_unseen: float
 
 
+@_equation("EQ-MEAS-INT-063")
 def _group_means(
     errors: Sequence[float], groups: Sequence[object]
 ) -> tuple[list[object], list[float]]:
@@ -109,6 +112,8 @@ def _group_means(
     return labels, [math.fsum(sums[g]) / len(sums[g]) for g in labels]
 
 
+@_equation("EQ-MEAS-INT-063")
+@_equation("EQ-MEAS-INT-064")
 def leakage_permutation_test(
     errors: Sequence[float],
     groups: Sequence[object],

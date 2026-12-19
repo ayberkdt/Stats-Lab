@@ -48,6 +48,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import ClassVar, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -106,6 +108,8 @@ _FRANK_BOUNDS = (1e-4, 50.0)
 _NU_BOUNDS = (1.0, 50.0)
 
 
+@_equation("EQ-MOD-VINE-001")
+@_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
 def _reflect(value: float, flip: bool) -> float:
     """Return ``1 - value`` if ``flip`` else ``value``, clamped into ``(0, 1)``.
 
@@ -119,6 +123,7 @@ def _reflect(value: float, flip: bool) -> float:
     return _open(1.0 - value if flip else value)
 
 
+@_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
 def _validated_rotation(value: object, family: str) -> int:
     """Validate a pair-copula rotation for a base family.
 
@@ -177,6 +182,7 @@ class PairCopula(Copula):
     dimension: int = field(init=False)
     family: ClassVar[str] = "pair"
 
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def __post_init__(self) -> None:
         """Validate the base copula and the rotation.
 
@@ -203,6 +209,8 @@ class PairCopula(Copula):
         object.__setattr__(self, "dimension", 2)
 
     @classmethod
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def from_parameters(
         cls, family: str, parameters: Sequence[float] = (), rotation: int = 0
     ) -> PairCopula:
@@ -259,6 +267,7 @@ class PairCopula(Copula):
         return cls(base, rotation)
 
     @property
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def base_family(self) -> str:
         """Return the family name of the base copula (``"clayton"``, ...).
 
@@ -269,6 +278,7 @@ class PairCopula(Copula):
         return self.copula.family
 
     @property
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def name(self) -> str:
         """Return the family name with the rotation, such as ``"gumbel-90"``.
 
@@ -281,6 +291,7 @@ class PairCopula(Copula):
         return self.base_family
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def parameters(self) -> tuple[float, ...]:
         """Return the parameters: ``()``, ``(rho,)``, ``(rho, nu)`` or ``(theta,)``.
 
@@ -298,6 +309,7 @@ class PairCopula(Copula):
         return ()
 
     @property
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
     def parameter_count(self) -> int:
         """Return the number of free parameters (for information criteria).
 
@@ -308,6 +320,8 @@ class PairCopula(Copula):
         return len(self.parameters)
 
     @property
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def _flips(self) -> tuple[bool, bool]:
         """Return the reflections ``(1 - u_1?, 1 - u_2?)`` of the rotation.
 
@@ -317,6 +331,15 @@ class PairCopula(Copula):
         """
         return _FLIPS[self.rotation]
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 2, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def _base_h(self, value: float, given: float) -> float:
         """Return ``P(V_2 <= value | V_1 = given)`` of the exchangeable base.
 
@@ -329,6 +352,15 @@ class PairCopula(Copula):
         """
         return _open(self.copula.rosenblatt((_open(given), _open(value)))[1])
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4, inverse of the h-function in Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def _base_h_inverse(self, probability: float, given: float) -> float:
         """Solve ``P(V_2 <= v | V_1 = given) = probability`` for ``v``.
 
@@ -343,6 +375,8 @@ class PairCopula(Copula):
             self.copula.inverse_rosenblatt((_open(given), _open(probability)))[1]
         )
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return ``log c_base(r_1(u_1), r_2(u_2))``.
 
@@ -365,6 +399,8 @@ class PairCopula(Copula):
             (_reflect(point[0], flip_first), _reflect(point[1], flip_second))
         )
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def pair_log_density(self, first: float, second: float) -> float:
         """Return ``log c(first, second)`` for two separate arguments.
 
@@ -391,6 +427,14 @@ class PairCopula(Copula):
             (_reflect(first, flip_first), _reflect(second, flip_second))
         )
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 2, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def h_given_first(self, first: float, second: float) -> float:
         """Return ``P(U_2 <= second | U_1 = first) = dC(first, second)/du_1``.
 
@@ -412,6 +456,14 @@ class PairCopula(Copula):
         value = self._base_h(_reflect(second, flip_second), _reflect(first, flip_first))
         return _reflect(value, flip_second)
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 2, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def h_given_second(self, first: float, second: float) -> float:
         """Return ``P(U_1 <= first | U_2 = second) = dC(first, second)/du_2``.
 
@@ -435,6 +487,14 @@ class PairCopula(Copula):
         value = self._base_h(_reflect(first, flip_first), _reflect(second, flip_second))
         return _reflect(value, flip_first)
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4, inverse of the h-function in Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def h_inverse_given_first(self, first: float, probability: float) -> float:
         """Solve ``h_given_first(first, u_2) = probability`` for ``u_2``.
 
@@ -458,6 +518,14 @@ class PairCopula(Copula):
         )
         return _reflect(value, flip_second)
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4, inverse of the h-function in Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def h_inverse_given_second(self, probability: float, second: float) -> float:
         """Solve ``h_given_second(u_1, second) = probability`` for ``u_1``.
 
@@ -481,6 +549,8 @@ class PairCopula(Copula):
         )
         return _reflect(value, flip_first)
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return the rotated CDF from the base CDF.
 
@@ -509,6 +579,7 @@ class PairCopula(Copula):
         return base.cdf((first, second))
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def has_cdf(self) -> bool:
         """Return whether the CDF is available (every base except Student-t).
 
@@ -518,6 +589,9 @@ class PairCopula(Copula):
         """
         return not isinstance(self.copula, StudentTCopula)
 
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5; Section 2.4", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return the base tau, negated for the 90 and 270 degree rotations.
 
@@ -542,6 +616,9 @@ class PairCopula(Copula):
         flip_first, flip_second = self._flips
         return -tau if flip_first != flip_second else tau
 
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5; Section 2.4", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return the tail-dependence coefficients of the rotated pair.
 
@@ -575,6 +652,15 @@ class PairCopula(Copula):
             return 0.0, 0.0
         return lower, upper
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 2, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return ``(u_1, h_given_first(u_1, u_2))``.
 
@@ -594,6 +680,15 @@ class PairCopula(Copula):
         point = _unit_point(u, 2)
         return point[0], self.h_given_first(point[0], point[1])
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4, inverse of the h-function in Eq. (7)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Return ``(w_1, h_inverse_given_first(w_1, w_2))``.
 
@@ -613,6 +708,10 @@ class PairCopula(Copula):
         point = _unit_point(w, 2)
         return point[0], self.h_inverse_given_first(point[0], point[1])
 
+    @_equation("EQ-MOD-COP-ARCH-003")
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def _draw(self, generator: random.Random) -> Vector:
         """Draw from the base sampler and reflect the coordinates.
 
@@ -627,6 +726,8 @@ class PairCopula(Copula):
         flip_first, flip_second = self._flips
         return _reflect(first, flip_first), _reflect(second, flip_second)
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
     def swapped(self) -> PairCopula:
         """Return the pair copula of ``(U_2, U_1)``.
 
@@ -646,6 +747,7 @@ class PairCopula(Copula):
         swap = {0: 0, 90: 270, 180: 180, 270: 90}
         return PairCopula(self.copula, swap[self.rotation])
 
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return a one-dimensional margin, the pair itself, or its swap.
 
@@ -669,6 +771,7 @@ class PairCopula(Copula):
         return self if chosen == (0, 1) else self.swapped()
 
 
+@_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
 def _as_pair(value: object) -> PairCopula:
     """Return a :class:`PairCopula`, wrapping a supported bivariate copula.
 
@@ -737,6 +840,7 @@ class VineCopula(Copula):
     structure: ClassVar[str] = "vine"
     family: ClassVar[str] = "vine"
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the trees and the order; pad a truncated vine.
 
@@ -792,6 +896,7 @@ class VineCopula(Copula):
         object.__setattr__(self, "_position", tuple(position))
 
     @property
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def vine_order(self) -> tuple[int, ...]:
         """Return the coordinate index at each vine position.
 
@@ -803,6 +908,7 @@ class VineCopula(Copula):
         return self.order
 
     @property
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
     def parameter_count(self) -> int:
         """Return the total number of pair-copula parameters.
 
@@ -813,6 +919,7 @@ class VineCopula(Copula):
         return sum(pair.parameter_count for row in self.pair_copulas for pair in row)
 
     @abstractmethod
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def _edge_sets(
         self, tree: int, edge: int
     ) -> tuple[tuple[int, int], tuple[int, ...]]:
@@ -824,6 +931,11 @@ class VineCopula(Copula):
         """
 
     @abstractmethod
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _log_density_positions(self, values: list[float]) -> float:
         """Return the log-density for coordinates listed in vine order.
 
@@ -833,6 +945,11 @@ class VineCopula(Copula):
         """
 
     @abstractmethod
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _rosenblatt_positions(self, values: list[float]) -> list[float]:
         """Return ``F(u_p | u_<p)`` for coordinates listed in vine order.
 
@@ -842,6 +959,11 @@ class VineCopula(Copula):
         """
 
     @abstractmethod
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _inverse_positions(self, values: list[float]) -> list[float]:
         """Invert :meth:`_rosenblatt_positions`.
 
@@ -851,6 +973,8 @@ class VineCopula(Copula):
         """
 
     @abstractmethod
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-JOE-2014", where=None, relation="background")
     def _sub_vine(self, positions: tuple[int, ...]) -> VineCopula | None:
         """Return the sub-vine on sorted vine positions, or ``None`` if none exists.
 
@@ -860,6 +984,7 @@ class VineCopula(Copula):
         """
 
     @property
+    @_source("REF-BEDFORD-COOKE-2002", where=None, relation="background")
     def edges(self) -> tuple[VineEdge, ...]:
         """Return every edge with coordinate-index conditioned and conditioning sets.
 
@@ -882,6 +1007,7 @@ class VineCopula(Copula):
                 )
         return tuple(result)
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def _in_order(self, point: Vector) -> list[float]:
         """Return the coordinates of ``point`` listed in vine order.
 
@@ -891,6 +1017,7 @@ class VineCopula(Copula):
         """
         return [point[coordinate] for coordinate in self.vine_order]
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def _from_order(self, values: Sequence[float]) -> Vector:
         """Return vine-ordered values placed back at their coordinates.
 
@@ -900,6 +1027,14 @@ class VineCopula(Copula):
         """
         return tuple(values[p] for p in self._position)
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-003")
+    @_equation("EQ-MOD-VINE-004")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def log_density(self, u: Sequence[float]) -> float:
         """Return the pair-copula-construction log-density.
 
@@ -923,6 +1058,15 @@ class VineCopula(Copula):
         point = _unit_point(u, self.dimension)
         return self._log_density_positions(self._in_order(point))
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return the Rosenblatt transform in the vine order.
 
@@ -947,6 +1091,15 @@ class VineCopula(Copula):
         point = _unit_point(u, self.dimension)
         return self._from_order(self._rosenblatt_positions(self._in_order(point)))
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Invert the vine-order Rosenblatt transform by nested h-inverses.
 
@@ -968,6 +1121,7 @@ class VineCopula(Copula):
         point = _unit_point(w, self.dimension)
         return self._from_order(self._inverse_positions(self._in_order(point)))
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
     def _first_tree_pair(self, i: int, j: int) -> PairCopula:
         """Return the first-tree pair copula joining coordinates ``i`` and ``j``.
 
@@ -992,6 +1146,10 @@ class VineCopula(Copula):
             "closed-form dependence measures are available for first-tree pairs only"
         )
 
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return Kendall's tau of a pair joined in the first tree.
 
@@ -1018,6 +1176,9 @@ class VineCopula(Copula):
         """
         return self._first_tree_pair(i, j).kendall_tau()
 
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5; Section 2.4", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return the tail-dependence coefficients of a first-tree pair.
 
@@ -1041,6 +1202,8 @@ class VineCopula(Copula):
         """
         return self._first_tree_pair(i, j).tail_dependence()
 
+    @_equation("EQ-MOD-VINE-001")
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return the CDF of a bivariate vine (its single pair copula).
 
@@ -1062,6 +1225,7 @@ class VineCopula(Copula):
         return self.pair_copulas[0][0].cdf((values[0], values[1]))
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def has_cdf(self) -> bool:
         """Return whether :meth:`cdf` is available (bivariate vines only).
 
@@ -1071,6 +1235,9 @@ class VineCopula(Copula):
         """
         return self.dimension == 2 and self.pair_copulas[0][0].has_cdf
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-JOE-2014", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the margin of a coordinate subset when it is a sub-vine.
 
@@ -1132,6 +1299,12 @@ class CVineCopula(VineCopula):
     structure: ClassVar[str] = "c"
     family: ClassVar[str] = "c-vine"
 
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4.1, Algorithm 1",
+        review="locator_checked",
+        relation="background",
+    )
     def _edge_sets(
         self, tree: int, edge: int
     ) -> tuple[tuple[int, int], tuple[int, ...]]:
@@ -1143,6 +1316,13 @@ class CVineCopula(VineCopula):
         """
         return (tree, tree + 1 + edge), tuple(range(tree))
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-003")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _log_density_positions(self, values: list[float]) -> float:
         """Return the C-vine log-density (the C-vine likelihood algorithm).
 
@@ -1167,6 +1347,13 @@ class CVineCopula(VineCopula):
                     v[k] = pair.h_given_first(root, v[k])
         return total
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _rosenblatt_positions(self, values: list[float]) -> list[float]:
         """Return ``w_k = F(u_k | u_0, ..., u_{k-1})`` by the h-recursion.
 
@@ -1192,6 +1379,13 @@ class CVineCopula(VineCopula):
         assert len(w) == d
         return w
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _inverse_positions(self, values: list[float]) -> list[float]:
         """Invert the C-vine Rosenblatt transform (the C-vine sampling algorithm).
 
@@ -1214,6 +1408,8 @@ class CVineCopula(VineCopula):
             result.append(current)
         return result
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-JOE-2014", where=None, relation="background")
     def _sub_vine(self, positions: tuple[int, ...]) -> VineCopula | None:
         """Return the C-vine on roots ``0, ..., k - 2`` and one more position.
 
@@ -1258,6 +1454,12 @@ class DVineCopula(VineCopula):
     structure: ClassVar[str] = "d"
     family: ClassVar[str] = "d-vine"
 
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Section 4.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def _edge_sets(
         self, tree: int, edge: int
     ) -> tuple[tuple[int, int], tuple[int, ...]]:
@@ -1269,6 +1471,12 @@ class DVineCopula(VineCopula):
         """
         return (edge, edge + tree + 1), tuple(range(edge + 1, edge + tree + 1))
 
+    @_equation("EQ-MOD-VINE-002")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _next_arguments(
         self, tree: int, left: list[float], right: list[float]
     ) -> tuple[list[float], list[float]]:
@@ -1294,6 +1502,13 @@ class DVineCopula(VineCopula):
         ]
         return new_left, new_right
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-004")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _log_density_positions(self, values: list[float]) -> float:
         """Return the D-vine log-density (the D-vine likelihood algorithm).
 
@@ -1315,6 +1530,13 @@ class DVineCopula(VineCopula):
                 left, right = self._next_arguments(t, left, right)
         return total
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _rosenblatt_positions(self, values: list[float]) -> list[float]:
         """Return ``w_k = F(u_k | u_0, ..., u_{k-1})`` from edge 0 of tree ``k``.
 
@@ -1338,6 +1560,13 @@ class DVineCopula(VineCopula):
                 left, right = self._next_arguments(t, left, right)
         return w
 
+    @_equation("EQ-MOD-VINE-002")
+    @_equation("EQ-MOD-VINE-005")
+    @_source(
+        "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+        where="Algorithms 1-4",
+        relation="background",
+    )
     def _inverse_positions(self, values: list[float]) -> list[float]:
         """Invert the D-vine Rosenblatt transform (the D-vine sampling algorithm).
 
@@ -1374,6 +1603,8 @@ class DVineCopula(VineCopula):
                 left[(t + 1, e)] = trees[t][e].h_given_second(left[(t, e)], right[t])
         return result
 
+    @_source("REF-AAS-CZADO-FRIGESSI-BAKKEN-2009", where=None, relation="background")
+    @_source("REF-JOE-2014", where=None, relation="background")
     def _sub_vine(self, positions: tuple[int, ...]) -> VineCopula | None:
         """Return the D-vine on a contiguous run of path positions.
 
@@ -1491,6 +1722,12 @@ class _EdgeChoice:
     at_boundary: bool
 
 
+@_equation("EQ-MOD-VINE-007")
+@_source(
+    "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+    where="Algorithms 1-4",
+    relation="background",
+)
 def _pair_log_likelihood(
     pair: PairCopula, first: Sequence[float], second: Sequence[float]
 ) -> float:
@@ -1508,6 +1745,12 @@ def _pair_log_likelihood(
     )
 
 
+@_equation("EQ-MOD-VINE-006")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
+@_source("REF-KENDALL-1938", where=None, relation="background")
 def kendall_independence_p_value(tau: float, size: int) -> float:
     """Return the two-sided p-value of the asymptotic Kendall's tau test.
 
@@ -1545,6 +1788,13 @@ def kendall_independence_p_value(tau: float, size: int) -> float:
     return min(1.0, 2.0 * _NORMAL.cdf(-abs(value) / math.sqrt(variance)))
 
 
+@_equation("EQ-MOD-VINE-007")
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-BOX-001")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Sections 6.1 and 8.1", relation="background")
 def _bounded_maximum(
     log_likelihood: Callable[[float], float],
     start: float,
@@ -1612,6 +1862,10 @@ def _bounded_maximum(
     return best, value, at_boundary
 
 
+@_equation("EQ-MOD-COP-T-001")
+@_equation("EQ-MOD-VINE-007")
+@_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 6.1", relation="background")
 def _t_profile(
     first: Sequence[float], second: Sequence[float], nu: float, rho_start: float
 ) -> tuple[float, float]:
@@ -1672,6 +1926,13 @@ def _t_profile(
     return rho, value
 
 
+@_equation("EQ-MOD-COP-T-001")
+@_equation("EQ-MOD-COPULA-FIT-005")
+@_equation("EQ-MOD-VINE-007")
+@_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
 def _fit_student_t(
     first: Sequence[float], second: Sequence[float], tau: float
 ) -> tuple[PairCopula, float, bool]:
@@ -1717,6 +1978,13 @@ def _fit_student_t(
     return pair, value, at_boundary
 
 
+@_equation("EQ-MOD-COPULA-FIT-004")
+@_equation("EQ-MOD-COPULA-FIT-005")
+@_equation("EQ-MOD-VINE-007")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
+@_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
 def _fit_one_parameter(
     family: str,
     rotation: int,
@@ -1766,6 +2034,7 @@ def _fit_one_parameter(
     return PairCopula.from_parameters(family, (best,), rotation), value, at_boundary
 
 
+@_source("REF-NELSEN-2006", where="Section 2.4", relation="background")
 def _rotations_for(tau: float, rotations: bool) -> tuple[int, ...]:
     """Return the Clayton/Gumbel rotations whose tau sign matches the sample.
 
@@ -1780,6 +2049,13 @@ def _rotations_for(tau: float, rotations: bool) -> tuple[int, ...]:
     return ()
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-MOD-VINE-006")
+@_equation("EQ-MOD-VINE-007")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
 def _select_edge(
     first: Sequence[float],
     second: Sequence[float],
@@ -1836,6 +2112,9 @@ def _select_edge(
     return _EdgeChoice(pair, value, aic, sample_tau, p_value, candidates, boundary)
 
 
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 def _validated_rows(
     data_u: Sequence[Sequence[float]], rank_transform: bool
 ) -> tuple[tuple[float, ...], ...]:
@@ -1878,6 +2157,10 @@ def _validated_rows(
     return tuple(tuple(r / scale for r in ranks(column)) for column in columns)
 
 
+@_equation("EQ-MOD-VINE-008")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
 def _greedy_path(taus: dict[tuple[int, int], float], dimension: int) -> tuple[int, ...]:
     """Return a D-vine order by a greedy maximum-``|tau|`` path.
 
@@ -1924,6 +2207,11 @@ def _greedy_path(taus: dict[tuple[int, int], float], dimension: int) -> tuple[in
     return tuple(path)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_fixed_order(
     order: Sequence[int] | None, dimension: int
 ) -> tuple[int, ...] | None:
@@ -1944,6 +2232,11 @@ def _validated_fixed_order(
     return chosen
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_families(families: Sequence[str]) -> tuple[str, ...]:
     """Validate the candidate family names.
 
@@ -1966,6 +2259,23 @@ def _validated_families(families: Sequence[str]) -> tuple[str, ...]:
     return chosen
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_equation("EQ-MOD-VINE-006")
+@_equation("EQ-MOD-VINE-007")
+@_equation("EQ-MOD-VINE-008")
+@_source(
+    "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+    where="Algorithms 1-4",
+    relation="background",
+)
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def fit_vine_copula(
     data_u: Sequence[Sequence[float]],
     structure: VineStructure = "c",
@@ -2126,6 +2436,16 @@ def fit_vine_copula(
 _Selector = Callable[[Sequence[float], Sequence[float], "float | None"], _EdgeChoice]
 
 
+@_equation("EQ-MOD-VINE-002")
+@_equation("EQ-MOD-VINE-008")
+@_source(
+    "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+    where="Algorithms 1-4",
+    relation="background",
+)
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
 def _fit_c_vine(
     columns: tuple[tuple[float, ...], ...],
     fixed: tuple[int, ...] | None,
@@ -2185,6 +2505,16 @@ def _fit_c_vine(
     return tuple(roots), choices
 
 
+@_equation("EQ-MOD-VINE-002")
+@_equation("EQ-MOD-VINE-008")
+@_source(
+    "REF-AAS-CZADO-FRIGESSI-BAKKEN-2009",
+    where="Algorithms 1-4",
+    relation="background",
+)
+@_source(
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+)
 def _fit_d_vine(
     columns: tuple[tuple[float, ...], ...],
     fixed: tuple[int, ...] | None,

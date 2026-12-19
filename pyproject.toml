@@ -63,6 +63,14 @@ uncertis = ["py.typed"]
 addopts = "-ra"
 testpaths = ["tests"]
 
+[tool.ykn]
+roots = ["src"]
+sidecars = [".science/uncertis-pilot/contracts/*.method.json"]
+claims = [".science/uncertis-pilot/claims/*.claims.json"]
+notes = ".science/uncertis-pilot/notes"
+catalog = ".science/uncertis-pilot/catalog.json"
+evidence = ".science/uncertis-pilot/evidence"
+
 [tool.ruff]
 line-length = 88
 target-version = "py311"

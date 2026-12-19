@@ -35,6 +35,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
     Matrix,
@@ -106,6 +108,7 @@ class ApproximationErrorModel:
     fine_evaluations: int
     coarse_evaluations: int
 
+    @_equation("EQ-INV-AE-001")
     def error_covariance(self) -> DenseCovariance:
         """Return ``Sigma_e`` as a dense covariance operator.
 
@@ -118,6 +121,8 @@ class ApproximationErrorModel:
         """
         return DenseCovariance(self.covariance)
 
+    @_equation("EQ-INV-AE-003")
+    @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
     def combined_noise(
         self, noise_covariance: Sequence[Sequence[float]]
     ) -> DenseCovariance:
@@ -147,6 +152,7 @@ class ApproximationErrorModel:
         ]
         return DenseCovariance(total)
 
+    @_equation("EQ-INV-AE-003")
     def corrected_data(self, data: Sequence[float]) -> Vector:
         """Return ``y - mu_e``, the data seen by the coarse model.
 
@@ -170,6 +176,7 @@ class ApproximationErrorModel:
         return tuple(a - b for a, b in zip(y, self.mean, strict=True))
 
 
+@_equation("EQ-INV-AE-001")
 def _evaluate(
     function: Callable[[Sequence[float]], Sequence[float]],
     point: Vector,
@@ -198,6 +205,7 @@ def _evaluate(
         raise ValueError(f"{name} model returned an invalid output: {error}") from error
 
 
+@_equation("EQ-INV-AE-001")
 def _sample_covariance(rows: list[Vector], mean: Vector) -> Matrix:
     """Return the sample covariance with divisor ``K - 1``.
 
@@ -222,6 +230,7 @@ def _sample_covariance(rows: list[Vector], mean: Vector) -> Matrix:
     )
 
 
+@_equation("EQ-INV-AE-002")
 def _numerical_rank(matrix: Matrix) -> int:
     """Return the number of eigenvalues above ``1e-12`` of the largest.
 
@@ -242,6 +251,7 @@ def _numerical_rank(matrix: Matrix) -> int:
     return sum(1 for v in values if v > _RANK_TOLERANCE_FACTOR * top)
 
 
+@_equation("EQ-INV-AE-002")
 def _resolve_shrinkage(
     shrinkage: str | float | None,
 ) -> tuple[str, float | None]:
@@ -275,6 +285,12 @@ def _resolve_shrinkage(
     return ("none", None) if value == 0.0 else ("fixed", value)
 
 
+@_equation("EQ-INV-AE-001")
+@_equation("EQ-INV-AE-002")
+@_equation("EQ-INV-AE-004")
+@_equation("EQ-INV-AE-005")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-LEDOIT-WOLF-2004", where=None, relation="background")
 def estimate_approximation_error(
     fine: Callable[[Sequence[float]], Sequence[float]],
     coarse: Callable[[Sequence[float]], Sequence[float]],

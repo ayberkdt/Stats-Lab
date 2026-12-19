@@ -54,6 +54,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.traceability import (
     LinearDriftModel,
@@ -102,6 +104,7 @@ class ParentLink:
     parent_id: str
     sensitivity: float = 1.0
 
+    @_equation("EQ-MEAS-TRC-004")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -144,6 +147,7 @@ class DagNode:
     parents: tuple[ParentLink, ...] = ()
     description: str = ""
 
+    @_equation("EQ-MEAS-TRC-004")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -196,6 +200,7 @@ class TraceabilityDag:
     error_correlations: Mapping[tuple[str, str], float] = field(default_factory=dict)
     _order: tuple[str, ...] = field(default=(), init=False, repr=False, compare=False)
 
+    @_equation("EQ-MEAS-TRC-004")
     def __post_init__(self) -> None:
         """Validate the graph and cache its topological order.
 
@@ -248,6 +253,7 @@ class TraceabilityDag:
         object.__setattr__(self, "_order", order)
 
     @staticmethod
+    @_equation("EQ-MEAS-TRC-004")
     def _sorted(nodes: Sequence[DagNode]) -> tuple[str, ...]:
         """Return node IDs in parents-first order (Kahn's algorithm).
 
@@ -279,6 +285,7 @@ class TraceabilityDag:
                 deps.difference_update(ready)
         return tuple(order)
 
+    @_equation("EQ-MEAS-TRC-004")
     def _node(self, node_id: str) -> DagNode:
         """Return a node by identifier.
 
@@ -300,6 +307,7 @@ class TraceabilityDag:
                 return node
         raise ValueError(f"unknown node {node_id}")
 
+    @_equation("EQ-MEAS-TRC-004")
     def topological_order(self) -> tuple[str, ...]:
         """Return the node IDs with every parent before its children.
 
@@ -312,6 +320,7 @@ class TraceabilityDag:
         """
         return self._order
 
+    @_equation("EQ-MEAS-TRC-004")
     def sensitivities(self, node_id: str) -> dict[str, float]:
         """Return the total sensitivity of a node to each ancestor.
 
@@ -345,6 +354,7 @@ class TraceabilityDag:
                 break
         return dict(weights[node_id])
 
+    @_equation("EQ-MEAS-TRC-004")
     def _error_cov(self, a: str, b: str) -> float:
         """Return the covariance of two own errors.
 
@@ -365,6 +375,7 @@ class TraceabilityDag:
         rho = self.error_correlations.get((min(a, b), max(a, b)), 0.0)
         return rho * ua * self._node(b).standard_uncertainty
 
+    @_equation("EQ-MEAS-TRC-004")
     def covariance_of(
         self, first: Mapping[str, float], second: Mapping[str, float]
     ) -> float:
@@ -387,6 +398,7 @@ class TraceabilityDag:
             for b, wb in second.items()
         )
 
+    @_equation("EQ-MEAS-TRC-004")
     def variance(self, node_id: str) -> float:
         """Return ``Var(x_n - x_n_true)``, shared ancestors counted once.
 
@@ -403,6 +415,7 @@ class TraceabilityDag:
         w = self.sensitivities(node_id)
         return self.covariance_of(w, w)
 
+    @_equation("EQ-MEAS-TRC-004")
     def standard_uncertainty(self, node_id: str) -> float:
         """Return the standard uncertainty accumulated at a node.
 
@@ -418,6 +431,7 @@ class TraceabilityDag:
         """
         return math.sqrt(self.variance(node_id))
 
+    @_equation("EQ-MEAS-TRC-004")
     def covariance(self, first: str, second: str) -> float:
         """Return the covariance of the accumulated errors of two nodes.
 
@@ -434,6 +448,7 @@ class TraceabilityDag:
         """
         return self.covariance_of(self.sensitivities(first), self.sensitivities(second))
 
+    @_equation("EQ-MEAS-TRC-004")
     def correlation(self, first: str, second: str) -> float:
         """Return the correlation of the accumulated errors of two nodes.
 
@@ -456,6 +471,7 @@ class TraceabilityDag:
             raise ValueError("a variance is zero; the correlation is undefined")
         return self.covariance(first, second) / math.sqrt(va * vb)
 
+    @_equation("EQ-MEAS-TRC-004")
     def combination_variance(self, coefficients: Mapping[str, float]) -> float:
         """Return the variance of ``sum_i g_i x_i`` over nodes.
 
@@ -476,6 +492,7 @@ class TraceabilityDag:
                 total[anc] = total.get(anc, 0.0) + g * w
         return self.covariance_of(total, total)
 
+    @_equation("EQ-MEAS-TRC-004")
     def independent_parents_variance(self, node_id: str) -> float:
         """Return the variance if the parents were wrongly taken independent.
 
@@ -499,6 +516,7 @@ class TraceabilityDag:
             link.sensitivity**2 * self.variance(link.parent_id) for link in node.parents
         )
 
+    @_equation("EQ-MEAS-TRC-004")
     def shared_ancestors(self, first: str, second: str) -> tuple[str, ...]:
         """Return the ancestors that both nodes depend on.
 
@@ -518,6 +536,8 @@ class TraceabilityDag:
         b = self.sensitivities(second)
         return tuple(i for i in self.topological_order() if i in a and i in b)
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_equation("EQ-MEAS-TRC-004")
     def source_graph(self, node_ids: Sequence[str]) -> SourceGraph:
         """Export the nodes as a :class:`~uncertis.uq.SourceGraph`.
 
@@ -562,6 +582,8 @@ class TraceabilityDag:
         return SourceGraph(sources, [SourceObservation(i, sens[i]) for i in ids])
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-001")
+    @_equation("EQ-MEAS-TRC-004")
     def from_tree(cls, graph: TraceabilityGraph) -> TraceabilityDag:
         """Convert a one-parent :class:`TraceabilityGraph` to a DAG.
 
@@ -624,6 +646,7 @@ class DriftObservation:
     lower: float
     upper: float
 
+    @_equation("EQ-MEAS-TRC-005")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -645,6 +668,7 @@ class DriftObservation:
                 raise ValueError("an interval cannot be a single infinity")
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-005")
     def exact(cls, time: float, deviation: float) -> DriftObservation:
         """Return an exactly observed deviation.
 
@@ -663,6 +687,7 @@ class DriftObservation:
         return cls(time, d, d)
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-005")
     def out_of_tolerance(
         cls, time: float, tolerance: float, side: str = "upper"
     ) -> DriftObservation:
@@ -694,6 +719,7 @@ class DriftObservation:
         raise ValueError("side must be 'upper' or 'lower'")
 
     @property
+    @_equation("EQ-MEAS-TRC-005")
     def censored(self) -> bool:
         """Return whether the deviation is only known to lie in an interval.
 
@@ -707,6 +733,7 @@ class DriftObservation:
         return self.lower < self.upper
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _log_phi(z: float) -> float:
     """Return the log of the standard normal density.
 
@@ -723,6 +750,7 @@ def _log_phi(z: float) -> float:
     return -0.5 * z * z - _LOG_SQRT_2PI
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _log_cdf(z: float) -> float:
     """Return ``log Phi(z)`` allowing infinite arguments.
 
@@ -741,6 +769,7 @@ def _log_cdf(z: float) -> float:
     return _STD.log_cdf(z)
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _log_interval_mass(zl: float, zh: float) -> float:
     """Return ``log(Phi(zh) - Phi(zl))`` without cancellation.
 
@@ -766,6 +795,7 @@ def _log_interval_mass(zl: float, zh: float) -> float:
     return math.log(math.exp(_log_cdf(zh)) - math.exp(_log_cdf(zl)))
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _loglik_grad(
     theta: Sequence[float], obs: Sequence[DriftObservation]
 ) -> tuple[float, list[float]]:
@@ -811,6 +841,7 @@ def _loglik_grad(
     return ll, [ga, gb, gs]
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _num_hessian(
     theta: Sequence[float], obs: Sequence[DriftObservation]
 ) -> list[list[float]]:
@@ -875,6 +906,7 @@ class LinearDriftFit:
     gradient_norm: float
 
     @property
+    @_equation("EQ-MEAS-TRC-005")
     def slope_standard_error(self) -> float | None:
         """Return the asymptotic standard error of the drift rate.
 
@@ -889,6 +921,7 @@ class LinearDriftFit:
             return None
         return math.sqrt(self.covariance[1][1])
 
+    @_equation("EQ-MEAS-TRC-005")
     def predictive_sd(self, t: float, *, parameter_uncertainty: bool = True) -> float:
         """Return the standard deviation of a future deviation at ``t``.
 
@@ -912,6 +945,8 @@ class LinearDriftFit:
             extra = c[0][0] + 2.0 * tt * c[0][1] + tt * tt * c[1][1]
         return math.sqrt(self.sigma**2 + max(extra, 0.0))
 
+    @_equation("EQ-MEAS-TRC-002")
+    @_equation("EQ-MEAS-TRC-005")
     def out_of_tolerance_probability(
         self, t: float, tolerance: float, *, parameter_uncertainty: bool = True
     ) -> float:
@@ -941,6 +976,7 @@ class LinearDriftFit:
         return model.out_of_tolerance_probability(0.0)
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _initial(obs: Sequence[DriftObservation]) -> tuple[float, float, float]:
     """Return a starting point by least squares on finite interval ends.
 
@@ -981,6 +1017,8 @@ def _initial(obs: Sequence[DriftObservation]) -> tuple[float, float, float]:
     return a, b, math.log(scale)
 
 
+@_equation("EQ-MEAS-TRC-005")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_linear_drift(
     observations: Sequence[DriftObservation],
     *,

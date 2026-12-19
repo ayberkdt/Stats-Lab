@@ -47,6 +47,8 @@ from functools import lru_cache
 from itertools import accumulate
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity.nonnormal import (
@@ -123,6 +125,7 @@ class DiscreteConformityProblem:
     false_reject_loss: float
     horizon: int
 
+    @_equation("EQ-MEAS-CONF-030")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -156,6 +159,7 @@ class DiscreteConformityProblem:
             raise ValueError("too many reading histories for exhaustive search")
 
     @property
+    @_equation("EQ-MEAS-CONF-030")
     def classes(self) -> int:
         """Return the number of reading classes.
 
@@ -168,6 +172,7 @@ class DiscreteConformityProblem:
         """
         return len(self.likelihood[0])
 
+    @_equation("EQ-MEAS-CONF-030")
     def stop_losses(self, weights: Sequence[float]) -> tuple[float, float]:
         """Return the unnormalised losses of accepting and of rejecting.
 
@@ -212,6 +217,7 @@ class DiscreteStoppingPlan:
     horizon: int
     policy: dict[tuple[int, ...], str] = field(repr=False)
 
+    @_equation("EQ-MEAS-CONF-030")
     def action(self, history: tuple[int, ...]) -> str:
         """Return the optimal action after a history of reading classes.
 
@@ -231,6 +237,7 @@ class DiscreteStoppingPlan:
         """
         return self.policy[history]
 
+    @_equation("EQ-MEAS-CONF-030")
     def value_of_reading(self) -> float:
         """Return the saving of the optimal policy over deciding at once.
 
@@ -244,6 +251,8 @@ class DiscreteStoppingPlan:
         return self.no_reading_cost - self.optimal_cost
 
 
+@_equation("EQ-MEAS-CONF-030")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def optimal_stopping_discrete(
     problem: DiscreteConformityProblem,
 ) -> DiscreteStoppingPlan:
@@ -313,6 +322,7 @@ def optimal_stopping_discrete(
     return DiscreteStoppingPlan(value, none, reads, problem.horizon, policy)
 
 
+@_equation("EQ-MEAS-CONF-030")
 def evaluate_discrete_policy(
     problem: DiscreteConformityProblem,
     rule: Callable[[tuple[int, ...]], str],
@@ -373,6 +383,7 @@ def evaluate_discrete_policy(
     return walk((), list(problem.prior))
 
 
+@_equation("EQ-MEAS-CONF-030")
 def _draw(cumulative: Sequence[float], rng: random.Random) -> int:
     """Return an index drawn with the probabilities behind ``cumulative``.
 
@@ -412,6 +423,7 @@ class SimulatedCost:
     n: int
 
 
+@_equation("EQ-MEAS-CONF-030")
 def simulate_discrete_policy(
     problem: DiscreteConformityProblem,
     plan: DiscreteStoppingPlan,
@@ -505,6 +517,7 @@ class NormalInverseGamma:
     shape: float
     scale: float
 
+    @_equation("EQ-MEAS-CONF-031")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -521,6 +534,7 @@ class NormalInverseGamma:
             raise ValueError("kappa, shape and scale must be positive")
 
     @property
+    @_equation("EQ-MEAS-CONF-031")
     def dof(self) -> float:
         """Return the degrees of freedom ``2 a`` of the Student-t laws.
 
@@ -534,6 +548,7 @@ class NormalInverseGamma:
         return 2.0 * self.shape
 
     @property
+    @_equation("EQ-MEAS-CONF-031")
     def measurand_scale(self) -> float:
         """Return the scale of the Student-t law of the measurand.
 
@@ -547,6 +562,7 @@ class NormalInverseGamma:
         return math.sqrt(self.scale / (self.shape * self.kappa))
 
     @property
+    @_equation("EQ-MEAS-CONF-031")
     def reading_scale(self) -> float:
         """Return the scale of the Student-t predictive of the next reading.
 
@@ -559,6 +575,7 @@ class NormalInverseGamma:
         """
         return math.sqrt(self.scale * (self.kappa + 1.0) / (self.shape * self.kappa))
 
+    @_equation("EQ-MEAS-CONF-031")
     def update(self, reading: float) -> NormalInverseGamma:
         """Return the state after one more reading.
 
@@ -586,6 +603,7 @@ class NormalInverseGamma:
             self.scale + 0.5 * self.kappa * d * d / k1,
         )
 
+    @_equation("EQ-MEAS-CONF-031")
     def update_batch(self, readings: Sequence[float]) -> NormalInverseGamma:
         """Return the state after a batch of readings in one step.
 
@@ -621,6 +639,7 @@ class NormalInverseGamma:
             self.scale + 0.5 * ss + 0.5 * self.kappa * n * (ybar - self.mean) ** 2 / kn,
         )
 
+    @_equation("EQ-MEAS-CONF-031")
     def conformance_probability(
         self, lower: float | None = None, upper: float | None = None
     ) -> float:
@@ -653,6 +672,8 @@ class NormalInverseGamma:
 
 
 @lru_cache(maxsize=64)
+@_equation("EQ-MEAS-CONF-031")
+@_source("REF-JKB-1995", where="Chapter 28", relation="background")
 def _standard_t(dof: float) -> StudentT:
     """Return the standard Student-t law with ``dof`` degrees of freedom.
 
@@ -669,6 +690,7 @@ def _standard_t(dof: float) -> StudentT:
     return StudentT(dof, 0.0, 1.0)
 
 
+@_equation("EQ-MEAS-CONF-031")
 def concentrated_prior(
     mean: float, prior_sd: float, noise_sd: float, shape: float
 ) -> NormalInverseGamma:
@@ -706,6 +728,8 @@ def concentrated_prior(
 
 
 @lru_cache(maxsize=64)
+@_equation("EQ-MEAS-CONF-032")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _angle_rule(dof: float, panels: int, order: int) -> tuple[tuple[float, float], ...]:
     """Return ``(x, weight)`` pairs integrating against the ``t(dof)`` law.
 
@@ -772,6 +796,7 @@ class UnknownVarianceStopping:
     horizon: int
 
 
+@_equation("EQ-MEAS-CONF-032")
 def _stop_now(state: NormalInverseGamma, spec: TwoSidedSpec) -> tuple[str, float]:
     """Return the better of accept and reject at ``state`` with its loss.
 
@@ -792,6 +817,8 @@ def _stop_now(state: NormalInverseGamma, spec: TwoSidedSpec) -> tuple[str, float
     return ("accept", accept) if accept <= reject else ("reject", reject)
 
 
+@_equation("EQ-MEAS-CONF-032")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def unknown_variance_stopping(
     state: NormalInverseGamma,
     spec: TwoSidedSpec,
@@ -879,6 +906,7 @@ def unknown_variance_stopping(
     )
 
 
+@_equation("EQ-MEAS-CONF-032")
 def simulate_unknown_variance_policy(
     state: NormalInverseGamma,
     spec: TwoSidedSpec,
@@ -984,6 +1012,7 @@ class SkewNormalError:
     sd: float
     shape: float
 
+    @_equation("EQ-MEAS-CONF-033")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -1000,6 +1029,7 @@ class SkewNormalError:
             raise ValueError("sd must be positive")
 
     @property
+    @_equation("EQ-MEAS-CONF-033")
     def delta(self) -> float:
         """Return ``alpha / sqrt(1 + alpha^2)``.
 
@@ -1013,6 +1043,7 @@ class SkewNormalError:
         return self.shape / math.sqrt(1.0 + self.shape * self.shape)
 
     @property
+    @_equation("EQ-MEAS-CONF-033")
     def omega(self) -> float:
         """Return the scale ``sd / sqrt(1 - 2 delta^2 / pi)``.
 
@@ -1026,6 +1057,7 @@ class SkewNormalError:
         return self.sd / math.sqrt(1.0 - 2.0 * self.delta**2 / math.pi)
 
     @property
+    @_equation("EQ-MEAS-CONF-033")
     def xi(self) -> float:
         """Return the location ``-omega delta sqrt(2 / pi)``.
 
@@ -1038,6 +1070,7 @@ class SkewNormalError:
         """
         return -self.omega * self.delta * math.sqrt(2.0 / math.pi)
 
+    @_equation("EQ-MEAS-CONF-033")
     def pdf(self, x: float) -> float:
         """Return the density of the error at ``x``.
 
@@ -1054,6 +1087,7 @@ class SkewNormalError:
         z = (x - self.xi) / self.omega
         return 2.0 * _STANDARD.pdf(z) * _STANDARD.cdf(self.shape * z) / self.omega
 
+    @_equation("EQ-MEAS-CONF-033")
     def cdf(self, x: float) -> float:
         """Return ``P(e <= x)``.
 
@@ -1073,6 +1107,7 @@ class SkewNormalError:
         z = (x - self.xi) / self.omega
         return min(max(2.0 * bivariate_normal_cdf(z, 0.0, -self.delta), 0.0), 1.0)
 
+    @_equation("EQ-MEAS-CONF-033")
     def draw(self, rng: random.Random) -> float:
         """Draw one error with the stochastic representation.
 
@@ -1092,6 +1127,7 @@ class SkewNormalError:
         return self.xi + self.omega * z
 
 
+@_equation("EQ-MEAS-CONF-034")
 def _bvn_prefix(x: float, k: float, rho: float) -> float:
     """Return ``int_{-inf}^x phi(z) Phi(a + b z) dz`` in the form ``Phi_2``.
 
@@ -1110,6 +1146,17 @@ def _bvn_prefix(x: float, k: float, rho: float) -> float:
     return bivariate_normal_cdf(x, k, rho)
 
 
+@_equation("EQ-MEAS-CONF-034")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1 and 9.3.2, Eq. (4)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Posterior conformance and its complement; the skew-normal likelihood "
+        "is a local specialization."
+    ),
+)
 def specific_risks_skew_normal(
     reading: float,
     prior_mean: float,
@@ -1189,6 +1236,17 @@ def specific_risks_skew_normal(
     return NonNormalSpecificRisks(pc, 1.0 - pc, pc, density)
 
 
+@_equation("EQ-MEAS-CONF-035")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The published global-risk integrals accept a general conditional "
+        "density; the skew-normal specialization is local."
+    ),
+)
 def global_risks_skew_normal(
     process_mean: float,
     process_sd: float,

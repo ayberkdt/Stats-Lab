@@ -55,6 +55,7 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
@@ -84,6 +85,7 @@ _PHI_MAX = 0.999
 _LOG_2PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-QC-073")
 def _check_series(x: Sequence[float], minimum: int = 4) -> list[float]:
     """Validate a record and return it as a list of floats.
 
@@ -107,6 +109,7 @@ def _check_series(x: Sequence[float], minimum: int = 4) -> list[float]:
     return values
 
 
+@_equation("EQ-MEAS-QC-073")
 def _check_phi(phi: float) -> float:
     """Validate an autocorrelation strictly inside ``(-1, 1)``.
 
@@ -129,6 +132,7 @@ def _check_phi(phi: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-QC-073")
 def _check_positive(value: float, name: str) -> float:
     """Validate a strictly positive finite real.
 
@@ -152,6 +156,7 @@ def _check_positive(value: float, name: str) -> float:
     return out
 
 
+@_equation("EQ-MEAS-QC-075")
 def _check_alpha(alpha: float) -> float:
     """Validate a false-alarm probability.
 
@@ -174,6 +179,7 @@ def _check_alpha(alpha: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-QC-073")
 def ar1_log_likelihood(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> float:
@@ -216,6 +222,7 @@ def ar1_log_likelihood(
     )
 
 
+@_equation("EQ-MEAS-QC-073")
 def ar1_score(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> tuple[float, float, float]:
@@ -286,6 +293,7 @@ class _Sums:
     sxy: float
 
 
+@_equation("EQ-MEAS-QC-074")
 def _sums(centred: list[float]) -> _Sums:
     """Return the sufficient sums of a centred record.
 
@@ -312,6 +320,7 @@ def _sums(centred: list[float]) -> _Sums:
     )
 
 
+@_equation("EQ-MEAS-QC-074")
 def _profile(s: _Sums, phi: float) -> tuple[float, float, float]:
     """Return the profile estimates and score at a given ``phi``.
 
@@ -346,6 +355,7 @@ def _profile(s: _Sums, phi: float) -> tuple[float, float, float]:
     return mu, q, score
 
 
+@_equation("EQ-MEAS-QC-074")
 def _illinois(
     func: Callable[[float], float], lo: float, hi: float, f_lo: float, f_hi: float
 ) -> float:
@@ -384,6 +394,7 @@ def _illinois(
     return float(x)
 
 
+@_equation("EQ-MEAS-QC-074")
 def _find_phi(s: _Sums, start: float) -> float | None:
     """Find the maximizing ``phi`` of the profile likelihood.
 
@@ -452,6 +463,7 @@ def _find_phi(s: _Sums, start: float) -> float | None:
     return max(roots, key=lambda p: -_profile_value(s, p))
 
 
+@_equation("EQ-MEAS-QC-074")
 def _profile_value(s: _Sums, phi: float) -> float:
     """Return minus the profile log-likelihood up to a constant.
 
@@ -496,6 +508,7 @@ class Ar1Fit:
     std_errors: tuple[float, float, float] | None
 
     @property
+    @_equation("EQ-MEAS-QC-073")
     def innovation_variance(self) -> float:
         """Return the variance ``v (1 - phi^2)`` of the AR(1) innovation.
 
@@ -509,6 +522,7 @@ class Ar1Fit:
         return self.variance * (1.0 - self.phi * self.phi)
 
 
+@_equation("EQ-MEAS-QC-074")
 def _fit_core(x: list[float]) -> tuple[float, float, float] | None:
     """Return ``(mean, variance, phi)`` of the exact AR(1) maximum.
 
@@ -538,6 +552,7 @@ def _fit_core(x: list[float]) -> tuple[float, float, float] | None:
     return centre + mu, q / n, phi
 
 
+@_equation("EQ-MEAS-QC-074")
 def ar1_observed_information(
     x: Sequence[float], mean: float, variance: float, phi: float
 ) -> list[list[float]]:
@@ -582,6 +597,7 @@ def ar1_observed_information(
     return [[0.5 * (cols[j][i] + cols[i][j]) for j in range(3)] for i in range(3)]
 
 
+@_equation("EQ-MEAS-QC-074")
 def _standardise(x: Sequence[float]) -> tuple[float, int, list[float]]:
     """Return a record as ``centre + 2^e z`` with ``z`` of order one.
 
@@ -612,6 +628,7 @@ def _standardise(x: Sequence[float]) -> tuple[float, int, list[float]]:
     return math.ldexp(mean, top), top + low, [math.ldexp(d, -low) for d in dev]
 
 
+@_equation("EQ-MEAS-QC-074")
 def _in_units(value: float, power: int, what: str) -> float:
     """Return ``value * 2^power`` or refuse when it is not a usable double.
 
@@ -642,6 +659,8 @@ def _in_units(value: float, power: int, what: str) -> float:
     return out
 
 
+@_equation("EQ-MEAS-QC-073")
+@_equation("EQ-MEAS-QC-074")
 def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
     """Estimate the mean, marginal variance and AR(1) coefficient jointly.
 
@@ -704,6 +723,7 @@ def fit_ar1(x: Sequence[float], *, errors: bool = True) -> Ar1Fit:
     )
 
 
+@_equation("EQ-MEAS-QC-073")
 def ar1_simulate(
     n: int, mean: float, variance: float, phi: float, rng: random.Random
 ) -> list[float]:
@@ -733,6 +753,7 @@ def ar1_simulate(
     return _simulate(count, mu, sd, p, rng)
 
 
+@_equation("EQ-MEAS-QC-073")
 def _simulate(
     n: int, mu: float, sd: float, phi: float, rng: random.Random
 ) -> list[float]:
@@ -761,6 +782,7 @@ def _simulate(
     return out
 
 
+@_equation("EQ-MEAS-QC-075")
 def cusum_peak(z: Sequence[float], k: float, *, two_sided: bool = True) -> float:
     """Largest value reached by the CUSUM statistic over a path.
 
@@ -790,6 +812,7 @@ def cusum_peak(z: Sequence[float], k: float, *, two_sided: bool = True) -> float
     return _peak(z, allowance, two_sided)
 
 
+@_equation("EQ-MEAS-QC-075")
 def _peak(z: Sequence[float], k: float, two_sided: bool) -> float:
     """Return the CUSUM peak without validation.
 
@@ -817,6 +840,7 @@ def _peak(z: Sequence[float], k: float, two_sided: bool) -> float:
     return peak
 
 
+@_equation("EQ-MEAS-QC-075")
 def _quantile_limit(peaks: list[float], alpha: float) -> float:
     """Return the limit reached or passed by a fraction ``alpha`` of the peaks.
 
@@ -837,6 +861,7 @@ def _quantile_limit(peaks: list[float], alpha: float) -> float:
     return ordered[len(ordered) - m]
 
 
+@_equation("EQ-MEAS-QC-075")
 def known_parameter_cusum_limit(
     phi: float,
     k: float,
@@ -886,6 +911,7 @@ def known_parameter_cusum_limit(
     return _quantile_limit(peaks, a)
 
 
+@_equation("EQ-MEAS-QC-076")
 def _log_interp(grid: Sequence[float], values: Sequence[float], phi: float) -> float:
     """Interpolate a positive tabulated function linearly in its logarithm.
 
@@ -911,6 +937,7 @@ def _log_interp(grid: Sequence[float], values: Sequence[float], phi: float) -> f
     return math.exp((1.0 - w) * math.log(values[lo]) + w * math.log(values[hi]))
 
 
+@_equation("EQ-MEAS-QC-076")
 def _check_grid(phis: Sequence[float]) -> tuple[float, ...]:
     """Validate an increasing grid of coefficients.
 
@@ -934,6 +961,7 @@ def _check_grid(phis: Sequence[float]) -> tuple[float, ...]:
     return grid
 
 
+@_equation("EQ-MEAS-QC-075")
 def known_limit_table(
     phis: Sequence[float],
     k: float,
@@ -980,6 +1008,7 @@ def known_limit_table(
     )
 
 
+@_equation("EQ-MEAS-QC-076")
 def bootstrap_limit_multiplier(
     phi: float,
     n: int,
@@ -1091,6 +1120,7 @@ class CusumLimitCurve:
     n_boot: int
     two_sided: bool
 
+    @_equation("EQ-MEAS-QC-076")
     def limits(self, phi_hat: float) -> tuple[float, float]:
         """Return the plug-in and the corrected limit at an estimate.
 
@@ -1119,6 +1149,7 @@ class CusumLimitCurve:
         return plug, lam * plug
 
 
+@_equation("EQ-MEAS-QC-076")
 def cusum_limit_curve(
     n: int,
     k: float,
@@ -1221,6 +1252,7 @@ class EstimatedBaselineChart:
     multiplier: float
     two_sided: bool
 
+    @_equation("EQ-MEAS-QC-011")
     def monitor(self, *, corrected: bool = True) -> CusumMonitor:
         """Return a fresh monitor standardized with the fitted baseline.
 
@@ -1246,6 +1278,8 @@ class EstimatedBaselineChart:
 _DEFAULT_GRID = (-0.6, -0.4, -0.2, 0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9)
 
 
+@_equation("EQ-MEAS-QC-074")
+@_equation("EQ-MEAS-QC-076")
 def estimated_baseline_chart(
     baseline: Sequence[float],
     k: float,
@@ -1354,6 +1388,7 @@ class EstimatedBaselineStudy:
     mc_se: tuple[float, float, float]
 
 
+@_equation("EQ-MEAS-QC-076")
 def estimated_baseline_false_alarm_study(
     true_mean: float,
     true_variance: float,

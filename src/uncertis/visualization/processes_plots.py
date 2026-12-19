@@ -6,6 +6,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.visualization.theme import (
     ANNOTATION_SIZE,
     active_palette,
@@ -19,6 +21,9 @@ from uncertis.visualization.theme import (
 
 
 @themed
+@_equation("EQ-PROC-KL-001")
+@_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_field_realizations(
     locations: Sequence[float],
     realizations: Sequence[Sequence[float]],
@@ -81,6 +86,9 @@ def plot_field_realizations(
 
 
 @themed
+@_equation("EQ-PROC-KL-002")
+@_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_kl_spectrum(
     spectrum: Sequence[float],
     kept: int,

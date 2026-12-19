@@ -97,6 +97,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.design.blocking.incomplete_blocks import (
     is_graeco_latin_square,
 )
@@ -216,6 +217,7 @@ class MateSearch:
     reason: str
 
     @property
+    @_equation("EQ-MEAS-DOE-121")
     def nodes(self) -> int:
         """Total number of nodes visited by the two searches.
 
@@ -267,6 +269,7 @@ class GraecoLatinSearch:
     reason: str
 
 
+@_equation("EQ-MEAS-DOE-120")
 def _normalize(square: Sequence[Sequence[object]]) -> list[list[int]]:
     """Relabel a Latin square with the symbols ``0 .. n - 1``.
 
@@ -292,6 +295,7 @@ def _normalize(square: Sequence[Sequence[object]]) -> list[list[int]]:
     return [[label[symbol] for symbol in row] for row in square]
 
 
+@_equation("EQ-MEAS-DOE-120")
 def enumerate_transversals(
     square: Sequence[Sequence[object]], *, node_budget: int | None = None
 ) -> TransversalEnumeration:
@@ -359,6 +363,8 @@ def enumerate_transversals(
     return TransversalEnumeration(n, tuple(found), len(found), nodes, complete)
 
 
+@_equation("EQ-MEAS-DOE-120")
+@_equation("EQ-MEAS-DOE-121")
 def find_orthogonal_mate(
     square: Sequence[Sequence[object]], *, node_budget: int | None = DEFAULT_NODE_BUDGET
 ) -> MateSearch:
@@ -526,6 +532,7 @@ def find_orthogonal_mate(
     )
 
 
+@_equation("EQ-MEAS-DOE-122")
 def latin_cycle_switch(
     square: Sequence[Sequence[int]], row_a: int, row_b: int, column: int
 ) -> Square:
@@ -577,6 +584,7 @@ def latin_cycle_switch(
     return tuple(tuple(row) for row in sq)
 
 
+@_equation("EQ-MEAS-DOE-122")
 def random_latin_square(
     order: int, *, seed: int, steps: int = DEFAULT_WALK_STEPS
 ) -> Square:
@@ -621,6 +629,9 @@ def random_latin_square(
     return square
 
 
+@_equation("EQ-MEAS-DOE-120")
+@_equation("EQ-MEAS-DOE-121")
+@_equation("EQ-MEAS-DOE-122")
 def search_graeco_latin_square(
     order: int,
     *,
@@ -745,6 +756,8 @@ ORDER_10_GREEK: Square = (
 )
 
 
+@_equation("EQ-MEAS-DOE-063")
+@_equation("EQ-MEAS-DOE-121")
 def graeco_latin_square_search(
     order: int,
     *,

@@ -31,6 +31,8 @@ import math
 from collections.abc import Callable
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.numerics.quadrature.double_exponential import tanh_sinh, tanh_sinh_pieces
 from uncertis.stats.distributions._autodiff import is_variable
@@ -55,6 +57,11 @@ _DISCRETE_LIMITS: dict[str, tuple[float, float]] = {
 _MASS_METHODS: dict[str, float] = {"pmf": 0.0, "log_pmf": -math.inf}
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _member(instance: object, name: str) -> Any:
     """Return an attribute that the concrete family is required to define.
 
@@ -65,6 +72,11 @@ def _member(instance: object, name: str) -> Any:
     return getattr(instance, name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _number(instance: object, name: str) -> float:
     """Return a numeric property (such as ``mean``) of the concrete family.
 
@@ -75,6 +87,11 @@ def _number(instance: object, name: str) -> float:
     return float(_member(instance, name))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def finite_or_overflow(value: float, family: str, quantity: str) -> float:
     """Return ``value``, or raise when it is the overflow of a finite quantity.
 
@@ -105,6 +122,11 @@ def finite_or_overflow(value: float, family: str, quantity: str) -> float:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _method(instance: object, name: str) -> Callable[[float], float]:
     """Return a one-argument method (such as ``quantile``) of the family.
 
@@ -115,6 +137,7 @@ def _method(instance: object, name: str) -> Callable[[float], float]:
     return cast(Callable[[float], float], _member(instance, name))
 
 
+@_source("REF-KOLMOGOROV-1956", where=None, relation="background")
 def _guard_infinite(
     method: Callable[[Any, Any], float], at_minus: float, at_plus: float
 ) -> Callable[[Any, Any], float]:
@@ -152,6 +175,7 @@ def _guard_infinite(
     return guarded
 
 
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def _guard_mass(
     method: Callable[[Any, Any], float], zero: float
 ) -> Callable[[Any, Any], float]:
@@ -195,6 +219,7 @@ def _guard_mass(
     return guarded
 
 
+@_source("REF-KOLMOGOROV-1956", where=None, relation="background")
 def _wrap_methods(
     cls: type,
     limits: dict[str, tuple[float, float]],
@@ -219,6 +244,9 @@ def _wrap_methods(
             setattr(cls, name, _guard_mass(method, zero))
 
 
+@_equation("EQ-DIST-BASE-001")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def _quantile_integral(
     law: object,
     integrand: Callable[[float], float],
@@ -300,6 +328,7 @@ class ContinuousDistribution:
 
     __slots__ = ()
 
+    @_source("REF-KOLMOGOROV-1956", where=None, relation="background")
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Install the infinite-argument guards on the subclass methods.
 
@@ -310,6 +339,11 @@ class ContinuousDistribution:
         super().__init_subclass__(**kwargs)
         _wrap_methods(cls, _CONTINUOUS_LIMITS)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _call(self, name: str, x: float) -> float:
         """Call a family method by name (used by the generic defaults).
 
@@ -320,6 +354,8 @@ class ContinuousDistribution:
         """
         return float(_method(self, name)(x))
 
+    @_equation("EQ-DIST-BASE-002")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def log_cdf(self, x: float) -> float:
         """Return ``log F(x)``, through ``log1p(-S(x))`` when ``F(x) > 1/2``.
 
@@ -347,6 +383,8 @@ class ContinuousDistribution:
                 )
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-002")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def log_sf(self, x: float) -> float:
         """Return ``log S(x)``, through ``log1p(-F(x))`` when ``S(x) > 1/2``.
 
@@ -374,6 +412,8 @@ class ContinuousDistribution:
                 )
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` where ``F(x) = value`` is below the switch point.
 
@@ -398,6 +438,8 @@ class ContinuousDistribution:
         """
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` where ``S(x) = value`` is below the switch point.
 
@@ -420,6 +462,8 @@ class ContinuousDistribution:
         """
         return safe_log(value)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``Q(1 - q)`` (generic fallback).
 
@@ -444,6 +488,7 @@ class ContinuousDistribution:
         return self._call("quantile", 1.0 - q)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def median(self) -> float:
         """Return the median ``Q(1/2)``.
 
@@ -454,6 +499,7 @@ class ContinuousDistribution:
         return self._call("quantile", 0.5)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def std(self) -> float:
         """Return the standard deviation (``inf`` or ``nan`` with the variance).
 
@@ -482,6 +528,8 @@ class ContinuousDistribution:
         return math.sqrt(variance) if variance >= 0.0 else math.nan
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy ``-E[log f(X)]`` in nats.
 
@@ -498,6 +546,8 @@ class ContinuousDistribution:
         """
         return _quantile_integral(self, lambda x: -self._call("log_pdf", x))
 
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def _central_moment(self, order: int) -> float:
         """Return ``E[(X - mu)^order]`` numerically, ``nan`` when undefined.
 
@@ -512,6 +562,8 @@ class ContinuousDistribution:
         scale = variance ** (0.5 * order) if math.isfinite(variance) else 1.0
         return _quantile_integral(self, lambda x: (x - mean) ** order, scale)
 
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def _standardized_moment(self, order: int) -> float:
         """Return ``E[((X - mu) / sigma)^order]`` numerically, ``nan`` if undefined.
 
@@ -530,6 +582,8 @@ class ContinuousDistribution:
         return _quantile_integral(self, lambda x: ((x - mean) / std) ** order, 1.0)
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def skewness(self) -> float:
         """Return the skewness ``E[(X - mu)^3] / sigma^3``.
 
@@ -549,6 +603,8 @@ class ContinuousDistribution:
         return self._standardized_moment(3)
 
     @property
+    @_equation("EQ-DIST-BASE-001")
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``E[(X - mu)^4] / sigma^4 - 3``.
 
@@ -586,6 +642,7 @@ class DiscreteDistribution:
 
     __slots__ = ()
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Install the argument guards on the subclass methods.
 
@@ -596,6 +653,11 @@ class DiscreteDistribution:
         super().__init_subclass__(**kwargs)
         _wrap_methods(cls, _DISCRETE_LIMITS, _MASS_METHODS)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _call(self, name: str, x: float) -> float:
         """Call a family method by name (used by the generic defaults).
 
@@ -606,6 +668,7 @@ class DiscreteDistribution:
         """
         return float(_method(self, name)(x))
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def _bounds(self) -> tuple[int, int | None]:
         """Return the integer support bounds ``(lower, upper or None)``.
 
@@ -618,6 +681,8 @@ class DiscreteDistribution:
             None if support.upper is None else int(support.upper)
         )
 
+    @_equation("EQ-DIST-BASE-002")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def log_cdf(self, x: float) -> float:
         """Return ``log F(x)``, through ``log1p(-S(x))`` when ``F(x) > 1/2``.
 
@@ -639,6 +704,8 @@ class DiscreteDistribution:
                 )
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-002")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def log_sf(self, x: float) -> float:
         """Return ``log S(x)``, through ``log1p(-F(x))`` when ``S(x) > 1/2``.
 
@@ -660,6 +727,8 @@ class DiscreteDistribution:
                 )
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` where ``F(x) = value`` is below the switch point.
 
@@ -684,6 +753,8 @@ class DiscreteDistribution:
         """
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` where ``S(x) = value`` is below the switch point.
 
@@ -706,6 +777,8 @@ class DiscreteDistribution:
         """
         return safe_log(value)
 
+    @_equation("EQ-DIST-BASE-003")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def isf(self, probability: float) -> float:
         """Return the generalized inverse survival function ``min{k: S(k) <= q}``.
 
@@ -754,6 +827,7 @@ class DiscreteDistribution:
         return float(high)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def median(self) -> float:
         """Return the median ``quantile(1/2)``.
 
@@ -764,6 +838,7 @@ class DiscreteDistribution:
         return self._call("quantile", 0.5)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def std(self) -> float:
         """Return the standard deviation, ``sqrt(variance)``.
 
@@ -779,6 +854,7 @@ class DiscreteDistribution:
         variance = _number(self, "variance")
         return math.sqrt(variance) if variance >= 0.0 else math.nan
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def _mass_points(self) -> list[tuple[int, float]]:
         """Return ``(k, p_k)`` over a range holding all but ``1e-17`` of the mass.
 
@@ -803,6 +879,8 @@ class DiscreteDistribution:
         return points
 
     @property
+    @_equation("EQ-DIST-BASE-004")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 2", relation="background")
     def entropy(self) -> float:
         """Return the Shannon entropy ``-sum p_k log p_k`` in nats.
 
@@ -818,6 +896,8 @@ class DiscreteDistribution:
         """
         return -math.fsum(p * math.log(p) for _, p in self._mass_points())
 
+    @_equation("EQ-DIST-BASE-004")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def _central_moment(self, order: int) -> float:
         """Return ``sum (k - mu)^order p_k`` over the effective support.
 
@@ -829,6 +909,8 @@ class DiscreteDistribution:
         return math.fsum((k - mean) ** order * p for k, p in self._mass_points())
 
     @property
+    @_equation("EQ-DIST-BASE-004")
+    @_source("REF-JKB-2005", where="Chapter 1", relation="background")
     def skewness(self) -> float:
         """Return the skewness ``mu_3 / sigma^3`` (``nan`` for zero variance).
 
@@ -845,6 +927,8 @@ class DiscreteDistribution:
         return self._central_moment(3) / math.pow(variance, 1.5)
 
     @property
+    @_equation("EQ-DIST-BASE-004")
+    @_source("REF-JKB-2005", where="Chapter 1", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``mu_4 / sigma^4 - 3`` (``nan`` if degenerate).
 

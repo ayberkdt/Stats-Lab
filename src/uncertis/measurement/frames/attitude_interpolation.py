@@ -43,6 +43,8 @@ from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_trajectory import (
     AttitudePolynomial,
@@ -83,6 +85,7 @@ _ZERO: Matrix = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
 # ------------------------------------------------------------ small matrices
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _madd(a: Matrix, b: Matrix, scale: float = 1.0) -> Matrix:
     """Return ``a + scale * b`` entrywise.
 
@@ -104,6 +107,7 @@ def _madd(a: Matrix, b: Matrix, scale: float = 1.0) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _mscale(a: Matrix, factor: float) -> Matrix:
     """Return ``factor * a``.
 
@@ -121,6 +125,7 @@ def _mscale(a: Matrix, factor: float) -> Matrix:
     return tuple(tuple(factor * v for v in row) for row in a)
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _sym(a: Matrix) -> Matrix:
     """Return ``(a + a^T) / 2``.
 
@@ -138,6 +143,7 @@ def _sym(a: Matrix) -> Matrix:
     return tuple(tuple(0.5 * (a[i][j] + a[j][i]) for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _sandwich(j: Matrix, s: Matrix) -> Matrix:
     """Return the symmetric matrix ``J S J^T``.
 
@@ -155,6 +161,7 @@ def _sandwich(j: Matrix, s: Matrix) -> Matrix:
     return _sym(matmul(matmul(j, s), transpose(j)))
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _hstack(a: Matrix, b: Matrix) -> Matrix:
     """Return the matrix ``[a | b]``.
 
@@ -172,6 +179,7 @@ def _hstack(a: Matrix, b: Matrix) -> Matrix:
     return tuple(ra + rb for ra, rb in zip(a, b, strict=True))
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _checked_covariance(
     matrix: Sequence[Sequence[float]], size: int, name: str
 ) -> Matrix:
@@ -212,6 +220,7 @@ def _checked_covariance(
 # ------------------------------------------------------ rotation vector, slerp
 
 
+@_equation("EQ-MEAS-TIME-080")
 def rotation_vector_of(quaternion: Quaternion) -> Vector:
     """Return the rotation vector ``angle * axis`` of a unit quaternion.
 
@@ -244,6 +253,7 @@ def rotation_vector_of(quaternion: Quaternion) -> Vector:
     return (factor * x, factor * y, factor * z)
 
 
+@_equation("EQ-MEAS-TIME-080")
 def _matrix_of(rotation_vector: Sequence[float]) -> Matrix:
     """Return ``exp([v]x)``.
 
@@ -260,6 +270,7 @@ def _matrix_of(rotation_vector: Sequence[float]) -> Matrix:
     return Quaternion.from_rotation_vector(rotation_vector).to_matrix()
 
 
+@_equation("EQ-MEAS-TIME-080")
 def slerp(first: Quaternion, second: Quaternion, fraction: float) -> Quaternion:
     """Return the spherical linear interpolation of two attitudes.
 
@@ -292,6 +303,7 @@ def slerp(first: Quaternion, second: Quaternion, fraction: float) -> Quaternion:
     return Quaternion.from_rotation_vector(tuple(s * d for d in delta)) * first
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _left_jacobian(rv: Vector) -> Matrix:
     """Return the left Jacobian of the rotation group at a rotation vector.
 
@@ -322,6 +334,7 @@ def _left_jacobian(rv: Vector) -> Matrix:
     return _madd(_madd(_IDENTITY, k, c1), matmul(k, k), c2)
 
 
+@_equation("EQ-MEAS-TIME-081")
 def _left_jacobian_inverse(rv: Vector) -> Matrix:
     """Return the inverse of the left Jacobian.
 
@@ -392,6 +405,7 @@ class SampledAttitude:
     covariance: Matrix | None = None
     error_in: str = "target"
 
+    @_equation("EQ-MEAS-TIME-080")
     def __post_init__(self) -> None:
         """Validate the labels, the samples and the covariance.
 
@@ -426,6 +440,7 @@ class SampledAttitude:
             )
 
     @classmethod
+    @_equation("EQ-MEAS-TIME-080")
     def independent(
         cls,
         source: str,
@@ -507,6 +522,7 @@ class InterpolatedAttitude:
     error_in: str
 
     @property
+    @_equation("EQ-MEAS-TIME-081")
     def target_covariance(self) -> Matrix:
         """Return the error covariance in the target frame.
 
@@ -523,6 +539,7 @@ class InterpolatedAttitude:
         return _sandwich(self.quaternion.to_matrix(), self.covariance)
 
     @property
+    @_equation("EQ-MEAS-TIME-081")
     def source_covariance(self) -> Matrix:
         """Return the error covariance in the source frame.
 
@@ -539,6 +556,18 @@ class InterpolatedAttitude:
         return _sandwich(transpose(self.quaternion.to_matrix()), self.covariance)
 
 
+@_equation("EQ-MEAS-TIME-080")
+@_equation("EQ-MEAS-TIME-081")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "First-order correlated-input covariance is background for the "
+        "interpolation error propagation."
+    ),
+)
 def interpolate_attitude(samples: SampledAttitude, time: float) -> InterpolatedAttitude:
     """Interpolate the attitude at a time and propagate the sample errors.
 
@@ -616,6 +645,8 @@ def interpolate_attitude(samples: SampledAttitude, time: float) -> InterpolatedA
     return InterpolatedAttitude(t, idx, s, quat, jac, cov, samples.error_in)
 
 
+@_equation("EQ-MEAS-TIME-016")
+@_equation("EQ-MEAS-TIME-081")
 def rotate_interpolated(
     samples: SampledAttitude,
     vector: FramedVector,
@@ -664,6 +695,7 @@ def rotate_interpolated(
 # ---------------------------------------------------------- polynomial engine
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _padd(a: Poly, b: Poly, scale: float = 1.0) -> Poly:
     """Return ``a + scale * b``.
 
@@ -685,6 +717,7 @@ def _padd(a: Poly, b: Poly, scale: float = 1.0) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _pscale(a: Poly, factor: float) -> Poly:
     """Return ``factor * a``.
 
@@ -702,6 +735,7 @@ def _pscale(a: Poly, factor: float) -> Poly:
     return {mono: factor * c for mono, c in a.items()}
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _pmul(a: Poly, b: Poly) -> Poly:
     """Return the product truncated at total degree three.
 
@@ -726,6 +760,7 @@ def _pmul(a: Poly, b: Poly) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _linear(row: Sequence[float]) -> Poly:
     """Return the linear form ``sum_j row_j z_j``.
 
@@ -742,6 +777,7 @@ def _linear(row: Sequence[float]) -> Poly:
     return {(j,): c for j, c in enumerate(row) if c != 0.0}
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _apply_const(m: Matrix, p: Sequence[Poly]) -> list[Poly]:
     """Return ``m p`` for a numeric matrix and a vector of polynomials.
 
@@ -765,6 +801,7 @@ def _apply_const(m: Matrix, p: Sequence[Poly]) -> list[Poly]:
     return out
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _axis_exponential(axis: int, var: int) -> list[list[Poly]]:
     """Return ``exp(u [e_axis]x)`` as a cubic polynomial matrix in ``u = z_var``.
 
@@ -800,6 +837,7 @@ def _axis_exponential(axis: int, var: int) -> list[list[Poly]]:
     ]
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _apply_poly(g: Sequence[Sequence[Poly]], p: Sequence[Poly]) -> list[Poly]:
     """Return ``g p`` for a matrix and a vector of polynomials.
 
@@ -823,6 +861,7 @@ def _apply_poly(g: Sequence[Sequence[Poly]], p: Sequence[Poly]) -> list[Poly]:
     return out
 
 
+@_equation("EQ-MEAS-TIME-083")
 def _cross_poly(u: Sequence[Poly], v: Sequence[Poly]) -> list[Poly]:
     """Return the cross product of two vectors of polynomials.
 
@@ -844,6 +883,7 @@ def _cross_poly(u: Sequence[Poly], v: Sequence[Poly]) -> list[Poly]:
     return out
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _gauss_moment(idx: Mono, cov: Matrix, cache: dict[Mono, float]) -> float:
     """Return the moment ``E[z_i1 ... z_in]`` of a zero-mean Gaussian vector.
 
@@ -877,6 +917,7 @@ def _gauss_moment(idx: Mono, cov: Matrix, cache: dict[Mono, float]) -> float:
     return total
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _by_degree(poly: Poly) -> list[Poly]:
     """Split a polynomial into its homogeneous parts of degree 0 to 3.
 
@@ -896,6 +937,7 @@ def _by_degree(poly: Poly) -> list[Poly]:
     return parts
 
 
+@_equation("EQ-MEAS-TIME-082")
 def _moments_to_second_order(
     polys: Sequence[Poly], cov: Matrix
 ) -> tuple[Vector, Matrix, Matrix]:
@@ -965,6 +1007,19 @@ def _moments_to_second_order(
 # --------------------------------------------- second order, polynomial attitude
 
 
+@_equation("EQ-MEAS-TIME-071")
+@_equation("EQ-MEAS-TIME-082")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The second-order note has scalar independent-normal assumptions. The "
+        "matching attitude interpolation and vector error-moment formula were "
+        "not located."
+    ),
+)
 def rotate_at_time_second_order(
     attitude: AttitudePolynomial, vector: FramedVector, time: float
 ) -> PropagatedPoint:
@@ -1087,6 +1142,18 @@ class ComposedAttitude:
     error_in: str
 
 
+@_equation("EQ-MEAS-TIME-082")
+@_equation("EQ-MEAS-TIME-083")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10) and Note",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Taylor uncertainty propagation is background; quaternion composition "
+        "and local second-order terms are separate."
+    ),
+)
 def compose_attitude_uncertainty(
     first: Quaternion,
     second: Quaternion,

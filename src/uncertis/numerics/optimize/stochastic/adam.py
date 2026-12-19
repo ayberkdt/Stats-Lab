@@ -17,6 +17,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 
 StochasticObjective = Callable[
@@ -49,6 +51,11 @@ class AdamResult:
     gradient_evaluations: int
     averaged_over: int
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def smoothed_loss(self, window: int = 50) -> float:
         """Return the mean loss over the last ``window`` iterations.
 
@@ -72,6 +79,9 @@ class AdamResult:
         return math.fsum(tail) / len(tail)
 
 
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
 def adam_minimize(
     objective: StochasticObjective,
     x0: Sequence[float],

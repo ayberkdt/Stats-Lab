@@ -23,6 +23,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -60,6 +62,7 @@ class VerificationEvidence:
     description: str
     observed_order: float | None = None
 
+    @_equation("EQ-VV-003")
     def __post_init__(self) -> None:
         """Validate the verification record.
 
@@ -81,6 +84,10 @@ class VerificationEvidence:
             )
 
     @classmethod
+    @_equation("EQ-VV-003")
+    @_equation("EQ-VV-UNUM-001")
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def from_solution_verification(
         cls, verification: SolutionVerification
     ) -> VerificationEvidence:
@@ -124,6 +131,8 @@ class VerificationEvidence:
         )
 
     @property
+    @_equation("EQ-VAL-ASME-002")
+    @_source("REF-JCGM-100-2008", where="Section 4.3.7", relation="background")
     def standard_uncertainty(self) -> float:
         """Return ``u_num = bound / sqrt(3)`` (rectangular Type B assumption).
 
@@ -168,6 +177,7 @@ class PredictionStatement:
     uncertainty_sources: str
     domain_check: DomainCheck | None = None
 
+    @_equation("EQ-STAT-QUANT-001")
     def __post_init__(self) -> None:
         """Validate the prediction statement.
 
@@ -196,6 +206,10 @@ class PredictionStatement:
         object.__setattr__(self, "probability", level)
 
     @classmethod
+    @_equation("EQ-STAT-QUANT-001")
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def from_samples(
         cls,
         quantity: str,
@@ -272,6 +286,7 @@ class CredibilityRecord:
     validation: tuple[ValidationAssessment, ...] = ()
     predictions: tuple[PredictionStatement, ...] = ()
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and freeze the three evidence collections.
 
@@ -291,6 +306,8 @@ class CredibilityRecord:
             object.__setattr__(self, name, items)
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def gaps(self) -> tuple[str, ...]:
         """Return missing or weak pieces of evidence as explicit statements.
 
@@ -335,6 +352,7 @@ class CredibilityRecord:
                 )
         return tuple(gaps)
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def summary(self) -> str:
         """Return a three-section report plus explicit gaps.
 

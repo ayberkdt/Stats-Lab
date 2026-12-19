@@ -21,6 +21,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -82,6 +84,7 @@ class FittableDistribution(Protocol):
 
     """
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return the natural log-density at ``x`` (``-inf`` off support).
 
@@ -91,6 +94,7 @@ class FittableDistribution(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def cdf(self, x: float) -> float:
         """Return the cumulative probability through ``x``.
 
@@ -100,6 +104,7 @@ class FittableDistribution(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF at ``probability``.
 
@@ -109,6 +114,7 @@ class FittableDistribution(Protocol):
         """
         ...
 
+    @_source("REF-DEVROYE-1986", where="Chapter 2", relation="background")
     def sample(self, size: int = 1, *, seed: int | None = None) -> tuple[float, ...]:
         """Draw reproducible observations with a call-local seed.
 
@@ -167,6 +173,11 @@ class DistributionFamily:
     regular: bool = True
     upper_bounds: tuple[float | None, ...] | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the family description.
 
@@ -214,6 +225,11 @@ class DistributionFamily:
         object.__setattr__(self, "parameter_names", names)
         object.__setattr__(self, "parameter_kinds", kinds)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def bound(self, index: int) -> float | None:
         """Return the upper bound of parameter ``index``, if any.
 
@@ -231,6 +247,11 @@ class DistributionFamily:
             return None
         return self.upper_bounds[index]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def admits(self, sample: Sequence[float]) -> bool:
         """Return whether every observation lies in the family's sample domain.
 
@@ -297,6 +318,7 @@ class FitResult:
     distribution: FittableDistribution
 
     @property
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
     def parameter_count(self) -> int:
         """Return the number of estimated parameters ``k``.
 
@@ -307,6 +329,7 @@ class FitResult:
         return len(self.estimates)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
     def params(self) -> dict[str, float]:
         """Return estimates keyed by parameter name.
 
@@ -317,6 +340,7 @@ class FitResult:
         return dict(zip(self.parameter_names, self.estimates, strict=True))
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 10.1", relation="background")
     def standard_error_map(self) -> dict[str, float]:
         """Return standard errors keyed by parameter name.
 
@@ -361,6 +385,8 @@ class BootstrapGoodnessOfFit:
     sample_size: int
     method: str = "parametric bootstrap with refitting on every replicate"
 
+    @_equation("EQ-INF-GOF-PB-001")
+    @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
     def rejected(self, alpha: float = 0.05) -> bool:
         """Return whether either calibrated p-value falls below ``alpha``.
 
@@ -441,6 +467,7 @@ class ModelSelectionResult:
     sample_size: int
 
     @property
+    @_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
     def best(self) -> CandidateAssessment:
         """Return the top-ranked candidate.
 
@@ -450,6 +477,11 @@ class ModelSelectionResult:
         """
         return self.candidates[0]
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def assessment(self, family: str) -> CandidateAssessment:
         """Return the assessment of a named family.
 
@@ -477,6 +509,7 @@ class ModelSelectionResult:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-NIST-EDA", where="Section 1.3.5", relation="background")
 def _moments(sample: Vector) -> tuple[float, float]:
     """Return the sample mean and population standard deviation.
 
@@ -490,6 +523,7 @@ def _moments(sample: Vector) -> tuple[float, float]:
     return center, spread
 
 
+@_source("REF-HAMPEL-1974", where=None, relation="background")
 def _positive_spread(sample: Vector) -> float:
     """Return a strictly positive robust-or-moment scale for start values.
 
@@ -503,6 +537,8 @@ def _positive_spread(sample: Vector) -> float:
     return max(abs(sample[0]), 1.0)
 
 
+@_equation("EQ-INF-MLE-NORM-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _normal_closed_form(sample: Vector) -> Vector:
     """Return the closed-form normal MLE ``(mu, sigma)``.
 
@@ -514,6 +550,13 @@ def _normal_closed_form(sample: Vector) -> Vector:
     return (law.mu, law.sigma)
 
 
+@_equation("EQ-INF-MLE-LN-001")
+@_source(
+    "REF-NIST-DISTRIBUTIONS",
+    where="Section 1.3.6.6.9 (maximum likelihood estimators)",
+    review="locator_checked",
+    relation="background",
+)
 def _lognormal_closed_form(sample: Vector) -> Vector:
     """Return the closed-form lognormal MLE ``(mu, sigma)`` of ``log X``.
 
@@ -525,6 +568,8 @@ def _lognormal_closed_form(sample: Vector) -> Vector:
     return (law.mu, law.sigma)
 
 
+@_equation("EQ-INF-MLE-EXP-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _exponential_closed_form(sample: Vector) -> Vector:
     """Return the closed-form exponential rate MLE ``1 / mean``.
 
@@ -538,6 +583,8 @@ def _exponential_closed_form(sample: Vector) -> Vector:
     return (1.0 / center,)
 
 
+@_equation("EQ-INF-MLE-GAM-001")
+@_source("REF-JKB-1994", where="Chapter 17", relation="background")
 def _gamma_closed_form(sample: Vector) -> Vector:
     """Return the profile-likelihood gamma MLE ``(shape, rate)``.
 
@@ -549,6 +596,8 @@ def _gamma_closed_form(sample: Vector) -> Vector:
     return (law.shape, law.rate)
 
 
+@_equation("EQ-INF-MLE-WEIB-001")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_closed_form(sample: Vector) -> Vector:
     """Return the profile-likelihood Weibull MLE ``(shape, scale)``.
 
@@ -560,6 +609,8 @@ def _weibull_closed_form(sample: Vector) -> Vector:
     return (law.shape, law.scale)
 
 
+@_equation("EQ-INF-MLE-UNIF-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _uniform_closed_form(sample: Vector) -> Vector:
     """Return the uniform MLE ``(min x, max x)``.
 
@@ -573,6 +624,7 @@ def _uniform_closed_form(sample: Vector) -> Vector:
     return (lower, upper)
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _normal_start(sample: Vector) -> Vector:
     """Return moment start values for the normal family.
 
@@ -584,6 +636,7 @@ def _normal_start(sample: Vector) -> Vector:
     return (center, _positive_spread(sample))
 
 
+@_source("REF-NIST-DISTRIBUTIONS", where=None, relation="background")
 def _lognormal_start(sample: Vector) -> Vector:
     """Return log-moment start values for the lognormal family.
 
@@ -596,6 +649,7 @@ def _lognormal_start(sample: Vector) -> Vector:
     return (center, _positive_spread(logs))
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _exponential_start(sample: Vector) -> Vector:
     """Return the reciprocal-mean start for the exponential rate.
 
@@ -607,6 +661,7 @@ def _exponential_start(sample: Vector) -> Vector:
     return (1.0 / center if center > 0.0 else 1.0,)
 
 
+@_source("REF-JKB-1994", where="Chapter 17", relation="background")
 def _gamma_start(sample: Vector) -> Vector:
     """Return method-of-moments start values ``(m^2/v, m/v)`` for the gamma.
 
@@ -619,6 +674,7 @@ def _gamma_start(sample: Vector) -> Vector:
     return (center * center / variance, center / variance)
 
 
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_start(sample: Vector) -> Vector:
     """Return Gumbel-moment start values for the Weibull law of ``log X``.
 
@@ -632,6 +688,7 @@ def _weibull_start(sample: Vector) -> Vector:
     return (shape, math.exp(center + EULER_GAMMA / shape))
 
 
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def _gumbel_start(sample: Vector) -> Vector:
     """Return moment start values ``beta = sqrt(6) s / pi``, ``mu = m - gamma beta``.
 
@@ -644,6 +701,7 @@ def _gumbel_start(sample: Vector) -> Vector:
     return (center - EULER_GAMMA * beta, beta)
 
 
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
 def _gev_start(sample: Vector) -> Vector:
     """Return Gumbel-moment start values with zero shape for the GEV.
 
@@ -655,6 +713,7 @@ def _gev_start(sample: Vector) -> Vector:
     return (mu, beta, 0.0)
 
 
+@_source("REF-JKB-1995", where="Chapter 23", relation="background")
 def _logistic_start(sample: Vector) -> Vector:
     """Return moment start values ``s = sqrt(3) sd / pi`` for the logistic.
 
@@ -666,6 +725,8 @@ def _logistic_start(sample: Vector) -> Vector:
     return (center, math.sqrt(3.0) * _positive_spread(sample) / math.pi)
 
 
+@_source("REF-HAMPEL-1974", where=None, relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def _student_t_start(sample: Vector) -> Vector:
     """Return robust start values ``(nu=5, median, MAD)`` for the Student t.
 
@@ -679,6 +740,7 @@ def _student_t_start(sample: Vector) -> Vector:
     return (5.0, median(sample), scale)
 
 
+@_source("REF-JKB-1995", where="Chapter 25", relation="background")
 def _beta_start(sample: Vector) -> Vector:
     """Return method-of-moments start values for the beta family.
 
@@ -694,6 +756,7 @@ def _beta_start(sample: Vector) -> Vector:
     return (center * common, (1.0 - center) * common)
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _uniform_start(sample: Vector) -> Vector:
     """Return the sample range as uniform start values.
 
@@ -812,6 +875,11 @@ STANDARD_FAMILIES: tuple[DistributionFamily, ...] = (
 )
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def family_by_name(name: str) -> DistributionFamily:
     """Return a ready-made family by its label (case-insensitive).
 
@@ -845,6 +913,8 @@ def family_by_name(name: str) -> DistributionFamily:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INF-MLE-GEN-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _negative_log_likelihood(
     family: DistributionFamily, sample: Vector, parameters: Vector
 ) -> float:
@@ -864,6 +934,8 @@ def _negative_log_likelihood(
     return -total
 
 
+@_equation("EQ-INF-MLE-GEN-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 2.2", relation="background")
 def _reference_scales(
     family: DistributionFamily, anchor: Vector, spread: float
 ) -> Vector:
@@ -882,6 +954,8 @@ def _reference_scales(
     )
 
 
+@_equation("EQ-INF-MLE-GEN-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _to_natural(
     family: DistributionFamily, anchor: Vector, scales: Vector, u: Vector
 ) -> Vector:
@@ -911,6 +985,11 @@ def _to_natural(
     return tuple(natural)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_anchor(family: DistributionFamily, anchor: Vector) -> Vector:
     """Validate natural anchor values for the reparameterization.
 
@@ -940,6 +1019,11 @@ def _check_anchor(family: DistributionFamily, anchor: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INF-MLE-GEN-001")
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-NM-001")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _numerical_mle(
     family: DistributionFamily, sample: Vector, spread: float
 ) -> tuple[Vector, bool, str, str]:
@@ -1009,6 +1093,9 @@ def _numerical_mle(
     )
 
 
+@_equation("EQ-INF-MLE-GEN-002")
+@_equation("EQ-OPT-FD-002")
+@_source("REF-CASELLA-BERGER-2002", where="Section 10.1", relation="background")
 def _observed_information(
     family: DistributionFamily, sample: Vector, estimates: Vector, spread: float
 ) -> tuple[Vector, Matrix | None, str]:
@@ -1103,6 +1190,12 @@ def _observed_information(
     return errors, covariance, note
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-002")
+@_equation("EQ-INF-IC-003")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-HURVICH-TSAI-1989", where=None, relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def information_criteria(
     log_likelihood: float, parameter_count: int, sample_size: int
 ) -> tuple[float, float, float]:
@@ -1141,6 +1234,8 @@ def information_criteria(
     return aic, aicc, bic
 
 
+@_equation("EQ-INF-IC-004")
+@_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
 def akaike_weights(criterion_values: Iterable[float]) -> tuple[float, ...]:
     """Return normalized weights ``exp(-Delta_i / 2) / sum_j exp(-Delta_j / 2)``.
 
@@ -1178,6 +1273,11 @@ def akaike_weights(criterion_values: Iterable[float]) -> tuple[float, ...]:
     return tuple(weight / total for weight in raw)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_fit_sample(
     values: Iterable[object], family: DistributionFamily, method: str
 ) -> Vector:
@@ -1213,6 +1313,8 @@ def _validated_fit_sample(
     return sample
 
 
+@_equation("EQ-INF-MLE-GEN-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
 def _estimate(
     family: DistributionFamily, sample: Vector, method: str
 ) -> tuple[Vector, bool, str, str, float]:
@@ -1236,6 +1338,35 @@ def _estimate(
     return estimates, converged, label, message, spread
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-002")
+@_equation("EQ-INF-IC-003")
+@_equation("EQ-INF-MLE-GEN-001")
+@_equation("EQ-INF-MLE-GEN-002")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.2.2, Definition 7.2.4; Section 10.1.2, Theorem 10.1.12",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives likelihood maximization and asymptotic normality under "
+        "regularity assumptions. Optimizer selection and reported standard "
+        "errors are local."
+    ),
+)
+@_source("REF-HURVICH-TSAI-1989", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS applied here to a statistical objective. Distribution "
+        "parameterization and standard errors are separately sourced."
+    ),
+)
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def fit_distribution(
     values: Iterable[object],
     family: DistributionFamily,
@@ -1312,6 +1443,13 @@ def fit_distribution(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INF-GOF-AD-001")
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-INF-GOF-PB-001")
+@_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 16", relation="background")
+@_source("REF-LILLIEFORS-1967", where=None, relation="background")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def bootstrap_goodness_of_fit(
     values: Iterable[object],
     family: DistributionFamily,
@@ -1406,6 +1544,19 @@ def bootstrap_goodness_of_fit(
     )
 
 
+@_equation("EQ-INF-GOF-QQ-001")
+@_source(
+    "REF-NIST-EDA",
+    where="Sections 1.3.3.22 and 1.3.3.24, probability and quantile-quantile plots",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports comparing sorted observations against theoretical quantiles. "
+        "Section 1.3.3.22 uses Filliben positions, which differ from the "
+        "implemented Hazen positions."
+    ),
+)
+@_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
 def qq_points(
     values: Iterable[object], distribution: FittableDistribution
 ) -> tuple[tuple[float, float], ...]:
@@ -1440,6 +1591,20 @@ def qq_points(
     )
 
 
+@_equation("EQ-INF-GOF-QQ-001")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.3",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 1.3.3.22 plots observed values against theoretical"
+        " quantiles, and Section 1.3.3.24 pairs two sample quantiles."
+        " Neither gives this probability-probability construction with"
+        " Hazen positions."
+    ),
+)
+@_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
 def pp_points(
     values: Iterable[object], distribution: FittableDistribution
 ) -> tuple[tuple[float, float], ...]:
@@ -1483,6 +1648,11 @@ def pp_points(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _resolve_candidates(
     candidates: Sequence[DistributionFamily | str] | None,
     sample: Vector,
@@ -1523,6 +1693,15 @@ def _resolve_candidates(
     return admitted, excluded
 
 
+@_equation("EQ-INF-GOF-PB-001")
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-002")
+@_equation("EQ-INF-IC-003")
+@_equation("EQ-INF-IC-004")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def select_distribution(
     values: Iterable[object],
     candidates: Sequence[DistributionFamily | str] | None = None,
@@ -1653,6 +1832,7 @@ def select_distribution(
     )
 
 
+@_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
 def _selection_warnings(
     ranked: tuple[CandidateAssessment, ...],
     failures: list[tuple[str, str]],

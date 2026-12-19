@@ -14,6 +14,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector
@@ -22,6 +24,7 @@ from uncertis.stats.information.transport import _points, _weights
 _MASS_TOLERANCE = 1e-9
 
 
+@_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
 def _exponent(p: object) -> float:
     """Validate a Wasserstein exponent ``p >= 1``.
 
@@ -44,6 +47,7 @@ def _exponent(p: object) -> float:
     return exponent
 
 
+@_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
 def _normalized(
     weights: Iterable[object] | None, count: int, *, name: str
 ) -> tuple[float, ...]:
@@ -73,6 +77,8 @@ def _normalized(
     return tuple(value / total for value in values)
 
 
+@_equation("EQ-OT-SW-001")
+@_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
 def _quantile_coupling_cost(
     xs: Sequence[float],
     ys: Sequence[float],
@@ -141,6 +147,19 @@ def _quantile_coupling_cost(
     return math.fsum(terms)
 
 
+@_equation("EQ-OT-SW-001")
+@_equation("EQ-OT-W1D-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.6, Eqs. (2.34)-(2.36), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the generalized-inverse integral used by the weighted empirical "
+        "one-dimensional calculation."
+    ),
+)
+@_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
 def empirical_wasserstein_1d(
     source: Iterable[float],
     target: Iterable[float],
@@ -237,6 +256,19 @@ class SlicedWassersteinResult:
     exact: bool
 
 
+@_equation("EQ-OT-SW-001")
+@_equation("EQ-OT-SW-002")
+@_source("REF-BONNEEL-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 10.4, Eq. (10.13), arXiv v4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives slicing over directions and one-dimensional Wasserstein distance "
+        "for p equals two. The code generalizes p and estimates the integral."
+    ),
+)
 def sliced_wasserstein(
     source_points: Iterable[object],
     target_points: Iterable[object],

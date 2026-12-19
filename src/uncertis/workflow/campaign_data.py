@@ -57,6 +57,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json
 from uncertis.measurement import (
     DATASET_LABELS,
@@ -164,6 +166,11 @@ class PreparedBatch:
     indication_text: str
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _describe(error: Exception) -> str:
     """Return a message for a reading error that holds no local path.
 
@@ -186,6 +193,7 @@ def _describe(error: Exception) -> str:
     return str(error)
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_label(manifest: object) -> str:
     """Return the label of a manifest, refusing a missing or unknown one.
 
@@ -214,6 +222,7 @@ def _check_label(manifest: object) -> str:
     return label
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_format(fmt: TextFormat) -> None:
     """Refuse a text format that the stored raw text cannot replay.
 
@@ -248,6 +257,7 @@ def _check_format(fmt: TextFormat) -> None:
         )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_columns(
     manifest: DatasetManifest,
     schema: Sequence[str],
@@ -298,6 +308,7 @@ def _check_columns(
             )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_row_units(table: IngestTable, manifest: DatasetManifest) -> None:
     """Refuse rows whose ``unit`` cell differs from the declared unit.
 
@@ -323,6 +334,7 @@ def _check_row_units(table: IngestTable, manifest: DatasetManifest) -> None:
         )
 
 
+@_equation("EQ-MEAS-OBS-006")
 def _check_splits(
     manifest: DatasetManifest, table: IngestTable
 ) -> tuple[dict[str, dict[str, int]], dict[str, bool]]:
@@ -366,6 +378,14 @@ def _check_splits(
     return counts, reproduced
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-OBS-006")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def build_dataset_record(
     manifest: DatasetManifest,
     table: IngestTable,
@@ -429,6 +449,9 @@ def build_dataset_record(
     return json.loads(json.dumps(record, allow_nan=False))  # type: ignore[no-any-return]
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
+@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
 def prepare_manifest_batch(
     manifest: DatasetManifest,
     root: str | Path,
@@ -586,6 +609,7 @@ def prepare_manifest_batch(
     return PreparedBatch(text, dataset, indication)
 
 
+@_equation("EQ-MEAS-OBS-005")
 def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
     """Rebuild the manifest stored in a dataset record.
 
@@ -607,6 +631,7 @@ def manifest_from_record(dataset: Mapping[str, Any]) -> DatasetManifest:
     return DatasetManifest.from_json(canonical_json(document))
 
 
+@_equation("EQ-MEAS-QC-008")
 def indication_text(payload: Mapping[str, Any]) -> str:
     """Return the text the indication reader parses for an ingest payload.
 
@@ -640,6 +665,8 @@ def indication_text(payload: Mapping[str, Any]) -> str:
     return indication_csv_text(raw.encode("utf-8"), manifest_from_record(dataset), fmt)
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
 def _table_from_text(
     manifest: DatasetManifest, path: str, raw: bytes, fmt: TextFormat
 ) -> IngestTable:
@@ -686,6 +713,13 @@ def _table_from_text(
         raise ValueError(_describe(error)) from None
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def check_dataset_record(
     payload: Mapping[str, Any], *, config_sha256: str, synthetic: bool
 ) -> None:
@@ -757,6 +791,7 @@ def check_dataset_record(
         raise ValueError(f"fields differ from their re-derivation: {differ}")
 
 
+@_equation("EQ-MEAS-OBS-006")
 def _split_report(
     manifest: DatasetManifest,
     dataset: Mapping[str, Any],
@@ -795,6 +830,11 @@ def _split_report(
     return out
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
     """Return one summary per ingest event of a campaign record.
 
@@ -853,6 +893,7 @@ def _batches(events: Sequence[Any]) -> list[dict[str, Any]]:
     return out
 
 
+@_source("REF-W3C-PROV-2013", where=None, relation="background")
 def _datasets(
     events: Sequence[Any], batches: Sequence[Mapping[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -917,6 +958,7 @@ def _datasets(
     return out
 
 
+@_source("REF-W3C-PROV-2013", where=None, relation="background")
 def _real_data_claim(
     batches: Sequence[Mapping[str, Any]], synthetic: bool
 ) -> dict[str, Any]:
@@ -947,6 +989,13 @@ def _real_data_claim(
     return {"allowed": not reasons, "reasons": reasons}
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
+@_source("REF-W3C-PROV-2013", where=None, relation="background")
 def campaign_data_report(
     campaign: Any, *, claim: str = "as_recorded"
 ) -> dict[str, Any]:
@@ -1029,6 +1078,11 @@ def campaign_data_report(
     return json.loads(json.dumps(body, allow_nan=False))  # type: ignore[no-any-return]
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def campaign_data_report_json(report: Mapping[str, Any]) -> str:
     """Return a report as deterministic JSON text (sorted keys, indent 2).
 
@@ -1045,6 +1099,12 @@ def campaign_data_report_json(report: Mapping[str, Any]) -> str:
     return json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
+@_source("REF-W3C-PROV-2013", where=None, relation="background")
 def campaign_data_report_markdown(report: Mapping[str, Any]) -> str:
     """Render a short Markdown text from a data report.
 

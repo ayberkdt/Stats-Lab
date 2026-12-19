@@ -60,6 +60,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least
 from uncertis.numerics.linalg.dense import (
     Matrix,
@@ -130,6 +132,7 @@ class JacobiPreconditioner(OperatorBase):
         "transpose_applications",
     )
 
+    @_equation("EQ-LINALG-KRY-011")
     def __init__(self, diagonal: Sequence[float]) -> None:
         """Validate and store the diagonal.
 
@@ -168,6 +171,7 @@ class JacobiPreconditioner(OperatorBase):
         self.applications = 0
         self.transpose_applications = 0
 
+    @_equation("EQ-LINALG-KRY-011")
     def _solve(self, vector: Vector) -> Sequence[float]:
         """Return ``r_i / d_i`` without counting.
 
@@ -177,6 +181,7 @@ class JacobiPreconditioner(OperatorBase):
         """
         return tuple(r / d for r, d in zip(vector, self.diagonal, strict=True))
 
+    @_equation("EQ-LINALG-KRY-011")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Count the application and return ``r_i / d_i``.
 
@@ -187,6 +192,7 @@ class JacobiPreconditioner(OperatorBase):
         self.applications += 1
         return self._solve(vector)
 
+    @_equation("EQ-LINALG-KRY-011")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Count the application and return the same map (symmetric).
 
@@ -222,6 +228,8 @@ class BlockJacobiPreconditioner(OperatorBase):
         "transpose_applications",
     )
 
+    @_equation("EQ-LINALG-KRY-011")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __init__(
         self,
         blocks: Sequence[Sequence[Sequence[float]]],
@@ -274,6 +282,7 @@ class BlockJacobiPreconditioner(OperatorBase):
         self.applications = 0
         self.transpose_applications = 0
 
+    @_equation("EQ-LINALG-KRY-011")
     def _solve(self, vector: Vector) -> Sequence[float]:
         """Solve ``B_i y_i = r_i`` on every block without counting.
 
@@ -288,6 +297,7 @@ class BlockJacobiPreconditioner(OperatorBase):
             start += size
         return tuple(out)
 
+    @_equation("EQ-LINALG-KRY-011")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Count the application and solve on every block.
 
@@ -298,6 +308,7 @@ class BlockJacobiPreconditioner(OperatorBase):
         self.applications += 1
         return self._solve(vector)
 
+    @_equation("EQ-LINALG-KRY-011")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Count the application and return the same map (symmetric blocks).
 
@@ -336,6 +347,7 @@ class IdentityPreconditioner(OperatorBase):
         "transpose_applications",
     )
 
+    @_equation("EQ-LINALG-KRY-011")
     def __init__(self, size: int) -> None:
         """Store the size.
 
@@ -359,6 +371,7 @@ class IdentityPreconditioner(OperatorBase):
         self.applications = 0
         self.transpose_applications = 0
 
+    @_equation("EQ-LINALG-KRY-011")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Count the application and return ``r``.
 
@@ -369,6 +382,7 @@ class IdentityPreconditioner(OperatorBase):
         self.applications += 1
         return vector
 
+    @_equation("EQ-LINALG-KRY-011")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Count the application and return ``r``.
 
@@ -380,6 +394,11 @@ class IdentityPreconditioner(OperatorBase):
         return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _exposed_diagonal(operator: LinearOperator) -> Sequence[float]:
     """Read the diagonal that an operator exposes.
 
@@ -409,6 +428,17 @@ def _exposed_diagonal(operator: LinearOperator) -> Sequence[float]:
     return values
 
 
+@_equation("EQ-LINALG-KRY-011")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5.3, p. 653",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the diagonal matrix as the Jacobi preconditioner, applied "
+        "through inverse diagonal entries."
+    ),
+)
 def jacobi_preconditioner(
     diagonal: Sequence[float] | None = None,
     *,
@@ -446,6 +476,17 @@ def jacobi_preconditioner(
     return JacobiPreconditioner(values if values is not None else ())
 
 
+@_equation("EQ-LINALG-KRY-011")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5.3, p. 653",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the block-diagonal of the matrix as the block Jacobi "
+        "preconditioner, applied here by separate block solves."
+    ),
+)
 def block_jacobi_preconditioner(
     blocks: Sequence[Sequence[Sequence[float]]],
     *,
@@ -476,6 +517,17 @@ def block_jacobi_preconditioner(
     return BlockJacobiPreconditioner(blocks, symmetry_tolerance=symmetry_tolerance)
 
 
+@_equation("EQ-LINALG-KRY-011")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5, pp. 650-653",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the action of inverse preconditioning; using the identity gives "
+        "the unpreconditioned operation. The wrapper is local."
+    ),
+)
 def identity_preconditioner(size: int) -> IdentityPreconditioner:
     """Build ``P = I`` of order ``size`` with the preconditioner record.
 

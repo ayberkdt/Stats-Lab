@@ -76,6 +76,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -109,6 +111,7 @@ _SYMMETRY_TOLERANCE = 1e-10
 _SIMPLE_GAP = 1e-8
 
 
+@_equation("EQ-INV-MODAL-001")
 def _check_symmetric(matrix: Matrix, name: str) -> None:
     """Raise unless ``matrix`` is symmetric to a relative tolerance.
 
@@ -127,6 +130,7 @@ def _check_symmetric(matrix: Matrix, name: str) -> None:
                 raise ValueError(f"{name} must be symmetric")
 
 
+@_equation("EQ-INV-MODAL-001")
 def _lower_solve_columns(lower: Matrix, matrix: Matrix) -> Matrix:
     """Return ``L^-1 B`` for a lower-triangular ``L`` and a square ``B``.
 
@@ -138,6 +142,8 @@ def _lower_solve_columns(lower: Matrix, matrix: Matrix) -> Matrix:
     return transpose(tuple(columns))
 
 
+@_equation("EQ-INV-MODAL-001")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def generalized_eigen(stiffness: Matrix, mass: Matrix) -> tuple[Vector, Matrix]:
     """Solve ``K phi = lambda M phi`` for symmetric ``K`` and SPD ``M``.
 
@@ -190,6 +196,8 @@ def generalized_eigen(stiffness: Matrix, mass: Matrix) -> tuple[Vector, Matrix]:
     return values, transpose(tuple(shapes))
 
 
+@_equation("EQ-INV-MODAL-003")
+@_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
 def mac(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the modal assurance criterion of two shape vectors.
 
@@ -229,6 +237,7 @@ def mac(first: Sequence[float], second: Sequence[float]) -> float:
     return min(1.0, dot(a, b) ** 2 / (aa * bb))
 
 
+@_equation("EQ-INV-MODAL-003")
 def _scaled_to_unit_magnitude(vector: tuple[float, ...]) -> tuple[float, ...]:
     """Return the vector divided by the power of two above its largest component.
 
@@ -261,6 +270,8 @@ class ModeMatch:
     mac_values: tuple[float, ...]
 
 
+@_equation("EQ-INV-MODAL-003")
+@_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
 def match_modes(
     model_shapes: Matrix, data_shapes: Sequence[Sequence[float]], dofs: Sequence[int]
 ) -> ModeMatch:
@@ -338,6 +349,7 @@ class ModalSolution:
     shapes: Matrix
 
     @property
+    @_equation("EQ-INV-MODAL-001")
     def frequencies_hz(self) -> Vector:
         """Return the natural frequencies ``sqrt(lambda) / (2 pi)`` in Hz.
 
@@ -352,6 +364,7 @@ class ModalSolution:
             raise ValueError("a non-positive eigenvalue has no frequency")
         return tuple(math.sqrt(v) / (2.0 * math.pi) for v in self.eigenvalues)
 
+    @_equation("EQ-INV-MODAL-001")
     def shape(self, index: int) -> Vector:
         """Return the mass-normalized shape of mode ``index``.
 
@@ -398,6 +411,7 @@ class ModalStructure:
 
     __slots__ = ("_fixed", "_mass", "_parts")
 
+    @_equation("EQ-INV-MODAL-001")
     def __init__(
         self,
         mass: Matrix,
@@ -440,6 +454,8 @@ class ModalStructure:
             raise ValueError("K(theta=1) must be positive definite") from error
 
     @classmethod
+    @_equation("EQ-INV-MODAL-001")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def spring_mass_chain(
         cls,
         masses: Sequence[float],
@@ -530,6 +546,7 @@ class ModalStructure:
         )
 
     @property
+    @_equation("EQ-INV-MODAL-001")
     def size(self) -> int:
         """Return the number ``n`` of degrees of freedom.
 
@@ -540,6 +557,7 @@ class ModalStructure:
         return len(self._mass)
 
     @property
+    @_equation("EQ-INV-MODAL-001")
     def parameter_count(self) -> int:
         """Return the number of stiffness parameters.
 
@@ -550,6 +568,7 @@ class ModalStructure:
         return len(self._parts)
 
     @property
+    @_equation("EQ-INV-MODAL-001")
     def mass(self) -> Matrix:
         """Return the mass matrix (kg).
 
@@ -559,6 +578,7 @@ class ModalStructure:
         """
         return self._mass
 
+    @_equation("EQ-INV-MODAL-001")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Validate a positive parameter vector.
 
@@ -576,6 +596,8 @@ class ModalStructure:
             raise ValueError("theta must be positive")
         return values
 
+    @_equation("EQ-INV-MODAL-001")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def stiffness(self, theta: Sequence[float]) -> Matrix:
         """Return ``K(theta) = K_0 + sum_i theta_i K_i``.
 
@@ -608,6 +630,8 @@ class ModalStructure:
             for a in range(n)
         )
 
+    @_equation("EQ-INV-MODAL-001")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def modes(self, theta: Sequence[float]) -> ModalSolution:
         """Solve the generalized eigenproblem at ``theta``.
 
@@ -630,6 +654,9 @@ class ModalStructure:
         values, shapes = generalized_eigen(self.stiffness(theta), self._mass)
         return ModalSolution(values, shapes)
 
+    @_equation("EQ-INV-MODAL-002")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def eigenvalue_sensitivities(
         self, theta: Sequence[float], mode_indices: Sequence[int] | None = None
     ) -> Matrix:
@@ -716,6 +743,8 @@ class ModalData:
     shapes: tuple[Vector, ...] = ()
     shape_std: float = 0.0
 
+    @_equation("EQ-INV-MODAL-004")
+    @_equation("EQ-INV-MODAL-005")
     def __post_init__(self) -> None:
         """Validate and normalize the fields.
 
@@ -765,6 +794,9 @@ class ModalData:
         object.__setattr__(self, "shape_std", sigma)
 
 
+@_equation("EQ-INV-MODAL-004")
+@_equation("EQ-INV-MODAL-005")
+@_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
 def simulate_modal_data(
     structure: ModalStructure,
     theta: Sequence[float],
@@ -874,6 +906,7 @@ class ModalUpdatingProblem:
         "_upper",
     )
 
+    @_equation("EQ-INV-MODAL-006")
     def __init__(
         self,
         structure: ModalStructure,
@@ -932,6 +965,7 @@ class ModalUpdatingProblem:
         self._log_std = tuple(std[i] for i in chosen)
 
     @property
+    @_equation("EQ-INV-MODAL-001")
     def structure(self) -> ModalStructure:
         """Return the structure.
 
@@ -942,6 +976,7 @@ class ModalUpdatingProblem:
         return self._structure
 
     @property
+    @_equation("EQ-INV-MODAL-004")
     def data(self) -> ModalData:
         """Return the modal data.
 
@@ -952,6 +987,7 @@ class ModalUpdatingProblem:
         return self._data
 
     @property
+    @_equation("EQ-INV-MODAL-006")
     def active(self) -> tuple[int, ...]:
         """Return the indices of the inferred parameters.
 
@@ -962,6 +998,7 @@ class ModalUpdatingProblem:
         return self._active
 
     @property
+    @_equation("EQ-INV-MODAL-006")
     def prior_log_median(self) -> Vector:
         """Return ``log m_q`` of the active parameters (the prior mode in ``u``).
 
@@ -972,6 +1009,7 @@ class ModalUpdatingProblem:
         return self._log_median
 
     @property
+    @_equation("EQ-INV-MODAL-006")
     def dimension(self) -> int:
         """Return the number of inferred parameters.
 
@@ -981,6 +1019,8 @@ class ModalUpdatingProblem:
         """
         return len(self._active)
 
+    @_equation("EQ-INV-MODAL-006")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def theta(self, u: Sequence[float]) -> Vector:
         """Return the full ``theta`` for the inferred coordinates ``u``.
 
@@ -1010,6 +1050,8 @@ class ModalUpdatingProblem:
             full[i] = math.exp(point[q])
         return tuple(full)
 
+    @_equation("EQ-INV-MODAL-004")
+    @_equation("EQ-INV-MODAL-005")
     def _data_residuals(self, u: Sequence[float]) -> Vector | None:
         """Return the whitened data residuals or ``None`` if infeasible.
 
@@ -1048,6 +1090,8 @@ class ModalUpdatingProblem:
         return tuple(out)
 
     @property
+    @_equation("EQ-INV-MODAL-004")
+    @_equation("EQ-INV-MODAL-005")
     def _log_likelihood_constant(self) -> float:
         """Return the normalizing constant of the Gaussian data density.
 
@@ -1066,6 +1110,9 @@ class ModalUpdatingProblem:
             const -= 0.5 * count * (_LOG_TWO_PI + 2.0 * math.log(data.shape_std))
         return const
 
+    @_equation("EQ-INV-MODAL-004")
+    @_equation("EQ-INV-MODAL-005")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def log_likelihood(self, u: Sequence[float]) -> float:
         """Return ``log p(data | theta(u))`` including the constants.
 
@@ -1092,6 +1139,8 @@ class ModalUpdatingProblem:
             return -math.inf
         return self._log_likelihood_constant - 0.5 * dot(residual, residual)
 
+    @_equation("EQ-INV-MODAL-006")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def log_prior(self, u: Sequence[float]) -> float:
         """Return the log density of the (truncated) lognormal prior in ``u``.
 
@@ -1123,6 +1172,8 @@ class ModalUpdatingProblem:
             for v, m, s in zip(point, self._log_median, self._log_std, strict=True)
         )
 
+    @_equation("EQ-INV-MODAL-006")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def log_posterior(self, u: Sequence[float]) -> float:
         """Return ``log L(u) + log p(u)`` (unnormalized).
 
@@ -1147,6 +1198,10 @@ class ModalUpdatingProblem:
             return -math.inf
         return prior + self.log_likelihood(u)
 
+    @_equation("EQ-INV-MODAL-004")
+    @_equation("EQ-INV-MODAL-005")
+    @_equation("EQ-INV-MODAL-007")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def residuals(self, u: Sequence[float]) -> Vector:
         """Return the stacked whitened residuals ``[data; prior]``.
 
@@ -1181,6 +1236,8 @@ class ModalUpdatingProblem:
         )
         return data + prior
 
+    @_equation("EQ-INV-MODAL-006")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def prior_sample(self, generator: random.Random) -> Vector:
         """Draw ``u`` from the (truncated) prior by rejection.
 
@@ -1243,6 +1300,8 @@ class ModalLaplace:
     converged: bool
     message: str
 
+    @_equation("EQ-INV-MODAL-008")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def probability_below(self, parameter: int, level: float) -> float:
         """Return the Laplace value of ``P(theta_i < level | data)``.
 
@@ -1278,6 +1337,8 @@ class ModalLaplace:
         z = (math.log(bound) - self.u_map[q]) / sd
         return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
+    @_equation("EQ-INV-MODAL-008")
+    @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     def damage_probability(self, parameter: int, fraction: float) -> float:
         """Return ``P(theta_i < 1 - fraction | data)`` (Laplace).
 
@@ -1305,6 +1366,18 @@ class ModalLaplace:
         return self.probability_below(parameter, 1.0 - x)
 
 
+@_equation("EQ-INV-MODAL-007")
+@_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.31)-(10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the nonlinear least-squares minimization step. It does not "
+        "establish the modal posterior construction."
+    ),
+)
 def modal_laplace(
     problem: ModalUpdatingProblem,
     initial: Sequence[float] | None = None,
@@ -1406,6 +1479,7 @@ class ModalTMCMC:
     result: TMCMCResult
 
     @property
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def converged(self) -> bool:
         """Return whether the TMCMC run reached the posterior.
 
@@ -1416,6 +1490,7 @@ class ModalTMCMC:
         return self.result.converged
 
     @property
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def log_evidence(self) -> float:
         """Return the TMCMC log evidence (NaN unless converged).
 
@@ -1426,6 +1501,8 @@ class ModalTMCMC:
         return self.result.log_evidence
 
     @property
+    @_equation("EQ-INV-MODAL-006")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def theta_samples(self) -> tuple[Vector, ...]:
         """Return posterior samples of the full ``theta``.
 
@@ -1445,6 +1522,8 @@ class ModalTMCMC:
             )
         return tuple(self.problem.theta(p) for p in self.result.particles)
 
+    @_equation("EQ-INV-MODAL-008")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def probability_below(self, parameter: int, level: float) -> float:
         """Return the sample fraction with ``theta_i < level``.
 
@@ -1473,6 +1552,8 @@ class ModalTMCMC:
         samples = self.theta_samples
         return sum(1 for s in samples if s[parameter] < bound) / len(samples)
 
+    @_equation("EQ-INV-MODAL-008")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
     def damage_probability(self, parameter: int, fraction: float) -> float:
         """Return the sample estimate of ``P(theta_i < 1 - fraction | data)``.
 
@@ -1500,6 +1581,8 @@ class ModalTMCMC:
         return self.probability_below(parameter, 1.0 - x)
 
 
+@_equation("EQ-INV-MODAL-006")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def modal_tmcmc(
     problem: ModalUpdatingProblem,
     *,
@@ -1573,6 +1656,7 @@ class DamageClassSelection:
     runs: tuple[ModalTMCMC, ...]
 
     @property
+    @_equation("EQ-INV-MODAL-009")
     def best(self) -> str:
         """Return the class with the largest posterior probability.
 
@@ -1582,6 +1666,8 @@ class DamageClassSelection:
         """
         return self.selection.best
 
+    @_equation("EQ-INV-MODAL-009")
+    @_source("REF-BECK-YUEN-2004", where=None, relation="background")
     def probability(self, name: str) -> float:
         """Return the posterior probability of a class.
 
@@ -1606,6 +1692,9 @@ class DamageClassSelection:
         return self.selection.posterior_probabilities[self.names.index(name)]
 
 
+@_equation("EQ-INV-MODAL-009")
+@_source("REF-BECK-YUEN-2004", where=None, relation="background")
+@_source("REF-CHING-CHEN-2007", where=None, relation="background")
 def damage_class_selection(
     structure: ModalStructure,
     data: ModalData,

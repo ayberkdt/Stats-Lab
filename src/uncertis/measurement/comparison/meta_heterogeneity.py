@@ -45,6 +45,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.comparison.meta_regression import meta_regression
 from uncertis.measurement.quality_control.msa_intervals import (
@@ -75,6 +77,7 @@ _TIE = 1e-9
 # --------------------------------------------------------------- helpers
 
 
+@_equation("EQ-MEAS-INT-030")
 def _checked(
     effects: Sequence[float], variances: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -106,6 +109,7 @@ def _checked(
     return y, s
 
 
+@_equation("EQ-MEAS-INT-030")
 def _gls(
     y: Sequence[float], v: Sequence[float], tau2: float
 ) -> tuple[float, float, float]:
@@ -131,6 +135,7 @@ def _gls(
     return mu, total, q
 
 
+@_equation("EQ-MEAS-INT-030")
 def _score(
     y: Sequence[float], v: Sequence[float], tau2: float, restricted: bool
 ) -> float:
@@ -168,6 +173,17 @@ def _score(
     return value
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.2 and 2.4, random-effects model and model fitting",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the independent additive variance model and identifies ML and "
+        "REML. The profiled formulas follow algebraically from that model."
+    ),
+)
 def random_effects_log_likelihood(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -214,6 +230,7 @@ def random_effects_log_likelihood(
     return -0.5 * (len(y) * math.log(2.0 * math.pi) + logs + q)
 
 
+@_equation("EQ-MEAS-INT-030")
 def _log_criterion(
     y: Sequence[float], v: Sequence[float], tau2: float, restricted: bool
 ) -> float:
@@ -239,6 +256,7 @@ def _log_criterion(
     return value
 
 
+@_equation("EQ-MEAS-INT-030")
 def _likelihood_maximum(
     y: Sequence[float], v: Sequence[float], restricted: bool
 ) -> float:
@@ -301,6 +319,8 @@ def _likelihood_maximum(
     return max(candidates, key=lambda t: _log_criterion(y, v, t, restricted))
 
 
+@_equation("EQ-MEAS-CAL-040")
+@_equation("EQ-MEAS-INT-030")
 def tau2_boundary_lr(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -338,6 +358,8 @@ def tau2_boundary_lr(
     return max(0.0, 2.0 * gain), tau2
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
 def _paule_mandel(y: Sequence[float], v: Sequence[float]) -> float:
     """Solve ``Q(tau^2) = k - 1`` for ``tau^2 >= 0``.
 
@@ -379,6 +401,8 @@ def _paule_mandel(y: Sequence[float], v: Sequence[float]) -> float:
     return float(brent_root(gap, 0.0, upper, tolerance=1e-15 * upper).root)
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
 def _moment_estimates(y: Sequence[float], v: Sequence[float]) -> tuple[float, float]:
     """Return the unconstrained Hedges and DerSimonian-Laird estimates.
 
@@ -406,6 +430,8 @@ def _moment_estimates(y: Sequence[float], v: Sequence[float]) -> tuple[float, fl
     return he, dl
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source("REF-METAFOR-SOURCE-5-2-1", where=None, relation="background")
 def _sidik_jonkman(
     y: Sequence[float], v: Sequence[float], start: float | None
 ) -> float:
@@ -438,6 +464,7 @@ def _sidik_jonkman(
     return t0 * _gls(y, v, t0)[2] / (k - 1)
 
 
+@_equation("EQ-MEAS-INT-030")
 def _tau2_value(
     y: Sequence[float],
     v: Sequence[float],
@@ -526,6 +553,8 @@ class Tau2Estimate:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-031")
+@_source("REF-HIGGINS-THOMPSON-2002", where=None, relation="background")
 def _typical_variance(v: Sequence[float]) -> float:
     """Return the typical within-study variance of Higgins and Thompson.
 
@@ -546,6 +575,7 @@ def _typical_variance(v: Sequence[float]) -> float:
     return (len(v) - 1) * s1 / (s1 * s1 - s2)
 
 
+@_equation("EQ-MEAS-INT-030")
 def _tau2_standard_error(
     v: Sequence[float], tau2: float, method: Tau2Method
 ) -> float | None:
@@ -576,6 +606,19 @@ def _tau2_standard_error(
     return math.sqrt(2.0 / (w2 - 2.0 * w3 / total + (w2 / total) ** 2))
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.4 and 3.3, Amount of heterogeneity",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Lists the estimators and the corresponding configuration options. The "
+        "library also implements Paule-Mandel, which is not listed there."
+    ),
+)
 def tau2_estimate(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -660,6 +703,17 @@ def tau2_estimate(
     )
 
 
+@_equation("EQ-MEAS-INT-030")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.4 and 3.3, Amount of heterogeneity",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Lists overlapping heterogeneity estimators and describes comparing "
+        "method choices. The six-estimate bundle and its algorithms are local."
+    ),
+)
 def tau2_estimates(
     effects: Sequence[float], variances: Sequence[float]
 ) -> tuple[Tau2Estimate, ...]:
@@ -716,6 +770,20 @@ class HeterogeneityInterval:
     h2_upper: float
 
 
+@_equation("EQ-MEAS-INT-031")
+@_source("REF-HIGGINS-THOMPSON-2002", where=None, relation="background")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.4 and 3.4, BCG random-effects example, p. 14",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Shows the heterogeneity interval returned by confint and cites the "
+        "original interval method. It provides a numerical example and no "
+        "inversion formula."
+    ),
+)
 def heterogeneity_interval(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -806,6 +874,7 @@ class PermutationTest:
     seed: int | None
 
 
+@_equation("EQ-MEAS-INT-032")
 def _z_of(y: Sequence[float], v: Sequence[float], method: Tau2Method) -> float:
     """Return the Wald ``z`` of the pooled mean at the estimated ``tau^2``.
 
@@ -825,6 +894,17 @@ def _z_of(y: Sequence[float], v: Sequence[float], method: Tau2Method) -> float:
     return mu * math.sqrt(total)
 
 
+@_equation("EQ-MEAS-INT-032")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 3.5, Permutation tests, p. 35",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Describes refitting after permuting outcome signs and counting extreme "
+        "statistics, with an exact intercept-only example."
+    ),
+)
 def sign_permutation_test(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -931,6 +1011,18 @@ def sign_permutation_test(
     )
 
 
+@_equation("EQ-MEAS-INT-032")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 3.5, Permutation tests, pp. 35-36",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Specifies permuting design rows, refitting and comparing coefficient "
+        "and omnibus statistics. The implementation selects its own "
+        "sampled-permutation correction."
+    ),
+)
 def moderator_permutation_test(
     effects: Sequence[float],
     variances: Sequence[float],

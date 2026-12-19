@@ -46,6 +46,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -78,6 +80,11 @@ Matrix2 = list[list[float]]
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive(value: float, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -94,6 +101,11 @@ def _require_positive(value: float, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_count(value: int, name: str, minimum: int = 1) -> int:
     """Return ``value`` as an integer at least ``minimum``.
 
@@ -112,6 +124,11 @@ def _require_count(value: int, name: str, minimum: int = 1) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_points(points: Sequence[Sequence[float]], name: str) -> tuple[Vector, ...]:
     """Return non-empty, equally long, finite input vectors.
 
@@ -131,6 +148,8 @@ def _require_points(points: Sequence[Sequence[float]], name: str) -> tuple[Vecto
     return x
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _factor(matrix: Matrix2, what: str) -> list[list[float]]:
     """Return the Cholesky rows of ``matrix``; never add jitter.
 
@@ -153,6 +172,8 @@ def _factor(matrix: Matrix2, what: str) -> list[list[float]]:
         ) from error
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L w = b`` for ragged lower rows.
 
@@ -169,6 +190,8 @@ def _forward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[flo
     return out
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L' x = b`` for ragged lower rows.
 
@@ -189,6 +212,8 @@ def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[fl
     return out
 
 
+@_equation("EQ-LINALG-006")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _log_det(lower: Sequence[Sequence[float]]) -> float:
     """Return ``log det(L L') = 2 sum log L_ii``.
 
@@ -202,6 +227,8 @@ def _log_det(lower: Sequence[Sequence[float]]) -> float:
     return 2.0 * math.fsum(math.log(row[-1]) for row in lower)
 
 
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _precision(lower: Sequence[Sequence[float]]) -> Matrix2:
     """Return the full inverse ``K^-1`` from the Cholesky rows of ``K``.
 
@@ -221,6 +248,8 @@ def _precision(lower: Sequence[Sequence[float]]) -> Matrix2:
     return out
 
 
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
 def _condition(matrix: Matrix2, precision: Matrix2) -> float:
     """Return the 1-norm condition number ``||K||_1 ||K^-1||_1``.
 
@@ -236,6 +265,7 @@ def _condition(matrix: Matrix2, precision: Matrix2) -> float:
     return norm_k * norm_inverse
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
 def _warn_conditioning(condition: float, what: str) -> None:
     """Emit the shared conditioning warning when ``cond > 1e12``.
 
@@ -253,6 +283,7 @@ def _warn_conditioning(condition: float, what: str) -> None:
         )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _theta_names_at_bound(
     theta: Sequence[float], names: Sequence[str], bound: float = _THETA_BOUND
 ) -> tuple[str, ...]:
@@ -271,6 +302,11 @@ def _theta_names_at_bound(
     return tuple(hits)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_theta(theta: Sequence[float], count: int) -> Vector:
     """Validate a log-parameter vector against the box and length.
 
@@ -315,6 +351,8 @@ class Kernel(ABC):
 
     @property
     @abstractmethod
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def log_parameters(self) -> Vector:
         """Return the hyperparameters in log units.
 
@@ -325,6 +363,8 @@ class Kernel(ABC):
 
     @property
     @abstractmethod
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return one name per log parameter.
 
@@ -334,6 +374,8 @@ class Kernel(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return a kernel of the same structure with new log parameters.
 
@@ -352,6 +394,8 @@ class Kernel(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return the latent covariance ``k(x, y)`` (zero for white noise).
 
@@ -368,6 +412,8 @@ class Kernel(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk(x, y)/d theta_j`` for every log parameter.
 
@@ -385,6 +431,8 @@ class Kernel(ABC):
         """
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def parameter_count(self) -> int:
         """Return the number of log parameters.
 
@@ -395,6 +443,8 @@ class Kernel(ABC):
         return len(self.log_parameters)
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance(self) -> float:
         """Return the white variance added to the diagonal of training matrices.
 
@@ -405,6 +455,8 @@ class Kernel(ABC):
         return 0.0
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance_gradient(self) -> Vector:
         """Return ``d diagonal_variance / d theta_j`` for every log parameter.
 
@@ -415,6 +467,8 @@ class Kernel(ABC):
         return (0.0,) * self.parameter_count
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def has_white(self) -> bool:
         """Return whether a white component is present.
 
@@ -424,6 +478,8 @@ class Kernel(ABC):
         """
         return False
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def matrix(self, points: Sequence[Sequence[float]]) -> Matrix2:
         """Return the training covariance ``K(X, X)`` including white noise.
 
@@ -447,6 +503,8 @@ class Kernel(ABC):
             rows[i][i] += noise
         return rows
 
+    @_equation("EQ-SUR-GPX-001")
+    @_equation("EQ-SUR-GPX-003")
     def matrix_gradients(self, points: Sequence[Sequence[float]]) -> list[Matrix2]:
         """Return ``dK/d theta_j`` (white noise included) for every parameter.
 
@@ -474,6 +532,8 @@ class Kernel(ABC):
                     mats[p][i][i] += noise
         return mats
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def cross(
         self, left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]
     ) -> Matrix2:
@@ -492,6 +552,8 @@ class Kernel(ABC):
         """
         return [[self.evaluate(a, b) for b in right] for a in left]
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __add__(self, other: object) -> Kernel:
         """Return the sum kernel ``k + other``.
 
@@ -503,6 +565,8 @@ class Kernel(ABC):
             return NotImplemented
         return SumKernel(self, other)
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __mul__(self, other: object) -> Kernel:
         """Return the product kernel ``k * other``.
 
@@ -515,6 +579,7 @@ class Kernel(ABC):
         return ProductKernel(self, other)
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
 def _squared_distance(x: Sequence[float], y: Sequence[float]) -> float:
     """Return ``||x - y||^2`` after checking the lengths agree.
 
@@ -555,6 +620,8 @@ class StationaryKernel(Kernel):
     signal_variance: float = 1.0
     length_scales: Vector = (1.0,)
 
+    @_equation("EQ-SUR-GP-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the kernel name and hyperparameters.
 
@@ -575,6 +642,8 @@ class StationaryKernel(Kernel):
             _require_positive(value, "length_scales")
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
     def log_parameters(self) -> Vector:
         """Return ``(log sigma_f^2, log ell_i...)``.
 
@@ -588,6 +657,8 @@ class StationaryKernel(Kernel):
         )
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names of the log parameters.
 
@@ -600,6 +671,8 @@ class StationaryKernel(Kernel):
             *(f"length_scale[{i}]" for i in range(len(self.length_scales))),
         )
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -618,6 +691,9 @@ class StationaryKernel(Kernel):
             self.name, math.exp(theta[0]), tuple(math.exp(v) for v in theta[1:])
         )
 
+    @_equation("EQ-SUR-GP-001")
+    @_equation("EQ-SUR-GP-002")
+    @_equation("EQ-SUR-GP-008")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -643,6 +719,8 @@ class StationaryKernel(Kernel):
         )
         return self.signal_variance * _correlation(self.name, squared)
 
+    @_equation("EQ-SUR-GP-004")
+    @_equation("EQ-SUR-GPX-001")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma_f^2, log ell_i...)``.
 
@@ -688,6 +766,8 @@ class PeriodicKernel(Kernel):
     length_scale: float = 1.0
     period: float = 1.0
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -703,6 +783,8 @@ class PeriodicKernel(Kernel):
         _require_positive(self.period, "period")
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def log_parameters(self) -> Vector:
         """Return ``(log sigma^2, log ell, log p)``.
 
@@ -717,6 +799,8 @@ class PeriodicKernel(Kernel):
         )
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
@@ -726,6 +810,8 @@ class PeriodicKernel(Kernel):
         """
         return ("signal_variance", "length_scale", "period")
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -742,6 +828,8 @@ class PeriodicKernel(Kernel):
         theta = _check_theta(log_parameters, 3)
         return PeriodicKernel(*(math.exp(v) for v in theta))
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -761,6 +849,7 @@ class PeriodicKernel(Kernel):
             -2.0 * math.sin(u) ** 2 / self.length_scale**2
         )
 
+    @_equation("EQ-SUR-GPX-002")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log p)``.
 
@@ -807,6 +896,8 @@ class RationalQuadraticKernel(Kernel):
     length_scale: float = 1.0
     alpha: float = 1.0
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -822,6 +913,8 @@ class RationalQuadraticKernel(Kernel):
         _require_positive(self.alpha, "alpha")
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def log_parameters(self) -> Vector:
         """Return ``(log sigma^2, log ell, log alpha)``.
 
@@ -836,6 +929,8 @@ class RationalQuadraticKernel(Kernel):
         )
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
@@ -845,6 +940,8 @@ class RationalQuadraticKernel(Kernel):
         """
         return ("signal_variance", "length_scale", "alpha")
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -861,6 +958,14 @@ class RationalQuadraticKernel(Kernel):
         theta = _check_theta(log_parameters, 3)
         return RationalQuadraticKernel(*(math.exp(v) for v in theta))
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 4, Eq. (4.19)",
+        review="equation_read",
+        relation="background",
+        note="Rational-quadratic covariance shape.",
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -878,6 +983,7 @@ class RationalQuadraticKernel(Kernel):
         w = _squared_distance(x, y) / (2.0 * self.alpha * self.length_scale**2)
         return self.signal_variance * math.exp(-self.alpha * math.log1p(w))
 
+    @_equation("EQ-SUR-GPX-002")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log alpha)``.
 
@@ -920,6 +1026,8 @@ class LinearKernel(Kernel):
     bias_variance: float = 1.0
     slope_variance: float = 1.0
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -934,6 +1042,8 @@ class LinearKernel(Kernel):
         _require_positive(self.slope_variance, "slope_variance")
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def log_parameters(self) -> Vector:
         """Return ``(log b, log v)``.
 
@@ -944,6 +1054,8 @@ class LinearKernel(Kernel):
         return (math.log(self.bias_variance), math.log(self.slope_variance))
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
@@ -953,6 +1065,8 @@ class LinearKernel(Kernel):
         """
         return ("bias_variance", "slope_variance")
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -969,6 +1083,8 @@ class LinearKernel(Kernel):
         theta = _check_theta(log_parameters, 2)
         return LinearKernel(*(math.exp(v) for v in theta))
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -991,6 +1107,7 @@ class LinearKernel(Kernel):
         dot = math.fsum(a * b for a, b in zip(x, y, strict=True))
         return self.bias_variance + self.slope_variance * dot
 
+    @_equation("EQ-SUR-GPX-002")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log b, log v)``.
 
@@ -1029,6 +1146,8 @@ class WhiteKernel(Kernel):
 
     variance: float = 1.0
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the variance.
 
@@ -1042,6 +1161,8 @@ class WhiteKernel(Kernel):
         _require_positive(self.variance, "variance")
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def log_parameters(self) -> Vector:
         """Return ``(log sigma_n^2,)``.
 
@@ -1052,6 +1173,8 @@ class WhiteKernel(Kernel):
         return (math.log(self.variance),)
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the parameter names.
 
@@ -1061,6 +1184,8 @@ class WhiteKernel(Kernel):
         """
         return ("noise_variance",)
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with a new log variance.
 
@@ -1077,6 +1202,8 @@ class WhiteKernel(Kernel):
         theta = _check_theta(log_parameters, 1)
         return WhiteKernel(math.exp(theta[0]))
 
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return the latent covariance, which is zero.
 
@@ -1093,6 +1220,7 @@ class WhiteKernel(Kernel):
         """
         return 0.0
 
+    @_equation("EQ-SUR-GPX-002")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return the latent-covariance gradient, which is zero.
 
@@ -1110,6 +1238,8 @@ class WhiteKernel(Kernel):
         return (0.0,)
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance(self) -> float:
         """Return ``sigma_n^2``.
 
@@ -1120,6 +1250,8 @@ class WhiteKernel(Kernel):
         return self.variance
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance_gradient(self) -> Vector:
         """Return ``d sigma_n^2 / d log sigma_n^2 = sigma_n^2``.
 
@@ -1130,6 +1262,8 @@ class WhiteKernel(Kernel):
         return (self.variance,)
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def has_white(self) -> bool:
         """Return ``True``.
 
@@ -1162,6 +1296,8 @@ class SumKernel(Kernel):
     left: Kernel
     right: Kernel
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the operands.
 
@@ -1176,6 +1312,8 @@ class SumKernel(Kernel):
             raise TypeError("operands must be Kernel instances")
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def log_parameters(self) -> Vector:
         """Return the concatenated log parameters.
 
@@ -1186,6 +1324,8 @@ class SumKernel(Kernel):
         return self.left.log_parameters + self.right.log_parameters
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names, prefixed by operand (``left.`` / ``right.``).
 
@@ -1197,6 +1337,8 @@ class SumKernel(Kernel):
             f"right.{n}" for n in self.right.parameter_names
         )
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the sum with new log parameters.
 
@@ -1217,6 +1359,8 @@ class SumKernel(Kernel):
             self.right.with_log_parameters(theta[cut:]),
         )
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k_1(x, y) + k_2(x, y)``.
 
@@ -1233,6 +1377,7 @@ class SumKernel(Kernel):
         """
         return self.left.evaluate(x, y) + self.right.evaluate(x, y)
 
+    @_equation("EQ-SUR-GPX-001")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return the concatenated parameter gradients.
 
@@ -1250,6 +1395,8 @@ class SumKernel(Kernel):
         return self.left.gradient(x, y) + self.right.gradient(x, y)
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance(self) -> float:
         """Return the sum of the operands' white variances.
 
@@ -1260,6 +1407,8 @@ class SumKernel(Kernel):
         return self.left.diagonal_variance + self.right.diagonal_variance
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def diagonal_variance_gradient(self) -> Vector:
         """Return the concatenated white-variance gradients.
 
@@ -1272,6 +1421,8 @@ class SumKernel(Kernel):
         )
 
     @property
+    @_equation("EQ-SUR-GPX-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def has_white(self) -> bool:
         """Return whether either operand is white.
 
@@ -1305,6 +1456,8 @@ class ProductKernel(Kernel):
     left: Kernel
     right: Kernel
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the operands.
 
@@ -1322,6 +1475,8 @@ class ProductKernel(Kernel):
             raise ValueError("a WhiteKernel cannot be a factor of a product")
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def log_parameters(self) -> Vector:
         """Return the concatenated log parameters.
 
@@ -1332,6 +1487,8 @@ class ProductKernel(Kernel):
         return self.left.log_parameters + self.right.log_parameters
 
     @property
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names, prefixed by operand (``left.`` / ``right.``).
 
@@ -1343,6 +1500,8 @@ class ProductKernel(Kernel):
             f"right.{n}" for n in self.right.parameter_names
         )
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the product with new log parameters.
 
@@ -1363,6 +1522,8 @@ class ProductKernel(Kernel):
             self.right.with_log_parameters(theta[cut:]),
         )
 
+    @_equation("EQ-SUR-GPX-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k_1(x, y) k_2(x, y)``.
 
@@ -1379,6 +1540,7 @@ class ProductKernel(Kernel):
         """
         return self.left.evaluate(x, y) * self.right.evaluate(x, y)
 
+    @_equation("EQ-SUR-GPX-001")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return the product-rule gradient.
 
@@ -1405,6 +1567,14 @@ class ProductKernel(Kernel):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-GPX-003")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 2, Eq. (2.30); Chapter 5, Eq. (5.9)",
+    review="equation_read",
+    relation="background",
+    note="Composite-kernel likelihood and the trace gradient.",
+)
 def _kernel_marginal(
     kernel: Kernel,
     x: Sequence[Vector],
@@ -1495,6 +1665,12 @@ class KernelGaussianProcess:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _alpha: Vector = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPX-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Factorize the training matrix once and record its condition number.
 
@@ -1520,6 +1696,7 @@ class KernelGaussianProcess:
         )
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
     def ill_conditioned(self) -> bool:
         """Return whether ``cond_1(K) > 1e12`` (predictions carry rounding noise).
 
@@ -1529,6 +1706,14 @@ class KernelGaussianProcess:
         """
         return self.condition_number > _CONDITION_LIMIT
 
+    @_equation("EQ-SUR-GPX-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2, Algorithm 2.1, lines 4-6",
+        review="equation_read",
+        relation="background",
+        note="Prediction at a test point using a fitted kernel.",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1567,6 +1752,14 @@ class KernelGaussianProcess:
             variance += self.nugget + self.kernel.diagonal_variance
         return mean, max(variance, 0.0)
 
+    @_equation("EQ-SUR-GPX-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2, Algorithm 2.1, line 4",
+        review="equation_read",
+        relation="background",
+        note="Posterior predictive mean.",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at one input.
 
@@ -1586,6 +1779,27 @@ class KernelGaussianProcess:
         return self.predict_with_variance(x)[0]
 
 
+@_equation("EQ-SUR-GPX-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the quasi-Newton optimization stage. Composite kernels and "
+        "type-II likelihood are separate."
+    ),
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.1, Eqs. (5.8)-(5.9); Section 4.2.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the optimization objective and kernel composition rules for the "
+        "underlying GP fit."
+    ),
+)
 def fit_kernel_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1765,6 +1979,8 @@ def fit_kernel_gp(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-GPX-004")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
 def _phi_derivatives(name: str, squared: float) -> tuple[float, float, float]:
     """Return ``phi, dphi/dq, d2phi/dq2`` of the unit kernel at ``q = r^2``.
 
@@ -1826,6 +2042,18 @@ class DerivativeKernelBlocks:
     hessian: tuple[Vector, ...]
 
 
+@_equation("EQ-SUR-GPX-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.4, Eq. (9.1)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Differentiates the covariance in one or both inputs to obtain "
+        "value-gradient and gradient-gradient blocks."
+    ),
+)
+@_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
 def derivative_kernel_blocks(
     kernel: str,
     x: Sequence[float],
@@ -1893,6 +2121,8 @@ def derivative_kernel_blocks(
     )
 
 
+@_equation("EQ-SUR-GPX-004")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
 def _block_entry(blocks: DerivativeKernelBlocks, row: int, column: int) -> float:
     """Return ``cov`` of component ``row`` at ``x`` and ``column`` at ``y``.
 
@@ -1933,6 +2163,7 @@ class GradientPrediction:
     variances: Vector
 
 
+@_equation("EQ-SUR-GPX-005")
 def _groups(
     f_points: Sequence[Vector], g_points: Sequence[Vector], dimension: int
 ) -> list[tuple[Vector, tuple[int, ...], int]]:
@@ -1956,6 +2187,9 @@ def _groups(
     return groups
 
 
+@_equation("EQ-SUR-GPX-005")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
+@_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
 def _joint_matrix(
     kernel: str,
     scales: Vector,
@@ -2034,6 +2268,8 @@ class DerivativeGaussianProcess:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _alpha: Vector = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPX-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
     def __post_init__(self) -> None:
         """Factorize the joint covariance once.
 
@@ -2065,6 +2301,8 @@ class DerivativeGaussianProcess:
             self, "condition_number", _condition(matrix, _precision(lower))
         )
 
+    @_equation("EQ-SUR-GPX-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
     def _joint_prediction(self, x: Vector) -> tuple[Vector, Matrix2]:
         """Return the posterior mean and covariance of ``(f(x), grad f(x))``.
 
@@ -2103,6 +2341,8 @@ class DerivativeGaussianProcess:
         ]
         return tuple(mean), covariance
 
+    @_equation("EQ-SUR-GPX-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the posterior mean and variance of ``f(x)``.
 
@@ -2125,6 +2365,8 @@ class DerivativeGaussianProcess:
         mean, covariance = self._joint_prediction(as_vector(x, name="x"))
         return mean[0], max(covariance[0][0], 0.0)
 
+    @_equation("EQ-SUR-GPX-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 9", relation="background")
     def predict_gradient(self, x: Sequence[float]) -> GradientPrediction:
         """Return the posterior mean and covariance of ``grad f(x)``.
 
@@ -2151,6 +2393,19 @@ class DerivativeGaussianProcess:
         )
 
 
+@_equation("EQ-SUR-GPX-004")
+@_equation("EQ-SUR-GPX-005")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.4, Eq. (9.1), p. 191",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives conditioning on value and partial-derivative observations with "
+        "separate diagonal noise contributions."
+    ),
+)
+@_source("REF-SOLAK-ETAL-2002", where=None, relation="background")
 def fit_derivative_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2305,6 +2560,17 @@ def fit_derivative_gp(
     return fitted
 
 
+@_equation("EQ-SUR-GPX-006")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.4, Eq. (9.1); Section 2.2, Eqs. (2.22)-(2.24)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Applies the covariance derivative identity and Gaussian conditioning "
+        "to the predictive gradient distribution."
+    ),
+)
 def gaussian_process_gradient(
     model: GaussianProcessRegression, points: Sequence[Sequence[float]]
 ) -> tuple[GradientPrediction, ...]:
@@ -2391,6 +2657,9 @@ def gaussian_process_gradient(
 SPARSE_METHODS = ("dtc", "fitc", "vfe")
 
 
+@_equation("EQ-SUR-GPX-007")
+@_source("REF-SNELSON-GHAHRAMANI-2006", where=None, relation="background")
+@_source("REF-TITSIAS-2009", where=None, relation="background")
 def select_inducing_points(
     points: Sequence[Sequence[float]],
     count: int,
@@ -2481,6 +2750,10 @@ def select_inducing_points(
     return tuple(centres)
 
 
+@_equation("EQ-SUR-GPX-007")
+@_equation("EQ-SUR-GPX-008")
+@_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
+@_source("REF-TITSIAS-2009", where=None, relation="background")
 def _sparse_terms(
     method: str,
     kernel: Kernel,
@@ -2610,6 +2883,8 @@ class SparseGaussianProcess:
     _lb: list[list[float]] = field(init=False, repr=False, compare=False)
     _u: list[float] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPX-009")
+    @_source("REF-TITSIAS-2009", where=None, relation="background")
     def __post_init__(self) -> None:
         """Recompute the factors of the sparse system once.
 
@@ -2639,6 +2914,9 @@ class SparseGaussianProcess:
         object.__setattr__(self, "_u", u)
         object.__setattr__(self, "inducing_condition", _condition(kmm, _precision(lm)))
 
+    @_equation("EQ-SUR-GPX-009")
+    @_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
+    @_source("REF-TITSIAS-2009", where=None, relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2669,6 +2947,8 @@ class SparseGaussianProcess:
             variance += self.noise_variance
         return self.output_mean + _sumprod(s, self._u), max(variance, 0.0)
 
+    @_equation("EQ-SUR-GPX-009")
+    @_source("REF-TITSIAS-2009", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at one input.
 
@@ -2685,6 +2965,13 @@ class SparseGaussianProcess:
         return self.predict_with_variance(x)[0]
 
 
+@_equation("EQ-SUR-GPX-007")
+@_equation("EQ-SUR-GPX-008")
+@_equation("EQ-SUR-GPX-009")
+@_equation("EQ-SUR-GPX-010")
+@_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
+@_source("REF-SNELSON-GHAHRAMANI-2006", where=None, relation="background")
+@_source("REF-TITSIAS-2009", where=None, relation="background")
 def fit_sparse_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2894,6 +3181,18 @@ class SparseGPCost:
     speedup: float
 
 
+@_equation("EQ-SUR-GPX-010")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 1.1 and 4.2, pp. 2-13, 159-169",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives dense matrix product and factorization operation counts used in "
+        "the model. Sparse GP complexity depends on the GP-specific steps."
+    ),
+)
+@_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
 def sparse_gp_cost(n: int, m: int, dimension: int = 1) -> SparseGPCost:
     """Return the leading-order cost model of exact versus sparse GP fitting.
 
@@ -2982,6 +3281,8 @@ class HeteroscedasticGaussianProcess:
     stop_reason: str
     log_likelihood_history: Vector
 
+    @_equation("EQ-SUR-GPX-011")
+    @_source("REF-KERSTING-ETAL-2007", where=None, relation="background")
     def noise_variance(self, x: Sequence[float]) -> float:
         """Return the estimated noise variance ``exp(r(x))`` at ``x``.
 
@@ -3000,6 +3301,8 @@ class HeteroscedasticGaussianProcess:
         """
         return math.exp(self.noise_model.predict(x))
 
+    @_equation("EQ-SUR-GPX-011")
+    @_source("REF-KERSTING-ETAL-2007", where=None, relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -3025,6 +3328,19 @@ class HeteroscedasticGaussianProcess:
         return mean, variance
 
 
+@_equation("EQ-SUR-GPX-011")
+@_source("REF-KERSTING-ETAL-2007", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.3, p. 191",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports placing a second GP on the log noise variance. The book "
+        "mentions the model and does not derive the alternating most-likely "
+        "routine."
+    ),
+)
 def fit_heteroscedastic_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -3188,6 +3504,8 @@ def fit_heteroscedastic_gp(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-GPX-012")
+@_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
 def _lmc_unpack(
     theta: Sequence[float],
     kernels: Sequence[Kernel],
@@ -3233,6 +3551,8 @@ def _lmc_unpack(
     return ks, ws, kappas, noises
 
 
+@_equation("EQ-SUR-GPX-012")
+@_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
 def _coregionalization(w: Sequence[Sequence[float]], kappa: Sequence[float]) -> Matrix2:
     """Return ``B = W W' + diag(kappa)``.
 
@@ -3250,6 +3570,9 @@ def _coregionalization(w: Sequence[Sequence[float]], kappa: Sequence[float]) -> 
     ]
 
 
+@_equation("EQ-SUR-GPX-012")
+@_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
 def _lmc_marginal(
     theta: Sequence[float],
     kernels: Sequence[Kernel],
@@ -3402,6 +3725,8 @@ class MultiOutputGaussianProcess:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _alpha: Vector = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPX-012")
+    @_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
     def __post_init__(self) -> None:
         """Factorize the joint kernel matrix once.
 
@@ -3442,6 +3767,8 @@ class MultiOutputGaussianProcess:
             self, "condition_number", _condition(matrix, _precision(lower))
         )
 
+    @_equation("EQ-SUR-GPX-012")
+    @_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
     def coregionalization_matrices(self) -> tuple[Matrix2, ...]:
         """Return ``B^r = W_r W_r' + diag(kappa_r)`` for every latent kernel.
 
@@ -3459,6 +3786,8 @@ class MultiOutputGaussianProcess:
             _coregionalization(w, kp) for w, kp in zip(self.w, self.kappa, strict=True)
         )
 
+    @_equation("EQ-SUR-GPX-012")
+    @_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
     def output_correlation(self, first: int, second: int) -> float:
         """Return the prior correlation of two outputs at one input.
 
@@ -3499,6 +3828,8 @@ class MultiOutputGaussianProcess:
             total[first][first] * total[second][second]
         )
 
+    @_equation("EQ-SUR-GPX-012")
+    @_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
     def predict_with_variance(
         self, output: int, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -3549,6 +3880,18 @@ class MultiOutputGaussianProcess:
         )
 
 
+@_equation("EQ-SUR-GPX-012")
+@_source("REF-ALVAREZ-ROSASCO-LAWRENCE-2012", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 9.1, p. 190; Section 5.4.1, Eq. (5.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports latent-output linear combinations and the Gaussian "
+        "marginal-likelihood objective. The ICM parameter optimizer is local."
+    ),
+)
 def fit_multi_output_gp(
     inputs: Sequence[Sequence[Sequence[float]]],
     values: Sequence[Sequence[float]],
@@ -3758,6 +4101,7 @@ def fit_multi_output_gp(
     return fitted
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _bounded_hits(
     theta: Sequence[float],
     names: Sequence[str],
@@ -3802,6 +4146,8 @@ class LinearDifferentialOperator:
 
     coefficients: Vector
 
+    @_equation("EQ-SUR-GPX-013")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the coefficients.
 
@@ -3817,6 +4163,8 @@ class LinearDifferentialOperator:
             raise ValueError("coefficients must be non-empty and not all zero")
 
     @classmethod
+    @_equation("EQ-SUR-GPX-013")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def derivative(cls) -> LinearDifferentialOperator:
         """Return ``L = d/dx``.
 
@@ -3830,6 +4178,8 @@ class LinearDifferentialOperator:
         return cls((0.0, 1.0))
 
     @classmethod
+    @_equation("EQ-SUR-GPX-013")
+    @_source("REF-RAISSI-ETAL-2017", where=None, relation="background")
     def helmholtz(cls, c: float) -> LinearDifferentialOperator:
         """Return ``L = d^2/dx^2 - c`` (Helmholtz / screened Poisson operator).
 
@@ -3845,6 +4195,8 @@ class LinearDifferentialOperator:
         """
         return cls((-require_finite_real(c, name="c"), 0.0, 1.0))
 
+    @_equation("EQ-SUR-GPX-013")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def apply(self, derivatives: Sequence[float]) -> float:
         """Return ``sum_m a_m u^(m)`` from the derivatives ``(u, u', u'', ...)``.
 
@@ -3868,6 +4220,8 @@ class LinearDifferentialOperator:
         )
 
 
+@_equation("EQ-SUR-GPX-013")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
 def _se_derivative(order: int, delta: float, scale: float, variance: float) -> float:
     """Return ``d^m/dDelta^m [s2 exp(-Delta^2/(2 ell^2))]`` for ``m = order``.
 
@@ -3892,6 +4246,9 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
     return variance * (-1.0 / scale) ** order * hermite * math.exp(-0.5 * t * t)
 
 
+@_equation("EQ-SUR-GPX-013")
+@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+@_source("REF-RAISSI-ETAL-2017", where=None, relation="background")
 def operator_covariances(
     operator: LinearDifferentialOperator,
     delta: float,
@@ -3987,6 +4344,8 @@ class OperatorGaussianProcess:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _alpha: Vector = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPX-014")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def __post_init__(self) -> None:
         """Factorize the joint covariance once.
 
@@ -4018,6 +4377,8 @@ class OperatorGaussianProcess:
             self, "condition_number", _condition(matrix, _precision(lower))
         )
 
+    @_equation("EQ-SUR-GPX-014")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def _cross(self, x: float, *, apply_operator: bool) -> tuple[Vector, float]:
         """Return the covariances of ``u(x)`` or ``Lu(x)`` with the data.
 
@@ -4052,6 +4413,8 @@ class OperatorGaussianProcess:
         )
         return tuple(cross), prior
 
+    @_equation("EQ-SUR-GPX-014")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def _predict(self, x: float, *, apply_operator: bool) -> tuple[float, float]:
         """Return the posterior mean and variance of ``u(x)`` or ``Lu(x)``.
 
@@ -4069,6 +4432,8 @@ class OperatorGaussianProcess:
             prior - _sumprod(whitened, whitened), 0.0
         )
 
+    @_equation("EQ-SUR-GPX-014")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def predict_with_variance(self, x: float) -> tuple[float, float]:
         """Return the posterior mean and variance of ``u(x)``.
 
@@ -4087,6 +4452,8 @@ class OperatorGaussianProcess:
         """
         return self._predict(x, apply_operator=False)
 
+    @_equation("EQ-SUR-GPX-014")
+    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
     def predict_operator_with_variance(self, x: float) -> tuple[float, float]:
         """Return the posterior mean and variance of ``(L u)(x)``.
 
@@ -4106,6 +4473,8 @@ class OperatorGaussianProcess:
         return self._predict(x, apply_operator=True)
 
 
+@_equation("EQ-SUR-GPX-014")
+@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
 def _operator_matrix(
     operator: LinearDifferentialOperator,
     operator_points: Sequence[float],
@@ -4146,6 +4515,10 @@ def _operator_matrix(
     return matrix
 
 
+@_equation("EQ-SUR-GPX-013")
+@_equation("EQ-SUR-GPX-014")
+@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+@_source("REF-RAISSI-ETAL-2017", where=None, relation="background")
 def fit_operator_gp(
     operator: LinearDifferentialOperator,
     operator_points: Sequence[float],

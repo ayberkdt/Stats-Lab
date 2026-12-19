@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import random
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-DES-094")
 def plain_normals(generator: random.Random, dimension: int) -> tuple[float, ...]:
     """Draw one standard normal vector from a ``random.Random``.
 

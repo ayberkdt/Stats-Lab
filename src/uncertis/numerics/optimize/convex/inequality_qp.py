@@ -101,6 +101,8 @@ from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _inf
 from uncertis.numerics._shared import matrix_norm_inf as _row_norm
@@ -138,6 +140,7 @@ _TIE = 1e-12
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vector:
     """Return ``A x`` with compensated sums.
 
@@ -148,6 +151,7 @@ def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vecto
     return tuple(_dot(row, vector) for row in matrix)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _rmatvec(
     rows: Sequence[Sequence[float]], weights: Sequence[float], size: int
 ) -> Vector:
@@ -168,6 +172,7 @@ def _rmatvec(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _frac_rows(rows: Sequence[Sequence[float | Fraction]]) -> list[list[Fraction]]:
     """Return the exact rational copy of a float (or rational) matrix.
 
@@ -178,6 +183,7 @@ def _frac_rows(rows: Sequence[Sequence[float | Fraction]]) -> list[list[Fraction
     return [[Fraction(v) for v in row] for row in rows]
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _frac_independent(rows: list[list[Fraction]]) -> list[int]:
     """Return the indices of a maximal linearly independent subset of rows.
 
@@ -202,6 +208,7 @@ def _frac_independent(rows: list[list[Fraction]]) -> list[int]:
     return chosen
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _frac_solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
     """Solve the nonsingular rational system ``a x = b`` exactly.
 
@@ -221,6 +228,7 @@ def _frac_solve(a: list[list[Fraction]], b: list[Fraction]) -> list[Fraction]:
     return [aug[i][size] / aug[i][i] for i in range(size)]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _project_on_null_space(
     rows: list[list[Fraction]], vector: list[Fraction]
 ) -> list[Fraction]:
@@ -312,6 +320,7 @@ class RecessionCertificate:
     base_point: tuple[Fraction, ...] | None = None
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _exact_rows(
     matrix: Sequence[Sequence[float]] | None, width: int
 ) -> list[list[Fraction]]:
@@ -326,6 +335,7 @@ def _exact_rows(
     return [[Fraction(v) for v in row] for row in matrix]
 
 
+@_equation("EQ-OPT-QP-002")
 def verify_infeasibility_certificate(
     equality_jacobian: Sequence[Sequence[float]] | None,
     equality_rhs: Sequence[float] | None,
@@ -387,6 +397,7 @@ def verify_infeasibility_certificate(
     return gap < 0
 
 
+@_equation("EQ-OPT-QP-002")
 def verify_recession_direction(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],
@@ -448,6 +459,7 @@ def verify_recession_direction(
     return sum((u * w for u, w in zip(q, d, strict=True)), Fraction(0)) < 0
 
 
+@_equation("EQ-OPT-QP-002")
 def _farkas_exact(
     ae: Matrix,
     be: Vector,
@@ -534,6 +546,7 @@ def _farkas_exact(
     return None
 
 
+@_equation("EQ-OPT-QP-002")
 def _recession_exact(
     h: Matrix,
     q: Vector,
@@ -662,6 +675,7 @@ class InequalityKKTResidual:
     lagrangian: float
 
     @property
+    @_equation("EQ-OPT-QP-002")
     def max_scaled(self) -> float:
         """Return the largest of the five scaled residuals.
 
@@ -678,6 +692,7 @@ class InequalityKKTResidual:
         )
 
 
+@_equation("EQ-OPT-QP-002")
 def _kkt(
     h: Matrix,
     q: Vector,
@@ -856,6 +871,7 @@ class _Face:
     reason: str = ""
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _null_basis(rows: Sequence[Vector], n: int) -> tuple[Vector, ...] | None:
     """Return an orthonormal basis of ``null(rows)`` or ``None`` if rank-deficient.
 
@@ -892,6 +908,8 @@ def _null_basis(rows: Sequence[Vector], n: int) -> tuple[Vector, ...] | None:
     return tuple(out)
 
 
+@_equation("EQ-OPT-QP-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.5", relation="background")
 def _face_step(
     h: Matrix, g: Vector, rows: Sequence[Vector], cfg: _Config, gscale: float
 ) -> _Face:
@@ -1035,6 +1053,7 @@ class _Outcome:
     events: list[tuple[str, int]] = field(default_factory=list)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _independent_of(rows: Sequence[Vector], new: Vector) -> bool:
     """Return whether ``new`` is linearly independent of ``rows`` (numerically).
 
@@ -1064,6 +1083,9 @@ def _independent_of(rows: Sequence[Vector], new: Vector) -> bool:
     return math.sqrt(math.fsum(a * a for a in v)) / norm0 > 1e-8
 
 
+@_equation("EQ-OPT-QP-002")
+@_source("REF-BLAND-1977", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.5", relation="background")
 def _run(
     h: Matrix,
     q: Vector,
@@ -1206,6 +1228,7 @@ def _run(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-OPT-QP-002")
 def box_constraint_rows(
     lower: Sequence[float | None] | None,
     upper: Sequence[float | None] | None,
@@ -1362,6 +1385,7 @@ class ConvexQPResult:
     bland_steps: int
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 5.1-5.2", relation="background")
 def _independent_rows(rows: Sequence[Vector]) -> bool:
     """Return whether the (unit-scaled) rows are linearly independent.
 
@@ -1381,6 +1405,7 @@ def _independent_rows(rows: Sequence[Vector]) -> bool:
     return not householder_qr(transpose(tuple(rows))).rank_deficient
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _exact_feasible_point(
     ae: Matrix,
     be: Vector,
@@ -1440,6 +1465,7 @@ def _exact_feasible_point(
     return None
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _least_norm_correction(rows: Matrix, rhs: Vector, x: Vector) -> Vector | None:
     """Return the point nearest to ``x`` with ``rows z = rhs``, or ``None``.
 
@@ -1469,6 +1495,7 @@ def _least_norm_correction(rows: Matrix, rhs: Vector, x: Vector) -> Vector | Non
     return z if final <= 1e-12 * scale else None
 
 
+@_equation("EQ-OPT-QP-001")
 def _reduced_spectrum(
     h: Matrix, rows: Sequence[Vector], n: int
 ) -> tuple[tuple[Vector, ...], Vector, Matrix] | None:
@@ -1495,6 +1522,8 @@ def _reduced_spectrum(
     return basis, values, vectors
 
 
+@_equation("EQ-OPT-QP-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.4", relation="background")
 def _solution_unique(
     h: Matrix,
     e_rows: Matrix,
@@ -1544,6 +1573,20 @@ def _solution_unique(
     return None
 
 
+@_equation("EQ-OPT-QP-001")
+@_equation("EQ-OPT-QP-002")
+@_source("REF-BLAND-1977", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.1 and Section 16.5, Algorithm 16.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the convex quadratic-program formulation and an inequality "
+        "active-set solution framework. The library has its own solver and "
+        "feasibility handling."
+    ),
+)
 def solve_convex_qp(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],
@@ -2185,6 +2228,7 @@ def solve_convex_qp(
     return finish("breakdown", outcome.reason, x=None, lam=None, nu=None)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _unscale_direction(direction: Vector) -> Vector:
     """Return the ray unchanged (variables are not scaled; rows only).
 
@@ -2195,6 +2239,7 @@ def _unscale_direction(direction: Vector) -> Vector:
     return direction
 
 
+@_equation("EQ-OPT-QP-002")
 def _stationarity_vector(
     h: Matrix,
     q: Vector,
@@ -2219,6 +2264,8 @@ def _stationarity_vector(
     )
 
 
+@_equation("EQ-OPT-QP-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.5", relation="background")
 def _phase_one(
     n: int,
     e_rows: Matrix,

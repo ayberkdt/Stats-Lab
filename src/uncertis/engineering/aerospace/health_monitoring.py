@@ -83,6 +83,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -153,6 +155,7 @@ _STATE_SIZE = 4
 # --------------------------------------------------------------------------
 
 
+@_source("REF-PAGE-1954", where=None, relation="background")
 def _series(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a non-empty tuple of finite reals.
 
@@ -245,6 +248,7 @@ class EnginePhmSpec:
     initial_rate_std: float = 6e-5
     initial_pressure_std: float = 5e-3
 
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the specification once.
 
@@ -282,6 +286,8 @@ class EnginePhmSpec:
             raise ValueError("gamma must exceed 1")
 
     @property
+    @_equation("EQ-AERO-LRE-001")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def ideal_characteristic_velocity(self) -> float:
         """Return the ideal ``c*`` (``eta = 1``) in m/s.
 
@@ -297,6 +303,8 @@ class EnginePhmSpec:
         )
 
     @property
+    @_equation("EQ-AERO-PHM-001")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def reference_pressure(self) -> float:
         """Return ``p_ref = c*_ideal mdot_nominal / A_t`` in Pa.
 
@@ -314,6 +322,7 @@ class EnginePhmSpec:
         )
 
     @property
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def pressure_coefficient(self) -> float:
         """Return the pressure-lag coefficient ``a = 1 - exp(-dt / tau_p)``.
 
@@ -324,6 +333,7 @@ class EnginePhmSpec:
         return -math.expm1(-self.step_seconds / self.pressure_time_constant)
 
     @property
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def flow_coefficient(self) -> float:
         """Return the flow-lag coefficient ``b = 1 - exp(-dt / tau_m)``.
 
@@ -334,6 +344,7 @@ class EnginePhmSpec:
         return -math.expm1(-self.step_seconds / self.flow_time_constant)
 
     @property
+    @_source("REF-KALMAN-1960", where=None, relation="background")
     def initial_mean(self) -> Vector:
         """Return the prior mean ``[eta0, 1, eta0, r0]``.
 
@@ -345,6 +356,7 @@ class EnginePhmSpec:
         return (eta, 1.0, eta, float(self.initial_rate))
 
     @property
+    @_source("REF-KALMAN-1960", where=None, relation="background")
     def initial_covariance(self) -> Matrix:
         """Return the diagonal prior covariance.
 
@@ -356,6 +368,7 @@ class EnginePhmSpec:
         return _diagonal((s, s, self.initial_eta_std**2, self.initial_rate_std**2))
 
     @property
+    @_source("REF-KALMAN-1960", where=None, relation="background")
     def process_covariance(self) -> Matrix:
         """Return the diagonal process covariance ``Q``.
 
@@ -373,6 +386,7 @@ class EnginePhmSpec:
         )
 
     @property
+    @_source("REF-KALMAN-1960", where=None, relation="background")
     def observation_covariance(self) -> Matrix:
         """Return the diagonal sensor covariance ``R``.
 
@@ -382,6 +396,7 @@ class EnginePhmSpec:
         """
         return _diagonal((self.pressure_noise_std**2, self.flow_noise_std**2))
 
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def pressure_pa(self, normalized_pressure: float) -> float:
         """Convert a normalised pressure to Pa.
 
@@ -398,6 +413,7 @@ class EnginePhmSpec:
         return normalized_pressure * self.reference_pressure
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _diagonal(values: Sequence[float]) -> Matrix:
     """Return a diagonal matrix as a tuple of row tuples.
 
@@ -417,6 +433,9 @@ def _diagonal(values: Sequence[float]) -> Matrix:
     )
 
 
+@_equation("EQ-AERO-PHM-001")
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _transition(spec: EnginePhmSpec, x: Sequence[float]) -> Vector:
     """Return the noise-free one-step map of the augmented state.
 
@@ -460,6 +479,7 @@ class StepFault:
     index: int
     size: float
 
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the fault.
 
@@ -494,6 +514,10 @@ class PlantSimulation:
     fault: StepFault | None
 
 
+@_equation("EQ-AERO-PHM-001")
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def simulate_plant(
     spec: EnginePhmSpec,
     steps: int,
@@ -569,6 +593,10 @@ def simulate_plant(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PHM-001")
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def augmented_model(spec: EnginePhmSpec) -> NonlinearStateSpace:
     """Return the augmented joint state-parameter model ``[p, m, eta, r]``.
 
@@ -680,6 +708,14 @@ def augmented_model(spec: EnginePhmSpec) -> NonlinearStateSpace:
     )
 
 
+@_equation("EQ-AERO-PHM-002")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)–(32)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def linear_special_case(spec: EnginePhmSpec) -> LinearGaussianStateSpace:
     """Return the linear-Gaussian model with the flow frozen at its command.
 
@@ -721,6 +757,9 @@ def linear_special_case(spec: EnginePhmSpec) -> LinearGaussianStateSpace:
     )
 
 
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def linear_as_nonlinear(model: LinearGaussianStateSpace) -> NonlinearStateSpace:
     """Wrap a linear-Gaussian model as a nonlinear model (same ``f``, ``h``).
 
@@ -783,6 +822,19 @@ def linear_as_nonlinear(model: LinearGaussianStateSpace) -> NonlinearStateSpace:
     )
 
 
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives background for Kalman covariance recursion. EKF and UKF "
+        "nonlinear approximations and the engine health model are separately "
+        "sourced."
+    ),
+)
 def estimate_health(
     spec: EnginePhmSpec,
     observations: Sequence[Sequence[float]],
@@ -822,6 +874,9 @@ def estimate_health(
     raise ValueError("method must be 'ekf' or 'ukf'")
 
 
+@_equation("EQ-AERO-PHM-003")
+@_source("REF-KALMAN-1960", where=None, relation="background")
+@_source("REF-PAGE-1954", where=None, relation="background")
 def normalized_innovations(
     result: KalmanFilterResult, *, channel: int = 0
 ) -> tuple[float, ...]:
@@ -863,6 +918,8 @@ def normalized_innovations(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PHM-003")
+@_source("REF-PAGE-1954", where=None, relation="background")
 def _cusum_series(
     z: Sequence[float], reference: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -921,6 +978,19 @@ class CusumResult:
     alarm_side: str | None
 
 
+@_equation("EQ-AERO-PHM-003")
+@_equation("EQ-AERO-PHM-004")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. No source "
+        "location for the two-sided reflected recursion was confirmed from the "
+        "cited paper."
+    ),
+)
 def cusum_monitor(
     z: Sequence[float], *, reference: float = 0.5, threshold: float = 5.0
 ) -> CusumResult:
@@ -968,6 +1038,19 @@ def cusum_monitor(
     return CusumResult(ups, los, k, h, alarm, side)
 
 
+@_equation("EQ-AERO-PHM-004")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The original "
+        "run-length context was not verified, and the implemented correction is "
+        "attributed separately to Siegmund."
+    ),
+)
+@_source("REF-SIEGMUND-1979", where=None, relation="background")
 def cusum_arl_siegmund(
     reference: float,
     threshold: float,
@@ -1041,6 +1124,19 @@ def cusum_arl_siegmund(
     return 1.0 / (1.0 / one_sided(mu) + 1.0 / one_sided(-mu))
 
 
+@_equation("EQ-AERO-PHM-004")
+@_source("REF-BROOK-EVANS-1972", where=None, relation="background")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The relation "
+        "between Page's run-length analysis and this Fredholm quadrature was "
+        "not verified."
+    ),
+)
 def cusum_arl_numerical(
     reference: float, threshold: float, *, shift: float = 0.0, cells: int = 120
 ) -> float:
@@ -1098,6 +1194,8 @@ def cusum_arl_numerical(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PHM-005")
+@_source("REF-PAGE-1954", where=None, relation="background")
 def _glr_series(z: Sequence[float], window: int) -> tuple[float, ...]:
     """Return the windowed GLR statistic at every sample.
 
@@ -1154,6 +1252,19 @@ class GlrResult:
     magnitude: float | None
 
 
+@_equation("EQ-AERO-PHM-005")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. There is no "
+        "verified passage for maximizing the Gaussian change likelihood ratio "
+        "over candidate onsets."
+    ),
+)
+@_source("REF-WILLSKY-JONES-1976", where=None, relation="background")
 def glr_mean_shift(
     z: Sequence[float], *, threshold: float, window: int = 40
 ) -> GlrResult:
@@ -1210,6 +1321,18 @@ def glr_mean_shift(
     return GlrResult(stat, h, m, alarm, n - best_length, shift)
 
 
+@_equation("EQ-AERO-PHM-005")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. There is no "
+        "verified passage for the finite-time union bound on this windowed GLR."
+    ),
+)
+@_source("REF-WILLSKY-JONES-1976", where=None, relation="background")
 def glr_false_alarm_bound(threshold: float, window: int, steps: int) -> float:
     """Return the union bound on a false GLR alarm within ``steps`` samples.
 
@@ -1246,6 +1369,7 @@ def glr_false_alarm_bound(threshold: float, window: int, steps: int) -> float:
 # --------------------------------------------------------------------------
 
 
+@_source("REF-PAGE-1954", where=None, relation="background")
 def _log_normal_cdf(x: float) -> float:
     """Return ``log Phi(x)`` accurately in the lower tail.
 
@@ -1268,6 +1392,9 @@ def _log_normal_cdf(x: float) -> float:
     )
 
 
+@_equation("EQ-AERO-PHM-006")
+@_source("REF-CHHIKARA-FOLKS-1989", where=None, relation="background")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def inverse_gaussian_cdf(t: float, mean: float, shape: float) -> float:
     """Return the cdf of the inverse Gaussian law ``IG(mean, shape)``.
 
@@ -1308,6 +1435,9 @@ def inverse_gaussian_cdf(t: float, mean: float, shape: float) -> float:
     return min(1.0, first + second)
 
 
+@_equation("EQ-AERO-PHM-006")
+@_source("REF-CHHIKARA-FOLKS-1989", where=None, relation="background")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def wiener_first_passage_cdf(
     t: float, distance: float, drift: float, volatility: float
 ) -> float:
@@ -1344,6 +1474,8 @@ def wiener_first_passage_cdf(
     return inverse_gaussian_cdf(t, d / mu, d * d / (s * s))
 
 
+@_equation("EQ-AERO-PHM-006")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def wiener_first_passage_quantile(
     probability: float, distance: float, drift: float, volatility: float
 ) -> float:
@@ -1378,6 +1510,8 @@ def wiener_first_passage_quantile(
     return _ig_quantile(p, d / mu, d * d / (s * s))
 
 
+@_equation("EQ-AERO-PHM-006")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def _ig_quantile(p: float, mean: float, shape: float) -> float:
     """Return the inverse Gaussian quantile by bracketing and bisection.
 
@@ -1419,6 +1553,8 @@ def _ig_quantile(p: float, mean: float, shape: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-AERO-PHM-006")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def sample_inverse_gaussian(
     generator: random.Random, mean: float, shape: float
 ) -> float:
@@ -1500,6 +1636,8 @@ class RulDistribution:
     rate_mean: float
 
     @property
+    @_equation("EQ-AERO-PHM-006")
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def plug_in_mean_seconds(self) -> float:
         """Return the point-estimate life ``(eta - threshold) / |r| dt``.
 
@@ -1518,6 +1656,8 @@ class RulDistribution:
         distance = self.eta_mean - self.failure_threshold
         return max(0.0, distance / -self.rate_mean * self.step_seconds)
 
+    @_equation("EQ-AERO-PHM-007")
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def cdf(self, seconds: float) -> float:
         """Return ``P(RUL <= seconds)`` (improper if some draws never fail).
 
@@ -1546,6 +1686,8 @@ class RulDistribution:
         )
         return self.already_failed + total / self.draws
 
+    @_equation("EQ-AERO-PHM-007")
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return the predictive quantile in seconds.
 
@@ -1593,6 +1735,8 @@ class RulDistribution:
                 break
         return 0.5 * (lo + hi) * self.step_seconds
 
+    @_equation("EQ-AERO-PHM-007")
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def interval(self, level: float = 0.9) -> tuple[float, float]:
         """Return the central predictive interval in seconds.
 
@@ -1618,6 +1762,19 @@ class RulDistribution:
         return self.quantile((1.0 - lv) / 2.0), self.quantile((1.0 + lv) / 2.0)
 
 
+@_equation("EQ-AERO-PHM-006")
+@_equation("EQ-AERO-PHM-007")
+@_source(
+    "REF-KALMAN-1960",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper does not establish the remaining-useful-life prediction or "
+        "failure threshold applied to the filtered belief."
+    ),
+)
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def predict_rul(
     spec: EnginePhmSpec,
     state: GaussianState,
@@ -1735,6 +1892,7 @@ class RulCalibration:
     runs: int
 
     @property
+    @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
     def within_band(self) -> bool:
         """Return whether every coverage is within its three-sigma band.
 
@@ -1748,6 +1906,8 @@ class RulCalibration:
         )
 
 
+@_equation("EQ-AERO-PHM-007")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def rul_calibration(
     pit_values: Sequence[float], levels: Sequence[float] = (0.5, 0.8, 0.9)
 ) -> RulCalibration:
@@ -1824,6 +1984,9 @@ class ConsistencyStudy:
     method: str
 
 
+@_equation("EQ-AERO-PHM-002")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def filter_consistency_study(
     spec: EnginePhmSpec,
     *,
@@ -1940,6 +2103,29 @@ class DetectionStudy:
     points: tuple[OperatingPoint, ...]
 
 
+@_equation("EQ-AERO-PHM-003")
+@_equation("EQ-AERO-PHM-005")
+@_source(
+    "REF-KALMAN-1960",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No false-alarm or delay experiment matching this implementation was "
+        "located in the linear filtering article."
+    ),
+)
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The source "
+        "support for the function's simulated false-alarm and detection-delay "
+        "comparison could not be established."
+    ),
+)
 def detection_operating_characteristic(
     spec: EnginePhmSpec,
     *,
@@ -2109,6 +2295,8 @@ class RulStudy:
     runs: int
 
 
+@_equation("EQ-AERO-PHM-007")
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def rul_coverage_study(
     spec: EnginePhmSpec,
     *,
@@ -2229,6 +2417,32 @@ class HealthAssessment:
     rul: RulDistribution
 
 
+@_equation("EQ-AERO-PHM-002")
+@_equation("EQ-AERO-PHM-003")
+@_equation("EQ-AERO-PHM-005")
+@_equation("EQ-AERO-PHM-007")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives linear state estimation background for the filtering component. "
+        "Detection, prognosis and the engine model are outside these equations."
+    ),
+)
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The original "
+        "CUSUM passage for this pipeline's detection stage could not be "
+        "verified."
+    ),
+)
+@_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 def assess_engine_health(
     spec: EnginePhmSpec,
     observations: Sequence[Sequence[float]],

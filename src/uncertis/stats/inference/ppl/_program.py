@@ -85,6 +85,8 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import Dual, GradientEvaluator, ReverseVariable, admath
 from uncertis.numerics.linalg import Vector, as_vector
@@ -138,6 +140,7 @@ structure; the trace cost of a chain grows with the square of its depth.
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-PPL-TRANSFORM-002")
 def _softplus(t: float) -> float:
     """Return ``log(1 + exp(t))`` without overflow (dual-transparent).
 
@@ -156,6 +159,7 @@ def _softplus(t: float) -> float:
     return cast(float, admath.log1p(admath.exp(t)))
 
 
+@_equation("EQ-PPL-TRANSFORM-002")
 def _sigmoid(t: float) -> float:
     """Return ``1 / (1 + exp(-t))`` without overflow (dual-transparent).
 
@@ -196,6 +200,11 @@ class Bijection:
     lower: float | None = None
     upper: float | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Check that the bounds agree with the bijection family.
 
@@ -217,6 +226,9 @@ class Bijection:
             if not self.lower < self.upper:
                 raise ValueError("interval bijection needs lower < upper")
 
+    @_equation("EQ-PPL-TRANSFORM-001")
+    @_equation("EQ-PPL-TRANSFORM-002")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def forward(self, u: float) -> float:
         """Map an unconstrained value to the support.
 
@@ -247,6 +259,9 @@ class Bijection:
         assert self.lower is not None and self.upper is not None
         return self.lower + (self.upper - self.lower) * _sigmoid(u)
 
+    @_equation("EQ-PPL-TRANSFORM-001")
+    @_equation("EQ-PPL-TRANSFORM-002")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def log_abs_det_jacobian(self, u: float) -> float:
         """Return ``log |dT/du|`` at ``u``.
 
@@ -271,6 +286,9 @@ class Bijection:
         assert self.lower is not None and self.upper is not None
         return math.log(self.upper - self.lower) - _softplus(u) - _softplus(-u)
 
+    @_equation("EQ-PPL-TRANSFORM-001")
+    @_equation("EQ-PPL-TRANSFORM-002")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def inverse(self, x: float) -> float:
         """Map a value in the interior of the support to ``R``.
 
@@ -307,6 +325,11 @@ class Bijection:
             raise ValueError("value must lie strictly inside the interval")
         return math.log(x - self.lower) - math.log(self.upper - x)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def label(self, name: str) -> str:
         """Return the name of the unconstrained coordinate of site ``name``.
 
@@ -335,6 +358,10 @@ _BIJECTIONS: dict[RealSupport, Bijection] = {}
 _CACHE_LIMIT = 4096
 
 
+@_equation("EQ-PPL-TRANSFORM-001")
+@_equation("EQ-PPL-TRANSFORM-002")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
 def bijection_for(support: object, *, site: str = "site") -> Bijection:
     """Choose the bijection to unconstrained space for an interval support.
 
@@ -392,6 +419,11 @@ def bijection_for(support: object, *, site: str = "site") -> Bijection:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _support_of(distribution: object, site: str) -> object:
     """Return ``distribution.support`` or raise a clear error.
 
@@ -408,6 +440,8 @@ def _support_of(distribution: object, site: str) -> object:
         ) from None
 
 
+@_equation("EQ-PPL-TRANSFORM-001")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
 def _site_bijection(distribution: object, site: str) -> Bijection:
     """Return the bijection for one latent element's distribution.
 
@@ -420,6 +454,8 @@ def _site_bijection(distribution: object, site: str) -> Bijection:
     return bijection_for(_support_of(distribution, site), site=site)
 
 
+@_equation("EQ-DIST-NORM-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 1", relation="background")
 def _log_density(distribution: Any, value: Any) -> float:
     """Return ``log_pdf`` (continuous) or ``log_pmf`` (discrete) at ``value``.
 
@@ -448,6 +484,7 @@ def _log_density(distribution: Any, value: Any) -> float:
     return float(result)
 
 
+@_source("REF-DEVROYE-1986", where="Chapter I", relation="background")
 def _draw(distribution: Any, generator: random.Random) -> Any:
     """Draw one value with a seed taken from ``generator``.
 
@@ -464,6 +501,11 @@ def _draw(distribution: Any, generator: random.Random) -> Any:
     return values[0]
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _elements(
     distribution: object, size: int | None, site: str
 ) -> tuple[int | None, tuple[Any, ...]]:
@@ -491,6 +533,11 @@ def _elements(
     return size, (distribution,) * size
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_shape(shape: object, site: str) -> int | None:
     """Validate a ``shape`` argument (``None`` or a positive integer).
 
@@ -509,6 +556,11 @@ def _checked_shape(shape: object, site: str) -> int | None:
     return shape
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _pack(values: Sequence[Any], size: int | None) -> Any:
     """Return a scalar for scalar sites and a tuple for vector sites.
 
@@ -519,6 +571,7 @@ def _pack(values: Sequence[Any], size: int | None) -> Any:
     return values[0] if size is None else tuple(values)
 
 
+@_equation("EQ-PPL-MARKOV-001")
 def _step_value(values: Sequence[Any]) -> Any:
     """Return the ``previous`` value of a Markov step from its site values.
 
@@ -532,6 +585,7 @@ def _step_value(values: Sequence[Any]) -> Any:
     return values[0] if len(values) == 1 else tuple(values)
 
 
+@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
 def elementwise(factory: Callable[..., object], *arguments: object) -> tuple[Any, ...]:
     """Build one distribution per element by broadcasting arguments.
 
@@ -628,6 +682,11 @@ class SiteInfo:
     markov: str | None = None
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def length(self) -> int:
         """Return the number of scalar elements (``1`` for a scalar site).
 
@@ -638,6 +697,7 @@ class SiteInfo:
         return 1 if self.size is None else self.size
 
     @property
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def free_length(self) -> int:
         """Return the number of unconstrained coordinates of a latent site.
 
@@ -654,6 +714,11 @@ class SiteInfo:
             return self.structure.free_size
         return self.length
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def flat_names(self, base: str | None = None) -> tuple[str, ...]:
         """Return element names ``name``, ``name[0], ...``, or ``name[i,j]``.
 
@@ -669,6 +734,11 @@ class SiteInfo:
         return tuple(f"{label}[{i}]" for i in range(self.size))
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def missing_data_message(site: str) -> str:
     """Return the error message for an observed site without data.
 
@@ -682,6 +752,11 @@ def missing_data_message(site: str) -> str:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_data(site: str, values: Sequence[object]) -> None:
     """Reject observed data that are not finite real numbers.
 
@@ -700,6 +775,11 @@ def _check_data(site: str, values: Sequence[object]) -> None:
             )
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _describe(parts: tuple[Any, ...], size: int | None) -> str:
     """Return a short description of a site's distribution(s).
 
@@ -739,6 +819,11 @@ class PseudoPrior:
     mean: tuple[float, ...]
     scale: tuple[float, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the moments.
 
@@ -758,6 +843,9 @@ class PseudoPrior:
         object.__setattr__(self, "mean", mean)
         object.__setattr__(self, "scale", scale)
 
+    @_equation("EQ-DIST-NORM-001")
+    @_equation("EQ-PPL-PSEUDO-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def log_density(self, u: Sequence[Any]) -> Any:
         """Return ``log q(u)`` (dual-transparent).
 
@@ -892,6 +980,11 @@ class ModelHandle:
         "values",
     )
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __init__(
         self,
         mode: Literal["trace", "density", "generate"],
@@ -956,6 +1049,7 @@ class ModelHandle:
         self.failed = False
 
     @property
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def _plate_path(self) -> tuple[str, ...]:
         """Return the names of the active plates, outermost first.
 
@@ -966,6 +1060,7 @@ class ModelHandle:
         return tuple(frame.name for frame in self._frames)
 
     @property
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def _plate_name(self) -> str | None:
         """Return the name of the innermost active plate, or ``None``.
 
@@ -976,6 +1071,7 @@ class ModelHandle:
         return self._frames[-1].name if self._frames else None
 
     @property
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def unconstrained(self) -> Vector:
         """Return the unconstrained vector of a ``density`` execution.
 
@@ -986,6 +1082,7 @@ class ModelHandle:
         return self._unconstrained
 
     @property
+    @_equation("EQ-PPL-MARKOV-001")
     def _markov_name(self) -> str | None:
         """Return the name of the enclosing Markov chain, or ``None``.
 
@@ -998,6 +1095,7 @@ class ModelHandle:
                 return frame.name
         return None
 
+    @_equation("EQ-PPL-LOCAL-001")
     def _branch_path(self) -> BranchPath:
         """Return the branch path of the current plate branches.
 
@@ -1015,6 +1113,7 @@ class ModelHandle:
             if not frame.markov and frame.enum is not None and frame.enum.sites
         )
 
+    @_equation("EQ-PPL-LOCAL-001")
     def _record(self, info: SiteInfo) -> None:
         """Append a site record and add it to the union of the traced sites.
 
@@ -1049,6 +1148,7 @@ class ModelHandle:
 
     # -- bookkeeping -------------------------------------------------------
 
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
     def add_conditions(self, data: Mapping[str, object]) -> None:
         """Register observed values by name; outer registrations win.
 
@@ -1062,6 +1162,11 @@ class ModelHandle:
         for name, value in data.items():
             self._conditioned.setdefault(name, value)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def _register(self, name: object) -> str:
         """Reject non-string and duplicate site names.
 
@@ -1077,6 +1182,14 @@ class ModelHandle:
         self._name_log.append(name)
         return name
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where='Section "The benefits of marginalization"',
+        relation="background",
+    )
     def _check_order(self, site: str, kind: str) -> None:
         """Check where a continuous latent or deterministic site is declared.
 
@@ -1115,6 +1228,7 @@ class ModelHandle:
         if self._global_seen:
             self.late_continuous = True
 
+    @_equation("EQ-PPL-LOCAL-001")
     def _branch_frame(self) -> _PlateFrame | None:
         """Return the frame whose enumerated terms receive the current terms.
 
@@ -1130,6 +1244,8 @@ class ModelHandle:
                 return frame
         return None
 
+    @_equation("EQ-PPL-JOINT-001")
+    @_equation("EQ-PPL-LOCAL-001")
     def _add_prior_terms(self, site: str, prior: Any, jacobian: Any) -> None:
         """Add a latent site's prior and log-Jacobian to the right accumulator.
 
@@ -1152,6 +1268,8 @@ class ModelHandle:
         if self.site_terms is not None:
             self.site_terms[site] = (prior, jacobian)
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-JOINT-001")
     def _add_likelihood(self, value: Any) -> None:
         """Add a likelihood term to the innermost active sink or the total.
 
@@ -1168,6 +1286,7 @@ class ModelHandle:
         else:
             self.log_likelihood += value
 
+    @_equation("EQ-PPL-ENUM-001")
     def _in_local_branch(self) -> bool:
         """Return whether a plate iteration is re-run for a further branch.
 
@@ -1180,6 +1299,8 @@ class ModelHandle:
             for frame in self._frames
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def _local_structure_error(self, name: str) -> ModelSpecificationError:
         """Return the error for sites that depend on a local discrete value.
 
@@ -1202,6 +1323,7 @@ class ModelHandle:
             "parameter values"
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
     def _check_layout(self, name: str, kind: SiteKind, size: int | None) -> None:
         """Compare a site with the traced structure.
 
@@ -1233,6 +1355,11 @@ class ModelHandle:
             )
         self._cursor += 1
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def finish(self) -> None:
         """Check that every traced site was visited.
 
@@ -1248,6 +1375,7 @@ class ModelHandle:
             )
 
     @property
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
     def conditioned_names(self) -> frozenset[str]:
         """Return the site names registered through :func:`condition`.
 
@@ -1259,6 +1387,22 @@ class ModelHandle:
 
     # -- public site declarations -----------------------------------------
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-ENUM-003")
+    @_equation("EQ-PPL-JOINT-001")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_equation("EQ-PPL-NONCENTERED-001")
+    @_equation("EQ-PPL-TRANSFORM-003")
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007", where=None, relation="background"
+    )
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Unit simplex"',
+        relation="background",
+    )
     def sample(
         self,
         name: str,
@@ -1378,6 +1522,12 @@ class ModelHandle:
         )
         return packed
 
+    @_equation("EQ-PPL-JOINT-001")
+    @_equation("EQ-PPL-NONCENTERED-001")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007", where=None, relation="background"
+    )
     def _latent_values(
         self,
         site: str,
@@ -1460,6 +1610,11 @@ class ModelHandle:
             self.site_terms[site] = (prior, jacobian)
         return values
 
+    @_equation("EQ-PPL-TRANSFORM-003")
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_equation("EQ-PPL-TRANSFORM-005")
+    @_equation("EQ-PPL-TRANSFORM-006")
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def _structured_site(
         self,
         site: str,
@@ -1544,6 +1699,13 @@ class ModelHandle:
         )
         return value
 
+    @_equation("EQ-DIST-MULT-001")
+    @_equation("EQ-PPL-ENUM-003")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where='Chapter "Latent Discrete Parameters"',
+        relation="background",
+    )
     def _discrete_law(
         self, site: str, distribution: object, shape: object
     ) -> tuple[tuple[Any, ...], int | None, tuple[Any, ...] | None]:
@@ -1588,6 +1750,10 @@ class ModelHandle:
             raise ModelSpecificationError(message)
         return scalar, None, None
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-ENUM-003")
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
+    @_source("REF-STAN-USERS-GUIDE-2-36", where=None, relation="background")
     def _discrete_site(
         self,
         site: str,
@@ -1711,6 +1877,11 @@ class ModelHandle:
         )
         return value
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-ENUM-004")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def plate(self, name: str, size: int) -> Iterator[int]:
         """Iterate over ``size`` conditionally independent replicates.
 
@@ -1760,6 +1931,12 @@ class ModelHandle:
         self._check_scope_name(name, size, "plate")
         return self._plate_iterations(name, size)
 
+    @_equation("EQ-PPL-MARKOV-001")
+    @_equation("EQ-PPL-MARKOV-002")
+    @_equation("EQ-PPL-MARKOV-003")
+    @_source("REF-BAUM-ETAL-1970", where=None, relation="background")
+    @_source("REF-CHIB-1996", where=None, relation="background")
+    @_source("REF-RABINER-1989", where=None, relation="background")
     def markov(self, name: str, size: int) -> Iterator[tuple[int, Any]]:
         """Iterate over the steps of a first-order Markov chain of discrete sites.
 
@@ -1820,6 +1997,11 @@ class ModelHandle:
             )
         return self._markov_steps(name, size)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check_scope_name(self, name: object, size: object, kind: str) -> None:
         """Validate the name and size of a plate or a Markov chain.
 
@@ -1839,6 +2021,9 @@ class ModelHandle:
                 f"{kind} {name!r} is nested in a plate of the same name"
             )
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-ENUM-004")
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def _plate_iterations(self, name: str, size: int) -> Iterator[int]:
         """Yield plate indices, enumerating local discrete sites when needed.
 
@@ -1861,6 +2046,7 @@ class ModelHandle:
             if frame in self._frames:
                 self._frames.remove(frame)
 
+    @_equation("EQ-PPL-ENUM-001")
     def _checkpoint(self) -> tuple[Any, ...]:
         """Return the state to restore before re-running a plate iteration.
 
@@ -1883,6 +2069,7 @@ class ModelHandle:
             tuple(frame.sink for frame in self._frames),
         )
 
+    @_equation("EQ-PPL-ENUM-001")
     def _restore(self, checkpoint: tuple[Any, ...]) -> None:
         """Rewind the handle to a checkpoint taken at an iteration start.
 
@@ -1906,6 +2093,8 @@ class ModelHandle:
             self._names.discard(registered)
         del self._name_log[names:]
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-LOCAL-001")
     def _traced_iteration(self, frame: _PlateFrame, index: int) -> Iterator[int]:
         """Trace every branch of one plate iteration.
 
@@ -1961,6 +2150,7 @@ class ModelHandle:
         frame.enum = None
         frame.seen = False
 
+    @_equation("EQ-PPL-LOCAL-001")
     def _branch_layout(self) -> tuple[SiteInfo, ...] | None:
         """Return the traced site sequence of the current branch, if recorded.
 
@@ -1972,6 +2162,8 @@ class ModelHandle:
             return None
         return self._branch_input.get(self._branch_path())
 
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def _pad_branches(
         self,
         totals: list[Any],
@@ -2009,6 +2201,9 @@ class ModelHandle:
             absent.append(frozenset(missing))
         return padded, tuple(absent), reference
 
+    @_equation("EQ-PPL-LOCAL-001")
+    @_equation("EQ-PPL-PSEUDO-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def _pseudo_prior_term(self, name: str, reference: tuple[Any, Any]) -> Any:
         """Return ``log q_s(u_s)`` of a padded site.
 
@@ -2023,6 +2218,10 @@ class ModelHandle:
         start = self._offsets[name]
         return tuned.log_density(self._unconstrained[start : start + len(tuned.mean)])
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_equation("EQ-PPL-ENUM-004")
+    @_equation("EQ-PPL-LOCAL-001")
+    @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
     def _enumerated_iteration(self, frame: _PlateFrame, index: int) -> Iterator[int]:
         """Run one plate iteration once per configuration of its discrete sites.
 
@@ -2117,6 +2316,8 @@ class ModelHandle:
             for name, value in reference.items():
                 enclosing.terms.setdefault(name, value)
 
+    @_equation("EQ-PPL-MARKOV-001")
+    @_source("REF-RABINER-1989", where=None, relation="background")
     def _markov_steps(self, name: str, size: int) -> Iterator[tuple[int, Any]]:
         """Yield the steps of a Markov chain, eliminating them in density mode.
 
@@ -2140,6 +2341,9 @@ class ModelHandle:
             if frame in self._frames:
                 self._frames.remove(frame)
 
+    @_equation("EQ-PPL-MARKOV-001")
+    @_source("REF-BAUM-ETAL-1970", where=None, relation="background")
+    @_source("REF-RABINER-1989", where=None, relation="background")
     def _eliminated_chain(
         self, frame: _PlateFrame, size: int
     ) -> Iterator[tuple[int, Any]]:
@@ -2251,6 +2455,8 @@ class ModelHandle:
             )
         self._add_likelihood(log_sum_exp(alpha))
 
+    @_equation("EQ-PPL-JOINT-001")
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
     def _observe_joint(
         self, site: str, distribution: Any, value: object, shape: object
     ) -> Any:
@@ -2315,6 +2521,10 @@ class ModelHandle:
         )
         return result
 
+    @_equation("EQ-PPL-JOINT-001")
+    @_equation("EQ-PPL-PREDICTIVE-001")
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
     def observe(
         self,
         name: str,
@@ -2426,6 +2636,7 @@ class ModelHandle:
         )
         return result
 
+    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
     def deterministic(self, name: str, value: object) -> Any:
         """Record a deterministic function of latent values.
 
@@ -2484,6 +2695,7 @@ class ModelHandle:
         return packed
 
 
+@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
 def condition(model: Model, data: Mapping[str, object]) -> Model:
     """Return a model in which the named sites are observed with ``data``.
 
@@ -2551,6 +2763,8 @@ class LogDensityTerms:
     values: dict[str, SiteValue]
 
     @property
+    @_equation("EQ-PPL-JOINT-001")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def total(self) -> float:
         """Return the joint log-density on the unconstrained scale.
 
@@ -2606,6 +2820,7 @@ class TracedStructure:
     enumerated: tuple[str, ...] = ()
 
     @property
+    @_equation("EQ-PPL-DYNAMIC-001")
     def names(self) -> tuple[str, ...]:
         """Return the names of the declared sites in execution order.
 
@@ -2616,6 +2831,7 @@ class TracedStructure:
         return tuple(site.name for site in self.sites)
 
 
+@_equation("EQ-PPL-DYNAMIC-001")
 def _signature(sites: Sequence[SiteInfo]) -> tuple[Any, ...]:
     """Return the structural fingerprint of a site sequence.
 
@@ -2631,6 +2847,11 @@ def _signature(sites: Sequence[SiteInfo]) -> tuple[Any, ...]:
     )
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _nan_value(site: SiteInfo) -> SiteValue:
     """Return a not-a-number value with the shape of a site.
 
@@ -2696,6 +2917,8 @@ class ModelIR:
         init=False, repr=False, compare=False
     )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-ENUM-001")
     def __post_init__(self) -> None:
         """Cache the configuration layouts, offsets, and reference structures.
 
@@ -2788,6 +3011,11 @@ class ModelIR:
 
     # -- structure ---------------------------------------------------------
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def _of_kind(self, kind: SiteKind) -> tuple[SiteInfo, ...]:
         """Return the sites of one kind in execution order.
 
@@ -2798,6 +3026,11 @@ class ModelIR:
         return tuple(site for site in self.sites if site.kind == kind)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def latent_sites(self) -> tuple[SiteInfo, ...]:
         """Return latent sites in execution order.
 
@@ -2808,6 +3041,11 @@ class ModelIR:
         return self._of_kind("latent")
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def observed_sites(self) -> tuple[SiteInfo, ...]:
         """Return observed sites in execution order.
 
@@ -2818,6 +3056,11 @@ class ModelIR:
         return self._of_kind("observed")
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def deterministic_sites(self) -> tuple[SiteInfo, ...]:
         """Return deterministic sites in execution order.
 
@@ -2828,6 +3071,12 @@ class ModelIR:
         return self._of_kind("deterministic")
 
     @property
+    @_equation("EQ-PPL-ENUM-001")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where='Section "The benefits of marginalization"',
+        relation="background",
+    )
     def discrete_sites(self) -> tuple[SiteInfo, ...]:
         """Return the marginalized discrete sites in execution order.
 
@@ -2838,6 +3087,8 @@ class ModelIR:
         return self._of_kind("discrete")
 
     @property
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def dynamic(self) -> bool:
         """Return whether the configurations declare different sites.
 
@@ -2848,6 +3099,7 @@ class ModelIR:
         return self._dynamic
 
     @property
+    @_equation("EQ-PPL-DYNAMIC-001")
     def per_configuration(self) -> bool:
         """Return whether the density is evaluated configuration by configuration.
 
@@ -2861,6 +3113,7 @@ class ModelIR:
         """
         return self._general
 
+    @_equation("EQ-PPL-DYNAMIC-001")
     def presence(self, name: str) -> frozenset[int]:
         """Return the indices of the structures that declare a site.
 
@@ -2875,6 +3128,7 @@ class ModelIR:
             raise KeyError(f"unknown site {name!r}")
         return self._presence[name]
 
+    @_equation("EQ-PPL-ENUM-001")
     def _global_configurations(self) -> tuple[tuple[int, ...], ...]:
         """Return the assignment of every traced global configuration.
 
@@ -2884,6 +3138,11 @@ class ModelIR:
         """
         return tuple(structure.assignment for structure in self.structures)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def site(self, name: str) -> SiteInfo:
         """Return the site called ``name``.
 
@@ -2900,6 +3159,7 @@ class ModelIR:
         raise KeyError(f"unknown site {name!r}")
 
     @property
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def dimension(self) -> int:
         """Return the dimension ``d`` of the unconstrained space.
 
@@ -2910,6 +3170,11 @@ class ModelIR:
         return sum(site.free_length for site in self.latent_sites)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def unconstrained_names(self) -> tuple[str, ...]:
         """Return coordinate names such as ``mu``, ``log(tau)``, ``theta_z[0]``.
 
@@ -2937,6 +3202,11 @@ class ModelIR:
         return tuple(names)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def value_sites(self) -> tuple[SiteInfo, ...]:
         """Return latent and deterministic sites (the reported quantities).
 
@@ -2947,6 +3217,11 @@ class ModelIR:
         return tuple(s for s in self.sites if s.kind in ("latent", "deterministic"))
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def constrained_names(self) -> tuple[str, ...]:
         """Return flat names of latent and deterministic elements.
 
@@ -2956,6 +3231,11 @@ class ModelIR:
         """
         return tuple(name for s in self.value_sites for name in s.flat_names())
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def observed_data(self, name: str) -> SiteValue:
         """Return the data of an observed site as floats.
 
@@ -2977,6 +3257,7 @@ class ModelIR:
 
     # -- evaluation --------------------------------------------------------
 
+    @_equation("EQ-PPL-JOINT-001")
     def _density_handle(
         self,
         u: Sequence[float],
@@ -3013,6 +3294,7 @@ class ModelIR:
             pseudo_priors=self._tuned,
         )
 
+    @_equation("EQ-PPL-JOINT-001")
     def _run_density(
         self,
         u: Sequence[float],
@@ -3036,6 +3318,12 @@ class ModelIR:
         handle.finish()
         return handle
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where='Section "The benefits of marginalization"',
+        relation="background",
+    )
     def _enumerated_terms(
         self, u: Sequence[float]
     ) -> tuple[ModelHandle, Any]:
@@ -3059,6 +3347,7 @@ class ModelIR:
         assert first is not None
         return first, log_sum_exp(terms)
 
+    @_equation("EQ-PPL-DYNAMIC-001")
     def _configuration_handles(
         self, u: Sequence[float], *, record: bool = False, strict: bool = False
     ) -> list[ModelHandle]:
@@ -3089,6 +3378,9 @@ class ModelIR:
             handles.append(handle)
         return handles
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-PSEUDO-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def _padding(
         self, handles: Sequence[ModelHandle], configuration: int
     ) -> tuple[Any, Any] | None:
@@ -3126,6 +3418,8 @@ class ModelIR:
             jacobian = jacobian + site_jacobian
         return prior, jacobian
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
     def _configuration_totals(self, handles: Sequence[ModelHandle]) -> list[Any]:
         """Return ``log p_c(u)`` of every configuration, padding included.
 
@@ -3148,6 +3442,7 @@ class ModelIR:
             totals.append(total + padding[0] + padding[1])
         return totals
 
+    @_equation("EQ-PPL-DYNAMIC-001")
     def _structure_values(
         self, handles: Sequence[ModelHandle], configuration: int
     ) -> dict[str, SiteValue]:
@@ -3175,6 +3470,7 @@ class ModelIR:
                 result[site.name] = _nan_value(site)
         return result
 
+    @_equation("EQ-PPL-ENUM-002")
     def _conditional_from(
         self,
         handles: Sequence[ModelHandle],
@@ -3201,6 +3497,17 @@ class ModelIR:
             groups,
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-ENUM-002")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def recovery_record(
         self, u: Sequence[float]
     ) -> tuple[DiscreteConditional, list[dict[str, SiteValue]]]:
@@ -3240,6 +3547,16 @@ class ModelIR:
         ]
         return self._conditional_from(handles, totals), values_per_structure
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-ENUM-002")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def discrete_conditional(self, u: Sequence[float]) -> DiscreteConditional:
         """Return the exact conditional law of the discrete sites at ``u``.
 
@@ -3280,6 +3597,9 @@ class ModelIR:
             handles_.append(handle)
         return self._conditional_from(handles_, weights)
 
+    @_equation("EQ-PPL-MARKOV-003")
+    @_source("REF-RABINER-1989", where=None, relation="background")
+    @_source("REF-VITERBI-1967", where=None, relation="background")
     def most_probable_discrete(self, u: Sequence[float]) -> dict[str, Any]:
         """Return the jointly most probable values of the discrete sites at ``u``.
 
@@ -3308,6 +3628,9 @@ class ModelIR:
         """
         return most_probable(self.discrete_conditional(u))
 
+    @_equation("EQ-PPL-PSEUDO-001")
+    @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
+    @_source("REF-GODSILL-2001", where=None, relation="background")
     def with_pseudo_priors(self, pseudo_priors: Mapping[str, PseudoPrior]) -> ModelIR:
         """Return the same program with tuned pseudo-priors for padded sites.
 
@@ -3340,6 +3663,7 @@ class ModelIR:
             tuple((name, pseudo_priors[name]) for name in sorted(pseudo_priors)),
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
     def _best_configuration(self, totals: Sequence[Any]) -> int:
         """Return the index of the configuration with the largest weight.
 
@@ -3351,6 +3675,9 @@ class ModelIR:
         finite = [v if not math.isnan(v) else -math.inf for v in values]
         return max(range(len(finite)), key=finite.__getitem__)
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-JOINT-001")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def terms(self, u: Sequence[float]) -> LogDensityTerms:
         """Return the prior, likelihood, and Jacobian terms at ``u``.
 
@@ -3410,6 +3737,10 @@ class ModelIR:
             dict(handle.values),
         )
 
+    @_equation("EQ-PPL-DYNAMIC-001")
+    @_equation("EQ-PPL-JOINT-001")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return the joint log-density on the unconstrained scale.
 
@@ -3467,6 +3798,11 @@ class ModelIR:
             return -math.inf
         return total
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def gradient(
         self,
         u: Sequence[float],
@@ -3514,6 +3850,10 @@ class ModelIR:
             point
         )
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient_evaluator(
         self, method: object = "auto", *, relative_step: float = 1e-6
     ) -> GradientEvaluator:
@@ -3562,6 +3902,8 @@ class ModelIR:
             finite_difference=finite_difference,
         )
 
+    @_equation("EQ-PPL-TRANSFORM-001")
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def constrain(self, u: Sequence[float]) -> dict[str, SiteValue]:
         """Map an unconstrained vector to named latent and deterministic values.
 
@@ -3585,6 +3927,11 @@ class ModelIR:
             return self._structure_values(handles, best)
         return dict(self._run_density(u).values)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def flat_constrained(self, u: Sequence[float]) -> Vector:
         """Return constrained values flattened in :attr:`constrained_names` order.
 
@@ -3594,6 +3941,11 @@ class ModelIR:
         """
         return flatten(self.constrain(u), self.value_sites)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def unflatten(self, flat: Sequence[float]) -> dict[str, SiteValue]:
         """Invert :meth:`flat_constrained` into named values.
 
@@ -3629,6 +3981,7 @@ class ModelIR:
             offset += site.length
         return result
 
+    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     def initial_point(self, stream: RandomStream, *, radius: float = 2.0) -> Vector:
         """Draw a starting point with finite log-density.
 
@@ -3667,6 +4020,7 @@ class ModelIR:
         )
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def ppl_gradient_option(option: object) -> object:
     """Map the PPL gradient option to the engine option.
 
@@ -3689,6 +4043,11 @@ def ppl_gradient_option(option: object) -> object:
     return option
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def flatten(values: Mapping[str, SiteValue], sites: Sequence[SiteInfo]) -> Vector:
     """Flatten named site values in the order of ``sites``.
 
@@ -3708,6 +4067,7 @@ def flatten(values: Mapping[str, SiteValue], sites: Sequence[SiteInfo]) -> Vecto
     return tuple(flat)
 
 
+@_equation("EQ-PPL-DYNAMIC-001")
 def _compatible(first: SiteInfo, other: SiteInfo) -> bool:
     """Return whether two traced records of one site name agree structurally.
 
@@ -3723,6 +4083,8 @@ def _compatible(first: SiteInfo, other: SiteInfo) -> bool:
     ) and (first.kind != "discrete" or first.enumeration == other.enumeration)
 
 
+@_equation("EQ-PPL-DYNAMIC-001")
+@_equation("EQ-PPL-ENUM-001")
 def _next_prefix(choices: Sequence[tuple[str, tuple[Any, ...], int]]) -> tuple[
     int, ...
 ] | None:
@@ -3745,6 +4107,11 @@ def _next_prefix(choices: Sequence[tuple[str, tuple[Any, ...], int]]) -> tuple[
     return None
 
 
+@_equation("EQ-PPL-DYNAMIC-001")
+@_equation("EQ-PPL-LOCAL-001")
+@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+@_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
+@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
 def trace(model: Model) -> ModelIR:
     """Execute a model and return its intermediate representation.
 

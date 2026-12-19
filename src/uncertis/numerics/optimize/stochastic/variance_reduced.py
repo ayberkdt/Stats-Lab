@@ -94,6 +94,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core._checks import strict_positive_real as _positive_real
 from uncertis.core.random_streams import RandomStream
@@ -205,6 +207,7 @@ class _NonFiniteComponent(Exception):
 
     """
 
+    @_equation("EQ-OPT-VR-001")
     def __init__(self, sample_id: int) -> None:
         """Store the identifier of the failing component.
 
@@ -239,6 +242,7 @@ class _ExactSum:
 
     __slots__ = ("partials",)
 
+    @_equation("EQ-OPT-VR-001")
     def __init__(self) -> None:
         """Start with the empty sum.
 
@@ -248,6 +252,7 @@ class _ExactSum:
         """
         self.partials: list[float] = []
 
+    @_equation("EQ-OPT-VR-001")
     def add(self, value: float) -> None:
         """Add one finite float exactly.
 
@@ -271,6 +276,7 @@ class _ExactSum:
             x = high
         self.partials[i:] = [x]
 
+    @_equation("EQ-OPT-VR-001")
     def value(self) -> float:
         """Return the correctly rounded value of the sum.
 
@@ -284,6 +290,11 @@ class _ExactSum:
         return math.fsum(self.partials)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _start_vector(x0: Sequence[float]) -> list[float]:
     """Return a non-empty finite start as a list of floats.
 
@@ -307,6 +318,7 @@ def _start_vector(x0: Sequence[float]) -> list[float]:
     return out
 
 
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def _resolve_stream(seed: int | RandomStream) -> RandomStream:
     """Return ``seed`` as a stream.
 
@@ -323,6 +335,7 @@ def _resolve_stream(seed: int | RandomStream) -> RandomStream:
     return seed if isinstance(seed, RandomStream) else RandomStream(seed)
 
 
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def sample_ids(
     n: int,
     seed: int | RandomStream,
@@ -373,6 +386,7 @@ def sample_ids(
     return tuple(out)
 
 
+@_equation("EQ-OPT-SGD-001")
 def uniform_component_objective(
     component: ComponentFunction, n: int
 ) -> StochasticObjective:
@@ -424,6 +438,7 @@ class _Run:
 
     """
 
+    @_equation("EQ-OPT-VR-001")
     def __init__(
         self,
         component: ComponentFunction,
@@ -461,6 +476,7 @@ class _Run:
         self.objective: list[float] = []
         self.mapping: list[float] = []
 
+    @_equation("EQ-OPT-VR-001")
     def evaluate(
         self, x: Sequence[float], index: int, *, monitoring: bool = False
     ) -> tuple[float, list[float]]:
@@ -495,6 +511,7 @@ class _Run:
             raise _NonFiniteComponent(index)
         return loss, gradient
 
+    @_equation("EQ-OPT-VR-001")
     def full_pass(
         self,
         x: Sequence[float],
@@ -532,6 +549,7 @@ class _Run:
             self.full_calls += self.n
         return loss_sum.value() / self.n, [acc.value() / self.n for acc in grad_sums]
 
+    @_equation("EQ-OPT-SGD-002")
     def mapping_norm(self, x: Sequence[float], gradient: Sequence[float]) -> float:
         """Return the norm of the (box) gradient mapping with step 1.
 
@@ -544,6 +562,7 @@ class _Run:
         lower, upper = self.bounds
         return math.hypot(*box_gradient_mapping(x, gradient, lower, upper, step=1.0))
 
+    @_equation("EQ-OPT-SGD-002")
     def record(
         self, x: Sequence[float], loss: float, gradient: Sequence[float]
     ) -> bool:
@@ -558,6 +577,7 @@ class _Run:
         self.mapping.append(norm)
         return self.tolerance is not None and norm <= self.tolerance
 
+    @_equation("EQ-OPT-VR-001")
     def step(self, point: Sequence[float], direction: Sequence[float]) -> list[float]:
         """Return ``P(point - direction)`` and count a moved projection.
 
@@ -580,6 +600,7 @@ class _Run:
             self.projected += 1
         return moved
 
+    @_equation("EQ-OPT-VR-001")
     def commit(self, epoch: int, index: int, payload: Any) -> None:
         """Record one completed inner step and keep what is needed to undo it.
 
@@ -604,6 +625,7 @@ class _Run:
             self.ids.append(index)
         self.iterations += 1
 
+    @_equation("EQ-OPT-VR-001")
     def rollback(self) -> Any | None:
         """Undo the last committed step if the iterate it made was not validated.
 
@@ -628,6 +650,11 @@ class _Run:
         return payload
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate(
     n: int,
     x0: Sequence[float],
@@ -668,6 +695,8 @@ def _validate(
     return x
 
 
+@_equation("EQ-OPT-VR-001")
+@_equation("EQ-OPT-VR-002")
 def _finish(
     run: _Run,
     method: str,
@@ -723,6 +752,11 @@ def _finish(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _failure(
     failure: Exception, on_nonfinite: str, rolled_back: bool
 ) -> tuple[str, str]:
@@ -764,6 +798,9 @@ def _failure(
     return "iterate", text
 
 
+@_equation("EQ-OPT-SGD-002")
+@_equation("EQ-OPT-VR-001")
+@_source("REF-JOHNSON-ZHANG-2013", where="Figure 1, Theorem 1", relation="background")
 def svrg_minimize(
     component: ComponentFunction,
     n: int,
@@ -894,6 +931,13 @@ def svrg_minimize(
     )
 
 
+@_equation("EQ-OPT-SGD-002")
+@_equation("EQ-OPT-VR-002")
+@_source(
+    "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
+    where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    relation="background",
+)
 def saga_minimize(
     component: ComponentFunction,
     n: int,
@@ -1067,6 +1111,8 @@ class ConvergenceTheoremCheck:
     hypotheses: tuple[TheoremHypothesis, ...]
     reasons: tuple[str, ...]
 
+    @_equation("EQ-OPT-VR-001")
+    @_equation("EQ-OPT-VR-002")
     def bound(self, units: int, initial: float) -> float:
         """Return ``factor ** units * initial``, the theorem's bound.
 
@@ -1100,6 +1146,8 @@ class ConvergenceTheoremCheck:
         return self.factor**units * initial
 
 
+@_equation("EQ-OPT-VR-001")
+@_equation("EQ-OPT-VR-002")
 def _verdict(
     method: str,
     theorem: str,
@@ -1128,6 +1176,8 @@ def _verdict(
     )
 
 
+@_equation("EQ-OPT-VR-001")
+@_source("REF-JOHNSON-ZHANG-2013", where="Figure 1, Theorem 1", relation="background")
 def svrg_theorem_check(
     *,
     smoothness: float,
@@ -1245,6 +1295,12 @@ def svrg_theorem_check(
     )
 
 
+@_equation("EQ-OPT-VR-002")
+@_source(
+    "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
+    where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    relation="background",
+)
 def saga_theorem_check(
     *,
     n: int,
@@ -1343,6 +1399,12 @@ def saga_theorem_check(
     )
 
 
+@_equation("EQ-OPT-VR-002")
+@_source(
+    "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
+    where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    relation="background",
+)
 def saga_initial_quantity(
     *,
     n: int,

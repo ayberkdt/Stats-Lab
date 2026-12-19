@@ -35,6 +35,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.stats.distributions import StudentT
 
@@ -44,6 +46,7 @@ LETTERS = "ABCDEFGHJKLMNOPQRSTUVWXYZ"
 """Factor letters in order; ``I`` is reserved for the identity word."""
 
 
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 def _letters(k: int) -> str:
     """Return the first ``k`` factor letters.
 
@@ -67,6 +70,8 @@ def _letters(k: int) -> str:
     return LETTERS[:k]
 
 
+@_equation("EQ-MEAS-DOE-001")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 def _canonical(word: str) -> str:
     """Return a word in canonical letter order with squares removed.
 
@@ -88,6 +93,8 @@ def _canonical(word: str) -> str:
     return "".join(c for c in LETTERS if c in odd) or "I"
 
 
+@_equation("EQ-MEAS-DOE-001")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 def multiply_words(first: str, second: str) -> str:
     """Multiply two effect words in GF(2).
 
@@ -105,6 +112,13 @@ def multiply_words(first: str, second: str) -> str:
     return _canonical(first + second)
 
 
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 6.4",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-NIST-SEMATECH-DOE", where=None, relation="background")
 def full_factorial(k: int) -> tuple[Row, ...]:
     """Return the ``2^k`` two-level full factorial in standard order.
 
@@ -125,6 +139,13 @@ def full_factorial(k: int) -> tuple[Row, ...]:
     )
 
 
+@_equation("EQ-MEAS-DOE-002")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 6.4",
+    review="locator_checked",
+    relation="background",
+)
 def effect_column(
     rows: Sequence[Sequence[float]], word: str, factors: str
 ) -> tuple[float, ...]:
@@ -173,6 +194,8 @@ class FractionalFactorial:
     defining_words: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-DOE-001")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def resolution(self) -> int | None:
         """Return the length of the shortest defining word.
 
@@ -189,6 +212,8 @@ class FractionalFactorial:
         return min(len(w.lstrip("+-")) for w in self.defining_words)
 
     @property
+    @_equation("EQ-MEAS-DOE-001")
+    @_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
     def word_length_pattern(self) -> tuple[int, ...]:
         """Return ``(A_3, A_4, ...)``, the number of defining words of each length.
 
@@ -199,6 +224,8 @@ class FractionalFactorial:
         lengths = [len(w.lstrip("+-")) for w in self.defining_words]
         return tuple(lengths.count(n) for n in range(3, len(self.factors) + 1))
 
+    @_equation("EQ-MEAS-DOE-001")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def defining_relation(self) -> str:
         """Return the defining relation as text, for example ``"I = ABCD"``.
 
@@ -214,6 +241,8 @@ class FractionalFactorial:
         words = [w[1:] if w.startswith("+") else w for w in self.defining_words]
         return "I = " + " = ".join(words)
 
+    @_equation("EQ-MEAS-DOE-001")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def aliases(self, effect: str) -> tuple[str, ...]:
         """Return the signed words aliased with ``effect``.
 
@@ -235,6 +264,8 @@ class FractionalFactorial:
             out.append(sign + multiply_words(base, word))
         return tuple(out)
 
+    @_equation("EQ-MEAS-DOE-001")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def alias_sets(self, max_order: int | None = None) -> tuple[tuple[str, ...], ...]:
         """Return every alias set of effects up to ``max_order`` letters.
 
@@ -269,6 +300,7 @@ class FractionalFactorial:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-DOE-001")
 def _signed(word: str) -> tuple[int, str]:
     """Split a signed word into its sign and canonical word.
 
@@ -287,6 +319,8 @@ def _signed(word: str) -> tuple[int, str]:
     return sign, _canonical(text.lstrip("+-"))
 
 
+@_equation("EQ-MEAS-DOE-001")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 def fractional_factorial(
     base_factors: int, generators: Mapping[str, str]
 ) -> FractionalFactorial:
@@ -349,6 +383,13 @@ def fractional_factorial(
     return FractionalFactorial(factors, dict(generators), rows, signed)
 
 
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Sections 8.6 and 8.7",
+    review="locator_checked",
+    relation="background",
+)
 def foldover(
     rows: Sequence[Sequence[float]], columns: Sequence[int] | None = None
 ) -> tuple[Row, ...]:
@@ -414,6 +455,8 @@ class TwoLevelEffects:
     order_added: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-DOE-002")
+@_source("REF-NIST-SEMATECH-DOE", where=None, relation="background")
 def two_level_effects(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],
@@ -534,6 +577,8 @@ class LenthResult:
     active: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-DOE-005")
+@_source("REF-LENTH-1989", where=None, relation="background")
 def lenth_test(contrasts: Sequence[float], level: float = 0.95) -> LenthResult:
     """Return Lenth's pseudo standard error, margin and simultaneous margin.
 
@@ -586,6 +631,7 @@ def lenth_test(contrasts: Sequence[float], level: float = 0.95) -> LenthResult:
     return LenthResult(s0, pse, dof, me, sme, gamma, active)
 
 
+@_source("REF-LENTH-1989", where=None, relation="background")
 def _median(values: Sequence[float]) -> float:
     """Return the median of a non-empty sequence.
 
@@ -610,6 +656,7 @@ PB12_GENERATOR: tuple[int, ...] = (1, 1, -1, 1, 1, 1, -1, -1, -1, 1, -1)
 has not been checked against the paper."""
 
 
+@_source("REF-PLACKETT-BURMAN-1946", where=None, relation="background")
 def plackett_burman_12() -> tuple[Row, ...]:
     """Return the 12-run, 11-factor two-level screening design.
 
@@ -632,6 +679,7 @@ def plackett_burman_12() -> tuple[Row, ...]:
     return tuple(rows)
 
 
+@_source("REF-XIAO-LIN-BAI-2012", where=None, relation="background")
 def _is_prime(q: int) -> bool:
     """Return whether ``q`` is prime.
 
@@ -648,6 +696,8 @@ def _is_prime(q: int) -> bool:
     return q >= 2 and all(q % d for d in range(2, math.isqrt(q) + 1))
 
 
+@_equation("EQ-MEAS-DOE-004")
+@_source("REF-XIAO-LIN-BAI-2012", where=None, relation="background")
 def paley_conference_matrix(order: int) -> tuple[tuple[int, ...], ...]:
     """Return a symmetric conference matrix by the Paley construction.
 
@@ -690,6 +740,9 @@ def paley_conference_matrix(order: int) -> tuple[tuple[int, ...], ...]:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-DOE-004")
+@_source("REF-JONES-NACHTSHEIM-2011", where=None, relation="background")
+@_source("REF-XIAO-LIN-BAI-2012", where=None, relation="background")
 def definitive_screening(factors: int) -> tuple[Row, ...]:
     """Return a definitive screening design from a Paley conference matrix.
 
@@ -717,6 +770,8 @@ def definitive_screening(factors: int) -> tuple[Row, ...]:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-DOE-003")
+@_source("REF-BOX-WILSON-1951", where=None, relation="background")
 def central_composite(
     k: int, alpha: str | float = "rotatable", center_points: int = 1
 ) -> tuple[Row, ...]:
@@ -762,6 +817,7 @@ def central_composite(
     return core + tuple(axial) + tuple(centre)
 
 
+@_source("REF-BOX-BEHNKEN-1960", where=None, relation="background")
 def box_behnken(k: int, center_points: int = 1) -> tuple[Row, ...]:
     """Return a Box-Behnken design for three to five factors.
 
@@ -822,6 +878,7 @@ class Factor:
     unit: str = ""
     hard_to_change: bool = False
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the range.
 
@@ -834,6 +891,13 @@ class Factor:
         if not lo < hi:
             raise ValueError("low must be below high")
 
+    @_equation("EQ-MEAS-DOE-002")
+    @_source(
+        "REF-MONTGOMERY-2017",
+        where="9th edition, Section 6.9",
+        review="locator_checked",
+        relation="background",
+    )
     def decode(self, coded: float) -> float:
         """Return the physical setting of a coded level.
 
@@ -853,6 +917,13 @@ class Factor:
         half = 0.5 * self.high - 0.5 * self.low
         return centre + require_finite_real(coded, name="coded") * half
 
+    @_equation("EQ-MEAS-DOE-002")
+    @_source(
+        "REF-MONTGOMERY-2017",
+        where="9th edition, Section 6.9",
+        review="locator_checked",
+        relation="background",
+    )
     def encode(self, value: float) -> float:
         """Return the coded level of a physical setting.
 
@@ -874,6 +945,13 @@ class Factor:
         return shifted / half
 
 
+@_equation("EQ-MEAS-DOE-002")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 6.9",
+    review="locator_checked",
+    relation="background",
+)
 def decode_rows(
     rows: Sequence[Sequence[float]], factors: Sequence[Factor]
 ) -> tuple[Row, ...]:
@@ -900,6 +978,7 @@ def decode_rows(
     )
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def randomize_rows(
     rows: Sequence[Sequence[float]], seed: int | RandomStream
 ) -> tuple[tuple[int, ...], tuple[Row, ...]]:
@@ -944,6 +1023,7 @@ class Estimability:
     dependent: tuple[str, ...]
 
     @property
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def estimable(self) -> bool:
         """Return whether every column is estimable.
 
@@ -954,6 +1034,11 @@ class Estimability:
         return not self.dependent
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _unit_scaled(values: Sequence[float]) -> list[float]:
     """Return ``values`` times the power of two that puts the largest in ``[1/2, 1)``.
 
@@ -971,6 +1056,7 @@ def _unit_scaled(values: Sequence[float]) -> list[float]:
     return [math.ldexp(v, -exponent) for v in values]
 
 
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def check_estimability(
     columns: Mapping[str, Sequence[float]], *, rtol: float = 1e-10
 ) -> Estimability:
@@ -1028,6 +1114,8 @@ def check_estimability(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-007")
+@_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
 def aberration_vector(design: FractionalFactorial) -> tuple[int, ...]:
     """Return ``(A_1, A_2, ..., A_k)``, the defining words of each length.
 
@@ -1074,6 +1162,9 @@ class MinimumAberration:
     candidates: int
 
 
+@_equation("EQ-MEAS-DOE-007")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
 def minimum_aberration(
     factors: int, fraction: int, *, max_candidates: int = 2_000_000
 ) -> MinimumAberration:
@@ -1168,6 +1259,8 @@ class AugmentedDesign:
     block_column: tuple[float, ...]
 
     @property
+    @_equation("EQ-MEAS-DOE-007")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def resolution(self) -> int | None:
         """Return the shortest remaining defining word, ``None`` if none remain.
 
@@ -1179,6 +1272,8 @@ class AugmentedDesign:
             return None
         return min(len(w.lstrip("+-")) for w in self.defining_words)
 
+    @_equation("EQ-MEAS-DOE-007")
+    @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
     def aliases(self, effect: str) -> tuple[str, ...]:
         """Return the signed aliases of ``effect`` in the combined design.
 
@@ -1197,6 +1292,14 @@ class AugmentedDesign:
         return tuple(w[0] + multiply_words(base, w[1:]) for w in self.defining_words)
 
 
+@_equation("EQ-MEAS-DOE-007")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Sections 8.6 and 8.7",
+    review="locator_checked",
+    relation="background",
+)
 def foldover_design(
     design: FractionalFactorial, columns: Sequence[str] | None = None
 ) -> AugmentedDesign:
@@ -1275,6 +1378,7 @@ class RandomizationTest:
     n_extreme: int
 
 
+@_equation("EQ-MEAS-DOE-010")
 def _distinct_permutations(values: Sequence[float]) -> list[tuple[float, ...]]:
     """List the distinct permutations of a multiset in lexicographic order.
 
@@ -1304,6 +1408,7 @@ def _distinct_permutations(values: Sequence[float]) -> list[tuple[float, ...]]:
         out.append(tuple(current))
 
 
+@_equation("EQ-MEAS-DOE-010")
 def _multiset_count(values: Sequence[float]) -> int:
     """Return the number of distinct permutations of a multiset.
 
@@ -1326,6 +1431,9 @@ def _multiset_count(values: Sequence[float]) -> int:
     return total
 
 
+@_equation("EQ-MEAS-DOE-010")
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def column_randomization_test(
     column: Sequence[float],
     values: Sequence[float],
@@ -1447,6 +1555,8 @@ def column_randomization_test(
     )
 
 
+@_equation("EQ-MEAS-DOE-010")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def randomization_test(
     rows: Sequence[Sequence[float]],
     response: Sequence[float],

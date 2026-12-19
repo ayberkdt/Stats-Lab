@@ -79,6 +79,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.measurement.inference.functional_two_sample import _trapezoid_weights
 
@@ -126,6 +127,7 @@ class MeanCurveTestResult:
     seed: int
 
 
+@_equation("EQ-MEAS-INT-100")
 def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[float]]:
     """Validate one group of curves.
 
@@ -157,6 +159,8 @@ def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[floa
     return rows
 
 
+@_equation("EQ-MEAS-INT-100")
+@_equation("EQ-MEAS-INT-101")
 def mean_curve_permutation_test(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]],

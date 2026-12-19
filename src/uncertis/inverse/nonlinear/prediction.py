@@ -23,6 +23,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -69,6 +71,8 @@ class PredictedQuantity:
     observed_quantiles: tuple[float, ...] | None
 
     @property
+    @_equation("EQ-CAL-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def mean(self) -> float:
         """Return the posterior mean of the latent prediction.
 
@@ -82,6 +86,8 @@ class PredictedQuantity:
         return math.fsum(self.latent) / len(self.latent)
 
     @property
+    @_equation("EQ-CAL-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def latent_variance(self) -> float:
         """Return the sample variance due to parameter uncertainty.
 
@@ -95,6 +101,8 @@ class PredictedQuantity:
         return _variance(self.latent)
 
     @property
+    @_equation("EQ-CAL-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def observed_variance(self) -> float:
         """Return the sample variance of noisy predictions.
 
@@ -112,6 +120,14 @@ class PredictedQuantity:
             raise ValueError("observation noise was not requested")
         return _variance(self.observed)
 
+    @_equation("EQ-CAL-PRED-001")
+    @_equation("EQ-STAT-QUANT-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 3, Definition 7, p. 363",
+        review="locator_checked",
+        relation="background",
+    )
     def interval(
         self, probability: float = 0.95, *, observed: bool = False
     ) -> tuple[float, float]:
@@ -167,6 +183,11 @@ class PosteriorPrediction:
     draws: int
     evaluations: int
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def get(self, quantity: str, condition_index: int = 0) -> PredictedQuantity:
         """Return the prediction of a QoI under the indexed condition.
 
@@ -183,6 +204,8 @@ class PosteriorPrediction:
         return matches[condition_index]
 
 
+@_equation("EQ-CAL-LIK-001")
+@_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
 def _noise_draw(
     generator: random.Random, scale: float, degrees_of_freedom: float | None
 ) -> float:
@@ -199,6 +222,8 @@ def _noise_draw(
     return scale * z / math.sqrt(chi_square / degrees_of_freedom)
 
 
+@_equation("EQ-CAL-CORR-001")
+@_equation("EQ-CAL-PRED-001")
 def _correlated_conditions(
     requested: Sequence[str],
     overrides: Mapping[str, float],
@@ -256,6 +281,8 @@ def _correlated_conditions(
     return selected
 
 
+@_equation("EQ-CAL-CORR-002")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section A.2", relation="background")
 def _correlated_draw(
     generator: random.Random,
     item: NoiseModel,
@@ -296,6 +323,21 @@ def _correlated_draw(
     return matvec(lower, normals)
 
 
+@_equation("EQ-CAL-CORR-002")
+@_equation("EQ-CAL-PRED-001")
+@_equation("EQ-UQ-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Eq. (6.1) and posterior predictive simulation",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Integrates model predictions over posterior parameter draws. The "
+        "forward-calibration adapter and optional discrepancy terms are local."
+    ),
+)
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
 def predict(
     source: CalibrationProblem | ProbabilisticModel,
     posterior: CalibrationPosterior | Sequence[Mapping[str, float]],

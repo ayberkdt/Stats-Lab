@@ -39,6 +39,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.blocking.protocols import (
@@ -87,6 +89,7 @@ _CONSTANT_RULES = {
 _RULES = (*_SPENDING_NAMES, *_CONSTANT_RULES)
 
 
+@_equation("EQ-MEAS-PLAN-015")
 def _open_alpha(value: float) -> float:
     """Return a level strictly inside ``(0, 1)``.
 
@@ -112,6 +115,8 @@ def _open_alpha(value: float) -> float:
 # ------------------------------------------------------------ e-process
 
 
+@_equation("EQ-MEAS-PLAN-015")
+@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
 def normal_mixture_log_e_value(
     n: int, centered_sum: float, sigma: float, prior_count: float
 ) -> float:
@@ -175,6 +180,7 @@ class EProcess:
     anytime_p_value: float
 
     @property
+    @_equation("EQ-MEAS-PLAN-015")
     def rejects(self) -> bool:
         """Return whether the null was rejected at some ``n``.
 
@@ -188,6 +194,8 @@ class EProcess:
         return self.stop_index is not None
 
 
+@_equation("EQ-MEAS-PLAN-015")
+@_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
 def normal_mean_e_process(
     observations: Sequence[float],
     *,
@@ -271,6 +279,8 @@ class EProcessTypeIError:
     exact_horizon_rate: float
 
 
+@_equation("EQ-MEAS-PLAN-013")
+@_equation("EQ-MEAS-PLAN-015")
 def simulate_e_process_type_i_error(
     horizon: int,
     *,
@@ -345,6 +355,7 @@ class MixtureDesignPrior:
     means: tuple[float, ...]
     sds: tuple[float, ...]
 
+    @_equation("EQ-MEAS-PLAN-016")
     def __post_init__(self) -> None:
         """Validate and normalize the components.
 
@@ -368,6 +379,7 @@ class MixtureDesignPrior:
         object.__setattr__(self, "means", mu)
         object.__setattr__(self, "sds", sd)
 
+    @_equation("EQ-MEAS-PLAN-016")
     def sample(self, rng: random.Random) -> float:
         """Draw one effect from the mixture.
 
@@ -413,6 +425,7 @@ class StudentTDesignPrior:
     scale: float
     df: float
 
+    @_equation("EQ-MEAS-PLAN-016")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -427,6 +440,7 @@ class StudentTDesignPrior:
         _positive(self.scale, "scale")
         _positive(self.df, "df")
 
+    @_equation("EQ-MEAS-PLAN-016")
     def sample(self, rng: random.Random) -> float:
         """Draw one effect from the scaled Student t.
 
@@ -447,6 +461,8 @@ class StudentTDesignPrior:
         return self.location + self.scale * rng.gauss(0.0, 1.0) / math.sqrt(g / self.df)
 
 
+@_equation("EQ-MEAS-PLAN-007")
+@_equation("EQ-MEAS-PLAN-016")
 def _power_at(theta: float, sigma: float, n: int, critical_z: float) -> float:
     """Return the power of the one-sided z test at effect ``theta``.
 
@@ -466,6 +482,8 @@ def _power_at(theta: float, sigma: float, n: int, critical_z: float) -> float:
     return _NORMAL.cdf(theta * math.sqrt(n) / sigma - critical_z)
 
 
+@_equation("EQ-MEAS-PLAN-007")
+@_equation("EQ-MEAS-PLAN-016")
 def mixture_assurance(
     prior: MixtureDesignPrior, sigma: float, n: int, *, alpha: float = 0.05
 ) -> float:
@@ -526,6 +544,8 @@ class MonteCarloAssurance:
     prior_description: str
 
 
+@_equation("EQ-MEAS-PLAN-016")
+@_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
 def monte_carlo_assurance(
     prior: MixtureDesignPrior | StudentTDesignPrior,
     sigma: float,
@@ -618,6 +638,7 @@ class SequentialPlan:
     boundaries: tuple[float, ...]
     schema_version: int = _PLAN_SCHEMA
 
+    @_equation("EQ-MEAS-PLAN-017")
     def to_dict(self) -> dict[str, object]:
         """Return the plan as a JSON-compatible mapping.
 
@@ -636,6 +657,7 @@ class SequentialPlan:
             "rule": self.rule,
         }
 
+    @_equation("EQ-MEAS-PLAN-017")
     def canonical_json(self) -> str:
         """Return the canonical JSON of the plan.
 
@@ -648,6 +670,13 @@ class SequentialPlan:
         """
         return _canonical_json(self.to_dict())
 
+    @_equation("EQ-MEAS-PLAN-017")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def fingerprint(self) -> str:
         """Return the SHA-256 fingerprint of the canonical JSON.
 
@@ -660,6 +689,8 @@ class SequentialPlan:
         """
         return _sha256(self.canonical_json())
 
+    @_equation("EQ-MEAS-PLAN-008")
+    @_equation("EQ-MEAS-PLAN-017")
     def reproduces_boundaries(self, tolerance: float = 1e-6) -> bool:
         """Check the declared boundaries against a fresh solution.
 
@@ -684,6 +715,9 @@ class SequentialPlan:
         )
 
 
+@_equation("EQ-MEAS-PLAN-005")
+@_equation("EQ-MEAS-PLAN-008")
+@_equation("EQ-MEAS-PLAN-017")
 def _solve_rule(
     rule: str, information_fractions: Sequence[float], alpha: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -720,6 +754,9 @@ def _solve_rule(
     return spent.information_fractions, spent.boundaries
 
 
+@_equation("EQ-MEAS-PLAN-008")
+@_equation("EQ-MEAS-PLAN-017")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def sequential_plan(
     information_fractions: Sequence[float],
     *,
@@ -762,6 +799,8 @@ def sequential_plan(
     )
 
 
+@_equation("EQ-MEAS-DOE-014")
+@_equation("EQ-MEAS-PLAN-017")
 def attach_sequential_plan(
     protocol: ExperimentProtocol, plan: SequentialPlan
 ) -> ExperimentProtocol:
@@ -795,6 +834,7 @@ def attach_sequential_plan(
     return replace(protocol, analysis=text)
 
 
+@_equation("EQ-MEAS-PLAN-017")
 def sequential_plan_of(protocol: ExperimentProtocol) -> SequentialPlan:
     """Read the sequential plan declared in a protocol.
 

@@ -64,6 +64,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.inverse.linear.proximal import (
@@ -101,6 +103,7 @@ from uncertis.numerics.optimize.convex.proximal import (
 )
 
 
+@_equation("EQ-INV-SPX-001")
 def _half_misfit(operator: LinearOperator, data: Vector, point: Vector) -> float:
     """Return ``1/2 ||A x - y||^2``.
 
@@ -120,6 +123,7 @@ def _half_misfit(operator: LinearOperator, data: Vector, point: Vector) -> float
     return 0.5 * math.fsum((a - b) ** 2 for a, b in zip(image, data, strict=True))
 
 
+@_equation("EQ-INV-SPX-015")
 def _whitened_problem(
     operator: LinearOperator, data: Vector, noise: object
 ) -> tuple[LinearOperator, Vector]:
@@ -164,6 +168,7 @@ def _whitened_problem(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SPX-012")
 def _grid_shape(grid: tuple[int, int]) -> tuple[int, int]:
     """Validate ``(rows, columns)`` of an image grid.
 
@@ -193,6 +198,7 @@ def _grid_shape(grid: tuple[int, int]) -> tuple[int, int]:
     return entries[0], entries[1]
 
 
+@_equation("EQ-INV-SPX-014")
 def _point_norms(values: Sequence[float], components: int) -> list[float]:
     """Return the Euclidean norms of block-stacked gradient points.
 
@@ -282,6 +288,7 @@ class IRLSResult:
     gap_bound: float = math.nan
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -292,6 +299,15 @@ class IRLSResult:
         return self.solution
 
 
+@_equation("EQ-INV-SPX-001")
+@_equation("EQ-INV-SPX-002")
+@_equation("EQ-INV-SPX-003")
+@_equation("EQ-INV-SPX-014")
+@_equation("EQ-INV-SPX-015")
+@_source(
+    "REF-DAUBECHIES-DEVORE-FORNASIER-GUNTURK-2010", where=None, relation="background"
+)
+@_source("REF-RODRIGUEZ-WOHLBERG-2009", where=None, relation="background")
 def irls_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -548,6 +564,7 @@ def irls_regularized_least_squares(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SPX-004")
 def _huber_points(
     values: Sequence[float], delta: float, components: int, isotropic: bool
 ) -> float:
@@ -585,6 +602,8 @@ def _huber_points(
     )
 
 
+@_equation("EQ-INV-SPX-004")
+@_source("REF-HUBER-1964", where=None, relation="background")
 def huber_total_variation_value(
     values: Sequence[float],
     delta: float,
@@ -681,6 +700,7 @@ class HuberTVResult:
     stop_reason: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -691,6 +711,12 @@ class HuberTVResult:
         return self.solution
 
 
+@_equation("EQ-INV-SPX-004")
+@_equation("EQ-INV-SPX-005")
+@_equation("EQ-INV-SPX-006")
+@_equation("EQ-INV-SPX-015")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source("REF-HUBER-1964", where=None, relation="background")
 def huber_total_variation_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -937,6 +963,7 @@ class TGVResult:
     stop_reason: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -947,6 +974,11 @@ class TGVResult:
         return self.solution
 
 
+@_equation("EQ-INV-SPX-007")
+@_equation("EQ-INV-SPX-008")
+@_equation("EQ-INV-SPX-015")
+@_source("REF-BREDIES-KUNISCH-POCK-2010", where=None, relation="background")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
 def tgv2_least_squares_1d(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1199,6 +1231,7 @@ class TGV2DResult:
     stop_reason: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -1209,6 +1242,7 @@ class TGV2DResult:
         return self.solution
 
 
+@_equation("EQ-INV-SPX-012")
 def _tgv2d_mask(rows: int, columns: int) -> Vector:
     """Return the 0/1 mask of the valid forward differences of the grid gradient.
 
@@ -1236,6 +1270,7 @@ def _tgv2d_mask(rows: int, columns: int) -> Vector:
     return tuple(horizontal + vertical)
 
 
+@_equation("EQ-INV-SPX-012")
 def _grid_gradient(
     values: Sequence[float], rows: int, columns: int, hy: float, hx: float
 ) -> list[float]:
@@ -1277,6 +1312,7 @@ def _grid_gradient(
     return out
 
 
+@_equation("EQ-INV-SPX-012")
 def _grid_gradient_transpose(
     values: Sequence[float], rows: int, columns: int, hy: float, hx: float
 ) -> list[float]:
@@ -1314,6 +1350,7 @@ def _grid_gradient_transpose(
     return out
 
 
+@_equation("EQ-INV-SPX-012")
 def _point_sum(values: Sequence[float], components: int) -> float:
     """Return ``sum_i |g_i|`` of block-stacked points (Euclidean per point).
 
@@ -1331,6 +1368,11 @@ def _point_sum(values: Sequence[float], components: int) -> float:
     return math.fsum(_point_norms(values, components))
 
 
+@_equation("EQ-INV-SPX-012")
+@_equation("EQ-INV-SPX-013")
+@_equation("EQ-INV-SPX-015")
+@_source("REF-BREDIES-KUNISCH-POCK-2010", where=None, relation="background")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
 def tgv2_least_squares_2d(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1572,6 +1614,8 @@ def tgv2_least_squares_2d(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SPX-009")
+@_equation("EQ-INV-SPX-010")
 def _penalty_parameters(
     lam: float, shape: float, floor: float, name: str
 ) -> tuple[float, float]:
@@ -1602,6 +1646,8 @@ def _penalty_parameters(
     return level, concavity
 
 
+@_equation("EQ-INV-SPX-009")
+@_source("REF-ZHANG-2010", where=None, relation="background")
 def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> float:
     """Return ``sum_i p(x_i)`` for the minimax concave penalty.
 
@@ -1634,6 +1680,8 @@ def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> floa
     )
 
 
+@_equation("EQ-INV-SPX-010")
+@_source("REF-FAN-LI-2001", where=None, relation="background")
 def scad_penalty(values: Sequence[float], lam: float, a: float = 3.7) -> float:
     """Return ``sum_i p(x_i)`` for the SCAD penalty.
 
@@ -1679,6 +1727,8 @@ def scad_penalty(values: Sequence[float], lam: float, a: float = 3.7) -> float:
     return math.fsum(one(t) for t in x)
 
 
+@_equation("EQ-INV-SPX-009")
+@_equation("EQ-INV-SPX-010")
 def _checked_step(step: float, limit: float, name: str) -> float:
     """Return a step that keeps the scalar prox problem strongly convex.
 
@@ -1708,6 +1758,8 @@ def _checked_step(step: float, limit: float, name: str) -> float:
     return s
 
 
+@_equation("EQ-INV-SPX-009")
+@_source("REF-ZHANG-2010", where=None, relation="background")
 def prox_mcp(
     vector: Sequence[float], step: float, lam: float, gamma: float = 3.0
 ) -> Vector:
@@ -1754,6 +1806,8 @@ def prox_mcp(
     return tuple(out)
 
 
+@_equation("EQ-INV-SPX-010")
+@_source("REF-FAN-LI-2001", where=None, relation="background")
 def prox_scad(
     vector: Sequence[float], step: float, lam: float, a: float = 3.7
 ) -> Vector:
@@ -1848,6 +1902,7 @@ class NonconvexResult:
     stop_reason: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -1858,6 +1913,13 @@ class NonconvexResult:
         return self.solution
 
 
+@_equation("EQ-INV-SPX-009")
+@_equation("EQ-INV-SPX-010")
+@_equation("EQ-INV-SPX-011")
+@_equation("EQ-INV-SPX-015")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source("REF-FAN-LI-2001", where=None, relation="background")
+@_source("REF-ZHANG-2010", where=None, relation="background")
 def nonconvex_sparse_least_squares(
     operator: LinearOperator,
     data: Sequence[float],

@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import source as _source
 
+
+@_source("REF-RUSSO-ETAL-2018", where="Algorithm 3.1", relation="background")
 def argmax(values: Sequence[float]) -> int:
     """Return the first index of the largest value.
 

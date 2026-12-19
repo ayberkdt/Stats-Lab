@@ -38,6 +38,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.inference.correlation_builders import _scale
 from uncertis.measurement.inference.nonstationary_correlation import _positions, _scales
 from uncertis.numerics.linalg.dense import Matrix
@@ -50,6 +51,10 @@ __all__ = [
 _SMOOTHNESS_VALUES: tuple[float, ...] = (0.5, 1.5, 2.5)
 
 
+@_equation("EQ-MEAS-FUS-112")
+@_equation("EQ-PROC-KER-002")
+@_equation("EQ-PROC-KER-003")
+@_equation("EQ-PROC-KER-004")
 def _profile(smoothness: float, r: float) -> float:
     """Return the Matern correlation of a scaled distance.
 
@@ -74,6 +79,7 @@ def _profile(smoothness: float, r: float) -> float:
     return (1.0 + a + a * a / 3.0) * math.exp(-a)
 
 
+@_equation("EQ-MEAS-FUS-112")
 def _check_smoothness(smoothness: float) -> float:
     """Return the smoothness if it is one of the supported values.
 
@@ -95,6 +101,7 @@ def _check_smoothness(smoothness: float) -> float:
     return float(smoothness)
 
 
+@_equation("EQ-MEAS-FUS-112")
 def gibbs_matern_correlation(
     positions: Sequence[float | Sequence[float]],
     length_scale: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -145,6 +152,8 @@ def gibbs_matern_correlation(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-FUS-062")
+@_equation("EQ-MEAS-FUS-112")
 def gibbs_matern_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],

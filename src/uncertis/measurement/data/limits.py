@@ -26,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from uncertis._scimeta import equation as _equation
+
 __all__ = [
     "JsonNumberText",
     "ResourceLimitError",
@@ -89,6 +91,7 @@ class ResourceLimits:
     max_field_length: int = 100_000
     max_depth: int = 32
 
+    @_equation("EQ-MEAS-QC-008")
     def __post_init__(self) -> None:
         """Require every limit to be a positive integer.
 
@@ -108,6 +111,7 @@ class ResourceLimits:
                 raise ValueError(f"{name} must be a positive integer")
 
 
+@_equation("EQ-MEAS-QC-008")
 def read_text_limited(
     source: str | bytes | Path | BinaryIO, limits: ResourceLimits
 ) -> str:
@@ -156,6 +160,7 @@ def read_text_limited(
         raise ValueError(f"input is not valid UTF-8: {error}") from None
 
 
+@_equation("EQ-MEAS-QC-008")
 def read_csv_rows_limited(
     source: str | bytes | Path | BinaryIO,
     limits: ResourceLimits,
@@ -207,6 +212,7 @@ def read_csv_rows_limited(
     return rows
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_depth(text: str, limits: ResourceLimits) -> None:
     """Refuse JSON text nested deeper than ``max_depth`` before parsing.
 
@@ -232,6 +238,7 @@ def _check_depth(text: str, limits: ResourceLimits) -> None:
             depth -= 1
 
 
+@_equation("EQ-MEAS-QC-008")
 def _walk(value: Any, limits: ResourceLimits) -> None:
     """Check sizes of every container and string in a parsed JSON value.
 
@@ -272,6 +279,7 @@ def _walk(value: Any, limits: ResourceLimits) -> None:
                 stack.append(child)
 
 
+@_equation("EQ-MEAS-QC-008")
 def _no_constant(name: str) -> Any:
     """Refuse the non-JSON constants ``NaN`` and ``Infinity``.
 
@@ -288,6 +296,7 @@ def _no_constant(name: str) -> Any:
     raise ValueError(f"non-finite JSON constant {name!r} is not accepted")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     """Build an object, refusing repeated keys.
 
@@ -312,6 +321,7 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+@_equation("EQ-MEAS-QC-008")
 def load_json_limited(
     source: str | bytes | Path | BinaryIO,
     limits: ResourceLimits,
@@ -369,6 +379,7 @@ JSON forbids unescaped inside a string (the C0 controls), without U+0085,
 U+2028 and U+2029, which are legal there."""
 
 
+@_equation("EQ-MEAS-QC-008")
 def _lines(text: str) -> Iterator[tuple[int, str]]:
     """Yield the numbered non-blank lines of a text.
 
@@ -393,6 +404,7 @@ def _lines(text: str) -> Iterator[tuple[int, str]]:
             yield number, line
 
 
+@_equation("EQ-MEAS-QC-008")
 def load_jsonl_limited(
     source: str | bytes | Path | BinaryIO, limits: ResourceLimits
 ) -> list[Any]:

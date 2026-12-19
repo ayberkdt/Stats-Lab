@@ -69,6 +69,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _covariance,
@@ -101,6 +103,7 @@ Matrix = tuple[tuple[float, ...], ...]
 _RHO_LIMIT = 40.0
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -130,6 +133,7 @@ _Bounds = list[tuple[float, float, float, float]]
 _Design = list[tuple[float, ...]]
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _columns(
     rows: Sequence[Sequence[float]] | None, n: int, name: str
 ) -> tuple[_Design, int]:
@@ -162,6 +166,7 @@ def _columns(
     return out, k
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _prepare(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -202,6 +207,7 @@ def _prepare(
     return bounds, z, w
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _dims(z: _Design, w: _Design) -> tuple[int, int]:
     """Return the numbers of scale and shape covariates.
 
@@ -219,6 +225,7 @@ def _dims(z: _Design, w: _Design) -> tuple[int, int]:
     return len(z[0]), len(w[0])
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _linear(
     theta: Sequence[float], k: int, z: tuple[float, ...], w: tuple[float, ...]
 ) -> tuple[float, float]:
@@ -242,6 +249,7 @@ def _linear(
     return mu_i, rho_i
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _shape_eval(
     bounds: _Bounds, z: _Design, w: _Design, theta: Sequence[float]
 ) -> tuple[float, list[float]]:
@@ -285,6 +293,7 @@ def _shape_eval(
     return ell, g
 
 
+@_equation("EQ-MEAS-TRC-081")
 def _record_hessian(
     lo: float, hi: float, log_lo: float, log_hi: float, mu_i: float, rho_i: float
 ) -> tuple[float, float, float]:
@@ -337,6 +346,7 @@ def _record_hessian(
     return h_mm, h_mr, h_rr
 
 
+@_equation("EQ-MEAS-TRC-081")
 def _shape_hessian(
     bounds: _Bounds, z: _Design, w: _Design, theta: Sequence[float]
 ) -> Matrix:
@@ -377,6 +387,7 @@ def _shape_hessian(
     return tuple(tuple(r) for r in hess)
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _theta(
     k: int,
     m: int,
@@ -419,6 +430,7 @@ def _theta(
     ]
 
 
+@_equation("EQ-MEAS-TRC-080")
 def shape_covariate_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -463,6 +475,7 @@ def shape_covariate_weibull_loglikelihood(
     return _shape_eval(bounds, z, w, theta)[0]
 
 
+@_equation("EQ-MEAS-TRC-080")
 def shape_covariate_weibull_scores(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -500,6 +513,7 @@ def shape_covariate_weibull_scores(
     return tuple(_shape_eval(bounds, z, w, theta)[1])
 
 
+@_equation("EQ-MEAS-TRC-081")
 def shape_covariate_weibull_information(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -581,6 +595,7 @@ class ShapeCovariateWeibullFit:
     gradient_norm: float
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-080")
     def parameters(self) -> tuple[float, ...]:
         """Return the parameter vector ``(mu, gamma, rho, delta)``.
 
@@ -599,6 +614,7 @@ class ShapeCovariateWeibullFit:
             *self.shape_coefficients,
         )
 
+    @_equation("EQ-MEAS-TRC-081")
     def standard_errors(
         self,
     ) -> tuple[tuple[float, ...], tuple[float, ...]] | None:
@@ -622,6 +638,7 @@ class ShapeCovariateWeibullFit:
         shape = tuple(math.sqrt(max(cov[2 + k + j][2 + k + j], 0.0)) for j in range(m))
         return scale, shape
 
+    @_equation("EQ-MEAS-TRC-080")
     def scale(self, covariate: Sequence[float] = ()) -> float:
         """Return the scale ``eta exp(z' gamma)`` for a covariate vector.
 
@@ -645,6 +662,7 @@ class ShapeCovariateWeibullFit:
             sum(c * v for c, v in zip(self.scale_coefficients, z, strict=True))
         )
 
+    @_equation("EQ-MEAS-TRC-080")
     def shape(self, covariate: Sequence[float] = ()) -> float:
         """Return the shape ``beta exp(w' delta)`` for a covariate vector.
 
@@ -668,6 +686,7 @@ class ShapeCovariateWeibullFit:
             sum(c * v for c, v in zip(self.shape_coefficients, w, strict=True))
         )
 
+    @_equation("EQ-MEAS-TRC-080")
     def survival(
         self,
         time: float,
@@ -699,6 +718,7 @@ class ShapeCovariateWeibullFit:
         return math.exp(-((t / eta) ** beta))
 
 
+@_equation("EQ-MEAS-TRC-080")
 def _held(
     fixed: Sequence[float | None] | None, size: int, name: str
 ) -> list[float | None]:
@@ -726,6 +746,9 @@ def _held(
     return [None if v is None else require_finite_real(v, name=name) for v in fixed]
 
 
+@_equation("EQ-MEAS-TRC-080")
+@_equation("EQ-MEAS-TRC-081")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_shape_covariate_weibull(
     records: Sequence[IntervalOotRecord],
     scale_covariates: Sequence[Sequence[float]] | None,
@@ -891,6 +914,7 @@ class CovariateReplacementAge:
     cost_rate_se: float | None
 
 
+@_equation("EQ-MEAS-TRC-082")
 def _policy_at(
     mu: float, rho: float, costs: AgeReplacementCosts, max_age: float | None
 ) -> OptimalReplacementAge:
@@ -912,6 +936,7 @@ def _policy_at(
     return optimal_replacement_age(math.exp(mu), math.exp(rho), costs, max_age=max_age)
 
 
+@_equation("EQ-MEAS-TRC-083")
 def _propagated(
     fit: ShapeCovariateWeibullFit,
     z: Sequence[float],
@@ -1003,6 +1028,8 @@ def _propagated(
     return math.sqrt(max(age_var, 0.0)), rate_se
 
 
+@_equation("EQ-MEAS-TRC-082")
+@_equation("EQ-MEAS-TRC-083")
 def covariate_replacement_age(
     fit: ShapeCovariateWeibullFit,
     scale_covariate: Sequence[float],
@@ -1059,6 +1086,8 @@ def covariate_replacement_age(
     )
 
 
+@_equation("EQ-MEAS-TRC-082")
+@_equation("EQ-MEAS-TRC-083")
 def covariate_replacement_ages(
     fit: ShapeCovariateWeibullFit,
     profiles: Sequence[tuple[Sequence[float], Sequence[float]]],

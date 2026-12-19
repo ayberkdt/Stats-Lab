@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.measurement.quality_control.monitor_delay_ar1 import (
@@ -85,6 +86,7 @@ _MAX_LIMIT = 12.0
 _NORMAL = NormalDist()
 
 
+@_equation("EQ-MEAS-QC-060")
 def _left_vector(
     matrix: list[list[float]], start: list[float], tol: float, max_iter: int
 ) -> list[float]:
@@ -128,6 +130,8 @@ def _left_vector(
     raise ValueError("the quasi-stationary law did not converge; raise max_iter")
 
 
+@_equation("EQ-MEAS-QC-052")
+@_equation("EQ-MEAS-QC-060")
 def _steady_delay(
     prob: _Problem,
     phi_cond: float,
@@ -171,6 +175,7 @@ def _steady_delay(
     return num / den
 
 
+@_equation("EQ-MEAS-QC-060")
 def _check_tol(tol: float, max_iter: int) -> None:
     """Validate the power-iteration controls.
 
@@ -190,6 +195,7 @@ def _check_tol(tol: float, max_iter: int) -> None:
     _check_count(max_iter, "max_iter", 1)
 
 
+@_equation("EQ-MEAS-QC-060")
 def ewma_steady_delay_ar1(
     smoothing: float,
     width: float,
@@ -253,6 +259,7 @@ def ewma_steady_delay_ar1(
     return _steady_delay(prob, phi, delta, delta, tol, max_iter)
 
 
+@_equation("EQ-MEAS-QC-060")
 def cusum_steady_delay_ar1(
     k: float,
     h: float,
@@ -310,6 +317,8 @@ def cusum_steady_delay_ar1(
     return _steady_delay(prob, phi, delta, delta, tol, max_iter)
 
 
+@_equation("EQ-MEAS-QC-053")
+@_equation("EQ-MEAS-QC-060")
 def ewma_residual_steady_delay(
     smoothing: float,
     width: float,
@@ -368,6 +377,8 @@ def ewma_residual_steady_delay(
     return _steady_delay(prob, 0.0, first, later, tol, max_iter)
 
 
+@_equation("EQ-MEAS-QC-053")
+@_equation("EQ-MEAS-QC-060")
 def cusum_residual_steady_delay(
     k: float,
     h: float,
@@ -423,6 +434,7 @@ def cusum_residual_steady_delay(
     return _steady_delay(prob, 0.0, first, later, tol, max_iter)
 
 
+@_equation("EQ-MEAS-QC-061")
 def lag_one_estimate_law(
     phi: float, n_readings: int, *, bias: float = 0.0
 ) -> tuple[
@@ -459,6 +471,7 @@ def lag_one_estimate_law(
     return phi + shift, math.sqrt((1.0 - phi * phi) / count)
 
 
+@_equation("EQ-MEAS-QC-062")
 def _illinois(
     func: Callable[[float], float], low: float, high: float, tol: float
 ) -> float:
@@ -500,6 +513,7 @@ def _illinois(
     return x
 
 
+@_equation("EQ-MEAS-QC-062")
 def _bracket(
     func: Callable[[float], float], guess: float, floor: float, ceiling: float
 ) -> tuple[float, float]:
@@ -570,6 +584,7 @@ class _Chart:
     z_span: float
     quad: int
 
+    @_equation("EQ-MEAS-QC-050")
     def arl(self, limit: float, phi: float) -> float:
         """Return the in-control average run length at a limit.
 
@@ -604,6 +619,7 @@ class _Chart:
             quad=self.quad,
         )
 
+    @_equation("EQ-MEAS-QC-062")
     def design(self, target: float, phi: float, guess: float) -> float:
         """Return the limit whose run length at ``phi`` equals the target.
 
@@ -657,6 +673,7 @@ class _Chart:
         return _illinois(func, low, high, 1e-10)
 
 
+@_equation("EQ-MEAS-QC-051")
 def _make_chart(
     kind: str, param: float, n_states: int, n_z: int, z_span: float, quad: int
 ) -> _Chart:
@@ -687,6 +704,7 @@ def _make_chart(
     )
 
 
+@_equation("EQ-MEAS-QC-062")
 def _check_target(target_arl: float) -> float:
     """Validate a target run length.
 
@@ -709,6 +727,7 @@ def _check_target(target_arl: float) -> float:
     return target
 
 
+@_equation("EQ-MEAS-QC-062")
 def ewma_limit_for_arl_ar1(
     smoothing: float,
     target_arl: float,
@@ -750,6 +769,7 @@ def ewma_limit_for_arl_ar1(
     return chart.design(_check_target(target_arl), _check_phi(phi), 2.5)
 
 
+@_equation("EQ-MEAS-QC-062")
 def cusum_limit_for_arl_ar1(
     k: float,
     target_arl: float,
@@ -830,6 +850,7 @@ class EstimatedLimitStudy:
     quantile_arls: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-QC-061")
 def _law_nodes(mean: float, sd: float, count: int) -> tuple[list[float], list[float]]:
     """Return quadrature nodes and weights of the normal law of the estimate.
 
@@ -862,6 +883,7 @@ def _law_nodes(mean: float, sd: float, count: int) -> tuple[list[float], list[fl
     return xs, list(w)
 
 
+@_equation("EQ-MEAS-QC-062")
 def _study(
     chart: _Chart,
     target: float,
@@ -933,6 +955,7 @@ def _study(
     )
 
 
+@_equation("EQ-MEAS-QC-062")
 def _designs(chart: _Chart, target: float, nodes: list[float]) -> list[float]:
     """Return the designed limits at the nodes of the estimate.
 
@@ -960,6 +983,7 @@ def _designs(chart: _Chart, target: float, nodes: list[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-QC-062")
 def _check_levels(levels: tuple[float, ...]) -> tuple[float, ...]:
     """Validate quantile levels.
 
@@ -982,6 +1006,7 @@ def _check_levels(levels: tuple[float, ...]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-QC-062")
 def ewma_estimated_phi_study(
     smoothing: float,
     *,
@@ -1046,6 +1071,7 @@ def ewma_estimated_phi_study(
     )
 
 
+@_equation("EQ-MEAS-QC-062")
 def cusum_estimated_phi_study(
     k: float,
     *,
@@ -1108,6 +1134,7 @@ def cusum_estimated_phi_study(
     )
 
 
+@_equation("EQ-MEAS-QC-063")
 def _correction(
     chart: _Chart,
     target: float,
@@ -1170,6 +1197,7 @@ def _correction(
     return _illinois(func, low, high, 1e-10)
 
 
+@_equation("EQ-MEAS-QC-063")
 def ewma_limit_correction(
     smoothing: float,
     *,
@@ -1233,6 +1261,7 @@ def ewma_limit_correction(
     )
 
 
+@_equation("EQ-MEAS-QC-063")
 def cusum_limit_correction(
     k: float,
     *,

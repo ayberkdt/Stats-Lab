@@ -57,6 +57,8 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.design.blocking._shared import checked_int as _check_int
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
@@ -150,6 +152,13 @@ class BibdCheck:
     violations: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-DOE-015")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def check_bibd(blocks: Sequence[Sequence[Hashable]]) -> BibdCheck:
     """Check the conditions of a balanced incomplete block design.
 
@@ -236,6 +245,13 @@ class BibdParameters:
     lam: int
 
 
+@_equation("EQ-MEAS-DOE-015")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def bibd_parameters(v: int, k: int, lam: int) -> BibdParameters:
     """Derive ``r`` and ``b`` from ``(v, k, lambda)`` and test the necessary conditions.
 
@@ -298,6 +314,7 @@ class BalancedIncompleteBlockDesign:
     blocks: tuple[tuple[int, ...], ...]
     name: str = ""
 
+    @_equation("EQ-MEAS-DOE-015")
     def __post_init__(self) -> None:
         """Validate that the blocks form a BIBD.
 
@@ -319,6 +336,7 @@ class BalancedIncompleteBlockDesign:
         object.__setattr__(self, "blocks", blocks)
 
     @property
+    @_equation("EQ-MEAS-DOE-015")
     def parameters(self) -> BibdParameters:
         """Return ``(v, b, r, k, lambda)``.
 
@@ -334,6 +352,7 @@ class BalancedIncompleteBlockDesign:
                               c.concurrence)  # fmt: skip
 
     @property
+    @_equation("EQ-MEAS-DOE-017")
     def efficiency(self) -> float:
         """Return the efficiency factor ``lambda v / (r k)``.
 
@@ -350,6 +369,13 @@ class BalancedIncompleteBlockDesign:
         return p.lam * p.v / (p.r * p.k)
 
 
+@_equation("EQ-MEAS-DOE-015")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def all_subsets_bibd(v: int, k: int) -> BalancedIncompleteBlockDesign:
     """Return the BIBD of all ``k``-subsets of ``v`` treatments.
 
@@ -400,6 +426,13 @@ do not form a BIBD.
 """
 
 
+@_equation("EQ-MEAS-DOE-015")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def cyclic_bibd(v: int, base_block: Sequence[int]) -> BalancedIncompleteBlockDesign:
     """Develop a base block modulo ``v`` into a BIBD.
 
@@ -434,6 +467,7 @@ def cyclic_bibd(v: int, base_block: Sequence[int]) -> BalancedIncompleteBlockDes
     return BalancedIncompleteBlockDesign(v, blocks, f"cyclic, base {sorted(base)}")
 
 
+@_equation("EQ-MEAS-DOE-015")
 def difference_set_bibd(v: int, k: int, lam: int) -> BalancedIncompleteBlockDesign:
     """Build a BIBD from the listed cyclic difference set ``(v, k, lambda)``.
 
@@ -463,6 +497,7 @@ def difference_set_bibd(v: int, k: int, lam: int) -> BalancedIncompleteBlockDesi
     return cyclic_bibd(v, base)
 
 
+@_equation("EQ-MEAS-DOE-015")
 def affine_plane_bibd(p: int) -> BalancedIncompleteBlockDesign:
     """Return the affine plane of prime order ``p`` as a BIBD.
 
@@ -547,6 +582,7 @@ class BibdPlan:
     runs: tuple[BibdRun, ...]
     record: RandomizationRecord
 
+    @_equation("EQ-MEAS-DOE-016")
     def to_rows(self) -> list[dict[str, object]]:
         """Return the plan as JSON-compatible rows in execution order.
 
@@ -562,6 +598,7 @@ class BibdPlan:
             for r in self.runs
         ]
 
+    @_equation("EQ-MEAS-DOE-016")
     def blocks_in_run_order(self) -> tuple[tuple[str, ...], ...]:
         """Return the treatments of each block in the order they are run.
 
@@ -578,6 +615,14 @@ class BibdPlan:
         )
 
 
+@_equation("EQ-MEAS-DOE-016")
+@_source("REF-FISHER-1930", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def randomized_bibd(
     design: BalancedIncompleteBlockDesign,
     seed: int,
@@ -708,6 +753,13 @@ class BibdAnova:
     se_difference: float
 
 
+@_equation("EQ-MEAS-DOE-017")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.4",
+    review="locator_checked",
+    relation="background",
+)
 def analyze_bibd(
     blocks: Sequence[Sequence[str]], response: Sequence[Sequence[float]]
 ) -> BibdAnova:
@@ -817,6 +869,7 @@ def analyze_bibd(
     )
 
 
+@_equation("EQ-MEAS-DOE-017")
 def analyze_bibd_plan(
     plan: BibdPlan, response_by_position: Sequence[float]
 ) -> BibdAnova:
@@ -855,6 +908,7 @@ def analyze_bibd_plan(
 _GF4_REDUCTION = 0b111
 
 
+@_equation("EQ-MEAS-DOE-018")
 def _gf4_multiply(a: int, b: int) -> int:
     """Multiply two elements of GF(4) = GF(2)[x] / (x^2 + x + 1).
 
@@ -878,6 +932,13 @@ def _gf4_multiply(a: int, b: int) -> int:
     return product
 
 
+@_equation("EQ-MEAS-DOE-018")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.3",
+    review="locator_checked",
+    relation="background",
+)
 def orthogonal_latin_squares(n: int) -> tuple[Square, Square]:
     """Return two orthogonal Latin squares of order ``n``.
 
@@ -927,6 +988,7 @@ def orthogonal_latin_squares(n: int) -> tuple[Square, Square]:
     return first, second
 
 
+@_equation("EQ-MEAS-DOE-018")
 def is_graeco_latin_square(
     latin: Sequence[Sequence[Hashable]], greek: Sequence[Sequence[Hashable]]
 ) -> bool:
@@ -975,6 +1037,14 @@ class GraecoLatinPlan:
     record: RandomizationRecord
 
 
+@_equation("EQ-MEAS-DOE-018")
+@_source("REF-FISHER-1930", where=None, relation="background")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.3",
+    review="locator_checked",
+    relation="background",
+)
 def randomized_graeco_latin(
     latin_labels: Sequence[str] | int,
     seed: int,
@@ -1096,6 +1166,13 @@ class GraecoLatinAnova:
     p_greek: float
 
 
+@_equation("EQ-MEAS-DOE-019")
+@_source(
+    "REF-MONTGOMERY-2017",
+    where="9th edition, Section 4.3",
+    review="locator_checked",
+    relation="background",
+)
 def analyze_graeco_latin_square(
     latin: Sequence[Sequence[str | int]],
     greek: Sequence[Sequence[str | int]],
@@ -1214,6 +1291,7 @@ def analyze_graeco_latin_square(
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-020")
 def _exact(value: float | int | Fraction, name: str) -> Fraction:
     """Convert a bound to an exact fraction.
 
@@ -1273,6 +1351,7 @@ class MixtureFeasibility:
     effective_upper: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-DOE-020")
 def _bounds(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> tuple[list[Fraction], list[Fraction]]:
@@ -1307,6 +1386,8 @@ def _bounds(
     return lo, hi
 
 
+@_equation("EQ-MEAS-DOE-020")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def constrained_mixture_feasibility(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> MixtureFeasibility:
@@ -1350,6 +1431,7 @@ def constrained_mixture_feasibility(
     )
 
 
+@_equation("EQ-MEAS-DOE-020")
 def _vertices(lo: list[Fraction], hi: list[Fraction]) -> list[tuple[Fraction, ...]]:
     """Enumerate the extreme vertices of a feasible bounded mixture region.
 
@@ -1382,6 +1464,7 @@ def _vertices(lo: list[Fraction], hi: list[Fraction]) -> list[tuple[Fraction, ..
     return sorted(found)
 
 
+@_equation("EQ-MEAS-DOE-021")
 def _affine_dimension(points: Sequence[Sequence[Fraction]]) -> int:
     """Return the dimension of the affine hull of exact points.
 
@@ -1463,6 +1546,7 @@ class ConstrainedMixtureDesign:
     overall_centroid: tuple[float, ...]
     facet_centroids: tuple[FaceCentroid, ...]
 
+    @_equation("EQ-MEAS-DOE-021")
     def design_points(self) -> tuple[tuple[float, ...], ...]:
         """Return the vertices, the facet centroids and the overall centroid.
 
@@ -1483,6 +1567,9 @@ class ConstrainedMixtureDesign:
         return tuple(points)
 
 
+@_equation("EQ-MEAS-DOE-020")
+@_equation("EQ-MEAS-DOE-021")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def constrained_mixture_design(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> ConstrainedMixtureDesign:
@@ -1543,6 +1630,8 @@ def constrained_mixture_design(
     )
 
 
+@_equation("EQ-MEAS-DOE-020")
+@_source("REF-CORNELL-2002", where=None, relation="background")
 def extreme_vertices(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> tuple[tuple[float, ...], ...]:
@@ -1572,6 +1661,9 @@ def extreme_vertices(
 _SHEET_TAIL = ("actual_setting", "response", "notes")
 
 
+@_equation("EQ-MEAS-DOE-016")
+@_equation("EQ-MEAS-DOE-018")
+@_equation("EQ-MEAS-DOE-022")
 def reproduce_blocks_ext_randomization(
     record: RandomizationRecord,
 ) -> RandomizationRecord:
@@ -1616,6 +1708,8 @@ def reproduce_blocks_ext_randomization(
     raise ValueError(f"unknown randomization method {record.method!r}")
 
 
+@_equation("EQ-MEAS-DOE-014")
+@_equation("EQ-MEAS-DOE-022")
 def audit_blocks_ext_randomization(record: RandomizationRecord) -> bool:
     """Return whether a record is unedited and reproducible from its seed.
 
@@ -1643,6 +1737,8 @@ def audit_blocks_ext_randomization(record: RandomizationRecord) -> bool:
     return audit_randomization(record)
 
 
+@_equation("EQ-MEAS-DOE-014")
+@_equation("EQ-MEAS-DOE-022")
 def run_sheet_rows(protocol: ExperimentProtocol) -> tuple[tuple[str, ...], ...]:
     """Return the run sheet of a protocol as a header and data rows.
 
@@ -1700,6 +1796,7 @@ def run_sheet_rows(protocol: ExperimentProtocol) -> tuple[tuple[str, ...], ...]:
     return (head, *rows)
 
 
+@_equation("EQ-MEAS-DOE-022")
 def run_sheet_csv(protocol: ExperimentProtocol) -> str:
     """Export the run sheet of a protocol as CSV text.
 
@@ -1726,6 +1823,7 @@ def run_sheet_csv(protocol: ExperimentProtocol) -> str:
     return buffer.getvalue()
 
 
+@_equation("EQ-MEAS-DOE-022")
 def _cell(text: str) -> str:
     """Escape text for a Markdown table cell.
 
@@ -1742,6 +1840,7 @@ def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
 
+@_equation("EQ-MEAS-DOE-022")
 def run_sheet_markdown(protocol: ExperimentProtocol) -> str:
     """Export the run sheet of a protocol as Markdown text.
 

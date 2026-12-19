@@ -51,6 +51,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import (
     Matrix,
@@ -80,6 +82,7 @@ class Manifold(Protocol):
     """
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def name(self) -> str:
         """Return a short label of the manifold.
 
@@ -90,6 +93,7 @@ class Manifold(Protocol):
         ...
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def ambient_size(self) -> int:
         """Return the length of a flat point.
 
@@ -100,6 +104,7 @@ class Manifold(Protocol):
         ...
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def dimension(self) -> int:
         """Return the dimension of the manifold.
 
@@ -109,6 +114,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -120,6 +126,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -135,6 +142,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def inner(
         self, x: Sequence[float], u: Sequence[float], v: Sequence[float]
     ) -> float:
@@ -146,6 +154,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def norm(self, x: Sequence[float], v: Sequence[float]) -> float:
         """Return ``sqrt(<v, v>_x)``.
 
@@ -155,6 +164,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return the metric projection of an ambient vector onto ``T_x M``.
 
@@ -164,6 +174,7 @@ class Manifold(Protocol):
         """
         ...
 
+    @_equation("EQ-OPT-RIEM-004")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the retraction ``R_x(v)``.
 
@@ -183,6 +194,7 @@ class TransportManifold(Manifold, Protocol):
 
     """
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -204,6 +216,7 @@ class HessianManifold(Manifold, Protocol):
 
     """
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -220,6 +233,11 @@ class HessianManifold(Manifold, Protocol):
         ...
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked(values: Sequence[float], size: int, name: str) -> Vector:
     """Validate a flat vector of the expected length.
 
@@ -234,6 +252,11 @@ def _checked(values: Sequence[float], size: int, name: str) -> Vector:
     return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _tolerance(value: float | None, default: float) -> float:
     """Resolve an optional tolerance, allowing ``inf`` (never raise).
 
@@ -251,6 +274,11 @@ def _tolerance(value: float | None, default: float) -> float:
     return float(value)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _raise_if_over(label: str, residual: float, limit: float) -> float:
     """Raise ``ValueError`` when ``residual`` exceeds ``limit``.
 
@@ -266,6 +294,11 @@ def _raise_if_over(label: str, residual: float, limit: float) -> float:
     return residual
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _to_matrix(flat: Sequence[float], rows: int, columns: int) -> Matrix:
     """Reshape a flat row-major vector into a matrix.
 
@@ -277,6 +310,11 @@ def _to_matrix(flat: Sequence[float], rows: int, columns: int) -> Matrix:
     return tuple(tuple(flat[i * columns : (i + 1) * columns]) for i in range(rows))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _flatten(matrix: Matrix) -> Vector:
     """Flatten a matrix row by row.
 
@@ -288,6 +326,7 @@ def _flatten(matrix: Matrix) -> Vector:
     return tuple(value for row in matrix for value in row)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _transpose(matrix: Matrix) -> Matrix:
     """Return the transpose of a nonempty matrix.
 
@@ -299,6 +338,7 @@ def _transpose(matrix: Matrix) -> Matrix:
     return tuple(zip(*matrix, strict=True))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.3", relation="background")
 def _frobenius(matrix: Matrix) -> float:
     """Return the Frobenius norm of a matrix.
 
@@ -309,6 +349,7 @@ def _frobenius(matrix: Matrix) -> float:
     return math.hypot(*(value for row in matrix for value in row))
 
 
+@_equation("EQ-OPT-RIEM-002")
 def _orthogonal_projection(x: Vector, z: Vector, rows: int, columns: int) -> Vector:
     """Return ``Z - X sym(X' Z)`` for the flat matrices ``X`` and ``Z``.
 
@@ -323,6 +364,7 @@ def _orthogonal_projection(x: Vector, z: Vector, rows: int, columns: int) -> Vec
     return tuple(zv - cv for zv, cv in zip(z, _flatten(correction), strict=True))
 
 
+@_equation("EQ-OPT-RIEM-008")
 def _orthogonal_hvp(
     x: Vector,
     v: Vector,
@@ -360,6 +402,7 @@ class _EmbeddedBase:
     _tolerance: float
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def name(self) -> str:
         """Return a short label of the manifold.
 
@@ -370,6 +413,7 @@ class _EmbeddedBase:
         return self._name
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def ambient_size(self) -> int:
         """Return the length of a flat point.
 
@@ -380,6 +424,7 @@ class _EmbeddedBase:
         return self._ambient
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def dimension(self) -> int:
         """Return the dimension of the manifold.
 
@@ -390,6 +435,7 @@ class _EmbeddedBase:
         return self._dimension
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def tolerance(self) -> float:
         """Return the default geometric tolerance of the checks.
 
@@ -399,6 +445,7 @@ class _EmbeddedBase:
         """
         return self._tolerance
 
+    @_equation("EQ-OPT-RIEM-004")
     def inner(
         self, x: Sequence[float], u: Sequence[float], v: Sequence[float]
     ) -> float:
@@ -419,6 +466,7 @@ class _EmbeddedBase:
         del x
         return dot(_checked(u, self._ambient, "u"), _checked(v, self._ambient, "v"))
 
+    @_equation("EQ-OPT-RIEM-004")
     def norm(self, x: Sequence[float], v: Sequence[float]) -> float:
         """Return the norm of ``v`` in the embedded Euclidean metric.
 
@@ -436,6 +484,11 @@ class _EmbeddedBase:
         del x
         return math.hypot(*_checked(v, self._ambient, "v"))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _point(self, x: Sequence[float]) -> Vector:
         """Validate a flat point.
 
@@ -447,6 +500,11 @@ class _EmbeddedBase:
         return _checked(x, self._ambient, "x")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_int(value: object, name: str, minimum: int) -> int:
     """Validate an integer at least ``minimum``.
 
@@ -477,6 +535,7 @@ class EuclideanSpace(_EmbeddedBase):
 
     """
 
+    @_equation("EQ-OPT-RIEM-004")
     def __init__(self, size: int, *, tolerance: float = _DEFAULT_TOLERANCE) -> None:
         """Create the space.
 
@@ -494,6 +553,7 @@ class EuclideanSpace(_EmbeddedBase):
         self._dimension = n
         self._tolerance = _tolerance(tolerance, _DEFAULT_TOLERANCE)
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -514,6 +574,7 @@ class EuclideanSpace(_EmbeddedBase):
         _tolerance(tolerance, self._tolerance)
         return 0.0
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -540,6 +601,7 @@ class EuclideanSpace(_EmbeddedBase):
         _tolerance(tolerance, self._tolerance)
         return 0.0
 
+    @_equation("EQ-OPT-RIEM-004")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return ``z`` (every vector is tangent).
 
@@ -557,6 +619,7 @@ class EuclideanSpace(_EmbeddedBase):
         self._point(x)
         return _checked(z, self._ambient, "z")
 
+    @_equation("EQ-OPT-RIEM-004")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``x + v``, the exponential map of the flat metric.
 
@@ -574,6 +637,7 @@ class EuclideanSpace(_EmbeddedBase):
         xv, vv = self._point(x), _checked(v, self._ambient, "v")
         return tuple(a + b for a, b in zip(xv, vv, strict=True))
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -595,6 +659,7 @@ class EuclideanSpace(_EmbeddedBase):
         self._point(y)
         return _checked(v, self._ambient, "v")
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -640,6 +705,7 @@ class Sphere(_EmbeddedBase):
 
     """
 
+    @_equation("EQ-OPT-RIEM-001")
     def __init__(self, size: int, *, tolerance: float = _DEFAULT_TOLERANCE) -> None:
         """Create the sphere.
 
@@ -657,6 +723,7 @@ class Sphere(_EmbeddedBase):
         self._dimension = n - 1
         self._tolerance = _tolerance(tolerance, _DEFAULT_TOLERANCE)
 
+    @_equation("EQ-OPT-RIEM-001")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -683,6 +750,7 @@ class Sphere(_EmbeddedBase):
             _tolerance(tolerance, self._tolerance),
         )
 
+    @_equation("EQ-OPT-RIEM-001")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -715,6 +783,7 @@ class Sphere(_EmbeddedBase):
         residual = abs(dot(xv, vv)) / (1.0 + math.hypot(*vv))
         return _raise_if_over("vector is not tangent to the sphere", residual, limit)
 
+    @_equation("EQ-OPT-RIEM-001")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return ``z - x (x'z)`` for a unit ``x``.
 
@@ -733,6 +802,7 @@ class Sphere(_EmbeddedBase):
         c = dot(xv, zv)
         return tuple(zi - c * xi for xi, zi in zip(xv, zv, strict=True))
 
+    @_equation("EQ-OPT-RIEM-001")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the normalization retraction ``(x + v) / ||x + v||``.
 
@@ -759,6 +829,7 @@ class Sphere(_EmbeddedBase):
             raise ValueError("retraction failed: x + v is zero or not finite")
         return tuple(value / length for value in s)
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -781,6 +852,7 @@ class Sphere(_EmbeddedBase):
         self._point(x)
         return self.project_tangent(y, v)
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -835,6 +907,7 @@ class Stiefel(_EmbeddedBase):
 
     """
 
+    @_equation("EQ-OPT-RIEM-002")
     def __init__(
         self, rows: int, columns: int, *, tolerance: float = _DEFAULT_TOLERANCE
     ) -> None:
@@ -861,6 +934,7 @@ class Stiefel(_EmbeddedBase):
         self._tolerance = _tolerance(tolerance, _DEFAULT_TOLERANCE)
 
     @property
+    @_equation("EQ-OPT-RIEM-002")
     def shape(self) -> tuple[int, int]:
         """Return ``(n, p)``.
 
@@ -870,6 +944,7 @@ class Stiefel(_EmbeddedBase):
         """
         return (self._n, self._p)
 
+    @_equation("EQ-OPT-RIEM-002")
     def as_matrix(self, x: Sequence[float]) -> Matrix:
         """Return the ``n x p`` matrix of a flat point or vector.
 
@@ -885,6 +960,7 @@ class Stiefel(_EmbeddedBase):
         """
         return _to_matrix(self._point(x), self._n, self._p)
 
+    @_equation("EQ-OPT-RIEM-002")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -918,6 +994,7 @@ class Stiefel(_EmbeddedBase):
             _tolerance(tolerance, self._tolerance),
         )
 
+    @_equation("EQ-OPT-RIEM-002")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -960,6 +1037,7 @@ class Stiefel(_EmbeddedBase):
             "vector is not tangent to the Stiefel manifold", residual, limit
         )
 
+    @_equation("EQ-OPT-RIEM-002")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return ``Z - X sym(X'Z)``.
 
@@ -978,6 +1056,8 @@ class Stiefel(_EmbeddedBase):
             self._point(x), _checked(z, self._ambient, "z"), self._n, self._p
         )
 
+    @_equation("EQ-OPT-RIEM-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the Q factor of ``X + V`` with a positive ``R`` diagonal.
 
@@ -1016,6 +1096,8 @@ class Stiefel(_EmbeddedBase):
             )
         )
 
+    @_equation("EQ-OPT-RIEM-011")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
     def polar_retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the orthogonal polar factor of ``X + V``.
 
@@ -1101,6 +1183,7 @@ class Stiefel(_EmbeddedBase):
         self.check_point(flat)
         return flat
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -1121,6 +1204,7 @@ class Stiefel(_EmbeddedBase):
         self._point(x)
         return self.project_tangent(y, v)
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -1171,6 +1255,7 @@ class PolarStiefel(Stiefel):
 
     """
 
+    @_equation("EQ-OPT-RIEM-011")
     def __init__(
         self, rows: int, columns: int, *, tolerance: float = _DEFAULT_TOLERANCE
     ) -> None:
@@ -1188,6 +1273,7 @@ class PolarStiefel(Stiefel):
         super().__init__(rows, columns, tolerance=tolerance)
         self._name = "stiefel_polar"
 
+    @_equation("EQ-OPT-RIEM-011")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the polar retraction (see :meth:`Stiefel.polar_retract`).
 
@@ -1208,6 +1294,7 @@ class PolarStiefel(Stiefel):
         return self.polar_retract(x, v)
 
 
+@_equation("EQ-OPT-RIEM-003")
 def _sinc(theta: float) -> float:
     """Return ``sin(theta) / theta`` with the limit 1 at zero.
 
@@ -1218,6 +1305,7 @@ def _sinc(theta: float) -> float:
     return 1.0 if theta == 0.0 else math.sin(theta) / theta
 
 
+@_equation("EQ-OPT-RIEM-003")
 def _half_angle_cosine_gap(theta: float) -> float:
     """Return ``(1 - cos theta) / theta^2`` as ``sinc(theta/2)^2 / 2``.
 
@@ -1250,6 +1338,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
 
     """
 
+    @_equation("EQ-OPT-RIEM-003")
     def __init__(self, *, tolerance: float = _DEFAULT_TOLERANCE) -> None:
         """Create the manifold.
 
@@ -1265,6 +1354,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         self._dimension = 3
         self._tolerance = _tolerance(tolerance, _DEFAULT_TOLERANCE)
 
+    @_equation("EQ-OPT-RIEM-003")
     def as_matrix(self, x: Sequence[float]) -> Matrix:
         """Return the ``3 x 3`` matrix of a flat point or vector.
 
@@ -1280,6 +1370,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         """
         return _to_matrix(self._point(x), 3, 3)
 
+    @_equation("EQ-OPT-RIEM-003")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -1318,6 +1409,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
             "point is not in SO(3)", residual, _tolerance(tolerance, self._tolerance)
         )
 
+    @_equation("EQ-OPT-RIEM-003")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -1353,6 +1445,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         ) / (1.0 + math.hypot(*vv))
         return _raise_if_over("vector is not tangent to SO(3)", residual, limit)
 
+    @_equation("EQ-OPT-RIEM-003")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return ``R skew(R'Z) = Z - R sym(R'Z)``.
 
@@ -1369,6 +1462,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         """
         return _orthogonal_projection(self._point(x), _checked(z, 9, "z"), 3, 3)
 
+    @_equation("EQ-OPT-RIEM-003")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``R expm(W)`` with ``W = skew(R'V)`` by Rodrigues' formula.
 
@@ -1407,6 +1501,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         )
         return _flatten(matmul(rm, rodrigues))
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -1427,6 +1522,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         self._point(x)
         return self.project_tangent(y, v)
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -1459,6 +1555,7 @@ class SpecialOrthogonal3(_EmbeddedBase):
         )
 
 
+@_equation("EQ-OPT-RIEM-008")
 def _tangent_basis(manifold: Manifold, x: Vector) -> list[Vector]:
     """Return an orthonormal basis of ``T_x M`` by Gram-Schmidt on projections.
 
@@ -1521,6 +1618,7 @@ class ProductManifold:
 
     """
 
+    @_equation("EQ-OPT-RIEM-004")
     def __init__(self, *components: Manifold, tolerance: float | None = None) -> None:
         """Create the product.
 
@@ -1551,6 +1649,7 @@ class ProductManifold:
         self._offsets = tuple(offsets)
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def components(self) -> tuple[Manifold, ...]:
         """Return the component manifolds.
 
@@ -1561,6 +1660,7 @@ class ProductManifold:
         return self._components
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def name(self) -> str:
         """Return ``"product(a, b, ...)"``.
 
@@ -1571,6 +1671,7 @@ class ProductManifold:
         return "product(" + ", ".join(c.name for c in self._components) + ")"
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def ambient_size(self) -> int:
         """Return the total flat length.
 
@@ -1581,6 +1682,7 @@ class ProductManifold:
         return self._offsets[-1]
 
     @property
+    @_equation("EQ-OPT-RIEM-004")
     def dimension(self) -> int:
         """Return the sum of the component dimensions.
 
@@ -1590,6 +1692,7 @@ class ProductManifold:
         """
         return sum(c.dimension for c in self._components)
 
+    @_equation("EQ-OPT-RIEM-004")
     def split(self, flat: Sequence[float], name: str = "x") -> tuple[Vector, ...]:
         """Cut a flat vector into the component blocks.
 
@@ -1613,6 +1716,11 @@ class ProductManifold:
             for i in range(len(self._components))
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _limit(self, tolerance: float | None) -> float | None:
         """Resolve the tolerance passed to each component.
 
@@ -1623,6 +1731,7 @@ class ProductManifold:
         """
         return self._tolerance if tolerance is None else _tolerance(tolerance, 0.0)
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -1645,6 +1754,7 @@ class ProductManifold:
             for c, block in zip(self._components, self.split(x), strict=True)
         )
 
+    @_equation("EQ-OPT-RIEM-004")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -1674,6 +1784,7 @@ class ProductManifold:
             )
         )
 
+    @_equation("EQ-OPT-RIEM-004")
     def inner(
         self, x: Sequence[float], u: Sequence[float], v: Sequence[float]
     ) -> float:
@@ -1702,6 +1813,7 @@ class ProductManifold:
             )
         )
 
+    @_equation("EQ-OPT-RIEM-004")
     def norm(self, x: Sequence[float], v: Sequence[float]) -> float:
         """Return the norm of the sum metric.
 
@@ -1725,6 +1837,7 @@ class ProductManifold:
             )
         )
 
+    @_equation("EQ-OPT-RIEM-004")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Project block by block.
 
@@ -1747,6 +1860,7 @@ class ProductManifold:
             for value in c.project_tangent(xb, zb)
         )
 
+    @_equation("EQ-OPT-RIEM-004")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Retract block by block.
 
@@ -1769,6 +1883,8 @@ class ProductManifold:
             for value in c.retract(xb, vb)
         )
 
+    @_equation("EQ-OPT-RIEM-004")
+    @_equation("EQ-OPT-RIEM-009")
     def riemannian_gradient(
         self, x: Sequence[float], euclidean_gradient: Sequence[float]
     ) -> Vector:
@@ -1810,6 +1926,7 @@ class ProductManifold:
         return tuple(out)
 
     @staticmethod
+    @_equation("EQ-OPT-RIEM-010")
     def _require_dot_metric(
         component: Manifold, xb: Sequence[float], vb: Sequence[float]
     ) -> None:
@@ -1827,6 +1944,7 @@ class ProductManifold:
                 "riemannian_gradient / to_orthonormal_frame/from_orthonormal_frame"
             )
 
+    @_equation("EQ-OPT-RIEM-010")
     def _frame(
         self, x: Sequence[float], v: Sequence[float], name: str, forward: bool
     ) -> Vector:
@@ -1853,6 +1971,8 @@ class ProductManifold:
             out.extend(vb)
         return tuple(out)
 
+    @_equation("EQ-OPT-RIEM-004")
+    @_equation("EQ-OPT-RIEM-010")
     def to_orthonormal_frame(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the block frame coordinates of a tangent vector.
 
@@ -1877,6 +1997,8 @@ class ProductManifold:
         """
         return self._frame(x, v, "v", True)
 
+    @_equation("EQ-OPT-RIEM-004")
+    @_equation("EQ-OPT-RIEM-010")
     def from_orthonormal_frame(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the tangent vector whose block frames are ``w`` (the inverse).
 
@@ -1896,6 +2018,8 @@ class ProductManifold:
         """
         return self._frame(x, w, "w", False)
 
+    @_equation("EQ-OPT-RIEM-004")
+    @_equation("EQ-OPT-RIEM-008")
     def tangent_basis(self, x: Sequence[float]) -> list[Vector]:
         """Return a basis of the tangent space, orthonormal in the sum metric.
 
@@ -1923,6 +2047,7 @@ class ProductManifold:
                 basis.append(before + tuple(b) + after)
         return basis
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport(
         self, x: Sequence[float], y: Sequence[float], v: Sequence[float]
     ) -> Vector:
@@ -1956,6 +2081,7 @@ class ProductManifold:
             out.extend(c.transport(xb, yb, vb))
         return tuple(out)
 
+    @_equation("EQ-OPT-RIEM-008")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -1998,6 +2124,7 @@ class ProductManifold:
             out.extend(c.riemannian_hvp(xb, vb, gb, hb))
         return tuple(out)
 
+    @_equation("EQ-OPT-RIEM-008")
     def hessian_available(self) -> bool:
         """Return whether every component provides ``riemannian_hvp``.
 
@@ -2010,6 +2137,7 @@ class ProductManifold:
         """
         return all(isinstance(c, HessianManifold) for c in self._components)
 
+    @_equation("EQ-OPT-RIEM-006")
     def transport_available(self) -> bool:
         """Return whether every component provides a transport.
 
@@ -2058,6 +2186,7 @@ class RetractionCheck:
     consistent: bool
 
 
+@_equation("EQ-OPT-RIEM-007")
 def check_retraction(
     manifold: Manifold,
     x: Sequence[float],
@@ -2144,6 +2273,7 @@ def check_retraction(
     )
 
 
+@_equation("EQ-OPT-RIEM-004")
 def require_manifold(manifold: object) -> Manifold:
     """Return ``manifold`` if it satisfies the :class:`Manifold` protocol.
 

@@ -13,6 +13,8 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import RandomStream
 from uncertis.engineering.risk.measures.loss_measures import (
@@ -47,6 +49,11 @@ class LossFunction:
     kind: str = "custom"
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the callable and kind.
 
@@ -64,6 +71,8 @@ class LossFunction:
         if self.kind not in LOSS_KINDS:
             raise ValueError(f"kind must be one of {LOSS_KINDS}")
 
+    @_equation("EQ-RISK-LOSS-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def __call__(self, value: float) -> float:
         """Evaluate the loss at one QoI value.
 
@@ -86,6 +95,8 @@ class LossFunction:
         y = require_finite_real(value, name="value")
         return require_finite_real(self.function(y), name="loss")
 
+    @_equation("EQ-RISK-LOSS-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def apply(self, values: Iterable[float]) -> tuple[float, ...]:
         """Evaluate the loss at many QoI values.
 
@@ -105,6 +116,8 @@ class LossFunction:
         return tuple(self(value) for value in values)
 
 
+@_equation("EQ-RISK-LOSS-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def step_loss(
     threshold: float, consequence: float, *, inclusive: bool = False
 ) -> LossFunction:
@@ -142,6 +155,8 @@ def step_loss(
     return LossFunction(function, "step", f"{c:g} if y {relation} {t:g}, else 0")
 
 
+@_equation("EQ-RISK-LOSS-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def linear_loss(
     threshold: float, rate: float, *, cap: float | None = None
 ) -> LossFunction:
@@ -187,6 +202,8 @@ def linear_loss(
     return LossFunction(function, "linear", f"{slope:g} * max(0, y - {t:g}){suffix}")
 
 
+@_equation("EQ-RISK-LOSS-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def piecewise_linear_loss(knots: Sequence[tuple[float, float]]) -> LossFunction:
     """Return a loss interpolated linearly between ``(y_i, loss_i)`` knots.
 
@@ -243,6 +260,8 @@ def piecewise_linear_loss(knots: Sequence[tuple[float, float]]) -> LossFunction:
     )
 
 
+@_equation("EQ-RISK-LOSS-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def custom_loss(
     function: Callable[[float], float], description: str = ""
 ) -> LossFunction:
@@ -300,6 +319,8 @@ class RiskAssessment:
     model_evaluations: int
     study: PropagationStudy
 
+    @_equation("EQ-RISK-EXC-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def exceedance_probability(self, level: float) -> float:
         """Return the empirical loss exceedance probability ``P(L > level)``.
 
@@ -321,6 +342,15 @@ class RiskAssessment:
         return count / len(self.losses)
 
 
+@_equation("EQ-RISK-CVAR-001")
+@_equation("EQ-RISK-EL-001")
+@_equation("EQ-RISK-EXC-001")
+@_equation("EQ-RISK-LOSS-001")
+@_equation("EQ-RISK-VAR-001")
+@_equation("EQ-UQ-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
 def assess_risk(
     model: ProbabilisticModel,
     quantity: str,

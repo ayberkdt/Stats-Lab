@@ -76,6 +76,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -164,6 +166,7 @@ class SyntheticWindField:
     top_altitude: float
     terms: int = 8
 
+    @_equation("EQ-AERO-WIND-001")
     def __post_init__(self) -> None:
         """Validate the parameters and the spectral truncation.
 
@@ -192,6 +195,7 @@ class SyntheticWindField:
                 "weight: increase terms or correlation_length"
             )
 
+    @_equation("EQ-AERO-WIND-001")
     def _raw_weights(self, count: int) -> tuple[float, ...]:
         """Return unnormalised spectral weights ``exp(-(k pi ell / H)^2 / 2)``.
 
@@ -209,6 +213,7 @@ class SyntheticWindField:
         return tuple(math.exp(-0.5 * (k * scale) ** 2) for k in range(count))
 
     @property
+    @_equation("EQ-AERO-WIND-001")
     def retained_spectral_fraction(self) -> float:
         """Fraction of the spectral weight kept by ``terms`` cosines.
 
@@ -223,6 +228,7 @@ class SyntheticWindField:
         return math.fsum(self._raw_weights(self.terms)) / total
 
     @property
+    @_equation("EQ-AERO-WIND-001")
     def weights(self) -> tuple[float, ...]:
         """Normalised spectral weights ``lam_k`` (sum 1) of the kept terms.
 
@@ -235,6 +241,7 @@ class SyntheticWindField:
         return tuple(r / total for r in raw)
 
     @property
+    @_equation("EQ-AERO-WIND-001")
     def coordinate_names(self) -> tuple[str, ...]:
         """Names ``wind_1 .. wind_K`` of the standard-normal coordinates.
 
@@ -244,6 +251,8 @@ class SyntheticWindField:
         """
         return tuple(f"wind_{k + 1}" for k in range(self.terms))
 
+    @_equation("EQ-AERO-WIND-001")
+    @_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
     def taper(self, altitude: float) -> float:
         """Smooth taper ``T(h)``: 1 below ``0.75 H``, 0 at and above ``H``.
 
@@ -269,6 +278,8 @@ class SyntheticWindField:
         t = (h - start) / (self.top_altitude - start)
         return 0.5 * (1.0 + math.cos(math.pi * t))
 
+    @_equation("EQ-AERO-WIND-001")
+    @_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
     def mean(self, altitude: float) -> float:
         """Mean wind ``E[w(h)]`` (m/s) at amplitude 1.
 
@@ -289,6 +300,8 @@ class SyntheticWindField:
         z = (h - self.jet_altitude) / self.jet_width
         return self.jet_speed * math.exp(-0.5 * z * z) * self.taper(h)
 
+    @_equation("EQ-AERO-WIND-001")
+    @_source("REF-GHANEM-SPANOS-1991", where="Chapter 2", relation="background")
     def perturbation(self, altitude: float, coordinates: Sequence[float]) -> float:
         """Random part ``sigma T(h) sum_k sqrt(lam_k) xi_k phi_k(h)`` (m/s).
 
@@ -324,6 +337,8 @@ class SyntheticWindField:
             total += math.sqrt(2.0 * lam[k]) * xi[k] * math.cos(k * arg)
         return self.fluctuation_std * taper * total
 
+    @_equation("EQ-AERO-WIND-001")
+    @_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
     def speed(
         self,
         altitude: float,
@@ -350,6 +365,8 @@ class SyntheticWindField:
         a = require_finite_real(amplitude, name="amplitude")
         return a * (self.mean(altitude) + self.perturbation(altitude, coordinates))
 
+    @_equation("EQ-AERO-WIND-001")
+    @_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
     def profile(
         self,
         altitudes: Sequence[float],
@@ -397,6 +414,8 @@ wind climatology and not tied to any site or season.
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-WIND-002")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def relative_flow(
     speed: float, flight_path_angle: float, wind: float
 ) -> tuple[float, float]:
@@ -485,6 +504,10 @@ class WindLoadHistory:
     evaluated_points: int
 
 
+@_equation("EQ-AERO-WIND-002")
+@_equation("EQ-AERO-WIND-003")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def wind_load_history(
     trajectory: Sequence[tuple[float, float, float, float, float]],
     field: SyntheticWindField,
@@ -593,6 +616,8 @@ def wind_load_history(
     )
 
 
+@_equation("EQ-AERO-WIND-004")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def small_wind_slope(
     trajectory: Sequence[tuple[float, float, float, float, float]],
     field: SyntheticWindField,
@@ -688,6 +713,8 @@ class _WindLoadsForward:
     max_step: float
     min_speed: float
 
+    @_equation("EQ-AERO-WIND-005")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Run one ascent and evaluate its wind loads.
 
@@ -742,6 +769,9 @@ class _WindLoadsForward:
         }
 
 
+@_equation("EQ-AERO-WIND-005")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
 def wind_loads_model(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -840,6 +870,8 @@ def wind_loads_model(
     )
 
 
+@_equation("EQ-AERO-WIND-005")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
 def wind_load_limit_state(model: ProbabilisticModel) -> ModelLimitState:
     """Limit state ``q_alpha_margin <= 0`` of a :func:`wind_loads_model`.
 
@@ -905,6 +937,19 @@ class WindReliabilityStudy:
     evaluations: int
 
 
+@_equation("EQ-AERO-WIND-006")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eqs. (2)-(3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives subset simulation and the crude simulation frequency used for "
+        "comparison. The aerospace wind limit state and FORM calculations are "
+        "local."
+    ),
+)
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def wind_reliability_study(
     model: ProbabilisticModel,
     *,
@@ -1006,6 +1051,7 @@ class WindExtremeStudy:
     limit: float
 
 
+@_source("REF-COLES-2001", where=None, relation="background")
 def _empirical_quantile(sorted_values: Sequence[float], p: float) -> float:
     """Return the linearly interpolated empirical quantile.
 
@@ -1027,6 +1073,10 @@ def _empirical_quantile(sorted_values: Sequence[float], p: float) -> float:
     return (1.0 - fraction) * sorted_values[low] + fraction * sorted_values[high]
 
 
+@_equation("EQ-AERO-WIND-006")
+@_source("REF-BALKEMA-DEHAAN-1974", where=None, relation="background")
+@_source("REF-COLES-2001", where="Chapters 3 and 4", relation="background")
+@_source("REF-PICKANDS-1975", where=None, relation="background")
 def wind_extreme_study(
     model: ProbabilisticModel,
     limit: float,

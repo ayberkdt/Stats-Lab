@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -87,6 +89,7 @@ __all__ = [
 _NORMAL = NormalDist()
 
 
+@_equation("EQ-MEAS-MSA-011")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -112,6 +115,7 @@ def _level(level: float) -> float:
 # ---------------------------------------------------------- consensus: tau^2
 
 
+@_equation("EQ-MEAS-ILC-007")
 def _stated_results(
     x: Sequence[float], u: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -143,6 +147,7 @@ def _stated_results(
     return xs, [v * v for v in us]
 
 
+@_equation("EQ-MEAS-ILC-007")
 def _generalized_q(x: Sequence[float], u2: Sequence[float], tau2: float) -> float:
     """Return the generalized Cochran statistic at ``tau^2``.
 
@@ -203,6 +208,7 @@ class TauSquaredInterval:
     notes: tuple[str, ...] = ()
 
 
+@_equation("EQ-MEAS-ILC-007")
 def _q_root(x: Sequence[float], u2: Sequence[float], target: float, q0: float) -> float:
     """Solve ``Q(tau^2) = target`` for ``tau^2`` where ``Q(0) > target``.
 
@@ -240,6 +246,8 @@ def _q_root(x: Sequence[float], u2: Sequence[float], target: float, q0: float) -
     return float(root.root)
 
 
+@_equation("EQ-MEAS-ILC-007")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
 def tau2_q_profile_interval(
     x: Sequence[float], u: Sequence[float], *, level: float = 0.95
 ) -> TauSquaredInterval:
@@ -363,6 +371,7 @@ class HierarchicalConsensus:
     notes: tuple[str, ...] = ()
 
 
+@_equation("EQ-MEAS-ILC-008")
 def _grid_quantile(masses: Sequence[float], width: float, probability: float) -> float:
     """Return a quantile of a distribution given by cell masses.
 
@@ -390,6 +399,18 @@ def _grid_quantile(masses: Sequence[float], width: float, probability: float) ->
     return len(masses) * width
 
 
+@_equation("EQ-MEAS-ILC-008")
+@_source("REF-GELMAN-2006", where=None, relation="background")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E21, pp. 68-69",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports a Bayesian laboratory random-effects model. The priors, "
+        "posterior grid and integration are implementation choices."
+    ),
+)
 def hierarchical_consensus(
     x: Sequence[float],
     u: Sequence[float],
@@ -616,6 +637,8 @@ class ComponentInterval:
     notes: tuple[str, ...] = ()
 
 
+@_equation("EQ-MEAS-MSA-011")
+@_source("REF-GRAYBILL-WANG-1980", where=None, relation="background")
 def mls_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -717,6 +740,9 @@ class CrossedMlsIntervals:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-011")
+@_source("REF-BURDICK-BORROR-MONTGOMERY-2005", where=None, relation="background")
+@_source("REF-GRAYBILL-WANG-1980", where=None, relation="background")
 def crossed_mls_intervals(
     y: Sequence[Sequence[Sequence[float]]], *, level: float = 0.95
 ) -> CrossedMlsIntervals:
@@ -810,6 +836,9 @@ class CrossedBootstrap:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-012")
+@_source("REF-BURDICK-BORROR-MONTGOMERY-2005", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 def crossed_parametric_bootstrap(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -971,6 +1000,7 @@ class NestedGaugeStudy:
     negative_components: tuple[str, ...]
     total_variance: float
 
+    @_equation("EQ-MEAS-MSA-013")
     def expected_mean_squares(
         self, repeatability: float, part: float, operator: float
     ) -> dict[str, float]:
@@ -997,6 +1027,8 @@ class NestedGaugeStudy:
         }
 
 
+@_equation("EQ-MEAS-MSA-013")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def nested_gauge_study(y: Sequence[Sequence[Sequence[float]]]) -> NestedGaugeStudy:
     """Fit the balanced nested gauge layout by ANOVA.
 
@@ -1100,6 +1132,8 @@ class CheckStandardLimits:
     phase1_chart: ShewhartChart
 
 
+@_equation("EQ-MEAS-MSA-014")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
 def phase_one_check_standard(
     values: Sequence[float],
     *,
@@ -1187,6 +1221,9 @@ class PhaseTwoResult:
     first_signal: int | None
 
 
+@_equation("EQ-MEAS-MSA-014")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
+@_source("REF-WESTERN-ELECTRIC-1956", where=None, relation="background")
 def phase_two_shewhart(
     limits: CheckStandardLimits,
     values: Sequence[float],
@@ -1275,6 +1312,20 @@ class MonitorTrace:
     first_signal: int | None
 
 
+@_equation("EQ-MEAS-MSA-014")
+@_equation("EQ-MEAS-QC-011")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The CUSUM "
+        "branch was identified in the code, but a source location for the "
+        "recursion was not confirmed."
+    ),
+)
+@_source("REF-ROBERTS-1959", where=None, relation="background")
 def check_standard_monitor(
     limits: CheckStandardLimits,
     values: Sequence[float],

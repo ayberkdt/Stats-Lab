@@ -89,6 +89,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -135,6 +137,7 @@ FragmentStatus = Literal["impact", "skip_out", "timeout", "numerical_failure"]
 FragmentShape = Literal["sphere", "cylinder", "plate"]
 
 
+@_equation("EQ-AERO-CASUALTY-007")
 def _name(value: object, label: str) -> str:
     """Return a name made of letters, digits and underscores.
 
@@ -182,6 +185,7 @@ class Material:
     heat_of_fusion: float
     emissivity: float
 
+    @_equation("EQ-AERO-CASUALTY-003")
     def __post_init__(self) -> None:
         """Validate the properties.
 
@@ -235,6 +239,7 @@ class Fragment:
     heating_shape_factor: float = 1.0
     count: int = 1
 
+    @_equation("EQ-AERO-CASUALTY-009")
     def __post_init__(self) -> None:
         """Validate the fragment.
 
@@ -261,6 +266,7 @@ class Fragment:
             raise ValueError("count must be at least 1")
 
     @property
+    @_equation("EQ-AERO-CASUALTY-009")
     def reference_area(self) -> float:
         """Mean projected area ``A = S / 4`` in m^2 (convex, tumbling).
 
@@ -274,6 +280,8 @@ class Fragment:
         return 0.25 * self.surface_area
 
     @property
+    @_equation("EQ-AERO-CASUALTY-009")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     def ballistic_coefficient(self) -> float:
         """Ballistic coefficient ``beta = m / (C_D A)`` in kg/m^2.
 
@@ -287,6 +295,8 @@ class Fragment:
         return self.mass / (self.drag_coefficient * self.reference_area)
 
     @property
+    @_equation("EQ-AERO-CASUALTY-009")
+    @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
     def nose_radius(self) -> float:
         """Equivalent-sphere radius ``sqrt(S / (4 pi))`` in m for Sutton-Graves.
 
@@ -300,6 +310,8 @@ class Fragment:
         return math.sqrt(self.surface_area / (4.0 * math.pi))
 
 
+@_equation("EQ-AERO-CASUALTY-009")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def sphere_fragment(
     name: str,
     material: Material,
@@ -348,6 +360,8 @@ def sphere_fragment(
     )
 
 
+@_equation("EQ-AERO-CASUALTY-009")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def cylinder_fragment(
     name: str,
     material: Material,
@@ -400,6 +414,8 @@ def cylinder_fragment(
     )
 
 
+@_equation("EQ-AERO-CASUALTY-009")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def plate_fragment(
     name: str,
     material: Material,
@@ -456,6 +472,8 @@ def plate_fragment(
     )
 
 
+@_equation("EQ-AERO-CASUALTY-003")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def demonstration_materials() -> dict[str, Material]:
     """Return three SYNTHETIC materials of aluminium-, titanium- and steel-like order.
 
@@ -481,6 +499,8 @@ def demonstration_materials() -> dict[str, Material]:
     }
 
 
+@_equation("EQ-AERO-CASUALTY-009")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def demonstration_fragments() -> tuple[Fragment, ...]:
     """Return a SYNTHETIC four-fragment set (tank, panel, shaft, box).
 
@@ -508,6 +528,7 @@ def demonstration_fragments() -> tuple[Fragment, ...]:
     )
 
 
+@_equation("EQ-AERO-CASUALTY-005")
 def casualty_area(fragment_area: float, person_area: float) -> float:
     """Return the debris casualty area ``(sqrt(A_p) + sqrt(A_f))^2`` in m^2.
 
@@ -539,6 +560,7 @@ def casualty_area(fragment_area: float, person_area: float) -> float:
     return (math.sqrt(a_p) + math.sqrt(a_f)) ** 2
 
 
+@_equation("EQ-AERO-CASUALTY-003")
 def _temperature(
     energy: float, mass: float, material: Material, initial_temperature: float
 ) -> float:
@@ -617,6 +639,8 @@ class FragmentFate:
     survived: bool
 
 
+@_equation("EQ-AERO-CASUALTY-001")
+@_equation("EQ-AERO-CASUALTY-002")
 def _fragment_rhs(
     fragment: Fragment,
     density: Callable[[float], float],
@@ -677,6 +701,14 @@ def _fragment_rhs(
     return rhs
 
 
+@_equation("EQ-AERO-CASUALTY-001")
+@_equation("EQ-AERO-CASUALTY-002")
+@_equation("EQ-AERO-CASUALTY-003")
+@_equation("EQ-AERO-CASUALTY-004")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def simulate_fragment(
     fragment: Fragment,
     *,
@@ -909,6 +941,7 @@ class CasualtyAssessment:
     population_density: float
     energy_threshold: float
 
+    @_equation("EQ-AERO-CASUALTY-005")
     def contributions(self) -> dict[str, float]:
         """Return each fragment's fraction of the total casualty area.
 
@@ -925,6 +958,7 @@ class CasualtyAssessment:
             for name, area in self.casualty_area_by_fragment.items()
         }
 
+    @_equation("EQ-AERO-CASUALTY-005")
     def dominant_fragment(self) -> str | None:
         """Return the fragment with the largest casualty area.
 
@@ -943,6 +977,7 @@ class CasualtyAssessment:
         )
 
 
+@_equation("EQ-AERO-CASUALTY-007")
 def _check_fragments(fragments: object) -> tuple[Fragment, ...]:
     """Validate a non-empty sequence of fragments with unique names.
 
@@ -973,6 +1008,8 @@ def _check_fragments(fragments: object) -> tuple[Fragment, ...]:
     return items
 
 
+@_equation("EQ-AERO-CASUALTY-005")
+@_equation("EQ-AERO-CASUALTY-006")
 def _aggregate(
     fates: Sequence[FragmentFate],
     fragments: Sequence[Fragment],
@@ -1020,6 +1057,10 @@ def _aggregate(
     )
 
 
+@_equation("EQ-AERO-CASUALTY-005")
+@_equation("EQ-AERO-CASUALTY-006")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def assess_reentry_casualty(
     fragments: Sequence[Fragment],
     *,
@@ -1139,6 +1180,10 @@ class _CasualtyForward:
     max_step: float
     resolution: float
 
+    @_equation("EQ-AERO-CASUALTY-007")
+    @_equation("EQ-AERO-CASUALTY-008")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+    @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Run every fragment for named parameter values.
 
@@ -1223,6 +1268,7 @@ class _CasualtyForward:
         return out
 
 
+@_equation("EQ-AERO-CASUALTY-007")
 def _random_or_fixed(
     given: Mapping[str, Marginal | float],
     units: Mapping[str, str],
@@ -1255,6 +1301,7 @@ def _random_or_fixed(
     return random_inputs, fixed
 
 
+@_equation("EQ-AERO-CASUALTY-007")
 def _expand(
     spec: Marginal | float | Mapping[str, Marginal | float],
     prefix: str,
@@ -1298,6 +1345,10 @@ def _expand(
         units[f"{prefix}_{name}"] = unit
 
 
+@_equation("EQ-AERO-CASUALTY-007")
+@_equation("EQ-AERO-CASUALTY-008")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def reentry_casualty_model(
     fragments: Sequence[Fragment],
     *,

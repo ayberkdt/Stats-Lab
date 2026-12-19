@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.inference import gaussian_log_likelihood
@@ -33,6 +35,8 @@ class GaussianObservationModel:
     observation_variance: float
     discrepancy_variance: float = 0.0
 
+    @_equation("EQ-INV-OBS-001")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate paired data and separated non-negative variance components.
 
@@ -60,6 +64,14 @@ class GaussianObservationModel:
         object.__setattr__(self, "discrepancy_variance", discrepancy_variance)
 
     @property
+    @_equation("EQ-CAL-DISC-001")
+    @_equation("EQ-INV-OBS-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.2, Eq. (5); Section 4.4 (joint covariance)",
+        review="locator_checked",
+        relation="background",
+    )
     def total_error_variance(self) -> float:
         """Return the modeled sum of independent noise and discrepancy variance.
 
@@ -72,6 +84,7 @@ class GaussianObservationModel:
         """
         return self.observation_variance + self.discrepancy_variance
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def predictions(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> tuple[float, ...]:
@@ -100,6 +113,8 @@ class GaussianObservationModel:
         )
         return predicted
 
+    @_equation("EQ-INV-RESID-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def residuals(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> tuple[float, ...]:
@@ -118,6 +133,9 @@ class GaussianObservationModel:
             for observed, center in zip(self.observations, predicted, strict=True)
         )
 
+    @_equation("EQ-BAYES-LIKE-001")
+    @_equation("EQ-INV-OBS-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
     def log_likelihood(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> float:
@@ -137,6 +155,8 @@ class GaussianObservationModel:
             variance=self.total_error_variance,
         )
 
+    @_equation("EQ-INV-RMSE-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def root_mean_squared_residual(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> float:

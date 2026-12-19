@@ -95,6 +95,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import infinity_norm as _norm_vector
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff.forward import gradient as _ad_gradient
@@ -246,6 +248,7 @@ class ImplicitAdjoint:
     certificate: ImplicitCertificate
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _vector(name: str, values: Sequence[float], size: int | None = None) -> Vector:
     """Return finite floats of a sequence, optionally of a required length.
 
@@ -276,6 +279,7 @@ def _vector(name: str, values: Sequence[float], size: int | None = None) -> Vect
         raise ImplicitDerivativeError(str(error)) from error
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _matrix(
     name: str, values: Sequence[Sequence[float]], rows: int, cols: int
 ) -> Matrix:
@@ -304,6 +308,7 @@ def _matrix(
     return tuple(_vector(name, row, cols) for row in values)
 
 
+@_equation("EQ-IMPL-CERT-001")
 def _norm_matrix(matrix: Matrix) -> float:
     """Return the infinity norm, the largest absolute row sum.
 
@@ -320,6 +325,7 @@ def _norm_matrix(matrix: Matrix) -> float:
     return max((math.fsum(abs(v) for v in row) for row in matrix), default=0.0)
 
 
+@_equation("EQ-IMPL-CERT-001")
 def _check_floor(u_floor: float) -> float:
     """Validate a positive finite reference magnitude for the primal test.
 
@@ -345,6 +351,7 @@ def _check_floor(u_floor: float) -> float:
     return value
 
 
+@_equation("EQ-IMPL-CERT-001")
 def _check_tolerance(tolerance: float) -> float:
     """Validate a positive finite tolerance.
 
@@ -373,6 +380,7 @@ def _check_tolerance(tolerance: float) -> float:
 class _Solver:
     """Linear solves with a backward-error check and a solve counter."""
 
+    @_equation("EQ-IMPL-CERT-001")
     def __init__(self, tolerance: float) -> None:
         """Start a solver with no solves recorded.
 
@@ -387,6 +395,8 @@ class _Solver:
         self.count = 0
         self.worst = 0.0
 
+    @_equation("EQ-IMPL-CERT-001")
+    @_equation("EQ-LINALG-004")
     def solve(self, matrix: Matrix, rhs: Vector) -> Vector:
         """Solve ``M x = rhs`` by pivoted elimination and check the residual.
 
@@ -425,6 +435,7 @@ class _Solver:
         return x
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _resolve(spec: Any, theta: Vector) -> Any:
     """Return ``spec(theta)`` for a callable, else ``spec`` itself.
 
@@ -442,6 +453,8 @@ def _resolve(spec: Any, theta: Vector) -> Any:
     return spec(theta) if callable(spec) else spec
 
 
+@_equation("EQ-IMPL-LIN-001")
+@_equation("EQ-IMPL-LIN-002")
 def _derivative_list(
     name: str,
     spec: Any,
@@ -484,6 +497,8 @@ def _derivative_list(
     return tuple(_vector(name, item, shape) for item in items)
 
 
+@_equation("EQ-IMPL-LIN-001")
+@_equation("EQ-IMPL-LIN-002")
 def _linear_data(
     matrix: Any,
     rhs: Any,
@@ -531,6 +546,7 @@ def _linear_data(
     return a, b, d_a, d_b
 
 
+@_equation("EQ-IMPL-CERT-001")
 def _primal_gate(
     scaled: float, tolerance: float, allow_uncertified: bool, label: str
 ) -> bool:
@@ -565,6 +581,7 @@ def _primal_gate(
     )
 
 
+@_equation("EQ-IMPL-LIN-001")
 def _combine(
     theta_count: int,
     weights: Vector,
@@ -601,6 +618,18 @@ def _combine(
     )
 
 
+@_equation("EQ-IMPL-CERT-001")
+@_equation("EQ-IMPL-LIN-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The chapter preview did not expose the tangent formula for a "
+        "parameter-dependent coefficient matrix and right-hand side."
+    ),
+)
 def linear_implicit_tangent(
     matrix: Any,
     rhs: Any,
@@ -696,6 +725,8 @@ def linear_implicit_tangent(
     return ImplicitTangent(u=u, tangent=tangent, certificate=certificate)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-IMPL-LIN-002")
 def _goal_gradients(
     goal: Callable[..., float],
     goal_gradient: Callable[[Vector, Vector], tuple[Sequence[float], Sequence[float]]]
@@ -763,6 +794,8 @@ def _goal_gradients(
     return value, both[:n], both[n:]
 
 
+@_equation("EQ-IMPL-CERT-001")
+@_equation("EQ-IMPL-LIN-002")
 def _adjoint_residual(
     matrix: Matrix, adjoint: Vector, q_u: Vector, tol: float
 ) -> float:
@@ -804,6 +837,19 @@ def _adjoint_residual(
     return scaled
 
 
+@_equation("EQ-IMPL-CERT-001")
+@_equation("EQ-IMPL-LIN-002")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The publisher confirms the implicit differentiation chapter, but tool "
+        "access did not expose the linear-system adjoint formula in the cited "
+        "edition."
+    ),
+)
 def linear_implicit_adjoint(
     matrix: Any,
     rhs: Any,
@@ -895,6 +941,8 @@ def linear_implicit_adjoint(
     )
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-IMPL-RES-001")
 def _residual_state(
     residual: Callable[..., Sequence[float]],
     theta: Vector,
@@ -966,6 +1014,7 @@ def _residual_state(
     return solution, value, f_u, f_theta
 
 
+@_equation("EQ-IMPL-CERT-001")
 def _residual_gate(
     value: Vector,
     f_u: Matrix,
@@ -1030,6 +1079,18 @@ def _residual_gate(
     )
 
 
+@_equation("EQ-IMPL-CERT-001")
+@_equation("EQ-IMPL-RES-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The chapter preview did not expose the derivative of the converged "
+        "residual root or its invertibility assumptions."
+    ),
+)
 def residual_implicit_tangent(
     residual: Callable[..., Sequence[float]],
     theta: Sequence[float],
@@ -1124,6 +1185,18 @@ def residual_implicit_tangent(
     return ImplicitTangent(u=root, tangent=tangent, certificate=certificate)
 
 
+@_equation("EQ-IMPL-CERT-001")
+@_equation("EQ-IMPL-RES-002")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The chapter preview did not expose the residual-adjoint formula to "
+        "verify its sign convention and direct objective term."
+    ),
+)
 def residual_implicit_adjoint(
     residual: Callable[..., Sequence[float]],
     theta: Sequence[float],

@@ -45,6 +45,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.inference.imputation import PooledEstimate, rubin_pool
 from uncertis.stats.distributions import Normal, StudentT
@@ -87,6 +89,7 @@ class MeanConclusion:
     alpha: float = 0.05
     direction: str = "greater"
 
+    @_equation("EQ-MEAS-QC-014")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -103,6 +106,7 @@ class MeanConclusion:
         if self.direction not in _DIRECTIONS:
             raise ValueError(f"direction must be one of {_DIRECTIONS}")
 
+    @_equation("EQ-MEAS-QC-014")
     def critical_value(self, df: float) -> float:
         """Return the Student ``t`` critical value for the declared test.
 
@@ -123,6 +127,7 @@ class MeanConclusion:
             return Normal(0.0, 1.0).quantile(p)
         return StudentT(df).quantile(p)
 
+    @_equation("EQ-MEAS-QC-014")
     def margin(self, estimate: float, se: float, df: float) -> float:
         """Return how far the conclusion is from changing.
 
@@ -179,6 +184,7 @@ class DeltaResult:
     concludes: bool
 
 
+@_equation("EQ-MEAS-QC-013")
 def _checked_data(
     observed: Sequence[float], imputations: Sequence[Sequence[float]]
 ) -> tuple[list[float], list[list[float]]]:
@@ -211,6 +217,8 @@ def _checked_data(
     return obs, imps
 
 
+@_equation("EQ-MEAS-QC-010")
+@_equation("EQ-MEAS-QC-013")
 def delta_adjusted_estimate(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -258,6 +266,7 @@ def delta_adjusted_estimate(
     )
 
 
+@_equation("EQ-MEAS-QC-014")
 def _result(
     pooled: PooledEstimate, delta: float, conclusion: MeanConclusion
 ) -> DeltaResult:
@@ -296,6 +305,8 @@ def _result(
     )
 
 
+@_equation("EQ-MEAS-QC-013")
+@_equation("EQ-MEAS-QC-014")
 def delta_analysis(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -324,6 +335,8 @@ def delta_analysis(
     return _result(pooled, float(delta), conclusion)
 
 
+@_equation("EQ-MEAS-QC-013")
+@_equation("EQ-MEAS-QC-014")
 def delta_sensitivity(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -383,6 +396,7 @@ class TippingPoint:
     searched_to: float
 
 
+@_equation("EQ-MEAS-QC-014")
 def _scale(observed: Sequence[float]) -> float:
     """Return a positive scale of the observed values.
 
@@ -402,6 +416,8 @@ def _scale(observed: Sequence[float]) -> float:
     return sd if sd > 0.0 else 1.0
 
 
+@_equation("EQ-MEAS-QC-013")
+@_equation("EQ-MEAS-QC-014")
 def tipping_point(
     observed: Sequence[float],
     imputations: Sequence[Sequence[float]],
@@ -509,6 +525,9 @@ def tipping_point(
     )
 
 
+@_equation("EQ-MEAS-QC-013")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-RUBIN-1987", where=None, relation="background")
 def normal_imputations(
     observed: Sequence[float], n_missing: int, m: int, seed: int
 ) -> tuple[tuple[float, ...], ...]:

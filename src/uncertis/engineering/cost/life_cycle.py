@@ -31,6 +31,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import nonblank_string as _require_text
 from uncertis.engineering.cost.discounting import COMPOUNDING, discount_factor
@@ -57,6 +59,11 @@ COST_CATEGORIES = (
 _FRACTION_SUM_TOLERANCE = 1e-9
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _is_law(value: object) -> bool:
     """Return whether ``value`` offers the continuous-marginal interface.
 
@@ -100,6 +107,11 @@ class CostElement:
     category: str = "other"
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the name, value, profile, and category.
 
@@ -141,6 +153,7 @@ class CostElement:
         object.__setattr__(self, "profile", tuple(sorted(checked)))
 
     @classmethod
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def one_time(
         cls,
         name: str,
@@ -169,6 +182,9 @@ class CostElement:
         return cls(name, cost, ((time, 1.0),), category, description)
 
     @classmethod
+    @_equation("EQ-COST-ESC-001")
+    @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def recurring(
         cls,
         name: str,
@@ -223,6 +239,7 @@ class CostElement:
         return cls(name, cost, profile, category, description)
 
     @classmethod
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def spread(
         cls,
         name: str,
@@ -263,6 +280,11 @@ class CostElement:
         return cls(name, cost, tuple(pairs), category, description)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def is_random(self) -> bool:
         """Return whether the element value is uncertain.
 
@@ -274,6 +296,7 @@ class CostElement:
         return _is_law(self.cost)
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def mean(self) -> float:
         """Return the expected element value ``E[X]``.
 
@@ -286,6 +309,7 @@ class CostElement:
         return float(self.cost.mean)
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def variance(self) -> float:
         """Return ``Var[X]`` (zero for a fixed amount).
 
@@ -298,6 +322,7 @@ class CostElement:
         return float(self.cost.variance)
 
     @property
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def multiplier_sum(self) -> float:
         """Return ``sum_k m_k``, the undiscounted coefficient of ``X``.
 
@@ -307,6 +332,9 @@ class CostElement:
         """
         return math.fsum(m for _, m in self.profile)
 
+    @_equation("EQ-COST-DISC-001")
+    @_equation("EQ-COST-LCC-001")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def present_value_coefficient(
         self, rate: float, *, compounding: str = "discrete"
     ) -> float:
@@ -331,6 +359,8 @@ class CostElement:
             for t, m in self.profile
         )
 
+    @_equation("EQ-COST-LCC-001")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def cash_flows(self, value: float | None = None) -> tuple[tuple[float, float], ...]:
         """Return ``(time, amount)`` cash flows for one element value.
 
@@ -400,6 +430,11 @@ class LifeCycleCostModel:
     compounding: str = "discrete"
     name: str = "life cycle cost"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate elements and the discounting convention.
 
@@ -432,6 +467,11 @@ class LifeCycleCostModel:
         _require_text(self.name, name="name")
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return element names in declaration order.
 
@@ -443,6 +483,11 @@ class LifeCycleCostModel:
         return tuple(element.name for element in self.elements)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def random_elements(self) -> tuple[CostElement, ...]:
         """Return the elements with an uncertain value.
 
@@ -454,6 +499,11 @@ class LifeCycleCostModel:
         return tuple(element for element in self.elements if element.is_random)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def categories(self) -> tuple[str, ...]:
         """Return the categories used, in :data:`COST_CATEGORIES` order.
 
@@ -465,6 +515,11 @@ class LifeCycleCostModel:
         used = {element.category for element in self.elements}
         return tuple(c for c in COST_CATEGORIES if c in used)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def element(self, name: str) -> CostElement:
         """Return the element with a given name.
 
@@ -487,6 +542,8 @@ class LifeCycleCostModel:
                 return element
         raise KeyError(f"unknown cost element {name!r}")
 
+    @_equation("EQ-COST-LCC-001")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def coefficients(self) -> Mapping[str, float]:
         """Return the present-value coefficient ``a_i`` of every element.
 
@@ -506,6 +563,10 @@ class LifeCycleCostModel:
             }
         )
 
+    @_equation("EQ-COST-DISC-001")
+    @_equation("EQ-COST-LCC-001")
+    @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def evaluate(self, values: Mapping[str, float] | None = None) -> CostBreakdown:
         """Return all totals for one realization of the element values.
 
@@ -570,6 +631,8 @@ class LifeCycleCostModel:
             MappingProxyType(element_pv),
         )
 
+    @_equation("EQ-COST-LCC-001")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
     def deterministic(self) -> CostBreakdown:
         """Return the breakdown at the element means.
 
@@ -585,6 +648,10 @@ class LifeCycleCostModel:
         """
         return self.evaluate(None)
 
+    @_equation("EQ-COST-LCC-001")
+    @_equation("EQ-COST-MOM-001")
+    @_source("REF-GARVEY-2000", where=None, relation="background")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def moments(
         self, correlation: Sequence[Sequence[float]] | None = None
     ) -> tuple[float, float]:
@@ -621,6 +688,9 @@ class LifeCycleCostModel:
         )
         return total.mean, total.variance
 
+    @_equation("EQ-MOD-NATAF-002")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def joint_input(
         self,
         correlation: Sequence[Sequence[float]] | None = None,
@@ -667,6 +737,10 @@ class LifeCycleCostModel:
             )
         raise ValueError("kind must be 'pearson' or 'latent'")
 
+    @_equation("EQ-COST-LCC-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def as_probabilistic_model(
         self,
         correlation: Sequence[Sequence[float]] | None = None,

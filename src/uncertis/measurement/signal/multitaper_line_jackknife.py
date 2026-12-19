@@ -71,6 +71,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
 from uncertis.measurement.signal.signal import dft
@@ -193,6 +195,11 @@ class JackknifeSpectrum:
     nw: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a validated positive finite real.
 
@@ -216,6 +223,7 @@ def _positive(value: float, name: str) -> float:
     return out
 
 
+@_equation("EQ-MEAS-SIG-018")
 def _tapers_for(
     n: int, nw: float, n_tapers: int | None, tapers: SlepianTapers | None
 ) -> SlepianTapers:
@@ -244,6 +252,7 @@ def _tapers_for(
     return tapers
 
 
+@_equation("EQ-MEAS-SIG-019")
 def _detrended(x: Sequence[float], detrend: str) -> list[float]:
     """Return the record as floats, with the mean removed on request.
 
@@ -270,6 +279,7 @@ def _detrended(x: Sequence[float], detrend: str) -> list[float]:
     return data
 
 
+@_equation("EQ-MEAS-SIG-100")
 def harmonic_f_pvalue(f_statistic: float, n_tapers: int) -> float:
     """Return the upper tail of ``F(2, 2K - 2)`` in closed form.
 
@@ -304,6 +314,7 @@ def harmonic_f_pvalue(f_statistic: float, n_tapers: int) -> float:
     return math.exp(-(k - 1) * math.log1p(f / (k - 1)))
 
 
+@_equation("EQ-MEAS-SIG-100")
 def harmonic_f_critical(n_tapers: int, level: float) -> float:
     """Return the ``F`` value whose upper tail equals ``level``.
 
@@ -335,6 +346,7 @@ def harmonic_f_critical(n_tapers: int, level: float) -> float:
     return (k - 1) * math.expm1(-math.log(p) / (k - 1))
 
 
+@_equation("EQ-MEAS-SIG-100")
 def _eigencoefficients(
     data: Sequence[float],
     tapers: SlepianTapers,
@@ -380,6 +392,8 @@ def _eigencoefficients(
     return out
 
 
+@_equation("EQ-MEAS-SIG-100")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def harmonic_f_test(
     x: Sequence[float],
     fs: float = 1.0,
@@ -480,6 +494,7 @@ def harmonic_f_test(
     )
 
 
+@_equation("EQ-MEAS-SIG-101")
 def harmonic_noncentrality(
     amplitude: float, taper_sums: Sequence[float], noise_level: float
 ) -> float:
@@ -512,6 +527,7 @@ def harmonic_noncentrality(
     return a * a * usq / (2.0 * s)
 
 
+@_equation("EQ-MEAS-SIG-101")
 def harmonic_f_power(n_tapers: int, noncentrality: float, level: float) -> float:
     """Return ``P(F' > c)`` for the noncentral ``F'(2, 2K - 2; delta)``.
 
@@ -579,6 +595,8 @@ def harmonic_f_power(n_tapers: int, noncentrality: float, level: float) -> float
     return min(1.0, total)
 
 
+@_equation("EQ-MEAS-SIG-102")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def jackknife_log_estimate(
     eigenspectra: Sequence[float], weights: Sequence[float] | None = None
 ) -> JackknifeEstimate:
@@ -640,6 +658,9 @@ def jackknife_log_estimate(
     return JackknifeEstimate(full, log_full, tuple(deleted), log_j, var_j, k - 1)
 
 
+@_equation("EQ-MEAS-SIG-019")
+@_equation("EQ-MEAS-SIG-102")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def jackknife_multitaper_psd(
     x: Sequence[float],
     fs: float,

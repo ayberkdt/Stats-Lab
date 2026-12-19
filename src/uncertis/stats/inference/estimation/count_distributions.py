@@ -20,6 +20,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from numbers import Integral
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -74,6 +76,7 @@ class CountFit:
     message: str
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 7.2", relation="background")
     def params(self) -> dict[str, float]:
         """Return estimates keyed by parameter name.
 
@@ -84,6 +87,8 @@ class CountFit:
         return dict(zip(self.parameter_names, self.estimates, strict=True))
 
     @property
+    @_equation("EQ-INF-COUNT-001")
+    @_equation("EQ-INF-COUNT-002")
     def mean(self) -> float:
         """Return the fitted mean count.
 
@@ -93,6 +98,9 @@ class CountFit:
         """
         return self.estimates[-1]
 
+    @_equation("EQ-DIST-POIS-001")
+    @_equation("EQ-INF-COUNT-002")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def log_pmf(self, k: int) -> float:
         """Return the fitted log probability of the count ``k``.
 
@@ -119,6 +127,9 @@ class CountFit:
             return -math.inf
         return _log_pmf(count, self._size(), self.mean)
 
+    @_equation("EQ-DIST-POIS-001")
+    @_equation("EQ-INF-COUNT-002")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def pmf(self, k: int) -> float:
         """Return the fitted probability of the count ``k``.
 
@@ -141,6 +152,9 @@ class CountFit:
         value = self.log_pmf(k)
         return 0.0 if value == -math.inf else math.exp(value)
 
+    @_equation("EQ-INF-COUNT-001")
+    @_equation("EQ-INF-COUNT-002")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def expected_frequencies(self, max_count: int) -> tuple[float, ...]:
         """Return ``n P(X = k)`` for ``k = 0..max_count`` and the upper tail.
 
@@ -166,6 +180,7 @@ class CountFit:
         tail = max(0.0, 1.0 - math.fsum(masses))
         return tuple(self.sample_size * value for value in (*masses, tail))
 
+    @_equation("EQ-INF-COUNT-002")
     def _size(self) -> float:
         """Return the negative binomial size, ``inf`` for the Poisson law.
 
@@ -213,6 +228,11 @@ class CountGoodnessOfFit:
     failed_refits: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _counts(values: Iterable[object]) -> tuple[int, ...]:
     """Validate non-negative integer counts with a positive total.
 
@@ -243,6 +263,7 @@ def _counts(values: Iterable[object]) -> tuple[int, ...]:
     return counts
 
 
+@_equation("EQ-INF-COUNT-001")
 def _table(counts: tuple[int, ...]) -> dict[int, int]:
     """Return the frequency table ``{k: f_k}`` of a count sample.
 
@@ -256,6 +277,9 @@ def _table(counts: tuple[int, ...]) -> dict[int, int]:
     return table
 
 
+@_equation("EQ-DIST-POIS-001")
+@_equation("EQ-INF-COUNT-002")
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def _log_pmf(k: int, size: float, mean: float) -> float:
     """Return the Poisson (``size = inf``) or negative binomial log mass.
 
@@ -285,6 +309,8 @@ def _log_pmf(k: int, size: float, mean: float) -> float:
     )
 
 
+@_equation("EQ-INF-COUNT-001")
+@_equation("EQ-INF-COUNT-002")
 def _log_likelihood(table: dict[int, int], size: float, mean: float) -> float:
     """Return ``sum_k f_k log p(k)`` for a frequency table.
 
@@ -297,6 +323,8 @@ def _log_likelihood(table: dict[int, int], size: float, mean: float) -> float:
     )
 
 
+@_equation("EQ-INF-COUNT-002")
+@_source("REF-LEVIN-REEDS-1977", where=None, relation="background")
 def _size_score(table: dict[int, int], size: float, mean: float, n: int) -> float:
     """Return the profile score ``d l(r) / dr`` of the negative binomial.
 
@@ -323,6 +351,7 @@ def _size_score(table: dict[int, int], size: float, mean: float, n: int) -> floa
     return harmonic + n * (math.log(size) - math.log(size + mean))
 
 
+@_equation("EQ-STAT-002")
 def _ml_variance(table: dict[int, int], mean: float, n: int) -> float:
     """Return the divisor-``n`` sample variance of a frequency table.
 
@@ -335,6 +364,8 @@ def _ml_variance(table: dict[int, int], mean: float, n: int) -> float:
     )
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
 def _build_fit(
     family: str,
     names: tuple[str, ...],
@@ -366,6 +397,20 @@ def _build_fit(
     )
 
 
+@_equation("EQ-INF-COUNT-001")
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.2, Poisson Distribution; Sections 7.2.2 and 7.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Poisson mass, likelihood principle and the sample mean as "
+        "the estimator of its rate. Boundary reporting is local."
+    ),
+)
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def fit_poisson_counts(values: Iterable[object]) -> CountFit:
     """Fit a Poisson law to counts by maximum likelihood.
 
@@ -406,6 +451,21 @@ def fit_poisson_counts(values: Iterable[object]) -> CountFit:
     )
 
 
+@_equation("EQ-INF-COUNT-002")
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.2, Eq. (3.2.9) and following discussion; Section 7.2.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the negative-binomial likelihood family, including extension to "
+        "positive real size. The one-dimensional profile optimizer is local."
+    ),
+)
+@_source("REF-LEVIN-REEDS-1977", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def fit_negative_binomial_counts(values: Iterable[object]) -> CountFit:
     """Fit a negative binomial law with real size by maximum likelihood.
 
@@ -485,6 +545,8 @@ def fit_negative_binomial_counts(values: Iterable[object]) -> CountFit:
     )
 
 
+@_equation("EQ-INF-COUNT-002")
+@_source("REF-CASELLA-BERGER-2002", where="Section 10.1", relation="background")
 def _size_curvature(table: dict[int, int], size: float, mean: float, n: int) -> float:
     """Return ``d^2 l / dr^2`` of the full log-likelihood at ``mu = x_bar``.
 
@@ -514,6 +576,8 @@ def _size_curvature(table: dict[int, int], size: float, mean: float, n: int) -> 
     return -harmonic + n * (1.0 / size - 1.0 / (size + mean))
 
 
+@_equation("EQ-INF-COUNT-003")
+@_source("REF-GARWOOD-1936", where=None, relation="background")
 def poisson_mean_interval(
     values: Iterable[object], confidence: float = 0.95
 ) -> ConfidenceInterval:
@@ -560,6 +624,8 @@ def poisson_mean_interval(
     return ConfidenceInterval(lower, upper, level, "Garwood exact Poisson interval")
 
 
+@_equation("EQ-INF-COUNT-001")
+@_equation("EQ-INF-COUNT-002")
 def _refit(family: str, counts: tuple[int, ...]) -> CountFit:
     """Refit the named family to a bootstrap replicate.
 
@@ -572,6 +638,7 @@ def _refit(family: str, counts: tuple[int, ...]) -> CountFit:
     return fit_negative_binomial_counts(counts)
 
 
+@_source("REF-COCHRAN-1954", where=None, relation="background")
 def _pooled_cells(
     expected: tuple[float, ...], min_expected: float
 ) -> list[tuple[int, int | None]]:
@@ -612,6 +679,7 @@ def _pooled_cells(
     return cells
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
 def _cell_counts(
     table: dict[int, int], cells: list[tuple[int, int | None]]
 ) -> tuple[int, ...]:
@@ -631,6 +699,7 @@ def _cell_counts(
     )
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
 def _cell_expectations(
     fit: CountFit, cells: list[tuple[int, int | None]]
 ) -> tuple[float, ...]:
@@ -652,6 +721,7 @@ def _cell_expectations(
     return tuple(values)
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
 def _pearson(observed: tuple[int, ...], expected: tuple[float, ...]) -> float:
     """Return ``sum (O - E)^2 / E`` over cells with positive expectation.
 
@@ -664,6 +734,7 @@ def _pearson(observed: tuple[int, ...], expected: tuple[float, ...]) -> float:
     )
 
 
+@_equation("EQ-DIST-POIS-002")
 def _cumulative(fit: CountFit) -> list[float]:
     """Return the fitted CDF table up to a tail mass below ``1e-15``.
 
@@ -681,6 +752,11 @@ def _cumulative(fit: CountFit) -> list[float]:
     return table
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
+@_equation("EQ-INF-DIST-CHI2-001")
+@_equation("EQ-INF-GOF-PB-001")
+@_source("REF-COCHRAN-1954", where=None, relation="background")
+@_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
 def count_goodness_of_fit(
     values: Iterable[object],
     fit: CountFit,

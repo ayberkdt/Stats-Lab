@@ -33,6 +33,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import (
     AutodiffUnsupportedError,
     _first_order,
@@ -103,6 +105,11 @@ class GradientEvaluator:
         "requested",
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         function: Callable[..., object],
@@ -140,6 +147,11 @@ class GradientEvaluator:
         self.requested = requested
         self.method = _AUTOMATIC.get(requested, requested)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def _float_value(self, x: tuple[float, ...]) -> float:
         """Evaluate the function on plain floats.
 
@@ -149,6 +161,9 @@ class GradientEvaluator:
         """
         return float(cast(float, self._function(x)))
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _automatic(
         self, x: tuple[float, ...]
     ) -> tuple[float, tuple[float, ...] | None]:
@@ -172,6 +187,11 @@ class GradientEvaluator:
             return value, None
         return value, grad
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_gradient(
         self, x: Sequence[float]
     ) -> tuple[float, tuple[float, ...] | None]:
@@ -235,6 +255,10 @@ class GradientEvaluator:
         evaluate = cast(Callable[[tuple[float, ...]], float], self._float_value)
         return value, tuple(float(g) for g in self._finite_difference(evaluate, point))
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return ``grad f(x)``.
 

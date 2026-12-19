@@ -14,6 +14,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, transpose
@@ -23,6 +25,11 @@ _FORWARD_FACTOR = math.sqrt(_EPS)
 _CENTRAL_FACTOR = _EPS ** (1.0 / 3.0)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _per_coordinate(
     value: float | Sequence[float] | None, size: int, name: str, default: float
 ) -> Vector:
@@ -59,6 +66,9 @@ def _per_coordinate(
     return values
 
 
+@_equation("EQ-OPT-FD-003")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 5.4", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _difference_steps(
     point: Vector,
     *,
@@ -118,6 +128,7 @@ def _difference_steps(
     return tuple(steps)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _try_value(function: ScalarFunction, point: Vector) -> float | None:
     """Evaluate a scalar function, returning ``None`` on failure.
 
@@ -141,6 +152,7 @@ def _try_value(function: ScalarFunction, point: Vector) -> float | None:
     return result if math.isfinite(result) else None
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _try_vector(function: VectorFunction, point: Vector) -> Vector | None:
     """Evaluate a vector function, returning ``None`` on failure.
 
@@ -156,6 +168,11 @@ def _try_vector(function: VectorFunction, point: Vector) -> Vector | None:
     return values if all(math.isfinite(v) for v in values) else None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _moved(point: Vector, index: int, delta: float) -> Vector:
     """Return ``point`` with coordinate ``index`` shifted by ``delta``.
 
@@ -168,6 +185,9 @@ def _moved(point: Vector, index: int, delta: float) -> Vector:
     return tuple(moved)
 
 
+@_equation("EQ-OPT-FD-004")
+@_source("REF-FORNBERG-1988", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _one_sided(
     evaluate: Callable[[Vector], Vector | None],
     point: Vector,
@@ -218,6 +238,9 @@ def _one_sided(
     )
 
 
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-OPT-FD-004")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _difference_columns(
     evaluate: Callable[[Vector], Vector | None],
     point: Vector,
@@ -311,6 +334,20 @@ def _difference_columns(
     return columns, evaluations
 
 
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-OPT-FD-003")
+@_equation("EQ-OPT-FD-004")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 5.4", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.7)-(8.8), pp. 196-197",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the centered gradient stencil and its truncation order. "
+        "One-sided handling of unavailable points is local."
+    ),
+)
 def central_gradient(
     function: ScalarFunction,
     x: Sequence[float],
@@ -380,6 +417,19 @@ def central_gradient(
     return tuple(column[0] for column in columns), evaluations
 
 
+@_equation("EQ-OPT-FD-003")
+@_equation("EQ-OPT-FD-004")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 5.4", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.1)-(8.6)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the forward coordinate stencil and step-size error tradeoff. "
+        "Backward fallback is local."
+    ),
+)
 def forward_gradient(
     function: ScalarFunction,
     x: Sequence[float],
@@ -442,6 +492,19 @@ def forward_gradient(
     return tuple(column[0] for column in columns), evaluations
 
 
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-OPT-FD-003")
+@_equation("EQ-OPT-FD-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.7), (8.10)-(8.12), pp. 197-198",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the centered scalar formula and componentwise directional "
+        "Jacobian approximation, combined for the vector stencil."
+    ),
+)
 def central_jacobian(
     function: VectorFunction,
     x: Sequence[float],
@@ -554,6 +617,7 @@ class CheckedJacobian:
     evaluations: int
 
     @property
+    @_equation("EQ-OPT-FD-005")
     def verified(self) -> bool:
         """Return whether every entry reached the ``"plateau"`` status.
 
@@ -564,6 +628,10 @@ class CheckedJacobian:
         return all(state == "plateau" for row in self.status for state in row)
 
 
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-OPT-FD-005")
+@_source("REF-HIGHAM-2002", where="Chapter 1", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _difference_level(
     function: VectorFunction, point: Vector, centre: Vector, index: int, h: float
 ) -> tuple[int, _Level | None]:
@@ -620,6 +688,9 @@ def _difference_level(
     return 2, (0.5 * actual, quotient, rounding, curvature)
 
 
+@_equation("EQ-OPT-FD-005")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 5.4", relation="background")
+@_source("REF-RIDDERS-1982", where=None, relation="background")
 def _sequence_settled(levels: Sequence[_Level], start: int, output: int) -> bool:
     """Decide whether halving the step further can still help one output.
 
@@ -669,6 +740,8 @@ def _sequence_settled(levels: Sequence[_Level], start: int, output: int) -> bool
     )
 
 
+@_equation("EQ-OPT-FD-005")
+@_source("REF-RIDDERS-1982", where=None, relation="background")
 def _select_level(
     levels: Sequence[_Level], start: int, output: int
 ) -> tuple[int, float, float, str]:
@@ -727,6 +800,21 @@ def _select_level(
     return best, best_value, max(best_error, spread), "no_plateau"
 
 
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-OPT-FD-003")
+@_equation("EQ-OPT-FD-005")
+@_source("REF-DENNIS-SCHNABEL-1996", where="Section 5.4", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, pp. 196-198",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses truncation and roundoff for finite-difference derivatives. "
+        "The specific multiple-step error estimator is local."
+    ),
+)
+@_source("REF-RIDDERS-1982", where=None, relation="background")
 def checked_central_jacobian(
     function: VectorFunction,
     x: Sequence[float],
@@ -904,6 +992,17 @@ def checked_central_jacobian(
     )
 
 
+@_equation("EQ-OPT-FD-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eq. (8.8) and pp. 199-201",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives second-order Taylor expansion and Hessian approximation "
+        "background. The function uses mixed and diagonal objective stencils."
+    ),
+)
 def central_hessian(
     function: ScalarFunction,
     x: Sequence[float],

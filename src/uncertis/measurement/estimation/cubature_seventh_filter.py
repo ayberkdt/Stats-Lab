@@ -55,6 +55,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import (
     _place,
@@ -81,6 +83,8 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-FUS-091")
+@_equation("EQ-MEAS-FUS-100")
 def _predict(
     f: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -118,6 +122,8 @@ def _predict(
     return mu, pred, cross
 
 
+@_equation("EQ-MEAS-FUS-091")
+@_equation("EQ-MEAS-FUS-100")
 def _update(
     h: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -176,6 +182,7 @@ def _update(
     return new_mean, new_cov, loglik
 
 
+@_equation("EQ-MEAS-FUS-100")
 def _forward(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -221,6 +228,17 @@ def _forward(
     )
 
 
+@_equation("EQ-MEAS-FUS-100")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.2, Algorithm 3.21",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the additive Gaussian filtering recurrence. This seventh-degree "
+        "rule is separately sourced."
+    ),
+)
 def cubature7_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -272,6 +290,17 @@ def cubature7_kalman_filter(
     return _forward(transition, observe, model)
 
 
+@_equation("EQ-MEAS-FUS-101")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 4.3.1, Algorithm 4.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the additive Gaussian smoothing recurrence. This seventh-degree "
+        "rule is separately sourced."
+    ),
+)
 def cubature7_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

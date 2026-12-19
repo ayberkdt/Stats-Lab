@@ -98,6 +98,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import (
     FilterCovariance,
@@ -136,6 +138,7 @@ _INTEGER_TOLERANCE = 1e-12
 _EIGENVALUE_TOLERANCE = 1e-10
 
 
+@_equation("EQ-MEAS-SIG-160")
 def _integer(value: object, name: str, minimum: int) -> int:
     """Return ``value`` if it is an integer (not a bool) at least ``minimum``.
 
@@ -162,6 +165,7 @@ def _integer(value: object, name: str, minimum: int) -> int:
     return value
 
 
+@_equation("EQ-MEAS-SIG-160")
 def _finite_complex(values: Sequence[complex], name: str) -> tuple[complex, ...]:
     """Return the values as complex numbers and refuse a non-finite one.
 
@@ -252,6 +256,7 @@ class DeconvolutionFilterDesign:
     right_hand_side: Vector
 
     @property
+    @_equation("EQ-MEAS-SIG-163")
     def relative_residual(self) -> float:
         """Return ``weighted_residual / target_energy`` (zero for a zero target).
 
@@ -284,6 +289,7 @@ class FilterCoefficientUncertainty:
     covariance: Matrix
 
     @property
+    @_equation("EQ-MEAS-SIG-161")
     def standard_uncertainties(self) -> Vector:
         """Return the square roots of the diagonal of the covariance.
 
@@ -349,6 +355,7 @@ class InputErrorBudget:
     covariance: FilterCovariance
 
 
+@_equation("EQ-MEAS-SIG-160")
 def _frequencies(values: Sequence[float]) -> Vector:
     """Return a validated frequency grid in ``[0, pi]``.
 
@@ -373,6 +380,7 @@ def _frequencies(values: Sequence[float]) -> Vector:
     return grid
 
 
+@_equation("EQ-MEAS-SIG-160")
 def frequency_grid(count: int) -> Vector:
     """Return ``count`` equally spaced midpoints of ``(0, pi)``.
 
@@ -399,6 +407,7 @@ def frequency_grid(count: int) -> Vector:
     return tuple(math.pi * (i + 0.5) / count for i in range(count))
 
 
+@_equation("EQ-MEAS-SIG-160")
 def butterworth_lowpass(
     frequencies: Sequence[float], cutoff: float, order: int
 ) -> Vector:
@@ -434,6 +443,7 @@ def butterworth_lowpass(
     return tuple(1.0 / math.sqrt(1.0 + (w / wc) ** (2 * order)) for w in grid)
 
 
+@_equation("EQ-MEAS-SIG-161")
 def rational_sensor_response(
     numerator: Sequence[float],
     denominator: Sequence[float],
@@ -492,6 +502,8 @@ def rational_sensor_response(
     return SensorResponse(grid, tuple(values), tuple(rows), names)
 
 
+@_equation("EQ-MEAS-SIG-015")
+@_equation("EQ-MEAS-SIG-161")
 def second_order_sensor_response(
     sensor: SecondOrderSensor, frequencies: Sequence[float], sampling_rate: float
 ) -> SensorResponse:
@@ -546,6 +558,7 @@ def second_order_sensor_response(
     return SensorResponse(grid, tuple(values), tuple(rows), ("omega_n", "zeta", "gain"))
 
 
+@_equation("EQ-MEAS-SIG-160")
 def _factor(matrix: Matrix) -> Matrix:
     """Return the Cholesky factor, refusing a pivot below the module floor.
 
@@ -583,6 +596,7 @@ def _factor(matrix: Matrix) -> Matrix:
     return tuple(tuple(c) + (0.0,) * (size - i - 1) for i, c in enumerate(rows))
 
 
+@_equation("EQ-MEAS-SIG-160")
 def _target(
     response: Sequence[complex], frequencies: Vector, delay: float, low: Vector
 ) -> tuple[complex, ...]:
@@ -625,6 +639,8 @@ def _target(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-SIG-160")
+@_equation("EQ-MEAS-SIG-163")
 def design_deconvolution_filter(
     frequencies: Sequence[float],
     response: Sequence[complex],
@@ -724,6 +740,17 @@ def design_deconvolution_filter(
     )
 
 
+@_equation("EQ-MEAS-SIG-161")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "First-order correlated-input propagation is applied to local filter "
+        "coefficients."
+    ),
+)
 def filter_coefficient_uncertainty(
     design: DeconvolutionFilterDesign,
     sensor: SensorResponse,
@@ -816,6 +843,7 @@ def filter_coefficient_uncertainty(
     return FilterCoefficientUncertainty(jac, sandwich(jac, cov))
 
 
+@_equation("EQ-MEAS-SIG-162")
 def aligned_reference(
     design: DeconvolutionFilterDesign, true_input: Sequence[float]
 ) -> Vector:
@@ -855,6 +883,8 @@ def aligned_reference(
     return tuple(x[design.order + m - shift] for m in range(len(x) - design.order))
 
 
+@_equation("EQ-MEAS-SIG-021")
+@_equation("EQ-MEAS-SIG-162")
 def input_error_budget(
     design: DeconvolutionFilterDesign,
     measured: Sequence[float],

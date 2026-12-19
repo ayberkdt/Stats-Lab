@@ -100,6 +100,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -191,6 +192,7 @@ class CrossedPivotalIntervals:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-080")
 def _check_draws(draws: int) -> int:
     """Validate the number of pivot draws.
 
@@ -214,6 +216,7 @@ def _check_draws(draws: int) -> int:
     return draws
 
 
+@_equation("EQ-MEAS-MSA-080")
 def _pivot_draws(
     mean_square: float, dof: float, rng: random.Random, draws: int
 ) -> list[float]:
@@ -251,6 +254,7 @@ def _pivot_draws(
     return out
 
 
+@_equation("EQ-MEAS-MSA-080")
 def _batch_mcse(values: Sequence[float], probability: float) -> float:
     """Estimate the Monte Carlo standard error of a percentile by batches.
 
@@ -282,6 +286,7 @@ def _batch_mcse(values: Sequence[float], probability: float) -> float:
     return math.sqrt(var / _BATCHES)
 
 
+@_equation("EQ-MEAS-MSA-080")
 def _interval_of(
     values: Sequence[float],
     *,
@@ -367,6 +372,7 @@ def _interval_of(
     )
 
 
+@_equation("EQ-MEAS-MSA-080")
 def pivotal_combination_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -453,6 +459,8 @@ def pivotal_combination_interval(
     )
 
 
+@_equation("EQ-MEAS-MSA-080")
+@_equation("EQ-MEAS-MSA-081")
 def crossed_pivotal_intervals(
     y: Sequence[Sequence[Sequence[float]]],
     *,

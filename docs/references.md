@@ -194,7 +194,8 @@ Functions." National Institute of Standards and Technology.
 
 NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma
 Function" and "Incomplete Gamma and Related Functions." National Institute of
-Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and
+[Chapter 8](https://dlmf.nist.gov/8).
 
 ## REF-NIST-EDA
 
@@ -294,6 +295,7 @@ for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6),
 
 Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules."
 *Mathematics of Computation* 23(106), 221-230, 1969.
+DOI: [10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1).
 
 ## REF-HALTON-1960
 
@@ -1010,7 +1012,7 @@ American Statistical Association* 90(430), 773-795, 1995.
 
 JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of
 Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee
-for Guides in Metrology, 2008.
+for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
 
 ## REF-SILVERMAN-1986
 
@@ -9373,26 +9375,21 @@ for this entry.
 ## REF-KUPERBERG-2006
 
 Greg Kuperberg. "Numerical Cubature Using Error-Correcting Codes." *SIAM
-Journal on Numerical Analysis* 44, 897-907, 2006 (volume and pages from
-secondary citations, not checked). arXiv:math/0402047.
-The PDF could not be extracted; the HTML rendering of arXiv version 2
-(<https://arxiv.org/html/math/0402047v2>) was read through a summarizing
-tool, so the wording was not read verbatim. Cited for Theorem III.1 (cubature
-of degree five with `2^k + 2 n` points for the sphere, the Gaussian measure on
-`R^n` and the ball, `k` given by ranges of `n` from extended BCH codes) and
-for the construction of restricting an equal-weight product or orbit to a
-linear code whose dual distance exceeds the degree. Its asymptotic statements
-for higher degree were not checked.
+Journal on Numerical Analysis* 44(3), 897–907, 2006.
+[Publisher record](https://epubs.siam.org/doi/10.1137/040615572).
+Theorem 3.1 and its proof in the [arXiv v2 PDF](https://arxiv.org/pdf/math/0402047v2#page=5)
+give a degree-five rule with `2^k + 2 n` points for the sphere, Gaussian
+measure and ball. The proof uses codes and orthogonal arrays to thin the
+product orbit in Stroud's rules.
 
 ## REF-VICTOIR-2004
 
 Nicolas Victoir. "Asymmetric Cubature Formulae with Few Points in High
-Dimension for Symmetric Measures." *SIAM Journal on Numerical Analysis* 42,
-209-227, 2004 (volume and pages from secondary citations). Not read: the publisher page refused access and no open
-copy was found. Cited only as the origin, according to the abstract of
-[REF-KUPERBERG-2006] and to later abstracts, of replacing the orbits of a
-symmetric rule by orthogonal arrays; its constructions and point counts were
-not compared.
+Dimension for Symmetric Measures." *SIAM Journal on Numerical Analysis* 42(1),
+209–227, 2004. [Publisher record](https://epubs.siam.org/doi/abs/10.1137/S0036142902407952).
+Section 2.3 constructs the orthogonal arrays. Section 5.1 applies them to the
+Gaussian sign orbit in a degree-five rule. Those sections were checked in the
+[author text reproduced on ResearchGate](https://www.researchgate.net/publication/220179132_Asymmetric_Cubature_Formulae_with_Few_Points_in_High_Dimension_for_Symmetric_Measures).
 
 ## REF-HINRICHS-NOVAK-2007
 

@@ -27,6 +27,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -65,6 +67,7 @@ class SBCResult:
     p_values: tuple[float, ...]
 
     @property
+    @_source("REF-TALTS-ETAL-2018", where=None, relation="background")
     def replicates(self) -> int:
         """Return the number of simulated data sets.
 
@@ -74,6 +77,7 @@ class SBCResult:
         """
         return len(self.ranks[0]) if self.ranks else 0
 
+    @_source("REF-TALTS-ETAL-2018", where=None, relation="background")
     def min_p_value(self) -> float:
         """Return the smallest per-parameter p-value.
 
@@ -83,6 +87,7 @@ class SBCResult:
         """
         return min(self.p_values)
 
+    @_source("REF-TALTS-ETAL-2018", where=None, relation="background")
     def calibrated(self, level: float = 0.01) -> bool:
         """Return whether no parameter rejects uniformity at a Bonferroni level.
 
@@ -106,6 +111,18 @@ class SBCResult:
         return all(p > checked / len(self.p_values) for p in self.p_values)
 
 
+@_equation("EQ-SBC-RANK-001")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, rank definition preceding Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the count of posterior draws strictly below the truth. The "
+        "callable additionally supports tie allocation, which is not in that "
+        "displayed rank definition."
+    ),
+)
 def rank_statistic(
     truth: float, draws: Sequence[float], *, tie_break: float = 0.5
 ) -> int:
@@ -150,6 +167,7 @@ def rank_statistic(
     return below + math.floor(share * (ties + 1))
 
 
+@_source("REF-TALTS-ETAL-2018", where=None, relation="background")
 def _default_bins(draws: int, replicates: int) -> int:
     """Return ``min(20, L + 1, max(2, N // 5))`` histogram bins.
 
@@ -163,6 +181,20 @@ def _default_bins(draws: int, replicates: int) -> int:
     return max(2, min(20, draws + 1, replicates // 5))
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
+@_equation("EQ-SBC-RANK-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the prior/data/posterior sampling sequence and uniform rank "
+        "target. The Pearson test used by the routine is independently "
+        "specified."
+    ),
+)
 def simulation_based_calibration(
     prior_sampler: Callable[..., Sequence[float]],
     simulator: Callable[..., object],

@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_finite_real
 
 __all__ = ["TimeScale", "TimeStamp", "convert_timestamp", "elapsed_seconds"]
@@ -57,6 +58,7 @@ class TimeStamp:
     scale: TimeScale
     epoch: str
 
+    @_equation("EQ-MEAS-TIME-001")
     def __post_init__(self) -> None:
         """Validate the value, the scale and the epoch.
 
@@ -72,6 +74,7 @@ class TimeStamp:
             raise ValueError("a timestamp needs a named epoch")
 
 
+@_equation("EQ-MEAS-TIME-001")
 def elapsed_seconds(later: TimeStamp, earlier: TimeStamp) -> float:
     """Return ``later - earlier`` in seconds for two compatible timestamps.
 
@@ -102,6 +105,7 @@ def elapsed_seconds(later: TimeStamp, earlier: TimeStamp) -> float:
     return later.seconds - earlier.seconds
 
 
+@_equation("EQ-MEAS-TIME-001")
 def convert_timestamp(stamp: TimeStamp, scale: TimeScale) -> TimeStamp:
     """Return the timestamp on another scale; only the identity is supported.
 

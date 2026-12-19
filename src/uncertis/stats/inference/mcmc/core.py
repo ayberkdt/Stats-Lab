@@ -44,6 +44,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _average_transpose
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -144,6 +146,7 @@ class MarkovChain:
     evaluations: int
     seed: int
 
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def column(self, index: int) -> tuple[float, ...]:
         """Return the draws of one coordinate.
 
@@ -203,6 +206,8 @@ class ParameterSummary:
     tail_effective_sample_size: float | None = None
     mcse_quantiles: tuple[tuple[float, float], ...] = ()
 
+    @_equation("EQ-STAT-QUANT-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return a stored quantile.
 
@@ -254,6 +259,7 @@ class MCMCResult:
     thin: int
     warnings: tuple[str, ...] = ()
 
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def __post_init__(self) -> None:
         """Validate chain shapes and coordinate names.
 
@@ -283,6 +289,7 @@ class MCMCResult:
         object.__setattr__(self, "warnings", tuple(self.warnings))
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def dimension(self) -> int:
         """Return the state dimension.
 
@@ -293,6 +300,7 @@ class MCMCResult:
         return len(self.names)
 
     @property
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def draws_per_chain(self) -> int:
         """Return the number of kept draws in each chain.
 
@@ -303,6 +311,7 @@ class MCMCResult:
         return len(self.chains[0].samples)
 
     @property
+    @_source("REF-ROBERTS-ROSENTHAL-2001", where=None, relation="background")
     def acceptance_rate(self) -> float:
         """Return the mean post-warm-up acceptance rate across chains.
 
@@ -313,6 +322,7 @@ class MCMCResult:
         return math.fsum(c.acceptance_rate for c in self.chains) / len(self.chains)
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def evaluations(self) -> int:
         """Return the total number of log-density evaluations.
 
@@ -322,6 +332,11 @@ class MCMCResult:
         """
         return sum(chain.evaluations for chain in self.chains)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def index(self, parameter: int | str) -> int:
         """Resolve a coordinate name or index.
 
@@ -347,6 +362,7 @@ class MCMCResult:
             raise IndexError("parameter index out of range")
         return parameter
 
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def chain_columns(self, parameter: int | str) -> tuple[tuple[float, ...], ...]:
         """Return one coordinate as a tuple of per-chain draw sequences.
 
@@ -363,6 +379,7 @@ class MCMCResult:
         index = self.index(parameter)
         return tuple(chain.column(index) for chain in self.chains)
 
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def pooled(self) -> tuple[Vector, ...]:
         """Return all kept draws of all chains, chain after chain.
 
@@ -372,6 +389,8 @@ class MCMCResult:
         """
         return tuple(sample for chain in self.chains for sample in chain.samples)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def mean(self) -> Vector:
         """Return the pooled posterior mean vector.
 
@@ -388,6 +407,8 @@ class MCMCResult:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def covariance(self) -> Matrix:
         """Return the pooled unbiased sample covariance matrix.
 
@@ -413,6 +434,17 @@ class MCMCResult:
         center = self.mean()
         return _sample_covariance(pooled, center)
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_equation("EQ-MCMC-MCSE-001")
+    @_equation("EQ-MCMC-RHAT-001")
+    @_equation("EQ-MCMC-RHAT-002")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.5", relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def summary(
         self, probabilities: Sequence[float] = DEFAULT_PROBABILITIES
     ) -> tuple[ParameterSummary, ...]:
@@ -442,6 +474,7 @@ class MCMCResult:
             for index, name in enumerate(self.names)
         )
 
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def transformed(
         self,
         function: Callable[[Vector], Sequence[float]],
@@ -534,6 +567,7 @@ class LaplaceApproximation:
     fallback_reason: str | None = None
 
     @property
+    @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def dimension(self) -> int:
         """Return the parameter dimension.
 
@@ -544,6 +578,8 @@ class LaplaceApproximation:
         return len(self.mode)
 
     @property
+    @_equation("EQ-LAPLACE-001")
+    @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def standard_deviations(self) -> Vector:
         """Return marginal approximate posterior standard deviations.
 
@@ -556,6 +592,9 @@ class LaplaceApproximation:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(self.dimension))
 
+    @_equation("EQ-DIST-MVN-001")
+    @_equation("EQ-LAPLACE-001")
+    @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the normalized Gaussian log-density of the approximation.
 
@@ -585,6 +624,9 @@ class LaplaceApproximation:
             + log_det_spd(self.covariance)
         )
 
+    @_equation("EQ-BAYES-POST-SAMPLE-001")
+    @_equation("EQ-LAPLACE-001")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -620,6 +662,7 @@ class LaplaceApproximation:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-ROBERT-CASELLA-2004", where="Section 7.3", relation="background")
 def _checked_log_density(function: LogDensity) -> LogDensity:
     """Wrap a log-density so NaN and ``+inf`` raise instead of misleading.
 
@@ -647,6 +690,7 @@ def _checked_log_density(function: LogDensity) -> LogDensity:
     return checked
 
 
+@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
 def _initial_points(
     initial: Sequence[float] | Sequence[Sequence[float]], chains: int
 ) -> tuple[Vector, ...]:
@@ -676,6 +720,7 @@ def _initial_points(
     return tuple(point for _ in range(chains))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _checked_covariance(
     covariance: Sequence[Sequence[float]], dimension: int
 ) -> Matrix:
@@ -695,6 +740,8 @@ def _checked_covariance(
     return matrix
 
 
+@_equation("EQ-MC-VAR-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _sample_covariance(points: Sequence[Vector], center: Vector) -> Matrix:
     """Return the unbiased sample covariance about a given center.
 
@@ -721,6 +768,10 @@ def _sample_covariance(points: Sequence[Vector], center: Vector) -> Matrix:
     return tuple(tuple(row) for row in entries)
 
 
+@_equation("EQ-MCMC-AM-001")
+@_equation("EQ-MCMC-MH-001")
+@_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 def _run_chain(
     log_density: LogDensity,
     start: Vector,
@@ -831,6 +882,11 @@ def _run_chain(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_run(
     draws: int, warmup: int, chains: int, thin: int
 ) -> tuple[int, int, int, int]:
@@ -853,6 +909,11 @@ def _validate_run(
     return checked_draws, checked_warmup, checked_chains, checked_thin
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _names(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
     """Return coordinate names, defaulting to ``x0, x1, ...``.
 
@@ -865,6 +926,10 @@ def _names(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
     return tuple(names)
 
 
+@_equation("EQ-MCMC-MH-001")
+@_source("REF-HASTINGS-1970", where=None, relation="background")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_source("REF-ROBERT-CASELLA-2004", where="Section 7.5", relation="background")
 def random_walk_metropolis(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -940,6 +1005,11 @@ def random_walk_metropolis(
     return _with_convergence_check(result, check_convergence)
 
 
+@_equation("EQ-MCMC-AM-001")
+@_equation("EQ-MCMC-MH-001")
+@_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_source("REF-ROBERTS-ROSENTHAL-2001", where=None, relation="background")
 def adaptive_metropolis(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -1060,6 +1130,7 @@ def adaptive_metropolis(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
 def _validated_chains(
     chains: Sequence[Sequence[float]], *, minimum: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -1083,6 +1154,7 @@ def _validated_chains(
     return materialized
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
 def _split_chains(
     chains: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], ...]:
@@ -1100,6 +1172,11 @@ def _split_chains(
     return tuple(halves)
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _binary_exponent(magnitude: float) -> int:
     """Return ``e`` with ``magnitude = f 2**e`` and ``0.5 <= f < 1`` (0 for 0).
 
@@ -1110,6 +1187,11 @@ def _binary_exponent(magnitude: float) -> int:
     return math.frexp(magnitude)[1] if magnitude > 0.0 else 0
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _restore_scale(
     value: float, exponent: int, *, allow_underflow: bool = False
 ) -> float:
@@ -1150,6 +1232,8 @@ def _restore_scale(
     return result
 
 
+@_equation("EQ-MCMC-RHAT-001")
+@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
 def _standardized(
     chains: Sequence[Sequence[float]],
 ) -> tuple[list[list[float]], list[float], int]:
@@ -1185,6 +1269,7 @@ def _standardized(
     return deviations, offsets, shift
 
 
+@_equation("EQ-MC-MEAN-001")
 def _pooled_mean(values: Sequence[float]) -> float:
     """Return the mean of finite draws without overflow in the sum.
 
@@ -1197,6 +1282,8 @@ def _pooled_mean(values: Sequence[float]) -> float:
     return math.ldexp(total / len(values), shift)
 
 
+@_equation("EQ-MC-VAR-001")
+@_equation("EQ-MCMC-MCSE-001")
 def _pooled_variance(values: Sequence[float]) -> tuple[float, int]:
     """Return the unbiased sample variance in scaled units and the exponent.
 
@@ -1217,6 +1304,8 @@ def _pooled_variance(values: Sequence[float]) -> tuple[float, int]:
     return variance, exponent
 
 
+@_equation("EQ-MCMC-RHAT-001")
+@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
 def _potential_scale_reduction(chains: tuple[tuple[float, ...], ...]) -> float:
     """Return ``sqrt(var+ / W)`` for already split chains.
 
@@ -1239,6 +1328,18 @@ def _potential_scale_reduction(chains: tuple[tuple[float, ...], ...]) -> float:
     return math.sqrt(pooled / within)
 
 
+@_equation("EQ-MCMC-RHAT-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 11.4, Eqs. (11.3)-(11.4)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives within- and between-chain scale estimates after splitting and "
+        "their potential-scale-reduction ratio."
+    ),
+)
+@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
 def split_rhat(chains: Sequence[Sequence[float]]) -> float:
     """Return the split potential scale reduction factor ``R-hat``.
 
@@ -1266,6 +1367,13 @@ def split_rhat(chains: Sequence[Sequence[float]]) -> float:
     return _potential_scale_reduction(_split_chains(checked))
 
 
+@_equation("EQ-MCMC-RHAT-002")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.1 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def _rank_normalize(
     chains: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], ...]:
@@ -1287,6 +1395,13 @@ def _rank_normalize(
     )
 
 
+@_equation("EQ-MCMC-RHAT-002")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Sections 4.1–4.2 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def rank_normalized_rhat(chains: Sequence[Sequence[float]]) -> float:
     """Return the rank-normalized, folded split ``R-hat`` of Vehtari et al.
 
@@ -1322,6 +1437,20 @@ def rank_normalized_rhat(chains: Sequence[Sequence[float]]) -> float:
     return max(bulk, tail)
 
 
+@_equation("EQ-MCMC-ESS-001")
+@_equation("EQ-MCMC-ESS-002")
+@_source(
+    "REF-BURKNER-ETAL-POSTERIOR",
+    where="functions ``.ess`` and ``ess_basic``",
+    relation="background",
+)
+@_source("REF-GEYER-1992", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 3.2 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def effective_sample_size(
     chains: Sequence[Sequence[float]], *, split: bool = True
 ) -> float:
@@ -1355,6 +1484,20 @@ def effective_sample_size(
     return _ess(_split_chains(checked) if split else checked)
 
 
+@_equation("EQ-MCMC-ESS-001")
+@_source(
+    "REF-BURKNER-ETAL-POSTERIOR",
+    where="function ``.ess`` in R/convergence.R",
+    relation="background",
+)
+@_source("REF-GELMAN-ETAL-2013", where="Section 11.5", relation="background")
+@_source("REF-GEYER-1992", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 3.2 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     """Return the Geyer effective sample size of already validated chains.
 
@@ -1470,6 +1613,14 @@ def _ess(checked: tuple[tuple[float, ...], ...]) -> float:
     return m * n / tau
 
 
+@_equation("EQ-MCMC-MCSE-001")
+@_source("REF-GEYER-1992", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Sections 3.2 and 4.4 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
     """Return the Monte Carlo standard error of the posterior-mean estimate.
 
@@ -1503,6 +1654,13 @@ def monte_carlo_standard_error(chains: Sequence[Sequence[float]]) -> float:
     return _restore_scale(math.sqrt(variance / ess), exponent)
 
 
+@_equation("EQ-MCMC-RHAT-002")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.1 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def _z_scale(
     chains: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], ...]:
@@ -1515,6 +1673,14 @@ def _z_scale(
     return _rank_normalize(chains)
 
 
+@_equation("EQ-MCMC-ESS-002")
+@_source("REF-BURKNER-ETAL-POSTERIOR", where="``ess_bulk``", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.1 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def bulk_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     """Return the bulk effective sample size of Vehtari et al. (2021).
 
@@ -1547,6 +1713,13 @@ def bulk_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     return _ess(_z_scale(checked))
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+)
 def _sample_quantile(values: Sequence[float], probability: float) -> float:
     """Return the type-7 quantile used by the quantile ESS and MCSE.
 
@@ -1557,6 +1730,14 @@ def _sample_quantile(values: Sequence[float], probability: float) -> float:
     return quantile(values, probability)
 
 
+@_equation("EQ-MCMC-ESS-002")
+@_source("REF-BURKNER-ETAL-POSTERIOR", where="``ess_quantile``", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.3 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def quantile_effective_sample_size(
     chains: Sequence[Sequence[float]], probability: float
 ) -> float:
@@ -1602,6 +1783,14 @@ def quantile_effective_sample_size(
     return _ess(split)
 
 
+@_equation("EQ-MCMC-ESS-002")
+@_source("REF-BURKNER-ETAL-POSTERIOR", where="``ess_tail``", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.3 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def tail_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     """Return the tail effective sample size of Vehtari et al. (2021).
 
@@ -1632,6 +1821,9 @@ def tail_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
     return min(lower, upper)
 
 
+@_equation("EQ-MCMC-MCSE-002")
+@_source("REF-BURKNER-ETAL-POSTERIOR", where="``mcse_quantile``", relation="background")
+@_source("REF-VEHTARI-ETAL-2021", where="Section 4.4", relation="background")
 def mcse_quantile(chains: Sequence[Sequence[float]], probability: float) -> float:
     """Return the Monte Carlo standard error of a posterior quantile.
 
@@ -1673,6 +1865,25 @@ def mcse_quantile(chains: Sequence[Sequence[float]], probability: float) -> floa
     return (ordered[high_index - 1] - ordered[low_index - 1]) / 2.0
 
 
+@_equation("EQ-MCMC-ESS-001")
+@_equation("EQ-MCMC-ESS-002")
+@_equation("EQ-MCMC-MCSE-001")
+@_equation("EQ-MCMC-MCSE-002")
+@_equation("EQ-MCMC-RHAT-001")
+@_equation("EQ-MCMC-RHAT-002")
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Sections 11.4-11.5, Eqs. (11.3)-(11.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives classical split scale reduction and effective sample size. Rank, "
+        "fold, tail and quantile diagnostics in the combined return have "
+        "separate definitions."
+    ),
+)
+@_source("REF-VEHTARI-ETAL-2021", where="Section 4.4", relation="background")
 def summarize_draws(
     chains: Sequence[Sequence[float]],
     *,
@@ -1734,6 +1945,11 @@ def summarize_draws(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _format_items(items: Sequence[tuple[str, float]], digits: int) -> str:
     """Format ``name (value)`` pairs, listing at most five.
 
@@ -1747,6 +1963,14 @@ def _format_items(items: Sequence[tuple[str, float]], digits: int) -> str:
     return shown
 
 
+@_equation("EQ-MCMC-ESS-002")
+@_equation("EQ-MCMC-RHAT-002")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Sections 4.1–4.3 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def convergence_warnings(result: MCMCResult) -> tuple[str, ...]:
     """Check multi-chain draws against the recommendations of Vehtari et al.
 
@@ -1823,6 +2047,12 @@ def convergence_warnings(result: MCMCResult) -> tuple[str, ...]:
     return tuple(messages)
 
 
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Sections 4.1–4.3 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def emit_convergence_warnings(messages: Sequence[str], *, stacklevel: int = 3) -> None:
     """Emit each message as a :class:`ConvergenceWarning`.
 
@@ -1839,6 +2069,7 @@ def emit_convergence_warnings(messages: Sequence[str], *, stacklevel: int = 3) -
         warnings.warn(message, ConvergenceWarning, stacklevel=stacklevel)
 
 
+@_source("REF-VEHTARI-ETAL-2021", where=None, relation="background")
 def _with_convergence_check(result: MCMCResult, enabled: bool) -> MCMCResult:
     """Attach (and emit) the convergence messages of a sampler result.
 
@@ -1858,6 +2089,8 @@ def _with_convergence_check(result: MCMCResult, enabled: bool) -> MCMCResult:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LAPLACE-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.3", relation="background")
 def _stationary_by_gradient_norm(gradient_norm: float, covariance: Matrix) -> bool:
     """Return whether the gradient norm alone certifies a stationary point.
 
@@ -1873,6 +2106,7 @@ def _stationary_by_gradient_norm(gradient_norm: float, covariance: Matrix) -> bo
     return gradient_norm * math.sqrt(trace) <= math.sqrt(_MODE_DECREMENT)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 3.1", relation="background")
 def _damped_step(
     objective: Callable[[Vector], float],
     point: Vector,
@@ -1907,6 +2141,46 @@ def _damped_step(
     return None, value, evaluations
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-AD-FOR-001")
+@_equation("EQ-AD-HESSIAN-001")
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-LAPLACE-001")
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-FD-002")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 4.1, Eqs. (4.1)-(4.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "A quadratic log-density expansion at its mode gives the normal "
+        "approximation with inverse negative Hessian covariance. "
+        "Differentiation and fallback internals are local."
+    ),
+)
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 5.3, Table 5.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives second-order differentiation background for curvature. The "
+        "Laplace approximation, normalization and mode fitting are separate."
+    ),
+)
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 2.1, Theorem 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the second-order Taylor expression around a stationary point. "
+        "The probability-density normalization and approximation require "
+        "separate support."
+    ),
+)
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace_approximation(
     log_density: LogDensity,
     initial: Sequence[float],

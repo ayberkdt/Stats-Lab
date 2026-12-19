@@ -54,6 +54,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import _cholesky
 from uncertis.engineering.risk.conformity.scalar import (
@@ -93,6 +95,7 @@ _KOROBOV: dict[int, tuple[int, ...]] = {
 _PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67)
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _phi(x: float) -> float:
     """Return the standard normal distribution function, keeping tail accuracy.
 
@@ -114,6 +117,7 @@ def _phi(x: float) -> float:
     return 0.5 * math.erfc(-x / _SQRT2)
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _interval_mass(a: float, b: float) -> float:
     """Return ``Phi(b) - Phi(a)`` from the tail on which it is accurate.
 
@@ -162,6 +166,7 @@ class BoxProbability:
     dimension: int
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _window(a: float, b: float, wide: bool) -> tuple[float, float]:
     """Return the part of a conditional interval that an outer level integrates.
 
@@ -190,6 +195,7 @@ def _window(a: float, b: float, wide: bool) -> tuple[float, float]:
     return a, b
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _outside_window(
     chol: list[list[float]],
     lower: Sequence[float],
@@ -261,6 +267,7 @@ def _outside_window(
     return level(0)
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _tail_first(
     lower: Sequence[float], upper: Sequence[float], scale: Sequence[float]
 ) -> list[int]:
@@ -296,6 +303,7 @@ def _tail_first(
     return tail + [i for i in kept if not depth[i] > 0.0]
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _tensor(
     chol: list[list[float]],
     lower: Sequence[float],
@@ -357,6 +365,7 @@ def _tensor(
     return level(0)
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _lattice(
     chol: list[list[float]],
     lower: Sequence[float],
@@ -443,6 +452,7 @@ def _lattice(
     return mean, math.sqrt(var / copies)
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _box_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -553,6 +563,7 @@ def _box_probability(
     )
 
 
+@_equation("EQ-MEAS-CONF-040")
 def normal_box_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -631,6 +642,7 @@ def normal_box_probability(
     )
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _matrix(
     value: Sequence[Sequence[float]], k: int, name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -700,6 +712,7 @@ class LotModel:
     error_sd: tuple[float, ...]
     error_correlation: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-MEAS-CONF-040")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -722,6 +735,7 @@ class LotModel:
         _matrix(self.error_correlation, k, "error_correlation")
 
     @property
+    @_equation("EQ-MEAS-CONF-040")
     def size(self) -> int:
         """Return the number of items ``k``.
 
@@ -732,6 +746,7 @@ class LotModel:
         return len(self.process_mean)
 
     @classmethod
+    @_equation("EQ-MEAS-CONF-040")
     def exchangeable(
         cls,
         items: int,
@@ -784,6 +799,7 @@ class LotModel:
             matrix(error_correlation),
         )
 
+    @_equation("EQ-MEAS-CONF-040")
     def covariances(
         self, indices: Sequence[int] | None = None
     ) -> tuple[list[list[float]], list[list[float]]]:
@@ -857,6 +873,7 @@ class LotGlobalRisks:
     blocks: tuple[tuple[int, ...], ...]
 
 
+@_equation("EQ-MEAS-CONF-041")
 def _blocks(model: LotModel) -> list[list[int]]:
     """Return the independent blocks of items.
 
@@ -898,6 +915,7 @@ def _blocks(model: LotModel) -> list[list[int]]:
     return sorted(groups.values())
 
 
+@_equation("EQ-MEAS-CONF-041")
 def _limit_vector(
     value: float | Sequence[float] | None, k: int, default: float
 ) -> list[float]:
@@ -962,6 +980,7 @@ outer level in its error [EQ-MEAS-CONF-040].
 _EPS = 2.220446049250313e-16
 
 
+@_equation("EQ-MEAS-CONF-040")
 def _window_loss(*parts: BoxProbability) -> float:
     """Return the mass that the windows of the nested rule may have omitted.
 
@@ -981,6 +1000,7 @@ def _window_loss(*parts: BoxProbability) -> float:
     return _WINDOW_LOSS * levels
 
 
+@_equation("EQ-MEAS-CONF-041")
 def _product_error(values: Sequence[float], errors: Sequence[float]) -> float:
     """Return the first-order error of a product of uncertain factors.
 
@@ -1008,6 +1028,8 @@ def _product_error(values: Sequence[float], errors: Sequence[float]) -> float:
     return total
 
 
+@_equation("EQ-MEAS-CONF-040")
+@_equation("EQ-MEAS-CONF-041")
 def _block_parts(
     model: LotModel,
     idx: Sequence[int],
@@ -1145,6 +1167,8 @@ def _block_parts(
     return values, errors, joint.method
 
 
+@_equation("EQ-MEAS-CONF-040")
+@_equation("EQ-MEAS-CONF-041")
 def _leaving_risk(
     joint_mean: Sequence[float],
     cov: Sequence[Sequence[float]],
@@ -1273,6 +1297,8 @@ below ``0.05`` it is off by up to ``6e-7`` at ``1e-5`` and ``2e-4`` in all.
 """
 
 
+@_equation("EQ-MEAS-CONF-041")
+@_source("REF-JCGM-106-2012", where="Section 9.5.2", relation="background")
 def _plain_lot_risks(
     model: LotModel,
     lo: Sequence[float],
@@ -1394,6 +1420,17 @@ def _plain_lot_risks(
     )
 
 
+@_equation("EQ-MEAS-CONF-041")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source defines the global event risks; dependence among multiple "
+        "lot items is a local extension."
+    ),
+)
 def lot_global_risks(
     model: LotModel,
     *,

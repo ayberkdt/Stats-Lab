@@ -61,6 +61,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.measurement.design.split_plot._shared import tuple_matrix as _tuple_matrix
@@ -89,6 +91,19 @@ __all__ = [
 _MIN_GAIN = 1e-12
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-111")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The article gives determinant and integrated prediction criteria. No "
+        "smallest-eigenvalue E-optimality objective was located for the "
+        "split-plot model."
+    ),
+)
 def split_plot_e_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> float:
@@ -119,6 +134,19 @@ def split_plot_e_criterion(
     return max(0.0, min(values))
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-111")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eqs. (5)-(8), p. 349",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the inverse-information matrix used in prediction variance. "
+        "Substitution of a specified coefficient contrast is an implementation "
+        "specialization."
+    ),
+)
 def split_plot_c_criterion(
     plots: Plots,
     ratio: float,
@@ -162,6 +190,7 @@ def split_plot_c_criterion(
     return math.fsum(a * b for a, b in zip(c, solved, strict=True))
 
 
+@_equation("EQ-MEAS-DOE-110")
 def region_grid(
     n_factors: int, levels: Sequence[float] = (-1.0, 0.0, 1.0)
 ) -> list[tuple[float, ...]]:
@@ -212,6 +241,18 @@ class SplitPlotGResult:
     mean_value: float
 
 
+@_equation("EQ-MEAS-DOE-110")
+@_equation("EQ-MEAS-DOE-111")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eq. (8), p. 349",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the pointwise prediction variance integrand. Maximizing that "
+        "variance across the design region is a separate criterion."
+    ),
+)
 def split_plot_g_criterion(
     plots: Plots,
     ratio: float,
@@ -319,6 +360,8 @@ class SplitSplitPlotExchangeResult:
     model: str
 
 
+@_equation("EQ-MEAS-DOE-093")
+@_equation("EQ-MEAS-DOE-112")
 def _exchange_layout(
     layout: list[list[list[list[float]]]],
     counts: tuple[int, int, int],
@@ -428,6 +471,19 @@ def _exchange_layout(
     return best, evaluations
 
 
+@_equation("EQ-MEAS-DOE-093")
+@_equation("EQ-MEAS-DOE-112")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The coordinate-exchange passage on p. 352 covers two strata. The "
+        "three-stratum search is not presented here and the separate 2009 paper "
+        "is only cited."
+    ),
+)
 def split_split_plot_exchange(
     sizes: Sequence[Sequence[int]],
     n_whole: int,

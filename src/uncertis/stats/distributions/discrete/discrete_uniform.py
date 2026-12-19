@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -38,6 +40,8 @@ class DiscreteUniform(DiscreteDistribution):
     low: int
     high: int
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def __post_init__(self) -> None:
         """Validate the integer bounds.
 
@@ -57,6 +61,7 @@ class DiscreteUniform(DiscreteDistribution):
             raise ValueError("high must not be below low")
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
     def count(self) -> int:
         """Return the number of support points ``n = high - low + 1``.
 
@@ -67,6 +72,7 @@ class DiscreteUniform(DiscreteDistribution):
         return self.high - self.low + 1
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
     def support(self) -> IntegerSupport:
         """Return the integer support.
 
@@ -76,6 +82,8 @@ class DiscreteUniform(DiscreteDistribution):
         """
         return IntegerSupport(self.low, self.high)
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def log_pmf(self, k: int) -> float:
         """Return ``-log n`` on the support and ``-inf`` elsewhere.
 
@@ -95,6 +103,8 @@ class DiscreteUniform(DiscreteDistribution):
             return -math.log(self.count)
         return -math.inf
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def pmf(self, k: int) -> float:
         """Return ``1/n`` on the support and ``0`` elsewhere.
 
@@ -110,6 +120,8 @@ class DiscreteUniform(DiscreteDistribution):
         """
         return 0.0 if self.log_pmf(k) == -math.inf else 1.0 / self.count
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``(floor(x) - low + 1)/n`` clipped to ``[0, 1]``.
 
@@ -127,6 +139,8 @@ class DiscreteUniform(DiscreteDistribution):
             return 1.0
         return (point - self.low + 1) / self.count
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def sf(self, x: float) -> float:
         """Return ``(high - floor(x))/n`` clipped to ``[0, 1]``.
 
@@ -144,6 +158,8 @@ class DiscreteUniform(DiscreteDistribution):
             return 0.0
         return (self.high - point) / self.count
 
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the smallest ``k`` with ``F(k) >= p`` (integer-valued float).
 
@@ -163,6 +179,8 @@ class DiscreteUniform(DiscreteDistribution):
         return float(k)
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def mean(self) -> float:
         """Return ``(low + high) / 2``.
 
@@ -176,6 +194,8 @@ class DiscreteUniform(DiscreteDistribution):
         return 0.5 * (self.low + self.high)
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def variance(self) -> float:
         """Return ``(n^2 - 1) / 12``.
 
@@ -199,6 +219,8 @@ class DiscreteUniform(DiscreteDistribution):
             ) from error
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sqrt((n^2 - 1) / 12)``.
 
@@ -224,6 +246,7 @@ class DiscreteUniform(DiscreteDistribution):
         return scaled * math.sqrt(1.0 / 12.0)
 
     @property
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def skewness(self) -> float:
         """Return ``0`` (``nan`` for a single point).
 
@@ -234,6 +257,8 @@ class DiscreteUniform(DiscreteDistribution):
         return 0.0 if self.count > 1 else math.nan
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def kurtosis(self) -> float:
         """Return the excess kurtosis ``-6 (n^2 + 1) / (5 (n^2 - 1))``.
 
@@ -248,6 +273,8 @@ class DiscreteUniform(DiscreteDistribution):
         return -6.0 * (n2 + 1) / (5.0 * (n2 - 1)) if n2 > 1 else math.nan
 
     @property
+    @_equation("EQ-DIST-DUNIF-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 2", relation="background")
     def entropy(self) -> float:
         """Return ``log n``.
 
@@ -260,6 +287,7 @@ class DiscreteUniform(DiscreteDistribution):
         """
         return math.log(self.count)
 
+    @_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:

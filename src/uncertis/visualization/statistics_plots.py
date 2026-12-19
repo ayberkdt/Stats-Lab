@@ -6,6 +6,8 @@ from collections.abc import Mapping, Sequence
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.descriptive import gaussian_kde, quantile
 from uncertis.visualization.theme import (
     CONTEXT_WIDTH,
@@ -28,6 +30,9 @@ from uncertis.visualization.theme import (
 
 
 @themed
+@_equation("EQ-TS-ACF-001")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_correlogram(
     values: Sequence[float],
     band_half_width: float,
@@ -92,6 +97,9 @@ def plot_correlogram(
 
 
 @themed
+@_equation("EQ-TS-FC-001")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_forecast(
     history: Sequence[float],
     mean: Sequence[float],
@@ -169,6 +177,9 @@ def plot_forecast(
 
 
 @themed
+@_equation("EQ-SURV-KM-001")
+@_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_survival_curves(
     curves: Mapping[
         str, tuple[Sequence[float], Sequence[float], Sequence[float], Sequence[float]]
@@ -234,6 +245,7 @@ def plot_survival_curves(
     return axes
 
 
+@_equation("EQ-SURV-MED-001")
 def _flat_aware_median(
     times: Sequence[float], survival: Sequence[float]
 ) -> float | None:
@@ -252,6 +264,9 @@ def _flat_aware_median(
 
 
 @themed
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 4", relation="background")
 def plot_regression_diagnostics(
     fitted: Sequence[float],
     studentized: Sequence[float],
@@ -308,6 +323,12 @@ def plot_regression_diagnostics(
 
 
 @themed
+@_equation("EQ-STAT-KDE-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-HINTZE-NELSON-1998", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Chapter 3", relation="background")
+@_source("REF-TUKEY-1977", where=None, relation="background")
 def plot_distribution_comparison(
     groups: Mapping[str, Sequence[float]],
     *,

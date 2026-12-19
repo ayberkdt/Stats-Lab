@@ -56,6 +56,8 @@ from collections.abc import Callable, Sequence
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import (
     NonDifferentiableError as NonDifferentiableError,
@@ -110,6 +112,7 @@ _ONE_ONE: tuple[Scalar, ...] = (1.0, 1.0)
 _ONE_MINUS_ONE: tuple[Scalar, ...] = (1.0, -1.0)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
 def _not_differentiable(operation: str, point: object) -> NonDifferentiableError:
     """Return the error for an operation without a bounded derivative.
 
@@ -123,6 +126,7 @@ def _not_differentiable(operation: str, point: object) -> NonDifferentiableError
     )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _is_constant(value: object) -> bool:
     """Return whether ``value`` is a plain real number (a tape constant).
 
@@ -134,6 +138,7 @@ def _is_constant(value: object) -> bool:
     return kind is float or kind is int or isinstance(value, Real)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _foreign(other: object) -> object:
     """Reject a dual operand; return ``NotImplemented`` for other types.
 
@@ -167,6 +172,7 @@ class _Tape:
 
     __slots__ = ("nodes",)
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __init__(self) -> None:
         """Create an empty tape.
 
@@ -176,6 +182,13 @@ class _Tape:
         """
         self.nodes: list[tuple[tuple[int, ...], tuple[Scalar, ...]]] = []
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__len__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __len__(self) -> int:
         """Return the number of recorded nodes.
 
@@ -185,6 +198,8 @@ class _Tape:
         """
         return len(self.nodes)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def push(
         self,
         value: Scalar,
@@ -205,6 +220,9 @@ class _Tape:
         nodes.append((parents, partials))
         return result
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def sweep(self, seeds: dict[int, Scalar]) -> list[Scalar]:
         """Run the backward sweep from the seeded adjoints.
 
@@ -267,6 +285,12 @@ class ReverseVariable(_TapeOperand):
     index: int
     tape: _Tape
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self) -> None:
         """Refuse direct construction; use the reverse-mode drivers.
 
@@ -281,6 +305,7 @@ class ReverseVariable(_TapeOperand):
 
     # -- helpers ---------------------------------------------------------------
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _tape_of(self, other: ReverseVariable) -> _Tape:
         """Return the shared tape of two variables.
 
@@ -299,6 +324,8 @@ class ReverseVariable(_TapeOperand):
             )
         return self.tape
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _unary(self, value: Scalar, partial: Scalar) -> ReverseVariable:
         """Record ``v = phi(self)`` with local derivative ``partial``.
 
@@ -308,6 +335,8 @@ class ReverseVariable(_TapeOperand):
         """
         return self.tape.push(value, (self.index,), (partial,))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _admath(self, name: str, arguments: tuple[object, ...]) -> Scalar:
         """Evaluate ``admath.<name>(*arguments)`` on the tape.
 
@@ -331,6 +360,7 @@ class ReverseVariable(_TapeOperand):
 
     # -- conversions that would lose the derivative ---------------------------
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __float__(self) -> float:
         """Refuse conversion to ``float`` (it would drop the derivative).
 
@@ -340,6 +370,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("float() or a math.* function")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __int__(self) -> int:
         """Refuse conversion to ``int``.
 
@@ -349,6 +380,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("int()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __index__(self) -> int:
         """Refuse use as an index.
 
@@ -358,6 +390,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("use as an integer index")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __complex__(self) -> complex:
         """Refuse conversion to ``complex``.
 
@@ -367,6 +400,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("complex()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __round__(self, ndigits: int | None = None) -> float:
         """Refuse rounding (piecewise constant, derivative discarded).
 
@@ -376,6 +410,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("round()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __trunc__(self) -> int:
         """Refuse truncation.
 
@@ -385,6 +420,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("math.trunc()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __floor__(self) -> int:
         """Refuse ``math.floor``.
 
@@ -394,6 +430,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("math.floor()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __ceil__(self) -> int:
         """Refuse ``math.ceil``.
 
@@ -403,6 +440,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("math.ceil()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __floordiv__(self, other: object) -> ReverseVariable:
         """Refuse floor division.
 
@@ -412,6 +450,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rfloordiv__(self, other: object) -> ReverseVariable:
         """Refuse floor division.
 
@@ -421,6 +460,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __mod__(self, other: object) -> ReverseVariable:
         """Refuse the modulo operation.
 
@@ -430,6 +470,7 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("the % operator")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rmod__(self, other: object) -> ReverseVariable:
         """Refuse the modulo operation.
 
@@ -441,6 +482,13 @@ class ReverseVariable(_TapeOperand):
 
     # -- representation and comparisons on the value --------------------------
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return ``ReverseVariable(value, index=i)``.
 
@@ -450,6 +498,13 @@ class ReverseVariable(_TapeOperand):
         """
         return f"ReverseVariable({self.value!r}, index={self.index})"
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__bool__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __bool__(self) -> bool:
         """Return whether the innermost value is non-zero.
 
@@ -459,6 +514,13 @@ class ReverseVariable(_TapeOperand):
         """
         return bool(_primal(self))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash the innermost value (consistent with value equality).
 
@@ -468,6 +530,13 @@ class ReverseVariable(_TapeOperand):
         """
         return hash(_primal(self))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__eq__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __eq__(self, other: object) -> bool:
         """Compare innermost values (derivatives are ignored).
 
@@ -479,6 +548,13 @@ class ReverseVariable(_TapeOperand):
             return NotImplemented
         return bool(_primal(self) == _primal(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__ne__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __ne__(self, other: object) -> bool:
         """Compare innermost values (derivatives are ignored).
 
@@ -490,6 +566,12 @@ class ReverseVariable(_TapeOperand):
             return NotImplemented
         return bool(_primal(self) != _primal(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__lt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __lt__(self, other: float | ReverseVariable) -> bool:
         """Compare innermost values.
 
@@ -499,6 +581,12 @@ class ReverseVariable(_TapeOperand):
         """
         return cast(bool, _primal(self) < _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__le__",
+        review="locator_checked",
+        relation="background",
+    )
     def __le__(self, other: float | ReverseVariable) -> bool:
         """Compare innermost values.
 
@@ -508,6 +596,12 @@ class ReverseVariable(_TapeOperand):
         """
         return cast(bool, _primal(self) <= _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__gt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __gt__(self, other: float | ReverseVariable) -> bool:
         """Compare innermost values.
 
@@ -517,6 +611,12 @@ class ReverseVariable(_TapeOperand):
         """
         return cast(bool, _primal(self) > _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__ge__",
+        review="locator_checked",
+        relation="background",
+    )
     def __ge__(self, other: float | ReverseVariable) -> bool:
         """Compare innermost values.
 
@@ -528,6 +628,7 @@ class ReverseVariable(_TapeOperand):
 
     # -- arithmetic ------------------------------------------------------------
 
+    @_equation("EQ-AD-REVERSE-001")
     def __pos__(self) -> ReverseVariable:
         """Return the variable unchanged.
 
@@ -537,6 +638,8 @@ class ReverseVariable(_TapeOperand):
         """
         return self
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __neg__(self) -> ReverseVariable:
         """Record ``-a`` (partial ``-1``).
 
@@ -546,6 +649,8 @@ class ReverseVariable(_TapeOperand):
         """
         return self.tape.push(-self.value, (self.index,), _MINUS_ONE)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
     def __abs__(self) -> ReverseVariable:
         """Record ``|a|`` (partial ``sign(a)``, 0 at ``a = 0``).
 
@@ -562,6 +667,8 @@ class ReverseVariable(_TapeOperand):
             raise kink_refusal("abs", primal)
         return self._unary(cast(Scalar, abs(self.value)), 0.0)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __add__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a + c`` (partials ``1, 1``).
 
@@ -578,6 +685,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(self.value + other, (self.index,), _ONE)
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __radd__(self, other: float) -> ReverseVariable:
         """Record ``c + a`` for a constant ``c``.
 
@@ -589,6 +698,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(other + self.value, (self.index,), _ONE)
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __sub__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a - c`` (partials ``1, -1``).
 
@@ -605,6 +716,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(self.value - other, (self.index,), _ONE)
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rsub__(self, other: float) -> ReverseVariable:
         """Record ``c - a`` for a constant ``c``.
 
@@ -616,6 +729,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(other - self.value, (self.index,), _MINUS_ONE)
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __mul__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a c`` (partials ``c, a``).
 
@@ -631,6 +746,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(self.value * other, (self.index,), (other,))
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rmul__(self, other: float) -> ReverseVariable:
         """Record ``c a`` for a constant ``c``.
 
@@ -642,6 +759,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(other * self.value, (self.index,), (other,))
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __truediv__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``q = a / c`` (partials ``1/c, -q/c``).
 
@@ -661,6 +780,8 @@ class ReverseVariable(_TapeOperand):
             return self.tape.push(self.value / other, (self.index,), (1.0 / other,))
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rtruediv__(self, other: float) -> ReverseVariable:
         """Record ``q = c / a`` for a constant ``c`` (partial ``-q/a``).
 
@@ -673,6 +794,8 @@ class ReverseVariable(_TapeOperand):
             return self._unary(quotient, -quotient / self.value)
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __pow__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a ** c`` by the power rule (constant ``c``) or ``exp(c log a)``.
 
@@ -724,6 +847,8 @@ class ReverseVariable(_TapeOperand):
             )
         return cast(ReverseVariable, _foreign(other))
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rpow__(self, other: float) -> ReverseVariable:
         """Record ``c ** a`` for a constant ``c`` (partial ``c^a log c``).
 
@@ -752,6 +877,13 @@ class ReverseVariable(_TapeOperand):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_exp(x: ReverseVariable) -> ReverseVariable:
     """Record ``exp(x)``; partial ``exp(x)``.
 
@@ -763,6 +895,13 @@ def _rule_exp(x: ReverseVariable) -> ReverseVariable:
     return x._unary(value, value)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.expm1",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_expm1(x: ReverseVariable) -> ReverseVariable:
     """Record ``exp(x) - 1``; partial ``exp(x)``.
 
@@ -773,6 +912,13 @@ def _rule_expm1(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_expm1(x.value), _exp(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_log(x: ReverseVariable) -> ReverseVariable:
     """Record ``log(x)``; partial ``1/x``.
 
@@ -783,6 +929,13 @@ def _rule_log(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_log(x.value), 1.0 / x.value)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log1p",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_log1p(x: ReverseVariable) -> ReverseVariable:
     """Record ``log(1 + x)``; partial ``1/(1 + x)``.
 
@@ -793,6 +946,13 @@ def _rule_log1p(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_log1p(x.value), 1.0 / (1.0 + x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log2",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_log2(x: ReverseVariable) -> ReverseVariable:
     """Record ``log2(x)``; partial ``1/(x log 2)``.
 
@@ -803,6 +963,13 @@ def _rule_log2(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_log2(x.value), 1.0 / (x.value * _LOG_TWO))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log10",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_log10(x: ReverseVariable) -> ReverseVariable:
     """Record ``log10(x)``; partial ``1/(x log 10)``.
 
@@ -813,6 +980,13 @@ def _rule_log10(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_log10(x.value), 1.0 / (x.value * _LOG_TEN))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sqrt",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_sqrt(x: ReverseVariable) -> ReverseVariable:
     """Record ``sqrt(x)``; partial ``1/(2 sqrt(x))``.
 
@@ -829,6 +1003,13 @@ def _rule_sqrt(x: ReverseVariable) -> ReverseVariable:
     return x._unary(root, 0.5 / root)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sin",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_sin(x: ReverseVariable) -> ReverseVariable:
     """Record ``sin(x)``; partial ``cos(x)``.
 
@@ -839,6 +1020,13 @@ def _rule_sin(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_sin(x.value), _cos(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.cos",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_cos(x: ReverseVariable) -> ReverseVariable:
     """Record ``cos(x)``; partial ``-sin(x)``.
 
@@ -849,6 +1037,13 @@ def _rule_cos(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_cos(x.value), -_sin(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.tan",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_tan(x: ReverseVariable) -> ReverseVariable:
     """Record ``tan(x)``; partial ``1 + tan(x)^2``.
 
@@ -860,6 +1055,13 @@ def _rule_tan(x: ReverseVariable) -> ReverseVariable:
     return x._unary(value, 1.0 + value * value)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.asin",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_asin(x: ReverseVariable) -> ReverseVariable:
     """Record ``asin(x)``; partial ``1/sqrt(1 - x^2)``.
 
@@ -876,6 +1078,13 @@ def _rule_asin(x: ReverseVariable) -> ReverseVariable:
     return x._unary(value, 1.0 / _sqrt(1.0 - x.value * x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.acos",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_acos(x: ReverseVariable) -> ReverseVariable:
     """Record ``acos(x)``; partial ``-1/sqrt(1 - x^2)``.
 
@@ -892,6 +1101,13 @@ def _rule_acos(x: ReverseVariable) -> ReverseVariable:
     return x._unary(value, -1.0 / _sqrt(1.0 - x.value * x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_atan(x: ReverseVariable) -> ReverseVariable:
     """Record ``atan(x)``; partial ``1/(1 + x^2)``.
 
@@ -902,6 +1118,13 @@ def _rule_atan(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_atan(x.value), 1.0 / (1.0 + x.value * x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sinh",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_sinh(x: ReverseVariable) -> ReverseVariable:
     """Record ``sinh(x)``; partial ``cosh(x)``.
 
@@ -912,6 +1135,13 @@ def _rule_sinh(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_sinh(x.value), _cosh(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.cosh",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_cosh(x: ReverseVariable) -> ReverseVariable:
     """Record ``cosh(x)``; partial ``sinh(x)``.
 
@@ -922,6 +1152,13 @@ def _rule_cosh(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_cosh(x.value), _sinh(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.tanh",
+    review="locator_checked",
+    relation="background",
+)
 def _rule_tanh(x: ReverseVariable) -> ReverseVariable:
     """Record ``tanh(x)``; partial ``sech(x)^2``.
 
@@ -933,6 +1170,8 @@ def _rule_tanh(x: ReverseVariable) -> ReverseVariable:
     return x._unary(value, _sech_squared(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _rule_erf(x: ReverseVariable) -> ReverseVariable:
     """Record ``erf(x)``; partial ``2 exp(-x^2) / sqrt(pi)``.
 
@@ -944,6 +1183,8 @@ def _rule_erf(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_erf(a), _TWO_OVER_SQRT_PI * _exp(-a * a))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _rule_erfc(x: ReverseVariable) -> ReverseVariable:
     """Record ``erfc(x)``; partial ``-2 exp(-x^2) / sqrt(pi)``.
 
@@ -955,6 +1196,15 @@ def _rule_erfc(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_erfc(a), -_TWO_OVER_SQRT_PI * _exp(-a * a))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.2.2",
+    review="equation_read",
+    relation="background",
+    note="Derivative of log gamma on the positive real axis.",
+)
 def _rule_lgamma(x: ReverseVariable) -> ReverseVariable:
     """Record ``log |Gamma(x)|``; partial ``digamma(x)`` (needs ``x > 0``).
 
@@ -966,6 +1216,15 @@ def _rule_lgamma(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_lgamma(x.value), _digamma(x.value))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.2.2 and Section 5.15",
+    review="equation_read",
+    relation="background",
+    note="Digamma and its trigamma derivative.",
+)
 def _rule_digamma(x: ReverseVariable) -> ReverseVariable:
     """Record ``psi(x)``; partial ``trigamma(x)`` (needs ``x > 0``).
 
@@ -980,6 +1239,14 @@ def _rule_digamma(x: ReverseVariable) -> ReverseVariable:
     return x._unary(_digamma(x.value), _trigamma(x.value))
 
 
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF Section 5.15",
+    review="equation_read",
+    relation="background",
+    note="Trigamma and its derivatives.",
+)
 def _rule_trigamma(x: ReverseVariable) -> ReverseVariable:
     """Refuse ``trigamma`` of a variable (its derivative is not available).
 
@@ -1020,6 +1287,7 @@ _UNARY_RULES: dict[str, Callable[[ReverseVariable], ReverseVariable]] = {
 }
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _split_operands(
     arguments: Sequence[object],
 ) -> tuple[_Tape, list[Scalar], list[tuple[int, int]]]:
@@ -1058,6 +1326,13 @@ def _split_operands(
     return tape, values, variables
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan2",
+    review="locator_checked",
+    relation="background",
+)
 def _record_atan2(y: object, x: object) -> ReverseVariable:
     """Record ``atan2(y, x)``; partials ``x/r^2`` and ``-y/r^2``.
 
@@ -1078,6 +1353,13 @@ def _record_atan2(y: object, x: object) -> ReverseVariable:
     return tape.push(_atan2(y_value, x_value), parents, partials)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.hypot",
+    review="locator_checked",
+    relation="background",
+)
 def _record_hypot(coordinates: Sequence[object]) -> ReverseVariable:
     """Record the Euclidean norm; partials ``x_i / hypot`` (0 at the origin).
 
@@ -1097,6 +1379,13 @@ def _record_hypot(coordinates: Sequence[object]) -> ReverseVariable:
     return tape.push(value, parents, partials)
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+)
 def _record_fsum(items: Sequence[object]) -> ReverseVariable:
     """Record an accurately rounded sum as one node with unit partials.
 
@@ -1117,6 +1406,7 @@ ScalarFunction = Callable[[tuple[ReverseVariable, ...]], object]
 VectorFunction = Callable[[tuple[ReverseVariable, ...]], Sequence[object]]
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _record(
     function: Callable[[tuple[ReverseVariable, ...]], object],
     values: Sequence[Scalar],
@@ -1132,6 +1422,7 @@ def _record(
     return tape, function(inputs)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _output(output: object, tape: _Tape) -> tuple[Scalar, int | None]:
     """Return the value of a recorded output and its tape index.
 
@@ -1158,6 +1449,8 @@ def _output(output: object, tape: _Tape) -> tuple[Scalar, int | None]:
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _record_scalar(
     function: ScalarFunction, point: tuple[float, ...]
 ) -> tuple[float, _Tape, int | None]:
@@ -1175,6 +1468,8 @@ def _record_scalar(
     return cast(float, value), tape, index
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _input_adjoints(
     tape: _Tape, index: int | None, size: int
 ) -> tuple[float, ...]:
@@ -1193,6 +1488,18 @@ def _input_adjoints(
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives primal evaluation followed by reverse propagation of the scalar "
+        "output gradient."
+    ),
+)
 def reverse_value_and_gradient(
     function: ScalarFunction, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -1231,6 +1538,17 @@ def reverse_value_and_gradient(
     return value, _input_adjoints(tape, index, len(point))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives scalar-output reverse gradient propagation using a unit output "
+        "seed."
+    ),
+)
 def reverse_gradient(function: ScalarFunction, x: Sequence[float]) -> tuple[float, ...]:
     """Return the exact gradient of a scalar function by reverse mode.
 
@@ -1257,6 +1575,7 @@ def reverse_gradient(function: ScalarFunction, x: Sequence[float]) -> tuple[floa
     return reverse_value_and_gradient(function, x)[1]
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _vector_outputs(
     function: VectorFunction, point: tuple[float, ...]
 ) -> tuple[_Tape, list[tuple[Scalar, int | None]]]:
@@ -1275,6 +1594,18 @@ def _vector_outputs(
     return tape, [_output(item, tape) for item in outputs]
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the reverse product of a fixed output weight vector with the "
+        "Jacobian."
+    ),
+)
 def vector_jacobian_product(
     function: VectorFunction, x: Sequence[float], cotangent: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1328,6 +1659,17 @@ def vector_jacobian_product(
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-43",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives seeded reverse products. Coordinate output seeds recover the "
+        "corresponding Jacobian rows."
+    ),
+)
 def reverse_jacobian(
     function: VectorFunction, x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -1360,6 +1702,8 @@ def reverse_jacobian(
     return tuple(_input_adjoints(tape, index, len(point)) for _, index in outputs)
 
 
+@_equation("EQ-AD-FOR-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 5", relation="background")
 def _second_order(
     function: ScalarFunction, inputs: Sequence[Dual], size: int
 ) -> tuple[Scalar, list[Scalar]]:
@@ -1378,6 +1722,18 @@ def _second_order(
     return value, adjoints[:size]
 
 
+@_equation("EQ-AD-FOR-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 5.3, Table 5.6 and Eq. (5.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives combined tangent and adjoint propagation for second derivatives. "
+        "Packaging a full Hessian with primal and gradient is local."
+    ),
+)
+@_source("REF-PEARLMUTTER-1994", where=None, relation="background")
 def reverse_value_gradient_and_hessian(
     function: ScalarFunction, x: Sequence[float]
 ) -> tuple[float, tuple[float, ...], tuple[tuple[float, ...], ...]]:
@@ -1430,6 +1786,17 @@ def reverse_value_gradient_and_hessian(
     return cast(float, _primal(value)), tuple(grad), hessian_matrix
 
 
+@_equation("EQ-AD-FOR-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 5.3, Table 5.6 and Eq. (5.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives second-order adjoint-vector evaluations; applying them to "
+        "coordinate directions yields Hessian columns."
+    ),
+)
 def reverse_hessian(
     function: ScalarFunction, x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -1457,6 +1824,18 @@ def reverse_hessian(
     return reverse_value_gradient_and_hessian(function, x)[2]
 
 
+@_equation("EQ-AD-FOR-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 5.3, Table 5.6 and Eq. (5.12)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives a second-order adjoint evaluation as forward differentiation of "
+        "reverse propagation."
+    ),
+)
+@_source("REF-PEARLMUTTER-1994", where=None, relation="background")
 def hessian_vector_product(
     function: ScalarFunction, x: Sequence[float], direction: Sequence[float]
 ) -> tuple[float, ...]:

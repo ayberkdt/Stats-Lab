@@ -26,6 +26,8 @@ from __future__ import annotations
 import math
 from collections.abc import Hashable, Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.processes.semi_markov import (
     RenewalCurve,
     SemiMarkovEstimate,
@@ -58,6 +60,11 @@ class SemiMarkovReliabilityModel:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         process: SemiMarkovProcess,
@@ -95,6 +102,7 @@ class SemiMarkovReliabilityModel:
         self._steps = steps
 
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def process(self) -> SemiMarkovProcess:
         """Return the semi-Markov process.
 
@@ -105,6 +113,7 @@ class SemiMarkovReliabilityModel:
         return self._process
 
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def up_states(self) -> tuple[State, ...]:
         """Return the up states.
 
@@ -115,6 +124,7 @@ class SemiMarkovReliabilityModel:
         return self._up
 
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def down_states(self) -> tuple[State, ...]:
         """Return the down states.
 
@@ -125,6 +135,11 @@ class SemiMarkovReliabilityModel:
         return self._down
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def initial_distribution(self) -> tuple[float, ...]:
         """Return the initial law in state order.
 
@@ -136,6 +151,8 @@ class SemiMarkovReliabilityModel:
         return self._initial
 
     @property
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def reliability_process(self) -> SemiMarkovProcess:
         """Return the process with every down state absorbing.
 
@@ -148,6 +165,11 @@ class SemiMarkovReliabilityModel:
         """
         return self._absorbed
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _steps_or_default(self, steps: int | None) -> int:
         """Return the requested or default step count.
 
@@ -158,6 +180,9 @@ class SemiMarkovReliabilityModel:
         """
         return self._steps if steps is None else steps
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def availability(self, t: float, *, steps: int | None = None) -> SemiMarkovEstimate:
         """Return ``A(t) = P(Z_t in U)``.
 
@@ -179,6 +204,9 @@ class SemiMarkovReliabilityModel:
             self._initial, self._up, t, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def unavailability(
         self, t: float, *, steps: int | None = None
     ) -> SemiMarkovEstimate:
@@ -202,6 +230,8 @@ class SemiMarkovReliabilityModel:
             self._initial, self._down, t, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def availability_curve(
         self, horizon: float, *, steps: int | None = None
     ) -> RenewalCurve:
@@ -225,6 +255,8 @@ class SemiMarkovReliabilityModel:
             self._initial, self._up, horizon, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def reliability(self, t: float, *, steps: int | None = None) -> SemiMarkovEstimate:
         """Return ``R(t) = P(no failure in [0, t])``.
 
@@ -246,6 +278,9 @@ class SemiMarkovReliabilityModel:
             self._initial, self._up, t, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def unreliability(
         self, t: float, *, steps: int | None = None
     ) -> SemiMarkovEstimate:
@@ -269,6 +304,8 @@ class SemiMarkovReliabilityModel:
             self._initial, self._down, t, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def reliability_curve(
         self, horizon: float, *, steps: int | None = None
     ) -> RenewalCurve:
@@ -292,6 +329,9 @@ class SemiMarkovReliabilityModel:
             self._initial, self._up, horizon, steps=self._steps_or_default(steps)
         )
 
+    @_equation("EQ-PROC-SMP-004")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def mean_time_to_failure(self) -> float:
         """Return the exact MTTF ``alpha N tau`` with the down states absorbing.
 
@@ -310,6 +350,9 @@ class SemiMarkovReliabilityModel:
         """
         return self._process.mean_first_passage_time(self._down, self._initial)
 
+    @_equation("EQ-PROC-SMP-005")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def steady_state_availability(self) -> float:
         """Return ``lim A(t) = sum_(j in U) pi_j`` from the limiting law.
 
@@ -329,6 +372,9 @@ class SemiMarkovReliabilityModel:
         law = self._process.steady_state()
         return math.fsum(law[self._process.index(state)] for state in self._up)
 
+    @_equation("EQ-PROC-SMP-005")
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def steady_state_unavailability(self) -> float:
         """Return ``lim (1 - A(t)) = sum_(j in D) pi_j`` (direct sum).
 
@@ -346,6 +392,9 @@ class SemiMarkovReliabilityModel:
         return math.fsum(law[self._process.index(state)] for state in self._down)
 
 
+@_equation("EQ-SYS-SMP-001")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+@_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
 def alternating_renewal_unit(
     up_time: object, down_time: object, *, steps: int = _DEFAULT_STEPS
 ) -> SemiMarkovReliabilityModel:

@@ -20,6 +20,8 @@ from decimal import Decimal
 from fractions import Fraction
 from numbers import Integral, Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import (
@@ -45,6 +47,7 @@ _RELATIVE_TIE = 1.0 + 1e-7
 _ORDINARY_EXPONENT = 128
 
 
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
 def _check_p_value(value: float) -> float:
     """Validate a p-value field.
 
@@ -102,6 +105,7 @@ class TTestResult:
     effect_size: float
     sample_sizes: tuple[int, ...]
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value and degrees of freedom.
 
@@ -117,6 +121,18 @@ class TTestResult:
             raise ValueError("df must be positive")
 
 
+@_equation("EQ-INF-T-003")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. No original equation number or "
+        "page location for this implemented special case was confirmed."
+    ),
+)
+@_source("REF-WELCH-1947", where=None, relation="background")
 def welch_satterthwaite_df(
     first_variance: float, first_size: int, second_variance: float, second_size: int
 ) -> float:
@@ -159,6 +175,7 @@ def welch_satterthwaite_df(
     return (a + b) ** 2 / (a * a / (n1 - 1) + b * b / (n2 - 1))
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
 def _scale_exponent(*groups: Sequence[float]) -> int:
     """Return the power-of-two exponent that brings the data spread near one.
 
@@ -188,6 +205,7 @@ def _scale_exponent(*groups: Sequence[float]) -> int:
     return exponent if abs(exponent) > _ORDINARY_EXPONENT else 0
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
 def _ldexp(value: float, exponent: int) -> float:
     """Return ``value * 2^exponent`` or refuse a result outside the doubles.
 
@@ -214,6 +232,8 @@ def _ldexp(value: float, exponent: int) -> float:
         ) from None
 
 
+@_equation("EQ-INF-CI-TMEAN-001")
+@_equation("EQ-INF-T-001")
 def _t_result(
     *,
     estimate: float,
@@ -285,6 +305,8 @@ def _t_result(
     )
 
 
+@_equation("EQ-INF-CI-TMEAN-001")
+@_equation("EQ-INF-T-001")
 def _one_sample_result(
     sample: tuple[float, ...],
     reference: float,
@@ -338,6 +360,7 @@ def _one_sample_result(
     )
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
 def _varying_sample(values: Iterable[object], name: str) -> tuple[float, ...]:
     """Materialize a sample of at least two values with positive variance.
 
@@ -363,6 +386,19 @@ def _varying_sample(values: Iterable[object], name: str) -> tuple[float, ...]:
     return sample
 
 
+@_equation("EQ-INF-CI-TMEAN-001")
+@_equation("EQ-INF-T-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 8.3, Examples 8.3.28-8.3.29, p. 398",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the one-sample Student-t statistic and the two-sided and "
+        "upper-tail p-values for a normal mean."
+    ),
+)
+@_source("REF-STUDENT-1908", where=None, relation="background")
 def one_sample_t_test(
     values: Iterable[object],
     *,
@@ -406,6 +442,18 @@ def one_sample_t_test(
     )
 
 
+@_equation("EQ-INF-T-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 8.3, Examples 8.3.28-8.3.29; Section 5.3.2, Definition 5.3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the one-sample t test applied here to within-pair differences. "
+        "Independence is across pairs."
+    ),
+)
+@_source("REF-STUDENT-1908", where=None, relation="background")
 def paired_t_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -455,6 +503,9 @@ def paired_t_test(
     )
 
 
+@_equation("EQ-INF-T-002")
+@_equation("EQ-INF-T-003")
+@_source("REF-WELCH-1947", where=None, relation="background")
 def _two_sample_parts(
     first: Iterable[object], second: Iterable[object], equal_variances: bool
 ) -> tuple[float, float, float, str, float, tuple[int, int], int]:
@@ -515,6 +566,30 @@ def _two_sample_parts(
     return estimate, standard_error, df, label, cohens_d(a, b), (n1, n2), exponent
 
 
+@_equation("EQ-INF-T-002")
+@_equation("EQ-INF-T-003")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Chapter 8, Exercises 8.41-8.42, pp. 409-410",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the pooled two-sample statistic and the unequal-variance t "
+        "approximation using Satterthwaite degrees of freedom."
+    ),
+)
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The original "
+        "degrees-of-freedom passage used by the unequal-variance branch could "
+        "not be verified."
+    ),
+)
+@_source("REF-WELCH-1947", where=None, relation="background")
 def two_sample_t_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -618,6 +693,11 @@ class EquivalenceTestResult:
     method: str
 
 
+@_equation("EQ-INF-T-001")
+@_equation("EQ-INF-T-003")
+@_equation("EQ-INF-TOST-001")
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def tost_equivalence_test(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -808,6 +888,7 @@ class ChiSquareTestResult:
     small_expected_counts: bool
     effect_size: float
 
+    @_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -821,6 +902,7 @@ class ChiSquareTestResult:
         object.__setattr__(self, "p_value", _check_p_value(self.p_value))
 
 
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
 def _count(value: object, name: str) -> float:
     """Validate one non-negative finite count (integers or real weights).
 
@@ -847,6 +929,7 @@ def _count(value: object, name: str) -> float:
     return count
 
 
+@_source("REF-COCHRAN-1954", where=None, relation="background")
 def _warn_small(expected: Sequence[float]) -> bool:
     """Emit :class:`SmallExpectedCountWarning` when any expected count is small.
 
@@ -872,6 +955,10 @@ def _warn_small(expected: Sequence[float]) -> bool:
     return False
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
+@_equation("EQ-INF-DIST-CHI2-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source("REF-COCHRAN-1954", where=None, relation="background")
 def chi_square_goodness_of_fit(
     observed: Iterable[object],
     probabilities: Iterable[object] | None = None,
@@ -951,6 +1038,7 @@ def chi_square_goodness_of_fit(
     )
 
 
+@_source("REF-AGRESTI-2013", where="Chapter 2", relation="background")
 def _table(table: Iterable[Iterable[object]]) -> tuple[tuple[float, ...], ...]:
     """Validate a rectangular contingency table of non-negative counts.
 
@@ -983,6 +1071,10 @@ def _table(table: Iterable[Iterable[object]]) -> tuple[tuple[float, ...], ...]:
     return rows
 
 
+@_equation("EQ-INF-CHI2-IND-001")
+@_equation("EQ-INF-DIST-CHI2-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
+@_source("REF-COCHRAN-1954", where=None, relation="background")
 def chi_square_independence_test(
     table: Iterable[Iterable[object]],
     *,
@@ -1077,6 +1169,7 @@ class FisherExactResult:
     alternative: str
     method: str
 
+    @_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -1090,6 +1183,8 @@ class FisherExactResult:
         object.__setattr__(self, "p_value", _check_p_value(self.p_value))
 
 
+@_equation("EQ-INF-FISHER-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
 def fisher_exact_test(
     table: Iterable[Iterable[object]],
     *,
@@ -1180,6 +1275,7 @@ class BinomialTestResult:
     confidence_interval: ConfidenceInterval
     method: str
 
+    @_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -1193,6 +1289,8 @@ class BinomialTestResult:
         object.__setattr__(self, "p_value", _check_p_value(self.p_value))
 
 
+@_equation("EQ-INF-BINOM-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
 def _binomial_pmf(k: int, n: int, p: float) -> float:
     """Return the binomial mass ``C(n,k) p^k (1-p)^(n-k)`` in log space.
 
@@ -1218,6 +1316,20 @@ def _binomial_pmf(k: int, n: int, p: float) -> float:
     return math.exp(log_mass)
 
 
+@_equation("EQ-INF-BINOM-001")
+@_equation("EQ-INF-CI-CP-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the inclusive one-sided tails. The library's two-sided "
+        "minimum-likelihood ordering differs from the paper's central interval "
+        "construction."
+    ),
+)
 def binomial_test(
     successes: int,
     trials: int,
@@ -1314,6 +1426,7 @@ class AnovaResult:
     group_sizes: tuple[int, ...]
     method: str
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 11", relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -1335,6 +1448,7 @@ _DECIMAL_EXPONENT_LIMIT = 340
 _ROUNDING_WARNING_LEVEL = 1e-6
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 11", relation="background")
 def _centre_exact_groups(
     groups: Sequence[Iterable[object]],
 ) -> tuple[Iterable[object], ...]:
@@ -1421,6 +1535,8 @@ def _centre_exact_groups(
     return centred
 
 
+@_equation("EQ-INF-ANOVA-002")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
 def _rounding_sensitivity(
     raw: Sequence[Sequence[float]],
     centred: Sequence[Sequence[float]],
@@ -1490,6 +1606,19 @@ def _rounding_sensitivity(
     return max(within, between)
 
 
+@_equation("EQ-INF-ANOVA-001")
+@_equation("EQ-INF-ANOVA-002")
+@_equation("EQ-INF-DIST-F-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 11.2, Theorem 11.2.8 and Eq. (11.2.13)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the one-way ANOVA F statistic and its null distribution under "
+        "independent normal equal-variance errors."
+    ),
+)
 def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     """Test equality of several normal means with a one-way ANOVA F test.
 

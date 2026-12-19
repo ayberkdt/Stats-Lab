@@ -47,6 +47,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.linear.problem import (
     LinearInverseProblem,
@@ -113,6 +115,7 @@ class RegularizationPath:
     observations: int
     target: float | None
 
+    @_equation("EQ-INV-SEL-001")
     def oracle_index(self) -> int | None:
         """Return the error-minimizing grid index (benchmark only; needs a truth).
 
@@ -125,6 +128,16 @@ class RegularizationPath:
         return min(range(len(self.errors)), key=self.errors.__getitem__)
 
 
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7",
+    review="pending",
+    relation="background",
+    note=(
+        "The direct regularization sections do not specify the library's"
+        " deterministic log grid or endpoint conventions."
+    ),
+)
 def logarithmic_grid(low: float, high: float, points: int = 40) -> Vector:
     """Return ``points`` logarithmically spaced values from ``low`` to ``high``.
 
@@ -148,6 +161,8 @@ def logarithmic_grid(low: float, high: float, points: int = 40) -> Vector:
     return tuple(math.exp(a + (b - a) * i / (points - 1)) for i in range(points))
 
 
+@_equation("EQ-INV-SEL-001")
+@_source("REF-HANSEN-OLEARY-1993", where="Section 5.1, Eq. (8)", relation="background")
 def _discrete_curvature(lambdas: Vector, rho: Vector, eta: Vector) -> Vector:
     """Return the curvature of ``(log rho, log eta)`` in ``log lambda``.
 
@@ -189,6 +204,7 @@ def _discrete_curvature(lambdas: Vector, rho: Vector, eta: Vector) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-INV-SEL-002")
 def _log_abs_diagonal(upper: Sequence[Sequence[float]]) -> float:
     """Return ``sum_i log |R_ii|``.
 
@@ -199,6 +215,11 @@ def _log_abs_diagonal(upper: Sequence[Sequence[float]]) -> float:
     return math.fsum(math.log(abs(upper[i][i])) for i in range(len(upper)))
 
 
+@_equation("EQ-INV-SEL-001")
+@_equation("EQ-INV-SEL-002")
+@_source("REF-GOLUB-HEATH-WAHBA-1979", where=None, relation="background")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_source("REF-VOGEL-2002", where=None, relation="background")
 def regularization_path(
     problem: LinearInverseProblem,
     regularizations: Sequence[float],
@@ -400,6 +421,10 @@ class RegularizationSelection:
     values: Vector
 
 
+@_equation("EQ-INV-SEL-001")
+@_equation("EQ-INV-SEL-002")
+@_source("REF-HANSEN-OLEARY-1993", where="Section 5.1, Eq. (8)", relation="background")
+@_source("REF-MOROZOV-1966", where=None, relation="background")
 def select_regularization(
     path: RegularizationPath, criterion: str
 ) -> RegularizationSelection:
@@ -501,6 +526,17 @@ class CrossValidationPath:
     boundary: bool
 
 
+@_equation("EQ-INV-SEL-003")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 2.9 derives generalized cross-validation. It does not"
+        " give refitting by leaving out externally specified groups."
+    ),
+)
 def grouped_cross_validation(
     problem: LinearInverseProblem,
     regularizations: Sequence[float],
@@ -592,6 +628,7 @@ class _StudyCase(Protocol):
     """
 
     @property
+    @_equation("EQ-INV-BENCH-001")
     def operator(self) -> LinearOperator:
         """Return the forward operator.
 
@@ -602,6 +639,7 @@ class _StudyCase(Protocol):
         ...
 
     @property
+    @_equation("EQ-INV-BENCH-001")
     def data(self) -> Vector:
         """Return the noisy data.
 
@@ -612,6 +650,7 @@ class _StudyCase(Protocol):
         ...
 
     @property
+    @_equation("EQ-INV-BENCH-001")
     def noise(self) -> ScaledIdentityCovariance:
         """Return the noise covariance factor.
 
@@ -622,6 +661,7 @@ class _StudyCase(Protocol):
         ...
 
     @property
+    @_equation("EQ-INV-BENCH-001")
     def truth(self) -> Vector:
         """Return the withheld truth.
 
@@ -713,6 +753,7 @@ class SelectionStudy:
     tau: float
 
 
+@_equation("EQ-INV-SEL-004")
 def _median(values: Sequence[float]) -> float:
     """Return the median (``inf`` entries sort last).
 
@@ -731,6 +772,19 @@ def _median(values: Sequence[float]) -> float:
     return 0.5 * (low + high)
 
 
+@_equation("EQ-INV-SEL-001")
+@_equation("EQ-INV-SEL-004")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 3.4, pp. 42-43",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Demonstrates comparisons of regularization parameter choice methods. "
+        "The benchmark families, seeds and reported comparisons are local."
+    ),
+)
+@_source("REF-VOGEL-2002", where=None, relation="background")
 def selection_rule_study(
     families: Mapping[str, Callable[[int], _StudyCase]],
     seeds: Sequence[int],

@@ -31,6 +31,8 @@ from collections import defaultdict
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.stats.distributions import FisherF
@@ -50,6 +52,7 @@ __all__ = [
 ]
 
 
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the sample variance with divisor ``n - 1``.
 
@@ -68,6 +71,7 @@ def _sample_variance(values: Sequence[float]) -> float:
     return math.fsum((v - m) ** 2 for v in values) / (len(values) - 1)
 
 
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def _check_box(y: Sequence[Sequence[Sequence[float]]]) -> tuple[int, int, int]:
     """Validate a balanced part x operator x replicate array.
 
@@ -142,6 +146,7 @@ class CrossedGaugeStudy:
     part_variance: float
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def truncation(self) -> str:
         """State how negative components enter the gauge ratios.
 
@@ -158,6 +163,7 @@ class CrossedGaugeStudy:
         return f"negative components set to zero in the ratios: {names}"
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def total_variance(self) -> float:
         """Return the gauge plus part variance used by the ratios.
 
@@ -171,6 +177,7 @@ class CrossedGaugeStudy:
         return self.grr_variance + self.part_variance
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def percent_contribution(self) -> float:
         """Return the gauge share of the total variance, in per cent.
 
@@ -184,6 +191,7 @@ class CrossedGaugeStudy:
         return 100.0 * self.grr_variance / self.total_variance
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def percent_study_variation(self) -> float:
         """Return the gauge share of the total standard deviation, in per cent.
 
@@ -199,6 +207,8 @@ class CrossedGaugeStudy:
         """
         return 100.0 * math.sqrt(self.grr_variance / self.total_variance)
 
+    @_equation("EQ-MEAS-MSA-002")
+    @_source("REF-AIAG-MSA-2010", where=None, relation="background")
     def distinct_categories(self, multiplier: float = 1.41) -> float:
         """Return the number of distinct categories, unrounded.
 
@@ -217,6 +227,7 @@ class CrossedGaugeStudy:
         m = require_finite_real(multiplier, name="multiplier")
         return m * math.sqrt(self.part_variance / self.grr_variance)
 
+    @_equation("EQ-MEAS-MSA-002")
     def precision_to_tolerance(
         self, tolerance_width: float, coverage: float = 6.0
     ) -> float:
@@ -244,6 +255,9 @@ class CrossedGaugeStudy:
         return k * math.sqrt(self.grr_variance) / w
 
 
+@_equation("EQ-MEAS-MSA-001")
+@_equation("EQ-MEAS-MSA-002")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def crossed_gauge_study(y: Sequence[Sequence[Sequence[float]]]) -> CrossedGaugeStudy:
     """Fit the balanced crossed random-effects gauge study by ANOVA.
 
@@ -354,6 +368,7 @@ class OneWayComponents:
     u_mean_between: float
     u_mean_between_dof: int
 
+    @_equation("EQ-MEAS-MSA-003")
     def critical_value(self, level: float = 0.95) -> float:
         """Return the ``level`` quantile of the reference F distribution.
 
@@ -372,6 +387,17 @@ class OneWayComponents:
         return float(dist.quantile(q))
 
 
+@_equation("EQ-MEAS-MSA-003")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex H.5.2.2-H.5.2.4, Eqs. (H.26a)-(H.26b)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Uses pooled within-group and between-group variance and their F ratio "
+        "for a balanced layout."
+    ),
+)
 def one_way_from_summaries(
     means: Sequence[float], standard_deviations: Sequence[float], per_group: int
 ) -> OneWayComponents:
@@ -439,6 +465,8 @@ def one_way_from_summaries(
     )
 
 
+@_equation("EQ-MEAS-MSA-003")
+@_source("REF-JCGM-GUM-5-2026", where="Example 12", relation="background")
 def one_way_components(groups: Sequence[Sequence[float]]) -> OneWayComponents:
     """Balanced one-way ANOVA from the raw observations of each group.
 
@@ -500,6 +528,7 @@ class TwoWayComponents:
     residual_variance: float
 
     @property
+    @_equation("EQ-MEAS-MSA-004")
     def column_sd(self) -> float:
         """Return ``sqrt(max(column_variance, 0))``.
 
@@ -513,6 +542,7 @@ class TwoWayComponents:
         return math.sqrt(max(self.column_variance, 0.0))
 
     @property
+    @_equation("EQ-MEAS-MSA-004")
     def residual_sd(self) -> float:
         """Return ``sqrt(residual_variance)``.
 
@@ -526,6 +556,8 @@ class TwoWayComponents:
         return math.sqrt(self.residual_variance)
 
 
+@_equation("EQ-MEAS-MSA-004")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def two_way_components(table: Sequence[Sequence[float]]) -> TwoWayComponents:
     """Fit a two-way layout without replication by ANOVA.
 
@@ -623,6 +655,8 @@ class NestedLevels:
     level3_dof: int
 
 
+@_equation("EQ-MEAS-MSA-005")
+@_source("REF-NIST-SEMATECH-MPC", where=None, relation="background")
 def nested_levels(readings: Sequence[NestedReading], repetitions: int) -> NestedLevels:
     """Pool the standard deviations of a balanced run / item / day study.
 
@@ -701,6 +735,8 @@ def nested_levels(readings: Sequence[NestedReading], repetitions: int) -> Nested
     )
 
 
+@_equation("EQ-MEAS-MSA-005")
+@_source("REF-NIST-SEMATECH-MPC", where=None, relation="background")
 def gauge_biases(
     readings: Sequence[NestedReading], gauge: Hashable
 ) -> dict[tuple[Hashable, Hashable], float]:

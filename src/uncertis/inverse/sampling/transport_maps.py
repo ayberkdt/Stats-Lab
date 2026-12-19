@@ -94,6 +94,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -121,6 +123,7 @@ _MAX_REFERENCE_POINTS = 50_000
 
 
 @cache
+@_equation("EQ-INV-TMAP-001")
 def _exponents(variables: int, degree: int) -> tuple[tuple[int, ...], ...]:
     """Return monomial exponents of total degree at most ``degree``.
 
@@ -146,6 +149,7 @@ def _exponents(variables: int, degree: int) -> tuple[tuple[int, ...], ...]:
     return tuple(found)
 
 
+@_equation("EQ-INV-TMAP-001")
 def _basis(
     exponents: tuple[tuple[int, ...], ...], point: Sequence[float], degree: int
 ) -> list[float]:
@@ -180,6 +184,8 @@ def _basis(
 
 
 @cache
+@_equation("EQ-INV-TMAP-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _legendre(order: int) -> tuple[Vector, Vector]:
     """Return cached Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -196,6 +202,11 @@ def _legendre(order: int) -> tuple[Vector, Vector]:
     return gauss_legendre(order)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_int(value: object, name: str, *, minimum: int = 1) -> int:
     """Validate an integer at least ``minimum``.
 
@@ -276,6 +287,7 @@ class TriangularTransportMap:
     slope_lower: Vector | None = None
     slope_upper: Vector | None = None
 
+    @_equation("EQ-INV-TMAP-001")
     def __post_init__(self) -> None:
         """Validate shapes and positivity.
 
@@ -312,6 +324,7 @@ class TriangularTransportMap:
         if min(self.input_scale) <= 0.0 or min(self.output_scale) <= 0.0:
             raise ValueError("scales must be positive")
 
+    @_equation("EQ-INV-TMAP-001")
     def _bounds(self, k: int) -> tuple[float, float]:
         """Return the clamp interval of the slope polynomial argument.
 
@@ -329,6 +342,7 @@ class TriangularTransportMap:
             return -math.inf, math.inf
         return self.slope_lower[k], self.slope_upper[k]
 
+    @_equation("EQ-INV-TMAP-001")
     def _component(
         self, k: int, prefix: Sequence[float], t: float
     ) -> tuple[float, float]:
@@ -367,6 +381,7 @@ class TriangularTransportMap:
             raise ValueError("transport map component overflowed") from error
         return value, slope
 
+    @_equation("EQ-INV-TMAP-001")
     def _standardize(self, point: Sequence[float]) -> Vector:
         """Apply the input affine pre-map.
 
@@ -385,6 +400,8 @@ class TriangularTransportMap:
             for p, c, s in zip(point, self.input_center, self.input_scale, strict=True)
         )
 
+    @_equation("EQ-INV-TMAP-001")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
     def forward(self, point: Sequence[float]) -> Vector:
         """Evaluate the map.
 
@@ -414,6 +431,8 @@ class TriangularTransportMap:
             out.append(self.output_center[k] + self.output_scale[k] * s)
         return tuple(out)
 
+    @_equation("EQ-INV-TMAP-003")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
     def log_det_jacobian(self, point: Sequence[float]) -> float:
         """Return ``log |det grad map|`` at an input.
 
@@ -448,6 +467,9 @@ class TriangularTransportMap:
             )
         return total
 
+    @_equation("EQ-INV-TMAP-006")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse(self, output: Sequence[float], *, head: Sequence[float] = ()) -> Vector:
         """Invert the map component by component.
 
@@ -497,6 +519,7 @@ class TriangularTransportMap:
             for c, s, v in zip(self.input_center, self.input_scale, u, strict=True)
         )
 
+    @_equation("EQ-INV-TMAP-006")
     def _solve(self, k: int, prefix: Sequence[float], goal: float) -> float:
         """Solve ``s_k(prefix, t) = goal`` for ``t``.
 
@@ -569,6 +592,7 @@ class _Table:
     t_end: list[float]
 
 
+@_equation("EQ-INV-TMAP-002")
 def _build_table(
     points: Sequence[Sequence[float]],
     k: int,
@@ -622,6 +646,7 @@ def _build_table(
     return table
 
 
+@_equation("EQ-INV-TMAP-001")
 def _row_terms(
     table: _Table, row: int, alpha: Vector, beta: Vector, floor: float
 ) -> tuple[float, Vector, float, float, list[float]]:
@@ -658,6 +683,7 @@ def _row_terms(
     return s, tuple(grad_beta), floor + e_end, e_end, node_terms
 
 
+@_equation("EQ-INV-TMAP-001")
 def _initial_coefficients(
     k: int, degree: int, slope_degree: int, floor: float
 ) -> tuple[Vector, Vector]:
@@ -682,6 +708,7 @@ def _initial_coefficients(
     return alpha, tuple(beta)
 
 
+@_equation("EQ-INV-TMAP-001")
 def _per_component(value: object, d: int, name: str) -> tuple[int, ...]:
     """Expand an integer or a sequence into one degree per component.
 
@@ -713,6 +740,7 @@ def _per_component(value: object, d: int, name: str) -> tuple[int, ...]:
     return out
 
 
+@_equation("EQ-INV-TMAP-001")
 def _check_options(
     degree: object,
     slope_degree: object,
@@ -791,6 +819,8 @@ class SampleTransportFit:
     sample_count: int
     mean_log_density: float
 
+    @_equation("EQ-INV-TMAP-003")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
     def log_density(self, point: Sequence[float]) -> float:
         """Return the fitted log density ``log N(S(x)) + log |det grad S|``.
 
@@ -817,6 +847,8 @@ class SampleTransportFit:
             + self.transport_map.log_det_jacobian(point)
         )
 
+    @_equation("EQ-INV-TMAP-003")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
     def sample(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -847,6 +879,9 @@ class SampleTransportFit:
             for _ in range(n)
         )
 
+    @_equation("EQ-INV-TMAP-006")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def conditional_sample(
         self,
         head: Sequence[float],
@@ -895,6 +930,11 @@ class SampleTransportFit:
         return tuple(out)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_samples(samples: Sequence[Sequence[float]]) -> tuple[Vector, ...]:
     """Validate a sample matrix.
 
@@ -921,6 +961,13 @@ def _validated_samples(samples: Sequence[Sequence[float]]) -> tuple[Vector, ...]
     return rows
 
 
+@_equation("EQ-INV-TMAP-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eq. (10.31)",
+    review="locator_checked",
+    relation="background",
+)
 def _fit_component(
     table: _Table,
     alpha0: Vector,
@@ -1048,6 +1095,21 @@ def _fit_component(
     )
 
 
+@_equation("EQ-INV-TMAP-001")
+@_equation("EQ-INV-TMAP-002")
+@_equation("EQ-INV-TMAP-003")
+@_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
+@_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The numerical optimization text does not specify the sample-based "
+        "triangular transport objective or monotonicity construction."
+    ),
+)
 def fit_triangular_map_from_samples(
     samples: Sequence[Sequence[float]],
     *,
@@ -1231,6 +1293,8 @@ class DensityTransportFit:
     log_normalizer_estimate: float
     importance_ess_fraction: float
 
+    @_equation("EQ-INV-TMAP-004")
+    @_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
     def sample(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -1261,6 +1325,8 @@ class DensityTransportFit:
             for _ in range(n)
         )
 
+    @_equation("EQ-INV-TMAP-003")
+    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
     def log_density(self, point: Sequence[float]) -> float:
         """Return the normalized log density of ``T#rho`` at a point.
 
@@ -1290,6 +1356,8 @@ class DensityTransportFit:
         )
 
 
+@_equation("EQ-INV-TMAP-004")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _reference_rule(
     dimension: int, kind: str, order: int, count: int, stream: RandomStream
 ) -> tuple[list[Vector], list[float]]:
@@ -1328,6 +1396,21 @@ def _reference_rule(
     raise ValueError("reference must be 'gauss-hermite' or 'monte-carlo'")
 
 
+@_equation("EQ-INV-TMAP-001")
+@_equation("EQ-INV-TMAP-004")
+@_equation("EQ-INV-TMAP-005")
+@_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
+@_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The numerical optimization text does not specify the monotone "
+        "transport map parameterization or its density-based objective."
+    ),
+)
 def fit_triangular_map_from_density(
     log_density: LogDensity,
     dimension: int,
@@ -1632,6 +1715,19 @@ class SVGDPosteriorResult:
     gradient_evaluations: int
 
 
+@_equation("EQ-INV-TMAP-006")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 1, Eq. (1.1); Section 4.6, Eq. (4.15)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports representing the inverse posterior relative to a Gaussian "
+        "prior and using Gaussian coordinates. The Stein variational transport "
+        "algorithm has independent support."
+    ),
+)
+@_source("REF-LIU-WANG-2016", where=None, relation="background")
 def svgd_posterior(
     log_density: LogDensity,
     gradient: GradientFunction,
@@ -1758,6 +1854,9 @@ class ReferenceComparison:
     sample_count: int
 
 
+@_equation("EQ-INV-SMP-005")
+@_equation("EQ-INV-TMAP-007")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def compare_samples_to_reference(
     samples: Sequence[Sequence[float]], reference: QuadratureReference
 ) -> ReferenceComparison:

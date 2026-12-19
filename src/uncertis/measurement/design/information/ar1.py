@@ -71,6 +71,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_finite_real
 from uncertis.measurement.design.information.heteroscedastic import _criterion_value
 from uncertis.numerics.linalg import Matrix, as_vector
@@ -112,6 +113,7 @@ class Ar1Design:
     evaluated: int
 
 
+@_equation("EQ-MEAS-DES-135")
 def _times(n: int, rho: float, times: Sequence[float] | None) -> tuple[float, ...]:
     """Validate the reading times and the coefficient.
 
@@ -146,6 +148,7 @@ def _times(n: int, rho: float, times: Sequence[float] | None) -> tuple[float, ..
     return out
 
 
+@_equation("EQ-MEAS-DES-135")
 def _steps(
     n: int, rho: float, times: Sequence[float] | None
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -169,6 +172,7 @@ def _steps(
     return t, tuple(float(rho) ** (b - a) for a, b in zip(t, t[1:], strict=False))
 
 
+@_equation("EQ-MEAS-DES-135")
 def ar1_covariance(
     n: int, rho: float, sigma: float, times: Sequence[float] | None = None
 ) -> Matrix:
@@ -206,6 +210,7 @@ def ar1_covariance(
     )
 
 
+@_equation("EQ-MEAS-DES-135")
 def ar1_precision(
     n: int, rho: float, sigma: float, times: Sequence[float] | None = None
 ) -> Matrix:
@@ -245,6 +250,8 @@ def ar1_precision(
     return tuple(tuple(v / (s * s) for v in row) for row in out)
 
 
+@_equation("EQ-MEAS-DES-135")
+@_equation("EQ-MEAS-DES-136")
 def ar1_information(
     rows: Sequence[Sequence[float]],
     rho: float,
@@ -290,6 +297,7 @@ def ar1_information(
     return tuple(tuple(v / (s * s) for v in row) for row in acc)
 
 
+@_equation("EQ-MEAS-DES-136")
 def best_ar1_ordering(
     rows: Sequence[Sequence[float]],
     rho: float,
@@ -341,6 +349,7 @@ def best_ar1_ordering(
     )
 
 
+@_equation("EQ-MEAS-DES-136")
 def best_ar1_spacing(
     candidates: Sequence[tuple[float, Sequence[float]]],
     runs: int,

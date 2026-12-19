@@ -65,6 +65,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import euclidean_norm as _norm
@@ -122,6 +124,7 @@ _COVARIANCE_TYPES = (
 )
 
 
+@_equation("EQ-INV-LAPX-001")
 def _is_finite(vector: Sequence[float]) -> bool:
     """Return whether every entry is finite.
 
@@ -138,6 +141,7 @@ def _is_finite(vector: Sequence[float]) -> bool:
     return all(math.isfinite(v) for v in vector)
 
 
+@_equation("EQ-INV-LAPX-001")
 def _non_negative_int(value: object, name: str) -> int:
     """Return a non-negative integer.
 
@@ -163,6 +167,7 @@ def _non_negative_int(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-INV-LAPX-001")
 def _positive_real(value: object, name: str) -> float:
     """Return a strictly positive finite float.
 
@@ -189,6 +194,7 @@ def _positive_real(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-INV-LAPX-007")
 def sample_moments(
     samples: Sequence[Sequence[float]], weights: Sequence[float] | None = None
 ) -> tuple[Vector, Vector]:
@@ -268,6 +274,7 @@ class EvaluationCounts:
     vjp: int
 
     @property
+    @_equation("EQ-INV-LAPX-011")
     def work(self) -> int:
         """Return ``value + jvp + vjp``, the cost unit of the ESS measure.
 
@@ -280,6 +287,7 @@ class EvaluationCounts:
         """
         return self.value + self.jvp + self.vjp
 
+    @_equation("EQ-INV-LAPX-011")
     def minus(self, other: EvaluationCounts) -> EvaluationCounts:
         """Return the componentwise difference ``self - other``.
 
@@ -308,6 +316,7 @@ class _CountedModel:
 
     __slots__ = ("calls", "model")
 
+    @_equation("EQ-INV-LAPX-011")
     def __init__(self, model: DifferentiableForward) -> None:
         """Wrap ``model``.
 
@@ -322,6 +331,7 @@ class _CountedModel:
         self.calls = [0, 0, 0]
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def input_dimension(self) -> int:
         """Return ``n``.
 
@@ -332,6 +342,7 @@ class _CountedModel:
         return self.model.input_dimension
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def output_dimension(self) -> int:
         """Return ``m``.
 
@@ -341,6 +352,7 @@ class _CountedModel:
         """
         return self.model.output_dimension
 
+    @_equation("EQ-INV-LAPX-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``G(x)`` and count the call.
 
@@ -357,6 +369,7 @@ class _CountedModel:
         self.calls[0] += 1
         return tuple(float(v) for v in self.model.value(x))
 
+    @_equation("EQ-INV-LAPX-001")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v`` and count the call.
 
@@ -374,6 +387,7 @@ class _CountedModel:
         self.calls[1] += 1
         return tuple(float(t) for t in self.model.jvp(x, v))
 
+    @_equation("EQ-INV-LAPX-001")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w`` and count the call.
 
@@ -402,6 +416,7 @@ class _WhitenedForward:
 
     __slots__ = ("_problem",)
 
+    @_equation("EQ-INV-LAPX-001")
     def __init__(self, problem: NonlinearBayesProblem) -> None:
         """Bind to a problem.
 
@@ -415,6 +430,7 @@ class _WhitenedForward:
         self._problem = problem
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def input_dimension(self) -> int:
         """Return ``r``.
 
@@ -425,6 +441,7 @@ class _WhitenedForward:
         return self._problem.dimension
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def output_dimension(self) -> int:
         """Return ``m``.
 
@@ -434,6 +451,7 @@ class _WhitenedForward:
         """
         return self._problem.data_dimension
 
+    @_equation("EQ-INV-LAPX-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``G(mu + P z)``.
 
@@ -449,6 +467,7 @@ class _WhitenedForward:
         """
         return self._problem._model.value(self._problem.to_physical(x))
 
+    @_equation("EQ-INV-LAPX-001")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(mu + P z) P v``.
 
@@ -467,6 +486,7 @@ class _WhitenedForward:
         direction = problem._factor.matvec(tuple(v))
         return problem._model.jvp(problem.to_physical(x), direction)
 
+    @_equation("EQ-INV-LAPX-001")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``P' J(mu + P z)' w``.
 
@@ -511,6 +531,7 @@ class NonlinearBayesProblem:
         "log_likelihood_constant",
     )
 
+    @_equation("EQ-INV-LAPX-001")
     def __init__(
         self,
         model: DifferentiableForward,
@@ -578,6 +599,7 @@ class NonlinearBayesProblem:
         self.log_likelihood_constant = -0.5 * (m * _LOG_TWO_PI + noise.log_det())
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def dimension(self) -> int:
         """Return ``r``, the number of whitened coordinates.
 
@@ -588,6 +610,7 @@ class NonlinearBayesProblem:
         return self._factor.shape[1]
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def physical_dimension(self) -> int:
         """Return ``n``, the length of ``x``.
 
@@ -598,6 +621,7 @@ class NonlinearBayesProblem:
         return self._factor.shape[0]
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def data_dimension(self) -> int:
         """Return ``m``, the length of ``y``.
 
@@ -608,6 +632,7 @@ class NonlinearBayesProblem:
         return len(self._data)
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def data(self) -> Vector:
         """Return the observation ``y``.
 
@@ -618,6 +643,7 @@ class NonlinearBayesProblem:
         return self._data
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def noise(self) -> Any:
         """Return the noise covariance factor.
 
@@ -628,6 +654,7 @@ class NonlinearBayesProblem:
         return self._noise
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def prior_factor(self) -> LinearOperator:
         """Return ``P``.
 
@@ -638,6 +665,7 @@ class NonlinearBayesProblem:
         return self._factor
 
     @property
+    @_equation("EQ-INV-LAPX-001")
     def prior_mean(self) -> Vector:
         """Return ``mu``.
 
@@ -648,6 +676,7 @@ class NonlinearBayesProblem:
         return self._mean
 
     @property
+    @_equation("EQ-INV-LAPX-011")
     def counts(self) -> EvaluationCounts:
         """Return a snapshot of the model-call counters.
 
@@ -658,6 +687,7 @@ class NonlinearBayesProblem:
         value, jvp, vjp = self._model.calls
         return EvaluationCounts(value, jvp, vjp)
 
+    @_equation("EQ-INV-LAPX-001")
     def _check_z(self, z: Sequence[float]) -> Vector:
         """Return ``z`` as a finite vector of length ``r``.
 
@@ -674,6 +704,7 @@ class NonlinearBayesProblem:
             raise ValueError(f"z has length {len(point)}, expected {self.dimension}")
         return point
 
+    @_equation("EQ-INV-LAPX-001")
     def to_physical(self, z: Sequence[float]) -> Vector:
         """Return ``x = mu + P z``.
 
@@ -694,6 +725,7 @@ class NonlinearBayesProblem:
         shift = self._factor.matvec(self._check_z(z))
         return tuple(a + b for a, b in zip(self._mean, shift, strict=True))
 
+    @_equation("EQ-INV-LAPX-001")
     def _forward(self, z: Vector) -> tuple[Vector, Vector]:
         """Return ``(x, G(x))`` using a one-entry cache.
 
@@ -709,6 +741,7 @@ class NonlinearBayesProblem:
         self._cache = (z, x, value)
         return x, value
 
+    @_equation("EQ-INV-LAPX-001")
     def whitened_residual(self, z: Sequence[float]) -> Vector | None:
         """Return ``W (G(mu + P z) - y)``, or ``None`` if ``G`` is not finite.
 
@@ -734,6 +767,7 @@ class NonlinearBayesProblem:
         whitened = tuple(self._noise.whiten(residual))
         return whitened if _is_finite(whitened) else None
 
+    @_equation("EQ-INV-LAPX-001")
     def log_likelihood(self, z: Sequence[float]) -> float:
         """Return ``-1/2 ||W (G(mu + P z) - y)||^2`` (no normalizing constant).
 
@@ -760,6 +794,7 @@ class NonlinearBayesProblem:
         except OverflowError:
             return -math.inf
 
+    @_equation("EQ-INV-LAPX-001")
     def log_posterior(self, z: Sequence[float]) -> float:
         """Return ``log_likelihood(z) - 1/2 ||z||^2`` (unnormalized).
 
@@ -780,6 +815,7 @@ class NonlinearBayesProblem:
         point = self._check_z(z)
         return self.log_likelihood(point) - 0.5 * math.fsum(v * v for v in point)
 
+    @_equation("EQ-INV-LAPX-001")
     def likelihood_and_gradient(
         self, z: Sequence[float]
     ) -> tuple[float, Vector | None]:
@@ -820,6 +856,7 @@ class NonlinearBayesProblem:
         pulled = self._factor.rmatvec(adjoint)
         return ll, tuple(-p for p in pulled)
 
+    @_equation("EQ-INV-LAPX-002")
     def jacobian_operator(self, z: Sequence[float]) -> LinearOperator:
         """Return ``J(mu + P z)`` (``m x n``) as a matrix-free operator.
 
@@ -865,6 +902,7 @@ class NonlinearBayesProblem:
             name="forward Jacobian",
         )
 
+    @_equation("EQ-INV-LAPX-006")
     def whitened_jacobian_dense(self, z: Sequence[float]) -> Matrix:
         """Return the dense ``W J(x) P`` (``m x r``) by ``r`` JVPs.
 
@@ -894,6 +932,7 @@ class NonlinearBayesProblem:
             tuple(columns[k][i] for k in range(r)) for i in range(self.data_dimension)
         )
 
+    @_equation("EQ-INV-LAPX-002")
     def whitened_forward(self) -> DifferentiableForward:
         """Return ``z -> G(mu + P z)`` as a differentiable forward map.
 
@@ -908,6 +947,7 @@ class NonlinearBayesProblem:
         """
         return _WhitenedForward(self)
 
+    @_equation("EQ-INV-LAPX-001")
     def as_target(self) -> WhitenedGaussianPriorTarget:
         """Return the same posterior as a ``WhitenedGaussianPriorTarget``.
 
@@ -935,6 +975,7 @@ class NonlinearBayesProblem:
         )
 
 
+@_equation("EQ-INV-LAPX-001")
 def _require_problem(problem: object) -> NonlinearBayesProblem:
     """Return ``problem`` after a type check.
 
@@ -984,6 +1025,17 @@ class MapEstimate:
     counts: EvaluationCounts
 
 
+@_equation("EQ-INV-LAPX-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23)-(10.24); Section 7.1, Algorithm 7.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gauss-Newton approximation and the trust-region CG step used "
+        "by the available solvers. The posterior model is separate."
+    ),
+)
 def compute_map(
     problem: NonlinearBayesProblem,
     *,
@@ -1150,6 +1202,7 @@ class LaplaceApproximation:
     counts_hessian: EvaluationCounts
 
     @property
+    @_equation("EQ-INV-LAPX-003")
     def mean(self) -> Vector:
         """Return the Laplace mean, the MAP point in physical coordinates.
 
@@ -1159,6 +1212,7 @@ class LaplaceApproximation:
         """
         return self.map_estimate.physical
 
+    @_equation("EQ-INV-LAPX-003")
     def whitened_precision_action(self, vector: Sequence[float]) -> Vector:
         """Return ``(I + V diag(lambda) V') v`` (the whitened posterior precision).
 
@@ -1184,6 +1238,7 @@ class LaplaceApproximation:
                 out[i] += coefficient * basis[i]
         return tuple(out)
 
+    @_equation("EQ-INV-LAPX-003")
     def whitened_covariance_action(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma_z v = v - V diag(lambda/(1+lambda)) V' v``.
 
@@ -1209,6 +1264,7 @@ class LaplaceApproximation:
                 out[i] -= coefficient * basis[i]
         return tuple(out)
 
+    @_equation("EQ-INV-LAPX-003")
     def covariance_action(self, vector: Sequence[float]) -> Vector:
         """Return ``P Sigma_z P' u``, the physical posterior covariance action.
 
@@ -1232,6 +1288,7 @@ class LaplaceApproximation:
         factor = self.problem.prior_factor
         return tuple(factor.matvec(self.whitened_covariance_action(factor.rmatvec(u))))
 
+    @_equation("EQ-INV-LAPX-003")
     def sample(
         self,
         count: int,
@@ -1276,6 +1333,8 @@ class LaplaceApproximation:
             out.append(z if whitened else self.problem.to_physical(z))
         return tuple(out)
 
+    @_equation("EQ-INV-LAPX-005")
+    @_source("REF-BEKAS-KOKIOPOULOU-SAAD-2007", where=None, relation="background")
     def marginal_variances(
         self, *, probes: int | None = None, seed: int | RandomStream | None = 0
     ) -> MarginalVariances:
@@ -1337,6 +1396,11 @@ class LaplaceApproximation:
         return MarginalVariances(tuple(mean), standard, "probing", count)
 
 
+@_equation("EQ-INV-LAPX-002")
+@_equation("EQ-INV-LAPX-003")
+@_equation("EQ-INV-LAPX-004")
+@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source("REF-VILLA-PETRA-GHATTAS-2021", where=None, relation="background")
 def laplace_approximation(
     problem: NonlinearBayesProblem,
     *,
@@ -1509,6 +1573,9 @@ class RTOResult:
     counts: EvaluationCounts
 
 
+@_equation("EQ-INV-LAPX-006")
+@_equation("EQ-INV-LAPX-007")
+@_source("REF-BARDSLEY-SOLONEN-HAARIO-LAINE-2014", where=None, relation="background")
 def randomize_then_optimize(
     problem: NonlinearBayesProblem,
     *,
@@ -1766,6 +1833,9 @@ class RMLResult:
     counts: EvaluationCounts
 
 
+@_equation("EQ-INV-LAPX-008")
+@_source("REF-BARDSLEY-SOLONEN-HAARIO-LAINE-2014", where=None, relation="background")
+@_source("REF-KITANIDIS-1995", where=None, relation="background")
 def randomized_maximum_likelihood(
     problem: NonlinearBayesProblem,
     *,
@@ -1916,6 +1986,7 @@ class ChainResult:
     nonfinite_rejections: int
 
 
+@_equation("EQ-INV-LAPX-011")
 def _coordinate(index: int) -> Callable[[Vector], float]:
     """Return the function ``x -> x[index]``.
 
@@ -1942,6 +2013,7 @@ def _coordinate(index: int) -> Callable[[Vector], float]:
     return pick
 
 
+@_equation("EQ-INV-LAPX-009")
 def _sigmoid(value: float) -> float:
     """Return the logistic function.
 
@@ -1961,6 +2033,9 @@ def _sigmoid(value: float) -> float:
     return e / (1.0 + e)
 
 
+@_equation("EQ-INV-LAPX-009")
+@_equation("EQ-INV-LAPX-010")
+@_equation("EQ-INV-LAPX-011")
 def _run_chain(
     problem: NonlinearBayesProblem,
     laplace: LaplaceApproximation | None,
@@ -2261,6 +2336,18 @@ def _run_chain(
     )
 
 
+@_equation("EQ-INV-LAPX-009")
+@_equation("EQ-INV-LAPX-011")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Matches pCN under an identity Gaussian reference and the acceptance "
+        "ratio from likelihood differences."
+    ),
+)
 def pcn_chain(
     problem: NonlinearBayesProblem,
     *,
@@ -2338,6 +2425,18 @@ def pcn_chain(
     )
 
 
+@_equation("EQ-INV-LAPX-009")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the plain pCN reference algorithm. The likelihood-informed "
+        "Laplace covariance and generalized correction have a separate source."
+    ),
+)
+@_source("REF-RUDOLF-SPRUNGK-2018", where=None, relation="background")
 def gpcn_chain(
     problem: NonlinearBayesProblem,
     laplace: LaplaceApproximation,
@@ -2426,6 +2525,19 @@ def gpcn_chain(
     )
 
 
+@_equation("EQ-INV-LAPX-010")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Sections 4.2 and 4.6, Eqs. (4.8) and (4.15)-(4.16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the prior-preserving Gaussian proposal and an example of "
+        "Gaussian-coordinate blocking. The likelihood-informed split and "
+        "Langevin block are separate."
+    ),
+)
+@_source("REF-CUI-LAW-MARZOUK-2016", where=None, relation="background")
 def dili_chain(
     problem: NonlinearBayesProblem,
     laplace: LaplaceApproximation,

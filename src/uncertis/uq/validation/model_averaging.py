@@ -32,6 +32,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -90,6 +92,7 @@ class ModelAveragedPrediction:
     total_variance: float
 
     @property
+    @_equation("EQ-VAL-STACK-003")
     def model_form_share(self) -> float:
         """Return the between-model share of the total variance.
 
@@ -105,6 +108,7 @@ class ModelAveragedPrediction:
         return self.between_model_variance / self.total_variance
 
 
+@_source("REF-YAO-ETAL-2018", where="Section 2.1", relation="background")
 def _log_density_matrix(
     log_densities: Sequence[Sequence[object]],
 ) -> tuple[tuple[float, ...], ...]:
@@ -138,6 +142,7 @@ def _log_density_matrix(
     return tuple(rows)
 
 
+@_equation("EQ-VAL-STACK-001")
 def _row_scaled(matrix: tuple[tuple[float, ...], ...]) -> list[list[float]]:
     """Return ``exp(lpd[i][k] - max_k lpd[i][k])`` row by row.
 
@@ -155,6 +160,8 @@ def _row_scaled(matrix: tuple[tuple[float, ...], ...]) -> list[list[float]]:
     return scaled
 
 
+@_equation("EQ-VAL-STACK-001")
+@_source("REF-YAO-ETAL-2018", where="Section 2.1", relation="background")
 def _mixture_log_score(
     matrix: tuple[tuple[float, ...], ...], weights: Sequence[float]
 ) -> float:
@@ -174,6 +181,8 @@ def _mixture_log_score(
     return math.fsum(total) / len(total)
 
 
+@_equation("EQ-VAL-STACK-002")
+@_source("REF-YAO-ETAL-2018", where="Section 2.4", relation="background")
 def _elpd(matrix: tuple[tuple[float, ...], ...]) -> tuple[float, ...]:
     """Return the column sums of the pointwise log densities.
 
@@ -186,6 +195,7 @@ def _elpd(matrix: tuple[tuple[float, ...], ...]) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-VAL-STACK-002")
 def _softmax(values: Sequence[float]) -> tuple[float, ...]:
     """Return ``exp(v_k) / sum_j exp(v_j)`` with ``-inf`` entries mapped to 0.
 
@@ -199,6 +209,19 @@ def _softmax(values: Sequence[float]) -> tuple[float, ...]:
     return tuple(value / total for value in exps)
 
 
+@_equation("EQ-VAL-STACK-001")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.3, Theorem 12.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives constrained stationarity applicable to simplex weights. The "
+        "predictive log-score objective has separate attribution."
+    ),
+)
+@_source("REF-YAO-ETAL-2018", where="Section 2.1", relation="background")
 def stacking_weights(
     log_densities: Sequence[Sequence[object]],
     *,
@@ -281,6 +304,12 @@ def stacking_weights(
     )
 
 
+@_equation("EQ-VAL-STACK-002")
+@_source(
+    "REF-YAO-ETAL-2018",
+    where="Section 2.4, Equations 2.5 and 2.6",
+    relation="background",
+)
 def pseudo_bma_weights(
     log_densities: Sequence[Sequence[object]],
     *,
@@ -349,6 +378,8 @@ def pseudo_bma_weights(
     )
 
 
+@_equation("EQ-VAL-STACK-003")
+@_source("REF-YAO-ETAL-2018", where="Equation 2.3", relation="background")
 def model_averaged_prediction(
     weights: Sequence[object] | ModelWeights,
     means: Sequence[object],

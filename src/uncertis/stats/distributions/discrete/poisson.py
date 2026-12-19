@@ -6,6 +6,8 @@ import math
 import random
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -50,6 +52,8 @@ class Poisson(DiscreteDistribution):
 
     lam: float
 
+    @_equation("EQ-DIST-POIS-001")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the rate parameter.
 
@@ -66,6 +70,8 @@ class Poisson(DiscreteDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-POIS-001")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def support(self) -> IntegerSupport:
         """Return unbounded non-negative integer support.
 
@@ -75,6 +81,9 @@ class Poisson(DiscreteDistribution):
         """
         return IntegerSupport(0, None)
 
+    @_equation("EQ-DIST-POIS-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.2", relation="background")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def log_pmf(self, k: int) -> float:
         """Evaluate natural log Poisson mass at integer ``k``.
 
@@ -114,6 +123,8 @@ class Poisson(DiscreteDistribution):
             lambda: k * admath.log(self.lam) - self.lam - admath.lgamma(k + 1.0),
         )
 
+    @_equation("EQ-DIST-POIS-001")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def pmf(self, k: int) -> float:
         """Evaluate Poisson probability mass at integer ``k``.
 
@@ -136,6 +147,8 @@ class Poisson(DiscreteDistribution):
         log_mass = self.log_pmf(k)
         return 0.0 if log_mass == -math.inf else math.exp(log_mass)
 
+    @_equation("EQ-DIST-POIS-002")
+    @_source("REF-NIST-DLMF-GAMMA", where="Equation 8.4.10", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate ``P(X <= x)`` through a regularized gamma tail.
 
@@ -165,6 +178,8 @@ class Poisson(DiscreteDistribution):
             return 1.0
         return regularized_gamma_q(cutoff + 1.0, self.lam)
 
+    @_equation("EQ-DIST-POIS-002")
+    @_source("REF-NIST-DLMF-GAMMA", where="Equation 8.4.10", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the stable survival probability ``P(X > x)``.
 
@@ -194,6 +209,8 @@ class Poisson(DiscreteDistribution):
             return 0.0
         return regularized_gamma_p(cutoff + 1.0, self.lam)
 
+    @_equation("EQ-DIST-BASE-007")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the incomplete function of the identity below.
 
@@ -223,6 +240,8 @@ class Poisson(DiscreteDistribution):
             lambda: log_gamma_upper_tail(cutoff + 1.0, self.lam), value
         )
 
+    @_equation("EQ-DIST-BASE-007")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the incomplete function of the identity below.
 
@@ -251,6 +270,8 @@ class Poisson(DiscreteDistribution):
             lambda: log_gamma_lower_tail(cutoff + 1.0, self.lam), value
         )
 
+    @_equation("EQ-DIST-POIS-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the Poisson generalized inverse CDF by adaptive bracketing.
 
@@ -292,6 +313,8 @@ class Poisson(DiscreteDistribution):
         return float(upper)
 
     @property
+    @_equation("EQ-DIST-POIS-003")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def mean(self) -> float:
         """Return expected count ``lam``.
 
@@ -305,6 +328,8 @@ class Poisson(DiscreteDistribution):
         return self.lam
 
     @property
+    @_equation("EQ-DIST-POIS-004")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def variance(self) -> float:
         """Return count variance ``lam``.
 
@@ -317,6 +342,8 @@ class Poisson(DiscreteDistribution):
         """
         return self.lam
 
+    @_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
+    @_source("REF-HORMANN-1993", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:
@@ -350,6 +377,7 @@ class Poisson(DiscreteDistribution):
         return tuple(sampler(self.lam, generator) for _ in range(checked_size))
 
 
+@_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
 def _sample_knuth(lam: float, generator: random.Random) -> int:
     """Draw one low-rate Poisson count with Knuth's product method.
 
@@ -373,6 +401,7 @@ def _sample_knuth(lam: float, generator: random.Random) -> int:
     return count - 1
 
 
+@_source("REF-HORMANN-1993", where=None, relation="background")
 def _sample_ptrs(lam: float, generator: random.Random) -> int:
     """Draw one high-rate Poisson count by transformed rejection.
 

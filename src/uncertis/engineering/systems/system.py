@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.engineering.systems.ccf import (
     CCFGroup,
@@ -82,6 +84,11 @@ class MTTFResult:
     rule: str
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(value: object, *, name: str = "t") -> float:
     """Validate a finite non-negative time.
 
@@ -101,6 +108,11 @@ def _require_time(value: object, *, name: str = "t") -> float:
     return checked
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _default_builder(
     component: str, model: object
 ) -> Callable[[float], ComponentModel]:
@@ -171,6 +183,7 @@ class SystemModel:
 
     """
 
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def __init__(
         self,
         structure: SystemStructure | Expression | str,
@@ -213,6 +226,7 @@ class SystemModel:
             self._structure = base
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def base_structure(self) -> SystemStructure:
         """Return the structure over components (before CCF expansion).
 
@@ -223,6 +237,7 @@ class SystemModel:
         return self._base
 
     @property
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def structure(self) -> SystemStructure:
         """Return the structure over basic events (after CCF expansion).
 
@@ -233,6 +248,7 @@ class SystemModel:
         return self._structure
 
     @property
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def components(self) -> Mapping[str, ComponentModel]:
         """Return the read-only component models.
 
@@ -243,6 +259,7 @@ class SystemModel:
         return self._models
 
     @property
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def basic_events(self) -> tuple[str, ...]:
         """Return the basic-event names in BDD order.
 
@@ -253,6 +270,7 @@ class SystemModel:
         return self._structure.components
 
     @property
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def ccf_groups(self) -> tuple[CCFGroup, ...]:
         """Return the common-cause groups in input order.
 
@@ -263,6 +281,8 @@ class SystemModel:
         return self._groups
 
     @property
+    @_equation("EQ-SYS-CCF-006")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def ccf_basis(self) -> CCFBasis:
         """Return the CCF split basis (``"auto"``, ``"hazard"``, ``"probability"``).
 
@@ -276,6 +296,7 @@ class SystemModel:
         return self._ccf_basis
 
     @property
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def ccf_expansion(self) -> CommonCauseExpansion | None:
         """Return the CCF expansion, or ``None`` without groups.
 
@@ -285,6 +306,10 @@ class SystemModel:
         """
         return self._expansion
 
+    @_equation("EQ-SYS-CCF-005")
+    @_equation("EQ-SYS-CCF-006")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def _tables(
         self, models: Mapping[str, ComponentModel], t: float, measure: Measure
     ) -> tuple[dict[str, float], dict[str, float]]:
@@ -341,6 +366,8 @@ class SystemModel:
                 p[event.name], q[event.name] = math.exp(exponent), -math.expm1(exponent)
         return p, q
 
+    @_equation("EQ-SYS-CCF-005")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def event_probabilities(
         self, t: float, *, measure: Measure = "reliability"
     ) -> tuple[Mapping[str, float], Mapping[str, float]]:
@@ -363,6 +390,13 @@ class SystemModel:
         p, q = self._tables(self._models, _require_time(t), _measure(measure))
         return MappingProxyType(p), MappingProxyType(q)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def _evaluate(
         self,
         models: Mapping[str, ComponentModel],
@@ -379,6 +413,19 @@ class SystemModel:
         p, q = self._tables(models, t, measure)
         return self._structure.bdd.probability(self._structure.root, p, q, value=works)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return the exact mission reliability ``R(t)``.
 
@@ -397,6 +444,13 @@ class SystemModel:
         """
         return self._evaluate(self._models, _require_time(t), "reliability", True)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return the exact mission unreliability ``1 - R(t)`` (direct).
 
@@ -415,6 +469,14 @@ class SystemModel:
         """
         return self._evaluate(self._models, _require_time(t), "reliability", False)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-COMP-002")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def availability(self, t: float) -> float:
         """Return the point availability for independent components.
 
@@ -433,6 +495,14 @@ class SystemModel:
         """
         return self._evaluate(self._models, _require_time(t), "availability", True)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-COMP-002")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def unavailability(self, t: float) -> float:
         """Return the point unavailability (direct, no cancellation).
 
@@ -451,6 +521,15 @@ class SystemModel:
         """
         return self._evaluate(self._models, _require_time(t), "availability", False)
 
+    @_equation("EQ-SYS-MTTF-001")
+    @_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 8.5.3, Eq. (8.75)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
     def mttf(self, *, rel_tol: float = 1e-10, abs_tol: float = 0.0) -> MTTFResult:
         """Return ``MTTF = int_0^inf R(t) dt`` by adaptive quadrature.
 
@@ -507,6 +586,10 @@ class SystemModel:
             rule=result.rule,
         )
 
+    @_equation("EQ-SYS-IMP-001")
+    @_equation("EQ-SYS-IMP-002")
+    @_source("REF-BIRNBAUM-1969", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def importance(
         self, t: float, *, measure: Measure = "reliability"
     ) -> Mapping[str, ImportanceMeasures]:
@@ -529,6 +612,13 @@ class SystemModel:
         p, q = self._tables(self._models, _require_time(t), _measure(measure))
         return importance_measures(self._structure, p, unreliabilities=q)
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def minimal_cut_sets(self, *, limit: int = 1_000_000) -> tuple[frozenset[str], ...]:
         """Return the minimal cut sets over basic events.
 
@@ -547,6 +637,10 @@ class SystemModel:
         """
         return self._structure.minimal_cut_sets(limit=limit)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
     def as_probabilistic_model(
         self,
         uncertain: Mapping[str, RandomInput],
@@ -667,6 +761,11 @@ class SystemModel:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _measure(value: object) -> Measure:
     """Validate a measure name.
 

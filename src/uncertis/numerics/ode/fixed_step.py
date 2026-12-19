@@ -60,6 +60,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.ode._shared import is_real as _is_real
 
 ODE_METHODS = ("euler", "heun", "rk4")
@@ -124,6 +126,7 @@ class EventSolution:
     path: tuple[tuple[float, tuple[float, ...]], ...] = ()
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _check_state(values: Sequence[float], size: int, what: str) -> list[float]:
     """Return a state as a list of finite floats of the required length.
 
@@ -151,6 +154,7 @@ def _check_state(values: Sequence[float], size: int, what: str) -> list[float]:
     return vector
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _slope(rhs: Rhs, t: float, y: Sequence[float], size: int) -> Sequence[float]:
     """Evaluate ``f(t, y)`` and check its length.
 
@@ -180,6 +184,8 @@ def _slope(rhs: Rhs, t: float, y: Sequence[float], size: int) -> Sequence[float]
     return slope
 
 
+@_equation("EQ-NUM-ODE-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _advance(
     rhs: Rhs,
     method: str,
@@ -227,6 +233,8 @@ def _advance(
     ], 3
 
 
+@_equation("EQ-NUM-ODE-002")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.6", relation="background")
 def _hermite(
     theta: float,
     h: float,
@@ -264,6 +272,7 @@ def _hermite(
     ]
 
 
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
 def _illinois(
     function: Callable[[float], float], high_value: float, low_value: float
 ) -> float:
@@ -304,6 +313,9 @@ def _illinois(
     return 0.5 * (a + b)
 
 
+@_equation("EQ-NUM-ODE-002")
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.6", relation="background")
 def _locate_on_cubic(
     event: Event,
     t: float,
@@ -345,6 +357,7 @@ def _locate_on_cubic(
     return t + theta * h, _hermite(theta, h, y, slope, new, new_slope)
 
 
+@_equation("EQ-NUM-ODE-003")
 def _check_advance(t: float, t_new: float, h: float, index: int) -> None:
     """Refuse a step whose floating-point end time equals its start time.
 
@@ -371,6 +384,9 @@ def _check_advance(t: float, t_new: float, h: float, index: int) -> None:
         )
 
 
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-006")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.6", relation="background")
 def _screen_step(
     event: Event,
     t: float,
@@ -455,6 +471,14 @@ def _screen_step(
         )
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-002")
+@_source("REF-DOWELL-JARRATT-1971", where=None, relation="background")
+@_source(
+    "REF-HAIRER-NORSETT-WANNER-1993",
+    where="Sections II.1 and II.6",
+    relation="background",
+)
 def integrate_to_event(
     rhs: Rhs,
     initial_state: Sequence[float],
@@ -654,6 +678,7 @@ class FixedStepTrajectory:
     evaluations: int
 
     @property
+    @_equation("EQ-NUM-ODE-003")
     def final_state(self) -> tuple[float, ...]:
         """Return ``y_N``, the state at the end of the horizon.
 
@@ -664,6 +689,20 @@ class FixedStepTrajectory:
         return self.states[-1]
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-003")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives propagation of tangents and adjoints through a differentiable "
+        "program, including compatible integration steps. The time-stepping "
+        "schemes are separate."
+    ),
+)
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def integrate_fixed_step(
     rhs: Rhs,
     t0: float,

@@ -33,6 +33,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -55,6 +57,7 @@ _SERIES_SWITCH = 1.0e-4
 _MAX_EXPONENT = 709.0
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _exp(value: float) -> float:
     """Return ``exp(value)`` with overflow mapped to infinity.
 
@@ -73,6 +76,8 @@ def _exp(value: float) -> float:
     return math.exp(value)
 
 
+@_equation("EQ-INF-EVAL-001")
+@_source("REF-VOVK-WANG-2021", where=None, relation="background")
 def _coerce_e_value(value: object, *, name: str) -> float:
     """Validate one e-value: a real number in ``[0, inf]``.
 
@@ -99,6 +104,8 @@ def _coerce_e_value(value: object, *, name: str) -> float:
     return result
 
 
+@_equation("EQ-INF-EVAL-001")
+@_source("REF-VOVK-WANG-2021", where=None, relation="background")
 def _coerce_e_values(values: Iterable[object], *, name: str) -> tuple[float, ...]:
     """Materialize a non-empty family of e-values.
 
@@ -126,6 +133,8 @@ def _coerce_e_values(values: Iterable[object], *, name: str) -> tuple[float, ...
     return result
 
 
+@_equation("EQ-INF-EVAL-002")
+@_source("REF-VOVK-WANG-2021", where=None, relation="background")
 def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
     """Convert a p-value into an e-value with an admissible calibrator.
 
@@ -181,6 +190,8 @@ def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
     return (math.expm1(-log_p) + log_p) / (log_p * log_p)
 
 
+@_equation("EQ-INF-EVAL-001")
+@_source("REF-VOVK-WANG-2021", where=None, relation="background")
 def e_to_p_value(e_value: float) -> float:
     """Convert an e-value into a p-value by Markov's inequality.
 
@@ -216,6 +227,8 @@ def e_to_p_value(e_value: float) -> float:
     return 1.0 / value
 
 
+@_equation("EQ-INF-EVAL-003")
+@_source("REF-VOVK-WANG-2021", where=None, relation="background")
 def merge_e_values(
     e_values: Iterable[object],
     *,
@@ -313,6 +326,8 @@ class EBenjaminiHochbergResult:
     threshold: float
 
 
+@_equation("EQ-INF-EVAL-004")
+@_source("REF-WANG-RAMDAS-2022", where=None, relation="background")
 def e_benjamini_hochberg(
     e_values: Iterable[object], *, alpha: float = 0.05
 ) -> EBenjaminiHochbergResult:
@@ -364,6 +379,8 @@ def e_benjamini_hochberg(
     return EBenjaminiHochbergResult(values, tuple(rejected), level, k_star, threshold)
 
 
+@_equation("EQ-INF-CS-001")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _unit_sample(
     observations: Iterable[object], lower: float, upper: float
 ) -> tuple[tuple[float, ...], float, float]:
@@ -400,6 +417,8 @@ def _unit_sample(
     return tuple((value - low) / width for value in sample), low, width
 
 
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _check_truncation(truncation: object) -> float:
     """Validate the truncation constant ``c`` of the bets.
 
@@ -421,6 +440,8 @@ def _check_truncation(truncation: object) -> float:
     return check_level(truncation, name="truncation")
 
 
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _check_bet_rule(bet: object, fixed_bet: float | None) -> tuple[BetRule, float]:
     """Validate a bet rule and its optional fixed size.
 
@@ -456,6 +477,8 @@ def _check_bet_rule(bet: object, fixed_bet: float | None) -> tuple[BetRule, floa
     raise ValueError("bet must be 'agrapa', 'plug-in', or 'fixed'")
 
 
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _predictable_moments(
     sample: Sequence[float],
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -489,6 +512,8 @@ def _predictable_moments(
     return tuple(means), tuple(variances)
 
 
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _bet_sizes(
     rule: BetRule, fixed: float, variances: Sequence[float], tail_level: float
 ) -> tuple[float, ...]:
@@ -521,6 +546,8 @@ def _bet_sizes(
     )
 
 
+@_equation("EQ-INF-CS-001")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _caps(mean: float, truncation: float) -> tuple[float, float]:
     """Return the largest allowed bets on values above and below ``mean``.
 
@@ -541,6 +568,8 @@ def _caps(mean: float, truncation: float) -> tuple[float, float]:
     return up, down
 
 
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _agrapa_bet(
     mean: float, running_mean: float, running_variance: float, up: float, down: float
 ) -> float:
@@ -613,6 +642,8 @@ class BettingTestResult:
     sample_size: int
 
     @property
+    @_equation("EQ-INF-CS-001")
+    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
     def capital(self) -> tuple[float, ...]:
         """Return the capital path ``K_1, ..., K_n``.
 
@@ -626,6 +657,21 @@ class BettingTestResult:
         return tuple(_exp(value) for value in self.log_capital)
 
 
+@_equation("EQ-INF-CS-001")
+@_equation("EQ-INF-CS-003")
+@_equation("EQ-INF-CS-004")
+@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
+@_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Sections 2.2 and 4.1; Appendix B.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Uses predictable multiplicative capital, the stopping threshold and "
+        "the aGRAPA option."
+    ),
+)
 def betting_mean_test(
     observations: Iterable[object],
     null_mean: float,
@@ -766,6 +812,18 @@ def betting_mean_test(
     )
 
 
+@_equation("EQ-INF-CS-004")
+@_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Sections 2.2 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Applies the bounded-mean betting test to paired differences; pairing "
+        "and rescaling are local."
+    ),
+)
 def paired_betting_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -879,6 +937,8 @@ class ConfidenceSequence:
     resolution: float
     first_empty_time: int | None
 
+    @_equation("EQ-INF-CS-002")
+    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
     def interval(self, time: int) -> tuple[float, float]:
         """Return the interval after ``time`` observations.
 
@@ -903,6 +963,8 @@ class ConfidenceSequence:
         return self.lower[time - 1], self.upper[time - 1]
 
     @property
+    @_equation("EQ-INF-CS-002")
+    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
     def final(self) -> tuple[float, float]:
         """Return the interval after the last observation.
 
@@ -916,6 +978,8 @@ class ConfidenceSequence:
         return self.lower[-1], self.upper[-1]
 
     @property
+    @_equation("EQ-INF-CS-002")
+    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
     def width(self) -> tuple[float, ...]:
         """Return the width of the interval after each observation.
 
@@ -929,6 +993,7 @@ class ConfidenceSequence:
         return tuple(b - a for a, b in zip(self.lower, self.upper, strict=True))
 
 
+@_equation("EQ-INF-CS-002")
 def _last_true(flags: Sequence[bool]) -> int:
     """Return the last index of a true prefix by bisection.
 
@@ -952,6 +1017,20 @@ def _last_true(flags: Sequence[bool]) -> int:
     return low
 
 
+@_equation("EQ-INF-CS-002")
+@_equation("EQ-INF-CS-003")
+@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
+@_source("REF-RAMDAS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Sections 2.2 and 4, Theorem 3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Inverts the betting test for each candidate mean; the finite grid is a "
+        "local approximation."
+    ),
+)
 def betting_confidence_sequence(
     observations: Iterable[object],
     *,
@@ -1084,6 +1163,8 @@ def betting_confidence_sequence(
     )
 
 
+@_equation("EQ-INF-CS-002")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _hedged_sequence(
     sample: Sequence[float],
     grid: Sequence[float],
@@ -1137,6 +1218,9 @@ def _hedged_sequence(
     return result
 
 
+@_equation("EQ-INF-CS-002")
+@_equation("EQ-INF-CS-003")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _agrapa_sequence(
     sample: Sequence[float],
     grid: Sequence[float],
@@ -1243,6 +1327,8 @@ class SplitLikelihoodRatioResult:
     fits: int
 
 
+@_equation("EQ-INF-EVAL-005")
+@_source("REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020", where=None, relation="background")
 def _log_split_ratio(
     estimation: Sequence[ObservationT],
     inference: Sequence[ObservationT],
@@ -1280,6 +1366,8 @@ def _log_split_ratio(
     return alternative_value - null_value
 
 
+@_equation("EQ-INF-EVAL-005")
+@_source("REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020", where=None, relation="background")
 def split_likelihood_ratio_test(
     data: Sequence[ObservationT],
     log_likelihood: Callable[[ParameterT, Sequence[ObservationT]], float],

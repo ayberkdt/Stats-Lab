@@ -45,6 +45,8 @@ from collections import OrderedDict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_complex, require_finite_real
 from uncertis.numerics.transforms._kernels import (
     BluesteinKernel,
@@ -90,6 +92,7 @@ _MAX_CACHED_ENTRIES = 1 << 20
 # ---------------------------------------------------------- factorization
 
 
+@_equation("EQ-NUM-FFT-003")
 def prime_factors(n: int) -> tuple[int, ...]:
     """Return the prime factors of ``n`` in ascending order with multiplicity.
 
@@ -116,6 +119,8 @@ def prime_factors(n: int) -> tuple[int, ...]:
     return tuple(factors)
 
 
+@_equation("EQ-NUM-FFT-003")
+@_source("REF-SINGLETON-1969", where=None, relation="background")
 def _stage_radices(n: int) -> tuple[int, ...]:
     """Return the stage radices of the mixed-radix kernel for length ``n``.
 
@@ -139,6 +144,7 @@ def _stage_radices(n: int) -> tuple[int, ...]:
     return tuple(radices)
 
 
+@_equation("EQ-NUM-FFT-009")
 def _mixed_work(n: int, radices: Sequence[int]) -> float:
     """Return the modelled work of one mixed-radix transform.
 
@@ -173,6 +179,8 @@ def _mixed_work(n: int, radices: Sequence[int]) -> float:
     return work
 
 
+@_equation("EQ-NUM-FFT-005")
+@_source("REF-POCKETFFT", where=None, relation="background")
 def _smooth_length(minimum: int) -> int:
     """Return the smallest ``2^a 3^b 5^c`` that is at least ``minimum``.
 
@@ -200,6 +208,8 @@ def _smooth_length(minimum: int) -> int:
     return best
 
 
+@_equation("EQ-NUM-FFT-005")
+@_equation("EQ-NUM-FFT-009")
 def _convolution_length(n: int) -> int:
     """Return the convolution length Bluestein's kernel uses for length ``n``.
 
@@ -227,6 +237,7 @@ def _convolution_length(n: int) -> int:
     return power
 
 
+@_equation("EQ-NUM-FFT-009")
 def _bluestein_work(n: int, size: int) -> tuple[float, float]:
     """Return the modelled work of Bluestein's kernel.
 
@@ -250,6 +261,7 @@ def _bluestein_work(n: int, size: int) -> tuple[float, float]:
     return 2.0 * inner + _POINTWISE_UNIT * (2 * n + size), inner
 
 
+@_equation("EQ-NUM-FFT-003")
 def _is_power_of_two(n: int) -> bool:
     """Return whether ``n`` is a power of two.
 
@@ -266,6 +278,8 @@ def _is_power_of_two(n: int) -> bool:
     return n & (n - 1) == 0
 
 
+@_equation("EQ-NUM-FFT-009")
+@_source("REF-FRIGO-JOHNSON-2005", where=None, relation="background")
 def _build_kernel(
     n: int, method: str, repeats: int, accuracy: str
 ) -> tuple[str, ComplexKernel, float]:
@@ -320,6 +334,11 @@ def _build_kernel(
 # ------------------------------------------------------- argument checks
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_length(n: object) -> int:
     """Validate a transform length.
 
@@ -344,6 +363,11 @@ def _check_length(n: object) -> int:
     return n
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_choice(value: object, choices: tuple[str, ...], name: str) -> str:
     """Validate a string option.
 
@@ -367,6 +391,11 @@ def _check_choice(value: object, choices: tuple[str, ...], name: str) -> str:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_repeats(repeats: object) -> int:
     """Validate an expected number of transforms.
 
@@ -391,6 +420,11 @@ def _check_repeats(repeats: object) -> int:
     return repeats
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _complex_samples(values: Sequence[complex], n: int, name: str) -> list[complex]:
     """Return ``n`` finite complex samples as a list.
 
@@ -427,6 +461,11 @@ def _complex_samples(values: Sequence[complex], n: int, name: str) -> list[compl
     return data
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real_samples(values: Sequence[float], n: int, name: str) -> list[float]:
     """Return ``n`` finite real samples as a list.
 
@@ -455,6 +494,8 @@ def _real_samples(values: Sequence[float], n: int, name: str) -> list[float]:
 # ---------------------------------------------------------------- scaling
 
 
+@_equation("EQ-NUM-FFT-007")
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _shift(peak: float, n: int) -> int:
     """Return the binary exponent to remove from the input, or zero.
 
@@ -482,6 +523,14 @@ def _shift(peak: float, n: int) -> int:
     return 0
 
 
+@_equation("EQ-NUM-FFT-007")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.ldexp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _unscale(value: float, shift: int) -> float:
     """Return ``value 2^shift``, refusing a result outside binary64.
 
@@ -511,6 +560,8 @@ def _unscale(value: float, shift: int) -> float:
         ) from None
 
 
+@_equation("EQ-NUM-FFT-001")
+@_source("REF-NUMPY-FFT", where=None, relation="background")
 def _divisor(norm: str, n: int, *, inverse: bool) -> float | None:
     """Return the scale divisor of a direction and convention.
 
@@ -537,6 +588,8 @@ def _divisor(norm: str, n: int, *, inverse: bool) -> float | None:
     return None
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-007")
 def _finish_complex(
     values: list[complex], divisor: float | None, shift: int
 ) -> tuple[complex, ...]:
@@ -570,6 +623,8 @@ def _finish_complex(
     return tuple(values)
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-007")
 def _finish_real(
     values: list[float], divisor: float | None, shift: int
 ) -> tuple[float, ...]:
@@ -600,6 +655,7 @@ def _finish_real(
     return tuple(values)
 
 
+@_equation("EQ-NUM-FFT-007")
 def _scaled_complex(data: list[complex], n: int) -> tuple[list[complex], int]:
     """Return the samples with a safe binary exponent and that exponent.
 
@@ -666,6 +722,8 @@ class TransformPlan:
     table_entries: int
     _kernel: ComplexKernel = field(repr=False, compare=False)
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-007")
     def fft(
         self, x: Sequence[complex], *, norm: str = "backward"
     ) -> tuple[complex, ...]:
@@ -701,6 +759,8 @@ class TransformPlan:
             self._kernel.run(data), _divisor(norm, n, inverse=False), shift
         )
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-007")
     def ifft(
         self, spectrum: Sequence[complex], *, norm: str = "backward"
     ) -> tuple[complex, ...]:
@@ -771,6 +831,9 @@ class RealTransformPlan:
     table_entries: int
     _kernel: RealKernel = field(repr=False, compare=False)
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-006")
+    @_equation("EQ-NUM-FFT-007")
     def rfft(
         self, x: Sequence[float], *, norm: str = "backward"
     ) -> tuple[complex, ...]:
@@ -811,6 +874,9 @@ class RealTransformPlan:
             self._kernel.forward(data), _divisor(norm, n, inverse=False), shift
         )
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-006")
+    @_equation("EQ-NUM-FFT-007")
     def irfft(
         self, spectrum: Sequence[complex], *, norm: str = "backward"
     ) -> tuple[float, ...]:
@@ -855,6 +921,7 @@ class RealTransformPlan:
         )
 
 
+@_source("REF-NUMPY-FFT", where=None, relation="background")
 def _numpy_only_auto(method: str, accuracy: str) -> None:
     """Refuse an algorithm request that the NumPy backend cannot honour.
 
@@ -877,6 +944,9 @@ def _numpy_only_auto(method: str, accuracy: str) -> None:
         )
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-009")
+@_source("REF-FRIGO-JOHNSON-2005", where=None, relation="background")
 def plan_fft(
     n: int,
     *,
@@ -939,6 +1009,8 @@ def plan_fft(
     )
 
 
+@_equation("EQ-NUM-FFT-006")
+@_equation("EQ-NUM-FFT-009")
 def plan_rfft(
     n: int,
     *,
@@ -1035,6 +1107,7 @@ class _PlanCache:
 
     """
 
+    @_equation("EQ-NUM-FFT-009")
     def __init__(self, max_plans: int, max_entries: int) -> None:
         """Create an empty cache.
 
@@ -1054,6 +1127,7 @@ class _PlanCache:
         self._entries = 0
         self._lock = threading.Lock()
 
+    @_equation("EQ-NUM-FFT-009")
     def get(
         self, key: tuple[str, int, str, str]
     ) -> TransformPlan | RealTransformPlan | None:
@@ -1075,6 +1149,7 @@ class _PlanCache:
                 self._plans.move_to_end(key)
             return plan
 
+    @_equation("EQ-NUM-FFT-009")
     def put(
         self, key: tuple[str, int, str, str], plan: TransformPlan | RealTransformPlan
     ) -> None:
@@ -1103,6 +1178,7 @@ class _PlanCache:
                 _, evicted = self._plans.popitem(last=False)
                 self._entries -= evicted.table_entries
 
+    @_equation("EQ-NUM-FFT-009")
     def clear(self) -> None:
         """Drop every cached plan.
 
@@ -1114,6 +1190,7 @@ class _PlanCache:
             self._plans.clear()
             self._entries = 0
 
+    @_equation("EQ-NUM-FFT-009")
     def info(self) -> PlanCacheInfo:
         """Return the current state.
 
@@ -1133,6 +1210,7 @@ class _PlanCache:
 _CACHE = _PlanCache(_MAX_CACHED_PLANS, _MAX_CACHED_ENTRIES)
 
 
+@_equation("EQ-NUM-FFT-009")
 def cached_plan(n: int, method: str, backend: str) -> TransformPlan:
     """Return the complex plan for a length, from the cache when it is there.
 
@@ -1162,6 +1240,7 @@ def cached_plan(n: int, method: str, backend: str) -> TransformPlan:
     return built
 
 
+@_equation("EQ-NUM-FFT-009")
 def cached_real_plan(n: int, method: str, backend: str) -> RealTransformPlan:
     """Return the real plan for a length, from the cache when it is there.
 
@@ -1191,6 +1270,7 @@ def cached_real_plan(n: int, method: str, backend: str) -> RealTransformPlan:
     return built
 
 
+@_equation("EQ-NUM-FFT-009")
 def clear_plan_cache() -> None:
     """Drop the plans kept by :func:`fft`, :func:`ifft`, :func:`rfft`, :func:`irfft`.
 
@@ -1204,6 +1284,7 @@ def clear_plan_cache() -> None:
     _CACHE.clear()
 
 
+@_equation("EQ-NUM-FFT-009")
 def plan_cache_info() -> PlanCacheInfo:
     """Return the number and total table size of the cached plans.
 

@@ -41,6 +41,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.timescales import TimeScale
 from uncertis.core.units import unit as lookup_unit
@@ -105,6 +107,7 @@ class ManifestVerificationError(ValueError):
 
     """
 
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def __init__(self, problems: Sequence[str]) -> None:
         """Store the problems and build the message.
 
@@ -128,6 +131,7 @@ class SchemaDriftError(ValueError):
     """
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _text(value: object, name: str, *, allow_empty: bool = False) -> str:
     """Return a text value, optionally allowing the empty string.
 
@@ -153,6 +157,7 @@ def _text(value: object, name: str, *, allow_empty: bool = False) -> str:
     return value
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _exact_keys(document: object, expected: Iterable[str], name: str) -> dict[str, Any]:
     """Require a mapping with exactly the expected keys.
 
@@ -184,6 +189,7 @@ def _exact_keys(document: object, expected: Iterable[str], name: str) -> dict[st
     return dict(document)
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _safe_relative_path(path: object) -> str:
     """Return a relative POSIX path, refusing anything that could escape.
 
@@ -222,6 +228,12 @@ def _safe_relative_path(path: object) -> str:
     return text
 
 
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def sha256_file(path: str | Path, *, chunk_size: int = 1 << 20) -> tuple[int, str]:
     """Return the byte size and SHA-256 hex digest of a file, read in chunks.
 
@@ -250,6 +262,7 @@ def sha256_file(path: str | Path, *, chunk_size: int = 1 << 20) -> tuple[int, st
     return size, digest.hexdigest()
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _resolve_under(root: Path, relative: str) -> Path:
     """Resolve a validated relative path under ``root``, refusing escapes.
 
@@ -294,6 +307,7 @@ class RawFile:
     size: int
     sha256: str
 
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the path, size and digest text.
 
@@ -314,6 +328,12 @@ class RawFile:
             raise ValueError("sha256 must be 64 lowercase hexadecimal digits")
 
     @classmethod
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def from_file(cls, root: str | Path, relative: str) -> RawFile:
         """Record the size and hash of an existing file.
 
@@ -337,6 +357,7 @@ class RawFile:
         size, digest = sha256_file(_resolve_under(Path(root), relative))
         return cls(relative, size, digest)
 
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def as_dict(self) -> dict[str, Any]:
         """Return the entry as plain data.
 
@@ -373,6 +394,7 @@ class SourceInfo:
     locator: str = ""
     retrieved: str = ""
 
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate that every field is text and the date is ISO.
 
@@ -394,6 +416,7 @@ class SourceInfo:
             except ValueError:
                 raise ValueError("retrieved must be a YYYY-MM-DD date") from None
 
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def as_dict(self) -> dict[str, Any]:
         """Return the source as plain data.
 
@@ -436,6 +459,7 @@ class ColumnSpec:
     missing_policy: str = "keep"
     description: str = ""
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate the type, unit, tokens and policy.
 
@@ -471,6 +495,7 @@ class ColumnSpec:
         object.__setattr__(self, "missing_tokens", tokens)
         _text(self.description, "description", allow_empty=True)
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the column as plain data.
 
@@ -488,6 +513,7 @@ class ColumnSpec:
         }
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_dict(cls, data: object) -> ColumnSpec:
         """Rebuild a column from :meth:`as_dict` data.
 
@@ -545,6 +571,7 @@ class TransformationStep:
     description: str
     parameters: Mapping[str, Any]
 
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the identifier and freeze a copy of the parameters.
 
@@ -564,6 +591,7 @@ class TransformationStep:
             raise ValueError(f"parameters are not plain JSON data: {error}") from None
         object.__setattr__(self, "parameters", MappingProxyType(copy))
 
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def as_dict(self) -> dict[str, Any]:
         """Return the step as plain data.
 
@@ -578,6 +606,12 @@ class TransformationStep:
         }
 
 
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def _units_digest(units: Sequence[str]) -> str:
     """Return the digest of a sorted list of unit identifiers.
 
@@ -625,6 +659,7 @@ class SplitDeclaration:
     fractions: tuple[tuple[str, float], ...]
     parts: tuple[tuple[str, tuple[str, ...]], ...]
 
+    @_equation("EQ-MEAS-OBS-006")
     def __post_init__(self) -> None:
         """Validate names and require disjoint, nonempty parts.
 
@@ -666,6 +701,7 @@ class SplitDeclaration:
         object.__setattr__(self, "parts", parts)
         object.__setattr__(self, "fractions", fractions)
 
+    @_equation("EQ-MEAS-OBS-006")
     def units(self) -> tuple[str, ...]:
         """Return every declared unit, sorted.
 
@@ -675,6 +711,7 @@ class SplitDeclaration:
         """
         return tuple(sorted(u for _, units in self.parts for u in units))
 
+    @_equation("EQ-MEAS-OBS-006")
     def part_of(self) -> dict[str, str]:
         """Return the mapping from unit to the part that holds it.
 
@@ -684,6 +721,7 @@ class SplitDeclaration:
         """
         return {u: name for name, units in self.parts for u in units}
 
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def as_dict(self) -> dict[str, Any]:
         """Return the declaration with per-part digests as plain data.
 
@@ -703,6 +741,12 @@ class SplitDeclaration:
             ],
         }
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical declaration.
 
@@ -713,6 +757,7 @@ class SplitDeclaration:
         return sha256_digest(canonical_json(self.as_dict()))
 
     @classmethod
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def from_dict(cls, data: object) -> SplitDeclaration:
         """Rebuild a declaration, checking the stored part digests.
 
@@ -845,6 +890,7 @@ class DatasetManifest:
     transformations: tuple[TransformationStep, ...] = ()
     splits: tuple[SplitDeclaration, ...] = ()
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate every field and freeze the mappings.
 
@@ -921,6 +967,7 @@ class DatasetManifest:
 
     # ------------------------------------------------------------ serialise
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the manifest as plain data, without its own digest.
 
@@ -948,6 +995,13 @@ class DatasetManifest:
             "splits": [s.as_dict() for s in self.splits],
         }
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical manifest.
 
@@ -961,6 +1015,7 @@ class DatasetManifest:
         """
         return sha256_digest(canonical_json(self.as_dict()))
 
+    @_equation("EQ-MEAS-OBS-005")
     def to_json(self) -> str:
         """Return the canonical JSON text including the manifest digest.
 
@@ -971,6 +1026,8 @@ class DatasetManifest:
         return canonical_json({**self.as_dict(), "manifest_digest": self.digest()})
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def from_json(
         cls, text: str | bytes | Path, *, limits: ResourceLimits | None = None
     ) -> DatasetManifest:
@@ -1017,6 +1074,7 @@ class DatasetManifest:
         return manifest
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def _from_parts(cls, d: Mapping[str, Any]) -> DatasetManifest:
         """Build a manifest from the parsed top-level mapping.
 
@@ -1064,6 +1122,7 @@ class DatasetManifest:
             tuple(SplitDeclaration.from_dict(s) for s in d["splits"]),
         )
 
+    @_equation("EQ-MEAS-OBS-005")
     def save(self, path: str | Path) -> Path:
         """Write the canonical JSON atomically (temporary file, then rename).
 
@@ -1085,6 +1144,12 @@ class DatasetManifest:
 
     # --------------------------------------------------------------- checks
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def verify(
         self, root: str | Path, *, chunk_size: int = 1 << 20
     ) -> VerificationReport:
@@ -1133,6 +1198,13 @@ class DatasetManifest:
             raise ManifestVerificationError(problems)
         return VerificationReport(len(self.files), total, self.digest())
 
+    @_equation("EQ-MEAS-QC-008")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def read_verified(
         self,
         root: str | Path,
@@ -1195,6 +1267,7 @@ class DatasetManifest:
             )
         return raw
 
+    @_equation("EQ-MEAS-OBS-005")
     def check_schema(
         self, header: Sequence[str], units: Sequence[str] | None = None
     ) -> None:
@@ -1238,6 +1311,7 @@ class DatasetManifest:
 
     # ------------------------------------------------------------ extension
 
+    @_equation("EQ-MEAS-OBS-006")
     def with_split(self, declaration: SplitDeclaration) -> DatasetManifest:
         """Return a manifest that also holds a split declaration.
 
@@ -1257,6 +1331,7 @@ class DatasetManifest:
         """
         return replace(self, splits=(*self.splits, declaration))
 
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def with_transformation(self, step: TransformationStep) -> DatasetManifest:
         """Return a manifest with one more recorded transformation.
 
@@ -1272,6 +1347,7 @@ class DatasetManifest:
         """
         return replace(self, transformations=(*self.transformations, step))
 
+    @_equation("EQ-MEAS-OBS-006")
     def split(self, split_id: str) -> SplitDeclaration:
         """Return a declared split.
 
@@ -1290,6 +1366,8 @@ class DatasetManifest:
                 return declaration
         raise ValueError(f"no split {split_id!r} is declared in the manifest")
 
+    @_equation("EQ-MEAS-QC-015")
+    @_source("REF-W3C-PROV-2013", where=None, relation="background")
     def as_provenance_node(self, node_id: str | None = None) -> ProvenanceNode:
         """Return the manifest as a root ``data`` node of a provenance graph.
 
@@ -1313,6 +1391,13 @@ class DatasetManifest:
         )
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def derived_cache_key(
     manifest: DatasetManifest,
     config: Mapping[str, Any],

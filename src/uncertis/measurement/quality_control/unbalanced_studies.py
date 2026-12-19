@@ -46,6 +46,8 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.measurement.quality_control.interlaboratory import (
@@ -94,6 +96,11 @@ _MAX_SUBGROUP = 200
 # ----------------------------------------------------------------- helpers
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: float, name: str) -> float:
     """Validate a finite real number.
 
@@ -111,6 +118,11 @@ def _real(value: float, name: str) -> float:
     return require_finite_real(value, name=name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Validate a finite strictly positive real number.
 
@@ -134,6 +146,7 @@ def _positive(value: float, name: str) -> float:
     return result
 
 
+@_equation("EQ-MEAS-MSA-008")
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the sample variance with divisor ``n - 1``.
 
@@ -242,6 +255,7 @@ class UnbalancedGaugeStudy:
     notes: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def percent_contribution(self) -> float:
         """Return the gauge share of the total variance, in per cent.
 
@@ -255,6 +269,7 @@ class UnbalancedGaugeStudy:
         return 100.0 * self.grr_variance / (self.grr_variance + self.part_variance)
 
     @property
+    @_equation("EQ-MEAS-MSA-002")
     def percent_study_variation(self) -> float:
         """Return the gauge share of the total standard deviation, in per cent.
 
@@ -270,6 +285,7 @@ class UnbalancedGaugeStudy:
         )
 
 
+@_equation("EQ-MEAS-MSA-006")
 def _index_labels(labels: Sequence[Hashable]) -> list[int]:
     """Index the distinct labels in order of first appearance.
 
@@ -287,6 +303,7 @@ def _index_labels(labels: Sequence[Hashable]) -> list[int]:
     return [seen.setdefault(label, len(seen)) for label in labels]
 
 
+@_equation("EQ-MEAS-MSA-006")
 def _group_sums(
     matrix: Sequence[Sequence[float]],
     rows: Sequence[int],
@@ -318,6 +335,8 @@ def _group_sums(
     return out
 
 
+@_equation("EQ-MEAS-MSA-006")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _reml_information(
     groups: dict[str, list[int]], variances: dict[str, float], n: int
 ) -> tuple[list[str], list[list[float]]]:
@@ -376,6 +395,8 @@ def _reml_information(
     return names, info
 
 
+@_equation("EQ-MEAS-MSA-006")
+@_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
 def _satterthwaite_interval(
     estimate: float, variance: float, level: float
 ) -> VarianceInterval:
@@ -410,6 +431,20 @@ def _satterthwaite_interval(
     )
 
 
+@_equation("EQ-MEAS-MSA-006")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. No source passage was verified "
+        "for this crossed unbalanced REML fit and its variance component "
+        "diagnostics."
+    ),
+)
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def unbalanced_gauge_study(
     parts: Sequence[Hashable],
     operators: Sequence[Hashable],
@@ -586,6 +621,7 @@ def unbalanced_gauge_study(
 
 
 @cache
+@_equation("EQ-MEAS-MSA-007")
 def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the nodes and weights of the Gauss-Legendre rule on ``[-1, 1]``.
 
@@ -622,6 +658,7 @@ def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-MEAS-MSA-007")
 def _composite_gl(
     f: Callable[[float], float], lower: float, upper: float, panels: int, order: int
 ) -> float:
@@ -653,6 +690,7 @@ def _composite_gl(
     return total
 
 
+@_equation("EQ-MEAS-MSA-007")
 def _check_subgroup_size(n: int) -> int:
     """Validate a subgroup size.
 
@@ -677,6 +715,18 @@ def _check_subgroup_size(n: int) -> int:
     return n
 
 
+@_equation("EQ-MEAS-MSA-007")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.2(i), Eq. (5.2.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the gamma factors in the exact expectation of a normal sample "
+        "standard deviation. The chi-square expectation is a statistical "
+        "derivation."
+    ),
+)
 def c4_constant(n: int) -> float:
     """Return ``c4(n) = E[s] / sigma`` for normal samples of size ``n``.
 
@@ -704,6 +754,8 @@ def c4_constant(n: int) -> float:
 
 
 @cache
+@_equation("EQ-MEAS-MSA-007")
+@_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
 def _range_moments(n: int) -> tuple[float, float]:
     """Return ``E[W]`` and ``E[W^2]`` of the range of ``n`` standard normals.
 
@@ -775,6 +827,8 @@ def _range_moments(n: int) -> tuple[float, float]:
     return d2, second
 
 
+@_equation("EQ-MEAS-MSA-007")
+@_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
 def d2_constant(n: int) -> float:
     """Return ``d2(n) = E[R] / sigma`` for the range of ``n`` normal values.
 
@@ -798,6 +852,8 @@ def d2_constant(n: int) -> float:
     return _range_moments(_check_subgroup_size(n))[0]
 
 
+@_equation("EQ-MEAS-MSA-007")
+@_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
 def d3_constant(n: int) -> float:
     """Return ``d3(n) = sd(R) / sigma`` for the range of ``n`` normal values.
 
@@ -857,6 +913,9 @@ class ChartConstants:
     s_upper: float
 
 
+@_equation("EQ-MEAS-MSA-007")
+@_equation("EQ-MEAS-MSA-008")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
 def chart_constants(n: int, sigma_multiplier: float = 3.0) -> ChartConstants:
     """Compute ``c4``, ``d2``, ``d3`` and the chart factors for size ``n``.
 
@@ -920,6 +979,9 @@ class RuleSignal:
     side: str
 
 
+@_equation("EQ-MEAS-MSA-009")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
+@_source("REF-WESTERN-ELECTRIC-1956", where=None, relation="background")
 def western_electric_signals(
     values: Sequence[float],
     center: float,
@@ -1055,6 +1117,7 @@ class ShewhartChart:
     rule_signals: tuple[RuleSignal, ...]
 
 
+@_equation("EQ-MEAS-MSA-008")
 def _outside(values: Sequence[float], lcl: float, ucl: float) -> tuple[int, ...]:
     """Return the indices of points strictly outside the limits.
 
@@ -1073,6 +1136,7 @@ def _outside(values: Sequence[float], lcl: float, ucl: float) -> tuple[int, ...]
     return tuple(i for i, v in enumerate(values) if v < lcl or v > ucl)
 
 
+@_equation("EQ-MEAS-MSA-008")
 def _subgroup_matrix(subgroups: Sequence[Sequence[float]]) -> list[list[float]]:
     """Validate equal-size subgroups of finite readings.
 
@@ -1100,6 +1164,7 @@ def _subgroup_matrix(subgroups: Sequence[Sequence[float]]) -> list[list[float]]:
     return rows
 
 
+@_equation("EQ-MEAS-MSA-008")
 def _location_panel(
     means: Sequence[float],
     center: float,
@@ -1129,6 +1194,7 @@ def _location_panel(
     )
 
 
+@_equation("EQ-MEAS-MSA-008")
 def _dispersion_panel(
     values: Sequence[float], center: float, sigma: float, name: str, k: float
 ) -> ChartLimits:
@@ -1154,6 +1220,9 @@ def _dispersion_panel(
     )
 
 
+@_equation("EQ-MEAS-MSA-008")
+@_equation("EQ-MEAS-MSA-009")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
 def xbar_r_chart(
     subgroups: Sequence[Sequence[float]],
     *,
@@ -1212,6 +1281,9 @@ def xbar_r_chart(
     )
 
 
+@_equation("EQ-MEAS-MSA-008")
+@_equation("EQ-MEAS-MSA-009")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
 def xbar_s_chart(
     subgroups: Sequence[Sequence[float]],
     *,
@@ -1270,6 +1342,9 @@ def xbar_s_chart(
     )
 
 
+@_equation("EQ-MEAS-MSA-008")
+@_equation("EQ-MEAS-MSA-009")
+@_source("REF-SHEWHART-1931", where=None, relation="background")
 def individuals_chart(
     values: Sequence[float],
     *,
@@ -1391,6 +1466,8 @@ class VaryingTruthAgreement:
     level: float
 
 
+@_equation("EQ-MEAS-MSA-010")
+@_source("REF-BLAND-ALTMAN-2007", where=None, relation="background")
 def repeated_agreement_varying_truth(
     subjects: Sequence[Sequence[tuple[float, float]]],
     *,
@@ -1545,6 +1622,8 @@ class NoninferiorityResult:
     p_two_sided: float
 
 
+@_equation("EQ-MEAS-INT-007")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def noninferiority_test(
     difference: float,
     standard_error: float,
@@ -1623,6 +1702,9 @@ def noninferiority_test(
     )
 
 
+@_equation("EQ-MEAS-INT-007")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_source("REF-WELCH-1947", where=None, relation="background")
 def noninferiority_from_samples(
     test: Sequence[float],
     reference: Sequence[float],
@@ -1739,6 +1821,11 @@ class RandomEffectsMeta:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-008")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source("REF-HIGGINS-THOMPSON-2002", where=None, relation="background")
+@_source("REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009", where=None, relation="background")
+@_source("REF-KNAPP-HARTUNG-2003", where=None, relation="background")
 def random_effects_meta(
     effects: Sequence[float],
     standard_errors: Sequence[float],

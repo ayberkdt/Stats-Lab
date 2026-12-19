@@ -35,6 +35,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.stats.distributions._special import regularized_gamma_p
@@ -64,6 +66,7 @@ _MAX_SCAN = 1_000_000
 _LOSS_RANGE = 30.0
 
 
+@_equation("EQ-MEAS-PLAN-018")
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a positive finite float.
 
@@ -87,6 +90,7 @@ def _positive(value: object, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-PLAN-018")
 def _open_level(value: float, name: str) -> float:
     """Return a level strictly inside ``(0, 1)``.
 
@@ -138,6 +142,7 @@ class NormalMeanPriors:
     analysis_mean: float = 0.0
     analysis_sd: float = math.inf
 
+    @_equation("EQ-MEAS-PLAN-018")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -159,6 +164,7 @@ class NormalMeanPriors:
         if math.isnan(sd) or sd <= 0.0:
             raise ValueError("analysis_sd must be positive (or infinite)")
 
+    @_equation("EQ-MEAS-PLAN-018")
     def posterior_sd(self, n: int) -> float:
         """Return the posterior standard deviation after ``n`` readings.
 
@@ -175,6 +181,7 @@ class NormalMeanPriors:
         """
         return 1.0 / math.sqrt(self._precision(_count(n, "n", 1)))
 
+    @_equation("EQ-MEAS-PLAN-018")
     def _precision(self, n: int) -> float:
         """Return the posterior precision after ``n`` readings.
 
@@ -191,6 +198,7 @@ class NormalMeanPriors:
         prior = 0.0 if math.isinf(self.analysis_sd) else 1.0 / self.analysis_sd**2
         return prior + n / self.sigma**2
 
+    @_equation("EQ-MEAS-PLAN-018")
     def posterior_mean_law(self, n: int) -> tuple[float, float]:
         """Return mean and variance of the posterior mean under the design prior.
 
@@ -218,6 +226,7 @@ class NormalMeanPriors:
         variance = data_weight**2 * (self.design_sd**2 + self.sigma**2 / count)
         return mean, variance
 
+    @_equation("EQ-MEAS-PLAN-018")
     def posterior_mean(self, n: int, xbar: float) -> float:
         """Return the posterior mean for a sample mean ``xbar``.
 
@@ -241,6 +250,8 @@ class NormalMeanPriors:
 # ------------------------------------------------ posterior probability
 
 
+@_equation("EQ-MEAS-PLAN-018")
+@_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
 def posterior_probability_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -282,6 +293,7 @@ def posterior_probability_assurance(
 # ------------------------------------------------------------------ width
 
 
+@_equation("EQ-MEAS-PLAN-019")
 def width_assurance(
     priors: NormalMeanPriors, n: int, max_width: float, *, alpha: float = 0.05
 ) -> float:
@@ -314,6 +326,7 @@ def width_assurance(
     return 1.0 if width < w else 0.0
 
 
+@_equation("EQ-MEAS-PLAN-019")
 def unknown_variance_width_assurance(
     sigma: float, n: int, max_width: float, *, alpha: float = 0.05
 ) -> float:
@@ -355,6 +368,7 @@ def unknown_variance_width_assurance(
 # ---------------------------------------------------------- decision loss
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def _loss_g(d: float) -> float:
     """Return ``d Phi(d) + phi(d)``, the standard normal first-order loss.
 
@@ -384,6 +398,7 @@ def _loss_g(d: float) -> float:
     return _NORMAL.pdf(d) * total
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def _loss_balance(u: float, cost_false_go: float, cost_false_stop: float) -> float:
     """Return the difference of the two actions' standardized losses.
 
@@ -402,6 +417,7 @@ def _loss_balance(u: float, cost_false_go: float, cost_false_stop: float) -> flo
     return cost_false_stop * _loss_g(u) - cost_false_go * _loss_g(-u)
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def _bisect(f: Callable[[float], float], lo: float, hi: float) -> float:
     """Return the root of an increasing function on ``[lo, hi]``.
 
@@ -426,6 +442,7 @@ def _bisect(f: Callable[[float], float], lo: float, hi: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def _check_loss(
     cost_false_go: float, cost_false_stop: float, max_loss: float
 ) -> tuple[float, float, float]:
@@ -453,6 +470,7 @@ def _check_loss(
     )
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def _bayes_loss(
     mu: float, tau: float, theta0: float, c_go: float, c_stop: float
 ) -> float:
@@ -480,6 +498,8 @@ def _bayes_loss(
     return tau * min(c_go * _loss_g(-d), c_stop * _loss_g(d))
 
 
+@_equation("EQ-MEAS-PLAN-020")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def decision_loss_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -574,6 +594,7 @@ class CriterionMonteCarlo:
     criterion: str
 
 
+@_equation("EQ-MEAS-PLAN-018")
 def _simulate(
     priors: NormalMeanPriors,
     n: int,
@@ -617,6 +638,7 @@ def _simulate(
     )
 
 
+@_equation("EQ-MEAS-PLAN-018")
 def monte_carlo_posterior_probability_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -672,6 +694,7 @@ def monte_carlo_posterior_probability_assurance(
     return _simulate(priors, n, success, replications, seed, "posterior-probability")
 
 
+@_equation("EQ-MEAS-PLAN-020")
 def monte_carlo_decision_loss_assurance(
     priors: NormalMeanPriors,
     n: int,
@@ -730,6 +753,7 @@ def monte_carlo_decision_loss_assurance(
     return _simulate(priors, n, success, replications, seed, "decision-loss")
 
 
+@_equation("EQ-MEAS-PLAN-019")
 def monte_carlo_unknown_variance_width_assurance(
     sigma: float,
     n: int,
@@ -819,6 +843,7 @@ class AssuranceSampleSize:
     stays_above: bool
 
 
+@_equation("EQ-MEAS-PLAN-021")
 def assurance_sample_size(
     assurance_at: Callable[[int], float],
     target: float,
@@ -874,6 +899,8 @@ def assurance_sample_size(
     )
 
 
+@_equation("EQ-MEAS-PLAN-018")
+@_equation("EQ-MEAS-PLAN-021")
 def posterior_probability_sample_size(
     priors: NormalMeanPriors,
     target: float,
@@ -911,6 +938,8 @@ def posterior_probability_sample_size(
     )
 
 
+@_equation("EQ-MEAS-PLAN-019")
+@_equation("EQ-MEAS-PLAN-021")
 def width_sample_size(
     priors: NormalMeanPriors,
     max_width: float,
@@ -949,6 +978,8 @@ def width_sample_size(
     )
 
 
+@_equation("EQ-MEAS-PLAN-019")
+@_equation("EQ-MEAS-PLAN-021")
 def unknown_variance_width_sample_size(
     sigma: float,
     max_width: float,
@@ -984,6 +1015,8 @@ def unknown_variance_width_sample_size(
     )
 
 
+@_equation("EQ-MEAS-PLAN-020")
+@_equation("EQ-MEAS-PLAN-021")
 def decision_loss_sample_size(
     priors: NormalMeanPriors,
     target: float,

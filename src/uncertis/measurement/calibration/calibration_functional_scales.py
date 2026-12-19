@@ -43,6 +43,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist, median
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_functional_prior import (
     FunctionalCalibrationPosterior,
@@ -64,6 +66,7 @@ _HALF_LOG_2PI = 0.5 * math.log(2.0 * math.pi)
 _BOUND_NAMES = ("tau2_low", "tau2_high", "length_low", "length_high")
 
 
+@_equation("EQ-MEAS-CAL-074")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a vector of finite floats.
 
@@ -81,6 +84,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_equation("EQ-MEAS-CAL-074")
 def _data(
     x: Sequence[float],
     z: Sequence[float],
@@ -120,6 +124,7 @@ def _data(
     return xs, zs, sds
 
 
+@_equation("EQ-MEAS-CAL-074")
 def _line_prior(
     prior_mean: Sequence[float] | None,
     prior_covariance: Sequence[Sequence[float]] | None,
@@ -153,6 +158,7 @@ def _line_prior(
     return m0, pc
 
 
+@_equation("EQ-MEAS-CAL-074")
 def _scales(tau2: float, length: float) -> tuple[float, float]:
     """Validate a variance and a length scale.
 
@@ -177,6 +183,7 @@ def _scales(tau2: float, length: float) -> tuple[float, float]:
     return t, ell
 
 
+@_equation("EQ-MEAS-CAL-075")
 def _kernel_terms(
     xs: Vector, tau2: float, length: float
 ) -> tuple[list[list[float]], list[list[float]]]:
@@ -207,6 +214,8 @@ def _kernel_terms(
     return k, dk
 
 
+@_equation("EQ-MEAS-CAL-074")
+@_equation("EQ-MEAS-CAL-075")
 def _evaluate(
     xs: Vector,
     zs: Vector,
@@ -303,6 +312,7 @@ def _evaluate(
     return value, tuple(grads)
 
 
+@_equation("EQ-MEAS-CAL-074")
 def functional_log_marginal_likelihood(
     x: Sequence[float],
     z: Sequence[float],
@@ -350,6 +360,7 @@ def functional_log_marginal_likelihood(
     return _evaluate(xs, zs, sds, prior, tau2, ell, gradient=False)[0]
 
 
+@_equation("EQ-MEAS-CAL-075")
 def functional_log_marginal_gradient(
     x: Sequence[float],
     z: Sequence[float],
@@ -432,6 +443,7 @@ class FunctionalScaleFit:
     posterior: FunctionalCalibrationPosterior
 
 
+@_equation("EQ-MEAS-CAL-076")
 def _default_bounds(
     xs: Vector, sds: Vector
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -458,6 +470,7 @@ def _default_bounds(
     return (1e-4 * mean_var, 1e4 * mean_var), (0.2 * spacing, 5.0 * span)
 
 
+@_equation("EQ-MEAS-CAL-076")
 def _check_bounds(
     bounds: tuple[float, float] | None,
     default: tuple[float, float],
@@ -489,6 +502,7 @@ def _check_bounds(
     return lo, hi
 
 
+@_equation("EQ-MEAS-CAL-076")
 def _information(
     xs: Vector,
     zs: Vector,
@@ -535,6 +549,9 @@ def _information(
     return ((cols[0][0], off), (off, cols[1][1]))
 
 
+@_equation("EQ-MEAS-CAL-074")
+@_equation("EQ-MEAS-CAL-075")
+@_equation("EQ-MEAS-CAL-076")
 def estimate_functional_scales(
     x: Sequence[float],
     z: Sequence[float],
@@ -736,6 +753,17 @@ class ScalePlugInInverse:
     inverse: FunctionalInversePrediction
 
 
+@_equation("EQ-MEAS-CAL-077")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching posterior-curve inversion with estimated discrepancy "
+        "scales was located in the guide."
+    ),
+)
 def functional_inverse_with_estimated_scales(
     x: Sequence[float],
     z: Sequence[float],
@@ -866,6 +894,7 @@ class FunctionalScaleStudy:
     skipped: int
 
 
+@_equation("EQ-MEAS-CAL-077")
 def functional_scale_study(
     design: Sequence[float],
     true_x: float,

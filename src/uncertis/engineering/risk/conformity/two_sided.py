@@ -37,6 +37,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
@@ -79,6 +81,17 @@ _STANDARD = NormalDist()
 # --------------------------------------------- capability index (JCGM 106)
 
 
+@_equation("EQ-MEAS-CONF-010")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 7.6.2, Eq. (12)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The index is the tolerance width divided by four standard "
+        "uncertainties."
+    ),
+)
 def measurement_capability_index(
     lower: float, upper: float, standard_uncertainty: float
 ) -> float:
@@ -111,6 +124,17 @@ def measurement_capability_index(
     return (hi - lo) / (4.0 * u)
 
 
+@_equation("EQ-MEAS-CONF-010")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 7.7.2, Eq. (14)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Both standardized normal CDF terms and their capability-index scaling "
+        "match."
+    ),
+)
 def capability_conformance_probability(
     relative_position: float, capability_index: float
 ) -> float:
@@ -143,6 +167,17 @@ def capability_conformance_probability(
     return _interval_split(-4.0 * cm * y, 4.0 * cm * (1.0 - y))[0]
 
 
+@_equation("EQ-MEAS-CONF-010")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.7.4-7.7.5, Fig. 7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The worked example locates a central interval exceeding a conformance "
+        "threshold; the general solver is local."
+    ),
+)
 def central_fraction_for_conformance(
     capability_index: float, probability: float
 ) -> tuple[float, float] | None:
@@ -215,6 +250,7 @@ class InspectionOutcomes:
     conforming_among_accepted: float
     conforming_among_rejected: float
 
+    @_equation("EQ-MEAS-CONF-011")
     def per_hundred(self) -> tuple[float, float, float, float]:
         """Return the four joint probabilities as counts per 100 items.
 
@@ -234,6 +270,17 @@ class InspectionOutcomes:
         )
 
 
+@_equation("EQ-MEAS-CONF-011")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 9.3.2 and 9.5.2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Both sections describe the four joint truth-and-decision events "
+        "tabulated by this routine."
+    ),
+)
 def inspection_outcomes(
     process_mean: float,
     process_sd: float,
@@ -323,6 +370,17 @@ class PriorDensityRisks:
     probability_nonconforming: float
 
 
+@_equation("EQ-MEAS-CONF-012")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18); Section 9.5.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The general prior-density integral is in 9.5.2; 9.5.4 supplies a "
+        "worked specialization."
+    ),
+)
 def global_risks_for_prior_density(
     prior_density: Callable[[float], float],
     measurement_sd: float,
@@ -423,6 +481,17 @@ def global_risks_for_prior_density(
     return PriorDensityRisks(consumer, producer, nonconforming)
 
 
+@_equation("EQ-MEAS-CONF-012")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "This section varies the acceptance limit to achieve a target global "
+        "consumer risk."
+    ),
+)
 def acceptance_upper_for_consumer_risk(
     prior_density: Callable[[float], float],
     measurement_sd: float,
@@ -520,6 +589,7 @@ class TwoSidedSpec:
     false_reject_loss: float
     retest_cost: float = 0.0
 
+    @_equation("EQ-MEAS-CONF-013")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -560,6 +630,7 @@ class TwoSidedDecision:
     nonconformance_probability: float
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _conformance(mean: float, sd: float, spec: TwoSidedSpec) -> float:
     """Return ``P(T_L <= q <= T_U)`` for ``q ~ N(mean, sd^2)``.
 
@@ -582,6 +653,17 @@ def _conformance(mean: float, sd: float, spec: TwoSidedSpec) -> float:
     )
 
 
+@_equation("EQ-MEAS-CONF-013")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 3.3",
+    review="pending",
+    relation="background",
+    note=(
+        "The guide defines the false-decision events, but the"
+        " expected-loss minimization rule used here was not located."
+    ),
+)
 def two_sided_decision(
     posterior_mean: float, posterior_sd: float, spec: TwoSidedSpec
 ) -> TwoSidedDecision:
@@ -618,6 +700,7 @@ def two_sided_decision(
     return TwoSidedDecision("reject", reject, 1.0 - pc)
 
 
+@_equation("EQ-MEAS-CONF-013")
 def _accept_half_width(sd: float, spec: TwoSidedSpec) -> float | None:
     """Return ``h`` with acceptance exactly for ``|m - centre| <= h``.
 
@@ -657,6 +740,7 @@ def _accept_half_width(sd: float, spec: TwoSidedSpec) -> float | None:
     return brent_root(gap, 0.0, reach, tolerance=1e-14).root
 
 
+@_equation("EQ-MEAS-CONF-013")
 def _expected_loss_after(
     mean: float, sd_now: float, sd_after: float, spec: TwoSidedSpec
 ) -> float:
@@ -716,6 +800,7 @@ def _expected_loss_after(
     )
 
 
+@_equation("EQ-MEAS-CONF-013")
 def two_sided_retest_gain(
     reading_mean: float,
     posterior_sd: float,
@@ -788,6 +873,8 @@ class TwoSidedRetestValue:
     second_posterior_sd: float
 
 
+@_equation("EQ-MEAS-CONF-013")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def two_sided_retest_value(
     prior_mean: float,
     prior_sd: float,
@@ -941,6 +1028,7 @@ class PairModel:
     error_sd: tuple[float, float]
     error_correlation: float
 
+    @_equation("EQ-MEAS-CONF-014")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -964,6 +1052,7 @@ class PairModel:
             raise ValueError("the covariance of the readings is singular")
 
     @property
+    @_equation("EQ-MEAS-CONF-014")
     def process_covariance(self) -> tuple[float, float, float]:
         """Return ``(var_1, cov_12, var_2)`` of the true values.
 
@@ -978,6 +1067,7 @@ class PairModel:
         return a * a, self.process_correlation * a * b, b * b
 
     @property
+    @_equation("EQ-MEAS-CONF-014")
     def reading_covariance(self) -> tuple[float, float, float]:
         """Return ``(var_1, cov_12, var_2)`` of the readings ``y``.
 
@@ -1016,6 +1106,7 @@ class PairPosterior:
     correlation: float
 
 
+@_equation("EQ-MEAS-CONF-014")
 def pair_posterior(model: PairModel, readings: tuple[float, float]) -> PairPosterior:
     """Return the posterior of the two true values given both readings.
 
@@ -1060,6 +1151,8 @@ def pair_posterior(model: PairModel, readings: tuple[float, float]) -> PairPoste
     return PairPosterior(mean, (sd1, sd2), rho)
 
 
+@_equation("EQ-MEAS-CONF-014")
+@_equation("EQ-REL-BVN-001")
 def _rectangle(
     mean: tuple[float, float],
     sd: tuple[float, float],
@@ -1095,6 +1188,7 @@ def _rectangle(
     return min(max(value, 0.0), 1.0)
 
 
+@_equation("EQ-MEAS-CONF-014")
 def _limits(
     value: float | tuple[float, float] | None, default: float
 ) -> tuple[float, float]:
@@ -1139,6 +1233,17 @@ class PairConformance:
     independent_both: float
 
 
+@_equation("EQ-MEAS-CONF-014")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 7.1.1, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source defines conformance mass for one item; joint mass for a "
+        "pair extends that event."
+    ),
+)
 def pair_conformance_probabilities(
     posterior: PairPosterior,
     *,
@@ -1204,6 +1309,17 @@ class PairGlobalRisks:
     accept_and_both_conforming: float
 
 
+@_equation("EQ-MEAS-CONF-014")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The event definitions are reused for a pair; their bivariate "
+        "dependence and integration are local."
+    ),
+)
 def pair_global_risks(
     model: PairModel,
     *,

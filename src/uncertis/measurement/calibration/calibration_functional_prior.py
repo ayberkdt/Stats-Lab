@@ -38,6 +38,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -51,6 +53,7 @@ Vector = tuple[float, ...]
 _SCAN_POINTS = 64
 
 
+@_equation("EQ-MEAS-CAL-064")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a vector of finite floats.
 
@@ -68,6 +71,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_equation("EQ-MEAS-CAL-064")
 def _kernel(x: float, y: float, variance: float, length: float) -> float:
     """Return the squared-exponential covariance of the deviation.
 
@@ -119,6 +123,7 @@ class FunctionalCalibrationPosterior:
     precision: Matrix
     alpha: Vector
 
+    @_equation("EQ-MEAS-CAL-064")
     def _k(self, point: float) -> Vector:
         """Return the covariance of the deviation at a point with the data's.
 
@@ -137,6 +142,7 @@ class FunctionalCalibrationPosterior:
             for xi in self.x
         )
 
+    @_equation("EQ-MEAS-CAL-064")
     def _d(self, point: float) -> tuple[float, float]:
         """Return ``h - H' Sigma^-1 k`` for the line part at a point.
 
@@ -156,6 +162,7 @@ class FunctionalCalibrationPosterior:
             1.0 - math.fsum(sk),
         )
 
+    @_equation("EQ-MEAS-CAL-064")
     def mean(self, point: float) -> float:
         """Return the posterior mean of the curve at a point.
 
@@ -180,6 +187,7 @@ class FunctionalCalibrationPosterior:
             + math.fsum(k * al for k, al in zip(self._k(pt), self.alpha, strict=True))
         )
 
+    @_equation("EQ-MEAS-CAL-065")
     def slope(self, point: float) -> float:
         """Return the derivative of the posterior mean curve.
 
@@ -203,6 +211,7 @@ class FunctionalCalibrationPosterior:
             for xi, k, al in zip(self.x, self._k(pt), self.alpha, strict=True)
         )
 
+    @_equation("EQ-MEAS-CAL-064")
     def covariance(self, points: Sequence[float]) -> Matrix:
         """Return the posterior covariance of the curve at several points.
 
@@ -238,6 +247,7 @@ class FunctionalCalibrationPosterior:
             out.append(tuple(row))
         return tuple(out)
 
+    @_equation("EQ-MEAS-CAL-064")
     def variance(self, point: float) -> float:
         """Return the posterior variance of the curve at a point.
 
@@ -253,6 +263,8 @@ class FunctionalCalibrationPosterior:
         """
         return self.covariance((point,))[0][0]
 
+    @_equation("EQ-MEAS-CAL-065")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def inverse_prediction(
         self,
         z_new: float,
@@ -359,6 +371,7 @@ class FunctionalInversePrediction:
     iterations: int
 
 
+@_equation("EQ-MEAS-CAL-064")
 def _validated_inputs(
     x: Sequence[float],
     z: Sequence[float],
@@ -398,6 +411,8 @@ def _validated_inputs(
     return xs, zs, sds
 
 
+@_equation("EQ-MEAS-CAL-064")
+@_equation("EQ-MEAS-CAL-066")
 def functional_calibration_posterior(
     x: Sequence[float],
     z: Sequence[float],
@@ -531,6 +546,7 @@ class FunctionalPriorStudy:
     skipped: int
 
 
+@_equation("EQ-MEAS-CAL-066")
 def functional_prior_study(
     design: Sequence[float],
     true_x: float,

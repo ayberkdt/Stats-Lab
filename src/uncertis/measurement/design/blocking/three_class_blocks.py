@@ -85,6 +85,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.design.blocking.partially_balanced_blocks import (
     IntrablockFit,
     analyze_ibd_intrablock,
@@ -133,6 +134,7 @@ class SchemeEigenspace:
     multiplicity: int
     eigenvalues: tuple[int, int, int]
 
+    @_equation("EQ-MEAS-DOE-141")
     def __post_init__(self) -> None:
         """Store the eigenvalues as a tuple (so the scheme is hashable).
 
@@ -182,6 +184,8 @@ class AssociationScheme:
     valencies: tuple[int, int, int]
     eigenspaces: tuple[SchemeEigenspace, SchemeEigenspace, SchemeEigenspace]
 
+    @_equation("EQ-MEAS-DOE-140")
+    @_equation("EQ-MEAS-DOE-141")
     def __post_init__(self) -> None:
         """Validate the class matrix and the necessary eigenvalue identities.
 
@@ -230,6 +234,7 @@ class AssociationScheme:
             if trace != 0:
                 raise ValueError("the eigenvalues of an association matrix sum to 0")
 
+    @_equation("EQ-MEAS-DOE-140")
     def association_matrices(self) -> tuple[tuple[tuple[int, ...], ...], ...]:
         """Return the matrices ``A_0 = I, A_1, A_2, A_3``.
 
@@ -251,6 +256,8 @@ class AssociationScheme:
         )
 
 
+@_equation("EQ-MEAS-DOE-140")
+@_equation("EQ-MEAS-DOE-141")
 def rectangular_scheme(m: int, n: int) -> AssociationScheme:
     """Return the rectangular scheme of the ``m x n`` grid.
 
@@ -302,6 +309,8 @@ def rectangular_scheme(m: int, n: int) -> AssociationScheme:
     )
 
 
+@_equation("EQ-MEAS-DOE-140")
+@_equation("EQ-MEAS-DOE-141")
 def cubic_scheme(s: int) -> AssociationScheme:
     """Return the cubic scheme of the ``s x s x s`` cube.
 
@@ -416,6 +425,7 @@ class SchemeCheck:
     violations: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-DOE-140")
 def scheme_axioms(scheme: AssociationScheme) -> SchemeCheck:
     """Check the scheme axioms from the association matrices.
 
@@ -475,6 +485,7 @@ def scheme_axioms(scheme: AssociationScheme) -> SchemeCheck:
     return SchemeCheck(True, frozen, ())
 
 
+@_equation("EQ-MEAS-DOE-141")
 def check_scheme_eigenstructure(scheme: AssociationScheme) -> float:
     """Return the largest residual of the stored eigenvalue table.
 
@@ -594,6 +605,7 @@ class ThreeClassCheck:
     reference_pair: tuple[int, int] | None
 
 
+@_equation("EQ-MEAS-DOE-142")
 def check_three_class(
     blocks: Sequence[Sequence[int]], scheme: AssociationScheme
 ) -> ThreeClassCheck:
@@ -712,6 +724,7 @@ class ThreeClassEfficiency:
 
 
 @cache
+@_equation("EQ-MEAS-DOE-141")
 def _verify_table(scheme: AssociationScheme) -> None:
     """Refuse a scheme whose stored eigenvalue table is wrong.
 
@@ -782,6 +795,7 @@ class ThreeClassDesign:
     blocks: tuple[tuple[int, ...], ...]
     name: str = ""
 
+    @_equation("EQ-MEAS-DOE-142")
     def __post_init__(self) -> None:
         """Validate and normalise the design.
 
@@ -804,6 +818,7 @@ class ThreeClassDesign:
         object.__setattr__(self, "blocks", blocks)
 
     @property
+    @_equation("EQ-MEAS-DOE-142")
     def parameters(self) -> ThreeClassParameters:
         """Return ``(v, b, r, k, (lambda_1, lambda_2, lambda_3))``.
 
@@ -820,6 +835,7 @@ class ThreeClassDesign:
         return found
 
     @property
+    @_equation("EQ-MEAS-DOE-142")
     def concurrence_matrix(self) -> tuple[tuple[int, ...], ...]:
         """Return the concurrence matrix ``N N'``.
 
@@ -833,6 +849,7 @@ class ThreeClassDesign:
         return ibd_concurrence_matrix(self.blocks, range(self.scheme.v))
 
     @property
+    @_equation("EQ-MEAS-DOE-143")
     def information_matrix(self) -> tuple[tuple[float, ...], ...]:
         """Return the information matrix ``C = r I - N N' / k``.
 
@@ -845,6 +862,7 @@ class ThreeClassDesign:
         """
         return ibd_information_matrix(self.blocks, range(self.scheme.v))
 
+    @_equation("EQ-MEAS-DOE-143")
     def _eigenvalues(self) -> tuple[Fraction, Fraction, Fraction]:
         """Return the exact eigenvalues of the information matrix.
 
@@ -873,6 +891,7 @@ class ThreeClassDesign:
         return (values[0], values[1], values[2])
 
     @property
+    @_equation("EQ-MEAS-DOE-143")
     def eigenvalues(self) -> tuple[float, float, float]:
         """Return the three nonzero-multiplicity eigenvalues of ``C``.
 
@@ -888,6 +907,7 @@ class ThreeClassDesign:
         return (float(a), float(b), float(c))
 
     @property
+    @_equation("EQ-MEAS-DOE-143")
     def efficiency(self) -> ThreeClassEfficiency:
         """Return the three efficiency factors and their harmonic mean.
 
@@ -924,6 +944,7 @@ class ThreeClassDesign:
             connected=connected,
         )
 
+    @_equation("EQ-MEAS-DOE-144")
     def _contrast_variances(
         self,
     ) -> tuple[Fraction | None, Fraction | None, Fraction | None]:
@@ -962,6 +983,7 @@ class ThreeClassDesign:
         return (out[0], out[1], out[2])
 
     @property
+    @_equation("EQ-MEAS-DOE-144")
     def variance_factors(self) -> tuple[float, float, float]:
         """Return ``Var(tau_x - tau_y) / sigma^2`` for a pair of each class.
 
@@ -978,6 +1000,7 @@ class ThreeClassDesign:
         )
         return (values[0], values[1], values[2])
 
+    @_equation("EQ-MEAS-DOE-144")
     def variance_factor(self, first: int, second: int) -> float:
         """Return the variance factor of the contrast of two treatments.
 
@@ -1004,6 +1027,7 @@ class ThreeClassDesign:
             raise ValueError("need two different integer treatments in 0 .. v - 1")
         return self.variance_factors[self.scheme.classes[first][second] - 1]
 
+    @_equation("EQ-MEAS-DOE-073")
     def analyze_intrablock(self, response: Sequence[Sequence[float]]) -> IntrablockFit:
         """Analyse a response by the intra-block method of the existing module.
 
@@ -1028,6 +1052,7 @@ class ThreeClassDesign:
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-145")
 def product_blocks(
     factors: Sequence[tuple[Sequence[Sequence[int]], int]],
 ) -> tuple[tuple[int, ...], ...]:
@@ -1089,6 +1114,7 @@ def product_blocks(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DOE-145")
 def rectangular_product_design(
     blocks_rows: Sequence[Sequence[int]],
     v_rows: int,
@@ -1130,6 +1156,7 @@ def rectangular_product_design(
     )
 
 
+@_equation("EQ-MEAS-DOE-145")
 def cubic_product_design(blocks: Sequence[Sequence[int]], s: int) -> ThreeClassDesign:
     """Build a cubic design from one design used on all three coordinates.
 

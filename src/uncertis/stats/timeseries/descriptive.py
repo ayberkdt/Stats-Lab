@@ -18,6 +18,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -29,6 +31,11 @@ from uncertis.uq.modeling import standard_normal_quantile
 Vector = tuple[float, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _series(
     values: Iterable[object], *, minimum: int = 2, name: str = "series"
 ) -> Vector:
@@ -56,6 +63,7 @@ def _series(
     return data
 
 
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def _max_lag(max_lag: int | None, n: int) -> int:
     """Validate a maximum lag against a series length.
 
@@ -82,6 +90,11 @@ def _max_lag(max_lag: int | None, n: int) -> int:
     return lag
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _level(level: float) -> float:
     """Validate a two-sided confidence level.
 
@@ -104,6 +117,9 @@ def _level(level: float) -> float:
     return value
 
 
+@_equation("EQ-TS-ACF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def autocovariance(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample autocovariances ``gamma_hat(0..max_lag)``.
 
@@ -142,6 +158,9 @@ def autocovariance(series: Iterable[float], max_lag: int | None = None) -> Vecto
     return values
 
 
+@_equation("EQ-TS-ACF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def acf(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample autocorrelations ``rho_hat(0..max_lag)``.
 
@@ -188,6 +207,9 @@ class DurbinLevinsonResult:
     prediction_variances: Vector
 
 
+@_equation("EQ-TS-PACF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
 def durbin_levinson(autocorrelations: Sequence[float]) -> DurbinLevinsonResult:
     """Run the Durbin-Levinson recursion on an autocorrelation sequence.
 
@@ -241,6 +263,10 @@ def durbin_levinson(autocorrelations: Sequence[float]) -> DurbinLevinsonResult:
     return DurbinLevinsonResult(tuple(partial), tuple(coefficients), tuple(variances))
 
 
+@_equation("EQ-TS-ACF-001")
+@_equation("EQ-TS-PACF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 def pacf(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample partial autocorrelations ``phi_hat_kk`` for ``k = 1..K``.
 
@@ -266,6 +292,9 @@ def pacf(series: Iterable[float], max_lag: int | None = None) -> Vector:
     return durbin_levinson(acf(series, max_lag)).partial_autocorrelations
 
 
+@_equation("EQ-TS-BAND-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def white_noise_band(sample_size: int, level: float = 0.95) -> float:
     """Return the half-width ``z_(1-alpha/2) / sqrt(n)`` of the white-noise band.
 
@@ -297,6 +326,9 @@ def white_noise_band(sample_size: int, level: float = 0.95) -> float:
     return z / math.sqrt(n)
 
 
+@_equation("EQ-TS-BAND-002")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
 def bartlett_band(
     autocorrelations: Sequence[float], sample_size: int, level: float = 0.95
 ) -> Vector:
@@ -358,6 +390,10 @@ class LjungBoxResult:
     lags: int
 
 
+@_equation("EQ-INF-DIST-CHI2-001")
+@_equation("EQ-TS-LB-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 8", relation="background")
+@_source("REF-LJUNG-BOX-1978", where=None, relation="background")
 def ljung_box(
     series: Iterable[float], lags: int = 10, *, fitted_parameters: int = 0
 ) -> LjungBoxResult:
@@ -398,6 +434,9 @@ def ljung_box(
     return LjungBoxResult(statistic, df, chi_square_sf(statistic, df), h)
 
 
+@_equation("EQ-TS-DIFF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
 def difference(series: Iterable[float], order: int = 1, *, lag: int = 1) -> Vector:
     """Apply ``(1 - B^lag)^order`` to a series.
 
@@ -435,6 +474,9 @@ def difference(series: Iterable[float], order: int = 1, *, lag: int = 1) -> Vect
     return tuple(data)
 
 
+@_equation("EQ-TS-DIFF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 9", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
 def seasonal_difference(series: Iterable[float], period: int, order: int = 1) -> Vector:
     """Apply the seasonal difference ``(1 - B^s)^D``.
 
@@ -463,6 +505,8 @@ def seasonal_difference(series: Iterable[float], period: int, order: int = 1) ->
     return difference(series, order, lag=s)
 
 
+@_equation("EQ-TS-DIFF-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
 def undifference(
     differenced: Iterable[float], initial_values: Sequence[float], order: int = 1
 ) -> Vector:
@@ -529,6 +573,8 @@ class ClassicalDecomposition:
     model: str
 
 
+@_equation("EQ-TS-DECOMP-001")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def centered_moving_average(
     series: Iterable[float], period: int
 ) -> tuple[float | None, ...]:
@@ -573,6 +619,9 @@ def centered_moving_average(
     return tuple(result)
 
 
+@_equation("EQ-TS-DECOMP-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 9", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
 def classical_decomposition(
     series: Iterable[float], period: int, *, model: str = "additive"
 ) -> ClassicalDecomposition:

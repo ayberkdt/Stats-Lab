@@ -49,6 +49,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.inference.correlation_builders import (
     _point,
     _scale,
@@ -87,6 +88,7 @@ class FieldPosterior:
     covariance: Matrix
 
 
+@_equation("EQ-MEAS-FUS-092")
 def _positions(
     positions: Sequence[float | Sequence[float]],
 ) -> list[tuple[float, ...]]:
@@ -114,6 +116,7 @@ def _positions(
     return pts
 
 
+@_equation("EQ-PROC-KER-001")
 def squared_exponential_correlation(
     positions: Sequence[float | Sequence[float]], length_scale: float
 ) -> Matrix:
@@ -152,6 +155,7 @@ def squared_exponential_correlation(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-FUS-092")
 def _scales(
     pts: list[tuple[float, ...]],
     length_scale: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -191,6 +195,7 @@ def _scales(
     return out
 
 
+@_equation("EQ-MEAS-FUS-092")
 def gibbs_correlation(
     positions: Sequence[float | Sequence[float]],
     length_scale: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -241,6 +246,8 @@ def gibbs_correlation(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-FUS-062")
+@_equation("EQ-MEAS-FUS-092")
 def gibbs_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],
@@ -278,6 +285,9 @@ def gibbs_covariance(
     return _scale(corr, standard_deviations, independent_variances)
 
 
+@_equation("EQ-MEAS-FUS-062")
+@_equation("EQ-MEAS-FUS-093")
+@_equation("EQ-PROC-KER-001")
 def warped_correlation(
     positions: Sequence[float | Sequence[float]],
     warp: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -323,6 +333,8 @@ def warped_correlation(
     return squared_exponential_correlation(images, length_scale)
 
 
+@_equation("EQ-MEAS-FUS-062")
+@_equation("EQ-MEAS-FUS-093")
 def warped_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],
@@ -364,6 +376,7 @@ def warped_covariance(
     return _scale(corr, standard_deviations, independent_variances)
 
 
+@_equation("EQ-MEAS-FUS-094")
 def gaussian_field_posterior(
     covariance: Sequence[Sequence[float]],
     observed: Sequence[int],

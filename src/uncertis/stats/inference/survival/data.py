@@ -12,9 +12,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
 def _event_flag(value: object, index: int) -> bool:
     """Validate one event indicator.
 
@@ -86,6 +88,7 @@ class SurvivalData:
     times: tuple[float, ...]
     events: tuple[bool, ...]
 
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize times and indicators.
 
@@ -115,6 +118,7 @@ class SurvivalData:
         object.__setattr__(self, "events", events)
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
     def size(self) -> int:
         """Return the number of subjects ``n``.
 
@@ -125,6 +129,7 @@ class SurvivalData:
         return len(self.times)
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
     def event_count(self) -> int:
         """Return the number of observed events ``sum_i delta_i``.
 
@@ -135,6 +140,7 @@ class SurvivalData:
         return sum(1 for flag in self.events if flag)
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
     def censored_count(self) -> int:
         """Return the number of right-censored subjects.
 
@@ -144,6 +150,8 @@ class SurvivalData:
         """
         return self.size - self.event_count
 
+    @_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def risk_table(self) -> tuple[RiskSetRow, ...]:
         """Return the risk-set counts at every distinct observed time.
 
@@ -174,6 +182,7 @@ class SurvivalData:
             remaining -= events + censored
         return tuple(rows)
 
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def event_table(self) -> tuple[RiskSetRow, ...]:
         """Return only the rows with at least one event (``d_j > 0``).
 
@@ -187,6 +196,7 @@ class SurvivalData:
         return tuple(row for row in self.risk_table() if row.events > 0)
 
 
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 3", relation="background")
 def survival_data(times: Iterable[object], events: Iterable[object]) -> SurvivalData:
     """Build validated right-censored survival data.
 
@@ -210,6 +220,7 @@ def survival_data(times: Iterable[object], events: Iterable[object]) -> Survival
     return SurvivalData(tuple(times), tuple(events))  # type: ignore[arg-type]
 
 
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
 def require_positive_times(data: SurvivalData) -> None:
     """Reject zero times for likelihoods defined on ``log t``.
 
@@ -227,6 +238,7 @@ def require_positive_times(data: SurvivalData) -> None:
         raise ValueError("parametric survival models need strictly positive times")
 
 
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
 def covariate_rows(
     covariates: Sequence[Sequence[float]] | None, size: int, *, name: str
 ) -> tuple[tuple[float, ...], ...]:

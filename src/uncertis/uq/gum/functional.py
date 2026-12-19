@@ -34,6 +34,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -96,6 +98,7 @@ class FunctionalPropagation:
     u_mcse: tuple[float, ...] | None = None
     draws: tuple[tuple[float, ...], ...] | None = field(default=None, repr=False)
 
+    @_equation("EQ-MEAS-GUM-023")
     def correlation(self) -> Matrix:
         """Return the correlation matrix of the curve.
 
@@ -213,6 +216,7 @@ class FunctionalComparison:
     max_covariance_difference_in_se: float
 
 
+@_equation("EQ-MEAS-GUM-023")
 def _grid(grid: Sequence[float]) -> tuple[float, ...]:
     """Validate the evaluation grid.
 
@@ -235,6 +239,24 @@ def _grid(grid: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-023")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note="Applies the correlated-input law across all samples of a curve.",
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 6.3.1.3, Eq. (8)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Treating the sampled curve as a vector gives the same Jacobian "
+        "covariance law."
+    ),
+)
 def propagate_functional_gum(
     curve: Curve,
     x: Sequence[float],
@@ -294,6 +316,27 @@ def propagate_functional_gum(
     )
 
 
+@_equation("EQ-MEAS-GUM-024")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.3-7.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Applies the documented scalar sampling and evaluation pattern over "
+        "grid outputs."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.3.1, 7.4.1 and 7.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Curve values play the role of the vector outputs in Monte Carlo "
+        "propagation."
+    ),
+)
 def propagate_functional_mc(
     curve: Curve,
     x: Sequence[float],
@@ -374,6 +417,17 @@ def propagate_functional_mc(
     )
 
 
+@_equation("EQ-MEAS-GUM-024")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 7.7.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The finite-grid band is a hyper-rectangular coverage region from "
+        "vector draws."
+    ),
+)
 def simultaneous_band(
     draws: Sequence[Sequence[float]],
     probability: float,
@@ -462,6 +516,17 @@ def simultaneous_band(
     )
 
 
+@_equation("EQ-MEAS-GUM-024")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 7.7.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the rectangular joint-coverage construction; the grid and "
+        "simulation details are local."
+    ),
+)
 def gaussian_band(
     propagation: FunctionalPropagation,
     probability: float,
@@ -506,6 +571,17 @@ def gaussian_band(
     )
 
 
+@_equation("EQ-MEAS-GUM-024")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 7.7.1(b) and 7.7.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Checking a simultaneous band at grid points is coverage of a "
+        "hyper-rectangular region."
+    ),
+)
 def band_coverage(
     band: CurveBand, draws: Sequence[Sequence[float]]
 ) -> CurveBandCoverage:
@@ -543,6 +619,17 @@ def band_coverage(
     return CurveBandCoverage(joint, point, n, math.sqrt(joint * (1.0 - joint) / n))
 
 
+@_equation("EQ-MEAS-GUM-024")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 8.1.2-8.1.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Compares first-order and Monte Carlo intervals; applying it across a "
+        "sampled curve is an extension."
+    ),
+)
 def compare_functional(
     gum: FunctionalPropagation, monte_carlo: FunctionalPropagation
 ) -> FunctionalComparison:

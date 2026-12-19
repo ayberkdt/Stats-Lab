@@ -39,6 +39,8 @@ from dataclasses import dataclass, field
 from functools import reduce
 from operator import add, mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -159,6 +161,11 @@ class GaussianProcessRegularization:
     min_relative_nugget: float = 1e-8
     length_scale_prior_sd: float | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the regularization settings.
 
@@ -191,6 +198,18 @@ class GaussianProcessRegularization:
                 raise ValueError("length_scale_prior_sd must be positive")
 
 
+@_equation("EQ-SUR-GP-006")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 5.4 discusses marginal-likelihood optimization, but the"
+        " source provides no stated input-range based box matching these"
+        " bounds."
+    ),
+)
 def gaussian_process_log_parameter_bounds(
     points: Sequence[Sequence[float]],
     regularization: GaussianProcessRegularization,
@@ -242,6 +261,7 @@ def gaussian_process_log_parameter_bounds(
     return tuple(bounds)
 
 
+@_equation("EQ-SUR-GP-006")
 def _bound_hits(
     theta: Sequence[float], bounds: Sequence[tuple[float, float]], dimension: int
 ) -> tuple[str, ...]:
@@ -285,6 +305,16 @@ class GaussianProcessHyperparameters:
     noise_variance: float
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Sections 4.2.1, Eqs. (4.9), (4.14)",
+    review="equation_read",
+    relation="background",
+    note="Squared-exponential and Matern covariance families.",
+)
 def kernel_value(
     kernel: str,
     left: Sequence[float],
@@ -326,6 +356,16 @@ def kernel_value(
     return signal_variance * _correlation(kernel, squared)
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.9), (4.14)",
+    review="equation_read",
+    relation="background",
+    note="Squared-exponential and Matern correlation shapes.",
+)
 def _correlation(kernel: str, squared: float) -> float:
     """Return the unit-variance kernel as a function of ``r^2``.
 
@@ -350,6 +390,13 @@ def _correlation(kernel: str, squared: float) -> float:
     raise ValueError(f"kernel must be one of {KERNELS}")
 
 
+@_equation("EQ-SUR-GP-004")
+@_equation("EQ-SUR-GP-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Sections 4.2 and 5.4",
+    relation="background",
+)
 def _length_scale_factor(kernel: str, squared: float) -> float:
     """Return ``(dk/d log ell_i) / (sigma_f^2 (Delta_i/ell_i)^2)``.
 
@@ -372,6 +419,16 @@ def _length_scale_factor(kernel: str, squared: float) -> float:
     return (5.0 / 3.0) * (1.0 + _SQRT5 * r) * math.exp(-_SQRT5 * r)
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.9), (4.14)",
+    review="equation_read",
+    relation="background",
+    note="Covariance families evaluated across point sets.",
+)
 def _cross_covariance(
     kernel: str,
     point: Sequence[float],
@@ -430,6 +487,7 @@ def _cross_covariance(
     return tuple(kernel_value(kernel, point, other, scales, signal) for other in train)
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
 def _split_parameters(
     log_parameters: Sequence[float], dimension: int, estimate_noise: bool
 ) -> tuple[float, Vector, float]:
@@ -455,6 +513,7 @@ def _split_parameters(
     return signal, scales, extra
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
 def _scaled_back(value: float, exponent: int, what: str) -> float:
     """Return ``value * 2**exponent``, refusing a result beyond the float range.
 
@@ -474,6 +533,7 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
         ) from None
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
 def _require_length_scale_start(ranges: Sequence[float]) -> None:
     """Refuse inputs whose spread puts the first length scale outside the box.
 
@@ -500,6 +560,8 @@ def _require_length_scale_start(ranges: Sequence[float]) -> None:
             )
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _fast_cholesky(matrix: list[list[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor as row lists (Cholesky-Banachiewicz).
 
@@ -542,6 +604,8 @@ def _fast_cholesky(matrix: list[list[float]]) -> list[list[float]]:
     return lower
 
 
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _inverse_factor_columns(lower: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the columns of ``M = L^-1`` below the diagonal.
 
@@ -568,6 +632,8 @@ def _inverse_factor_columns(lower: Sequence[Sequence[float]]) -> list[list[float
     return columns
 
 
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _precision_entry(columns: Sequence[Sequence[float]], a: int, b: int) -> float:
     """Return ``(K^-1)_ab = sum_(k >= max(a, b)) M[k][a] M[k][b]`` (``a <= b``).
 
@@ -581,6 +647,8 @@ def _precision_entry(columns: Sequence[Sequence[float]], a: int, b: int) -> floa
     return _sumprod(columns[a][b - a :], columns[b])
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _triangular_solve(
     lower: Sequence[Sequence[float]], target: Sequence[float]
 ) -> Vector:
@@ -607,6 +675,8 @@ def _triangular_solve(
     return tuple(backward)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def _accelerated_backend() -> DenseBackend | None:
     """Return the active dense backend, or ``None`` for the reference backend.
 
@@ -623,6 +693,7 @@ def _accelerated_backend() -> DenseBackend | None:
     return None if isinstance(backend, PythonBackend) else backend
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _full_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
     """Mirror lower-triangle rows ``K[i][:i+1]`` into a full symmetric matrix.
 
@@ -637,6 +708,9 @@ def _full_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
     )
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-HIGHAM-2002", where="Chapter 10", relation="background")
+@_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
 def _factorize_dense(
     backend: DenseBackend, rows: Sequence[Sequence[float]]
 ) -> CholeskyFactorization:
@@ -658,6 +732,14 @@ def _factorize_dense(
         raise ValueError("kernel matrix is not positive definite") from error
 
 
+@_equation("EQ-SUR-GP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 5, Eq. (5.9)",
+    review="equation_read",
+    relation="background",
+    note="Trace identity for likelihood derivatives.",
+)
 def _gradient(
     signal: float,
     trace_weight: float,
@@ -685,6 +767,16 @@ def _gradient(
     return tuple(gradient)
 
 
+@_equation("EQ-LINALG-006")
+@_equation("EQ-LINALG-011")
+@_equation("EQ-SUR-GP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 2, Eq. (2.30) and Algorithm 2.1",
+    review="equation_read",
+    relation="background",
+    note="Marginal likelihood using Cholesky and triangular solves.",
+)
 def _dense_likelihood(
     factor: CholeskyFactorization,
     y: Vector,
@@ -735,6 +827,15 @@ def _dense_likelihood(
     return value, trace_weight, signal_sum, axis_sums
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-004")
+@_equation("EQ-SUR-GP-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Sections 4.2 and 5.4",
+    relation="background",
+)
 def _assemble(
     points: Sequence[Sequence[float]],
     scales: Sequence[float],
@@ -874,6 +975,15 @@ def _assemble(
     return matrix, parts, correlation, factors
 
 
+@_equation("EQ-SUR-GP-004")
+@_equation("EQ-SUR-GP-007")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 2, Eq. (2.30); Chapter 5, Eq. (5.9)",
+    review="equation_read",
+    relation="background",
+    note="Marginal likelihood and gradient.",
+)
 def gaussian_process_log_marginal_likelihood(
     points: Sequence[Sequence[float]],
     targets: Sequence[float],
@@ -1077,6 +1187,13 @@ class GaussianProcessRegression:
     )
     condition_number: float = field(init=False, compare=False, default=math.nan)
 
+    @_equation("EQ-SUR-GP-007")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Factorize the training kernel matrix once for all predictions.
 
@@ -1105,6 +1222,11 @@ class GaussianProcessRegression:
             condition = _condition_number_from_precision(rows, dense_factor.inverse())
         object.__setattr__(self, "condition_number", condition)
 
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def _standardized(
         self,
     ) -> tuple[
@@ -1160,6 +1282,8 @@ class GaussianProcessRegression:
         ), None
 
     @property
+    @_equation("EQ-SUR-GP-006")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
     def standardized_noise_variance(self) -> float:
         """Diagonal noise variance of the kernel matrix in standardized units.
 
@@ -1171,6 +1295,14 @@ class GaussianProcessRegression:
         """
         return self._factorization[2]
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2, Algorithm 2.1, lines 4-6",
+        review="equation_read",
+        relation="background",
+        note="Latent prediction and optional observation noise.",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1211,6 +1343,14 @@ class GaussianProcessRegression:
             self.output_scale * self.output_scale * variance,
         )
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2, Algorithm 2.1, lines 4-6",
+        review="equation_read",
+        relation="background",
+        note="Latent predictive variance underlying standard deviation.",
+    )
     def predict_with_standard_deviation(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1241,6 +1381,11 @@ class GaussianProcessRegression:
             self.output_scale * math.sqrt(variance),
         )
 
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def _predict_standardized(
         self, x: Sequence[float], include_noise: bool
     ) -> tuple[float, float]:
@@ -1268,6 +1413,14 @@ class GaussianProcessRegression:
             variance += noise
         return mean, max(variance, 0.0)
 
+    @_equation("EQ-SUR-GP-003")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 2, Algorithm 2.1, line 4",
+        review="equation_read",
+        relation="background",
+        note="Posterior predictive mean.",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at one input.
 
@@ -1286,6 +1439,14 @@ class GaussianProcessRegression:
         """
         return self.predict_with_variance(x)[0]
 
+    @_equation("EQ-SUR-GP-005")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5, Eq. (5.12)",
+        review="equation_read",
+        relation="background",
+        note="Fixed-parameter leave-one-out mean and variance.",
+    )
     def leave_one_out(self) -> GaussianProcessLOO:
         """Return closed-form LOO predictions at fixed hyperparameters.
 
@@ -1332,6 +1493,7 @@ class GaussianProcessRegression:
         )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 2", relation="background")
 def _select_restart(
     candidates: Sequence[tuple[float, Vector, bool]], noise: float
 ) -> tuple[float, Vector, bool]:
@@ -1358,6 +1520,7 @@ def _select_restart(
     return best
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
 def _objective_noise(
     points: Sequence[Vector],
     theta: Vector,
@@ -1404,6 +1567,9 @@ def _objective_noise(
     return max(floor, kappa * 2.0**-52 * (len(points) + abs(value)))
 
 
+@_equation("EQ-LINALG-011")
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
 def _condition_number_from_precision(
     rows: Sequence[Sequence[float]], precision: Matrix
 ) -> float:
@@ -1425,6 +1591,8 @@ def _condition_number_from_precision(
     return norm_k * norm_inverse
 
 
+@_equation("EQ-SUR-GP-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 2.6 and 3.1", relation="background")
 def _condition_number(
     rows: Sequence[Sequence[float]], lower: Sequence[Sequence[float]]
 ) -> float:
@@ -1452,6 +1620,30 @@ def _condition_number(
     return norm_k * norm_inverse
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-004")
+@_equation("EQ-SUR-GP-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1; Section 16.7, Eq. (16.69)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the quasi-Newton and box-projection optimization background. The "
+        "GP marginal likelihood has separate attribution."
+    ),
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1; Section 5.4.1, Eqs. (5.8)-(5.9)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Cholesky regression calculation and GP evidence objective "
+        "and derivatives."
+    ),
+)
 def fit_gaussian_process(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1842,6 +2034,19 @@ def fit_gaussian_process(
     return fitted
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SUR-GP-003")
+@_equation("EQ-SUR-GP-004")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1; Section 5.4.1, Eq. (5.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the model-output GP fit. The training design drawn from the "
+        "input law is local to this wrapper."
+    ),
+)
 def fit_gaussian_process_to_model(
     model: ProbabilisticModel,
     quantity: str | None = None,
@@ -1932,6 +2137,11 @@ class GaussianProcessFactory:
     regularization: GaussianProcessRegularization | None = None
     seed: int | RandomStream | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the kernel, nugget, and restart count.
 
@@ -1954,6 +2164,8 @@ class GaussianProcessFactory:
         ):
             raise ValueError("restarts must be a positive integer")
 
+    @_equation("EQ-SUR-GP-004")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
     def __call__(
         self,
         points: Sequence[Sequence[float]],

@@ -9,6 +9,8 @@ from __future__ import annotations
 import math
 import sys
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 #: The Euler-Mascheroni constant ``gamma = lim_(n->inf) (1 + 1/2 + ... + 1/n
@@ -36,6 +38,7 @@ _TRIGAMMA_COEFFICIENTS = (
 )
 
 
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _validated_positive(value: object, *, name: str) -> float:
     """Return a finite positive float or raise.
 
@@ -60,6 +63,7 @@ def _validated_positive(value: object, *, name: str) -> float:
     return checked
 
 
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def _even_power_series(coefficients: tuple[float, ...], inverse_square: float) -> float:
     """Return ``sum_k c_k u^k`` for ``u = x^-2`` by Horner's rule (``k >= 1``).
 
@@ -80,6 +84,17 @@ def _even_power_series(coefficients: tuple[float, ...], inverse_square: float) -
     return total
 
 
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Sections 5.5(i) and 5.11(i), Eqs. (5.5.2), (5.11.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the digamma recurrence and the Bernoulli asymptotic expansion, "
+        "which can be evaluated after cancelling the leading logarithm."
+    ),
+)
 def log_minus_digamma(x: float) -> float:
     """Return ``log x - psi(x)`` without cancellation for large ``x``.
 
@@ -112,6 +127,14 @@ def log_minus_digamma(x: float) -> float:
     )
 
 
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.2.2, 5.5.2 and 5.11.2",
+    review="equation_read",
+    relation="background",
+    note="Definition, shift recurrence and asymptotic form.",
+)
 def digamma(x: float) -> float:
     """Return ``psi(x) = d/dx log Gamma(x)`` for ``x > 0``.
 
@@ -144,6 +167,14 @@ def digamma(x: float) -> float:
     return math.log(value) - log_minus_digamma(value) - shift
 
 
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.15.5 and 5.15.8",
+    review="equation_read",
+    relation="background",
+    note="Shift recurrence and asymptotic form.",
+)
 def trigamma(x: float) -> float:
     """Return ``psi'(x)`` for ``x > 0``.
 

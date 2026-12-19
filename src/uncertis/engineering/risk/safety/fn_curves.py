@@ -27,6 +27,8 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.safety.event_tree import EventTree
 
@@ -49,6 +51,11 @@ class FNCriterion:
     slope: float = 1.0
     anchor_consequence: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -69,6 +76,8 @@ class FNCriterion:
         object.__setattr__(self, "slope", a)
         object.__setattr__(self, "anchor_consequence", n0)
 
+    @_equation("EQ-RISK-FN-002")
+    @_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
     def __call__(self, consequence: float) -> float:
         """Return ``F_c(N)``.
 
@@ -131,6 +140,8 @@ class FNCurve:
     max_ratio: float
     compliant: bool | None
 
+    @_equation("EQ-RISK-FN-001")
+    @_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
     def frequency(self, consequence: float) -> float:
         """Return ``F(N)`` for any ``N > 0``.
 
@@ -152,6 +163,7 @@ class FNCurve:
                 return point.frequency
         return 0.0
 
+    @_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
     def exceedances(self) -> tuple[FNPoint, ...]:
         """Return the steps whose frequency exceeds the criterion.
 
@@ -164,6 +176,9 @@ class FNCurve:
         )
 
 
+@_equation("EQ-RISK-FN-001")
+@_equation("EQ-RISK-FN-002")
+@_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
 def fn_curve(
     scenarios: Iterable[tuple[float, float]],
     criterion: FNCriterion | Callable[[float], float] | None = None,
@@ -224,6 +239,10 @@ def fn_curve(
     return FNCurve(tuple(points), expected, worst, worst <= 1.0)
 
 
+@_equation("EQ-RISK-ET-001")
+@_equation("EQ-RISK-FN-001")
+@_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
+@_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
 def fn_curve_from_event_trees(
     trees: Iterable[EventTree],
     criterion: FNCriterion | Callable[[float], float] | None = None,

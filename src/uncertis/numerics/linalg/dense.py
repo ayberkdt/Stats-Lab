@@ -12,12 +12,19 @@ from collections.abc import Iterable, Sequence, Sized
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 Vector = tuple[float, ...]
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def as_vector(values: Iterable[object], *, name: str = "vector") -> Vector:
     """Materialize and validate a finite real vector.
 
@@ -47,6 +54,17 @@ def as_vector(values: Iterable[object], *, name: str = "vector") -> Vector:
     )
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Chapter 1",
+    review="pending",
+    relation="background",
+    note=(
+        "The book defines matrices but supplies no matching input"
+        " materialization, finite-value or rectangular-shape validation"
+        " algorithm."
+    ),
+)
 def as_matrix(
     values: Iterable[Iterable[object]],
     *,
@@ -88,6 +106,16 @@ def as_matrix(
     return rows
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, p. 159",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying symmetry identity. Averaging entries and "
+        "rejecting large asymmetry are library procedures."
+    ),
+)
 def symmetrize(
     values: Iterable[Iterable[object]],
     *,
@@ -128,6 +156,16 @@ def symmetrize(
     return tuple(rows)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.1, p. 64",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses columns of the identity as coordinate vectors. Matrix allocation "
+        "and size validation are local."
+    ),
+)
 def identity(size: int) -> Matrix:
     """Return the ``size`` by ``size`` identity matrix.
 
@@ -152,6 +190,16 @@ def identity(size: int) -> Matrix:
     )
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, pp. 2-13",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses interchange of row and column indices for transposition. The "
+        "rectangular materialization is local."
+    ),
+)
 def transpose(matrix: Matrix) -> Matrix:
     """Return the transpose of a rectangular matrix.
 
@@ -168,6 +216,16 @@ def transpose(matrix: Matrix) -> Matrix:
     return tuple(zip(*matrix, strict=True))
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.1, Algorithm 1.1.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Euclidean sum of coordinate products. The implementation's "
+        "compensated accumulator is separate."
+    ),
+)
 def dot(left: Vector, right: Vector) -> float:
     """Return the compensated Euclidean inner product.
 
@@ -205,6 +263,7 @@ def dot(left: Vector, right: Vector) -> float:
     return total
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _scaled_dot(left: Vector, right: Vector) -> float:
     """Return the inner product of finite vectors whose terms overflow.
 
@@ -237,6 +296,16 @@ def _scaled_dot(left: Vector, right: Vector) -> float:
     return total
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.2, pp. 68-71",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the Euclidean norm. The code's scaling or standard library "
+        "call determines intermediate-overflow behavior."
+    ),
+)
 def norm(vector: Vector) -> float:
     """Return the Euclidean norm without intermediate overflow.
 
@@ -253,6 +322,13 @@ def norm(vector: Vector) -> float:
     return math.hypot(*vector)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, Algorithms 1.1.3-1.1.4",
+    review="equation_read",
+    relation="background",
+    note="Gives dot-product and scaled-column-add matrix-vector formulations.",
+)
 def matvec(matrix: Matrix, vector: Vector) -> Vector:
     """Multiply a matrix by a compatible vector.
 
@@ -273,6 +349,16 @@ def matvec(matrix: Matrix, vector: Vector) -> Vector:
     return tuple(dot(row, vector) for row in matrix)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, pp. 2-13",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives matrix-multiplication formulas and loop arrangements for a "
+        "compatible pair."
+    ),
+)
 def matmul(left: Matrix, right: Matrix) -> Matrix:
     """Multiply two compatible matrices.
 
@@ -296,6 +382,16 @@ def matmul(left: Matrix, right: Matrix) -> Matrix:
     return tuple(tuple(dot(row, column) for column in columns) for row in left)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, pp. 2-13",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the outer product as pairwise products, and uses it to express "
+        "matrix multiplication."
+    ),
+)
 def outer(left: Vector, right: Vector) -> Matrix:
     """Return the outer product ``x y'``.
 
@@ -313,6 +409,16 @@ def outer(left: Vector, right: Vector) -> Matrix:
     return tuple(tuple(a * b for b in right) for a in left)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.1, Algorithm 1.1.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the scaled-add vector primitive. The function applies it "
+        "entrywise over equal-shaped matrices."
+    ),
+)
 def add(left: Matrix, right: Matrix, *, scale: float = 1.0) -> Matrix:
     """Return ``left + scale * right`` for equally shaped matrices.
 
@@ -341,6 +447,16 @@ def add(left: Matrix, right: Matrix, *, scale: float = 1.0) -> Matrix:
     )
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, pp. 2-13",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses scalar multiplication of entries in basic matrix and vector "
+        "arithmetic."
+    ),
+)
 def scale_matrix(matrix: Matrix, factor: float) -> Matrix:
     """Multiply every matrix entry by a finite scalar.
 
@@ -358,6 +474,18 @@ def scale_matrix(matrix: Matrix, factor: float) -> Matrix:
     return tuple(tuple(factor * value for value in row) for row in matrix)
 
 
+@_equation("EQ-LINALG-007")
+@_source("REF-BISHOP-2006", where="Section 3.3", relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1, pp. 2-13",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the products used in the congruence. Propagating statistical "
+        "covariances is a separate result."
+    ),
+)
 def sandwich(design: Matrix, covariance: Matrix) -> Matrix:
     """Return the congruence ``H S H'`` used for linear covariance propagation.
 
@@ -394,6 +522,17 @@ SYMMETRY_ASYMMETRIC_MESSAGE = (
 """Message of the refusal of an asymmetric matrix (same on every backend)."""
 
 
+@_equation("EQ-LINALG-FACT-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, p. 159",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the symmetry identity that motivates checking paired entries. "
+        "The floating tolerance policy is local."
+    ),
+)
 def check_symmetric(matrix: Matrix, tolerance: float) -> None:
     """Refuse a matrix whose mirror entries differ by more than a tolerance.
 
@@ -466,6 +605,7 @@ class ScaledResidual:
 _RESIDUAL_NORMS = ("inf", "1", "fro")
 
 
+@_equation("EQ-LINALG-FACT-001")
 def _vector_norm(values: Vector, kind: str) -> float:
     """Return the vector norm ``kind`` (``"inf"``, ``"1"`` or Euclidean).
 
@@ -480,6 +620,7 @@ def _vector_norm(values: Vector, kind: str) -> float:
     return math.hypot(*values)
 
 
+@_equation("EQ-LINALG-FACT-001")
 def _matrix_norm(matrix: Matrix, kind: str) -> float:
     """Return the matrix norm compatible with the vector norm ``kind``.
 
@@ -501,6 +642,7 @@ def _matrix_norm(matrix: Matrix, kind: str) -> float:
     return math.hypot(*(value for row in matrix for value in row))
 
 
+@_equation("EQ-LINALG-FACT-001")
 def scaled_residual(
     matrix: Matrix,
     solution: Vector,
@@ -582,6 +724,7 @@ def scaled_residual(
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _require_square_rows(matrix: Matrix, size: int, name: str) -> None:
     """Refuse a matrix with a row whose length differs from the row count.
 
@@ -604,6 +747,7 @@ def _require_square_rows(matrix: Matrix, size: int, name: str) -> None:
             raise ValueError(f"{name} must be square")
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _require_vector_length(vector: Sized, size: int, name: str) -> None:
     """Refuse a right-hand side whose length differs from the system size.
 
@@ -623,6 +767,18 @@ def _require_vector_length(vector: Sized, size: int, name: str) -> None:
         raise ValueError(f"{name} must have length {size}")
 
 
+@_equation("EQ-LINALG-001")
+@_equation("EQ-LINALG-FACT-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the lower triangular factorization of a symmetric positive "
+        "definite matrix."
+    ),
+)
 def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matrix:
     """Return the lower Cholesky factor of a positive-definite matrix.
 
@@ -678,6 +834,18 @@ def cholesky(matrix: Matrix, *, symmetry_tolerance: float | None = None) -> Matr
     )
 
 
+@_equation("EQ-LINALG-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2.8, Theorem 4.2.8, pp. 167-169",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives positive-semidefinite zero-pivot structure. The book treats "
+        "symmetric pivoting and does not establish the library's tolerance "
+        "handling."
+    ),
+)
 def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix:
     """Return a lower square root of a positive-semidefinite matrix.
 
@@ -741,6 +909,7 @@ def cholesky_semidefinite(matrix: Matrix, *, tolerance: float = 1e-12) -> Matrix
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _product_sum(coefficients: Sequence[float], values: Sequence[float]) -> float:
     """Return the exactly rounded sum of ``c_j v_j`` for a triangular solve.
 
@@ -770,6 +939,7 @@ def _product_sum(coefficients: Sequence[float], values: Sequence[float]) -> floa
     return _product_sum_at_the_range_edge(coefficients, values)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _product_sum_at_the_range_edge(
     coefficients: Sequence[float], values: Sequence[float]
 ) -> float:
@@ -815,6 +985,14 @@ def _product_sum_at_the_range_edge(
     return dot(tuple(finite_coefficients), tuple(finite_values))
 
 
+@_equation("EQ-LINALG-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 3.1, Algorithm 3.1.1",
+    review="equation_read",
+    relation="background",
+    note="Gives row-oriented forward substitution for a lower triangular system.",
+)
 def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``L x = b`` by forward substitution.
 
@@ -855,6 +1033,14 @@ def solve_lower(lower: Matrix, right_hand_side: Vector) -> Vector:
     return tuple(solution)
 
 
+@_equation("EQ-LINALG-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 3.1, Algorithm 3.1.2",
+    review="equation_read",
+    relation="background",
+    note="Gives row-oriented back substitution for an upper triangular system.",
+)
 def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``U x = b`` by back substitution.
 
@@ -900,6 +1086,18 @@ def solve_upper(upper: Matrix, right_hand_side: Vector) -> Vector:
     return tuple(solution)
 
 
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1, Algorithms 3.1.1-3.1.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives factorization and substitution steps for solving via the lower "
+        "factor and its transpose."
+    ),
+)
 def cholesky_solve(lower: Matrix, right_hand_side: Vector) -> Vector:
     """Solve ``L L' x = b`` from a precomputed Cholesky factor.
 
@@ -920,6 +1118,20 @@ def cholesky_solve(lower: Matrix, right_hand_side: Vector) -> Vector:
     return solve_upper(transpose(lower), solve_lower(lower, right_hand_side))
 
 
+@_equation("EQ-LINALG-001")
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_equation("EQ-LINALG-FACT-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1, Algorithms 3.1.1-3.1.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the positive-definite factorization and its two triangular "
+        "solves."
+    ),
+)
 def solve_spd(
     matrix: Matrix,
     right_hand_side: Vector,
@@ -953,6 +1165,20 @@ def solve_spd(
     )
 
 
+@_equation("EQ-LINALG-001")
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_equation("EQ-LINALG-011")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1, Algorithms 3.1.1-3.1.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the factors and triangular inverse applications to the "
+        "identity's columns."
+    ),
+)
 def inverse_spd(matrix: Matrix) -> Matrix:
     """Invert a symmetric positive-definite matrix by Cholesky solves.
 
@@ -975,6 +1201,10 @@ def inverse_spd(matrix: Matrix) -> Matrix:
     return _inverse_from_cholesky(cholesky(matrix))
 
 
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_equation("EQ-LINALG-011")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 3.1 and 4.2", relation="background")
 def _inverse_from_cholesky(lower: Matrix) -> Matrix:
     """Return ``(L L')^-1`` from a lower Cholesky factor by unit-vector solves.
 
@@ -1016,6 +1246,7 @@ def _inverse_from_cholesky(lower: Matrix) -> Matrix:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _unit_solve_is_sparse_exact(lower: Matrix) -> bool:
     """Return whether unit-vector forward solves may skip their leading zeros.
 
@@ -1044,6 +1275,10 @@ def _unit_solve_is_sparse_exact(lower: Matrix) -> bool:
     return True
 
 
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_equation("EQ-LINALG-011")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 3.1 and 4.2", relation="background")
 def _inverse_from_cholesky_reference(lower: Matrix) -> Matrix:
     """Return ``(L L')^-1`` by one full forward/back solve per unit vector.
 
@@ -1074,6 +1309,17 @@ def _inverse_from_cholesky_reference(lower: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-LINALG-006")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Cholesky factor whose positive diagonal contributes twice "
+        "its log sum to the log determinant."
+    ),
+)
 def log_det_spd(matrix: Matrix) -> float:
     """Return ``log det A`` for a symmetric positive-definite matrix.
 
@@ -1097,6 +1343,17 @@ def log_det_spd(matrix: Matrix) -> float:
     return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
 
 
+@_equation("EQ-LINALG-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 3.4, Algorithm 3.4.1; Section 3.1, Algorithms 3.1.1-3.1.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives Gaussian elimination with partial pivoting and the follow-up "
+        "triangular solves."
+    ),
+)
 def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
     """Solve a general square system by Gaussian elimination with pivoting.
 
@@ -1125,6 +1382,8 @@ def lu_solve(matrix: Matrix, right_hand_side: Vector) -> Vector:
     return _lu_solve_with_floor(matrix, right_hand_side, 0.0)
 
 
+@_equation("EQ-LINALG-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vector:
     """Solve a system built from probabilities with an absolute pivot floor.
 
@@ -1165,6 +1424,8 @@ def lu_solve_probability_scale(matrix: Matrix, right_hand_side: Vector) -> Vecto
     return _lu_solve_with_floor(matrix, right_hand_side, 1.0)
 
 
+@_equation("EQ-LINALG-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _lu_solve_with_floor(
     matrix: Matrix, right_hand_side: Vector, floor: float
 ) -> Vector:
@@ -1216,6 +1477,9 @@ def _lu_solve_with_floor(
     return solve_upper(upper, tuple(row[size] for row in work))
 
 
+@_equation("EQ-LINALG-004")
+@_equation("EQ-LINALG-008")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _lu_diagonal(matrix: Matrix) -> tuple[Vector, int] | None:
     """Return the ``U`` diagonal and row-swap count of ``PA = LU``.
 
@@ -1265,6 +1529,18 @@ def _lu_diagonal(matrix: Matrix) -> tuple[Vector, int] | None:
     return tuple(diagonal), swaps
 
 
+@_equation("EQ-LINALG-008")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 3.2 and 3.4, Theorem 3.2.1 and Algorithm 3.4.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the triangular determinant product and the pivoting "
+        "factorization; the permutation contributes its sign."
+    ),
+)
+@_source("REF-STRANG-2016", where="Chapter 5", relation="background")
 def determinant(matrix: Matrix) -> float:
     """Return ``det A`` from a partial-pivot LU factorization.
 
@@ -1294,6 +1570,17 @@ def determinant(matrix: Matrix) -> float:
     return (-1.0 if swaps % 2 else 1.0) * math.prod(diagonal)
 
 
+@_equation("EQ-LINALG-008")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 3.2 and 3.4, Theorem 3.2.1 and Algorithm 3.4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the product of the upper-triangular pivots up to permutation "
+        "sign. Summation of log absolute pivots follows algebraically."
+    ),
+)
 def log_abs_determinant(matrix: Matrix) -> float:
     """Return ``log |det A|`` from a partial-pivot LU factorization.
 
@@ -1324,6 +1611,7 @@ def log_abs_determinant(matrix: Matrix) -> float:
     return math.fsum(math.log(abs(value)) for value in diagonal)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
 def _scale_exponent(matrix: Matrix) -> int:
     """Return ``e`` so that ``2^-e`` times the matrix has largest entry in [1/2, 1).
 
@@ -1342,6 +1630,17 @@ def _scale_exponent(matrix: Matrix) -> int:
     return math.frexp(largest)[1] if largest > 0.0 else 0
 
 
+@_equation("EQ-LINALG-005")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.5, Algorithm 8.5.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives cyclic Jacobi sweeps with orthogonal plane rotations for "
+        "symmetric matrices."
+    ),
+)
 def symmetric_eigen(
     matrix: Matrix, *, tolerance: float = 1e-14, max_sweeps: int = 100
 ) -> tuple[Vector, Matrix]:
@@ -1425,6 +1724,16 @@ def symmetric_eigen(
     return values, vectors
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, p. 159; Section 1.1, Algorithms 1.1.1 and 1.1.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Combines a matrix-vector product with an inner product and matches the "
+        "quadratic expression used to define positive definiteness."
+    ),
+)
 def quadratic_form(matrix: Matrix, vector: Vector) -> float:
     """Return ``x' A x``.
 

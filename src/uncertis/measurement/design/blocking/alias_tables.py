@@ -41,6 +41,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.design.blocking.incomplete_blocks import (
     BibdParameters,
@@ -61,6 +63,12 @@ from uncertis.measurement.design.factorial.two_level import (
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-040")
+@_source(
+    "REF-NIST-SEMATECH-SONOLUMINESCENT",
+    where="Sections 5.6.2.1",
+    relation="background",
+)
 def nist_label(word: str) -> str:
     """Return the handbook label of an effect word, for example ``"27"``.
 
@@ -88,6 +96,12 @@ def nist_label(word: str) -> str:
     return "".join(str(LETTERS.index(c) + 1) for c in canon)
 
 
+@_equation("EQ-MEAS-DOE-040")
+@_source(
+    "REF-NIST-SEMATECH-SONOLUMINESCENT",
+    where="Sections 5.6.2.1",
+    relation="background",
+)
 def word_from_nist_label(label: str) -> str:
     """Return the library word of a handbook label, for example ``"BG"``.
 
@@ -139,6 +153,7 @@ class AliasedEffect:
     effect: float
     coefficient: float
 
+    @_equation("EQ-MEAS-DOE-040")
     def labels(self) -> tuple[str, ...]:
         """Return the handbook labels of the words.
 
@@ -172,6 +187,7 @@ class AliasEffectTable:
     effects: tuple[AliasedEffect, ...]
     residual_sd: tuple[float, ...]
 
+    @_equation("EQ-MEAS-DOE-041")
     def rank_of(self, word: str) -> int:
         """Return the zero-based rank of the alias set that contains ``word``.
 
@@ -194,6 +210,7 @@ class AliasEffectTable:
                 return i
         raise ValueError(f"no listed alias set contains {word!r}")
 
+    @_equation("EQ-MEAS-DOE-041")
     def effect_of(self, word: str) -> float:
         """Return the effect estimated from the column of ``word``.
 
@@ -215,6 +232,12 @@ class AliasEffectTable:
         return dict(row.estimates)[target]
 
 
+@_equation("EQ-MEAS-DOE-041")
+@_source(
+    "REF-NIST-SEMATECH-SONOLUMINESCENT",
+    where="Sections 5.6.2.6 and 5.6.2.8",
+    relation="background",
+)
 def alias_effect_table(
     design: FractionalFactorial, response: Sequence[float], max_order: int = 3
 ) -> AliasEffectTable:
@@ -283,6 +306,7 @@ def alias_effect_table(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-042")
 def _word_key(word: str) -> tuple[int, int, str]:
     """Return the sort key of a word.
 
@@ -303,6 +327,7 @@ def _word_key(word: str) -> tuple[int, int, str]:
     return (1, len(word), word)
 
 
+@_equation("EQ-MEAS-DOE-042")
 def empirical_alias_sets(
     rows: Sequence[Sequence[float]],
     factors: str,
@@ -379,6 +404,8 @@ class FoldoverAliasing:
     max_order: int
 
 
+@_equation("EQ-MEAS-DOE-042")
+@_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 def foldover_aliasing(
     design: FractionalFactorial,
     columns: Sequence[str] | None = None,
@@ -474,6 +501,7 @@ def foldover_aliasing(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-043")
 def interblock_weights(
     parameters: BibdParameters, sigma2: float, sigma_b2: float
 ) -> tuple[float, float]:
@@ -513,6 +541,7 @@ def interblock_weights(
     return w_intra, w_inter
 
 
+@_equation("EQ-MEAS-DOE-044")
 def combined_contrast_variance(
     parameters: BibdParameters, sigma2: float, sigma_b2: float
 ) -> float:
@@ -586,6 +615,8 @@ class InterblockFit:
     df_inter: int
 
 
+@_equation("EQ-MEAS-DOE-043")
+@_equation("EQ-MEAS-DOE-044")
 def interblock_analysis(
     blocks: Sequence[Sequence[object]],
     response: Sequence[Sequence[float]],

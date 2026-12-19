@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-TRC-002")
+@_equation("EQ-MEAS-TRC-006")
 def two_sided_exceedance(mean: float, sd: float, tolerance: float) -> float:
     """Return ``P(|Y| > tolerance)`` for ``Y ~ N(mean, sd^2)``.
 

@@ -54,6 +54,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.measurement.calibration.calibration import ols_line
@@ -76,6 +78,7 @@ from uncertis.stats.inference.testing.sampling_distributions import (
 _STANDARD = NormalDist()
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _reals(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a tuple of finite reals.
 
@@ -93,6 +96,7 @@ def _reals(values: Sequence[float], name: str) -> tuple[float, ...]:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _positive(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a tuple of finite positive reals.
 
@@ -116,6 +120,7 @@ def _positive(values: Sequence[float], name: str) -> tuple[float, ...]:
     return out
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _check_level(level: float) -> float:
     """Return a coverage level strictly inside ``(0, 1)``.
 
@@ -169,6 +174,10 @@ class InformationCriteria:
     bic: float
 
 
+@_equation("EQ-MEAS-CAL-006")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-HURVICH-TSAI-1989", where=None, relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def information_criteria(
     chi_square: float, n_observations: int, n_parameters: int
 ) -> InformationCriteria:
@@ -205,6 +214,7 @@ def information_criteria(
     return InformationCriteria(c2, n, k, aic, aicc, c2 + k * math.log(n))
 
 
+@_equation("EQ-MEAS-CAL-006")
 def chi_square_from_rmsr(rmsr: float, n_observations: int, n_parameters: int) -> float:
     """Return ``chi^2 = RMSR^2 (N - k)`` from a root-mean-square residual.
 
@@ -251,6 +261,7 @@ class ClosedCurveArea:
     orientation: str
 
 
+@_equation("EQ-MEAS-CAL-007")
 def _orient(signed: float) -> ClosedCurveArea:
     """Wrap a signed area with its orientation.
 
@@ -273,6 +284,7 @@ def _orient(signed: float) -> ClosedCurveArea:
     return ClosedCurveArea(signed, abs(signed), name)
 
 
+@_equation("EQ-MEAS-CAL-007")
 def _binary_exponent(values: Sequence[float]) -> int:
     """Return ``e`` such that the largest magnitude lies in ``[2^(e-1), 2^e)``.
 
@@ -291,6 +303,7 @@ def _binary_exponent(values: Sequence[float]) -> int:
     return math.frexp(top)[1] if top > 0.0 else 0
 
 
+@_equation("EQ-MEAS-CAL-007")
 def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
     """Return the shoelace area of a closed polygon with its orientation.
 
@@ -343,6 +356,7 @@ def polygon_area(points: Sequence[tuple[float, float]]) -> ClosedCurveArea:
     return _orient(signed)
 
 
+@_equation("EQ-MEAS-CAL-007")
 def fourier_curve_area(
     x_cos: Sequence[float],
     x_sin: Sequence[float],
@@ -414,6 +428,7 @@ class ProportionalEIVFit:
     fitted_response: tuple[float, ...]
     u_slope: float
 
+    @_equation("EQ-MEAS-CAL-008")
     def predict(self, response: float) -> float:
         """Return the first coordinate for a new response, ``beta r``.
 
@@ -438,6 +453,7 @@ _NO_POSITIVE_RATIO = (
 )
 
 
+@_equation("EQ-MEAS-CAL-008")
 def _eiv_objective(
     beta: float,
     x: Sequence[float],
@@ -467,6 +483,7 @@ def _eiv_objective(
     )
 
 
+@_equation("EQ-MEAS-CAL-008")
 def _eiv_derivative(
     beta: float,
     x: Sequence[float],
@@ -498,6 +515,7 @@ def _eiv_derivative(
     return math.fsum(terms)
 
 
+@_equation("EQ-MEAS-CAL-008")
 def _eiv_slope(
     x: Sequence[float],
     ux: Sequence[float],
@@ -561,6 +579,18 @@ def _eiv_slope(
     return best[1]
 
 
+@_equation("EQ-MEAS-CAL-008")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E32, pp. 86-87",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian errors in both coordinates and latent true responses in "
+        "a weighted calibration criterion. Restricting the model to a "
+        "proportional line is local."
+    ),
+)
 def proportional_eiv_fit(
     x: Sequence[float],
     u_x: Sequence[float],
@@ -691,6 +721,18 @@ class SlopeMonteCarlo:
     monte_carlo_se: float
 
 
+@_equation("EQ-MEAS-CAL-008")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E32, p. 87, steps 1-3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives parametric simulation around latent responses, with refitting. "
+        "Its quadratic calibration and multiple error components differ from "
+        "the proportional model."
+    ),
+)
 def proportional_eiv_monte_carlo(
     fit: ProportionalEIVFit,
     u_x: Sequence[float],
@@ -791,6 +833,18 @@ class CoefficientTest:
     p_value: float
 
 
+@_equation("EQ-MEAS-CAL-009")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section H.3",
+    review="pending",
+    relation="background",
+    note=(
+        "Annex H.3.2 treats least-squares fitting of a straight line; a"
+        " matching set of arbitrary-degree coefficient tests was not"
+        " located."
+    ),
+)
 def polynomial_coefficient_tests(
     fit: PolynomialCalibration,
 ) -> tuple[CoefficientTest, ...]:
@@ -843,6 +897,7 @@ class NestedFTest:
     p_value: float
 
 
+@_equation("EQ-MEAS-CAL-009")
 def polynomial_degree_tests(
     x: Sequence[float],
     z: Sequence[float],
@@ -892,6 +947,8 @@ def polynomial_degree_tests(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-009")
+@_source("REF-BRENT-1973", where=None, relation="background")
 def real_polynomial_roots(coefficients: Sequence[float]) -> tuple[float, ...]:
     """Return the real roots of ``sum_k c_k t^k`` in ascending order.
 
@@ -1021,6 +1078,7 @@ class CalibrationInversionError(ValueError):
 
     """
 
+    @_equation("EQ-MEAS-CAL-009")
     def __init__(self, message: str, roots: tuple[float, ...]) -> None:
         """Store the message and the roots.
 
@@ -1036,6 +1094,7 @@ class CalibrationInversionError(ValueError):
         self.roots = roots
 
 
+@_equation("EQ-MEAS-CAL-009")
 def invert_polynomial_in_range(
     fit: PolynomialCalibration,
     indication: float,
@@ -1109,6 +1168,17 @@ class PoissonJeffreysPosterior:
     level: float
 
 
+@_equation("EQ-MEAS-CAL-010")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E25, pp. 75-76",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Derives the Gamma posterior with shape equal to total count plus one "
+        "half and rate equal to the number of Poisson observations."
+    ),
+)
 def poisson_jeffreys_posterior(
     values: Sequence[int],
     frequencies: Sequence[int],
@@ -1182,6 +1252,7 @@ class PoissonGoodnessOfFit:
     expected: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-CAL-010")
 def poisson_goodness_of_fit(
     values: Sequence[int],
     frequencies: Sequence[int],
@@ -1269,6 +1340,8 @@ def poisson_goodness_of_fit(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-011")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def _log1pexp(z: float) -> float:
     """Return ``log(1 + exp(z))`` without overflow.
 
@@ -1287,6 +1360,8 @@ def _log1pexp(z: float) -> float:
     return math.log1p(math.exp(z))
 
 
+@_equation("EQ-MEAS-CAL-011")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def _logistic_loglik(z: Sequence[float], y: Sequence[int]) -> float:
     """Return the Bernoulli log-likelihood at linear predictors ``z``.
 
@@ -1304,6 +1379,8 @@ def _logistic_loglik(z: Sequence[float], y: Sequence[int]) -> float:
     return math.fsum(yi * zi - _log1pexp(zi) for zi, yi in zip(z, y, strict=True))
 
 
+@_equation("EQ-MEAS-CAL-011")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def _logistic_newton(
     x: Sequence[float],
     y: Sequence[int],
@@ -1359,6 +1436,7 @@ def _logistic_newton(
     return a, b, (nan, nan, nan), False
 
 
+@_equation("EQ-MEAS-CAL-011")
 def _chi_square_quantile_1(probability: float) -> float:
     """Return the chi-square quantile with one degree of freedom.
 
@@ -1428,6 +1506,7 @@ class ExactRatioBootstrap:
     undefined_probability: float
 
     @property
+    @_equation("EQ-MEAS-CAL-011")
     def total(self) -> float:
         """Return the probability mass carried by ``values``.
 
@@ -1437,6 +1516,7 @@ class ExactRatioBootstrap:
         """
         return math.fsum(self.probabilities)
 
+    @_equation("EQ-MEAS-CAL-011")
     def quantile(self, probability: float) -> float:
         """Return the smallest value whose cumulative probability reaches ``p``.
 
@@ -1458,6 +1538,7 @@ class ExactRatioBootstrap:
                 return v
         return self.values[-1]
 
+    @_equation("EQ-MEAS-CAL-011")
     def robust_sd(self) -> float:
         """Return ``1.4826 * MAD`` about the weighted median.
 
@@ -1480,6 +1561,7 @@ class ExactRatioBootstrap:
                 return 1.4826 * d
         return 1.4826 * dev[-1][0]
 
+    @_equation("EQ-MEAS-CAL-011")
     def probability_between(self, lower: float, upper: float) -> float:
         """Return the probability that the ratio lies in ``[lower, upper]``.
 
@@ -1532,6 +1614,9 @@ class LogisticRatioFit:
     x: tuple[float, ...]
     y: tuple[int, ...]
 
+    @_equation("EQ-MEAS-CAL-011")
+    @_equation("EQ-MEAS-DET-003")
+    @_source("REF-FIELLER-1954", where=None, relation="background")
     def fieller(self, level: float = 0.95) -> FiellerSet:
         """Return Fieller's set for the ratio at a normal quantile.
 
@@ -1552,6 +1637,7 @@ class LogisticRatioFit:
         v_aa, v_ab, v_bb = self.covariance
         return fieller_set(-self.intercept, self.slope, v_aa, v_bb, -v_ab, t)
 
+    @_equation("EQ-MEAS-CAL-011")
     def constant_model_log_likelihood(self) -> float:
         """Return the log-likelihood of the model with no covariate.
 
@@ -1567,6 +1653,7 @@ class LogisticRatioFit:
             return 0.0
         return k * math.log(k / n) + (n - k) * math.log1p(-k / n)
 
+    @_equation("EQ-MEAS-CAL-011")
     def profile_drop(self, ratio: float) -> float:
         """Return the log-likelihood drop when the ratio is fixed.
 
@@ -1602,6 +1689,7 @@ class LogisticRatioFit:
         best = _logistic_loglik([b * di for di in d], self.y)
         return max(self.log_likelihood - best, 0.0)
 
+    @_equation("EQ-MEAS-CAL-011")
     def profile_set(
         self,
         level: float = 0.95,
@@ -1631,6 +1719,8 @@ class LogisticRatioFit:
         top = max((self.profile_drop(r) for r in scan), default=0.0)
         return ProfileRatioSet(limit >= crit, p, crit, limit, top)
 
+    @_equation("EQ-MEAS-CAL-011")
+    @_source("REF-EFRON-1979", where=None, relation="background")
     def exact_bootstrap(self, *, max_points: int = 16) -> ExactRatioBootstrap:
         """Enumerate the parametric bootstrap over all outcome patterns.
 
@@ -1679,6 +1769,9 @@ class LogisticRatioFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-011")
+@_source("REF-FIELLER-1954", where=None, relation="background")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
 def logistic_ratio_fit(x: Sequence[float], y: Sequence[int]) -> LogisticRatioFit:
     """Fit a logistic regression and report the ratio ``-a / b``.
 
@@ -1790,6 +1883,17 @@ class BootstrapSummary:
     skipped: int
 
 
+@_source("REF-EFRON-1979", where=None, relation="background")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E16, pp. 56-57",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Resamples paired observations with replacement and refits each "
+        "bootstrap sample. The example uses the Deming slope."
+    ),
+)
 def bootstrap_pairs(
     statistic: Callable[[Sequence[float], Sequence[float]], float],
     x: Sequence[float],
@@ -1854,6 +1958,27 @@ def bootstrap_pairs(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies linear interpolation for the two quartiles. Section 4 "
+        "explicitly excludes boxplot conventions from its comparison and is not "
+        "evidence for the fence multiplier."
+    ),
+)
+@_source(
+    "REF-POSSOLO-2015",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "E18 Exhibit 30 shows boxplots, but the text does not give this "
+        "interpolated-quartile and outlier-fence algorithm."
+    ),
+)
 def boxplot_rule(
     values: Sequence[float], whisker: float = 1.5
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -1912,6 +2037,7 @@ class GuentherPossoloFit:
     ratio_dof: float
     converged: bool
 
+    @_equation("EQ-MEAS-CAL-012")
     def amount_fraction(self, ratio: float) -> float:
         """Return ``b_0 + b_1 ratio`` for a measured ratio.
 
@@ -1928,6 +2054,18 @@ class GuentherPossoloFit:
         return self.intercept + self.slope * require_finite_real(ratio, name="ratio")
 
 
+@_equation("EQ-MEAS-CAL-012")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E18, p. 62, criterion S",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Gaussian amount term and the Student-t ratio term as "
+        "functions of the latent true ratios. The optimizer is an "
+        "implementation choice."
+    ),
+)
 def guenther_possolo_fit(
     amounts: Sequence[float],
     u_amounts: Sequence[float],
@@ -2048,6 +2186,18 @@ class GuentherPossoloMonteCarlo:
     unconverged_refits: int = 0
 
 
+@_equation("EQ-MEAS-CAL-012")
+@_source(
+    "REF-POSSOLO-2015",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Example E18, p. 63 uses sqrt(nu/W) for the ratio uncertainty and its "
+        "refits. The implementation multiplies by sqrt(W/nu) and refits with "
+        "the original ratio uncertainties."
+    ),
+)
 def guenther_possolo_monte_carlo(
     fit: GuentherPossoloFit,
     u_amounts: Sequence[float],
@@ -2165,6 +2315,8 @@ class OriginLineFit:
     standard_uncertainty: float
     effective_dof: float
 
+    @_equation("EQ-MEAS-CAL-013")
+    @_source("REF-WELCH-1947", where=None, relation="background")
     def interval(
         self, level: float = 0.95, *, dof: float | None = None
     ) -> tuple[float, float]:
@@ -2191,6 +2343,20 @@ class OriginLineFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-013")
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The publisher record was identified but JSTOR did not provide the "
+        "article text. No original passage was verified for effective degrees "
+        "of freedom of this weighted slope."
+    ),
+)
+@_source("REF-WELCH-1947", where=None, relation="background")
 def origin_line_fit(
     x: Sequence[float],
     mean_response: Sequence[float],
@@ -2306,6 +2472,7 @@ _WINDOW_DROP = 50.0
 _SCAN_OCTAVES = range(-3, 41)
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _integer_count(value: float, name: str) -> int:
     """Return ``value`` as an integer count, refusing a fractional one.
 
@@ -2332,6 +2499,7 @@ def _integer_count(value: float, name: str) -> int:
     return int(v)
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _integer_counts(values: Sequence[float], name: str) -> list[int]:
     """Return a list of integer counts.
 
@@ -2352,6 +2520,7 @@ def _integer_counts(values: Sequence[float], name: str) -> list[int]:
     return [_integer_count(v, name) for v in values]
 
 
+@_equation("EQ-MEAS-CAL-014")
 def _locate_posterior(
     log_density: Callable[[float], float],
     anchors: Sequence[float],
@@ -2414,6 +2583,7 @@ def _locate_posterior(
     return mode, top, grid, values
 
 
+@_equation("EQ-MEAS-CAL-014")
 def _posterior_edge(
     log_density: Callable[[float], float],
     inside: float,
@@ -2474,6 +2644,7 @@ def _posterior_edge(
     raise ValueError("the posterior is not contained in the integration window")
 
 
+@_equation("EQ-MEAS-CAL-014")
 def _below(log_density: Callable[[float], float], t: float, floor: float) -> bool:
     """Return whether ``log_density(t)`` is below ``floor`` (overflow counts).
 
@@ -2495,6 +2666,8 @@ def _below(log_density: Callable[[float], float], t: float, floor: float) -> boo
         return True
 
 
+@_equation("EQ-MEAS-CAL-014")
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def origin_line_posterior(
     x: Sequence[float],
     mean_response: Sequence[float],

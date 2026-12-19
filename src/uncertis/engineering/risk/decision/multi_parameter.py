@@ -40,6 +40,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity.scalar import _expected_positive_part
@@ -72,6 +74,7 @@ _STANDARD = NormalDist()
 # ------------------------------------------------------ regression basis
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _exponents(k: int, degree: int, interactions: bool) -> list[tuple[int, ...]]:
     """Return the exponent vectors of the polynomial basis, by total degree.
 
@@ -104,6 +107,7 @@ def _exponents(k: int, degree: int, interactions: bool) -> list[tuple[int, ...]]
     return out
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _standardize(columns: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the columns centred and scaled to unit sample variance.
 
@@ -129,6 +133,7 @@ def _standardize(columns: Sequence[Sequence[float]]) -> list[list[float]]:
     return out
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _design(z: list[list[float]], exps: list[tuple[int, ...]]) -> list[list[float]]:
     """Return the monomial columns of standardized regressors.
 
@@ -165,6 +170,7 @@ def _design(z: list[list[float]], exps: list[tuple[int, ...]]) -> list[list[floa
     return columns
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _orthonormal_ranked(columns: list[list[float]]) -> list[tuple[int, list[float]]]:
     """Orthonormalize columns in order, skipping dependent ones.
 
@@ -197,6 +203,7 @@ def _orthonormal_ranked(columns: list[list[float]]) -> list[tuple[int, list[floa
     return kept
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _basis(
     x: Sequence[Sequence[float]], degree: int, interactions: bool
 ) -> tuple[list[list[float]], list[int]]:
@@ -219,6 +226,7 @@ def _basis(
     return [q for _, q in kept], [sum(exps[i]) for i, _ in kept]
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _project(q: list[list[float]], y: Sequence[float]) -> list[float]:
     """Return the fitted values of ``y`` on orthonormal columns.
 
@@ -296,6 +304,7 @@ class RegressionValue:
     method: str
 
 
+@_equation("EQ-MEAS-VOI-010")
 def _columns(values: Sequence[Sequence[float]], name: str) -> list[list[float]]:
     """Validate regressor columns.
 
@@ -326,6 +335,9 @@ def _columns(values: Sequence[Sequence[float]], name: str) -> list[list[float]]:
     return out
 
 
+@_equation("EQ-MEAS-VOI-010")
+@_equation("EQ-MEAS-VOI-011")
+@_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
 def _regression_value(
     x: list[list[float]],
     net_benefit: Sequence[Sequence[float]],
@@ -456,6 +468,8 @@ def _regression_value(
     )
 
 
+@_equation("EQ-MEAS-VOI-010")
+@_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
 def multi_parameter_partial_evpi(
     parameters: Sequence[Sequence[float]],
     net_benefit: Sequence[Sequence[float]],
@@ -522,6 +536,9 @@ def multi_parameter_partial_evpi(
     )
 
 
+@_equation("EQ-MEAS-VOI-011")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
 def regression_evsi(
     summaries: Sequence[Sequence[float]],
     net_benefit: Sequence[Sequence[float]],
@@ -588,6 +605,7 @@ def regression_evsi(
 # ---------------------------------------------- linear-Gaussian closed form
 
 
+@_equation("EQ-MEAS-VOI-012")
 def _gaussian_inputs(
     means: Sequence[float], variances: Sequence[float], coefficients: Sequence[float]
 ) -> tuple[list[float], list[float], list[float]]:
@@ -619,6 +637,9 @@ def _gaussian_inputs(
     return mu, var, a
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_equation("EQ-MEAS-VOI-012")
+@_source("REF-HOWARD-1966", where=None, relation="background")
 def linear_gaussian_partial_evpi(
     means: Sequence[float],
     variances: Sequence[float],
@@ -669,6 +690,9 @@ def linear_gaussian_partial_evpi(
     return _expected_positive_part(centre, spread) - max(centre, 0.0)
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_equation("EQ-MEAS-VOI-012")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 def linear_gaussian_evsi(
     means: Sequence[float],
     variances: Sequence[float],
@@ -734,6 +758,19 @@ def linear_gaussian_evsi(
 # ------------------------------------------- link to the decision problem
 
 
+@_equation("EQ-MEAS-VOI-009")
+@_equation("EQ-MEAS-VOI-013")
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The four conformity outcomes are defined in Section 9.3.2; the "
+        "decision-problem loss representation was not located."
+    ),
+)
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def conformity_decision_problem(
     posterior_mean: float, posterior_sd: float, spec: ThreeActionSpec
 ) -> DecisionProblem:
@@ -820,6 +857,19 @@ class ConformityRetestValue:
     retest_cost: float
 
 
+@_equation("EQ-MEAS-VOI-009")
+@_equation("EQ-MEAS-VOI-013")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide's binary decision analysis does not supply the discretized "
+        "retest value computation used here."
+    ),
+)
 def conformity_retest_value(
     posterior_mean: float,
     posterior_sd: float,

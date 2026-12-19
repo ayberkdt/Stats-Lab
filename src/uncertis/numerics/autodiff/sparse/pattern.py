@@ -22,6 +22,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from typing import TypeAlias
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix
 
 Graph: TypeAlias = tuple[frozenset[int], ...]
@@ -33,6 +35,11 @@ __all__ = [
 ]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _index(value: object, bound: int, name: str) -> int:
     """Return ``value`` as an index in ``range(bound)``.
 
@@ -52,6 +59,11 @@ def _index(value: object, bound: int, name: str) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _size(value: object, name: str) -> int:
     """Return ``value`` as a non-negative size.
 
@@ -95,6 +107,7 @@ class SparsityPattern:
 
     __slots__ = ("_columns", "_rows", "_shape")
 
+    @_equation("EQ-AD-SPARSITY-001")
     def __init__(self, shape: tuple[int, int], rows: Sequence[Iterable[int]]) -> None:
         """Validate and store the pattern.
 
@@ -124,6 +137,7 @@ class SparsityPattern:
     # -- constructors --------------------------------------------------
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def from_entries(
         cls, shape: tuple[int, int], entries: Iterable[tuple[int, int]]
     ) -> SparsityPattern:
@@ -140,6 +154,7 @@ class SparsityPattern:
         return cls(shape, rows)
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def from_dense(cls, mask: Sequence[Sequence[object]]) -> SparsityPattern:
         """Build a pattern from a rectangular array of truth values.
 
@@ -160,6 +175,7 @@ class SparsityPattern:
         return cls((m, n), [[j for j, flag in enumerate(row) if flag] for row in mask])
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def from_matrix(cls, matrix: CSRMatrix | CSCMatrix) -> SparsityPattern:
         """Return the stored positions of a sparse matrix.
 
@@ -189,6 +205,7 @@ class SparsityPattern:
         return cls((m, n), rows)
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def banded(
         cls, size: int, lower: int, upper: int, *, columns: int | None = None
     ) -> SparsityPattern:
@@ -207,6 +224,7 @@ class SparsityPattern:
         )
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def from_blocks(
         cls,
         row_sizes: Sequence[int],
@@ -240,6 +258,7 @@ class SparsityPattern:
         return cls((row_start[-1], column_start[-1]), rows)
 
     @classmethod
+    @_equation("EQ-AD-SPARSITY-001")
     def dense(cls, shape: tuple[int, int]) -> SparsityPattern:
         """Return the full pattern of the given shape.
 
@@ -253,6 +272,7 @@ class SparsityPattern:
     # -- views ---------------------------------------------------------
 
     @property
+    @_equation("EQ-AD-SPARSITY-001")
     def shape(self) -> tuple[int, int]:
         """``(rows, columns)``.
 
@@ -263,6 +283,7 @@ class SparsityPattern:
         return self._shape
 
     @property
+    @_equation("EQ-AD-SPARSITY-001")
     def rows(self) -> tuple[tuple[int, ...], ...]:
         """Sorted column indices of each row.
 
@@ -273,6 +294,7 @@ class SparsityPattern:
         return self._rows
 
     @property
+    @_equation("EQ-AD-SPARSITY-001")
     def columns(self) -> tuple[tuple[int, ...], ...]:
         """Sorted row indices of each column.
 
@@ -289,6 +311,7 @@ class SparsityPattern:
         return self._columns
 
     @property
+    @_equation("EQ-AD-SPARSITY-001")
     def nnz(self) -> int:
         """Number of structural nonzeros.
 
@@ -299,6 +322,7 @@ class SparsityPattern:
         return sum(len(row) for row in self._rows)
 
     @property
+    @_equation("EQ-AD-SPARSITY-001")
     def density(self) -> float:
         """Structural nonzeros over all entries (``0.0`` for an empty shape).
 
@@ -309,6 +333,7 @@ class SparsityPattern:
         m, n = self._shape
         return self.nnz / (m * n) if m and n else 0.0
 
+    @_equation("EQ-AD-SPARSITY-001")
     def entries(self) -> tuple[tuple[int, int], ...]:
         """Return the ``(row, column)`` pairs in row-major order.
 
@@ -318,6 +343,7 @@ class SparsityPattern:
         """
         return tuple((i, j) for i, row in enumerate(self._rows) for j in row)
 
+    @_equation("EQ-AD-SPARSITY-001")
     def csr_arrays(self) -> tuple[tuple[int, ...], tuple[int, ...]]:
         """Return the compressed row arrays ``(indptr, indices)``.
 
@@ -330,6 +356,7 @@ class SparsityPattern:
             pointers.append(pointers[-1] + len(row))
         return tuple(pointers), tuple(j for row in self._rows for j in row)
 
+    @_equation("EQ-AD-SPARSITY-001")
     def csc_arrays(self) -> tuple[tuple[int, ...], tuple[int, ...]]:
         """Return the compressed column arrays ``(indptr, indices)``.
 
@@ -342,6 +369,7 @@ class SparsityPattern:
             pointers.append(pointers[-1] + len(column))
         return tuple(pointers), tuple(i for column in self.columns for i in column)
 
+    @_equation("EQ-AD-SPARSITY-001")
     def to_dense(self) -> tuple[tuple[bool, ...], ...]:
         """Return the pattern as rows of truth values.
 
@@ -360,6 +388,7 @@ class SparsityPattern:
 
     # -- set operations ------------------------------------------------
 
+    @_equation("EQ-AD-SPARSITY-001")
     def transpose(self) -> SparsityPattern:
         """Return the pattern of the transposed matrix.
 
@@ -369,6 +398,7 @@ class SparsityPattern:
         """
         return SparsityPattern((self._shape[1], self._shape[0]), self.columns)
 
+    @_equation("EQ-AD-SPARSITY-001")
     def union(self, other: SparsityPattern) -> SparsityPattern:
         """Return the entries that are in either pattern.
 
@@ -385,6 +415,7 @@ class SparsityPattern:
             [a + b for a, b in zip(self._rows, other._rows, strict=True)],
         )
 
+    @_equation("EQ-AD-SPARSITY-001")
     def missing_from(self, other: SparsityPattern) -> tuple[tuple[int, int], ...]:
         """Return the entries of this pattern that ``other`` does not have.
 
@@ -404,6 +435,7 @@ class SparsityPattern:
             missing.extend((i, j) for j in mine if j not in have)
         return tuple(missing)
 
+    @_equation("EQ-AD-SPARSITY-001")
     def is_symmetric(self) -> bool:
         """Tell whether the pattern is square and equal to its transpose.
 
@@ -413,6 +445,7 @@ class SparsityPattern:
         """
         return self._shape[0] == self._shape[1] and self._rows == self.columns
 
+    @_equation("EQ-AD-SPARSITY-001")
     def symmetrized(self) -> SparsityPattern:
         """Return the union of a square pattern with its transpose.
 
@@ -427,6 +460,7 @@ class SparsityPattern:
             raise ValueError("only a square pattern can be symmetrized")
         return self.union(self.transpose())
 
+    @_equation("EQ-AD-SPARSITY-001")
     def __contains__(self, entry: object) -> bool:
         """Tell whether ``(row, column)`` is a structural nonzero.
 
@@ -441,6 +475,7 @@ class SparsityPattern:
             return False
         return j in self._rows[i]
 
+    @_equation("EQ-AD-SPARSITY-001")
     def __eq__(self, other: object) -> bool:
         """Compare shape and entries.
 
@@ -452,6 +487,13 @@ class SparsityPattern:
             return NotImplemented
         return self._shape == other._shape and self._rows == other._rows
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash shape and entries.
 
@@ -461,6 +503,13 @@ class SparsityPattern:
         """
         return hash((self._shape, self._rows))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a short description.
 
@@ -470,6 +519,11 @@ class SparsityPattern:
         """
         return f"SparsityPattern(shape={self._shape}, nnz={self.nnz})"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _same_shape(self, other: SparsityPattern) -> None:
         """Require ``other`` to be a pattern of the same shape.
 
@@ -487,6 +541,8 @@ class SparsityPattern:
 
     # -- graphs --------------------------------------------------------
 
+    @_equation("EQ-AD-SPARSITY-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def column_intersection_graph(self) -> Graph:
         """Return the graph whose vertices are columns sharing some row.
 
@@ -505,6 +561,8 @@ class SparsityPattern:
         """
         return _intersection(self._rows, self._shape[1])
 
+    @_equation("EQ-AD-SPARSITY-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def row_intersection_graph(self) -> Graph:
         """Return the graph whose vertices are rows sharing some column.
 
@@ -517,6 +575,8 @@ class SparsityPattern:
         """
         return _intersection(self.columns, self._shape[0])
 
+    @_equation("EQ-AD-SPARSITY-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def adjacency_graph(self) -> Graph:
         """Return the graph of a symmetric pattern, without its diagonal.
 
@@ -540,6 +600,7 @@ class SparsityPattern:
         )
 
 
+@_equation("EQ-AD-SPARSITY-001")
 def _intersection(groups: Sequence[Sequence[int]], vertices: int) -> Graph:
     """Join every two vertices that occur in one group.
 

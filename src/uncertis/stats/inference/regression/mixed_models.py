@@ -57,6 +57,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetrized
 from uncertis.core._dense import zeros as _dense_zero
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -156,6 +158,7 @@ class RandomEffectTerm:
     level_index: tuple[int, ...]
 
     @property
+    @_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
     def size(self) -> int:
         """Return the number of effect columns ``r``.
 
@@ -169,6 +172,7 @@ class RandomEffectTerm:
         return len(self.column_names)
 
     @property
+    @_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
     def n_levels(self) -> int:
         """Return the number of levels ``l`` of the grouping factor.
 
@@ -182,6 +186,9 @@ class RandomEffectTerm:
         return len(self.levels)
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 2.1", relation="background")
+@_source("REF-LAIRD-WARE-1982", where=None, relation="background")
 def random_effect(
     groups: Iterable[Hashable],
     *,
@@ -279,6 +286,8 @@ class _Structure:
     first: tuple[int, ...]
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 2.3", relation="background")
 def _structure(terms: Sequence[RandomEffectTerm], n: int) -> _Structure:
     """Lay out ``u``, ``theta`` and the sparse rows of ``Z``.
 
@@ -352,6 +361,8 @@ def _structure(terms: Sequence[RandomEffectTerm], n: int) -> _Structure:
     )
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _relative_factors(
     structure: _Structure, theta: Sequence[float]
 ) -> list[list[list[float]]]:
@@ -377,6 +388,7 @@ def _relative_factors(
     return factors
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
 def _initial_theta(structure: _Structure) -> list[float]:
     """Return lme4's starting value: ones on the diagonal, zeros elsewhere.
 
@@ -390,6 +402,8 @@ def _initial_theta(structure: _Structure) -> list[float]:
     return theta
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _normalize_theta(structure: _Structure, theta: Sequence[float]) -> list[float]:
     """Flip columns of each ``T_k`` so that its diagonal is non-negative.
 
@@ -412,6 +426,8 @@ def _normalize_theta(structure: _Structure, theta: Sequence[float]) -> list[floa
     return normalized
 
 
+@_equation("EQ-LMM-002")
+@_source("REF-BATES-ETAL-2015", where="Section 3.2", relation="background")
 def _penalized_cross(
     structure: _Structure,
     cross: list[list[float]],
@@ -452,6 +468,8 @@ def _penalized_cross(
     return result
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.3", relation="background")
 def _envelope_cholesky(matrix: list[list[float]], first: Sequence[int]) -> None:
     """Overwrite the lower triangle of an SPD matrix with its Cholesky factor.
 
@@ -479,6 +497,8 @@ def _envelope_cholesky(matrix: list[list[float]], first: Sequence[int]) -> None:
                 row[j] = total / other[j]
 
 
+@_equation("EQ-LINALG-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward(
     lower: list[list[float]], first: Sequence[int], rhs: Sequence[float]
 ) -> list[float]:
@@ -494,6 +514,8 @@ def _forward(
     return x
 
 
+@_equation("EQ-LINALG-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _backward(
     lower: list[list[float]], first: Sequence[int], rhs: Sequence[float]
 ) -> list[float]:
@@ -513,6 +535,8 @@ def _backward(
     return x
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _lambda_transpose(
     structure: _Structure, factors: list[list[list[float]]], vector: Sequence[float]
 ) -> list[float]:
@@ -532,6 +556,8 @@ def _lambda_transpose(
     return out
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _lambda(
     structure: _Structure, factors: list[list[list[float]]], vector: Sequence[float]
 ) -> list[float]:
@@ -551,6 +577,7 @@ def _lambda(
     return out
 
 
+@_equation("EQ-LMM-001")
 def _z_times(structure: _Structure, vector: Sequence[float]) -> list[float]:
     """Return ``Z v`` from the sparse rows of ``Z``.
 
@@ -561,6 +588,7 @@ def _z_times(structure: _Structure, vector: Sequence[float]) -> list[float]:
     return [sum(value * vector[col] for col, value in row) for row in structure.z_rows]
 
 
+@_equation("EQ-LMM-002")
 def _z_cross(
     structure: _Structure, weights: Sequence[float] | None
 ) -> list[list[float]]:
@@ -581,6 +609,8 @@ def _z_cross(
     return cross
 
 
+@_equation("EQ-LMM-005")
+@_source("REF-BATES-ETAL-2015", where="Section 3.6", relation="background")
 def _block_inverse_diagonals(
     structure: _Structure, lower: list[list[float]]
 ) -> list[list[list[float]]]:
@@ -605,6 +635,7 @@ def _block_inverse_diagonals(
     return out
 
 
+@_equation("EQ-LMM-005")
 def _sandwich_block(
     t: list[list[float]], middle: list[list[float]], scale: float
 ) -> Matrix:
@@ -681,6 +712,7 @@ class RandomEffectEstimates:
     values: Matrix
     conditional_covariances: tuple[Matrix, ...]
 
+    @_source("REF-HENDERSON-1975", where=None, relation="background")
     def for_level(self, level: Hashable) -> Vector:
         """Return the conditional modes of one level.
 
@@ -703,6 +735,8 @@ class RandomEffectEstimates:
         raise KeyError(f"unknown level {level!r} of {self.group!r}")
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _variance_components(
     structure: _Structure, factors: list[list[list[float]]], scale: float
 ) -> tuple[VarianceComponent, ...]:
@@ -735,6 +769,8 @@ def _variance_components(
     return tuple(components)
 
 
+@_equation("EQ-LMM-005")
+@_source("REF-BATES-ETAL-2015", where="Section 3.6", relation="background")
 def _random_effect_estimates(
     structure: _Structure,
     factors: list[list[list[float]]],
@@ -774,6 +810,7 @@ def _random_effect_estimates(
     return tuple(estimates)
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 3.1", relation="background")
 def _is_singular(structure: _Structure, theta: Sequence[float]) -> bool:
     """Return whether some diagonal of a ``T_k`` is below ``1e-4`` (lme4 rule).
 
@@ -784,6 +821,8 @@ def _is_singular(structure: _Structure, theta: Sequence[float]) -> bool:
     return any(abs(theta[i]) < _SINGULAR_TOLERANCE for i in structure.diagonal_theta)
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _run_optimizer(
     objective: Callable[[Vector], float],
     start: Sequence[float],
@@ -815,6 +854,8 @@ def _run_optimizer(
     )
 
 
+@_equation("EQ-LMM-003")
+@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
 def _saddle_escape(
     objective: Callable[[Vector], float],
     x: Sequence[float],
@@ -848,6 +889,8 @@ def _saddle_escape(
     return None
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _minimize(
     objective: Callable[[Vector], float],
     start: Sequence[float],
@@ -931,6 +974,7 @@ class _LMMState:
     log_det_x: float
 
 
+@_equation("EQ-LMM-002")
 def _lmm_data(structure: _Structure, x: Matrix, y: Vector) -> _LMMData:
     """Precompute ``Z'Z``, ``Z'X``, ``Z'y``, ``X'X`` and ``X'y``.
 
@@ -956,6 +1000,8 @@ def _lmm_data(structure: _Structure, x: Matrix, y: Vector) -> _LMMData:
     return _LMMData(structure, x, y, _z_cross(structure, None), ztx, zty, xtx, xty)
 
 
+@_equation("EQ-LMM-002")
+@_source("REF-BATES-ETAL-2015", where="Section 3.2", relation="background")
 def _lmm_state(data: _LMMData, theta: Sequence[float]) -> _LMMState:
     """Solve the penalized least-squares problem by block Cholesky.
 
@@ -1008,6 +1054,9 @@ def _lmm_state(data: _LMMData, theta: Sequence[float]) -> _LMMState:
     return _LMMState(factors, lower, rx, beta, u, penalized, log_det_l, log_det_x)
 
 
+@_equation("EQ-LMM-003")
+@_equation("EQ-LMM-004")
+@_source("REF-BATES-ETAL-2015", where="Section 3.4", relation="background")
 def _profiled_deviance(state: _LMMState, n: int, p: int, reml: bool) -> float:
     """Return the profiled ML or REML deviance of a penalized LS solution.
 
@@ -1029,6 +1078,8 @@ def _profiled_deviance(state: _LMMState, n: int, p: int, reml: bool) -> float:
     )
 
 
+@_equation("EQ-LMM-006")
+@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
 def _full_deviance(state: _LMMState, sigma: float, n: int, p: int, reml: bool) -> float:
     """Return the deviance as a function of ``(theta, sigma)`` (lmerTest form).
 
@@ -1047,6 +1098,8 @@ def _full_deviance(state: _LMMState, sigma: float, n: int, p: int, reml: bool) -
     return value
 
 
+@_equation("EQ-LMM-005")
+@_source("REF-BATES-ETAL-2015", where="Section 3.5", relation="background")
 def _beta_covariance(state: _LMMState, variance: float) -> Matrix:
     """Return ``sigma^2 (R_X' R_X)^-1``.
 
@@ -1176,6 +1229,7 @@ class LinearMixedModelResult:
     n_observations: int = 0
 
     @property
+    @_equation("EQ-LMM-003")
     def residual_sd(self) -> float:
         """Return the residual standard deviation ``sigma``.
 
@@ -1188,6 +1242,7 @@ class LinearMixedModelResult:
         """
         return math.sqrt(self.residual_variance)
 
+    @_equation("EQ-LMM-002")
     def coefficient(self, name: str) -> float:
         """Return one fixed effect by column name.
 
@@ -1208,6 +1263,8 @@ class LinearMixedModelResult:
             raise KeyError(f"unknown coefficient {name!r}")
         return self.coefficients[self.column_names.index(name)]
 
+    @_equation("EQ-LMM-006")
+    @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -1246,6 +1303,9 @@ class LinearMixedModelResult:
             out.append((b - quantile * s, b + quantile * s))
         return tuple(out)
 
+    @_equation("EQ-LMM-006")
+    @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3.2", relation="background")
+    @_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
     def test_contrast(self, contrast: Iterable[object]) -> ContrastTest:
         """Test ``c' beta = 0`` with a Satterthwaite t reference.
 
@@ -1287,6 +1347,7 @@ class LinearMixedModelResult:
         return ContrastTest(estimate, error, statistic, df, _two_sided_p(statistic, df))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _quadratic(matrix: Matrix, vector: Sequence[float]) -> float:
     """Return ``v' M v``.
 
@@ -1301,6 +1362,9 @@ def _quadratic(matrix: Matrix, vector: Sequence[float]) -> float:
     )
 
 
+@_equation("EQ-LMM-006")
+@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
+@_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
 def _satterthwaite(
     variance: float, gradient: Sequence[float], covariance: Matrix
 ) -> float:
@@ -1318,6 +1382,8 @@ def _satterthwaite(
     return 2.0 * variance * variance / denominator
 
 
+@_equation("EQ-LMM-006")
+@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
 def _two_sided_p(statistic: float, df: float) -> float:
     """Return a two-sided p-value from Student t (finite df) or the normal law.
 
@@ -1332,6 +1398,7 @@ def _two_sided_p(statistic: float, df: float) -> float:
     return 2.0 * standard_normal_sf(abs(statistic))
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 2.3", relation="background")
 def _check_terms(
     random_effects: Sequence[RandomEffectTerm] | RandomEffectTerm, n: int
 ) -> tuple[RandomEffectTerm, ...]:
@@ -1364,6 +1431,16 @@ def _check_terms(
     return terms
 
 
+@_equation("EQ-LMM-001")
+@_equation("EQ-LMM-002")
+@_equation("EQ-LMM-003")
+@_equation("EQ-LMM-004")
+@_equation("EQ-LMM-005")
+@_equation("EQ-LMM-006")
+@_source("REF-BATES-ETAL-2015", where="Sections 2-3", relation="background")
+@_source("REF-HENDERSON-1975", where=None, relation="background")
+@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def fit_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -1554,6 +1631,8 @@ def fit_linear_mixed_model(
     )
 
 
+@_equation("EQ-LMM-006")
+@_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
 def _satterthwaite_inputs(
     data: _LMMData, psi: Sequence[float], n: int, p: int, reml: bool
 ) -> tuple[Matrix, tuple[Matrix, ...]]:
@@ -1649,6 +1728,8 @@ class KenwardRogerTest:
     variance: float
 
 
+@_equation("EQ-LMM-009")
+@_source("REF-HALEKOH-HOJSGAARD-2014", where="Appendix A.1", relation="background")
 def _kr_components(
     fit: LinearMixedModelResult,
 ) -> list[tuple[list[list[float]], float]]:
@@ -1693,6 +1774,7 @@ def _kr_components(
     return components
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _trace_of_product(left: Matrix, right: Matrix) -> float:
     """Return ``tr(A B) = sum_ij A_ij B_ji`` of two square matrices.
 
@@ -1704,6 +1786,7 @@ def _trace_of_product(left: Matrix, right: Matrix) -> float:
     return math.fsum(left[i][j] * right[j][i] for i in range(size) for j in range(size))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _as_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return an immutable copy of a nested sequence.
 
@@ -1715,6 +1798,7 @@ def _as_matrix(rows: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(float(v) for v in row) for row in rows)
 
 
+@_source("REF-HALEKOH-HOJSGAARD-2014", where="Section 6.7", relation="background")
 def _row_basis(rows: Sequence[Sequence[float]], p: int) -> Matrix:
     """Return an orthonormal basis of the row space by Gram-Schmidt.
 
@@ -1762,6 +1846,12 @@ class _KRQuantities:
     w: Matrix
 
 
+@_equation("EQ-LMM-009")
+@_source(
+    "REF-HALEKOH-HOJSGAARD-2014",
+    where="Appendix A.1, items 1-10",
+    relation="background",
+)
 def _kr_quantities(fit: LinearMixedModelResult) -> _KRQuantities:
     """Return ``Phi``, ``Phi_A``, the ``P_r`` and ``W`` of a REML fit.
 
@@ -1828,6 +1918,12 @@ def _kr_quantities(fit: LinearMixedModelResult) -> _KRQuantities:
     return _KRQuantities(phi, adjusted, p_matrices, w)
 
 
+@_equation("EQ-LMM-009")
+@_source(
+    "REF-HALEKOH-HOJSGAARD-2014",
+    where="Appendix A.1, items 1-10",
+    relation="background",
+)
 def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     """Return the Kenward-Roger adjusted covariance of the fixed effects.
 
@@ -1855,6 +1951,13 @@ def kenward_roger_covariance(fit: LinearMixedModelResult) -> Matrix:
     return _kr_quantities(fit).adjusted
 
 
+@_equation("EQ-LMM-009")
+@_source(
+    "REF-HALEKOH-HOJSGAARD-2014",
+    where="Appendix A.1, items 9-12 and A.2",
+    relation="background",
+)
+@_source("REF-PBKRTEST-SOURCE", where=None, relation="background")
 def kenward_roger_test(
     fit: LinearMixedModelResult,
     restriction: Iterable[object],
@@ -2018,6 +2121,7 @@ class MixedModelLikelihoodRatioTest:
     method: str
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 5.2", relation="background")
 def _same_design(reduced: LinearMixedModelResult, full: LinearMixedModelResult) -> bool:
     """Return whether two fits share their fixed-effect design (names ignored).
 
@@ -2028,6 +2132,8 @@ def _same_design(reduced: LinearMixedModelResult, full: LinearMixedModelResult) 
     return reduced.design == full.design
 
 
+@_equation("EQ-LMM-001")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 def _simulate_response(
     fit: LinearMixedModelResult, generator_seed: RandomStream
 ) -> Vector:
@@ -2049,6 +2155,7 @@ def _simulate_response(
     )
 
 
+@_source("REF-BATES-ETAL-2015", where="Section 3", relation="background")
 def _refit(fit: LinearMixedModelResult, response: Vector) -> LinearMixedModelResult:
     """Refit the specification of ``fit`` to a new response.
 
@@ -2068,6 +2175,11 @@ def _refit(fit: LinearMixedModelResult, response: Vector) -> LinearMixedModelRes
         )
 
 
+@_equation("EQ-LMM-007")
+@_source("REF-BATES-ETAL-2015", where="Section 5.2", relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
+@_source("REF-SELF-LIANG-1987", where=None, relation="background")
+@_source("REF-STRAM-LEE-1994", where=None, relation="background")
 def mixed_model_likelihood_ratio_test(
     reduced: LinearMixedModelResult,
     full: LinearMixedModelResult,
@@ -2165,6 +2277,13 @@ def mixed_model_likelihood_ratio_test(
 
 
 @functools.cache
+@_equation("EQ-GLMM-002")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF-ORTHOGONAL",
+    where="Sections 3.5 and 18.3",
+    relation="background",
+)
 def _gauss_hermite(order: int) -> tuple[Vector, Vector]:
     """Return physicists' Gauss-Hermite nodes and weights for ``exp(-x^2)``.
 
@@ -2225,6 +2344,7 @@ def _gauss_hermite(order: int) -> tuple[Vector, Vector]:
     return tuple(nodes), tuple(weights)
 
 
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 4.3", relation="background")
 def _softplus(eta: float) -> float:
     """Return ``log(1 + exp(eta))`` without overflow.
 
@@ -2254,6 +2374,8 @@ class _GLMMData:
     group_members: tuple[tuple[int, ...], ...]
 
 
+@_equation("EQ-GLMM-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 4", relation="background")
 def _glmm_data(
     structure: _Structure, family: str, x: Matrix, y: Vector, w: Vector, offset: Vector
 ) -> _GLMMData:
@@ -2284,6 +2406,8 @@ def _glmm_data(
     return _GLMMData(structure, family, x, y, w, offset, tuple(constants), members)
 
 
+@_equation("EQ-GLMM-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 4", relation="background")
 def _unit(data: _GLMMData, i: int, eta: float) -> tuple[float, float, float]:
     """Return ``(log p(y_i | eta), d/d eta, -d^2/d eta^2)`` for one observation.
 
@@ -2306,6 +2430,7 @@ def _unit(data: _GLMMData, i: int, eta: float) -> tuple[float, float, float]:
     return w * (y * eta - mu) + data.constants[i], w * (y - mu), w * mu
 
 
+@_equation("EQ-GLMM-001")
 def _fixed_predictor(data: _GLMMData, beta: Sequence[float]) -> list[float]:
     """Return ``X beta + offset``.
 
@@ -2335,6 +2460,9 @@ class _LaplaceState:
     eta: list[float]
 
 
+@_equation("EQ-GLMM-001")
+@_source("REF-BATES-ETAL-2015", where="Section 3", relation="background")
+@_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
 def _laplace_state(
     data: _GLMMData,
     theta: Sequence[float],
@@ -2418,6 +2546,9 @@ def _laplace_state(
     return _LaplaceState(u, lower, factors, -2.0 * h + log_det, eta)
 
 
+@_equation("EQ-GLMM-002")
+@_source("REF-LIU-PIERCE-1994", where=None, relation="background")
+@_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
 def _quadrature_deviance(
     data: _GLMMData,
     theta: float,
@@ -2572,6 +2703,8 @@ class GeneralizedLinearMixedModelResult:
     message: str
     n_observations: int
 
+    @_equation("EQ-GLM-WALD-001")
+    @_source("REF-BATES-ETAL-2015", where="Section 5", relation="background")
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -2601,6 +2734,10 @@ class GeneralizedLinearMixedModelResult:
         )
 
 
+@_equation("EQ-GLMM-001")
+@_equation("EQ-GLMM-002")
+@_source("REF-LIU-PIERCE-1994", where=None, relation="background")
+@_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
 def glmm_deviance(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -2666,6 +2803,7 @@ def glmm_deviance(
     return _laplace_state(data, theta_values, beta_values).deviance
 
 
+@_source("REF-LIU-PIERCE-1994", where=None, relation="background")
 def _check_order(quadrature_points: object) -> int:
     """Validate the number of Gauss-Hermite nodes.
 
@@ -2680,6 +2818,7 @@ def _check_order(quadrature_points: object) -> int:
     return quadrature_points
 
 
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 2", relation="background")
 def _prepare_glmm(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -2717,6 +2856,12 @@ def _prepare_glmm(
     return _glmm_data(structure, family, rows, y, w, offsets), names, rows
 
 
+@_equation("EQ-GLMM-001")
+@_equation("EQ-GLMM-002")
+@_source("REF-BATES-ETAL-2015", where="Section 3", relation="background")
+@_source("REF-LIU-PIERCE-1994", where=None, relation="background")
+@_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
+@_source("REF-PINHEIRO-BATES-1995", where=None, relation="background")
 def fit_generalized_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

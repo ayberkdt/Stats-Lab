@@ -71,6 +71,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import hypot_norm as _norm
@@ -109,6 +111,11 @@ _PSD_ROUNDOFF = 1e-10
 _DENSE_LIMIT = 100
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_real(value: object, name: str) -> float:
     """Return ``value`` as a positive finite float or raise.
 
@@ -174,6 +181,9 @@ class PosteriorCovarianceAction:
     jacobian_counts: OperatorCounts
 
 
+@_equation("EQ-INV-GOAL-001")
+@_equation("EQ-INV-LAPPOST-001")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def posterior_covariance_action(
     hessian: GaussNewtonOperator,
     vector: Sequence[float],
@@ -396,6 +406,7 @@ class LowRankLaplacePosterior:
     data_dimension: int
 
     @property
+    @_equation("EQ-INV-LG-007")
     def eigenvalues(self) -> Vector:
         """Return the retained eigenvalues ``lambda_i`` of ``K'K``, descending.
 
@@ -406,6 +417,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.eigenvalues
 
     @property
+    @_equation("EQ-INV-LG-007")
     def eigenvectors(self) -> tuple[Vector, ...]:
         """Return the unit eigenvectors (rows of length ``r``).
 
@@ -416,6 +428,7 @@ class LowRankLaplacePosterior:
         return tuple(tuple(v) for v in self.gaussian.eigenvectors)
 
     @property
+    @_equation("EQ-INV-LG-007")
     def residual_norms(self) -> Vector:
         """Return the eigenpair residual norms of the eigensolver.
 
@@ -426,6 +439,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.residual_norms
 
     @property
+    @_equation("EQ-INV-LG-007")
     def rank(self) -> int:
         """Return the number of retained pairs.
 
@@ -436,6 +450,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.rank
 
     @property
+    @_equation("EQ-INV-LG-007")
     def method(self) -> str:
         """Return the eigensolver (``"dense"``, ``"randomized"``, ``"lanczos"``).
 
@@ -446,6 +461,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.method
 
     @property
+    @_equation("EQ-INV-LG-007")
     def mean(self) -> Vector:
         """Return the centre of the Gaussian (parameter space).
 
@@ -456,6 +472,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.mean
 
     @property
+    @_equation("EQ-INV-LG-007")
     def prior_factor(self) -> LinearOperator:
         """Return ``P`` (``n x r`` operator).
 
@@ -466,6 +483,7 @@ class LowRankLaplacePosterior:
         return self.gaussian.prior_factor
 
     @property
+    @_equation("EQ-INV-LG-007")
     def fewer_pairs_than_requested(self) -> bool:
         """Return whether the eigensolver stopped before ``requested_rank`` pairs.
 
@@ -480,6 +498,7 @@ class LowRankLaplacePosterior:
         return self.rank < self.requested_rank
 
     @property
+    @_equation("EQ-INV-LG-007")
     def parameter_dimension(self) -> int:
         """Return ``n``, the number of parameters.
 
@@ -490,6 +509,7 @@ class LowRankLaplacePosterior:
         return self.prior_factor.shape[0]
 
     @property
+    @_equation("EQ-INV-LG-007")
     def whitened_dimension(self) -> int:
         """Return ``r``, the number of columns of the prior factor.
 
@@ -499,6 +519,7 @@ class LowRankLaplacePosterior:
         """
         return self.prior_factor.shape[1]
 
+    @_equation("EQ-INV-LG-007")
     def covariance_action(self, vector: Sequence[float]) -> Vector:
         """Return ``P (I - V D V') P' v`` (delegates to the Gaussian posterior).
 
@@ -517,6 +538,7 @@ class LowRankLaplacePosterior:
         """
         return self.gaussian.covariance_action(vector)
 
+    @_equation("EQ-INV-LG-008")
     def sample(
         self, count: int, seed: int | RandomStream | None = 0
     ) -> tuple[Vector, ...]:
@@ -535,6 +557,7 @@ class LowRankLaplacePosterior:
         """
         return self.gaussian.sample(count, seed)
 
+    @_equation("EQ-INV-LAPX-003")
     def whitened_precision_action(self, vector: Sequence[float]) -> Vector:
         """Return ``(I + V Lambda V') z``, the inverse of the whitened covariance.
 
@@ -562,6 +585,7 @@ class LowRankLaplacePosterior:
             out = [a + coefficient * b for a, b in zip(out, direction, strict=True)]
         return tuple(out)
 
+    @_equation("EQ-INV-LG-008")
     def square_root_action(self, vector: Sequence[float]) -> Vector:
         """Return ``P S^1/2 xi`` with ``S = I - V D V'`` (the factor inside ``sample``).
 
@@ -589,6 +613,7 @@ class LowRankLaplacePosterior:
             )
         return tuple(self.prior_factor.matvec(self._whitened_root(xi)))
 
+    @_equation("EQ-INV-LG-008")
     def _whitened_root(self, xi: Sequence[float]) -> Vector:
         """Return ``S^1/2 xi`` in whitened coordinates.
 
@@ -602,6 +627,8 @@ class LowRankLaplacePosterior:
             z = [a + coefficient * b for a, b in zip(z, direction, strict=True)]
         return tuple(z)
 
+    @_equation("EQ-INV-LAPPOST-002")
+    @_equation("EQ-INV-LG-009")
     def information_gain(self) -> SpectralInformationGain:
         """Return ``1/2 sum log(1 + lambda_i)`` with its exactness status.
 
@@ -618,6 +645,7 @@ class LowRankLaplacePosterior:
         return SpectralInformationGain(math.fsum(terms), kind, self.rank, terms)
 
 
+@_equation("EQ-INV-LG-007")
 def _prior_factor_operator(prior_factor: object) -> LinearOperator:
     """Return the factor operator of an operator or a covariance object.
 
@@ -630,6 +658,11 @@ def _prior_factor_operator(prior_factor: object) -> LinearOperator:
     return require_operator(prior_factor, name="prior_factor")
 
 
+@_equation("EQ-INV-LAPX-003")
+@_equation("EQ-INV-LG-007")
+@_equation("EQ-INV-LG-011")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
 def low_rank_laplace_posterior(
     jacobian: LinearOperator,
     *,
@@ -844,6 +877,7 @@ class ImportanceCorrection:
     evaluations: int
 
 
+@_equation("EQ-INV-LAPPOST-003")
 def laplace_importance_correction(
     forward: Callable[[Vector], Sequence[float]],
     data: Sequence[float],

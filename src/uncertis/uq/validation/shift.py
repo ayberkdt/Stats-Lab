@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     QuantileFunction,
     RandomStream,
@@ -48,6 +50,11 @@ from uncertis.stats.descriptive import median
 Points = tuple[tuple[float, ...], ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _points(values: Sequence[float] | Sequence[Sequence[float]], name: str) -> Points:
     """Normalize a 1-D sample or a sample of vectors to a tuple of points.
 
@@ -68,6 +75,11 @@ def _points(values: Sequence[float] | Sequence[Sequence[float]], name: str) -> P
     return rows
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _paired_points(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -85,6 +97,7 @@ def _paired_points(
     return a, b
 
 
+@_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
 def _distance(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Euclidean distance between two points.
 
@@ -99,6 +112,7 @@ def _distance(first: Sequence[float], second: Sequence[float]) -> float:
     )
 
 
+@_equation("EQ-VAL-SHIFT-ENERGY-001")
 def _sorted_pair_sum(values: Sequence[float]) -> float:
     """Return ``sum_(i<j) |z_i - z_j|`` for values already in ascending order.
 
@@ -115,6 +129,7 @@ def _sorted_pair_sum(values: Sequence[float]) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-SHIFT-ENERGY-001")
 def _energy_from_sums(
     within_first: float, within_second: float, cross: float, m: int, n: int
 ) -> float:
@@ -134,6 +149,7 @@ def _energy_from_sums(
     )
 
 
+@_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
 def _pooled_median(values: Sequence[float]) -> float:
     """Return the median of the pooled one-dimensional sample.
 
@@ -148,6 +164,8 @@ def _pooled_median(values: Sequence[float]) -> float:
     return 0.5 * (ordered[middle - 1] + ordered[middle])
 
 
+@_equation("EQ-VAL-SHIFT-ENERGY-001")
+@_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
 def energy_distance(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -232,6 +250,7 @@ class TwoSamplePermutationResult:
     parameter: float
 
 
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def _permutation_setup(
     permutations: int, seed: int | RandomStream | None, label: str
 ) -> tuple[int, RandomStream, random.Random]:
@@ -248,6 +267,8 @@ def _permutation_setup(
     return draws, stream, stream.child(label).generator()
 
 
+@_equation("EQ-VAL-SHIFT-PERM-001")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def _p_value(observed: float, draws: Sequence[float]) -> float:
     """Return ``(1 + #{T_b >= T_obs - tol}) / (1 + B)``.
 
@@ -263,6 +284,7 @@ def _p_value(observed: float, draws: Sequence[float]) -> float:
     return (1 + hits) / (1 + len(draws))
 
 
+@_equation("EQ-VAL-SHIFT-PERM-001")
 def _block_sum_factory(
     matrix: Sequence[Sequence[float]],
 ) -> Callable[[Sequence[int]], float]:
@@ -290,6 +312,7 @@ def _block_sum_factory(
     return block
 
 
+@_equation("EQ-VAL-SHIFT-PERM-001")
 def _pair_sums(
     first: Sequence[int],
     row_sums: Sequence[float],
@@ -311,6 +334,10 @@ def _pair_sums(
     return within_first, grand - within_first - cross, cross
 
 
+@_equation("EQ-VAL-SHIFT-ENERGY-001")
+@_equation("EQ-VAL-SHIFT-PERM-001")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_source("REF-SZEKELY-RIZZO-2013", where=None, relation="background")
 def energy_distance_test(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -421,6 +448,7 @@ def energy_distance_test(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
 def median_heuristic_bandwidth(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -457,6 +485,7 @@ def median_heuristic_bandwidth(
     return bandwidth
 
 
+@_equation("EQ-VAL-SHIFT-MMD-001")
 def _kernel_matrix(pooled: Points, bandwidth: float) -> list[list[float]]:
     """Return the Gaussian kernel matrix with a zeroed diagonal.
 
@@ -474,6 +503,7 @@ def _kernel_matrix(pooled: Points, bandwidth: float) -> list[list[float]]:
     return matrix
 
 
+@_equation("EQ-VAL-SHIFT-MMD-001")
 def _mmd_from_sums(
     within_first: float, within_second: float, cross: float, m: int, n: int
 ) -> float:
@@ -490,6 +520,7 @@ def _mmd_from_sums(
     )
 
 
+@_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
 def _bandwidth(
     bandwidth: float | None,
     first: Sequence[float] | Sequence[Sequence[float]],
@@ -509,6 +540,8 @@ def _bandwidth(
     return value
 
 
+@_equation("EQ-VAL-SHIFT-MMD-001")
+@_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
 def mmd_squared(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -555,6 +588,10 @@ def mmd_squared(
     return _mmd_from_sums(within_x, within_y, cross, m, n)
 
 
+@_equation("EQ-VAL-SHIFT-MMD-001")
+@_equation("EQ-VAL-SHIFT-PERM-001")
+@_source("REF-GRETTON-ETAL-2012", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def mmd_test(
     first: Sequence[float] | Sequence[Sequence[float]],
     second: Sequence[float] | Sequence[Sequence[float]],
@@ -636,6 +673,7 @@ def mmd_test(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
 def _order(value: object) -> float:
     """Validate a Wasserstein order ``p >= 1``.
 
@@ -649,6 +687,8 @@ def _order(value: object) -> float:
     return p
 
 
+@_equation("EQ-VAL-SHIFT-W-001")
+@_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
 def wasserstein_distance(
     first: Sequence[float], second: Sequence[float], *, order: float = 1.0
 ) -> float:
@@ -723,6 +763,10 @@ class WassersteinEstimate:
     evaluations: int
 
 
+@_equation("EQ-VAL-QUAD-DE-001")
+@_equation("EQ-VAL-SHIFT-W-002")
+@_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def distribution_wasserstein_distance(
     first: QuantileFunction,
     second: QuantileFunction,
@@ -816,6 +860,8 @@ def distribution_wasserstein_distance(
     )
 
 
+@_equation("EQ-VAL-SHIFT-W-003")
+@_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
 def normal_wasserstein_distance(
     first_mu: float, first_sigma: float, second_mu: float, second_sigma: float
 ) -> float:

@@ -6,7 +6,11 @@ import math
 from collections.abc import Sequence
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 
+
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def fsum_mean(values: Sequence[float]) -> float:
     """Return the arithmetic mean computed with ``math.fsum``.
 
@@ -32,6 +36,14 @@ _LOG_BETA_STIRLING_MIN = 8.0
 _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
 
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.11.1 and Section 5.11(ii)",
+    review="equation_read",
+    relation="background",
+    note="Stirling series and positive-real remainder.",
+)
 def _stirling_remainder(value: float) -> float:
     """Return ``lgamma(z) - ((z - 1/2) ln z - z + ln(2 pi) / 2)`` for ``z >= 8``.
 
@@ -75,6 +87,15 @@ def _stirling_remainder(value: float) -> float:
     return inverse * series
 
 
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_source("REF-JKB-1995", where="Chapter 25", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.12.1 and 5.11.1",
+    review="equation_read",
+    relation="background",
+    note="Beta-gamma identity and log-gamma asymptotic form.",
+)
 def log_beta(a: float, b: float) -> float:
     """Return ``ln B(a, b)``.
 
@@ -133,6 +154,8 @@ def log_beta(a: float, b: float) -> float:
     )
 
 
+@_equation("EQ-MCMC-PCN-002")
+@_source("REF-ANDRIEU-THOMS-2008", where=None, relation="background")
 def logistic(value: float) -> float:
     """Return ``1 / (1 + exp(-value))`` without overflow.
 
@@ -147,6 +170,7 @@ def logistic(value: float) -> float:
     return exponential / (1.0 + exponential)
 
 
+@_equation("EQ-MEAS-TRC-112")
 def logit(p: float) -> float:
     """Return the logit of a probability in the open unit interval.
 
@@ -163,6 +187,7 @@ def logit(p: float) -> float:
     return math.log(p / (1.0 - p))
 
 
+@_equation("EQ-INV-OLX-005")
 def logsumexp(values: Sequence[float]) -> float:
     """Return ``log(sum(exp(values)))`` without overflow.
 
@@ -193,6 +218,7 @@ _TWO_OVER_SQRT_PI = 2.0 / math.sqrt(math.pi)
 _TWO_SUM_LIMIT = 1.0e150
 
 
+@_equation("EQ-MEAS-QC-012")
 def normal_cdf(z: float) -> float:
     """Return the standard normal distribution function.
 
@@ -236,6 +262,7 @@ def normal_cdf(z: float) -> float:
     return 0.5 * math.erfc(product)
 
 
+@_equation("EQ-INV-OBSLAW-003")
 def softplus(value: float) -> float:
     """Return ``log(1 + exp(value))`` without overflow.
 
@@ -246,6 +273,7 @@ def softplus(value: float) -> float:
     return max(value, 0.0) + math.log1p(math.exp(-abs(value)))
 
 
+@_equation("EQ-INV-APP-COSMO-013")
 def sorted_quantile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the type-7 sample quantile of sorted values.
 
@@ -272,6 +300,7 @@ def sorted_quantile(sorted_values: Sequence[float], probability: float) -> float
     return lower + fraction * spread
 
 
+@_equation("EQ-INF-CI-ZERO-001")
 def zero_failure_size(confidence: float, violation_level: float) -> int:
     """Return the smallest ``n`` with ``(1 - violation_level)^n <= 1 - confidence``.
 

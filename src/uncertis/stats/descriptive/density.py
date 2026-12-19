@@ -6,6 +6,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -29,6 +31,13 @@ _SQRT2 = math.sqrt(2.0)
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
 
 
+@_equation("EQ-STAT-KDE-001")
+@_equation("EQ-STAT-KDE-003")
+@_equation("EQ-STAT-KDE-004")
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-R-CORE-TEAM", where=None, relation="background")
+@_source("REF-SCOTT-2015", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
 def kde_bandwidth(values: Iterable[float], *, rule: str = "silverman") -> float:
     """Return a rule-of-thumb or cross-validated bandwidth for a Gaussian kernel.
 
@@ -108,6 +117,8 @@ class KernelDensity:
     sample: tuple[float, ...]
     bandwidth: float
 
+    @_equation("EQ-STAT-KDE-001")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def pdf(self, x: float) -> float:
         """Return the estimated density at ``x``.
 
@@ -123,6 +134,8 @@ class KernelDensity:
         terms = (math.exp(-0.5 * z * z) for z in scores)
         return math.fsum(terms) * _INV_SQRT_2PI / (len(self.sample) * h)
 
+    @_equation("EQ-STAT-KDE-001")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def cdf(self, x: float) -> float:
         """Return the estimated distribution function at ``x``.
 
@@ -140,6 +153,8 @@ class KernelDensity:
             0.5 * math.erfc(-(x - v) / (h * _SQRT2)) for v in self.sample
         ) / len(self.sample)
 
+    @_equation("EQ-STAT-KDE-001")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def sf(self, x: float) -> float:
         """Return the estimated survival function ``1 - F_h(x)`` without cancellation.
 
@@ -155,6 +170,9 @@ class KernelDensity:
             0.5 * math.erfc((x - v) / (h * _SQRT2)) for v in self.sample
         ) / len(self.sample)
 
+    @_equation("EQ-STAT-KDE-002")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``x`` with ``F_h(x) = p`` by Brent's method.
 
@@ -219,6 +237,8 @@ class KernelDensity:
         return brent_root(residual, low, high, tolerance=tolerance).root
 
     @property
+    @_equation("EQ-STAT-KDE-002")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def mean(self) -> float:
         """Return the mean of the estimate, the sample mean.
 
@@ -232,6 +252,8 @@ class KernelDensity:
         return _sample_mean(self.sample)
 
     @property
+    @_equation("EQ-STAT-KDE-002")
+    @_source("REF-SILVERMAN-1986", where="Section 3.3", relation="background")
     def variance(self) -> float:
         """Return ``sum (x_i - xbar)^2 / n + h^2``, the variance of the estimate.
 
@@ -247,6 +269,8 @@ class KernelDensity:
         """
         return variance(self.sample) + self.bandwidth * self.bandwidth
 
+    @_equation("EQ-STAT-KDE-002")
+    @_source("REF-SILVERMAN-1986", where="Section 6.4", relation="background")
     def draw(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -276,6 +300,7 @@ class KernelDensity:
             for _ in range(count)
         )
 
+    @_source("REF-SILVERMAN-1986", where="Chapter 3", relation="background")
     def grid(self, size: int = 128, *, extend: float = 3.0) -> tuple[float, ...]:
         """Return ``size`` equally spaced points covering the sample +/- ``extend h``.
 
@@ -294,6 +319,8 @@ class KernelDensity:
         return tuple(low + i * step for i in range(size))
 
 
+@_equation("EQ-STAT-KDE-001")
+@_source("REF-SILVERMAN-1986", where="Chapter 3", relation="background")
 def gaussian_kde(
     values: Iterable[float],
     *,

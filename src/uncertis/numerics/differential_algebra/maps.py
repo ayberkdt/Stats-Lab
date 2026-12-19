@@ -55,6 +55,8 @@ from collections.abc import Callable, Sequence
 from fractions import Fraction
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
     MonomialBasis,
@@ -97,6 +99,7 @@ class TaylorMap:
 
     __slots__ = ("_center", "_components")
 
+    @_equation("EQ-DA-MAP-001")
     def __init__(
         self,
         center: Sequence[float | Fraction],
@@ -145,6 +148,7 @@ class TaylorMap:
     # -- description -------------------------------------------------------
 
     @property
+    @_equation("EQ-DA-MAP-001")
     def center(self) -> tuple[Coefficient, ...]:
         """Return the expansion point ``x0``.
 
@@ -155,6 +159,7 @@ class TaylorMap:
         return self._center
 
     @property
+    @_equation("EQ-DA-MAP-001")
     def components(self) -> tuple[TruncatedSeries, ...]:
         """Return the series of the outputs.
 
@@ -165,6 +170,7 @@ class TaylorMap:
         return self._components
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def basis(self) -> MonomialBasis:
         """Return the common basis of the components.
 
@@ -175,6 +181,7 @@ class TaylorMap:
         return self._components[0].basis
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def order(self) -> int:
         """Return the truncation order.
 
@@ -185,6 +192,7 @@ class TaylorMap:
         return self._components[0].order
 
     @property
+    @_equation("EQ-DA-MAP-001")
     def input_dimension(self) -> int:
         """Return the number of variables ``d``.
 
@@ -195,6 +203,7 @@ class TaylorMap:
         return self._components[0].dimension
 
     @property
+    @_equation("EQ-DA-MAP-001")
     def output_dimension(self) -> int:
         """Return the number of components ``m``.
 
@@ -205,6 +214,7 @@ class TaylorMap:
         return len(self._components)
 
     @property
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def exact(self) -> bool:
         """Return whether the coefficients are exact rational numbers.
 
@@ -215,6 +225,7 @@ class TaylorMap:
         return self._components[0].exact
 
     @property
+    @_equation("EQ-DA-MAP-001")
     def image(self) -> tuple[Coefficient, ...]:
         """Return ``F(x0)``, the constant terms of the components.
 
@@ -224,6 +235,13 @@ class TaylorMap:
         """
         return tuple(cast(Coefficient, part.value) for part in self._components)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__len__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __len__(self) -> int:
         """Return the number of components.
 
@@ -233,6 +251,13 @@ class TaylorMap:
         """
         return len(self._components)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__getitem__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __getitem__(self, index: int) -> TruncatedSeries:
         """Return one component series.
 
@@ -242,6 +267,13 @@ class TaylorMap:
         """
         return self._components[index]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return the centre, the dimensions and the order.
 
@@ -256,6 +288,8 @@ class TaylorMap:
 
     # -- evaluation --------------------------------------------------------
 
+    @_equation("EQ-DA-MAP-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def evaluate_displacement(
         self, displacement: Sequence[float | Fraction]
     ) -> tuple[Coefficient, ...]:
@@ -280,6 +314,8 @@ class TaylorMap:
         """
         return tuple(part.evaluate(displacement) for part in self._components)
 
+    @_equation("EQ-DA-MAP-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def evaluate(self, point: Sequence[float | Fraction]) -> tuple[Coefficient, ...]:
         """Evaluate the polynomials at a point of the domain.
 
@@ -313,6 +349,8 @@ class TaylorMap:
 
     # -- derivatives -------------------------------------------------------
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def jacobian(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return the Jacobian ``d F_i / d x_j`` at the centre.
 
@@ -329,6 +367,8 @@ class TaylorMap:
         """
         return tuple(part.gradient() for part in self._components)
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def derivative_tensor(
         self, order: int
     ) -> tuple[dict[tuple[int, ...], Coefficient], ...]:
@@ -358,6 +398,8 @@ class TaylorMap:
 
     # -- algebra of maps ---------------------------------------------------
 
+    @_equation("EQ-DA-BASIS-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def truncate(self, order: int) -> TaylorMap:
         """Return the map with every component truncated to a lower order.
 
@@ -381,6 +423,8 @@ class TaylorMap:
             self._center, tuple(part.truncate(order) for part in self._components)
         )
 
+    @_equation("EQ-DA-COMPOSE-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def compose(self, inner: TaylorMap, *, tolerance: float = 0.0) -> TaylorMap:
         """Return the Taylor map of ``self(inner(x))`` around the inner centre.
 
@@ -450,6 +494,19 @@ class TaylorMap:
         return TaylorMap(inner.center, composed)
 
 
+@_equation("EQ-DA-MAP-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The publisher confirms a section on Taylor polynomial propagation. The "
+        "available chapter preview did not expose the recurrence for comparison "
+        "with this implementation."
+    ),
+)
 def taylor_expand(
     function: Callable[[tuple[TruncatedSeries, ...]], object],
     center: Sequence[float | Fraction],

@@ -7,6 +7,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.inference import (
@@ -61,6 +63,8 @@ class LinearCalibrationResult:
     identifiability: IdentifiabilityDiagnostic
     calibration_inputs: tuple[float, ...]
 
+    @_equation("EQ-REG-LINE-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def design_rows(
         self, prediction_inputs: Iterable[object]
     ) -> tuple[tuple[float, float], ...]:
@@ -83,6 +87,19 @@ class LinearCalibrationResult:
         return tuple((1.0, value) for value in checked)
 
 
+@_equation("EQ-INV-IDENT-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80; Section 5.5, p. 288",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports estimating rank and a spectral condition number from singular "
+        "values. The design and identifiability threshold are application "
+        "choices."
+    ),
+)
+@_source("REF-TARANTOLA-2005", where="Chapter 3", relation="background")
 def diagnose_linear_identifiability(
     predictors: Iterable[object], *, condition_warning: object = 1.0e8
 ) -> IdentifiabilityDiagnostic:
@@ -140,6 +157,20 @@ def diagnose_linear_identifiability(
     )
 
 
+@_equation("EQ-BAYES-LIN-POST-001")
+@_equation("EQ-REG-OLS-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 14.2, classical regression; Section 14.8, Eq. (14.24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Covers Gaussian regression and encoding normal coefficient priors as "
+        "additional observations. The calibration record, parameter names and "
+        "joint OLS/posterior return are local."
+    ),
+)
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapters 1-2", relation="background")
 def calibrate_linear_gaussian(
     predictors: Iterable[object],
     observations: Iterable[object],

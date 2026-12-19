@@ -25,6 +25,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.descriptive import quantiles
 from uncertis.stats.inference import TwoSampleKolmogorovSmirnovResult
@@ -59,6 +61,7 @@ from uncertis.visualization.theme import (
 _COVERAGE_SLOTS = (0, 3, 4, 5)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _identity(axes: Any, low: float, high: float) -> None:
     """Draw the identity line ``y = x`` as the accent reference.
 
@@ -78,6 +81,11 @@ def _identity(axes: Any, low: float, high: float) -> None:
 
 
 @themed
+@_equation("EQ-VAL-CAL-REL-001")
+@_source("REF-BROCKER-SMITH-2007", where=None, relation="background")
+@_source("REF-HAMILL-2001", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MURPHY-1973", where=None, relation="background")
 def plot_reliability_diagram(
     diagram: ReliabilityDiagram, *, event: str = "the event"
 ) -> Any:
@@ -192,6 +200,8 @@ def plot_reliability_diagram(
     return figure
 
 
+@_equation("EQ-INF-CI-NMEAN-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 9.2", relation="background")
 def _mean_interval(values: Sequence[float], z: float) -> tuple[float, float, float]:
     """Return the mean and its normal-approximation interval.
 
@@ -217,6 +227,11 @@ def _mean_interval(values: Sequence[float], z: float) -> tuple[float, float, flo
 
 
 @themed
+@_equation("EQ-INF-CI-NMEAN-001")
+@_equation("EQ-VAL-SCORE-CRPS-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 9.2", relation="background")
+@_source("REF-GNEITING-RAFTERY-2007", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_score_comparison(
     scores: Mapping[str, Sequence[float]],
     *,
@@ -327,6 +342,18 @@ def plot_score_comparison(
 
 
 @themed
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-INF-CI-WILSON-001")
+@_equation("EQ-VAL-CAL-COV-001")
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def plot_coverage(
     reports: Mapping[str, Sequence[CoverageAtLevel]] | Sequence[CoverageAtLevel],
     *,
@@ -449,6 +476,10 @@ def plot_coverage(
     return axes
 
 
+@_equation("EQ-INF-GOF-KS2-001")
+@_equation("EQ-STAT-005")
+@_source("REF-HODGES-1958", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
 def ks_gap(
     first: Sequence[float], second: Sequence[float]
 ) -> tuple[float, float, float, float]:
@@ -488,6 +519,8 @@ def ks_gap(
     return best
 
 
+@_equation("EQ-STAT-005")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
 def _ecdf_steps(
     values: Sequence[float], low: float, high: float
 ) -> tuple[list[float], list[float]]:
@@ -515,6 +548,11 @@ def _ecdf_steps(
 
 
 @themed
+@_equation("EQ-INF-GOF-KS2-001")
+@_equation("EQ-STAT-005")
+@_source("REF-HODGES-1958", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_distribution_shift(
     first: Sequence[float],
     second: Sequence[float],
@@ -635,6 +673,7 @@ def plot_distribution_shift(
     return axes
 
 
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
 def _verdict_title(
     assessment: ValidationAssessment, inside: int, total: int, level: float
 ) -> str:
@@ -683,6 +722,13 @@ def _verdict_title(
 
 
 @themed
+@_equation("EQ-STAT-QUANT-001")
+@_equation("EQ-VAL-AREA-001")
+@_equation("EQ-VAL-CAL-COV-001")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
 def plot_validation_predictions(
     assessment: ValidationAssessment,
     *,
@@ -822,6 +868,8 @@ def plot_validation_predictions(
     return figure
 
 
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _coverage_panel(axes: Any, coverage: Sequence[CoverageAtLevel]) -> None:
     """Draw empirical against nominal coverage on a unit square.
 

@@ -5,9 +5,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 
+@_equation("EQ-MEAS-INT-090")
 def check_grid(grid: Sequence[float] | None, m: int) -> tuple[float, ...]:
     """Validate or build the grid.
 
@@ -33,6 +36,7 @@ def check_grid(grid: Sequence[float] | None, m: int) -> tuple[float, ...]:
     return pts
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def solve_upper_transpose(lower: Matrix, rhs: Vector) -> Vector:
     """Solve ``L' w = rhs`` for a lower triangular ``L``.
 

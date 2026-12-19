@@ -39,6 +39,8 @@ from functools import partial
 from operator import mul
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import ACTIVATIONS, MLP
@@ -53,6 +55,7 @@ _VARIANCE_FLOOR = 1e-6
 Layers = list[tuple[list[list[float]], list[float]]]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _dot_fallback(left: Iterable[float], right: Iterable[float]) -> float:
     """Return the dot product of two equal-length vectors (Python < 3.12).
 
@@ -77,6 +80,12 @@ _dot: Callable[[Iterable[float], Iterable[float]], float] = getattr(
 )
 
 
+@_equation("EQ-NN-MLP-001")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 6.3",
+    relation="background",
+)
 def _activation_value(name: str, z: float) -> float:
     """Apply a hidden activation to one float, matching ``MLP.forward``.
 
@@ -105,6 +114,12 @@ def _activation_value(name: str, z: float) -> float:
     return z
 
 
+@_equation("EQ-NN-MLP-001")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 6.5",
+    relation="background",
+)
 def _activation_slope(name: str, z: float, a: float) -> float:
     """Return the derivative of a hidden activation at ``z`` (value ``a``).
 
@@ -132,6 +147,7 @@ def _activation_slope(name: str, z: float, a: float) -> float:
     return 1.0
 
 
+@_equation("EQ-NN-MLP-001")
 def _unpack(network: MLP, parameters: Sequence[float]) -> Layers:
     """Split a flat MLP parameter vector into per-layer weights and biases.
 
@@ -161,6 +177,12 @@ def _unpack(network: MLP, parameters: Sequence[float]) -> Layers:
     return layers
 
 
+@_equation("EQ-NN-MLP-001")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 6.5",
+    relation="background",
+)
 def _forward(
     layers: Layers, activation: str, inputs: Sequence[Sequence[float]]
 ) -> tuple[list[list[list[float]]], list[list[list[float]]]]:
@@ -207,6 +229,12 @@ def _forward(
     return activations, pre_activations
 
 
+@_equation("EQ-SUR-DE-001")
+@_source(
+    "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+    where="Section 2.2.1",
+    relation="background",
+)
 def _gaussian_terms(
     target: float, mean: float, raw_log_variance: float
 ) -> tuple[float, float, float, float]:
@@ -245,6 +273,18 @@ def _gaussian_terms(
     return loss, d_mean, d_log, variance
 
 
+@_equation("EQ-NN-MLP-001")
+@_equation("EQ-SUR-DE-001")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Sections 6.5 and 7.1.1",
+    relation="background",
+)
+@_source(
+    "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+    where="Section 2.2.1",
+    relation="background",
+)
 def _member_loss_and_gradient(
     network: MLP,
     heteroscedastic: bool,
@@ -364,6 +404,7 @@ def _member_loss_and_gradient(
     return total / count + 0.5 * weight_decay * penalty, gradient
 
 
+@_equation("EQ-NN-MLP-001")
 def _weight_mask(network: MLP, heteroscedastic: bool) -> tuple[bool, ...]:
     """Flag the weight entries of a member parameter vector.
 
@@ -389,6 +430,11 @@ def _weight_mask(network: MLP, heteroscedastic: bool) -> tuple[bool, ...]:
     return tuple(mask)
 
 
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 8.7.1",
+    relation="background",
+)
 def _standardization(
     columns: Sequence[Sequence[float]],
 ) -> tuple[list[float], list[float]]:
@@ -505,6 +551,7 @@ class DeepEnsemble:
     training_seconds: float = field(default=0.0, compare=False)
     _layers: tuple[Layers, ...] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-NN-MLP-001")
     def __post_init__(self) -> None:
         """Unpack the member parameters once for fast prediction.
 
@@ -529,6 +576,9 @@ class DeepEnsemble:
         )
 
     @property
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017", where=None, relation="background"
+    )
     def size(self) -> int:
         """Return the number of ensemble members.
 
@@ -539,6 +589,11 @@ class DeepEnsemble:
         return len(self.members)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the input dimension.
 
@@ -548,6 +603,12 @@ class DeepEnsemble:
         """
         return self.network.input_dimension
 
+    @_equation("EQ-SUR-DE-001")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.2.1",
+        relation="background",
+    )
     def member_predictions(self, x: Sequence[float]) -> tuple[tuple[float, float], ...]:
         """Return each member's mean and variance at one input (original units).
 
@@ -593,6 +654,12 @@ class DeepEnsemble:
             )
         return tuple(pairs)
 
+    @_equation("EQ-SUR-DE-002")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.4",
+        relation="background",
+    )
     def predict_decomposed(self, x: Sequence[float]) -> DeepEnsemblePrediction:
         """Return the mixture mean and the split of its variance.
 
@@ -631,6 +698,12 @@ class DeepEnsemble:
             member_variances=variances,
         )
 
+    @_equation("EQ-SUR-DE-002")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.4",
+        relation="background",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_aleatoric: bool = True
     ) -> tuple[float, float]:
@@ -660,6 +733,12 @@ class DeepEnsemble:
             return prediction.mean, prediction.variance
         return prediction.mean, prediction.epistemic_variance
 
+    @_equation("EQ-SUR-DE-002")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.4",
+        relation="background",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the mixture mean at one input.
 
@@ -681,6 +760,12 @@ class DeepEnsemble:
         """
         return self.predict_decomposed(x).mean
 
+    @_equation("EQ-SUR-DE-002")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.4",
+        relation="background",
+    )
     def epistemic_variance(self, x: Sequence[float]) -> float:
         """Return the spread of the member means at one input.
 
@@ -702,6 +787,12 @@ class DeepEnsemble:
         """
         return self.predict_decomposed(x).epistemic_variance
 
+    @_equation("EQ-SUR-DE-002")
+    @_source(
+        "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+        where="Section 2.4",
+        relation="background",
+    )
     def aleatoric_variance(self, x: Sequence[float]) -> float:
         """Return the average member variance at one input.
 
@@ -724,6 +815,11 @@ class DeepEnsemble:
         return self.predict_decomposed(x).aleatoric_variance
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_data(
     points: object, values: object
 ) -> tuple[tuple[tuple[float, ...], ...], tuple[float, ...]]:
@@ -769,6 +865,15 @@ def _validated_data(
     return tuple(rows), outputs
 
 
+@_equation("EQ-OPT-ADAM-002")
+@_equation("EQ-SUR-DE-001")
+@_equation("EQ-SUR-DE-002")
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+    where="Algorithm 1",
+    relation="background",
+)
 def fit_deep_ensemble(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -994,6 +1099,14 @@ def fit_deep_ensemble(
     return ensemble
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SUR-DE-001")
+@_equation("EQ-SUR-DE-002")
+@_source(
+    "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
+    where="Algorithm 1",
+    relation="background",
+)
 def fit_deep_ensemble_to_model(
     model: ProbabilisticModel,
     quantity: str | None = None,

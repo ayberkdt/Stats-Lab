@@ -14,6 +14,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.reliability import AKMCSResult
 from uncertis.engineering.risk.hazard.extremes import ReturnLevel
 from uncertis.inverse import CalibrationPosterior
@@ -49,6 +51,7 @@ from uncertis.workflow import (
 )
 
 
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _oriented(level: ReturnLevel, sign: float) -> tuple[float, float, float]:
     """Return ``(level, lower, upper)`` of a return level in QoI units.
 
@@ -68,6 +71,7 @@ def _oriented(level: ReturnLevel, sign: float) -> tuple[float, float, float]:
     return -level.level, -level.upper, -level.lower
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _log_grid(start: float, stop: float, count: int) -> list[float]:
     """Return ``count`` logarithmically spaced values from ``start`` to ``stop``.
 
@@ -80,6 +84,13 @@ def _log_grid(start: float, stop: float, count: int) -> list[float]:
 
 
 @themed
+@_equation("EQ-EVA-POT-001")
+@_equation("EQ-EVA-POT-002")
+@_equation("EQ-EVA-RATE-001")
+@_equation("EQ-MC-PROB-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-WILSON-1927", where=None, relation="background")
 def plot_tail_analysis(
     tail: TailAnalysis,
     *,
@@ -280,6 +291,7 @@ def plot_tail_analysis(
     return axes
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _lollipop_rows(
     axes: Any, values: list[float], colour: str, *, labels: bool = True
 ) -> None:
@@ -307,6 +319,13 @@ def _lollipop_rows(
 
 
 @themed
+@_equation("EQ-INFO-KSG-001")
+@_equation("EQ-INFO-MI-001")
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def plot_information_sensitivity(
     result: InformationSensitivity, *, sobol: Any | None = None
 ) -> Any:
@@ -445,6 +464,11 @@ def plot_information_sensitivity(
     return figure
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _format_condition(condition: Mapping[str, float]) -> str:
     """Render a condition mapping as ``name=value`` pairs.
 
@@ -456,6 +480,11 @@ def _format_condition(condition: Mapping[str, float]) -> str:
 
 
 @themed
+@_equation("EQ-OED-EIG-001")
+@_equation("EQ-OED-GREEDY-001")
+@_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
+@_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_design_path(
     recommendation: DesignRecommendation,
     *,
@@ -559,6 +588,7 @@ def plot_design_path(
     return axes
 
 
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 def _projection_axes(alphas: Sequence[Sequence[float]]) -> tuple[int, int]:
     """Return the two coordinates with the largest summed ``alpha_i^2``.
 
@@ -578,6 +608,7 @@ def _projection_axes(alphas: Sequence[Sequence[float]]) -> tuple[int, int]:
     return min(first, second), max(first, second)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _free_angle(occupied: Sequence[float]) -> float:
     """Return the compass angle farthest from every occupied angle.
 
@@ -610,6 +641,11 @@ def _free_angle(occupied: Sequence[float]) -> float:
 
 
 @themed
+@_equation("EQ-REL-FORM-001")
+@_equation("EQ-REL-MDP-002")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_design_points(
     analysis: DesignPointAnalysis,
     *,
@@ -753,6 +789,10 @@ def plot_design_points(
 
 
 @themed
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKMCS-002")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_active_learning(
     result: AKMCSResult, *, learning_threshold: float = 2.0
 ) -> Any:
@@ -832,6 +872,10 @@ def plot_active_learning(
 
 
 @themed
+@_equation("EQ-CAL-NL-001")
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_posterior_marginals(
     posterior: CalibrationPosterior,
     *,

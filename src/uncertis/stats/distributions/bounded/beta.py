@@ -6,6 +6,8 @@ import math
 import sys
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -67,6 +69,8 @@ class Beta(ContinuousDistribution):
     alpha: float
     beta: float
 
+    @_equation("EQ-DIST-BETA-001")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize both shapes.
 
@@ -86,6 +90,8 @@ class Beta(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-BETA-001")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def support(self) -> RealSupport:
         """Return the closed unit interval.
 
@@ -95,6 +101,8 @@ class Beta(ContinuousDistribution):
         """
         return RealSupport(0.0, 1.0, lower_closed=True, upper_closed=True)
 
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.12", relation="background")
     def _log_beta_function(self) -> float:
         """Return ``log B(alpha, beta)``, via Stirling differences when large.
 
@@ -104,6 +112,11 @@ class Beta(ContinuousDistribution):
         """
         return log_beta_function(self.alpha, self.beta)
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-BETA-001")
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the beta log-density, including endpoint limits.
 
@@ -152,6 +165,9 @@ class Beta(ContinuousDistribution):
             - normalizer
         )
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-BETA-001")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def _variable_log_pdf(self, point: float) -> float:
         """Return the log-density when a shape or the point is a variable.
 
@@ -185,6 +201,8 @@ class Beta(ContinuousDistribution):
 
         return transfer_derivatives(accurate, closed_form)
 
+    @_equation("EQ-DIST-BETA-001")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the beta probability density.
 
@@ -210,6 +228,15 @@ class Beta(ContinuousDistribution):
             return math.inf
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-BETA-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="DLMF 8.17.2",
+        review="equation_read",
+        relation="background",
+        note="Regularized incomplete beta definition.",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate the beta CDF ``I_x(alpha, beta)``.
 
@@ -241,6 +268,15 @@ class Beta(ContinuousDistribution):
                 return closed
         return regularized_beta_pair(point, 1.0 - point, self.alpha, self.beta)
 
+    @_equation("EQ-DIST-BETA-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="DLMF 8.17.4",
+        review="equation_read",
+        relation="background",
+        note="Complementary beta probability by argument reflection.",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct beta survival function ``I_(1-x)(beta, alpha)``.
 
@@ -273,6 +309,8 @@ class Beta(ContinuousDistribution):
         return regularized_beta_pair(1.0 - point, point, self.beta, self.alpha)
 
     @staticmethod
+    @_equation("EQ-DIST-BETA-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _unit_shape_tail(
         log_base: float, shape: float, fraction_point: float
     ) -> float | None:
@@ -309,6 +347,9 @@ class Beta(ContinuousDistribution):
         value = -math.expm1(shape * log_base)
         return value if value < _SHAPE_ONE_SWITCH else None
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the logit coordinate.
 
@@ -371,6 +412,8 @@ class Beta(ContinuousDistribution):
             beyond=1.0,
         )
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log I_x(alpha, beta)`` from the log-space continued fraction.
 
@@ -402,6 +445,8 @@ class Beta(ContinuousDistribution):
         result = log_beta_tail(self.alpha, self.beta, log_point, log_other)
         return safe_log(value) if math.isnan(result) else result
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log I_(1-x)(beta, alpha)`` from the log-space continued fraction.
 
@@ -433,6 +478,9 @@ class Beta(ContinuousDistribution):
         result = log_beta_tail(self.beta, self.alpha, log_other, log_point)
         return safe_log(value) if math.isnan(result) else result
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the beta quantile by tail-aware numerical inversion.
 
@@ -462,6 +510,10 @@ class Beta(ContinuousDistribution):
             return 1.0
         return self._invert(target, 1.0 - target)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -493,6 +545,8 @@ class Beta(ContinuousDistribution):
         return self._invert(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-BETA-003")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = alpha / (alpha + beta)``.
 
@@ -506,6 +560,8 @@ class Beta(ContinuousDistribution):
         return self.alpha / (self.alpha + self.beta)
 
     @property
+    @_equation("EQ-DIST-BETA-003")
+    @_source("REF-JKB-1995", where="Chapter 25", relation="background")
     def variance(self) -> float:
         """Return ``alpha beta / ((alpha+beta)^2 (alpha+beta+1))``.
 
@@ -520,6 +576,9 @@ class Beta(ContinuousDistribution):
         return (self.alpha / total) * (self.beta / total) / (total + 1.0)
 
     @property
+    @_equation("EQ-INFO-DH-003")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.2", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy in closed form (nats).
 
@@ -537,6 +596,10 @@ class Beta(ContinuousDistribution):
         """
         return beta_entropy_nats(self.alpha, self.beta)
 
+    @_equation("EQ-DIST-BETA-004")
+    @_equation("EQ-DIST-GAM-005")
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

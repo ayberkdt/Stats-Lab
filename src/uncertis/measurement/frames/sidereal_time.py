@@ -38,6 +38,8 @@ import math
 from dataclasses import dataclass
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.earth_time import (
     Ut1Epoch,
@@ -180,6 +182,8 @@ class LunisolarArguments:
     d: float
     omega: float
 
+    @_equation("EQ-MEAS-TIME-031")
+    @_source("REF-KAPLAN-USNO-C179-2005", where="Eq. 5.16", relation="background")
     def combination(self, multipliers: tuple[int, int, int, int, int]) -> float:
         """Return ``M_l l + M_l' l' + M_F F + M_D D + M_Omega Omega``.
 
@@ -204,6 +208,7 @@ class LunisolarArguments:
         )
 
 
+@_equation("EQ-MEAS-TIME-030")
 def _polynomial(coefficients: tuple[float, ...], t: float) -> float:
     """Evaluate ``c0 + c1 t + c2 t^2 + ...`` by Horner's rule.
 
@@ -224,6 +229,17 @@ def _polynomial(coefficients: tuple[float, ...], t: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-TIME-030")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 5.4.2, Eq. (5.19), p. 46",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the five luni-solar arguments as polynomials in Julian "
+        "centuries, in arcseconds before conversion."
+    ),
+)
 def lunisolar_arguments(centuries_tt: float) -> LunisolarArguments:
     """Return ``l, l', F, D, Omega`` of eq. (5.19) in radians.
 
@@ -252,6 +268,17 @@ def lunisolar_arguments(centuries_tt: float) -> LunisolarArguments:
     return LunisolarArguments(values[0], values[1], values[2], values[3], values[4])
 
 
+@_equation("EQ-MEAS-TIME-030")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 5.4.1, Eq. (5.12), p. 44",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the precession-based mean obliquity polynomial and the J2000.0 "
+        "obliquity constant."
+    ),
+)
 def mean_obliquity_arcsec(centuries_tt: float) -> float:
     """Return the mean obliquity of the ecliptic in arcseconds, eq. (5.12).
 
@@ -273,6 +300,17 @@ def mean_obliquity_arcsec(centuries_tt: float) -> float:
     return _polynomial(_OBLIQUITY_COEFFICIENTS, t)
 
 
+@_equation("EQ-MEAS-TIME-031")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 5.4.2, Eqs. (5.15)-(5.16), pp. 45-46; IAU 2000A Terms 1-30, p. 88",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the general nutation series and the table used for the default "
+        "truncation to thirty terms."
+    ),
+)
 def nutation_in_longitude_arcsec(
     centuries_tt: float,
     terms: tuple[tuple[tuple[int, int, int, int, int], float, float, float], ...] = (
@@ -308,6 +346,17 @@ def nutation_in_longitude_arcsec(
     return math.fsum(parts)
 
 
+@_equation("EQ-MEAS-TIME-032")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.14), p. 17",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the nine printed complementary sine terms, including the last "
+        "term proportional to TT centuries."
+    ),
+)
 def equation_of_equinoxes_complementary_arcsec(
     arguments: LunisolarArguments, centuries_tt: float
 ) -> float:
@@ -335,6 +384,17 @@ def equation_of_equinoxes_complementary_arcsec(
     )
 
 
+@_equation("EQ-MEAS-TIME-032")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.14), p. 17",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the longitude nutation times cosine of mean obliquity plus the "
+        "displayed complementary terms."
+    ),
+)
 def equation_of_equinoxes_arcsec(
     centuries_tt: float,
     *,
@@ -377,6 +437,17 @@ def equation_of_equinoxes_arcsec(
     return total
 
 
+@_equation("EQ-MEAS-TIME-033")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eqs. (2.13)-(2.14), pp. 16-17",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Divides the arcsecond equation of the equinoxes by fifteen to obtain "
+        "seconds of sidereal time."
+    ),
+)
 def equation_of_equinoxes_seconds(
     centuries_tt: float,
     *,
@@ -409,6 +480,18 @@ def equation_of_equinoxes_seconds(
     )
 
 
+@_equation("EQ-MEAS-TIME-024")
+@_equation("EQ-MEAS-TIME-033")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.13), p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Adds the equation of the equinoxes expressed in seconds to Greenwich "
+        "mean sidereal time."
+    ),
+)
 def greenwich_apparent_sidereal_time(
     ut1: Ut1Epoch,
     centuries_tt: float,
@@ -450,6 +533,17 @@ def greenwich_apparent_sidereal_time(
     return seconds
 
 
+@_equation("EQ-MEAS-TIME-033")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.15), p. 17",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the east-positive longitude correction for both local mean and "
+        "apparent sidereal times."
+    ),
+)
 def local_sidereal_time(
     greenwich_seconds: float, longitude_degrees: float, *, wrap: bool = True
 ) -> float:
@@ -485,6 +579,7 @@ def local_sidereal_time(
     return seconds
 
 
+@_equation("EQ-MEAS-TIME-034")
 def _check_geodetic(longitude_degrees: float, latitude_degrees: float) -> None:
     """Validate a geodetic position for the polar-motion formulas.
 
@@ -507,6 +602,17 @@ def _check_geodetic(longitude_degrees: float, latitude_degrees: float) -> None:
         raise ValueError("latitude_degrees must lie strictly between -90 and 90")
 
 
+@_equation("EQ-MEAS-TIME-034")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Eqs. (2.16), (6.20), pp. 17, 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the first-order longitude increment as the polar-motion "
+        "combination times tangent of geodetic latitude."
+    ),
+)
 def polar_motion_longitude_correction_arcsec(
     longitude_degrees: float,
     latitude_degrees: float,
@@ -541,6 +647,17 @@ def polar_motion_longitude_correction_arcsec(
     )
 
 
+@_equation("EQ-MEAS-TIME-034")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Eqs. (2.16), (6.20), pp. 17, 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Adds the first-order polar-motion correction to the given longitude in "
+        "degrees."
+    ),
+)
 def polar_motion_longitude_degrees(
     longitude_degrees: float,
     latitude_degrees: float,
@@ -579,6 +696,17 @@ def polar_motion_longitude_degrees(
     )
 
 
+@_equation("EQ-MEAS-TIME-034")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Eq. (6.21), p. 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the first-order latitude correction from polar motion with the "
+        "arcsecond-to-degree conversion."
+    ),
+)
 def polar_motion_latitude_degrees(
     longitude_degrees: float,
     latitude_degrees: float,
@@ -613,6 +741,17 @@ def polar_motion_latitude_degrees(
     return latitude_degrees + (xp * math.cos(lon) - yp * math.sin(lon)) / 3600.0
 
 
+@_equation("EQ-MEAS-TIME-035")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 6.5.2, p. 64, text before Eq. (6.12)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the linear TIO locator as minus 47 microarcseconds per Julian "
+        "century from J2000.0."
+    ),
+)
 def tio_locator_arcsec(centuries_tt: float) -> float:
     """Return the TIO locator ``s' = -47 microarcseconds T`` in arcseconds.
 
@@ -634,6 +773,17 @@ def tio_locator_arcsec(centuries_tt: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-TIME-035")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 6.5.2, Eqs. (6.13)-(6.15), p. 64",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the rotation product, the expanded matrix and the first-order "
+        "polar-motion approximation."
+    ),
+)
 def wobble_matrix(
     xp_arcsec: float,
     yp_arcsec: float,
@@ -705,6 +855,18 @@ class SiderealTimes:
     last: float
 
 
+@_equation("EQ-MEAS-TIME-033")
+@_equation("EQ-MEAS-TIME-034")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eqs. (2.10)-(2.16), pp. 16-17",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Earth rotation, mean sidereal time, nutation correction, "
+        "apparent time and local longitude conversion composed by the function."
+    ),
+)
 def sidereal_times(
     ut1: Ut1Epoch,
     centuries_tt: float,

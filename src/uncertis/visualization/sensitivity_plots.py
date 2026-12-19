@@ -18,6 +18,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.descriptive import quantile, ranks
 from uncertis.stats.inference.smoothing.smoothing import loess
@@ -39,6 +41,11 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _columns(
     samples: Sequence[Sequence[float]], names: Sequence[str]
 ) -> tuple[tuple[float, ...], ...]:
@@ -69,6 +76,8 @@ def _columns(
     return tuple(tuple(row[i] for row in rows) for i in range(dimension))
 
 
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-INSELBERG-1985", where=None, relation="background")
 def _scaled(values: Sequence[float], scale: str) -> list[float]:
     """Map one column to ``[0, 1]`` by scaled rank or by min-max.
 
@@ -85,6 +94,10 @@ def _scaled(values: Sequence[float], scale: str) -> list[float]:
     return [(v - low) / (high - low) for v in values]
 
 
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-INSELBERG-1985", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_cobweb(
     samples: Sequence[Sequence[float]],
@@ -278,6 +291,7 @@ def plot_cobweb(
     return axes
 
 
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
 def _cobweb_title(
     scaled: Sequence[Sequence[float]],
     names: Sequence[str],
@@ -309,6 +323,10 @@ def _cobweb_title(
     return f"Runs with {event} need " + " and ".join(words)
 
 
+@_equation("EQ-SMOOTH-009")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
+@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_input_scatter(
     samples: Sequence[Sequence[float]],
@@ -491,6 +509,9 @@ def plot_input_scatter(
     return figure
 
 
+@_equation("EQ-SENS-TORNADO-001")
+@_source("REF-HOWARD-1988", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_tornado(
     result: TornadoResult,

@@ -7,6 +7,8 @@ import sys
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -68,6 +70,8 @@ class FisherF(ContinuousDistribution):
     nu1: float
     nu2: float
 
+    @_equation("EQ-DIST-F-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def __post_init__(self) -> None:
         """Validate both degrees of freedom.
 
@@ -87,6 +91,8 @@ class FisherF(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-F-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def support(self) -> RealSupport:
         """Return non-negative real support.
 
@@ -96,6 +102,8 @@ class FisherF(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=True)
 
+    @_equation("EQ-DIST-F-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _ratios(self, point: float) -> tuple[float, float]:
         """Return ``y = nu1 x/(nu1 x + nu2)`` and ``1 - y`` without subtraction.
 
@@ -118,6 +126,8 @@ class FisherF(ContinuousDistribution):
         denominator = numerator + self.nu2
         return numerator / denominator, self.nu2 / denominator
 
+    @_equation("EQ-DIST-F-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def _log_density_from_logs(self, point: float) -> float:
         """Return ``log f(x) + log B(nu1/2, nu2/2)`` from ``log x`` alone.
 
@@ -157,6 +167,9 @@ class FisherF(ContinuousDistribution):
             - (half1 + half2) * math.log1p(math.exp(-w))
         )
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-F-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def _variable_log_pdf(self, point: float) -> float:
         """Return the log-density when a degree of freedom or the point is a variable.
 
@@ -195,6 +208,11 @@ class FisherF(ContinuousDistribution):
 
         return transfer_derivatives(accurate, closed_form)
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-F-001")
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the F log-density, including its endpoint limit.
 
@@ -249,6 +267,8 @@ class FisherF(ContinuousDistribution):
             - log_beta
         )
 
+    @_equation("EQ-DIST-F-001")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the F probability density.
 
@@ -274,6 +294,9 @@ class FisherF(ContinuousDistribution):
             return math.inf
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-F-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the F CDF ``I_y(nu1/2, nu2/2)``.
 
@@ -300,6 +323,9 @@ class FisherF(ContinuousDistribution):
         first, second = self._ratios(point)
         return regularized_beta_pair(first, second, 0.5 * self.nu1, 0.5 * self.nu2)
 
+    @_equation("EQ-DIST-F-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct F survival function ``I_(1-y)(nu2/2, nu1/2)``.
 
@@ -326,6 +352,8 @@ class FisherF(ContinuousDistribution):
         first, second = self._ratios(point)
         return regularized_beta_pair(second, first, 0.5 * self.nu2, 0.5 * self.nu1)
 
+    @_equation("EQ-DIST-F-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _solver_log_cdf(self, point: float) -> float:
         """Return ``log F(point)`` for the inversion, past the limits of the CDF.
 
@@ -352,6 +380,8 @@ class FisherF(ContinuousDistribution):
         value = self.cdf(point)
         return safe_log(value) if value > 0.0 else self.log_cdf(point)
 
+    @_equation("EQ-DIST-F-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _solver_log_sf(self, point: float) -> float:
         """Return ``log S(point)`` for the inversion, past the overflow of ``nu1 x``.
 
@@ -373,6 +403,9 @@ class FisherF(ContinuousDistribution):
         value = self.sf(point)
         return safe_log(value) if value > 0.0 else self.log_sf(point)
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the log-coordinate ``t = log x``.
 
@@ -420,6 +453,8 @@ class FisherF(ContinuousDistribution):
             beyond=math.inf,
         )
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _exact_offset(self, x: float) -> Fraction | None:
         """Return the exact ``y (a + b) - a`` of the beta variable of ``F``.
 
@@ -446,6 +481,8 @@ class FisherF(ContinuousDistribution):
         a, b, point = Fraction(half1), Fraction(half2), Fraction(x)
         return a * b * (point - 1) / (a * point + b)
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log I_y(nu1/2, nu2/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
 
@@ -484,6 +521,8 @@ class FisherF(ContinuousDistribution):
         )
         return safe_log(value) if math.isnan(result) else result
 
+    @_equation("EQ-NUM-LOGTAIL-002")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log I_(1-y)(nu2/2, nu1/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
 
@@ -520,6 +559,9 @@ class FisherF(ContinuousDistribution):
         )
         return safe_log(value) if math.isnan(result) else result
 
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the F quantile by tail-aware numerical inversion.
 
@@ -550,6 +592,10 @@ class FisherF(ContinuousDistribution):
             return math.inf
         return self._invert(target, 1.0 - target)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -580,6 +626,8 @@ class FisherF(ContinuousDistribution):
         return self._invert(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-F-003")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = nu2 / (nu2 - 2)``.
 
@@ -598,6 +646,8 @@ class FisherF(ContinuousDistribution):
         return self.nu2 / (self.nu2 - 2.0)
 
     @property
+    @_equation("EQ-DIST-F-003")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def variance(self) -> float:
         """Return ``2 nu2^2 (nu1+nu2-2) / (nu1 (nu2-2)^2 (nu2-4))``.
 
@@ -623,6 +673,8 @@ class FisherF(ContinuousDistribution):
         return finite_or_overflow(2.0 * ratio * ratio * spread, "FisherF", "variance")
 
     @property
+    @_equation("EQ-DIST-F-003")
+    @_source("REF-JKB-1995", where="Chapter 27", relation="background")
     def std(self) -> float:
         """Return the standard deviation, ``inf`` when ``nu2 <= 4``.
 
@@ -647,6 +699,10 @@ class FisherF(ContinuousDistribution):
             ratio * math.sqrt(2.0 * spread), "FisherF", "standard deviation"
         )
 
+    @_equation("EQ-DIST-F-004")
+    @_equation("EQ-DIST-GAM-005")
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

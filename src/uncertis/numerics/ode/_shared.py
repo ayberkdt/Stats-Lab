@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from uncertis._scimeta import source as _source
 
+
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def is_real(value: object) -> bool:
     """Return whether ``value`` is a plain real number (not a bool, not a dual).
 

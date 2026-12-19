@@ -35,6 +35,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics import admath
@@ -59,6 +61,12 @@ _MATRIX_KINDS = ("cholesky_correlation", "correlation", "covariance")
 _LOG_TWO = math.log(2.0)
 
 
+@_equation("EQ-PPL-TRANSFORM-003")
+@_source(
+    "REF-STAN-REFERENCE-MANUAL-2-36",
+    where='Section "Unit simplex"',
+    relation="background",
+)
 def _softplus(t: Any) -> Any:
     """Return ``log(1 + exp(t))`` without overflow (dual-transparent).
 
@@ -77,6 +85,12 @@ def _softplus(t: Any) -> Any:
     return admath.log1p(admath.exp(t))
 
 
+@_equation("EQ-PPL-TRANSFORM-005")
+@_source(
+    "REF-STAN-REFERENCE-MANUAL-2-36",
+    where='Section "Cholesky factors of correlation matrices"',
+    relation="background",
+)
 def _log_one_minus_tanh_squared(y: Any) -> Any:
     """Return ``log(1 - tanh(y)^2) = -2 log cosh(y)`` without overflow.
 
@@ -146,6 +160,11 @@ class StructuredSupport:
     dimension: int
     lower: float | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the kind, the dimension, and the bound.
 
@@ -169,6 +188,11 @@ class StructuredSupport:
     # -- sizes and names ---------------------------------------------------
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def is_matrix(self) -> bool:
         """Return whether values are ``d x d`` matrices.
 
@@ -179,6 +203,7 @@ class StructuredSupport:
         return self.kind in _MATRIX_KINDS
 
     @property
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def free_size(self) -> int:
         """Return the number ``m`` of unconstrained coordinates.
 
@@ -196,6 +221,11 @@ class StructuredSupport:
         return d * (d - 1) // 2
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def constrained_size(self) -> int:
         """Return the number of reported entries (``K``, ``n``, or ``d^2``).
 
@@ -205,6 +235,11 @@ class StructuredSupport:
         """
         return self.dimension * self.dimension if self.is_matrix else self.dimension
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def flat_names(self, name: str) -> tuple[str, ...]:
         """Return entry names ``name[i]`` or ``name[i,j]`` (row-major).
 
@@ -217,6 +252,11 @@ class StructuredSupport:
             return tuple(f"{name}[{i},{j}]" for i in range(d) for j in range(d))
         return tuple(f"{name}[{i}]" for i in range(d))
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def free_names(self, name: str) -> tuple[str, ...]:
         """Return names of the unconstrained coordinates.
 
@@ -249,6 +289,11 @@ class StructuredSupport:
 
     # -- flattening --------------------------------------------------------
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def flatten(self, value: Any) -> tuple[float, ...]:
         """Return the entries of a value as floats (row-major for matrices).
 
@@ -260,6 +305,11 @@ class StructuredSupport:
             return tuple(float(entry) for row in value for entry in row)
         return tuple(float(entry) for entry in value)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def unflatten(self, flat: Sequence[float]) -> Any:
         """Rebuild a vector or matrix value from :meth:`flatten` output.
 
@@ -278,6 +328,11 @@ class StructuredSupport:
         d = self.dimension
         return tuple(values[i * d : (i + 1) * d] for i in range(d))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def checked_value(self, value: object, site: str) -> Any:
         """Validate the shape of a fixed value and return it as floats.
 
@@ -306,6 +361,7 @@ class StructuredSupport:
                 f"site {site!r}: value must be a {shape}"
             ) from None
 
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def free_coordinates(self, value: Any) -> tuple[Any, ...]:
         """Return the free coordinates of a value (the density's arguments).
 
@@ -328,6 +384,11 @@ class StructuredSupport:
 
     # -- the bijection -----------------------------------------------------
 
+    @_equation("EQ-PPL-TRANSFORM-003")
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_equation("EQ-PPL-TRANSFORM-005")
+    @_equation("EQ-PPL-TRANSFORM-006")
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def forward(self, u: Sequence[Any]) -> StructuredValue:
         """Map ``m`` unconstrained coordinates to a value and its log-Jacobian.
 
@@ -360,6 +421,12 @@ class StructuredSupport:
             return self._covariance(u)
         return self._correlation(u)
 
+    @_equation("EQ-PPL-TRANSFORM-003")
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Unit simplex"',
+        relation="background",
+    )
     def _simplex(self, u: Sequence[Any]) -> StructuredValue:
         """Stick-breaking map onto the ``K``-simplex.
 
@@ -387,6 +454,12 @@ class StructuredSupport:
         value = tuple(admath.exp(entry) for entry in log_entries)
         return StructuredValue(value, jacobian, tuple(log_entries))
 
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Ordered vector"',
+        relation="background",
+    )
     def _ordered(self, u: Sequence[Any]) -> StructuredValue:
         """Cumulative-exponential map onto strictly increasing vectors.
 
@@ -412,6 +485,13 @@ class StructuredSupport:
             values.append(current)
         return StructuredValue(tuple(values), jacobian)
 
+    @_equation("EQ-PPL-TRANSFORM-005")
+    @_source("REF-STAN-FUNCTIONS-REFERENCE-2-36", where=None, relation="background")
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Cholesky factors of correlation matrices"',
+        relation="background",
+    )
     def _correlation(self, u: Sequence[Any]) -> StructuredValue:
         """Tanh-CPC map onto Cholesky factors (and correlation matrices).
 
@@ -462,6 +542,12 @@ class StructuredSupport:
             log_diagonal=tuple(log_diagonal),
         )
 
+    @_equation("EQ-PPL-TRANSFORM-006")
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Covariance matrices"',
+        relation="background",
+    )
     def _covariance(self, u: Sequence[Any]) -> StructuredValue:
         """Cholesky map with a log diagonal onto covariance matrices.
 
@@ -499,6 +585,11 @@ class StructuredSupport:
             log_diagonal=tuple(log_diagonal),
         )
 
+    @_equation("EQ-PPL-TRANSFORM-003")
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_equation("EQ-PPL-TRANSFORM-005")
+    @_equation("EQ-PPL-TRANSFORM-006")
+    @_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
     def inverse(self, value: Any) -> tuple[float, ...]:
         """Map a value in the interior of the support to ``R^m``.
 
@@ -570,6 +661,8 @@ class StructuredSupport:
         return tuple(result)
 
 
+@_equation("EQ-PPL-TRANSFORM-005")
+@_equation("EQ-PPL-TRANSFORM-006")
 def _gram(factor: tuple[tuple[Any, ...], ...], *, unit_diagonal: bool) -> Matrix:
     """Return ``L L'`` for a lower-triangular factor (dual-transparent).
 
@@ -626,6 +719,11 @@ class OrderedVector:
     base: Any
     size: int
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the length.
 
@@ -639,6 +737,12 @@ class OrderedVector:
             raise ValueError("an ordered vector needs size >= 2")
 
     @property
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_source(
+        "REF-STAN-REFERENCE-MANUAL-2-36",
+        where='Section "Ordered vector"',
+        relation="background",
+    )
     def support(self) -> StructuredSupport:
         """Return the ordered support (bounded below if the base law is).
 
@@ -657,6 +761,8 @@ class OrderedVector:
             )
         return StructuredSupport("ordered", self.size, support.lower)
 
+    @_equation("EQ-PPL-TRANSFORM-004")
+    @_source("REF-DAVID-NAGARAJA-2003", where="Chapter 2", relation="background")
     def log_pdf(self, value: Sequence[float]) -> float:
         """Evaluate ``log n! + sum_i log f(x_i)`` (``-inf`` if not increasing).
 
@@ -679,6 +785,7 @@ class OrderedVector:
             float(self.base.log_pdf(v)) for v in x
         )
 
+    @_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[float, ...], ...]:
@@ -706,6 +813,7 @@ class OrderedVector:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-STAN-REFERENCE-MANUAL-2-36", where=None, relation="background")
 def structure_for(distribution: object) -> StructuredSupport | None:
     """Return the structured support of a distribution, or ``None``.
 
@@ -736,6 +844,7 @@ def structure_for(distribution: object) -> StructuredSupport | None:
     return support if isinstance(support, StructuredSupport) else None
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _lower_solve_squared_norm(
     lower: Sequence[Sequence[Any]], right: Sequence[Sequence[Any]]
 ) -> Any:
@@ -758,6 +867,14 @@ def _lower_solve_squared_norm(
     return admath.fsum(total)
 
 
+@_equation("EQ-DIST-DIR-001")
+@_equation("EQ-DIST-IWISH-001")
+@_equation("EQ-DIST-LKJ-001")
+@_equation("EQ-DIST-LKJ-002")
+@_equation("EQ-DIST-WISH-001")
+@_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
+@_source("REF-BISHOP-2006", where="Appendix B", relation="background")
+@_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
 def structured_log_density(
     distribution: Any,
     structure: StructuredSupport,

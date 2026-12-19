@@ -33,6 +33,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -175,6 +177,8 @@ class AKMCSResult:
     training_values: tuple[float, ...] = field(default=())
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-REL-AKMCS-002")
 def _population_estimate(means: Sequence[float]) -> tuple[int, float, float]:
     """Return ``(N_f, P_f, c.o.v.)`` from the predicted means.
 
@@ -190,6 +194,10 @@ def _population_estimate(means: Sequence[float]) -> tuple[int, float, float]:
     return failures, probability, math.sqrt((1.0 - probability) / failures)
 
 
+@_equation("EQ-SAMP-LHS-001")
+@_equation("EQ-SAMP-MAXIMIN-001")
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
+@_source("REF-OWEN-2013", where="Chapters 10 and 15", relation="background")
 def _unit_design(
     design: str, size: int, dimension: int, seed: RandomStream
 ) -> SamplingDesign:
@@ -205,6 +213,9 @@ def _unit_design(
     return make_design(design, size, dimension, seed=seed)
 
 
+@_equation("EQ-SAMP-LHS-001")
+@_equation("EQ-SAMP-MAXIMIN-001")
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
 def _design_points(
     design: str,
     size: int,
@@ -234,6 +245,11 @@ def _design_points(
     return [tuple(bound * (2.0 * p - 1.0) for p in point) for point in unit.points]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _extra_points(
     points: Sequence[Sequence[float]] | None, dimension: int
 ) -> list[Vector]:
@@ -254,6 +270,39 @@ def _extra_points(
     return checked
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKMCS-002")
+@_equation("EQ-REL-AL-BOUNDS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
+@_equation("EQ-SAMP-MAXIMIN-001")
+@_equation("EQ-SUR-GP-003")
+@_equation("EQ-SUR-GP-004")
+@_source("REF-BICHON-ETAL-2008", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-LV-LU-WANG-2015", where=None, relation="background")
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 2.4, pp. 22-25",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the ordinary indicator-average estimator used on the surrogate's "
+        "Monte Carlo population. It does not supply the active learning rule."
+    ),
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the Gaussian process prediction used by the surrogate. AK-MCS "
+        "learning and stopping are outside this attribution."
+    ),
+)
+@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
 def ak_mcs(
     limit_state: ModelLimitState,
     population: int = 10_000,

@@ -24,6 +24,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import StudentT
 
@@ -69,6 +71,7 @@ class NormalInverseGamma:
     alpha: float
     beta: float
 
+    @_equation("EQ-MEAS-GUM-021")
     def __post_init__(self) -> None:
         """Validate the four parameters.
 
@@ -88,6 +91,7 @@ class NormalInverseGamma:
             raise ValueError("beta must be non-negative")
 
     @property
+    @_equation("EQ-MEAS-GUM-021")
     def proper(self) -> bool:
         """Whether the law is a probability distribution.
 
@@ -122,6 +126,7 @@ class MeanPosterior:
     dof: float
     standard_deviation: float | None
 
+    @_equation("EQ-MEAS-GUM-021")
     def law(self) -> StudentT:
         """Return the posterior as a Student-t distribution.
 
@@ -135,6 +140,17 @@ class MeanPosterior:
         return StudentT(self.dof, self.location, self.scale)
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9",
+    review="pending",
+    relation="background",
+    note=(
+        "The supplement gives the resulting t distribution. The exact"
+        " improper prior density used by this function was not located."
+    ),
+)
 def reference_prior() -> NormalInverseGamma:
     """Return the improper reference prior ``p(mu, sigma) ~ 1 / sigma``.
 
@@ -152,6 +168,7 @@ def reference_prior() -> NormalInverseGamma:
     return NormalInverseGamma(0.0, 0.0, -0.5, 0.0)
 
 
+@_equation("EQ-MEAS-GUM-021")
 def normal_inverse_gamma_prior(
     mean: float, weight: float, prior_sd: float, prior_dof: float
 ) -> NormalInverseGamma:
@@ -191,6 +208,7 @@ def normal_inverse_gamma_prior(
     )
 
 
+@_equation("EQ-MEAS-GUM-001")
 def _summary(readings: Sequence[float]) -> tuple[int, float, float]:
     """Return the count, mean and sum of squared deviations of readings.
 
@@ -215,6 +233,7 @@ def _summary(readings: Sequence[float]) -> tuple[int, float, float]:
     return n, mean, math.fsum((v - mean) ** 2 for v in values)
 
 
+@_equation("EQ-MEAS-GUM-001")
 def _centred_sums(readings: Sequence[float]) -> tuple[int, float, list[float], float]:
     """Return the count, a centre, the deviations from it and their square sum.
 
@@ -247,6 +266,17 @@ def _centred_sums(readings: Sequence[float]) -> tuple[int, float, list[float], f
     return n, centre, deviations, max(ss, 0.0)
 
 
+@_equation("EQ-MEAS-GUM-021")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6.4.9 does not give the implementation's proper-prior"
+        " normal-inverse-gamma update."
+    ),
+)
 def normal_inverse_gamma_update(
     prior: NormalInverseGamma, readings: Sequence[float]
 ) -> NormalInverseGamma:
@@ -285,6 +315,18 @@ def normal_inverse_gamma_update(
     return NormalInverseGamma(mean, kappa, alpha, beta)
 
 
+@_equation("EQ-MEAS-GUM-021")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9",
+    review="pending",
+    relation="background",
+    note=(
+        "The repeated-indication t-law was found, but the proper"
+        " normal-inverse-gamma prior parameterization used here was not"
+        " established."
+    ),
+)
 def mean_posterior(posterior: NormalInverseGamma) -> MeanPosterior:
     """Return the marginal posterior of the mean of a proper law.
 
@@ -311,6 +353,7 @@ def mean_posterior(posterior: NormalInverseGamma) -> MeanPosterior:
     return MeanPosterior(posterior.mean, scale, dof, sd)
 
 
+@_equation("EQ-MEAS-GUM-020")
 def _open_probability(probability: float) -> float:
     """Validate a coverage probability strictly between 0 and 1.
 
@@ -333,6 +376,14 @@ def _open_probability(probability: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 5.3.3 and 6.4.9.2-6.4.9.4",
+    review="locator_checked",
+    relation="background",
+    note="Uses symmetric interval quantiles of the assigned Student-t law.",
+)
 def credible_interval(
     posterior: MeanPosterior, probability: float
 ) -> tuple[float, float]:
@@ -382,6 +433,18 @@ class BayesianTypeA:
     ratio: float | None
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_equation("EQ-MEAS-GUM-021")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.9.2-6.4.9.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Repeated independent normal indications lead to a t-law assigned to "
+        "the measurand."
+    ),
+)
 def bayesian_type_a(
     readings: Sequence[float], prior: NormalInverseGamma | None = None
 ) -> BayesianTypeA:
@@ -412,6 +475,17 @@ def bayesian_type_a(
     return BayesianTypeA(name, n, xbar, u_gum, post, sd, ratio)
 
 
+@_equation("EQ-MEAS-GUM-020")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Shows the Student-t variance and why it requires more than two degrees "
+        "of freedom."
+    ),
+)
 def bayesian_standard_uncertainty(
     readings: Sequence[float], prior: NormalInverseGamma | None = None
 ) -> float:
@@ -473,6 +547,27 @@ class TypeAComparisonRow:
     coverage_factor: float | None
 
 
+@_equation("EQ-MEAS-GUM-022")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 4.2.1-4.2.3, Eqs. (3)-(5)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Supplies the GUM Type A arithmetic mean and standard uncertainty "
+        "columns."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.9.2-6.4.9.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the assigned t-law column; the comparison table and GUM "
+        "column are local."
+    ),
+)
 def type_a_comparison_table(
     sample_sizes: Sequence[int] = (2, 3, 4, 5, 6, 8, 10, 15, 20, 30),
     *,

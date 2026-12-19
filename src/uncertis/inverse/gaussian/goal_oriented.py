@@ -84,6 +84,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.random_streams import RandomStream
@@ -115,6 +117,7 @@ LABEL_LINEARIZED = "gauss_newton_laplace_approximation"
 _FACTOR_TYPES = (DiagonalCovariance, DenseCovariance, BlockDiagonalCovariance)
 
 
+@_equation("EQ-INV-GOAL-002")
 def _norm(vector: Sequence[float]) -> float:
     """Return the Euclidean norm.
 
@@ -125,6 +128,7 @@ def _norm(vector: Sequence[float]) -> float:
     return _euclidean_norm(vector)
 
 
+@_equation("EQ-INV-GOAL-001")
 def _has_solve(value: object) -> bool:
     """Return whether ``value`` offers ``dimension`` and ``solve``.
 
@@ -171,6 +175,7 @@ class GaussNewtonOperator(OperatorBase):
         "_applications",
     )
 
+    @_equation("EQ-INV-GOAL-001")
     def __init__(
         self,
         jacobian: LinearOperator,
@@ -243,6 +248,11 @@ class GaussNewtonOperator(OperatorBase):
         self._applications = 0
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def counted_jacobian(self) -> CountingOperator:
         """Return the counting wrapper of ``J`` used by every application.
 
@@ -254,6 +264,11 @@ class GaussNewtonOperator(OperatorBase):
         return self._counted
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def jacobian_counts(self) -> OperatorCounts:
         """Return the numbers of products with ``J`` (forward) and ``J'``.
 
@@ -265,6 +280,11 @@ class GaussNewtonOperator(OperatorBase):
         return self._counted.counts
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def applications(self) -> int:
         """Return the number of applications of ``H`` so far.
 
@@ -276,6 +296,7 @@ class GaussNewtonOperator(OperatorBase):
         return self._applications
 
     @property
+    @_equation("EQ-INV-GOAL-001")
     def label(self) -> str:
         """Return what ``H^-1`` means: exact or the Laplace approximation.
 
@@ -286,6 +307,7 @@ class GaussNewtonOperator(OperatorBase):
         return LABEL_LINEAR if self.forward_model == "linear" else LABEL_LINEARIZED
 
     @property
+    @_equation("EQ-INV-GOAL-002")
     def library_covariances(self) -> bool:
         """Return whether the noise is one of the library covariance classes.
 
@@ -301,6 +323,7 @@ class GaussNewtonOperator(OperatorBase):
         """
         return isinstance(self.noise, _FACTOR_TYPES)
 
+    @_equation("EQ-INV-GOAL-002")
     def smallest_eigenvalue_lower_bound(self) -> float | None:
         """Return a guaranteed lower bound of ``lambda_min(H)``, or ``None``.
 
@@ -332,6 +355,7 @@ class GaussNewtonOperator(OperatorBase):
             return smallest / margin if smallest > 0.0 else None
         return None
 
+    @_equation("EQ-INV-GOAL-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``J'(Gamma^-1 (J v)) + C0^-1 v``.
 
@@ -349,6 +373,7 @@ class GaussNewtonOperator(OperatorBase):
             prior_term = self.prior_precision.matvec(vector)
         return tuple(a + b for a, b in zip(data_term, prior_term, strict=True))
 
+    @_equation("EQ-INV-GOAL-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``H v`` (``H`` is symmetric).
 
@@ -452,6 +477,8 @@ class GoalPosteriorResult:
     rank_reduced: bool
 
     @property
+    @_equation("EQ-INV-GOAL-002")
+    @_equation("EQ-INV-GOAL-003")
     def interval(self) -> tuple[float, float]:
         """Return the interval implied by ``error_bound`` (``nan`` ends if none).
 
@@ -469,6 +496,11 @@ class GoalPosteriorResult:
         return (self.variance, self.variance + self.error_bound)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_tolerance(value: object, name: str) -> float:
     """Return a finite positive float tolerance.
 
@@ -489,6 +521,7 @@ def _require_tolerance(value: object, name: str) -> float:
     return result
 
 
+@_equation("EQ-INV-GOAL-001")
 def _prior_variance(hessian: GaussNewtonOperator, goal: Vector) -> float:
     """Return ``c' C0 c`` when the prior covariance can be applied, else ``nan``.
 
@@ -502,6 +535,9 @@ def _prior_variance(hessian: GaussNewtonOperator, goal: Vector) -> float:
     return _dot(goal, apply(goal))
 
 
+@_equation("EQ-INV-GOAL-001")
+@_equation("EQ-INV-GOAL-002")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def _krylov_goal(
     hessian: GaussNewtonOperator,
     goal: Vector,
@@ -581,6 +617,9 @@ def _krylov_goal(
     )
 
 
+@_equation("EQ-INV-GOAL-003")
+@_equation("EQ-INV-LG-007")
+@_equation("EQ-INV-LG-011")
 def _low_rank_goal(
     hessian: GaussNewtonOperator,
     goal: Vector,
@@ -651,6 +690,9 @@ def _low_rank_goal(
     )
 
 
+@_equation("EQ-INV-GOAL-001")
+@_equation("EQ-INV-GOAL-002")
+@_equation("EQ-INV-GOAL-003")
 def goal_posterior_covariance(
     hessian: GaussNewtonOperator,
     goal: Sequence[float],

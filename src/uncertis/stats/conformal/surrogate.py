@@ -21,6 +21,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -42,6 +44,7 @@ class VarianceSurrogate(Protocol):
 
     """
 
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at ``x``.
 
@@ -51,6 +54,7 @@ class VarianceSurrogate(Protocol):
         """
         ...
 
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -86,6 +90,13 @@ class SurrogateConformalResult:
     model_evaluations: int
 
     @property
+    @_equation("EQ-CONF-002")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def half_width(self) -> float:
         """Return ``q_hat`` (absolute score) or the multiplier of ``s(x)``.
 
@@ -96,6 +107,13 @@ class SurrogateConformalResult:
         return self.regressor.quantile
 
     @property
+    @_equation("EQ-CONF-005")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Theorem 2",
+        review="locator_checked",
+        relation="background",
+    )
     def guaranteed_coverage(self) -> float:
         """Return ``k / (n + 1)``, the marginal coverage guarantee.
 
@@ -105,6 +123,13 @@ class SurrogateConformalResult:
         """
         return self.regressor.guaranteed_coverage
 
+    @_equation("EQ-CONF-002")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the conformal interval for the true QoI at ``x``.
 
@@ -124,6 +149,26 @@ class SurrogateConformalResult:
         return self.regressor.interval(x)
 
 
+@_equation("EQ-CONF-001")
+@_equation("EQ-CONF-002")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 2",
+    review="pending",
+    relation="background",
+    note=(
+        "The regression chapter supplies no split-conformal calibration or"
+        " residual coverage result for this wrapper."
+    ),
+)
+@_source("REF-SUDRET-2008", where=None, relation="background")
 def conformalize_surrogate(
     model: ProbabilisticModel,
     surrogate: Surrogate,

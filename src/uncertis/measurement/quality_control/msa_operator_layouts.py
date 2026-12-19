@@ -40,6 +40,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.measurement.quality_control.msa_intervals import ComponentInterval
@@ -73,6 +75,7 @@ _RANK_TOL = 1e-9
 Mat = list[list[float]]
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -127,6 +130,7 @@ class _Cells:
     batches: int
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _prepare(y: Sequence[Sequence[Sequence[float]]]) -> _Cells:
     """Summarise ``y[i][j]`` (a list of readings, possibly empty) by cell.
 
@@ -187,6 +191,7 @@ def _prepare(y: Sequence[Sequence[Sequence[float]]]) -> _Cells:
     )
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _structure(cells: _Cells, k: int) -> Mat:
     """Return the cell-level covariance structure matrix of component ``k``.
 
@@ -221,6 +226,7 @@ def _structure(cells: _Cells, k: int) -> Mat:
     return [[1.0 / cells.n[a] if a == d else 0.0 for d in range(c)] for a in range(c)]
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _covariance(cells: _Cells, var: Sequence[float]) -> tuple[tuple[float, ...], ...]:
     """Return the covariance of the cell means for the four variances.
 
@@ -255,6 +261,7 @@ def _covariance(cells: _Cells, var: Sequence[float]) -> tuple[tuple[float, ...],
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _check_var(cells: _Cells, variances: Sequence[float]) -> list[float]:
     """Validate the four variances.
 
@@ -285,6 +292,7 @@ def _check_var(cells: _Cells, variances: Sequence[float]) -> list[float]:
     return var
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _gls(cells: _Cells, var: Sequence[float]) -> tuple[Mat, list[float], float, Mat]:
     """Return ``G^-1``, ``w = G^-1 1``, ``s = 1' G^-1 1`` and ``P``.
 
@@ -313,6 +321,7 @@ def _gls(cells: _Cells, var: Sequence[float]) -> tuple[Mat, list[float], float, 
     return ginv, w, s, p
 
 
+@_equation("EQ-MEAS-MSA-060")
 def _loglik(cells: _Cells, var: Sequence[float]) -> float:
     """Evaluate the restricted log-likelihood on the cell summaries.
 
@@ -348,6 +357,8 @@ def _loglik(cells: _Cells, var: Sequence[float]) -> float:
     )
 
 
+@_equation("EQ-MEAS-MSA-060")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def unbalanced_operator_restricted_loglik(
     y: Sequence[Sequence[Sequence[float]]], variances: Sequence[float]
 ) -> float:
@@ -391,6 +402,7 @@ def unbalanced_operator_restricted_loglik(
     return _loglik(cells, _check_var(cells, variances))
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _times_structure(p: Mat, cells: _Cells, k: int) -> Mat:
     """Return ``P G_k`` using the group structure of ``G_k``.
 
@@ -426,6 +438,7 @@ def _times_structure(p: Mat, cells: _Cells, k: int) -> Mat:
     return out
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _score_information(cells: _Cells, var: Sequence[float]) -> tuple[list[float], Mat]:
     """Return the REML score and expected information for the four variances.
 
@@ -475,6 +488,8 @@ def _score_information(cells: _Cells, var: Sequence[float]) -> tuple[list[float]
     return score, info
 
 
+@_equation("EQ-MEAS-MSA-061")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def unbalanced_operator_score_information(
     y: Sequence[Sequence[Sequence[float]]], variances: Sequence[float]
 ) -> tuple[list[float], list[list[float]]]:
@@ -509,6 +524,7 @@ def unbalanced_operator_score_information(
     return _score_information(cells, _check_var(cells, variances))
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _check_identified(cells: _Cells, free: Sequence[int]) -> None:
     """Refuse a layout in which the free components are not identified.
 
@@ -565,6 +581,7 @@ def _check_identified(cells: _Cells, free: Sequence[int]) -> None:
         rows.append(cur)
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _start(cells: _Cells, free: Sequence[int]) -> list[float]:
     """Return starting variances from the within-cell and cell-mean spread.
 
@@ -600,6 +617,7 @@ def _start(cells: _Cells, free: Sequence[int]) -> list[float]:
     return var
 
 
+@_equation("EQ-MEAS-MSA-061")
 def _solve_free(
     cells: _Cells, var: list[float], free: list[int], floor: float
 ) -> tuple[list[float], int, bool, bool]:
@@ -717,6 +735,9 @@ class UnbalancedOperatorRemlFit:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-060")
+@_equation("EQ-MEAS-MSA-061")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def fit_unbalanced_operator_reml(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -863,6 +884,7 @@ def fit_unbalanced_operator_reml(
 # ------------------------------------------------------- ANOVA-type estimator
 
 
+@_equation("EQ-MEAS-MSA-062")
 def _orthonormal(columns: Sequence[Sequence[float]]) -> Mat:
     """Return an orthonormal basis of the span of the columns.
 
@@ -895,6 +917,7 @@ def _orthonormal(columns: Sequence[Sequence[float]]) -> Mat:
     return basis
 
 
+@_equation("EQ-MEAS-MSA-062")
 def _model_basis(cells: _Cells, terms: Sequence[str]) -> Mat:
     """Return the weighted orthonormal basis of a fixed-effects model.
 
@@ -926,6 +949,7 @@ def _model_basis(cells: _Cells, terms: Sequence[str]) -> Mat:
     return _orthonormal(cols)
 
 
+@_equation("EQ-MEAS-MSA-062")
 def _weighted_structure(cells: _Cells, k: int) -> Mat:
     """Return ``H_k = N^(1/2) G_k N^(1/2)``, the covariance of ``u`` per unit.
 
@@ -950,6 +974,7 @@ def _weighted_structure(cells: _Cells, k: int) -> Mat:
     return [[root[a] * g[a][d] * root[d] for d in range(c)] for a in range(c)]
 
 
+@_equation("EQ-MEAS-MSA-062")
 def _trace(basis: Mat, h: Mat) -> float:
     """Return ``tr(Q Q' H)`` for the orthonormal rows ``Q``.
 
@@ -971,6 +996,7 @@ def _trace(basis: Mat, h: Mat) -> float:
     return total
 
 
+@_equation("EQ-MEAS-MSA-062")
 def _reduction(basis: Mat, u: Sequence[float]) -> float:
     """Return ``u' Q Q' u`` for the orthonormal rows ``Q``.
 
@@ -1022,6 +1048,8 @@ class UnbalancedOperatorAnova:
     cells: int
 
 
+@_equation("EQ-MEAS-MSA-062")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def unbalanced_operator_anova(
     y: Sequence[Sequence[Sequence[float]]], *, include_interaction: bool = True
 ) -> UnbalancedOperatorAnova:
@@ -1192,6 +1220,7 @@ class UnbalancedOperatorSimulation:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-065")
 def _mean_se(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the standard error of the mean.
 
@@ -1211,6 +1240,9 @@ def _mean_se(values: Sequence[float]) -> tuple[float, float]:
     return m, math.sqrt(var / n)
 
 
+@_equation("EQ-MEAS-MSA-061")
+@_equation("EQ-MEAS-MSA-062")
+@_equation("EQ-MEAS-MSA-065")
 def simulate_unbalanced_operator_layout(
     counts: Sequence[Sequence[int]],
     *,
@@ -1323,6 +1355,7 @@ def simulate_unbalanced_operator_layout(
 # ------------------------------------------- balanced nested layouts, any depth
 
 
+@_equation("EQ-MEAS-MSA-063")
 def _stage_constants(sizes: Sequence[int]) -> tuple[list[int], list[int]]:
     """Return the coefficients ``c_l`` and degrees of freedom ``nu_l``.
 
@@ -1359,6 +1392,8 @@ def _stage_constants(sizes: Sequence[int]) -> tuple[list[int], list[int]]:
     return coef, dof
 
 
+@_equation("EQ-MEAS-MSA-063")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def multistage_expected_mean_squares(
     sizes: Sequence[int], variances: Sequence[float]
 ) -> list[float]:
@@ -1398,6 +1433,7 @@ def multistage_expected_mean_squares(
     return out
 
 
+@_equation("EQ-MEAS-MSA-063")
 def _walk(node: Any, depth: int, sizes: Sequence[int], flat: list[float]) -> None:
     """Check the shape of a nested array and append its readings.
 
@@ -1460,6 +1496,7 @@ class MultiStageNestedStudy:
     satterthwaite_dof: tuple[float, ...]
     total: float
 
+    @_equation("EQ-MEAS-MSA-063")
     def expected_mean_squares(self, variances: Sequence[float]) -> list[float]:
         """Return ``E(MS_l)`` for the given stage variances.
 
@@ -1478,6 +1515,7 @@ class MultiStageNestedStudy:
         """
         return multistage_expected_mean_squares(self.sizes, variances)
 
+    @_equation("EQ-MEAS-MSA-064")
     def component_variances(self, variances: Sequence[float]) -> list[float]:
         """Return the exact variance of each moment estimator.
 
@@ -1511,6 +1549,7 @@ class MultiStageNestedStudy:
                 out.append((own + nxt) / self.coefficients[stage] ** 2)
         return out
 
+    @_equation("EQ-MEAS-MSA-064")
     def expected_dof(self, variances: Sequence[float]) -> list[float]:
         """Return the Satterthwaite degrees of freedom at the true variances.
 
@@ -1546,6 +1585,7 @@ class MultiStageNestedStudy:
             out.append(num / den if num > 0.0 else math.nan)
         return out
 
+    @_equation("EQ-MEAS-MSA-064")
     def component_intervals(self, level: float = 0.95) -> dict[str, ComponentInterval]:
         """Return the Satterthwaite interval of every component.
 
@@ -1592,6 +1632,9 @@ class MultiStageNestedStudy:
         return out
 
 
+@_equation("EQ-MEAS-MSA-063")
+@_equation("EQ-MEAS-MSA-064")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def multistage_nested_study(
     y: Sequence[Any], *, names: Sequence[str] | None = None
 ) -> MultiStageNestedStudy:

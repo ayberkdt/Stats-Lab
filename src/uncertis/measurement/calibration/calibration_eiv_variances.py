@@ -55,6 +55,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import ols_line
 from uncertis.measurement.calibration.calibration_bayes import (
@@ -137,6 +139,7 @@ class EivVariancePrior:
     z_shape: float
     z_scale: float
 
+    @_equation("EQ-MEAS-CAL-050")
     def __post_init__(self) -> None:
         """Validate the variance prior parameters.
 
@@ -152,6 +155,7 @@ class EivVariancePrior:
             if v <= 0.0:
                 raise ValueError(f"{name} must be positive")
 
+    @_equation("EQ-MEAS-CAL-050")
     def describe(self) -> str:
         """Return the prior as text for reports.
 
@@ -220,6 +224,7 @@ class _Suff:
     ssz: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _group(
     values: Sequence[Sequence[float]], name: str
 ) -> tuple[tuple[tuple[float, ...], ...], tuple[int, ...], tuple[float, ...]]:
@@ -251,6 +256,7 @@ def _group(
     return tuple(groups), counts, sums
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _prepare(
     x_readings: Sequence[Sequence[float]], z_readings: Sequence[Sequence[float]]
 ) -> tuple[tuple[tuple[float, ...], ...], tuple[tuple[float, ...], ...], _Suff]:
@@ -289,6 +295,7 @@ def _prepare(
     return xr, zr, _Suff(m, xbar, ssx, k, zbar, ssz)
 
 
+@_equation("EQ-MEAS-CAL-050")
 def eiv_replicate_log_joint(
     x_readings: Sequence[Sequence[float]],
     z_readings: Sequence[Sequence[float]],
@@ -348,6 +355,7 @@ def eiv_replicate_log_joint(
     return total
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _xi_replicate_moments(
     suff: _Suff, i: int, state: EivReplicateState
 ) -> tuple[float, float]:
@@ -380,6 +388,7 @@ def _xi_replicate_moments(
     return mean, 1.0 / prec
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _replicate_law(
     suff: _Suff, state: EivReplicateState, prior: EivVariancePrior, target: str
 ) -> ConditionalLaw:
@@ -462,6 +471,8 @@ def _replicate_law(
     raise ValueError(f"unknown target {target!r}")
 
 
+@_equation("EQ-MEAS-CAL-032")
+@_equation("EQ-MEAS-CAL-050")
 def eiv_replicate_full_conditional(
     x_readings: Sequence[Sequence[float]],
     z_readings: Sequence[Sequence[float]],
@@ -509,6 +520,7 @@ def eiv_replicate_full_conditional(
     return _replicate_law(suff, state, prior, target)
 
 
+@_equation("EQ-MEAS-CAL-051")
 def _summarise(draws: Sequence[float], level: float) -> PosteriorSummary:
     """Summarise the draws of one scalar.
 
@@ -577,6 +589,7 @@ class BayesianEivReplicatePosterior:
     prior: EivVariancePrior
     seed: int
 
+    @_equation("EQ-MEAS-CAL-051")
     def summary(
         self, name: str = "slope", level: float | None = None
     ) -> PosteriorSummary:
@@ -612,6 +625,8 @@ class BayesianEivReplicatePosterior:
         return _summarise(draws, lv)
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-CAL-050")
 def _replicate_start(suff: _Suff, prior: EivVariancePrior) -> EivReplicateState:
     """Return the starting point of the sampler.
 
@@ -649,6 +664,19 @@ def _replicate_start(suff: _Suff, prior: EivVariancePrior) -> EivReplicateState:
     )
 
 
+@_equation("EQ-MEAS-CAL-050")
+@_equation("EQ-MEAS-CAL-051")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Gaussian regression chapters do not establish this Gibbs model with "
+        "latent true values, paired replicate measurements and distinct unknown "
+        "error variances."
+    ),
+)
 def bayesian_eiv_line_replicates(
     x_readings: Sequence[Sequence[float]],
     z_readings: Sequence[Sequence[float]],
@@ -757,6 +785,7 @@ def bayesian_eiv_line_replicates(
     )
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _tail(state: EivReplicateState) -> tuple[float, ...]:
     """Return the scalar fields of a state in constructor order.
 
@@ -781,6 +810,7 @@ def _tail(state: EivReplicateState) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-MEAS-CAL-050")
 def _replace(state: EivReplicateState, field: str, value: float) -> EivReplicateState:
     """Return a copy of a state with one scalar field replaced.
 
@@ -852,6 +882,8 @@ class EivReplicateCoverageStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-050")
+@_equation("EQ-MEAS-CAL-051")
 def eiv_replicate_coverage_study(
     n: int,
     *,
@@ -970,6 +1002,7 @@ def eiv_replicate_coverage_study(
 # ------------------------------------------- uncertain and shared references
 
 
+@_equation("EQ-MEAS-CAL-052")
 def _nonnegative(u: Sequence[float] | float, n: int, name: str) -> tuple[float, ...]:
     """Expand and validate non-negative standard uncertainties.
 
@@ -999,6 +1032,8 @@ def _nonnegative(u: Sequence[float] | float, n: int, name: str) -> tuple[float, 
     return vals
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
 def uncertain_reference_log_likelihood(
     x: Sequence[float],
     z: Sequence[float],
@@ -1051,6 +1086,8 @@ def uncertain_reference_log_likelihood(
     return _full_log_likelihood(xs, zs, uz, ur, s, a, b)
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
 def _full_log_likelihood(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1089,6 +1126,8 @@ def _full_log_likelihood(
     return -0.5 * (len(xs) * math.log(2.0 * math.pi) + logdet + quad)
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
 def _profile(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1177,6 +1216,7 @@ class UncertainReferenceFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-052")
     def u_slope(self) -> float:
         """Return the standard uncertainty of the slope.
 
@@ -1187,6 +1227,7 @@ class UncertainReferenceFit:
         return math.sqrt(self.covariance[0][0])
 
     @property
+    @_equation("EQ-MEAS-CAL-053")
     def u_intercept(self) -> float:
         """Return the standard uncertainty of the intercept.
 
@@ -1197,6 +1238,7 @@ class UncertainReferenceFit:
         return math.sqrt(self.covariance[1][1])
 
     @property
+    @_equation("EQ-MEAS-CAL-052")
     def u_slope_baseline(self) -> float:
         """Return the slope uncertainty of the baseline that ignores references.
 
@@ -1207,6 +1249,7 @@ class UncertainReferenceFit:
         return math.sqrt(self.covariance_baseline[0][0])
 
     @property
+    @_equation("EQ-MEAS-CAL-053")
     def u_intercept_baseline(self) -> float:
         """Return the intercept uncertainty of the baseline.
 
@@ -1217,6 +1260,7 @@ class UncertainReferenceFit:
         return math.sqrt(self.covariance_baseline[1][1])
 
 
+@_equation("EQ-MEAS-CAL-052")
 def _maximise_slope(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1276,6 +1320,8 @@ def _maximise_slope(
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
 def _observed_covariance(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1346,6 +1392,9 @@ def _observed_covariance(
     return ((i_aa / det, -i_ab / det), (-i_ab / det, i_bb / det))
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
+@_equation("EQ-MEAS-CAL-054")
 def uncertain_reference_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -1474,6 +1523,7 @@ class UncertainReferenceStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-054")
 def _share(count: int, total: int) -> tuple[float, float]:
     """Return a share and its binomial standard error.
 
@@ -1492,6 +1542,9 @@ def _share(count: int, total: int) -> tuple[float, float]:
     return p, math.sqrt(p * (1.0 - p) / total)
 
 
+@_equation("EQ-MEAS-CAL-052")
+@_equation("EQ-MEAS-CAL-053")
+@_equation("EQ-MEAS-CAL-054")
 def uncertain_reference_study(
     x: Sequence[float],
     *,
@@ -1626,6 +1679,7 @@ class SharedReferenceConsensus:
     u_mu: float
 
     @property
+    @_equation("EQ-MEAS-CAL-053")
     def mu(self) -> float:
         """Return the consensus value (unchanged by the shared reference).
 
@@ -1636,6 +1690,7 @@ class SharedReferenceConsensus:
         return self.fit.mu
 
     @property
+    @_equation("EQ-MEAS-CAL-053")
     def tau2(self) -> float:
         """Return the between-laboratory variance (unchanged by it).
 
@@ -1645,6 +1700,7 @@ class SharedReferenceConsensus:
         """
         return self.fit.tau2
 
+    @_equation("EQ-MEAS-CAL-053")
     def interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the normal interval of the consensus value.
 
@@ -1662,6 +1718,9 @@ class SharedReferenceConsensus:
         return self.fit.mu - zq * self.u_mu, self.fit.mu + zq * self.u_mu
 
 
+@_equation("EQ-MEAS-CAL-041")
+@_equation("EQ-MEAS-CAL-053")
+@_equation("EQ-MEAS-CAL-054")
 def consensus_with_shared_reference(
     x: Sequence[float],
     u: Sequence[float],
@@ -1760,6 +1819,8 @@ class SharedReferenceStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-053")
+@_equation("EQ-MEAS-CAL-054")
 def shared_reference_study(
     u: Sequence[float],
     *,

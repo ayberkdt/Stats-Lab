@@ -56,6 +56,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.data.dataset_csv import (
     _BOM,
     _INT,
@@ -111,6 +113,7 @@ class JsonlFormat:
     id_column: str = ""
     key_columns: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-QC-008")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -133,6 +136,7 @@ class JsonlFormat:
             raise ValueError("column names must be text")
         object.__setattr__(self, "key_columns", keys)
 
+    @_equation("EQ-MEAS-QC-008")
     def as_dict(self) -> dict[str, Any]:
         """Return the format as plain data, for example for a cache key.
 
@@ -167,6 +171,7 @@ class _Cell(NamedTuple):
     text: str
 
 
+@_equation("EQ-MEAS-QC-008")
 def _printable(text: str) -> str:
     """Return text that encodes to UTF-8, escaping it when it does not.
 
@@ -191,6 +196,7 @@ def _printable(text: str) -> str:
     return text
 
 
+@_equation("EQ-MEAS-QC-008")
 def _cell_of(value: Any) -> _Cell:
     """Classify one parsed JSON value.
 
@@ -221,6 +227,7 @@ def _cell_of(value: Any) -> _Cell:
     return _Cell(kind, _json_text(value)[:100])
 
 
+@_equation("EQ-MEAS-QC-008")
 def _json_text(value: Any) -> str:
     """Write a parsed value as JSON text, numbers as their literals.
 
@@ -254,6 +261,7 @@ def _json_text(value: Any) -> str:
     )
 
 
+@_equation("EQ-MEAS-QC-008")
 def _parse_json_cell(cell: _Cell, spec: ColumnSpec) -> tuple[Any, str, str]:
     """Check the JSON type of a cell against its column, then parse it.
 
@@ -288,6 +296,7 @@ def _parse_json_cell(cell: _Cell, spec: ColumnSpec) -> tuple[Any, str, str]:
     return _parse_cell(cell.text, spec, ".")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _lines(text: str, limits: ResourceLimits) -> Iterator[tuple[int, str]]:
     """Yield the numbered non-blank lines, bounded by ``max_rows``.
 
@@ -317,6 +326,7 @@ def _lines(text: str, limits: ResourceLimits) -> Iterator[tuple[int, str]]:
         yield number, line
 
 
+@_equation("EQ-MEAS-QC-008")
 def _load_object(line: str, number: int, limits: ResourceLimits) -> dict[str, Any]:
     """Parse one line as a JSON object under the limits.
 
@@ -348,6 +358,7 @@ def _load_object(line: str, number: int, limits: ResourceLimits) -> dict[str, An
     return value
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_units_line(
     manifest: DatasetManifest, obj: dict[str, Any], number: int
 ) -> None:
@@ -375,6 +386,8 @@ def _check_units_line(
     manifest.check_schema(names, units)
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
 def _records(
     text: str,
     manifest: DatasetManifest,
@@ -438,6 +451,9 @@ def _records(
     return out
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
+@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
 def read_dataset_jsonl(
     manifest: DatasetManifest,
     root: str | Path,
@@ -517,6 +533,7 @@ def read_dataset_jsonl(
     )
 
 
+@_equation("EQ-MEAS-QC-008")
 def jsonl_cell_rows(
     text: str,
     manifest: DatasetManifest,

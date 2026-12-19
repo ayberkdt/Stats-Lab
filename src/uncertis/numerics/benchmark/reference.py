@@ -33,6 +33,9 @@ from decimal import (
 from fractions import Fraction
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 #: Guard digits carried beyond the requested precision.
 GUARD_DIGITS = 10
 #: Largest accepted number of significant digits.
@@ -44,6 +47,12 @@ _BERNOULLI: list[Fraction] = [Fraction(1)]
 RealInput = Decimal | Fraction | int | float | str
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Context, decimal.ROUND_HALF_EVEN",
+    review="locator_checked",
+    relation="background",
+)
 def _working(precision: int) -> Context:
     """Return a fresh round-half-even context with ``precision`` digits.
 
@@ -60,6 +69,12 @@ def _working(precision: int) -> Context:
     return Context(prec=precision, rounding=ROUND_HALF_EVEN)
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.getcontext",
+    review="locator_checked",
+    relation="background",
+)
 def _requested_digits(digits: int | None) -> int:
     """Return the validated number of requested significant digits.
 
@@ -85,6 +100,18 @@ def _requested_digits(digits: int | None) -> int:
     return value
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal, decimal.InvalidOperation",
+    review="locator_checked",
+    relation="background",
+)
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _to_decimal(value: object, *, name: str) -> Decimal:
     """Convert a real input to a finite ``Decimal`` in the active context.
 
@@ -127,6 +154,12 @@ def _to_decimal(value: object, *, name: str) -> Decimal:
     return result
 
 
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _to_fraction(value: object, *, name: str) -> Fraction:
     """Convert a real input to an exact ``Fraction``.
 
@@ -150,6 +183,12 @@ def _to_fraction(value: object, *, name: str) -> Fraction:
     return Fraction(_to_decimal(value, name=name))
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.localcontext",
+    review="locator_checked",
+    relation="background",
+)
 def _rounded(value: Decimal, digits: int) -> Decimal:
     """Round ``value`` to ``digits`` significant digits, half to even.
 
@@ -168,6 +207,12 @@ def _rounded(value: Decimal, digits: int) -> Decimal:
         return +value
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _tolerance(precision: int) -> Decimal:
     """Return ``10**-precision``, the relative truncation tolerance.
 
@@ -184,6 +229,7 @@ def _tolerance(precision: int) -> Decimal:
     return Decimal(1).scaleb(-precision)
 
 
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _magnitude_digits(value: Decimal) -> int:
     """Return extra digits needed to resolve an absolute error of size ``value``.
 
@@ -206,6 +252,9 @@ def _magnitude_digits(value: Decimal) -> int:
     return max(0, value.copy_abs().adjusted() + 1) + 1
 
 
+@_equation("EQ-NUM-REFERENCE-003")
+@_source("REF-LENTZ-1976", where=None, relation="background")
+@_source("REF-THOMPSON-BARNETT-1986", where=None, relation="background")
 def _lentz(
     leading: Decimal,
     elements: Iterator[tuple[Decimal, Decimal]],
@@ -258,6 +307,8 @@ def _lentz(
     raise ArithmeticError("continued fraction did not converge")
 
 
+@_equation("EQ-NUM-REFERENCE-003")
+@_source("REF-HIGHAM-2002", where="Section 1.7", relation="background")
 def _complement(compute: Callable[[int], Decimal], precision: int) -> Decimal:
     """Return ``1 - v`` to ``precision`` relative digits for ``v = compute(w)``.
 
@@ -301,6 +352,9 @@ def _complement(compute: Callable[[int], Decimal], precision: int) -> Decimal:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-NUM-REFERENCE-001")
+@_source("REF-NIST-DLMF-ELEMENTARY", where="Equation 4.24.1", relation="background")
+@_source("REF-PYTHON-DECIMAL", where="Recipes", relation="background")
 def _pi(precision: int) -> Decimal:
     """Return ``pi`` to ``precision`` digits from ``pi = 6 arcsin(1/2)``.
 
@@ -333,6 +387,9 @@ def _pi(precision: int) -> Decimal:
         return 6 * total
 
 
+@_equation("EQ-NUM-REFERENCE-001")
+@_source("REF-NIST-DLMF-ELEMENTARY", where="Equation 4.24.1", relation="background")
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def reference_pi(*, digits: int | None = None) -> Decimal:
     """Return ``pi`` rounded to ``digits`` significant digits.
 
@@ -357,6 +414,12 @@ def reference_pi(*, digits: int | None = None) -> Decimal:
     return _rounded(_pi(requested + GUARD_DIGITS), requested)
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Overflow, decimal.localcontext",
+    review="locator_checked",
+    relation="background",
+)
 def reference_exp(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return ``exp(x)`` rounded to ``digits`` significant digits.
 
@@ -388,6 +451,12 @@ def reference_exp(x: RealInput, *, digits: int | None = None) -> Decimal:
     return _rounded(result, requested)
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.localcontext",
+    review="locator_checked",
+    relation="background",
+)
 def reference_log(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the natural logarithm ``ln x`` rounded to ``digits`` digits.
 
@@ -423,6 +492,7 @@ def reference_log(x: RealInput, *, digits: int | None = None) -> Decimal:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-NUM-REFERENCE-002")
 def _fraction_threshold(precision: int) -> Decimal:
     """Return the argument above which the ``erfc`` continued fraction is used.
 
@@ -439,6 +509,8 @@ def _fraction_threshold(precision: int) -> Decimal:
     return Decimal(max(3.0, 0.5 * math.sqrt(precision)))
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source("REF-NIST-DLMF", where="Equation 7.6.2", relation="background")
 def _erf_series(x: Decimal, precision: int) -> Decimal:
     """Return ``erf x`` for ``x >= 0`` from the positive-term series.
 
@@ -481,6 +553,9 @@ def _erf_series(x: Decimal, precision: int) -> Decimal:
         return 2 * (-x_square).exp() * total / root_pi
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source("REF-LENTZ-1976", where=None, relation="background")
+@_source("REF-NIST-DLMF", where="Equation 7.9.1", relation="background")
 def _erfc_fraction(x: Decimal, precision: int) -> Decimal:
     """Return ``erfc x`` for ``x > 0`` from Laplace's continued fraction.
 
@@ -520,6 +595,8 @@ def _erfc_fraction(x: Decimal, precision: int) -> Decimal:
         return (-x_square).exp() * x / (denominator * root_pi)
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source("REF-NIST-DLMF", where="Sections 7.6 and 7.9", relation="background")
 def _erf_value(x: Decimal, precision: int) -> Decimal:
     """Return ``erf x`` for any finite ``x`` at working precision.
 
@@ -543,6 +620,8 @@ def _erf_value(x: Decimal, precision: int) -> Decimal:
     return value.copy_negate() if x < 0 else value
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source("REF-NIST-DLMF", where="Sections 7.6 and 7.9", relation="background")
 def _erfc_value(x: Decimal, precision: int) -> Decimal:
     """Return ``erfc x`` with ``precision`` relative digits for finite ``x``.
 
@@ -569,6 +648,17 @@ def _erfc_value(x: Decimal, precision: int) -> Decimal:
     return _complement(lambda working: _erf_series(x, working), precision)
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source(
+    "REF-NIST-DLMF",
+    where="Sections 7.2, 7.6 and 7.9, Eqs. (7.2.2), (7.6.1)-(7.6.2), (7.9.1)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives error-function and complementary-error-function series, their "
+        "identity and the positive-real tail fraction."
+    ),
+)
 def reference_erf(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the error function ``erf x`` rounded to ``digits`` digits.
 
@@ -603,6 +693,17 @@ def reference_erf(x: RealInput, *, digits: int | None = None) -> Decimal:
     return _rounded(_erf_value(value, working), requested)
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source(
+    "REF-NIST-DLMF",
+    where="Eqs. (7.2.2), (7.6.1)-(7.6.2), (7.9.1)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the complementary error function and the expansions used by the "
+        "moderate and large argument branches."
+    ),
+)
 def reference_erfc(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the complementary error function ``erfc x`` to ``digits`` digits.
 
@@ -636,6 +737,8 @@ def reference_erfc(x: RealInput, *, digits: int | None = None) -> Decimal:
     return _rounded(_erfc_value(value, working), requested)
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
 def _normal_cdf_value(x: Decimal, precision: int) -> Decimal:
     """Return ``Phi(x) = erfc(-x/sqrt 2)/2`` at working precision.
 
@@ -661,6 +764,17 @@ def _normal_cdf_value(x: Decimal, precision: int) -> Decimal:
         return _erfc_value(argument, working) / 2
 
 
+@_equation("EQ-NUM-REFERENCE-002")
+@_source(
+    "REF-NIST-DLMF",
+    where="Eqs. (7.2.2), (7.6.1)-(7.6.2), (7.9.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives erfc and its numerical representations. Standard normal scaling "
+        "and output rounding are applied by the reference routine."
+    ),
+)
 def reference_normal_cdf(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return the standard normal CDF ``Phi(x)`` rounded to ``digits`` digits.
 
@@ -692,6 +806,8 @@ def reference_normal_cdf(x: RealInput, *, digits: int | None = None) -> Decimal:
     return _rounded(_normal_cdf_value(value, working), requested)
 
 
+@_equation("EQ-NUM-REFERENCE-004")
+@_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
 def _normal_density(x: Decimal, precision: int) -> Decimal:
     """Return ``phi(x) = exp(-x^2/2) / sqrt(2 pi)`` at working precision.
 
@@ -710,6 +826,8 @@ def _normal_density(x: Decimal, precision: int) -> Decimal:
         return (-(x * x) / 2).exp() / (2 * _pi(precision + 2)).sqrt()
 
 
+@_equation("EQ-NUM-REFERENCE-004")
+@_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
 def _lower_quantile(probability: Decimal, precision: int) -> Decimal:
     """Return ``Phi^-1(p)`` for ``0 < p < 1/2`` by Newton steps on ``log Phi``.
 
@@ -753,6 +871,18 @@ def _lower_quantile(probability: Decimal, precision: int) -> Decimal:
     raise ArithmeticError("normal quantile iteration did not converge")
 
 
+@_equation("EQ-NUM-REFERENCE-004")
+@_source(
+    "REF-NIST-DLMF",
+    where="Eq. (7.2.2); Section 7.17(i), Eq. (7.17.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the complementary error function and its inverse. The code "
+        "inverts via a bracketed calculation rather than the DLMF asymptotic "
+        "expansion."
+    ),
+)
 def reference_normal_quantile(
     probability: RealInput, *, digits: int | None = None
 ) -> Decimal:
@@ -806,6 +936,8 @@ def reference_normal_quantile(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-NUM-REFERENCE-005")
+@_source("REF-NIST-DLMF-BERNOULLI", where="Equation 24.5.3", relation="background")
 def _bernoulli(index: int) -> Fraction:
     """Return the Bernoulli number ``B_index`` exactly.
 
@@ -833,6 +965,12 @@ def _bernoulli(index: int) -> Fraction:
     return _BERNOULLI[index]
 
 
+@_equation("EQ-NUM-REFERENCE-005")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Equation 5.11.1 and Section 5.11(ii)",
+    relation="background",
+)
 def _stirling(z: Decimal, precision: int) -> Decimal:
     """Return ``log Gamma(z)`` for large ``z`` from Stirling's series.
 
@@ -880,6 +1018,12 @@ def _stirling(z: Decimal, precision: int) -> Decimal:
     raise ArithmeticError("Stirling series terms stopped decreasing")
 
 
+@_equation("EQ-NUM-REFERENCE-005")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Equations 5.5.1 and 5.11.1",
+    relation="background",
+)
 def _log_gamma_once(x: Decimal, precision: int) -> tuple[Decimal, Decimal]:
     """Return ``log Gamma(x)`` and the size of the cancelling terms.
 
@@ -909,6 +1053,8 @@ def _log_gamma_once(x: Decimal, precision: int) -> tuple[Decimal, Decimal]:
         return shifted - log_product, max(shifted.copy_abs(), log_product.copy_abs())
 
 
+@_equation("EQ-NUM-REFERENCE-005")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def _log_gamma_value(x: Decimal, precision: int) -> Decimal:
     """Return ``log Gamma(x)`` with ``precision`` relative digits for ``x > 0``.
 
@@ -944,6 +1090,18 @@ def _log_gamma_value(x: Decimal, precision: int) -> Decimal:
     raise ArithmeticError("log-gamma cancellation could not be resolved")
 
 
+@_equation("EQ-NUM-REFERENCE-005")
+@_source("REF-NIST-DLMF-BERNOULLI", where="Equation 24.5.3", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Sections 5.5(i) and 5.11(i)-(ii), Eqs. (5.5.1) and (5.11.1)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the gamma recurrence and Stirling series for the logarithm, with "
+        "remainder discussion for positive arguments."
+    ),
+)
 def reference_log_gamma(x: RealInput, *, digits: int | None = None) -> Decimal:
     """Return ``log Gamma(x)`` for ``x > 0`` rounded to ``digits`` digits.
 
@@ -981,6 +1139,8 @@ def reference_log_gamma(x: RealInput, *, digits: int | None = None) -> Decimal:
     return _rounded(_log_gamma_value(value, working), requested)
 
 
+@_equation("EQ-NUM-REFERENCE-006")
+@_source("REF-HIGHAM-2002", where="Section 1.7", relation="background")
 def _scaled_exponential(exponent: Callable[[int], Decimal], precision: int) -> Decimal:
     """Return ``exp(E)`` with relative accuracy ``10**-precision``.
 
@@ -1005,6 +1165,8 @@ def _scaled_exponential(exponent: Callable[[int], Decimal], precision: int) -> D
         return exponent(working).exp()
 
 
+@_equation("EQ-NUM-REFERENCE-006")
+@_source("REF-NIST-DLMF-GAMMA", where="Equation 8.7.1", relation="background")
 def _gamma_series_p(a: Decimal, x: Decimal, precision: int) -> Decimal:
     """Return ``P(a, x)`` from the series ``x^a e^-x sum x^k / Gamma(a+k+1)``.
 
@@ -1055,6 +1217,9 @@ def _gamma_series_p(a: Decimal, x: Decimal, precision: int) -> Decimal:
         return _scaled_exponential(exponent, precision + 2) * total
 
 
+@_equation("EQ-NUM-REFERENCE-006")
+@_source("REF-LENTZ-1976", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Equation 8.9.2", relation="background")
 def _gamma_fraction_q(a: Decimal, x: Decimal, precision: int) -> Decimal:
     """Return ``Q(a, x)`` from the continued fraction of ``Gamma(a, x)``.
 
@@ -1108,6 +1273,7 @@ def _gamma_fraction_q(a: Decimal, x: Decimal, precision: int) -> Decimal:
         return _scaled_exponential(exponent, precision + 2) * fraction
 
 
+@_equation("EQ-NUM-REFERENCE-006")
 def _gamma_arguments(
     a: RealInput, x: RealInput, working: int
 ) -> tuple[Decimal, Decimal]:
@@ -1139,6 +1305,17 @@ def _gamma_arguments(
     return shape, point
 
 
+@_equation("EQ-NUM-REFERENCE-006")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Eqs. (8.2.4)-(8.2.6), (8.7.1), (8.9.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives normalization, the positive-argument power series, and an "
+        "equivalent continued fraction for the complementary function."
+    ),
+)
 def reference_regularized_gamma_p(
     a: RealInput, x: RealInput, *, digits: int | None = None
 ) -> Decimal:
@@ -1183,6 +1360,17 @@ def reference_regularized_gamma_p(
     return _rounded(value, requested)
 
 
+@_equation("EQ-NUM-REFERENCE-006")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Eqs. (8.2.4)-(8.2.6), (8.7.1), (8.9.2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the normalized upper tail, its complement relation and the "
+        "continued fraction and series used across regimes."
+    ),
+)
 def reference_regularized_gamma_q(
     a: RealInput, x: RealInput, *, digits: int | None = None
 ) -> Decimal:
@@ -1221,6 +1409,13 @@ def reference_regularized_gamma_q(
     return _rounded(value, requested)
 
 
+@_equation("EQ-NUM-REFERENCE-007")
+@_source("REF-LENTZ-1976", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Equations 8.17.22 and 8.17.23",
+    relation="background",
+)
 def _beta_fraction(x: Decimal, a: Decimal, b: Decimal, precision: int) -> Decimal:
     """Return ``I_x(a, b)`` from its continued fraction (``x`` below the mode).
 
@@ -1286,6 +1481,17 @@ def _beta_fraction(x: Decimal, a: Decimal, b: Decimal, precision: int) -> Decima
         return _scaled_exponential(exponent, precision + 2) / denominator
 
 
+@_equation("EQ-NUM-REFERENCE-007")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eqs. (8.17.4), (8.17.22)-(8.17.23)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the reflection identity, continued fraction coefficients and the "
+        "reflected evaluation rule."
+    ),
+)
 def reference_regularized_beta(
     x: RealInput, a: RealInput, b: RealInput, *, digits: int | None = None
 ) -> Decimal:
@@ -1344,6 +1550,23 @@ def reference_regularized_beta(
     return _rounded(value, requested)
 
 
+@_equation("EQ-NUM-REFERENCE-007")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eq. (8.17.5)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the finite binomial sum with n equal to a plus b minus one, used "
+        "in exact rational arithmetic."
+    ),
+)
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def exact_regularized_beta(x: RealInput, a: int, b: int) -> Fraction:
     """Return ``I_x(a, b)`` exactly for positive integer shapes.
 
@@ -1393,6 +1616,15 @@ def exact_regularized_beta(x: RealInput, a: int, b: int) -> Fraction:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-NUM-REFERENCE-008")
+@_source("REF-GOLDBERG-1991", where="Section 1.2", relation="background")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isfinite, math.ulp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def ulp_error(value: float, reference: Decimal) -> float:
     """Return ``|value - reference|`` in units in the last place of the reference.
 
@@ -1455,6 +1687,7 @@ class ReferenceComparison:
     digits: int
 
     @property
+    @_equation("EQ-NUM-REFERENCE-008")
     def max_ulp(self) -> float:
         """Return the largest error in ULPs.
 
@@ -1465,6 +1698,7 @@ class ReferenceComparison:
         return max(self.ulp_errors)
 
     @property
+    @_equation("EQ-NUM-REFERENCE-008")
     def mean_ulp(self) -> float:
         """Return the mean error in ULPs.
 
@@ -1475,6 +1709,7 @@ class ReferenceComparison:
         return math.fsum(self.ulp_errors) / len(self.ulp_errors)
 
     @property
+    @_equation("EQ-NUM-REFERENCE-008")
     def max_relative_error(self) -> float:
         """Return the largest relative error.
 
@@ -1485,6 +1720,7 @@ class ReferenceComparison:
         return max(self.relative_errors)
 
     @property
+    @_equation("EQ-NUM-REFERENCE-008")
     def worst_point(self) -> tuple[float, ...]:
         """Return the point with the largest error in ULPs.
 
@@ -1494,6 +1730,7 @@ class ReferenceComparison:
         """
         return self.points[self.ulp_errors.index(self.max_ulp)]
 
+    @_equation("EQ-NUM-REFERENCE-008")
     def within(self, budget: float) -> bool:
         """Return whether every error is at most ``budget`` ULPs.
 
@@ -1510,6 +1747,14 @@ class ReferenceComparison:
         return self.max_ulp <= budget
 
 
+@_equation("EQ-NUM-REFERENCE-008")
+@_source("REF-GOLDBERG-1991", where="Section 1.2", relation="background")
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal, decimal.localcontext",
+    review="locator_checked",
+    relation="background",
+)
 def compare_to_reference(
     function: Callable[..., float],
     reference: Callable[..., Decimal],

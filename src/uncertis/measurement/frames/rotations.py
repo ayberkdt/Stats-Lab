@@ -30,6 +30,8 @@ from collections import deque
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.time_frames import FramedVector, FrameRotation
 from uncertis.numerics.linalg import matmul, transpose
@@ -74,6 +76,7 @@ class Quaternion:
     y: float
     z: float
 
+    @_equation("EQ-MEAS-TIME-013")
     def __post_init__(self) -> None:
         """Validate that the components are finite.
 
@@ -89,6 +92,7 @@ class Quaternion:
                 self, name, require_finite_real(getattr(self, name), name=name)
             )
 
+    @_equation("EQ-MEAS-TIME-013")
     def __mul__(self, other: Quaternion) -> Quaternion:
         """Return the Hamilton product ``self * other``.
 
@@ -109,6 +113,7 @@ class Quaternion:
             self.w * other.z + self.x * other.y - self.y * other.x + self.z * other.w,
         )
 
+    @_equation("EQ-MEAS-TIME-013")
     def conjugate(self) -> Quaternion:
         """Return ``w - x i - y j - z k``.
 
@@ -121,6 +126,7 @@ class Quaternion:
         """
         return Quaternion(self.w, -self.x, -self.y, -self.z)
 
+    @_equation("EQ-MEAS-TIME-013")
     def norm(self) -> float:
         """Return the Euclidean norm of the four components.
 
@@ -137,6 +143,7 @@ class Quaternion:
         """
         return _euclidean_norm((self.w, self.x, self.y, self.z), "the quaternion norm")
 
+    @_equation("EQ-MEAS-TIME-013")
     def normalized(self) -> Quaternion:
         """Return the quaternion divided by its norm.
 
@@ -161,6 +168,7 @@ class Quaternion:
         w, x, y, z = (c / n for c in scaled)
         return Quaternion(w, x, y, z)
 
+    @_equation("EQ-MEAS-TIME-013")
     def inverse(self) -> Quaternion:
         """Return ``q* / |q|^2``, the inverse in the quaternion algebra.
 
@@ -196,6 +204,7 @@ class Quaternion:
                 )
         return Quaternion(result[0], result[1], result[2], result[3])
 
+    @_equation("EQ-MEAS-TIME-013")
     def require_unit(self, tolerance: float = _UNIT_TOLERANCE) -> None:
         """Refuse a quaternion whose norm differs from one.
 
@@ -215,6 +224,7 @@ class Quaternion:
             )
 
     @classmethod
+    @_equation("EQ-MEAS-TIME-013")
     def from_axis_angle(cls, axis: Sequence[float], angle: float) -> Quaternion:
         """Return the rotation by ``angle`` radians about ``axis``.
 
@@ -245,6 +255,8 @@ class Quaternion:
         return cls(math.cos(half), ux * s, uy * s, uz * s)
 
     @classmethod
+    @_equation("EQ-MEAS-TIME-013")
+    @_equation("EQ-MEAS-TIME-016")
     def from_rotation_vector(cls, rotation_vector: Sequence[float]) -> Quaternion:
         """Return the rotation whose axis-angle vector is ``rotation_vector``.
 
@@ -266,6 +278,7 @@ class Quaternion:
         return cls.from_axis_angle(vec, angle)
 
     @classmethod
+    @_equation("EQ-MEAS-TIME-014")
     def from_euler_zyx(cls, yaw: float, pitch: float, roll: float) -> Quaternion:
         """Return ``q_z(yaw) q_y(pitch) q_x(roll)``, the Z-Y-X rotation.
 
@@ -290,6 +303,7 @@ class Quaternion:
         qx = cls.from_axis_angle((1.0, 0.0, 0.0), roll)
         return qz * qy * qx
 
+    @_equation("EQ-MEAS-TIME-014")
     def to_euler_zyx(
         self, gimbal_tolerance: float = 1e-9
     ) -> tuple[float, float, float]:
@@ -327,6 +341,7 @@ class Quaternion:
             math.atan2(m[2][1], m[2][2]),
         )
 
+    @_equation("EQ-MEAS-TIME-013")
     def to_matrix(self) -> Matrix:
         """Return the rotation matrix of a unit quaternion.
 
@@ -348,6 +363,8 @@ class Quaternion:
             (2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)),
         )
 
+    @_equation("EQ-MEAS-TIME-013")
+    @_equation("EQ-MEAS-TIME-015")
     def to_frame_rotation(self, source: str, target: str) -> FrameRotation:
         """Return the labelled rotation ``source -> target`` of this quaternion.
 
@@ -368,6 +385,7 @@ class Quaternion:
         """
         return FrameRotation(source, target, self.to_matrix())
 
+    @_equation("EQ-MEAS-TIME-013")
     def rotate(self, vector: Sequence[float]) -> tuple[float, float, float]:
         """Return ``q v q*`` for a unit quaternion and a vector.
 
@@ -395,6 +413,7 @@ _ORDINARY_LOW = 1e-140
 _ORDINARY_HIGH = 1e140
 
 
+@_equation("EQ-MEAS-TIME-013")
 def _power_of_two_scaled(values: Sequence[float]) -> tuple[tuple[float, ...], int]:
     """Return ``values * 2^-e`` with the largest magnitude in ``[1/2, 1)``, and ``e``.
 
@@ -416,6 +435,7 @@ def _power_of_two_scaled(values: Sequence[float]) -> tuple[tuple[float, ...], in
     return tuple(math.ldexp(v, -exponent) for v in values), exponent
 
 
+@_equation("EQ-MEAS-TIME-013")
 def _euclidean_norm(values: Sequence[float], name: str) -> float:
     """Return ``sqrt(sum v^2)`` without squaring a component out of range.
 
@@ -452,6 +472,7 @@ def _euclidean_norm(values: Sequence[float], name: str) -> float:
         raise ValueError(f"{name} exceeds the largest finite double") from None
 
 
+@_equation("EQ-MEAS-TIME-013")
 def _vec3(values: Sequence[float], name: str) -> tuple[float, float, float]:
     """Return three finite numbers.
 
@@ -475,6 +496,7 @@ def _vec3(values: Sequence[float], name: str) -> tuple[float, float, float]:
     return (items[0], items[1], items[2])
 
 
+@_equation("EQ-MEAS-TIME-016")
 def skew(vector: Sequence[float]) -> Matrix:
     """Return the matrix ``[v]x`` with ``[v]x u = v x u``.
 
@@ -492,6 +514,7 @@ def skew(vector: Sequence[float]) -> Matrix:
     return ((0.0, -c, b), (c, 0.0, -a), (-b, a, 0.0))
 
 
+@_equation("EQ-MEAS-TIME-013")
 def rotation_to_quaternion(
     matrix: Sequence[Sequence[float]], tolerance: float = 1e-9
 ) -> Quaternion:
@@ -593,6 +616,7 @@ class FrameGraph:
 
     """
 
+    @_equation("EQ-MEAS-TIME-015")
     def __init__(self, tolerance: float = 1e-9) -> None:
         """Create an empty graph.
 
@@ -611,6 +635,7 @@ class FrameGraph:
             raise ValueError("tolerance must be positive")
         self._edges: dict[str, dict[str, FrameRotation]] = {}
 
+    @_equation("EQ-MEAS-TIME-015")
     def frames(self) -> tuple[str, ...]:
         """Return the frame labels in the order they were first seen.
 
@@ -623,6 +648,7 @@ class FrameGraph:
         """
         return tuple(self._edges)
 
+    @_equation("EQ-MEAS-TIME-015")
     def add(self, rotation: FrameRotation) -> bool:
         """Add a rotation and its inverse, or check that a loop closes.
 
@@ -660,6 +686,7 @@ class FrameGraph:
         self._edges.setdefault(b, {})[a] = rotation.inverse()
         return True
 
+    @_equation("EQ-MEAS-TIME-015")
     def _path(self, source: str, target: str) -> list[str] | None:
         """Return the shortest list of frames from ``source`` to ``target``.
 
@@ -695,6 +722,7 @@ class FrameGraph:
             path.append(previous)
         return path[::-1]
 
+    @_equation("EQ-MEAS-TIME-015")
     def transform(self, source: str, target: str) -> FrameRotation:
         """Return the composed rotation ``source -> target``.
 
@@ -730,6 +758,17 @@ class FrameGraph:
         return FrameRotation(source, target, matrix)
 
 
+@_equation("EQ-MEAS-TIME-016")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Applies correlated uncertainty propagation after deriving local "
+        "small-angle sensitivities."
+    ),
+)
 def rotate_with_attitude_uncertainty(
     quaternion: Quaternion,
     vector: FramedVector,
@@ -806,6 +845,7 @@ def rotate_with_attitude_uncertainty(
     return FramedVector(y, target_frame, vector.unit, _symmetrise(cov))
 
 
+@_equation("EQ-MEAS-TIME-016")
 def _add(a: Matrix, b: Sequence[Sequence[float]]) -> Matrix:
     """Return the entrywise sum of two matrices.
 
@@ -826,6 +866,7 @@ def _add(a: Matrix, b: Sequence[Sequence[float]]) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-016")
 def _symmetrise(a: Matrix) -> Matrix:
     """Return ``(a + a^T) / 2`` to remove rounding asymmetry.
 

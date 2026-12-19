@@ -139,6 +139,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg._shared import check_rhs as _check_rhs
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix, from_triplets
 from uncertis.numerics.linalg.sparse_factorization import (
@@ -173,6 +174,7 @@ _EXACT_INTEGER = 2**53
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPLU-001")
 def _check_matrix(matrix: object) -> CSRMatrix | CSCMatrix:
     """Return ``matrix`` if it is a square sparse matrix.
 
@@ -195,6 +197,7 @@ def _check_matrix(matrix: object) -> CSRMatrix | CSCMatrix:
     return matrix
 
 
+@_equation("EQ-LINALG-SPLU-001")
 def _columns(
     matrix: CSRMatrix | CSCMatrix,
 ) -> tuple[list[int], list[int], list[float]]:
@@ -230,6 +233,7 @@ def _columns(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPLU-002")
 def _match_columns(
     rows: int,
     columns: int,
@@ -316,6 +320,7 @@ def _match_columns(
     return matched, first_failure
 
 
+@_equation("EQ-LINALG-SPLU-002")
 def structural_rank(matrix: CSRMatrix | CSCMatrix) -> int:
     """Return the structural rank: the size of a maximum matching of the pattern.
 
@@ -348,6 +353,7 @@ def structural_rank(matrix: CSRMatrix | CSCMatrix) -> int:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPLU-001")
 def _ordering_pattern(
     size: int, colptr: Sequence[int], rowind: Sequence[int], kind: str
 ) -> CSRMatrix:
@@ -391,6 +397,7 @@ def _ordering_pattern(
     return matrix
 
 
+@_equation("EQ-LINALG-SPLU-001")
 def _column_order(
     size: int,
     colptr: Sequence[int],
@@ -544,6 +551,7 @@ class SparseLUFactorization:
     u_data: tuple[float, ...]
     u_diagonal: tuple[float, ...]
 
+    @_equation("EQ-LINALG-SPLU-002")
     def _require_converged(self) -> None:
         """Raise unless the factorization completed.
 
@@ -563,6 +571,7 @@ class SparseLUFactorization:
                 f"{self.structural_rank} of {self.size})"
             )
 
+    @_equation("EQ-LINALG-SPLU-001")
     def lower(self) -> CSCMatrix:
         """Return ``L`` (unit diagonal included, pivot-row order) as a CSC matrix.
 
@@ -582,6 +591,7 @@ class SparseLUFactorization:
         assert isinstance(matrix, CSCMatrix)
         return matrix
 
+    @_equation("EQ-LINALG-SPLU-001")
     def upper(self) -> CSCMatrix:
         """Return ``U`` (diagonal included) as a CSC matrix.
 
@@ -601,6 +611,7 @@ class SparseLUFactorization:
         assert isinstance(matrix, CSCMatrix)
         return matrix
 
+    @_equation("EQ-LINALG-SPLU-003")
     def _forward_backward(self, rhs: list[float]) -> list[float]:
         """Return the solution of ``L U y = P b`` mapped back by ``Q``.
 
@@ -629,6 +640,7 @@ class SparseLUFactorization:
             x[original] = z[j]
         return x
 
+    @_equation("EQ-LINALG-SPLU-003")
     def _transpose_solve(self, rhs: list[float]) -> list[float]:
         """Return the solution of ``U' L' (P x) = Q' b``.
 
@@ -658,6 +670,7 @@ class SparseLUFactorization:
             x[original] = w[k]
         return x
 
+    @_equation("EQ-LINALG-SPLU-003")
     def _finish(self, x: list[float]) -> list[float]:
         """Return ``x`` after checking that every entry is finite.
 
@@ -672,6 +685,7 @@ class SparseLUFactorization:
             raise SparseFactorizationError("the solution is not finite (overflow)")
         return x
 
+    @_equation("EQ-LINALG-SPLU-003")
     def solve(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A x = rhs`` by ``L z = P b``, ``U y = z``, ``x = Q y``.
 
@@ -693,6 +707,7 @@ class SparseLUFactorization:
         self._require_converged()
         return self._finish(self._forward_backward(_check_rhs(rhs, self.size)))
 
+    @_equation("EQ-LINALG-SPLU-003")
     def solve_transpose(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A' x = rhs`` with the same factors.
 
@@ -717,6 +732,7 @@ class SparseLUFactorization:
         self._require_converged()
         return self._finish(self._transpose_solve(_check_rhs(rhs, self.size)))
 
+    @_equation("EQ-LINALG-SPLU-003")
     def solve_many(
         self, columns: Sequence[Sequence[float]], *, transpose: bool = False
     ) -> list[list[float]]:
@@ -748,6 +764,7 @@ class SparseLUFactorization:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPLU-002")
 def _check_parameters(threshold: float, tolerance: float) -> tuple[float, float]:
     """Return the validated ``(pivot_threshold, pivot_tolerance)``.
 
@@ -771,6 +788,7 @@ def _check_parameters(threshold: float, tolerance: float) -> tuple[float, float]
     return u, tol
 
 
+@_equation("EQ-LINALG-SPLU-001")
 def _reach(
     start: int,
     stamp: int,
@@ -825,6 +843,8 @@ def _reach(
             order.append(node)
 
 
+@_equation("EQ-LINALG-SPLU-001")
+@_equation("EQ-LINALG-SPLU-002")
 def sparse_lu_factor(
     matrix: CSRMatrix | CSCMatrix,
     ordering: OrderingSpec = "min_degree",
@@ -880,6 +900,8 @@ def sparse_lu_factor(
     return _numeric_lu(n, colptr, rowind, values, q, label, ordering_pattern, u, tol)
 
 
+@_equation("EQ-LINALG-SPLU-001")
+@_equation("EQ-LINALG-SPLU-002")
 def _numeric_lu(
     n: int,
     colptr: Sequence[int],
@@ -1107,6 +1129,7 @@ def _numeric_lu(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPLU-003")
 def scipy_available() -> bool:
     """Return whether SciPy can be imported (without importing it).
 
@@ -1120,6 +1143,7 @@ def scipy_available() -> bool:
     return importlib.util.find_spec("scipy") is not None
 
 
+@_equation("EQ-LINALG-SPLU-003")
 def _import_scipy() -> tuple[Any, Any, Any]:
     """Import ``numpy``, ``scipy.sparse`` and ``scipy.sparse.linalg`` on demand.
 
@@ -1146,6 +1170,7 @@ def _import_scipy() -> tuple[Any, Any, Any]:
     return numpy, sparse, linalg
 
 
+@_equation("EQ-LINALG-SPLU-003")
 def to_scipy_csr(matrix: CSRMatrix | CSCMatrix, *, array: bool = False) -> Any:
     """Return a SciPy CSR matrix holding a COPY of ``matrix``.
 
@@ -1185,6 +1210,7 @@ def to_scipy_csr(matrix: CSRMatrix | CSCMatrix, *, array: bool = False) -> Any:
     return factory((data, indices, indptr), shape=csr.shape)
 
 
+@_equation("EQ-LINALG-SPLU-003")
 def from_scipy_sparse(obj: Any, *, explicit_zeros: str = "keep") -> CSRMatrix:
     """Return a :class:`CSRMatrix` built from any SciPy sparse matrix or array.
 
@@ -1272,6 +1298,7 @@ class ScipySolve:
     transpose: bool
 
 
+@_equation("EQ-LINALG-SPLU-003")
 def scipy_splu_solve(
     matrix: CSRMatrix | CSCMatrix,
     rhs: Sequence[float],

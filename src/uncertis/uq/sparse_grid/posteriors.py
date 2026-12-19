@@ -40,6 +40,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.uq.bayesian.correlated import gauss_hermite_rule
 from uncertis.uq.bayesian.scale_priors import gauss_legendre_rule
@@ -77,6 +78,7 @@ class NormalPosterior:
     mean: float
     sd: float
 
+    @_equation("EQ-MEAS-GUM-084")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -114,6 +116,7 @@ class UniformPosterior:
     lower: float
     upper: float
 
+    @_equation("EQ-MEAS-GUM-084")
     def __post_init__(self) -> None:
         """Validate the ends.
 
@@ -135,6 +138,7 @@ class UniformPosterior:
 Posterior = NormalPosterior | UniformPosterior
 
 
+@_equation("EQ-MEAS-GUM-084")
 def _symmetric(
     nodes: Sequence[float], weights: Sequence[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -161,6 +165,8 @@ def _symmetric(
 
 
 @cache
+@_equation("EQ-MEAS-GUM-061")
+@_equation("EQ-MEAS-GUM-084")
 def _legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the symmetrised Gauss-Legendre rule of the uniform law.
 
@@ -186,6 +192,8 @@ def _legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
 
 
 @cache
+@_equation("EQ-MEAS-GUM-074")
+@_equation("EQ-MEAS-GUM-084")
 def _hermite(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the symmetrised Gauss-Hermite rule of the standard normal law.
 
@@ -207,6 +215,7 @@ def _hermite(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return _symmetric(nodes, weights)
 
 
+@_equation("EQ-MEAS-GUM-084")
 def _one_dimensional(post: Posterior, order: int) -> tuple[list[float], list[float]]:
     """Return the nodes and weights of one input at a number of points.
 
@@ -233,6 +242,7 @@ def _one_dimensional(post: Posterior, order: int) -> tuple[list[float], list[flo
     return [mid + half * v for v in z], list(w)
 
 
+@_equation("EQ-MEAS-GUM-084")
 def _indices(total: int, parts: int) -> list[tuple[int, ...]]:
     """List the compositions of ``total`` into ``parts`` positive integers.
 
@@ -277,6 +287,7 @@ class SparseGridRule:
     terms: int
 
 
+@_equation("EQ-MEAS-GUM-084")
 def _check_level(level: int) -> None:
     """Validate a level.
 
@@ -296,6 +307,7 @@ def _check_level(level: int) -> None:
         raise ValueError(f"level must lie between 0 and {_MAX_LEVEL}")
 
 
+@_equation("EQ-MEAS-GUM-084")
 def sparse_grid_rule(inputs: Sequence[Posterior], level: int) -> SparseGridRule:
     """Build the Smolyak sparse-grid rule of independent input posteriors.
 
@@ -390,6 +402,7 @@ class SparseGridOutput:
     weight_l1: float
 
 
+@_equation("EQ-MEAS-GUM-085")
 def propagate_sparse_grid(
     model: Callable[..., float], inputs: Sequence[Posterior], level: int = 3
 ) -> SparseGridOutput:

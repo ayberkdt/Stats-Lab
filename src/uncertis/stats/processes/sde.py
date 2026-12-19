@@ -18,6 +18,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -44,6 +46,11 @@ class ScalarSDE:
     diffusion: Callable[[float, float], float]
     diffusion_derivative: Callable[[float, float], float] | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate that the coefficients are callable.
 
@@ -63,6 +70,8 @@ class ScalarSDE:
             raise TypeError("diffusion_derivative must be callable or None")
 
     @classmethod
+    @_equation("EQ-PROC-GBM-001")
+    @_source("REF-HIGHAM-2001", where=None, relation="background")
     def geometric_brownian_motion(cls, drift: float, volatility: float) -> ScalarSDE:
         """Return ``dX = mu X dt + sigma X dW`` with its diffusion derivative.
 
@@ -113,6 +122,9 @@ class ScalarSDE:
         return cls(a, b, b_x)
 
     @classmethod
+    @_equation("EQ-PROC-OU-001")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source("REF-KLOEDEN-PLATEN-1992", where="Chapter 10", relation="background")
     def ornstein_uhlenbeck(
         cls, reversion: float, level: float, volatility: float
     ) -> ScalarSDE:
@@ -168,6 +180,7 @@ class ScalarSDE:
         return cls(a, b, b_x)
 
 
+@_source("REF-HIGHAM-2001", where=None, relation="background")
 def _increments(
     horizon: float,
     steps: int,
@@ -205,6 +218,10 @@ def _increments(
     return tuple(scale * generator.gauss(0.0, 1.0) for _ in range(steps))
 
 
+@_equation("EQ-PROC-SDE-001")
+@_equation("EQ-PROC-SDE-002")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Sections 10.2-10.3", relation="background")
 def _step_function(
     sde: ScalarSDE, scheme: str
 ) -> Callable[[float, float, float, float], float]:
@@ -261,6 +278,7 @@ def _step_function(
     raise ValueError(f"scheme must be one of {SCHEMES}")
 
 
+@_source("REF-KLOEDEN-PLATEN-1992", where="Chapter 10", relation="background")
 def _integrate(
     step: Callable[[float, float, float, float], float],
     initial: float,
@@ -296,6 +314,10 @@ def _integrate(
     return values
 
 
+@_equation("EQ-PROC-SDE-001")
+@_equation("EQ-PROC-SDE-002")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Sections 10.2-10.3", relation="background")
 def solve_sde(
     sde: ScalarSDE,
     initial: float,
@@ -339,6 +361,9 @@ def solve_sde(
     return SamplePath(uniform_grid(end, count), tuple(path))
 
 
+@_equation("EQ-PROC-SDE-001")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
 def euler_maruyama(
     sde: ScalarSDE,
     initial: float,
@@ -379,6 +404,9 @@ def euler_maruyama(
     )
 
 
+@_equation("EQ-PROC-SDE-002")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.3", relation="background")
 def milstein(
     sde: ScalarSDE,
     initial: float,
@@ -449,6 +477,9 @@ class ConvergenceStudy:
     paths: int
 
 
+@_equation("EQ-PROC-SDE-004")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 2", relation="background")
 def empirical_order(step_sizes: Sequence[float], errors: Sequence[float]) -> float:
     """Return the least-squares slope ``q`` in ``log e = log C + q log h``.
 
@@ -485,6 +516,7 @@ def empirical_order(step_sizes: Sequence[float], errors: Sequence[float]) -> flo
     return sxy / sxx
 
 
+@_source("REF-HIGHAM-2001", where=None, relation="background")
 def _validated_counts(step_counts: Sequence[int]) -> tuple[int, ...]:
     """Validate step counts that all divide the finest one.
 
@@ -513,6 +545,8 @@ def _validated_counts(step_counts: Sequence[int]) -> tuple[int, ...]:
     return counts
 
 
+@_equation("EQ-PROC-BM-001")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
 def _coarsen(fine: Sequence[float], count: int) -> tuple[float, ...]:
     """Sum consecutive blocks of fine increments into ``count`` increments.
 
@@ -534,6 +568,8 @@ def _coarsen(fine: Sequence[float], count: int) -> tuple[float, ...]:
     return tuple(math.fsum(fine[k * block : (k + 1) * block]) for k in range(count))
 
 
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-OWEN-2013", where="Chapter 2", relation="background")
 def _mean_and_standard_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and its standard error.
 
@@ -556,6 +592,9 @@ def _mean_and_standard_error(values: Sequence[float]) -> tuple[float, float]:
     return mean, math.sqrt(variance / count)
 
 
+@_equation("EQ-PROC-SDE-001")
+@_equation("EQ-PROC-SDE-002")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
 def _simulate_terminals(
     sde: ScalarSDE,
     initial: float,
@@ -603,6 +642,10 @@ def _simulate_terminals(
     return terminals, brownian
 
 
+@_equation("EQ-PROC-SDE-003")
+@_equation("EQ-PROC-SDE-004")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 9.6", relation="background")
 def strong_convergence_study(
     sde: ScalarSDE,
     initial: float,
@@ -670,6 +713,10 @@ def strong_convergence_study(
     )
 
 
+@_equation("EQ-PROC-SDE-003")
+@_equation("EQ-PROC-SDE-004")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
+@_source("REF-KLOEDEN-PLATEN-1992", where="Section 9.7", relation="background")
 def weak_convergence_study(
     sde: ScalarSDE,
     initial: float,

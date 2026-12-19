@@ -92,6 +92,8 @@ from fractions import Fraction
 from functools import cache
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import (
     reverse_value_and_gradient,
@@ -170,6 +172,11 @@ class ButcherTableau:
     order: int
     embedded_order: int
 
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate shapes and the explicit (strictly lower) structure.
 
@@ -191,6 +198,11 @@ class ButcherTableau:
                 raise ValueError("orders must be positive integers")
 
     @property
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def stages(self) -> int:
         """Return the number of stages ``s``.
 
@@ -202,6 +214,7 @@ class ButcherTableau:
         return len(self.c)
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _fr(values: Sequence[str]) -> tuple[Fraction, ...]:
     """Return rationals from decimal-free fraction strings.
 
@@ -269,6 +282,7 @@ DORMAND_PRINCE_54 = ButcherTableau(
 """Dormand-Prince pair, orders 5 and 4 (classical coefficients, checked)."""
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _matvec(a: Sequence[Sequence[Fraction]], v: Sequence[Fraction]) -> list[Fraction]:
     """Return ``A v`` in exact arithmetic.
 
@@ -280,6 +294,7 @@ def _matvec(a: Sequence[Sequence[Fraction]], v: Sequence[Fraction]) -> list[Frac
     return [sum((x * y for x, y in zip(row, v, strict=True)), Fraction(0)) for row in a]
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _hadamard(u: Sequence[Fraction], v: Sequence[Fraction]) -> list[Fraction]:
     """Return the entrywise product.
 
@@ -291,6 +306,7 @@ def _hadamard(u: Sequence[Fraction], v: Sequence[Fraction]) -> list[Fraction]:
     return [x * y for x, y in zip(u, v, strict=True)]
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _dot(u: Sequence[Fraction], v: Sequence[Fraction]) -> Fraction:
     """Return the exact inner product.
 
@@ -302,6 +318,7 @@ def _dot(u: Sequence[Fraction], v: Sequence[Fraction]) -> Fraction:
     return sum((x * y for x, y in zip(u, v, strict=True)), Fraction(0))
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.2", relation="background")
 def order_condition_residuals(
     tableau: ButcherTableau, which: str = "b"
 ) -> list[tuple[int, str, Fraction]]:
@@ -381,6 +398,7 @@ def order_condition_residuals(
     return out
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.2", relation="background")
 def verified_order(tableau: ButcherTableau, which: str = "b") -> int:
     """Return the largest order ``p <= 5`` whose conditions all hold exactly.
 
@@ -413,6 +431,7 @@ def verified_order(tableau: ButcherTableau, which: str = "b") -> int:
 
 
 @cache
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _floats(
     tableau: ButcherTableau,
 ) -> tuple[
@@ -436,6 +455,7 @@ def _floats(
     )
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _needed(tableau: ButcherTableau, weights: Sequence[Fraction]) -> tuple[bool, ...]:
     """Return which stages the solution with ``weights`` depends on.
 
@@ -462,6 +482,11 @@ def _needed(tableau: ButcherTableau, weights: Sequence[Fraction]) -> tuple[bool,
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_vector(values: object, size: int | None, name: str) -> list[float]:
     """Return a non-empty list of finite floats.
 
@@ -488,6 +513,11 @@ def _finite_vector(values: object, size: int | None, name: str) -> list[float]:
     return out
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_float(value: object, name: str) -> float:
     """Return a finite positive float or raise.
 
@@ -503,6 +533,11 @@ def _positive_float(value: object, name: str) -> float:
     return f
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_int(value: object, name: str) -> int:
     """Return an integer ``>= 1`` or raise.
 
@@ -523,6 +558,7 @@ class _Work:
 
     """
 
+    @_equation("EQ-NUM-ODE-008")
     def __init__(self) -> None:
         """Start at zero.
 
@@ -546,6 +582,7 @@ class _RhsRaised(Exception):
 
     """
 
+    @_equation("EQ-NUM-ODE-001")
     def __init__(self, stage: int, error: Exception) -> None:
         """Store the stage index and the original exception.
 
@@ -558,6 +595,7 @@ class _RhsRaised(Exception):
         self.error = error
 
 
+@_equation("EQ-NUM-ODE-001")
 def _check_rhs_length(raw: object, size: int) -> None:
     """Raise if the right-hand side returned a sequence of the wrong length.
 
@@ -578,6 +616,7 @@ def _check_rhs_length(raw: object, size: int) -> None:
         )
 
 
+@_equation("EQ-NUM-ODE-001")
 def _slope(
     rhs: ParametricRhs, work: _Work, t: float, y: list[float], theta: list[float]
 ) -> list[float]:
@@ -596,6 +635,7 @@ def _slope(
     return _finite_vector(raw, len(y), "rhs result")
 
 
+@_equation("EQ-NUM-ODE-001")
 def _stage_values(
     rhs: ParametricRhs,
     work: _Work,
@@ -679,6 +719,7 @@ def _stage_values(
     return ys, ks
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _slopes_used(tableau: ButcherTableau, need: Sequence[bool]) -> tuple[bool, ...]:
     """Return which stage slopes a later needed stage state depends on.
 
@@ -693,6 +734,7 @@ def _slopes_used(tableau: ButcherTableau, need: Sequence[bool]) -> tuple[bool, .
     )
 
 
+@_equation("EQ-NUM-ODE-001")
 def _combine(
     x: list[float],
     h: float,
@@ -714,6 +756,7 @@ def _combine(
     return out
 
 
+@_equation("EQ-NUM-ODE-001")
 def _frozen_step(
     rhs: ParametricRhs,
     work: _Work,
@@ -772,6 +815,7 @@ class TrajectoryObjective:
     observation_map: ObservationMap | None = None
     observation_weights: Sequence[float] | None = None
 
+    @_equation("EQ-NUM-ODE-007")
     def __post_init__(self) -> None:
         """Validate the observation data and weights.
 
@@ -797,6 +841,7 @@ class TrajectoryObjective:
             if any(len(v) != len(weights) for v in data.values()):
                 raise ValueError("weights must match the length of the data")
 
+    @_equation("EQ-NUM-ODE-007")
     def times(self) -> list[float]:
         """Return the sorted observation times as floats.
 
@@ -806,6 +851,7 @@ class TrajectoryObjective:
         """
         return sorted(float(t) for t in (self.observations or {}))
 
+    @_equation("EQ-NUM-ODE-007")
     def misfit(self, time: float, x: Sequence[Any], theta: Sequence[Any]) -> Any:
         """Return the weighted misfit at an observation time.
 
@@ -850,6 +896,7 @@ class TrajectoryObjective:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.4", relation="background")
 def _weighted_norm(
     err_vec: Sequence[float],
     old: Sequence[float],
@@ -940,6 +987,8 @@ class AdaptiveSolution:
     unresolved_components: tuple[int, ...] = ()
 
 
+@_equation("EQ-NUM-ODE-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.4", relation="background")
 def adaptive_integrate(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1244,6 +1293,7 @@ class _Vjp:
 
     """
 
+    @_equation("EQ-NUM-ODE-007")
     def __init__(
         self,
         rhs: ParametricRhs,
@@ -1268,6 +1318,8 @@ class _Vjp:
         self.vjp_theta = vjp_theta
         self.calls = 0
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-NUM-ODE-007")
     def apply(
         self, t: float, y: list[float], w: list[float]
     ) -> tuple[list[float], list[float]]:
@@ -1309,6 +1361,7 @@ class _Vjp:
         return vector[:n], vector[n:]
 
 
+@_equation("EQ-NUM-ODE-007")
 def _backward_step(
     vjp: _Vjp,
     rhs: ParametricRhs,
@@ -1383,6 +1436,11 @@ def _backward_step(
     return xbar, thbar
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_mesh(times: Sequence[float]) -> list[float]:
     """Return the mesh as floats after checking it is strictly increasing.
 
@@ -1400,6 +1458,7 @@ def _check_mesh(times: Sequence[float]) -> list[float]:
     return mesh
 
 
+@_equation("EQ-NUM-ODE-007")
 def _node_index(mesh: list[float], objective: TrajectoryObjective) -> dict[int, float]:
     """Return the mesh index of every observation time.
 
@@ -1419,6 +1478,8 @@ def _node_index(mesh: list[float], objective: TrajectoryObjective) -> dict[int, 
     return out
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-007")
 def _cost_gradient(
     function: Callable[[Sequence[Any]], Any], point: list[float]
 ) -> tuple[float, ...]:
@@ -1440,6 +1501,11 @@ def _cost_gradient(
         ) from error
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: object, name: str) -> float:
     """Return a finite real or raise.
 
@@ -1450,6 +1516,20 @@ def _real(value: object, name: str) -> float:
     return _finite_vector([value], 1, name)[0]
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-008")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives reverse differentiation of the fixed executed computation. The "
+        "ODE mesh-freezing rule and its validity are outside these equations."
+    ),
+)
 def frozen_mesh_adjoint(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1638,6 +1718,8 @@ def frozen_mesh_adjoint(
     )
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-007")
 def frozen_mesh_objective(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1723,6 +1805,9 @@ class AdaptiveAdjointResult:
     total_rhs_evaluations: int
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-008")
 def adaptive_adjoint_gradient(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -1857,6 +1942,7 @@ class FrozenAdaptiveGap:
     mesh_changed: bool
 
 
+@_equation("EQ-NUM-ODE-007")
 def frozen_vs_adaptive_gap(
     rhs: ParametricRhs,
     theta: Sequence[float],
@@ -2021,6 +2107,11 @@ class AdaptiveAdjointProvider:
 
     __slots__ = ("_objective", "_options", "_rhs", "_t_end", "_y0", "route")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         rhs: ParametricRhs,
@@ -2042,6 +2133,9 @@ class AdaptiveAdjointProvider:
         self._options = dict(options)
         self.route = "adaptive_adjoint_gradient"
 
+    @_equation("EQ-NUM-ODE-007")
+    @_equation("EQ-NUM-ODE-008")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``Q(theta)`` and the frozen-mesh ``dQ/dtheta`` for ``theta = x``.
 

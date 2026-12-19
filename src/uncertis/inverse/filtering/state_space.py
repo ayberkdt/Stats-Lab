@@ -24,6 +24,8 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
     Matrix,
@@ -41,6 +43,7 @@ VectorMap = Callable[[Vector], Sequence[float]]
 JacobianMap = Callable[[Vector], Iterable[Iterable[float]]]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _covariance(
     values: Iterable[Iterable[object]],
     *,
@@ -78,6 +81,11 @@ def _covariance(
     return matrix, factor
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_length(vector: Vector, size: int, name: str) -> Vector:
     """Require a vector of a given length.
 
@@ -101,6 +109,11 @@ def _require_length(vector: Vector, size: int, name: str) -> Vector:
     return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _fast_vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Convert a model-map image to floats with a cheap shape/finiteness check.
 
@@ -130,6 +143,7 @@ def _fast_vector(values: Sequence[float], size: int, name: str) -> Vector:
     return vector
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _affine(matrix: Matrix, vector: Vector, shift: Vector | None = None) -> Vector:
     """Return ``A x (+ b)`` with plain summation for inner sampling loops.
 
@@ -151,6 +165,8 @@ def _affine(matrix: Matrix, vector: Vector, shift: Vector | None = None) -> Vect
     return tuple(image)
 
 
+@_equation("EQ-FILT-SSM-001")
+@_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
 def _gaussian_draw(
     generator_gauss: Callable[[], float], mean: Vector, lower: Matrix
 ) -> Vector:
@@ -210,6 +226,7 @@ class LinearGaussianStateSpace:
     _observation_factor: Matrix = field(init=False, repr=False, compare=False)
     _initial_factor: Matrix = field(init=False, repr=False, compare=False)
 
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate dimensions and covariance definiteness once.
 
@@ -266,6 +283,7 @@ class LinearGaussianStateSpace:
         object.__setattr__(self, "_initial_factor", initial_factor)
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def state_dimension(self) -> int:
         """Return the state dimension ``n``.
 
@@ -276,6 +294,7 @@ class LinearGaussianStateSpace:
         return len(self.transition_matrix)
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def observation_dimension(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -285,6 +304,8 @@ class LinearGaussianStateSpace:
         """
         return len(self.observation_matrix)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_source("REF-SIMON-2006", where="Chapter 5", relation="background")
     def control_effect(self, control: Sequence[float] | None) -> Vector:
         """Return ``B u`` (a zero vector when there is no control).
 
@@ -314,6 +335,8 @@ class LinearGaussianStateSpace:
             raise ValueError("control length must equal control_matrix columns")
         return matvec(self.control_matrix, vector)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -342,6 +365,8 @@ class LinearGaussianStateSpace:
             for a, b in zip(matvec(self.transition_matrix, vector), shift, strict=True)
         )
 
+    @_equation("EQ-FILT-SSM-001")
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation ``H x``.
 
@@ -363,6 +388,8 @@ class LinearGaussianStateSpace:
         )
         return matvec(self.observation_matrix, vector)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def _propagate(self, state: Vector, control: Sequence[float] | None) -> Vector:
         """Return ``F x + B u`` without re-validating an internal state.
 
@@ -383,6 +410,8 @@ class LinearGaussianStateSpace:
         shift = None if control is None else self.control_effect(control)
         return _affine(self.transition_matrix, state, shift)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def _measure(self, state: Vector) -> Vector:
         """Return ``H x`` without re-validating an internal state.
 
@@ -401,6 +430,7 @@ class LinearGaussianStateSpace:
         """
         return _affine(self.observation_matrix, state)
 
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def transition_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return the exact transition Jacobian ``F``.
 
@@ -416,6 +446,7 @@ class LinearGaussianStateSpace:
         """
         return self.transition_matrix
 
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def observation_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return the exact observation Jacobian ``H``.
 
@@ -431,6 +462,9 @@ class LinearGaussianStateSpace:
         """
         return self.observation_matrix
 
+    @_equation("EQ-FILT-SSM-001")
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapters 4-5", relation="background")
     def as_nonlinear(self) -> NonlinearStateSpace:
         """Return the same model expressed as a :class:`NonlinearStateSpace`.
 
@@ -551,6 +585,7 @@ class NonlinearStateSpace:
     _observation_factor: Matrix = field(init=False, repr=False, compare=False)
     _initial_factor: Matrix = field(init=False, repr=False, compare=False)
 
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate callables, dimensions, and covariances once.
 
@@ -604,6 +639,8 @@ class NonlinearStateSpace:
         object.__setattr__(self, "_observation_factor", noise_factor)
         object.__setattr__(self, "_initial_factor", initial_factor)
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -638,6 +675,8 @@ class NonlinearStateSpace:
             "f(x)",
         )
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation ``h(x)``.
 
@@ -666,6 +705,8 @@ class NonlinearStateSpace:
             "h(x)",
         )
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def _propagate(self, state: Vector, control: Sequence[float] | None) -> Vector:
         """Return ``f(x)`` with a cheap output check for inner loops.
 
@@ -692,6 +733,8 @@ class NonlinearStateSpace:
             self.transition_function(state), self.state_dimension, "f(x)"
         )
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def _measure(self, state: Vector) -> Vector:
         """Return ``h(x)`` with a cheap output check for inner loops.
 
@@ -715,6 +758,10 @@ class NonlinearStateSpace:
             self.observation_function(state), self.observation_dimension, "h(x)"
         )
 
+    @_equation("EQ-FILT-EKF-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def transition_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return ``df/dx`` analytically or by central differences.
 
@@ -747,6 +794,10 @@ class NonlinearStateSpace:
             raise ValueError("transition Jacobian has the wrong shape")
         return matrix
 
+    @_equation("EQ-FILT-EKF-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def observation_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return ``dh/dx`` analytically or by central differences.
 
@@ -801,6 +852,19 @@ class StateSpaceSimulation:
     observations: tuple[Vector, ...]
 
 
+@_equation("EQ-FILT-SSM-001")
+@_equation("EQ-FILT-SSM-002")
+@_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Eq. (4.17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the state and observation transitions defining the simulator's "
+        "conditional Gaussian draws."
+    ),
+)
 def simulate(
     model: StateSpaceModel,
     steps: int,
@@ -858,6 +922,7 @@ def simulate(
     return StateSpaceSimulation(tuple(states), tuple(observations))
 
 
+@_source("REF-SIMON-2006", where="Chapter 5", relation="background")
 def _control_plan(
     controls: Sequence[Sequence[float] | None] | None, steps: int
 ) -> tuple[Sequence[float] | None, ...]:

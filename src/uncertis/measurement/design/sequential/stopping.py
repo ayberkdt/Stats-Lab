@@ -49,6 +49,8 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential.betting import (
@@ -110,6 +112,7 @@ class SequentialStoppingResult:
     looks: int
 
     @property
+    @_equation("EQ-MLAB-MCSE-006")
     def half_width(self) -> float:
         """Return half the width of the interval at stopping.
 
@@ -123,6 +126,12 @@ class SequentialStoppingResult:
         return 0.5 * (self.upper - self.lower)
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (11) to (16) and Remark 1",
+    relation="background",
+)
 def _sequence(unit: list[float], alpha: float, method: str) -> BettingSequence:
     """Return the existing confidence sequence of the chosen family.
 
@@ -144,6 +153,18 @@ def _sequence(unit: list[float], alpha: float, method: str) -> BettingSequence:
     return hoeffding_confidence_sequence(unit, alpha)
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_equation("EQ-MLAB-MCSE-006")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Sections 3.1-3.2, Proposition 1 and Theorem 2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the time-uniform intervals; batch width thresholds are a "
+        "local stopping policy."
+    ),
+)
 def sequential_bounded_mean(
     draw: Callable[[], float],
     *,

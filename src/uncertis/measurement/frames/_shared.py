@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-TIME-060")
 def is_leap(year: int) -> bool:
     """Return whether a year of the Gregorian calendar has 366 days.
 

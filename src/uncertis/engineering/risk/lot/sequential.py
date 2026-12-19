@@ -40,6 +40,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.decision.value_of_information import (
     _log_beta_binomial_mass as _log_beta_binomial,
@@ -87,6 +88,7 @@ class LotInspectionModel:
     detection: float
     false_alarm: float
 
+    @_equation("EQ-MEAS-CONF-083")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -141,6 +143,7 @@ class LotStoppingPlan:
     final_cutoff: float = 0.5
     min_items: int = 0
 
+    @_equation("EQ-MEAS-CONF-084")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -165,6 +168,7 @@ class LotStoppingPlan:
         if hi is not None and lo is not None and not lo < hi:
             raise ValueError("reject_below must be below accept_above")
 
+    @_equation("EQ-MEAS-CONF-084")
     def action(self, n: int, p_conf: float) -> str:
         """Return the action at ``n`` items with posterior probability ``p_conf``.
 
@@ -191,6 +195,7 @@ class LotStoppingPlan:
         return "continue"
 
 
+@_equation("EQ-MEAS-CONF-083")
 def _beta_binomial_cdf(upto: int, n: int, a: float, b: float) -> float:
     """Return ``P(BB(n, a, b) <= upto)``.
 
@@ -231,6 +236,7 @@ class _Tables:
     p_conf: tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-CONF-083")
 def _step_probabilities(
     model: LotInspectionModel, n: int, m: int
 ) -> tuple[float, float]:
@@ -254,6 +260,7 @@ def _step_probabilities(
 
 
 @lru_cache(maxsize=16)
+@_equation("EQ-MEAS-CONF-083")
 def _tables(model: LotInspectionModel, n_max: int) -> _Tables:
     """Return the joint weights ``P(m, j)``, ``P(conform | m)`` and ``P_conf``.
 
@@ -311,6 +318,7 @@ def _tables(model: LotInspectionModel, n_max: int) -> _Tables:
     return _Tables(tuple(weights), tuple(conform), tuple(p_conf))
 
 
+@_equation("EQ-MEAS-CONF-083")
 def lot_conformance_probability(
     model: LotInspectionModel, items: int, flagged: int
 ) -> float:
@@ -360,6 +368,8 @@ class LotStoppingTable:
     action: tuple[tuple[str, ...], ...]
 
 
+@_equation("EQ-MEAS-CONF-083")
+@_equation("EQ-MEAS-CONF-084")
 def lot_stopping_table(plan: LotStoppingPlan) -> LotStoppingTable:
     """Return the posterior probability and the action for every state.
 
@@ -412,6 +422,7 @@ class LotStoppingOutcome:
     reject_by_items: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-CONF-084")
 def lot_stopping_analysis(plan: LotStoppingPlan) -> LotStoppingOutcome:
     """Return the probabilities, expected sample size and risks of a rule.
 
@@ -489,6 +500,7 @@ def lot_stopping_analysis(plan: LotStoppingPlan) -> LotStoppingOutcome:
     )
 
 
+@_equation("EQ-MEAS-CONF-084")
 def lot_stopping_operating_characteristic(
     plan: LotStoppingPlan, fraction: float
 ) -> tuple[float, float, float]:

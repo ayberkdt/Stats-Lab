@@ -17,6 +17,8 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
@@ -86,6 +88,8 @@ class DirectionalSimulationResult:
     ray_probabilities: Vector
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def beta(self) -> float:
         """Return the generalized reliability index of the estimate.
 
@@ -99,6 +103,8 @@ class DirectionalSimulationResult:
         return generalized_reliability_index(self.probability)
 
 
+@_equation("EQ-REL-DIR-002")
+@_source("REF-BJERAGER-1988", where=None, relation="background")
 def default_radius_max(dimension: int) -> float:
     """Return the radius beyond which the chi(d) mass is below ``1e-15``.
 
@@ -123,6 +129,8 @@ def default_radius_max(dimension: int) -> float:
     return math.sqrt(ChiSquare(float(dimension)).isf(RADIUS_TAIL_PROBABILITY))
 
 
+@_equation("EQ-REL-DIR-001")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def _chi_tail(dimension: int, radius: float) -> float:
     """Return ``P(R > r)`` for ``R^2 ~ chi-square_d``.
 
@@ -147,6 +155,10 @@ def _chi_tail(dimension: int, radius: float) -> float:
     return regularized_gamma_q(0.5 * dimension, 0.5 * radius * radius)
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-REL-DIR-002")
+@_source("REF-BJERAGER-1988", where=None, relation="background")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _ray_probability(
     values: list[float],
     radii: list[float],
@@ -220,6 +232,11 @@ def _ray_probability(
     return min(1.0, max(0.0, total)), tuple(roots)
 
 
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-REL-DIR-001")
+@_equation("EQ-REL-DIR-002")
+@_source("REF-BJERAGER-1988", where=None, relation="background")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def directional_simulation(
     limit_state: ModelLimitState,
     directions: int = 100,

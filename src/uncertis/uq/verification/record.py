@@ -24,6 +24,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Protocol
 
+from uncertis._scimeta import source as _source
 from uncertis.uq.verification.vocabulary import QuantityOfInterest
 
 
@@ -248,6 +249,7 @@ class StageLike(Protocol):
     """
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def stage(self) -> str:
         """Return the stage kind.
 
@@ -258,6 +260,7 @@ class StageLike(Protocol):
         ...
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def label(self) -> str:
         """Return the stage description.
 
@@ -268,6 +271,7 @@ class StageLike(Protocol):
         ...
 
     @property
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def seed(self) -> int:
         """Return the stream seed of the stage.
 
@@ -278,6 +282,7 @@ class StageLike(Protocol):
         ...
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluations(self) -> int:
         """Return the forward-model evaluations charged to the stage.
 
@@ -314,6 +319,7 @@ class WorkflowEntry:
     evidence: tuple[str, ...] = ()
     note: str = ""
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the entry.
 
@@ -344,6 +350,7 @@ class WorkflowEntry:
         object.__setattr__(self, "evidence", evidence)
 
     @property
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def settled(self) -> bool:
         """Return whether the step is complete or justified as not applicable.
 
@@ -379,6 +386,7 @@ class UQWorkflowRecord:
     quantities: tuple[QuantityOfInterest, ...]
     entries: tuple[WorkflowEntry, ...]
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and order the entries.
 
@@ -410,6 +418,7 @@ class UQWorkflowRecord:
         )
 
     @classmethod
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def start(
         cls, name: str, quantities: Iterable[QuantityOfInterest]
     ) -> UQWorkflowRecord:
@@ -430,6 +439,7 @@ class UQWorkflowRecord:
             name, tuple(quantities), tuple(WorkflowEntry(step) for step in WorkflowStep)
         )
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def entry(self, step: WorkflowStep) -> WorkflowEntry:
         """Return the entry of one step.
 
@@ -450,6 +460,7 @@ class UQWorkflowRecord:
             raise TypeError("step must be a WorkflowStep")
         return self.entries[list(WorkflowStep).index(step)]
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def update(
         self,
         step: WorkflowStep,
@@ -491,6 +502,7 @@ class UQWorkflowRecord:
         )
         return UQWorkflowRecord(self.name, self.quantities, entries)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def record_stages(self, stages: Iterable[StageLike]) -> UQWorkflowRecord:
         """Attach ``UQStudy`` stage records as evidence of the matching steps.
 
@@ -543,6 +555,7 @@ class UQWorkflowRecord:
         return record
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1 and 8", relation="background")
     def directions(self) -> tuple[ProblemDirection, ...]:
         """Return the problem directions exercised by completed steps.
 
@@ -565,6 +578,8 @@ class UQWorkflowRecord:
         return tuple(found)
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def gaps(self) -> tuple[str, ...]:
         """Return unsettled steps and steps completed before prerequisites.
 
@@ -600,6 +615,7 @@ class UQWorkflowRecord:
         return tuple(gaps)
 
     @property
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def complete(self) -> bool:
         """Return whether every step is settled and no gap remains.
 
@@ -609,6 +625,7 @@ class UQWorkflowRecord:
         """
         return not self.gaps
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def summary(self) -> str:
         """Return a Markdown table of steps, statuses, evidence, and gaps.
 

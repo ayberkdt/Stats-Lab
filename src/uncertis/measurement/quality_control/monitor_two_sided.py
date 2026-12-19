@@ -43,6 +43,8 @@ from collections.abc import Sequence
 from fractions import Fraction
 from itertools import pairwise
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.measurement.quality_control.monitors import (
@@ -64,6 +66,7 @@ __all__ = [
 _SIDES = ("both", "upper", "lower")
 
 
+@_equation("EQ-MEAS-QC-070")
 def _check_side(side: str) -> str:
     """Validate the side selector.
 
@@ -85,6 +88,7 @@ def _check_side(side: str) -> str:
     return side
 
 
+@_equation("EQ-MEAS-QC-070")
 def _check_design(
     k: float,
     h: float,
@@ -118,6 +122,7 @@ def _check_design(
     return ku, hu, kl, hl
 
 
+@_equation("EQ-MEAS-QC-070")
 def _check_cells(n_states: int) -> int:
     """Validate the number of cells per statistic.
 
@@ -139,6 +144,7 @@ def _check_cells(n_states: int) -> int:
     return n_states
 
 
+@_equation("EQ-MEAS-QC-070")
 def _joint_rows(
     design: tuple[float, float, float, float],
     delta: float,
@@ -203,6 +209,8 @@ def _joint_rows(
     return rows
 
 
+@_equation("EQ-MEAS-QC-070")
+@_source("REF-BROOK-EVANS-1972", where=None, relation="background")
 def cusum_two_sided_arl(
     k: float,
     h: float,
@@ -255,6 +263,7 @@ def cusum_two_sided_arl(
     )
 
 
+@_equation("EQ-MEAS-QC-070")
 def cusum_signal_probabilities(
     k: float,
     h: float,
@@ -297,6 +306,7 @@ def cusum_signal_probabilities(
     return _propagate(rows, horizon)
 
 
+@_equation("EQ-MEAS-QC-070")
 def _propagate(
     rows: Sequence[Sequence[tuple[int, float]]], horizon: int
 ) -> list[float]:
@@ -328,6 +338,7 @@ def _propagate(
     return out
 
 
+@_equation("EQ-MEAS-QC-071")
 def combine_one_sided_arls(arl_upper: float, arl_lower: float) -> float:
     """Combine two one-sided average run lengths into a two-sided one.
 
@@ -366,6 +377,8 @@ def combine_one_sided_arls(arl_upper: float, arl_lower: float) -> float:
     return math.inf if rate == 0.0 else 1.0 / rate
 
 
+@_equation("EQ-MEAS-QC-012")
+@_equation("EQ-MEAS-QC-071")
 def cusum_two_sided_arl_combined(
     k: float,
     h: float,
@@ -404,6 +417,7 @@ def cusum_two_sided_arl_combined(
     return combine_one_sided_arls(upper, lower)
 
 
+@_equation("EQ-MEAS-QC-072")
 def _lattice_steps(
     steps: Sequence[tuple[int, float | Fraction]],
 ) -> list[tuple[int, Fraction]]:
@@ -439,6 +453,7 @@ def _lattice_steps(
     return out
 
 
+@_equation("EQ-MEAS-QC-072")
 def _lattice_design(
     k: int, h: int, k_lower: int | None, h_lower: int | None
 ) -> tuple[int, int, int, int]:
@@ -470,6 +485,7 @@ def _lattice_design(
     return k, h, kl, hl
 
 
+@_equation("EQ-MEAS-QC-072")
 def _lattice_rows(
     steps: list[tuple[int, Fraction]],
     design: tuple[int, int, int, int],
@@ -515,6 +531,7 @@ def _lattice_rows(
     return rows
 
 
+@_equation("EQ-MEAS-QC-072")
 def cusum_lattice_arl(
     steps: Sequence[tuple[int, float | Fraction]],
     k: int,
@@ -574,6 +591,7 @@ def cusum_lattice_arl(
     return aug[0][size]
 
 
+@_equation("EQ-MEAS-QC-072")
 def cusum_lattice_signal_probabilities(
     steps: Sequence[tuple[int, float | Fraction]],
     k: int,

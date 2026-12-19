@@ -81,6 +81,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -189,6 +191,7 @@ class VectorTransportCheck:
     consistent: bool
 
 
+@_equation("EQ-OPT-RIEM-012")
 def check_vector_transport(
     manifold: TransportManifold,
     x: Sequence[float],
@@ -273,6 +276,7 @@ def check_vector_transport(
     )
 
 
+@_equation("EQ-OPT-RIEM-012")
 def _admissible(
     manifold: Manifold, x: Vector, s: Vector, y: Vector, threshold: float
 ) -> float | None:
@@ -296,6 +300,17 @@ def _admissible(
     return None
 
 
+@_equation("EQ-OPT-RIEM-012")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.2, Algorithms 7.4-7.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Euclidean limited-memory update and recursion. Tangent-space "
+        "transport is not covered by those algorithms."
+    ),
+)
 def riemannian_lbfgs(
     manifold: Manifold,
     objective: Objective,

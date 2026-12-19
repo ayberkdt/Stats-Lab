@@ -43,6 +43,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -95,6 +97,8 @@ _EXP_LIMIT = 709.0
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-KOH-KERNEL-001")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
 def _correlation(kernel: str, squared: float) -> float:
     """Return the unit-variance stationary correlation as a function of ``r^2``.
 
@@ -116,6 +120,18 @@ def _correlation(kernel: str, squared: float) -> float:
     raise ValueError(f"kernel must be one of {DISCREPANCY_KERNELS}")
 
 
+@_equation("EQ-KOH-KERNEL-001")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.9), (4.17), (4.19)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the squared-exponential, Mat\u00e9rn five-halves and rational "
+        "quadratic kernels used for discrepancy covariance."
+    ),
+)
 def discrepancy_kernel(
     kernel: str,
     left: Sequence[float],
@@ -163,6 +179,7 @@ def discrepancy_kernel(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
 def _check_prior(name: str, law: ContinuousMarginal) -> RandomInput:
     """Wrap a hyperparameter prior law after a structural check.
 
@@ -208,6 +225,7 @@ class DiscrepancyProcess:
     length_scales: tuple[float, ...] | None = None
     length_scale_priors: tuple[ContinuousMarginal, ...] | None = None
 
+    @_equation("EQ-KOH-KERNEL-001")
     def __post_init__(self) -> None:
         """Validate the declaration.
 
@@ -256,6 +274,7 @@ class DiscrepancyProcess:
             object.__setattr__(self, "length_scale_priors", priors)
 
     @property
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def is_active(self) -> bool:
         """Return whether the discrepancy can be non-zero.
 
@@ -266,6 +285,11 @@ class DiscrepancyProcess:
         return self.standard_deviation is None or self.standard_deviation > 0.0
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def free_names(self) -> tuple[str, ...]:
         """Return vector names of the free (log-scale) hyperparameters.
 
@@ -299,6 +323,7 @@ class KnownNoise:
 
     standard_deviations: float | tuple[float, ...]
 
+    @_equation("EQ-KOH-MARG-001")
     def __post_init__(self) -> None:
         """Validate and freeze the standard deviations.
 
@@ -319,6 +344,7 @@ class KnownNoise:
             raise ValueError("standard_deviations must be positive and non-empty")
         object.__setattr__(self, "standard_deviations", values)
 
+    @_equation("EQ-KOH-MARG-001")
     def expand(self, count: int) -> Vector:
         """Return one standard deviation per observation.
 
@@ -374,6 +400,7 @@ class LogLinearNoise:
     slope_priors: tuple[ContinuousMarginal, ...] = ()
     covariate_names: tuple[str, ...] | None = None
 
+    @_equation("EQ-KOH-HET-001")
     def __post_init__(self) -> None:
         """Validate the declaration.
 
@@ -397,6 +424,11 @@ class LogLinearNoise:
         object.__setattr__(self, "covariate_names", names)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return vector names ``noise_a`` and ``noise_b[name]``.
 
@@ -407,6 +439,7 @@ class LogLinearNoise:
         assert self.covariate_names is not None
         return ("noise_a",) + tuple(f"noise_b[{n}]" for n in self.covariate_names)
 
+    @_equation("EQ-KOH-HET-001")
     def evaluate(self, conditions: Mapping[str, float]) -> Vector:
         """Return validated covariates ``g(c)``.
 
@@ -426,6 +459,8 @@ class LogLinearNoise:
             )
         return values
 
+    @_equation("EQ-KOH-HET-001")
+    @_source("REF-HARVEY-1976", where=None, relation="background")
     def standard_deviation(
         self, coefficients: Sequence[float], covariates: Sequence[float]
     ) -> float:
@@ -452,6 +487,8 @@ NoiseVarianceModel = KnownNoise | LogLinearNoise
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-KOH-IDENT-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 4.5", relation="background")
 def _correlation_matrix(covariance: Matrix) -> Matrix:
     """Return the correlation matrix of a covariance (``nan`` for zero variance).
 
@@ -505,6 +542,11 @@ class DiscrepancyFit:
     evaluations: int
     optimization: OptimizationResult
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def as_mapping(self) -> Mapping[str, float]:
         """Return the estimate keyed by vector name.
 
@@ -515,6 +557,8 @@ class DiscrepancyFit:
         return MappingProxyType(dict(zip(self.names, self.estimate, strict=True)))
 
     @property
+    @_equation("EQ-LAPLACE-001")
+    @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def standard_errors(self) -> Vector:
         """Return ``sqrt(diag(covariance))``.
 
@@ -532,6 +576,8 @@ class DiscrepancyFit:
             raise ValueError("the Hessian was not positive definite")
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.names)))
 
+    @_equation("EQ-KOH-IDENT-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.5", relation="background")
     def correlation(self) -> Matrix:
         """Return the approximate posterior (or sampling) correlation matrix.
 
@@ -574,6 +620,8 @@ class DiscrepancyPosterior:
     laplace: LaplaceApproximation | None
     sampler: HamiltonianResult | None = None
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return pooled physical posterior means keyed by name.
 
@@ -588,6 +636,15 @@ class DiscrepancyPosterior:
             dict(zip(self.mcmc.names, self.mcmc.mean(), strict=True))
         )
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_equation("EQ-MCMC-MCSE-001")
+    @_equation("EQ-MCMC-RHAT-002")
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def summary(
         self, probabilities: Sequence[float] = (0.05, 0.5, 0.95)
     ) -> tuple[ParameterSummary, ...]:
@@ -603,6 +660,10 @@ class DiscrepancyPosterior:
         return self.mcmc.summary(probabilities)
 
 
+@_equation("EQ-KOH-PRED-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+@_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
 def _mixture_quantile(
     means: Sequence[float], variances: Sequence[float], probability: float
 ) -> float:
@@ -683,6 +744,8 @@ class DiscrepancyPrediction:
     noise_variances: Vector | None
 
     @property
+    @_equation("EQ-KOH-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def simulator_mean(self) -> float:
         """Return the posterior mean of the simulator alone.
 
@@ -696,6 +759,9 @@ class DiscrepancyPrediction:
         return math.fsum(self.simulator) / len(self.simulator)
 
     @property
+    @_equation("EQ-KOH-PRED-001")
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
     def simulator_variance(self) -> float:
         """Return the parameter-uncertainty variance of the simulator.
 
@@ -709,6 +775,13 @@ class DiscrepancyPrediction:
         return _sample_variance(self.simulator)
 
     @property
+    @_equation("EQ-KOH-PRED-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.2, Eqs. (5)–(6)",
+        review="locator_checked",
+        relation="background",
+    )
     def discrepancy_mean(self) -> float:
         """Return the posterior mean of ``delta(x*)``.
 
@@ -721,6 +794,7 @@ class DiscrepancyPrediction:
         """
         return math.fsum(self.discrepancy_means) / len(self.discrepancy_means)
 
+    @_equation("EQ-KOH-PRED-001")
     def _corrected_centers(self) -> Vector:
         """Return ``eta_s + m_s``.
 
@@ -733,6 +807,13 @@ class DiscrepancyPrediction:
         )
 
     @property
+    @_equation("EQ-KOH-PRED-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.2, Eqs. (5)–(6)",
+        review="locator_checked",
+        relation="background",
+    )
     def corrected_mean(self) -> float:
         """Return the posterior mean of ``eta(x*, theta) + delta(x*)``.
 
@@ -747,6 +828,8 @@ class DiscrepancyPrediction:
         return math.fsum(centers) / len(centers)
 
     @property
+    @_equation("EQ-KOH-PRED-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.4", relation="background")
     def corrected_variance(self) -> float:
         """Return ``Var_s(eta_s + m_s) + mean_s(v_s)`` (law of total variance).
 
@@ -762,6 +845,10 @@ class DiscrepancyPrediction:
             values
         )
 
+    @_equation("EQ-KOH-PRED-001")
+    @_equation("EQ-STAT-QUANT-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def interval(
         self, probability: float = 0.95, *, kind: str = "corrected"
     ) -> tuple[float, float]:
@@ -894,6 +981,7 @@ class DiscrepancyCalibration:
         init=False, repr=False, compare=False
     )
 
+    @_equation("EQ-KOH-MODEL-001")
     def __post_init__(self) -> None:
         """Validate the declarations and cache the data layout.
 
@@ -985,6 +1073,7 @@ class DiscrepancyCalibration:
     # -- layout -------------------------------------------------------------
 
     @property
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return calibration-parameter names.
 
@@ -995,6 +1084,7 @@ class DiscrepancyCalibration:
         return self.model.inputs.names
 
     @property
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def hyperparameter_names(self) -> tuple[str, ...]:
         """Return vector names of free discrepancy hyperparameters.
 
@@ -1005,6 +1095,7 @@ class DiscrepancyCalibration:
         return () if self.discrepancy is None else self.discrepancy.free_names
 
     @property
+    @_source("REF-HARVEY-1976", where=None, relation="background")
     def noise_names(self) -> tuple[str, ...]:
         """Return vector names of free noise coefficients.
 
@@ -1015,6 +1106,11 @@ class DiscrepancyCalibration:
         return self.noise.names if isinstance(self.noise, LogLinearNoise) else ()
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def vector_names(self) -> tuple[str, ...]:
         """Return names of ``(theta, log psi, a, b)``.
 
@@ -1025,6 +1121,11 @@ class DiscrepancyCalibration:
         return self.parameter_names + self.hyperparameter_names + self.noise_names
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def physical_names(self) -> tuple[str, ...]:
         """Return names of ``(theta, sigma_delta, ell, a, b)``.
 
@@ -1039,6 +1140,11 @@ class DiscrepancyCalibration:
         return self.parameter_names + hyper + self.noise_names
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the parameter-vector length.
 
@@ -1049,6 +1155,7 @@ class DiscrepancyCalibration:
         return len(self.vector_names)
 
     @property
+    @_equation("EQ-KOH-MODEL-001")
     def observation_count(self) -> int:
         """Return the number of observations.
 
@@ -1059,6 +1166,7 @@ class DiscrepancyCalibration:
         return len(self._observed)
 
     @property
+    @_equation("EQ-KOH-MODEL-001")
     def observed(self) -> Vector:
         """Return the observations in experiment order.
 
@@ -1069,6 +1177,7 @@ class DiscrepancyCalibration:
         return self._observed
 
     @property
+    @_equation("EQ-KOH-MARG-001")
     def is_dense(self) -> bool:
         """Return whether the likelihood needs the dense Cholesky path.
 
@@ -1081,6 +1190,7 @@ class DiscrepancyCalibration:
         """
         return self.discrepancy is not None and self.discrepancy.is_active
 
+    @_equation("EQ-KOH-POST-001")
     def _unpack(
         self, parameters: Sequence[float]
     ) -> tuple[Vector, float, Vector, Vector]:
@@ -1115,6 +1225,8 @@ class DiscrepancyCalibration:
                 offset += count
         return theta, sigma_delta, lengths, vector[offset:]
 
+    @_equation("EQ-KOH-HET-001")
+    @_source("REF-HARVEY-1976", where=None, relation="background")
     def noise_standard_deviations(self, parameters: Sequence[float]) -> Vector:
         """Return the observation-noise standard deviation of every experiment.
 
@@ -1128,6 +1240,7 @@ class DiscrepancyCalibration:
         _, _, _, coefficients = self._unpack(parameters)
         return self._noise_sds(coefficients)
 
+    @_equation("EQ-KOH-HET-001")
     def _noise_sds(self, coefficients: Vector) -> Vector:
         """Return noise standard deviations for split coefficients.
 
@@ -1145,6 +1258,8 @@ class DiscrepancyCalibration:
 
     # -- forward evaluation -------------------------------------------------
 
+    @_equation("EQ-KOH-MODEL-001")
+    @_equation("EQ-UQ-001")
     def _simulate(self, base: Mapping[str, float], theta: Vector) -> float:
         """Evaluate the simulator quantity under merged conditions.
 
@@ -1162,6 +1277,13 @@ class DiscrepancyCalibration:
             raise ValueError(f"model output is missing QoI {self.quantity!r}")
         return require_finite_real(outputs[self.quantity], name="model output")
 
+    @_equation("EQ-KOH-MODEL-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+    )
     def predictions(self, theta: Sequence[float]) -> Vector:
         """Return simulator predictions ``eta(c_i, theta)`` in experiment order.
 
@@ -1180,6 +1302,8 @@ class DiscrepancyCalibration:
             raise ValueError("theta length must equal the number of parameters")
         return tuple(self._simulate(base, vector) for base in self._bases)
 
+    @_equation("EQ-KOH-KERNEL-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def discrepancy_covariance(
         self, sigma_delta: float, length_scales: Sequence[float]
     ) -> Matrix:
@@ -1211,6 +1335,14 @@ class DiscrepancyCalibration:
                 rows[j][i] = value
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-KOH-MARG-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.4, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
     def marginal_covariance(self, parameters: Sequence[float]) -> Matrix:
         """Return ``K_psi + diag(sigma_i^2)`` for a full parameter vector.
 
@@ -1224,6 +1356,7 @@ class DiscrepancyCalibration:
         _, sigma_delta, lengths, coefficients = self._unpack(parameters)
         return self._covariance(sigma_delta, lengths, self._noise_sds(coefficients))
 
+    @_equation("EQ-KOH-MARG-001")
     def _covariance(
         self, sigma_delta: float, lengths: Vector, noise_sds: Vector
     ) -> Matrix:
@@ -1248,6 +1381,14 @@ class DiscrepancyCalibration:
 
     # -- densities ------------------------------------------------------------
 
+    @_equation("EQ-KOH-MARG-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.4, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
     def log_likelihood(self, parameters: Sequence[float]) -> float:
         """Return the marginal log-likelihood ``log N(y; eta(C, theta), C_psi)``.
 
@@ -1274,6 +1415,8 @@ class DiscrepancyCalibration:
         theta, sigma_delta, lengths, coefficients = self._unpack(parameters)
         return self._log_likelihood(theta, sigma_delta, lengths, coefficients)
 
+    @_equation("EQ-KOH-MARG-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
     def _log_likelihood(
         self,
         theta: Vector,
@@ -1314,6 +1457,8 @@ class DiscrepancyCalibration:
             - 0.5 * count * _LOG_TWO_PI
         )
 
+    @_equation("EQ-KOH-POST-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     def _log_extra_prior(self, values: Sequence[float]) -> float:
         """Return priors of log hyperparameters (with Jacobian) and noise terms.
 
@@ -1340,6 +1485,14 @@ class DiscrepancyCalibration:
             total += density
         return total
 
+    @_equation("EQ-KOH-POST-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Eqs. (8)–(9)",
+        review="locator_checked",
+        relation="background",
+    )
     def log_prior(self, parameters: Sequence[float]) -> float:
         """Return the prior log-density of ``(theta, log psi, a, b)``.
 
@@ -1359,6 +1512,15 @@ class DiscrepancyCalibration:
             return -math.inf
         return prior + self._log_extra_prior(vector[d:])
 
+    @_equation("EQ-BAYES-RULE-001")
+    @_equation("EQ-KOH-POST-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Sections 4.4–4.5, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
     def log_posterior(self, parameters: Sequence[float]) -> float:
         """Return the unnormalized log posterior of ``(theta, log psi, a, b)``.
 
@@ -1374,6 +1536,16 @@ class DiscrepancyCalibration:
             return -math.inf
         return prior + self.log_likelihood(parameters)
 
+    @_equation("EQ-CAL-STD-001")
+    @_equation("EQ-KOH-POST-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Sections 4.4–4.5, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return the log posterior in sampling coordinates ``(u, log psi, a, b)``.
 
@@ -1403,6 +1575,8 @@ class DiscrepancyCalibration:
             + extra
         )
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def to_vector(self, coordinates: Sequence[float]) -> Vector:
         """Map sampling coordinates ``(u, ...)`` to vector coordinates ``(theta, ...)``.
 
@@ -1417,6 +1591,7 @@ class DiscrepancyCalibration:
         d = self.model.dimension
         return self.model.inputs.from_standard_normal(vector[:d]) + vector[d:]
 
+    @_equation("EQ-KOH-POST-001")
     def to_physical(self, parameters: Sequence[float]) -> Vector:
         """Map vector coordinates to ``(theta, sigma_delta, ell, a, b)``.
 
@@ -1433,6 +1608,7 @@ class DiscrepancyCalibration:
             + vector[d + hyper :]
         )
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     def _default_extra(self) -> Vector:
         """Return log prior medians of hyperparameters and noise prior medians.
 
@@ -1447,6 +1623,7 @@ class DiscrepancyCalibration:
             float(prior.distribution.quantile(0.5)) for prior in self._noise_priors
         )
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     def default_start(self) -> Vector:
         """Return prior means of ``theta`` with prior medians of the rest.
 
@@ -1458,6 +1635,18 @@ class DiscrepancyCalibration:
 
     # -- point estimation -----------------------------------------------------
 
+    @_equation("EQ-KOH-MARG-001")
+    @_equation("EQ-KOH-POST-001")
+    @_equation("EQ-LAPLACE-001")
+    @_equation("EQ-OPT-BFGS-001")
+    @_source("REF-HARVEY-1976", where=None, relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Sections 4.4–4.5, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
     def fit(
         self,
         *,
@@ -1573,6 +1762,23 @@ class DiscrepancyCalibration:
 
     # -- sampling -------------------------------------------------------------
 
+    @_equation("EQ-HMC-LEAPFROG-001")
+    @_equation("EQ-KOH-POST-001")
+    @_equation("EQ-MCMC-AM-001")
+    @_equation("EQ-NUTS-SLICE-001")
+    @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
+    @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
+    @_source(
+        "REF-HOFFMAN-GELMAN-2014",
+        where="Algorithms 3 and 6",
+        relation="background",
+    )
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Sections 4.4–4.5, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
     def sample_posterior(
         self,
         *,
@@ -1691,6 +1897,15 @@ class DiscrepancyCalibration:
 
     # -- prediction -----------------------------------------------------------
 
+    @_equation("EQ-KOH-HET-001")
+    @_equation("EQ-KOH-PRED-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Sec. 2.2", relation="background")
     def predict(
         self,
         source: DiscrepancyPosterior | DiscrepancyFit | Sequence[Sequence[float]],
@@ -1849,6 +2064,14 @@ class DiscrepancyCalibration:
 
     # -- diagnostics ----------------------------------------------------------
 
+    @_equation("EQ-KOH-IDENT-001")
+    @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def identifiability(
         self,
         result: DiscrepancyPosterior | DiscrepancyFit,
@@ -1960,6 +2183,7 @@ class DiscrepancyCalibration:
         )
 
 
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def _safe_exp(value: float) -> float:
     """Return ``exp(value)`` or ``inf`` on overflow.
 

@@ -36,6 +36,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import Binomial, FisherF, StudentT
 from uncertis.stats.distributions._special import regularized_beta
@@ -64,6 +66,7 @@ __all__ = [
 _NORMAL = NormalDist()
 
 
+@_source("REF-NIST-SEMATECH-SAMPLE-SIZE", where=None, relation="background")
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a positive finite float.
 
@@ -88,6 +91,7 @@ def _positive(value: object, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-PLAN-001")
 def noncentral_f_sf(x: float, df1: float, df2: float, noncentrality: float) -> float:
     """Return ``P(F' > x)`` for the noncentral F distribution.
 
@@ -160,6 +164,7 @@ class AnovaPower:
     power: float
 
 
+@_equation("EQ-MEAS-PLAN-001")
 def anova_power(
     means: Sequence[float], n_per_group: int, sigma: float, *, alpha: float = 0.05
 ) -> AnovaPower:
@@ -225,6 +230,7 @@ class PrecisionPlan:
     achieved_u: float | None
 
 
+@_equation("EQ-MEAS-PLAN-002")
 def shared_bias_sample_size(
     sigma: float, shared_u: float, target_u: float
 ) -> PrecisionPlan:
@@ -262,6 +268,7 @@ def shared_bias_sample_size(
     return PrecisionPlan(target, ub, True, n, math.sqrt(s**2 / n + ub**2))
 
 
+@_equation("EQ-MEAS-PLAN-003")
 def design_effect(cluster_size: int, intracluster_correlation: float) -> float:
     """Return the design effect ``1 + (m - 1) rho`` of equal equicorrelated clusters.
 
@@ -291,6 +298,7 @@ def design_effect(cluster_size: int, intracluster_correlation: float) -> float:
     return 1.0 + (cluster_size - 1) * rho
 
 
+@_equation("EQ-MEAS-PLAN-003")
 def effective_sample_size(
     observations: int, cluster_size: int, intracluster_correlation: float
 ) -> float:
@@ -323,6 +331,8 @@ def effective_sample_size(
     return observations / deff
 
 
+@_equation("EQ-MEAS-PLAN-004")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def tost_power(
     margin: float, standard_error: float, true_difference: float, *, alpha: float = 0.05
 ) -> float:
@@ -357,6 +367,7 @@ def tost_power(
 
 
 @functools.cache
+@_equation("EQ-MEAS-PLAN-005")
 def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -390,6 +401,7 @@ def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-MEAS-PLAN-005")
 def _panel_nodes(
     low: float, high: float, panels: int
 ) -> tuple[list[float], list[float]]:
@@ -420,6 +432,7 @@ def _panel_nodes(
     return points, wts
 
 
+@_equation("EQ-MEAS-PLAN-005")
 def sequential_crossing_probability(
     boundaries: Sequence[float],
     information_fractions: Sequence[float],
@@ -529,6 +542,9 @@ class GroupSequentialDesign:
     achieved_alpha: float
 
 
+@_equation("EQ-MEAS-PLAN-005")
+@_source("REF-OBRIEN-FLEMING-1979", where=None, relation="background")
+@_source("REF-POCOCK-1977", where=None, relation="background")
 def group_sequential_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -622,6 +638,12 @@ class ShiftSampleSize:
     exact_power: float
 
 
+@_equation("EQ-MEAS-PLAN-006")
+@_source(
+    "REF-NIST-SEMATECH-SAMPLE-SIZE",
+    where="Section 7.2.2.2",
+    relation="background",
+)
 def shift_sample_size(
     shift_in_sd: float, *, alpha: float = 0.05, beta: float = 0.1, sided: str = "one"
 ) -> ShiftSampleSize:
@@ -674,6 +696,7 @@ def shift_sample_size(
     return ShiftSampleSize(n_normal, tuple(history), first, n, power)
 
 
+@_equation("EQ-MEAS-PLAN-006")
 def exact_binomial_power(
     n: int, p0: float, p1: float, *, alpha: float = 0.05, randomized: bool = False
 ) -> float:
@@ -749,6 +772,12 @@ class ProportionSampleSize:
     exact_power_continuity: float
 
 
+@_equation("EQ-MEAS-PLAN-006")
+@_source(
+    "REF-NIST-SEMATECH-SAMPLE-SIZE",
+    where="Section 7.2.4.2",
+    relation="background",
+)
 def proportion_sample_size(
     p0: float, p1: float, *, alpha: float = 0.05, beta: float = 0.1
 ) -> ProportionSampleSize:
@@ -794,6 +823,8 @@ def proportion_sample_size(
     )
 
 
+@_equation("EQ-MEAS-PLAN-007")
+@_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
 def normal_assurance(
     prior_mean: float, prior_sd: float, sigma: float, n: int, *, alpha: float = 0.05
 ) -> float:

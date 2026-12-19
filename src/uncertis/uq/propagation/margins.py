@@ -67,6 +67,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.core.validation import require_finite_real
@@ -83,6 +85,11 @@ MARGIN_BASES = ("estimate", "allocation")
 FLAG_REASONS = ("requirement-violated", "below-plan", "low-ratio")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite(value: float, *, name: str) -> float:
     """Return a finite real number.
 
@@ -98,6 +105,11 @@ def _finite(value: float, *, name: str) -> float:
     return require_finite_real(value, name=name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _optional_finite(value: float | None, *, name: str) -> float | None:
     """Return ``None`` or a finite real number.
 
@@ -113,6 +125,11 @@ def _optional_finite(value: float | None, *, name: str) -> float | None:
     return None if value is None else _finite(value, name=name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_values(values: Sequence[float], *, name: str) -> tuple[float, ...]:
     """Return a non-empty tuple of finite reals.
 
@@ -131,6 +148,7 @@ def _finite_values(values: Sequence[float], *, name: str) -> tuple[float, ...]:
     return sample
 
 
+@_equation("EQ-PROP-MARGIN-001")
 def _confidence_ratio(margin: float, uncertainty: float) -> float:
     """Return ``M / U`` with the conventions for ``U <= 0``.
 
@@ -177,6 +195,7 @@ class Requirement:
     lower: float | None = None
     upper: float | None = None
 
+    @_equation("EQ-PROP-MARGIN-001")
     def __post_init__(self) -> None:
         """Validate the sense and the limits.
 
@@ -197,6 +216,7 @@ class Requirement:
         object.__setattr__(self, "upper", high)
 
     @classmethod
+    @_equation("EQ-PROP-MARGIN-001")
     def upper_limit(cls, limit: float) -> Requirement:
         """Return the requirement "value stays at or below ``limit``".
 
@@ -207,6 +227,7 @@ class Requirement:
         return cls("upper", None, limit)
 
     @classmethod
+    @_equation("EQ-PROP-MARGIN-001")
     def lower_limit(cls, limit: float) -> Requirement:
         """Return the requirement "value stays at or above ``limit``".
 
@@ -217,6 +238,7 @@ class Requirement:
         return cls("lower", limit, None)
 
     @classmethod
+    @_equation("EQ-PROP-MARGIN-001")
     def band(cls, lower: float, upper: float) -> Requirement:
         """Return the requirement "value stays inside ``[lower, upper]``".
 
@@ -226,6 +248,7 @@ class Requirement:
         """
         return cls("band", lower, upper)
 
+    @_equation("EQ-PROP-MARGIN-001")
     def sides(self) -> tuple[tuple[str, float], ...]:
         """Return ``(side, limit)`` pairs; ``"upper"`` means value below limit.
 
@@ -240,6 +263,7 @@ class Requirement:
             found.append(("lower", self.lower))
         return tuple(found)
 
+    @_equation("EQ-PROP-MARGIN-001")
     def is_met(self, value: float) -> bool:
         """Return whether ``value`` satisfies the requirement (limits included).
 
@@ -263,6 +287,9 @@ class Requirement:
             for side, limit in self.sides()
         )
 
+    @_equation("EQ-PROP-MARGIN-001")
+    @_source("REF-HELTON-2011", where=None, relation="background")
+    @_source("REF-NASA-SEH-2016", where=None, relation="background")
     def margin(self, estimate: float) -> float:
         """Return the margin ``M``: the smallest signed distance to a limit.
 
@@ -291,6 +318,7 @@ class Requirement:
         return min(_side_margin(side, limit, value) for side, limit in self.sides())
 
 
+@_equation("EQ-PROP-MARGIN-001")
 def _side_margin(side: str, limit: float, estimate: float) -> float:
     """Return the signed distance from the estimate to one limit.
 
@@ -364,6 +392,7 @@ class MarginAssessment:
     size: int | None
     _binding: MarginSide = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-PROP-MARGIN-001")
     def __post_init__(self) -> None:
         """Select the binding side: smallest ratio, then smallest margin.
 
@@ -378,6 +407,7 @@ class MarginAssessment:
         )
 
     @property
+    @_equation("EQ-PROP-MARGIN-001")
     def binding(self) -> MarginSide:
         """Return the side with the smallest confidence ratio.
 
@@ -388,6 +418,7 @@ class MarginAssessment:
         return self._binding
 
     @property
+    @_equation("EQ-PROP-MARGIN-001")
     def margin(self) -> float:
         """Return ``M`` of the binding side.
 
@@ -398,6 +429,7 @@ class MarginAssessment:
         return self._binding.margin
 
     @property
+    @_equation("EQ-PROP-MARGIN-001")
     def uncertainty(self) -> float:
         """Return ``U`` of the binding side.
 
@@ -408,6 +440,7 @@ class MarginAssessment:
         return self._binding.uncertainty
 
     @property
+    @_equation("EQ-PROP-MARGIN-001")
     def confidence_ratio(self) -> float:
         """Return ``M / U`` of the binding side.
 
@@ -418,6 +451,7 @@ class MarginAssessment:
         return self._binding.confidence_ratio
 
 
+@_equation("EQ-PROP-MARGIN-001")
 def _assessment(
     requirement: Requirement,
     estimate: float,
@@ -458,6 +492,12 @@ def _assessment(
     )
 
 
+@_equation("EQ-PROP-MARGIN-001")
+@_equation("EQ-PROP-TOL-001")
+@_equation("EQ-PROP-WILKS-001")
+@_source("REF-HELTON-2011", where=None, relation="background")
+@_source("REF-PILCH-TRUCANO-HELTON-2006", where=None, relation="background")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def quantify_margin(
     requirement: Requirement,
     estimate: float,
@@ -556,6 +596,9 @@ def quantify_margin(
     )  # fmt: skip
 
 
+@_equation("EQ-PROP-MARGIN-001")
+@_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
+@_source("REF-HELTON-2011", where=None, relation="background")
 def quantify_margin_mixed(
     requirement: Requirement,
     estimate: float,
@@ -666,6 +709,18 @@ class ComplianceProbability:
     requirement: Requirement
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-PROP-MARGIN-003")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives exact binomial limits on the count of compliance indicators. The "
+        "threshold definition is application-specific."
+    ),
+)
 def compliance_probability(
     values: Sequence[float],
     limit: float | Requirement,
@@ -770,6 +825,8 @@ class ContingencyBudget:
     allocation: float
 
 
+@_equation("EQ-PROP-MARGIN-002")
+@_source("REF-NASA-SEH-2016", where=None, relation="background")
 def apply_contingency(
     basic_estimate: float,
     growth_fraction: float,
@@ -828,6 +885,8 @@ def apply_contingency(
     )  # fmt: skip
 
 
+@_equation("EQ-PROP-MARGIN-002")
+@_source("REF-NASA-SEH-2016", where=None, relation="background")
 def allocation_margin_fraction(
     predicted: float, allocation: float, *, basis: str = "estimate"
 ) -> float:
@@ -864,6 +923,8 @@ def allocation_margin_fraction(
     return (cap - value) / (value if basis == "estimate" else cap)
 
 
+@_equation("EQ-PROP-MARGIN-002")
+@_source("REF-NASA-SEH-2016", where=None, relation="background")
 def convert_margin_fraction(fraction: float, *, source: str, target: str) -> float:
     """Convert a margin fraction between the two conventions.
 
@@ -938,6 +999,9 @@ class ContingencyLevel:
     size: int
 
 
+@_equation("EQ-PROP-MARGIN-003")
+@_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_source("REF-WILKS-1941", where=None, relation="background")
 def contingency_for_confidence(
     samples: Sequence[float],
     estimate: float,
@@ -995,6 +1059,18 @@ def contingency_for_confidence(
     )
 
 
+@_equation("EQ-PROP-MARGIN-003")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the exact interval for the event count. The contingency "
+        "threshold is chosen by the caller."
+    ),
+)
+@_source("REF-NASA-SEH-2016", where=None, relation="background")
 def confidence_of_contingency(
     samples: Sequence[float],
     estimate: float,
@@ -1071,6 +1147,7 @@ class Milestone:
     planned_value: float | None = None
     planned_margin: float | None = None
 
+    @_equation("EQ-PROP-MARGIN-001")
     def __post_init__(self) -> None:
         """Validate and normalize the fields.
 
@@ -1194,6 +1271,7 @@ class PerformanceAssessment:
     confidence: float
     ratio_threshold: float
 
+    @_source("REF-NASA-SEH-2016", where="Section 6.7", relation="background")
     def render(self) -> str:
         """Return a plain-text table of the milestones followed by the flags.
 
@@ -1283,6 +1361,7 @@ class TechnicalPerformanceMeasure:
     requirement: Requirement
     milestones: tuple[Milestone, ...]
 
+    @_equation("EQ-PROP-MARGIN-001")
     def __post_init__(self) -> None:
         """Validate the measure.
 
@@ -1304,6 +1383,8 @@ class TechnicalPerformanceMeasure:
             raise ValueError("milestone labels must be distinct")
         object.__setattr__(self, "milestones", records)
 
+    @_equation("EQ-PROP-MARGIN-001")
+    @_source("REF-NASA-SEH-2016", where="Section 6.7", relation="background")
     def margin_history(self) -> tuple[float, ...]:
         """Return the margin ``M`` at each milestone.
 
@@ -1319,6 +1400,8 @@ class TechnicalPerformanceMeasure:
         """
         return tuple(self.requirement.margin(item.estimate) for item in self.milestones)
 
+    @_equation("EQ-PROP-MARGIN-003")
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
     def compliance_probabilities(
         self, *, confidence: float = 0.95
     ) -> tuple[float | None, ...]:
@@ -1353,6 +1436,8 @@ class TechnicalPerformanceMeasure:
             )
         )
 
+    @_equation("EQ-PROP-MARGIN-001")
+    @_source("REF-NASA-SEH-2016", where="Sections 4.2 and 6.7", relation="background")
     def plan_comparison(self) -> tuple[float | None, ...]:
         """Return ``margin - planned_margin`` at each milestone.
 
@@ -1375,6 +1460,8 @@ class TechnicalPerformanceMeasure:
             for item, margin in zip(self.milestones, history, strict=True)
         )
 
+    @_equation("EQ-PROP-MARGIN-003")
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
     def _compliance(
         self, item: Milestone, confidence: float
     ) -> tuple[float | None, tuple[float, float] | None]:
@@ -1406,6 +1493,9 @@ class TechnicalPerformanceMeasure:
         )
         return max(0.0, upper - lower), None
 
+    @_equation("EQ-PROP-MARGIN-001")
+    @_source("REF-HELTON-2011", where=None, relation="background")
+    @_source("REF-NASA-SEH-2016", where="Sections 4.2 and 6.7", relation="background")
     def assess(
         self,
         *,

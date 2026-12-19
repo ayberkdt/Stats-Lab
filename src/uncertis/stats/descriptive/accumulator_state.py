@@ -33,6 +33,8 @@ import math
 import re
 from collections.abc import Mapping, Sequence
 
+from uncertis._scimeta import equation as _equation
+
 __all__ = [
     "ACCUMULATOR_STATE_VERSION",
     "MAX_STATE_COUNT",
@@ -62,6 +64,7 @@ class AccumulatorStateError(ValueError):
     """
 
 
+@_equation("EQ-STAT-STREAM-012")
 def encode_float(value: float) -> str:
     """Return the exact text of a double, the string of :meth:`float.hex`.
 
@@ -79,6 +82,7 @@ def encode_float(value: float) -> str:
     return float(value).hex()
 
 
+@_equation("EQ-STAT-STREAM-012")
 def decode_float(text: object, *, name: str, allow_nonfinite: bool = False) -> float:
     """Return the double that a canonical hexadecimal text names.
 
@@ -151,6 +155,7 @@ class StateReader:
 
     """
 
+    @_equation("EQ-STAT-STREAM-012")
     def __init__(
         self,
         state: object,
@@ -205,6 +210,7 @@ class StateReader:
         self._state = state
         self._path = path
 
+    @_equation("EQ-STAT-STREAM-012")
     def refuse(self, name: str, message: str) -> AccumulatorStateError:
         """Return the error for a field that violates a consistency rule.
 
@@ -221,6 +227,7 @@ class StateReader:
         """
         return AccumulatorStateError(f"{self._path}[{name!r}] {message}")
 
+    @_equation("EQ-STAT-STREAM-012")
     def integer(self, name: str, *, minimum: int = 0) -> int:
         """Return an integer field between ``minimum`` and ``2**63``.
 
@@ -254,6 +261,7 @@ class StateReader:
             )
         return value
 
+    @_equation("EQ-STAT-STREAM-012")
     def text(self, name: str, choices: Sequence[str]) -> str:
         """Return a string field that is one of ``choices``.
 
@@ -276,6 +284,7 @@ class StateReader:
             raise self.refuse(name, f"must be one of {list(choices)}, got {value!r}")
         return value
 
+    @_equation("EQ-STAT-STREAM-012")
     def real(self, name: str, *, allow_nonfinite: bool = False) -> float:
         """Return a finite double field written by :func:`encode_float`.
 
@@ -300,6 +309,7 @@ class StateReader:
             allow_nonfinite=allow_nonfinite,
         )
 
+    @_equation("EQ-STAT-STREAM-012")
     def maybe_real(self, name: str) -> float | None:
         """Return a finite double field, or ``None`` if the field is ``null``.
 
@@ -321,6 +331,7 @@ class StateReader:
             return None
         return self.real(name)
 
+    @_equation("EQ-STAT-STREAM-012")
     def items(self, name: str, length: int | None = None) -> list[object]:
         """Return a list field, optionally of an exact length.
 
@@ -346,6 +357,7 @@ class StateReader:
             raise self.refuse(name, f"must have {length} entries, got {len(value)}")
         return list(value)
 
+    @_equation("EQ-STAT-STREAM-012")
     def reals(
         self, name: str, length: int, *, allow_nonfinite: bool = False
     ) -> list[float]:
@@ -376,6 +388,7 @@ class StateReader:
             for index, item in enumerate(self.items(name, length))
         ]
 
+    @_equation("EQ-STAT-STREAM-012")
     def maybe_reals(self, name: str, length: int) -> list[float] | None:
         """Return a list of finite doubles, or ``None`` if the field is ``null``.
 
@@ -398,6 +411,7 @@ class StateReader:
             return None
         return self.reals(name, length)
 
+    @_equation("EQ-STAT-STREAM-012")
     def matrix(
         self, name: str, size: int, *, allow_nonfinite: bool = False
     ) -> list[list[float]]:
@@ -441,6 +455,7 @@ class StateReader:
             )
         return rows
 
+    @_equation("EQ-STAT-STREAM-012")
     def section(self, name: str, fields: Sequence[str]) -> StateReader:
         """Return a reader for a nested mapping field.
 

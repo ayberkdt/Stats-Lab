@@ -27,6 +27,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot_unchecked as _compensated_dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -53,6 +55,9 @@ _dot: Callable[[Sequence[float], Sequence[float]], float] = getattr(
 )
 
 
+@_equation("EQ-SUR-PCE-004")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-SUDRET-2008", where=None, relation="background")
 def multi_indices(
     dimension: int, degree: int, *, q_norm: float = 1.0
 ) -> tuple[MultiIndex, ...]:
@@ -127,6 +132,9 @@ def multi_indices(
     return tuple(selected)
 
 
+@_equation("EQ-SUR-PCE-002")
+@_source("REF-NIST-DLMF-ORTHOGONAL", where=None, relation="background")
+@_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def hermite_orthonormal(x: float, degree: int) -> Vector:
     """Return orthonormal probabilists' Hermite values ``psi_0..psi_p`` at ``x``.
 
@@ -156,6 +164,9 @@ def hermite_orthonormal(x: float, degree: int) -> Vector:
     return tuple(values)
 
 
+@_equation("EQ-SUR-PCE-003")
+@_source("REF-NIST-DLMF-ORTHOGONAL", where=None, relation="background")
+@_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def legendre_orthonormal(x: float, degree: int) -> Vector:
     """Return orthonormal Legendre values ``psi_0..psi_p`` at ``x in [-1, 1]``.
 
@@ -265,6 +276,7 @@ class SparseChaosSelection:
     best: int
 
     @property
+    @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
     def chosen(self) -> SparseChaosCandidate:
         """Return the retained truncation set's selection path.
 
@@ -275,6 +287,9 @@ class SparseChaosSelection:
         return self.candidates[self.best]
 
     @property
+    @_source(
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+    )
     def entry_order(self) -> tuple[MultiIndex, ...]:
         """Return the ranking of non-constant terms on the retained set.
 
@@ -285,6 +300,8 @@ class SparseChaosSelection:
         return self.chosen.entry_order
 
     @property
+    @_equation("EQ-SUR-SPCE-003")
+    @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
     def loo_path(self) -> Vector:
         """Return the corrected LOO error per step on the retained set.
 
@@ -347,6 +364,7 @@ class PolynomialChaosExpansion:
     selection: SparseChaosSelection | None = None
 
     @property
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def size(self) -> int:
         """Return the number of basis terms ``P``.
 
@@ -356,6 +374,10 @@ class PolynomialChaosExpansion:
         """
         return len(self.indices)
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-SUR-PCE-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def standardize(self, x: Sequence[float]) -> Vector:
         """Map a physical input to the expansion's standardized variables.
 
@@ -374,6 +396,8 @@ class PolynomialChaosExpansion:
         """
         return _standardize(self.inputs, self.basis, x)
 
+    @_equation("EQ-SUR-PCE-001")
+    @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def basis_values(self, x: Sequence[float]) -> Vector:
         """Return ``Psi_alpha(xi(x))`` for every multi-index.
 
@@ -392,6 +416,8 @@ class PolynomialChaosExpansion:
         """
         return _basis_row(self.standardize(x), self.basis, self.indices, self.degree)
 
+    @_equation("EQ-SUR-PCE-001")
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Evaluate the expansion at a physical input vector.
 
@@ -411,6 +437,8 @@ class PolynomialChaosExpansion:
         return math.fsum(map(operator.mul, self.coefficients, self.basis_values(x)))
 
     @property
+    @_equation("EQ-SUR-PCE-007")
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def mean(self) -> float:
         """Return the expansion mean ``c_0``.
 
@@ -424,6 +452,8 @@ class PolynomialChaosExpansion:
         return self.coefficients[0]
 
     @property
+    @_equation("EQ-SUR-PCE-007")
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def variance(self) -> float:
         """Return the expansion variance ``sum_(alpha != 0) c_alpha^2``.
 
@@ -436,6 +466,11 @@ class PolynomialChaosExpansion:
         """
         return math.fsum(c * c for c in self.coefficients[1:])
 
+    @_equation("EQ-SENS-FIRST-001")
+    @_equation("EQ-SENS-TOTAL-001")
+    @_equation("EQ-SUR-PCE-008")
+    @_source("REF-SOBOL-1993", where=None, relation="background")
+    @_source("REF-SUDRET-2008", where=None, relation="background")
     def sobol_indices(self) -> PolynomialChaosSobol:
         """Return first, second, and total Sobol indices from coefficients.
 
@@ -495,6 +530,10 @@ class PolynomialChaosExpansion:
         )
 
 
+@_equation("EQ-MOD-NATAF-001")
+@_equation("EQ-SUR-PCE-001")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def _standardize(inputs: JointInput, basis: str, x: Sequence[float]) -> Vector:
     """Map a physical vector to the standardized PCE variables.
 
@@ -532,6 +571,8 @@ def _standardize(inputs: JointInput, basis: str, x: Sequence[float]) -> Vector:
     return tuple(result)
 
 
+@_equation("EQ-SUR-PCE-001")
+@_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def _basis_row(
     standardized: Vector, basis: str, indices: Sequence[MultiIndex], degree: int
 ) -> Vector:
@@ -565,6 +606,7 @@ def _basis_row(
     return tuple(row)
 
 
+@_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def _check_basis(inputs: JointInput, basis: str) -> None:
     """Validate that a basis is applicable to a joint input law.
 
@@ -589,6 +631,24 @@ def _check_basis(inputs: JointInput, basis: str) -> None:
                 )
 
 
+@_equation("EQ-SUR-PCE-001")
+@_equation("EQ-SUR-PCE-004")
+@_equation("EQ-SUR-PCE-005")
+@_equation("EQ-SUR-PCE-006")
+@_equation("EQ-SUR-SPCE-003")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-CHAPELLE-VAPNIK-BENGIO-2002", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the least-squares coefficient fit once the polynomial design "
+        "matrix is evaluated."
+    ),
+)
+@_source("REF-SUDRET-2008", where=None, relation="background")
 def polynomial_chaos_from_samples(
     inputs: JointInput,
     points: Sequence[Sequence[float]],
@@ -681,6 +741,8 @@ def polynomial_chaos_from_samples(
     )
 
 
+@_equation("EQ-SUR-SPCE-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _inverse_upper_frobenius_squared(upper: Matrix) -> float:
     """Return ``||R^-1||_F^2 = tr((R'R)^-1)`` for an upper-triangular ``R``.
 
@@ -713,6 +775,9 @@ def _inverse_upper_frobenius_squared(upper: Matrix) -> float:
     return math.fsum(total)
 
 
+@_equation("EQ-SUR-SPCE-003")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-CHAPELLE-VAPNIK-BENGIO-2002", where=None, relation="background")
 def _corrected_loo_factor(count: int, terms: int, trace: float) -> float:
     """Return the small-sample LOO correction ``T(P, N)``.
 
@@ -741,6 +806,11 @@ def _corrected_loo_factor(count: int, terms: int, trace: float) -> float:
     return count / (count - terms) * (1.0 + trace)
 
 
+@_equation("EQ-SUR-PCE-005")
+@_equation("EQ-SUR-PCE-006")
+@_equation("EQ-SUR-SPCE-003")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _least_squares_errors(
     rows: Sequence[Sequence[float]], responses: Vector, factor: HouseholderQR
 ) -> tuple[Vector, float, float, float]:
@@ -790,6 +860,10 @@ def _least_squares_errors(
     return coefficients, loo, empirical, corrected
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SUR-PCE-005")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-SUDRET-2008", where=None, relation="background")
 def fit_polynomial_chaos(
     model: ProbabilisticModel,
     quantity: str | None = None,
@@ -851,6 +925,8 @@ def fit_polynomial_chaos(
     )
 
 
+@_equation("EQ-SUR-PCE-005")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
 def normalized_information_matrix(expansion: PolynomialChaosExpansion) -> Matrix:
     """Return the normalized information matrix ``Psi' Psi / N`` of a fit.
 

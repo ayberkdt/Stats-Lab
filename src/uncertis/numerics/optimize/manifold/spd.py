@@ -72,6 +72,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetric_part
 from uncertis.numerics.linalg import Matrix, Vector, matmul, symmetric_eigen
 from uncertis.numerics.optimize.manifold.embedded import (
@@ -91,6 +93,7 @@ _RETRACTIONS = ("exponential", "quadratic")
 _EXP_LIMIT = 709.0
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _congruence(left: Matrix, middle: Matrix) -> Matrix:
     """Return ``L' M L`` for square matrices ``L`` and ``M``.
 
@@ -101,6 +104,7 @@ def _congruence(left: Matrix, middle: Matrix) -> Matrix:
     return matmul(matmul(_transpose(left), middle), left)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _expand(left: Matrix, middle: Matrix) -> Matrix:
     """Return ``L M L'`` for square matrices ``L`` and ``M``.
 
@@ -111,6 +115,7 @@ def _expand(left: Matrix, middle: Matrix) -> Matrix:
     return matmul(matmul(left, middle), _transpose(left))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _spectral_function(vectors: Matrix, diagonal: Sequence[float]) -> Matrix:
     """Return ``S diag(diagonal) S'`` for the eigenvector columns ``S``.
 
@@ -162,6 +167,7 @@ class SymmetricPositiveDefinite:
 
     """
 
+    @_equation("EQ-OPT-RIEM-009")
     def __init__(
         self,
         size: int,
@@ -195,6 +201,7 @@ class SymmetricPositiveDefinite:
         self._cache_value: tuple[Vector, Matrix, float] | None = None
 
     @property
+    @_equation("EQ-OPT-RIEM-009")
     def name(self) -> str:
         """Return ``"spd_affine_invariant"``.
 
@@ -205,6 +212,7 @@ class SymmetricPositiveDefinite:
         return "spd_affine_invariant"
 
     @property
+    @_equation("EQ-OPT-RIEM-009")
     def order(self) -> int:
         """Return the matrix order ``n``.
 
@@ -215,6 +223,7 @@ class SymmetricPositiveDefinite:
         return self._order
 
     @property
+    @_equation("EQ-OPT-RIEM-009")
     def ambient_size(self) -> int:
         """Return ``n^2``, the length of a flat matrix.
 
@@ -225,6 +234,7 @@ class SymmetricPositiveDefinite:
         return self._order * self._order
 
     @property
+    @_equation("EQ-OPT-RIEM-009")
     def dimension(self) -> int:
         """Return ``n (n + 1) / 2``.
 
@@ -235,6 +245,7 @@ class SymmetricPositiveDefinite:
         return self._order * (self._order + 1) // 2
 
     @property
+    @_equation("EQ-OPT-RIEM-009")
     def retraction_name(self) -> str:
         """Return ``"exponential"`` or ``"quadratic"``.
 
@@ -244,6 +255,11 @@ class SymmetricPositiveDefinite:
         """
         return self._retraction
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _matrix(self, flat: Sequence[float], name: str) -> Matrix:
         """Validate a flat vector and reshape it into an ``n x n`` matrix.
 
@@ -255,6 +271,8 @@ class SymmetricPositiveDefinite:
         values = _checked(flat, self.ambient_size, name)
         return _to_matrix(values, self._order, self._order)
 
+    @_equation("EQ-OPT-RIEM-009")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
     def _spectrum(self, x: Sequence[float]) -> tuple[Vector, Matrix, float]:
         """Return eigenvalues, eigenvector columns and the asymmetry of ``x``.
 
@@ -289,6 +307,7 @@ class SymmetricPositiveDefinite:
         self._cache_value = entry
         return entry
 
+    @_equation("EQ-OPT-RIEM-009")
     def check_point(
         self, x: Sequence[float], *, tolerance: float | None = None
     ) -> float:
@@ -318,6 +337,7 @@ class SymmetricPositiveDefinite:
         asymmetry = self._spectrum(x)[2]
         return _raise_if_over("point is not symmetric", asymmetry, limit)
 
+    @_equation("EQ-OPT-RIEM-009")
     def check_tangent(
         self,
         x: Sequence[float],
@@ -355,6 +375,7 @@ class SymmetricPositiveDefinite:
         residual = skew / (1.0 + _frobenius(matrix))
         return _raise_if_over("vector is not symmetric", residual, limit)
 
+    @_equation("EQ-OPT-RIEM-009")
     def inner(
         self, x: Sequence[float], u: Sequence[float], v: Sequence[float]
     ) -> float:
@@ -385,6 +406,7 @@ class SymmetricPositiveDefinite:
             for j in range(size)
         )
 
+    @_equation("EQ-OPT-RIEM-009")
     def norm(self, x: Sequence[float], v: Sequence[float]) -> float:
         """Return ``sqrt(tr(P^-1 V P^-1 V))``.
 
@@ -401,6 +423,7 @@ class SymmetricPositiveDefinite:
         """
         return math.sqrt(max(self.inner(x, v, v), 0.0))
 
+    @_equation("EQ-OPT-RIEM-009")
     def project_tangent(self, x: Sequence[float], z: Sequence[float]) -> Vector:
         """Return ``sym(Z) = (Z + Z') / 2``, the Frobenius projection onto ``Sym(n)``.
 
@@ -422,6 +445,7 @@ class SymmetricPositiveDefinite:
         _checked(x, self.ambient_size, "x")
         return _flatten(_symmetric_part(self._matrix(z, "z")))
 
+    @_equation("EQ-OPT-RIEM-009")
     def riemannian_gradient(
         self, x: Sequence[float], euclidean_gradient: Sequence[float]
     ) -> Vector:
@@ -445,6 +469,7 @@ class SymmetricPositiveDefinite:
         g = _symmetric_part(self._matrix(euclidean_gradient, "euclidean_gradient"))
         return _flatten(_symmetric_part(matmul(matmul(p, g), p)))
 
+    @_equation("EQ-OPT-RIEM-009")
     def riemannian_hvp(
         self,
         x: Sequence[float],
@@ -486,6 +511,7 @@ class SymmetricPositiveDefinite:
         )
         return _flatten(_symmetric_part(total))
 
+    @_equation("EQ-OPT-RIEM-009")
     def to_orthonormal_frame(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``P^(-1/2) V P^(-1/2)`` in the eigenbasis of ``P``.
 
@@ -513,6 +539,7 @@ class SymmetricPositiveDefinite:
             for j in range(size)
         )
 
+    @_equation("EQ-OPT-RIEM-009")
     def from_orthonormal_frame(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the tangent vector whose frame is ``w`` (the inverse map).
 
@@ -536,6 +563,7 @@ class SymmetricPositiveDefinite:
         )
         return _flatten(_expand(vectors, scaled))
 
+    @_equation("EQ-OPT-RIEM-009")
     def tangent_basis(self, x: Sequence[float]) -> list[Vector]:
         """Return a basis of ``T_P`` that is orthonormal in the metric.
 
@@ -572,6 +600,7 @@ class SymmetricPositiveDefinite:
                 )
         return basis
 
+    @_equation("EQ-OPT-RIEM-009")
     def _from_function_of_frame(
         self, x: Sequence[float], v: Sequence[float], name: str
     ) -> Vector:
@@ -626,6 +655,7 @@ class SymmetricPositiveDefinite:
             ) from error
         return result
 
+    @_equation("EQ-OPT-RIEM-009")
     def exponential(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``P^(1/2) exp(P^(-1/2) V P^(-1/2)) P^(1/2)``.
 
@@ -652,6 +682,7 @@ class SymmetricPositiveDefinite:
         """
         return self._from_function_of_frame(x, v, "exp")
 
+    @_equation("EQ-OPT-RIEM-009")
     def retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the retraction selected at construction.
 
@@ -678,6 +709,7 @@ class SymmetricPositiveDefinite:
         name = "exp" if self._retraction == "exponential" else "quadratic"
         return self._from_function_of_frame(x, v, name)
 
+    @_equation("EQ-OPT-RIEM-009")
     def logarithm(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``P^(1/2) log(P^(-1/2) Q P^(-1/2)) P^(1/2)``, the inverse map.
 
@@ -717,6 +749,7 @@ class SymmetricPositiveDefinite:
         )
         return _flatten(_symmetric_part(_expand(vectors, scaled)))
 
+    @_equation("EQ-OPT-RIEM-009")
     def distance(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``||log(P^(-1/2) Q P^(-1/2))||_F``, the geodesic distance.
 

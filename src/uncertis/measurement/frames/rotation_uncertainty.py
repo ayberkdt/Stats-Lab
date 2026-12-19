@@ -35,6 +35,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.rotations import Quaternion, skew
 from uncertis.measurement.frames.time_frames import FramedVector, FrameRotation
@@ -82,6 +84,7 @@ class PropagatedPoint:
     unit: str
 
     @property
+    @_equation("EQ-MEAS-TIME-051")
     def mean_shift(self) -> Vector:
         """Return ``mean - nominal``, the shift caused by the curvature.
 
@@ -95,6 +98,7 @@ class PropagatedPoint:
         return tuple(m - n for m, n in zip(self.mean, self.nominal, strict=True))
 
     @property
+    @_equation("EQ-MEAS-TIME-051")
     def covariance_correction(self) -> Matrix:
         """Return ``covariance - first_order_covariance``.
 
@@ -114,6 +118,7 @@ class PropagatedPoint:
         )
 
     @property
+    @_equation("EQ-MEAS-TIME-051")
     def relative_covariance_correction(self) -> float:
         """Return the Frobenius norm of the correction over that of ``J S J^T``.
 
@@ -132,6 +137,7 @@ class PropagatedPoint:
             return 0.0 if num == 0.0 else math.inf
         return num / den
 
+    @_equation("EQ-MEAS-TIME-053")
     def to_framed(self) -> FramedVector:
         """Return the mean and covariance as a :class:`FramedVector`.
 
@@ -179,6 +185,7 @@ class UncertainLink:
     translation: Vector = (0.0, 0.0, 0.0)
     covariance: Matrix | None = None
 
+    @_equation("EQ-MEAS-TIME-052")
     def __post_init__(self) -> None:
         """Validate the translation and the covariance.
 
@@ -203,6 +210,7 @@ class UncertainLink:
             )
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _checked_covariance(
     matrix: Sequence[Sequence[float]], size: int, name: str
 ) -> Matrix:
@@ -240,6 +248,7 @@ def _checked_covariance(
     return cov
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _vec3(values: Sequence[float], name: str) -> Vector:
     """Return three finite floats.
 
@@ -263,6 +272,7 @@ def _vec3(values: Sequence[float], name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _mat_vec(a: Matrix, v: Vector) -> Vector:
     """Return the product ``a v``.
 
@@ -280,6 +290,7 @@ def _mat_vec(a: Matrix, v: Vector) -> Vector:
     return tuple(sum(a[i][j] * v[j] for j in range(3)) for i in range(3))
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _madd(a: Matrix, b: Matrix) -> Matrix:
     """Return ``a + b`` entrywise.
 
@@ -300,6 +311,7 @@ def _madd(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _mscale(a: Matrix, factor: float) -> Matrix:
     """Return ``factor * a``.
 
@@ -317,6 +329,7 @@ def _mscale(a: Matrix, factor: float) -> Matrix:
     return tuple(tuple(factor * v for v in row) for row in a)
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _sym(a: Matrix) -> Matrix:
     """Return ``(a + a^T) / 2``.
 
@@ -334,6 +347,7 @@ def _sym(a: Matrix) -> Matrix:
     return tuple(tuple(0.5 * (a[i][j] + a[j][i]) for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _identity() -> Matrix:
     """Return the 3 x 3 identity.
 
@@ -347,6 +361,7 @@ def _identity() -> Matrix:
     return ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _trace(a: Matrix) -> float:
     """Return the trace of a square matrix.
 
@@ -363,6 +378,8 @@ def _trace(a: Matrix) -> float:
     return sum(a[i][i] for i in range(len(a)))
 
 
+@_equation("EQ-MEAS-TIME-050")
+@_equation("EQ-MEAS-TIME-051")
 def _single_rotation_moments(
     y0: Vector, theta_cov: Matrix, point_cov: Matrix | None
 ) -> tuple[Vector, Matrix, Matrix]:
@@ -443,6 +460,18 @@ def _single_rotation_moments(
     return shift, first, second
 
 
+@_equation("EQ-MEAS-TIME-050")
+@_equation("EQ-MEAS-TIME-051")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The scalar Taylor note in Section 5.1.2 does not establish this vector "
+        "second-order rotation moment treatment."
+    ),
+)
 def rotate_with_attitude_uncertainty_second_order(
     quaternion: Quaternion,
     vector: FramedVector,
@@ -526,6 +555,7 @@ def rotate_with_attitude_uncertainty_second_order(
 # ------------------------------------------------------------ polynomials
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _padd(a: Poly, b: Poly, scale: float = 1.0) -> Poly:
     """Return ``a + scale * b`` for sparse polynomials.
 
@@ -547,6 +577,7 @@ def _padd(a: Poly, b: Poly, scale: float = 1.0) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _pmul(a: Poly, b: Poly) -> Poly:
     """Return the product of two polynomials truncated at degree three.
 
@@ -571,6 +602,7 @@ def _pmul(a: Poly, b: Poly) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _poly_matmul(
     a: Sequence[Sequence[Poly]], b: Sequence[Sequence[Poly]]
 ) -> list[list[Poly]]:
@@ -593,6 +625,7 @@ def _poly_matmul(
     ]
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _sum_polys(items: Sequence[Poly]) -> Poly:
     """Return the sum of several polynomials.
 
@@ -612,6 +645,7 @@ def _sum_polys(items: Sequence[Poly]) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-050")
 def _rotation_error_poly(offset: int, active: set[int]) -> list[list[Poly]]:
     """Return ``exp([theta]x)`` truncated at degree three as polynomials.
 
@@ -668,6 +702,7 @@ def _rotation_error_poly(offset: int, active: set[int]) -> list[list[Poly]]:
     return out
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _const_apply(a: Matrix, p: Sequence[Poly]) -> list[Poly]:
     """Return ``a p`` for a constant matrix and a vector of polynomials.
 
@@ -691,6 +726,7 @@ def _const_apply(a: Matrix, p: Sequence[Poly]) -> list[Poly]:
     return out
 
 
+@_equation("EQ-MEAS-TIME-052")
 def _poly_apply(g: Sequence[Sequence[Poly]], p: Sequence[Poly]) -> list[Poly]:
     """Return ``g p`` for a polynomial matrix and a polynomial vector.
 
@@ -708,6 +744,7 @@ def _poly_apply(g: Sequence[Sequence[Poly]], p: Sequence[Poly]) -> list[Poly]:
     return [_sum_polys([_pmul(g[i][j], p[j]) for j in range(3)]) for i in range(3)]
 
 
+@_equation("EQ-MEAS-TIME-053")
 def _moment2(cov: Matrix, i: int, j: int) -> float:
     """Return ``E[w_i w_j]`` of a centred Gaussian vector.
 
@@ -726,6 +763,7 @@ def _moment2(cov: Matrix, i: int, j: int) -> float:
     return cov[i][j]
 
 
+@_equation("EQ-MEAS-TIME-053")
 def _moment4(cov: Matrix, i: int, j: int, k: int, m: int) -> float:
     """Return ``E[w_i w_j w_k w_m]`` of a centred Gaussian vector.
 
@@ -746,6 +784,7 @@ def _moment4(cov: Matrix, i: int, j: int, k: int, m: int) -> float:
     return cov[i][j] * cov[k][m] + cov[i][k] * cov[j][m] + cov[i][m] * cov[j][k]
 
 
+@_equation("EQ-MEAS-TIME-053")
 def _by_degree(
     poly: Poly,
 ) -> tuple[
@@ -773,6 +812,18 @@ def _by_degree(
     return parts[0].get((), 0.0), parts[1], parts[2], parts[3]
 
 
+@_equation("EQ-MEAS-TIME-052")
+@_equation("EQ-MEAS-TIME-053")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The first-order cross-covariance law underlies the local chain of "
+        "coordinate transformations."
+    ),
+)
 def propagate_through_links(
     point: FramedVector,
     links: Sequence[UncertainLink],

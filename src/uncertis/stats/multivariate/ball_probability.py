@@ -67,6 +67,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import gauss_kronrod
 from uncertis.numerics.linalg import symmetric_eigen
@@ -129,6 +131,11 @@ class MaximumBallProbability:
     evaluations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_gaussian(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -158,6 +165,8 @@ def _validated_gaussian(
     return law, radius_value
 
 
+@_equation("EQ-MVN-DISC-001")
+@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
 def _normal_interval(lower: float, upper: float) -> float:
     """Return ``Phi(upper) - Phi(lower)`` without cancellation in the tails.
 
@@ -177,6 +186,20 @@ def _normal_interval(lower: float, upper: float) -> float:
     return 1.0 - 0.5 * math.erfc(upper / _SQRT2) - 0.5 * math.erfc(-lower / _SQRT2)
 
 
+@_equation("EQ-MVN-DISC-001")
+@_source("REF-ALFANO-2005", where=None, relation="background")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, Eq. (N-1), p. 133",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Gaussian mass inside a circle with anisotropic covariance. "
+        "Translating the miss-vector convention gives the disc probability used "
+        "by the generic function."
+    ),
+)
 def gaussian_disc_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -281,6 +304,8 @@ def gaussian_disc_probability(
     )
 
 
+@_equation("EQ-MVN-RICE-001")
+@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
 def _log_poisson_mode_weight(mu: float, mode: int) -> float:
     """Return ``log(exp(-mu) mu^m / m!)`` at the mode ``m = floor(mu)``.
 
@@ -308,6 +333,8 @@ def _log_poisson_mode_weight(mu: float, mode: int) -> float:
     return m * series - 0.5 * math.log(2.0 * math.pi * m) - stirling
 
 
+@_equation("EQ-MVN-RICE-001")
+@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
 def _poisson_chi_square(
     x: float, dimension: int, noncentrality: float, tolerance: float
 ) -> tuple[float, float, int]:
@@ -379,6 +406,8 @@ def _poisson_chi_square(
     return value, bound_up + bound_down + rounding, terms
 
 
+@_equation("EQ-MVN-RICE-001")
+@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
 def noncentral_chi_square_cdf(
     x: float, degrees_of_freedom: int, noncentrality: float
 ) -> float:
@@ -424,6 +453,8 @@ def noncentral_chi_square_cdf(
     return _poisson_chi_square(argument, degrees_of_freedom, delta, 1.0e-14)[0]
 
 
+@_equation("EQ-MVN-RICE-001")
+@_source("REF-JOHNSON-KOTZ-BALAKRISHNAN-1995", where=None, relation="background")
 def isotropic_gaussian_ball_probability(
     offset: float, sigma: float, radius: float, *, dimension: int = 2
 ) -> BallProbability:
@@ -478,6 +509,10 @@ def isotropic_gaussian_ball_probability(
     return BallProbability(value, bound, "isotropic-poisson", False, True, terms)
 
 
+@_equation("EQ-MVN-BALL-001")
+@_source("REF-IMHOF-1961", where=None, relation="background")
+@_source("REF-RUBEN-1962", where=None, relation="background")
+@_source("REF-SHEIL-OMUIRCHEARTAIGH-1977", where=None, relation="background")
 def gaussian_ball_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -600,6 +635,8 @@ def gaussian_ball_probability(
     )
 
 
+@_equation("EQ-MVN-SMALLDISC-001")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
 def small_disc_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -661,6 +698,19 @@ def small_disc_probability(
     return BallProbability(value, abs(correction), "small-disc", False, True, 0)
 
 
+@_equation("EQ-MVN-DILUTION-001")
+@_source("REF-ALFANO-2005B", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix M, Section M.4, pp. 126-127",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the physical dilution phenomenon as a rationale for exploring "
+        "covariance scales. It does not provide the numerical maximizing-scale "
+        "search."
+    ),
+)
 def maximum_disc_probability(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],

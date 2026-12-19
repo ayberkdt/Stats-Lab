@@ -45,6 +45,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential._shared import raw_moments as _raw_moments
@@ -78,6 +80,7 @@ _BISECTION_STEPS = 200
 # ------------------------------------------------------------ validation
 
 
+@_equation("EQ-MEAS-PLAN-050")
 def _population_size(value: int, observed: int) -> int:
     """Return the population size ``N`` checked against the sample size.
 
@@ -101,6 +104,7 @@ def _population_size(value: int, observed: int) -> int:
     return size
 
 
+@_equation("EQ-MEAS-PLAN-050")
 def _candidate_mean(m: float) -> float:
     """Return the candidate mean checked to lie in ``[0, 1]``.
 
@@ -123,6 +127,7 @@ def _candidate_mean(m: float) -> float:
     return mean
 
 
+@_equation("EQ-MEAS-PLAN-051")
 def _strategy(name: str) -> str:
     """Return the bet strategy name checked against the known ones.
 
@@ -147,6 +152,17 @@ def _strategy(name: str) -> str:
 # ------------------------------------------------------------ the mean m_t
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Eq. (33)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Conditional mean equals the implied residual population total divided "
+        "by remaining size."
+    ),
+)
 def wor_conditional_mean(
     m: float, partial_sum: float, t: int, population_size: int
 ) -> float:
@@ -182,6 +198,7 @@ def wor_conditional_mean(
     return (n_pop * mean - total) / (n_pop - step + 1)
 
 
+@_equation("EQ-MEAS-PLAN-050")
 def _classify(m_t: float, x_t: float) -> tuple[float, bool, bool]:
     """Classify ``m_t`` against ``[0, 1]`` and the observation.
 
@@ -212,6 +229,12 @@ def _classify(m_t: float, x_t: float) -> tuple[float, bool, bool]:
 # ------------------------------------------------------------ GRAPA bets
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.2 and B.3",
+    relation="background",
+)
 def _score(previous: Sequence[float], m_t: float, lam: float) -> float:
     """Return the left side of equation (42) at ``lam``.
 
@@ -232,6 +255,12 @@ def _score(previous: Sequence[float], m_t: float, lam: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.2 and B.3",
+    relation="background",
+)
 def _grapa(previous: Sequence[float], m_t: float, c: float) -> float:
     """Return the truncated root of equation (42) for the previous draws.
 
@@ -277,6 +306,12 @@ def _grapa(previous: Sequence[float], m_t: float, c: float) -> float:
     return 0.5 * (a + b)
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.2 and B.3",
+    relation="background",
+)
 def _agrapa(mu_hat: float, var_hat: float, m_t: float, c: float) -> float:
     """Return the truncated aGRAPA bet from a mean and variance estimate.
 
@@ -301,6 +336,17 @@ def _agrapa(mu_hat: float, var_hat: float, m_t: float, c: float) -> float:
     return max(-c / (1.0 - m_t), min(c / m_t, raw))
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.2, Eq. (42); Section 5.2, Eq. (33)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The original GRAPA root condition is evaluated against the updated "
+        "null mean."
+    ),
+)
 def grapa_bet(previous: Sequence[float], m_t: float, c: float = 0.75) -> float:
     """Return the GRAPA bet of equation (42) against the mean ``m_t``.
 
@@ -336,6 +382,17 @@ def grapa_bet(previous: Sequence[float], m_t: float, c: float = 0.75) -> float:
     return _grapa(seen, mean, cap)
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendices B.3 and Section 5.2, Eq. (33)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The approximate GRAPA bet is applied at the current "
+        "without-replacement null mean."
+    ),
+)
 def agrapa_bet(
     previous: Sequence[float],
     m_t: float,
@@ -384,6 +441,7 @@ def agrapa_bet(
     return _agrapa(mu_hat, var_hat, mean, cap)
 
 
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
     """Return the previous draws as floats in ``[0, 1]`` (possibly none).
 
@@ -409,6 +467,8 @@ def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
 # ------------------------------------------------------------ capital path
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-051")
 def _plain_path(
     x: tuple[float, ...],
     n_pop: int,
@@ -468,6 +528,14 @@ def _plain_path(
     return logs, bets
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2 and Appendices B.1-B.4",
+    review="locator_checked",
+    relation="background",
+    note="The manuscript combines a changing null mean with predictable stakes.",
+)
 def wor_bets(
     observations: Sequence[float],
     population_size: int,
@@ -507,6 +575,15 @@ def wor_bets(
     return tuple(bets)
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-051")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Eqs. (33)-(34)",
+    review="equation_read",
+    relation="background",
+    note="Uses predictable bet rules in the finite-population capital product.",
+)
 def wor_log_capital(
     observations: Sequence[float],
     population_size: int,
@@ -553,6 +630,14 @@ def wor_log_capital(
     return tuple(logs)
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Eq. (34)",
+    review="equation_read",
+    relation="background",
+    note="Accepts a supplied sequence of bets in the published capital product.",
+)
 def wor_log_capital_from_bets(
     observations: Sequence[float],
     population_size: int,
@@ -612,6 +697,7 @@ def wor_log_capital_from_bets(
 # ------------------------------------------------------------ grid inversion
 
 
+@_equation("EQ-MEAS-PLAN-052")
 def _grid_size(value: int) -> int:
     """Return the grid size checked against its bounds.
 
@@ -634,6 +720,12 @@ def _grid_size(value: int) -> int:
     return g
 
 
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Theorem 4 and Remark 4",
+    relation="background",
+)
 def _invert_on_grid(
     points: Sequence[float],
     g: int,
@@ -694,6 +786,19 @@ def _invert_on_grid(
     return tuple(lows), tuple(ups)
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-051")
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Eqs. (33)-(34)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Inverts the without-replacement capital process at the reciprocal "
+        "alpha threshold."
+    ),
+)
 def wor_confidence_sequence(
     observations: Sequence[float],
     population_size: int,
@@ -771,6 +876,12 @@ def wor_confidence_sequence(
 # ------------------------------------------------------------ hedged capital
 
 
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Theorem 4 and Remark 4",
+    relation="background",
+)
 def _hedged_path(
     x: tuple[float, ...],
     n_pop: int,
@@ -820,6 +931,12 @@ def _hedged_path(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Theorem 4 and Remark 4",
+    relation="background",
+)
 def _hedged_setup(
     observations: Sequence[float],
     population_size: int,
@@ -867,6 +984,17 @@ def _hedged_setup(
     return x, n_pop, level, split, cap, _plugin_bets(x, level, horizon)
 
 
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Theorem 4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Uses the two capital paths with the changing without-replacement null "
+        "mean."
+    ),
+)
 def wor_hedged_log_capital(
     observations: Sequence[float],
     population_size: int,
@@ -912,6 +1040,14 @@ def wor_hedged_log_capital(
     return tuple(_hedged_path(x, n_pop, _candidate_mean(m), tilde, split, cap))
 
 
+@_equation("EQ-MEAS-PLAN-052")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 5.2, Theorem 4",
+    review="equation_read",
+    relation="background",
+    note="States the hedged confidence sequence for a bounded finite population.",
+)
 def wor_hedged_confidence_sequence(
     observations: Sequence[float],
     population_size: int,

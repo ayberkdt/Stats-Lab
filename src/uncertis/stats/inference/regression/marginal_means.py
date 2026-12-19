@@ -18,6 +18,8 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import as_vector
 from uncertis.stats.inference.bayesian.conjugate import student_t_quantile
 from uncertis.stats.inference.regression.linear_models import (
@@ -115,6 +117,7 @@ class MarginalMeans:
     confidence: float
     fit: LinearModelResult
 
+    @_source("REF-SEARLE-SPEED-MILLIKEN-1980", where=None, relation="background")
     def mean(self, level: object) -> MarginalMean:
         """Return the marginal mean of one level.
 
@@ -130,6 +133,7 @@ class MarginalMeans:
                 return entry
         raise KeyError(level)
 
+    @_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
     def contrast(self, first: object, second: object) -> MarginalContrast:
         """Return the contrast ``first - second``.
 
@@ -158,6 +162,7 @@ class MarginalMeans:
         raise KeyError((first, second))
 
 
+@_source("REF-SEARLE-SPEED-MILLIKEN-1980", where=None, relation="background")
 def _quadratic(
     weights: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> float:
@@ -174,6 +179,12 @@ def _quadratic(
     )
 
 
+@_equation("EQ-LM-EMM-001")
+@_equation("EQ-LM-EMM-002")
+@_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
+@_source("REF-KRAMER-1956", where=None, relation="background")
+@_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
+@_source("REF-SEARLE-SPEED-MILLIKEN-1980", where=None, relation="background")
 def marginal_means(
     factors: Mapping[str, Sequence[object]],
     response: Iterable[object],

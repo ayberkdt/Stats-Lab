@@ -12,6 +12,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, Self
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse import (
     CalibrationPosterior,
     CalibrationProblem,
@@ -55,6 +57,9 @@ class _CalibrationStages(_StudyBase):
     """
 
     @_stage("calibration")
+    @_equation("EQ-CAL-NL-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def calibrate(
         self,
         experiments: Sequence[Experiment],
@@ -112,6 +117,18 @@ class _CalibrationStages(_StudyBase):
         return posterior
 
     @_stage("discrepancy_calibration")
+    @_equation("EQ-KOH-IDENT-001")
+    @_equation("EQ-KOH-MODEL-001")
+    @_equation("EQ-KOH-POST-001")
+    @_equation("EQ-KOH-PRED-001")
+    @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
+    @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+    )
     def calibrate_with_discrepancy(
         self,
         experiments: Sequence[Experiment],
@@ -257,6 +274,13 @@ class _CalibrationStages(_StudyBase):
         )
         return analysis
 
+    @_equation("EQ-KOH-PRED-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+    )
     def _predict_discrepancy(
         self,
         quantities: Sequence[str] | None,
@@ -337,6 +361,10 @@ class _CalibrationStages(_StudyBase):
         return result
 
     @_stage("prediction")
+    @_equation("EQ-BAYES-PRED-001")
+    @_equation("EQ-KOH-PRED-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def predict(
         self,
         quantities: Sequence[str] | None = None,
@@ -406,6 +434,14 @@ class _CalibrationStages(_StudyBase):
         return result
 
     @_stage("emulation")
+    @_equation("EQ-UQ-001")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Algorithm 2.1",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-SUDRET-2007", where="Chapter 4", relation="background")
     def emulate(
         self,
         quantity: str,
@@ -527,6 +563,12 @@ class _CalibrationStages(_StudyBase):
         self._children.append((len(self._records), child))
         return child
 
+    @_equation("EQ-INF-IC-001")
+    @_equation("EQ-MOD-COPULA-FIT-001")
+    @_equation("EQ-WF-EMPIRICAL-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 1", relation="background")
+    @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def adopt_posterior(
         self,
         inputs: Sequence[str] | None = None,

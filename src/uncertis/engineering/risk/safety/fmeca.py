@@ -41,6 +41,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import nonblank_string as _text
 
@@ -51,6 +53,7 @@ SEVERITY_CLASSES = MappingProxyType(
 _RATIO_TOLERANCE = 1e-9
 
 
+@_source("REF-BOWLES-2003", where=None, relation="background")
 def _rank(value: object, *, name: str) -> int:
     """Validate an ordinal rank from 1 to 10.
 
@@ -112,6 +115,7 @@ class FailureMode:
     occurrence_rank: int | None = None
     detection_rank: int | None = None
 
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate every field.
 
@@ -154,6 +158,8 @@ class FailureMode:
                 _rank(value, name=f"{label}_rank")
 
     @property
+    @_equation("EQ-RISK-FMECA-001")
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def criticality(self) -> float:
         """Return the failure-mode criticality number ``C_m = beta alpha lambda_p t``.
 
@@ -172,6 +178,8 @@ class FailureMode:
         )
 
     @property
+    @_equation("EQ-RISK-FMECA-003")
+    @_source("REF-BOWLES-2003", where=None, relation="background")
     def rpn(self) -> int | None:
         """Return ``S x O x D`` when all three ranks are given, else ``None``.
 
@@ -230,6 +238,7 @@ class CriticalityMatrix:
     criticality_edges: tuple[float, ...]
     cells: Mapping[tuple[int, int], tuple[str, ...]]
 
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def count(self, severity_class: int, criticality_bin: int) -> int:
         """Return how many entries fall in one cell.
 
@@ -261,6 +270,11 @@ class Fmeca:
 
     modes: tuple[FailureMode, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the worksheet.
 
@@ -284,6 +298,7 @@ class Fmeca:
             raise ValueError("(item, mode) pairs must be distinct")
         object.__setattr__(self, "modes", modes)
 
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def mode_ratio_sums(self) -> Mapping[str, float]:
         """Return ``sum alpha`` per item.
 
@@ -300,6 +315,7 @@ class Fmeca:
             sums.setdefault(m.item, []).append(m.mode_ratio)
         return MappingProxyType({k: math.fsum(v) for k, v in sums.items()})
 
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def inconsistent_items(self) -> tuple[str, ...]:
         """Return items whose mode ratios sum to more than one.
 
@@ -313,6 +329,8 @@ class Fmeca:
             if total > 1.0 + _RATIO_TOLERANCE
         )
 
+    @_equation("EQ-RISK-FMECA-001")
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def mode_criticality(self) -> tuple[tuple[FailureMode, float], ...]:
         """Return every mode with ``C_m``, in descending order of ``C_m``.
 
@@ -327,6 +345,8 @@ class Fmeca:
             sorted(((m, m.criticality) for m in self.modes), key=lambda p: -p[1])
         )
 
+    @_equation("EQ-RISK-FMECA-002")
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def item_criticality(self) -> tuple[ItemCriticality, ...]:
         """Return ``C_r`` per (item, severity class), most severe class first.
 
@@ -353,6 +373,9 @@ class Fmeca:
         ]
         return tuple(sorted(rows, key=lambda r: (r.severity_class, -r.criticality)))
 
+    @_equation("EQ-RISK-FMECA-001")
+    @_equation("EQ-RISK-FMECA-002")
+    @_source("REF-MIL-STD-1629A-1980", where=None, relation="background")
     def criticality_matrix(
         self, criticality_edges: Sequence[float], *, level: str = "item"
     ) -> CriticalityMatrix:
@@ -400,6 +423,8 @@ class Fmeca:
             edges, MappingProxyType({k: tuple(v) for k, v in cells.items()})
         )
 
+    @_equation("EQ-RISK-FMECA-003")
+    @_source("REF-BOWLES-2003", where=None, relation="background")
     def rpn_ranking(self) -> tuple[tuple[FailureMode, int], ...]:
         """Return modes with an RPN in descending RPN order (stable on ties).
 
@@ -424,6 +449,8 @@ class Fmeca:
         return tuple(sorted(((m, int(r)) for m, r in scored), key=lambda p: -p[1]))
 
 
+@_equation("EQ-RISK-FMECA-003")
+@_source("REF-BOWLES-2003", where=None, relation="background")
 def risk_priority_number(severity: int, occurrence: int, detection: int) -> int:
     """Return ``RPN = S x O x D`` for ranks on 1-10 scales.
 

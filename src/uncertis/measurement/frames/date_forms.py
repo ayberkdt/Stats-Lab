@@ -33,6 +33,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.frames._shared import is_leap as _is_leap
 
 __all__ = [
@@ -92,6 +93,7 @@ class DayInterval:
     first: date
     last: date
 
+    @_equation("EQ-MEAS-TIME-061")
     def __post_init__(self) -> None:
         """Check the order of the two ends.
 
@@ -106,6 +108,7 @@ class DayInterval:
             raise ValueError("the last day lies before the first day")
 
     @property
+    @_equation("EQ-MEAS-TIME-061")
     def days(self) -> int:
         """Return the number of days in the interval.
 
@@ -118,6 +121,7 @@ class DayInterval:
         """
         return (self.last - self.first).days + 1
 
+    @_equation("EQ-MEAS-TIME-061")
     def contains(self, day: date) -> bool:
         """Return whether a day lies in the interval.
 
@@ -134,6 +138,7 @@ class DayInterval:
         return self.first <= day <= self.last
 
 
+@_equation("EQ-MEAS-TIME-060")
 def _check_year(year: int) -> int:
     """Return the year when it is supported by ``datetime.date``.
 
@@ -155,6 +160,7 @@ def _check_year(year: int) -> int:
     return year
 
 
+@_equation("EQ-MEAS-TIME-060")
 def days_in_year(year: int) -> int:
     """Return the number of days of a calendar year.
 
@@ -174,6 +180,7 @@ def days_in_year(year: int) -> int:
     return 366 if _is_leap(_check_year(year)) else 365
 
 
+@_equation("EQ-MEAS-TIME-060")
 def ordinal_date(day: date) -> OrdinalDate:
     """Return the year and the day of the year of a calendar date.
 
@@ -190,6 +197,7 @@ def ordinal_date(day: date) -> OrdinalDate:
     return OrdinalDate(day.year, (day - date(day.year, 1, 1)).days + 1)
 
 
+@_equation("EQ-MEAS-TIME-060")
 def date_from_ordinal_date(year: int, day_of_year: int) -> date:
     """Return the calendar date of a year and a day of the year.
 
@@ -218,6 +226,7 @@ def date_from_ordinal_date(year: int, day_of_year: int) -> date:
     return date(year, 1, 1) + timedelta(days=day_of_year - 1)
 
 
+@_equation("EQ-MEAS-TIME-060")
 def parse_ordinal_date(text: str) -> date:
     """Read an ordinal date ``YYYY-DDD`` or ``YYYYDDD``.
 
@@ -240,6 +249,7 @@ def parse_ordinal_date(text: str) -> date:
     return date_from_ordinal_date(int(match.group(1)), int(match.group(2)))
 
 
+@_equation("EQ-MEAS-TIME-060")
 def format_ordinal_date(day: date, *, basic: bool = False) -> str:
     """Write a calendar date as an ordinal date.
 
@@ -258,6 +268,7 @@ def format_ordinal_date(day: date, *, basic: bool = False) -> str:
     return f"{o.year:04d}{'' if basic else '-'}{o.day:03d}"
 
 
+@_equation("EQ-MEAS-TIME-061")
 def month_interval(year: int, month: int) -> DayInterval:
     """Return the days of one calendar month.
 
@@ -283,6 +294,7 @@ def month_interval(year: int, month: int) -> DayInterval:
     return DayInterval(first, following - timedelta(days=1))
 
 
+@_equation("EQ-MEAS-TIME-061")
 def year_interval(first_year: int, last_year: int | None = None) -> DayInterval:
     """Return the days from 1 January of a year to 31 December of a year.
 
@@ -310,6 +322,7 @@ def year_interval(first_year: int, last_year: int | None = None) -> DayInterval:
     return DayInterval(date(first_year, 1, 1), date(last, 12, 31))
 
 
+@_equation("EQ-MEAS-TIME-061")
 def parse_reduced_date(text: str) -> DayInterval:
     """Read a date of reduced precision as the interval of days it covers.
 
@@ -341,6 +354,7 @@ def parse_reduced_date(text: str) -> DayInterval:
     raise ValueError(f"not a reduced date YYYY-MM, YYYY or YY: {text!r}")
 
 
+@_equation("EQ-MEAS-TIME-061")
 def format_reduced_date(interval: DayInterval) -> str:
     """Write an interval of days as a date of reduced precision.
 

@@ -6,6 +6,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.descriptive import quantile
 from uncertis.visualization._layout import halo
 from uncertis.visualization.theme import (
@@ -31,6 +33,9 @@ from uncertis.visualization.theme import (
 
 
 @themed
+@_equation("EQ-MCMC-RHAT-002")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-VEHTARI-ETAL-2021", where=None, relation="background")
 def plot_chain_traces(
     chains: Sequence[Sequence[float]],
     *,
@@ -108,6 +113,9 @@ def plot_chain_traces(
 
 
 @themed
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_posterior_marginals(
     draws: Mapping[str, Sequence[float]],
     *,
@@ -213,6 +221,9 @@ def plot_posterior_marginals(
 
 
 @themed
+@_equation("EQ-LINALG-007")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SARKKA-2013", where=None, relation="background")
 def plot_filter_track(
     times: Sequence[float],
     estimate: Sequence[float],
@@ -297,6 +308,8 @@ def plot_filter_track(
 
 
 @themed
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SUDRET-2007", where="Chapter 4", relation="background")
 def plot_surrogate_parity(
     reference: Sequence[float],
     predicted: Sequence[float],

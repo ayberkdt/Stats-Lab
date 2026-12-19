@@ -42,6 +42,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.measurement.estimation.consistency import _dense
 from uncertis.numerics.linalg import (
@@ -123,6 +125,7 @@ class _Block:
     logdet: float
 
 
+@_equation("EQ-MEAS-FUS-031")
 def independent_blocks(
     estimates: Sequence[float], standard_uncertainties: Sequence[float]
 ) -> tuple[list[list[float]], list[list[list[float]]]]:
@@ -156,6 +159,7 @@ def independent_blocks(
     )
 
 
+@_equation("EQ-MEAS-FUS-031")
 def _broadcast(item: object, count: int, name: str) -> list[object]:
     """Return one matrix per block from a single matrix or a sequence of them.
 
@@ -184,6 +188,7 @@ def _broadcast(item: object, count: int, name: str) -> list[object]:
     return seq
 
 
+@_equation("EQ-MEAS-FUS-031")
 def _prepare(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
@@ -247,6 +252,7 @@ def _prepare(
     return blocks, p
 
 
+@_equation("EQ-MEAS-FUS-031")
 def _wls(
     blocks: Sequence[_Block], weights: Sequence[float], p: int
 ) -> tuple[Vector, Matrix]:
@@ -286,6 +292,7 @@ def _wls(
     return x, matrix
 
 
+@_equation("EQ-MEAS-FUS-031")
 def _delta(blk: _Block, x: Vector) -> float:
     """Return the squared whitened residual ``r' R^-1 r`` of one block.
 
@@ -306,6 +313,7 @@ def _delta(blk: _Block, x: Vector) -> float:
     )
 
 
+@_equation("EQ-MEAS-FUS-031")
 def _log_likelihood(
     blocks: Sequence[_Block], x: Vector, dof: float, scale: float
 ) -> float:
@@ -340,6 +348,7 @@ def _log_likelihood(
     return total
 
 
+@_equation("EQ-MEAS-FUS-032")
 def solve_dof_equation(
     statistic: float, *, dof_min: float = 1e-2, dof_max: float = 1e6
 ) -> float:
@@ -402,6 +411,7 @@ def solve_dof_equation(
     return math.exp(0.5 * (low + high))
 
 
+@_equation("EQ-MEAS-FUS-031")
 def student_t_log_likelihood(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
@@ -445,6 +455,11 @@ def student_t_log_likelihood(
     return _log_likelihood(blocks, x, dof, scale)
 
 
+@_equation("EQ-MEAS-FUS-031")
+@_equation("EQ-MEAS-FUS-032")
+@_equation("EQ-MEAS-FUS-033")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def student_t_fusion(
     measurements: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],

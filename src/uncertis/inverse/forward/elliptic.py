@@ -33,11 +33,15 @@ from dataclasses import dataclass
 from itertools import islice
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 _LOG_K_LIMIT = 345.0
 _PLAIN_SEQUENCES = (list, tuple)
 _PLAIN_REALS = {float, int}
 
 
+@_equation("EQ-INV-PDE-001")
 def _finite_vector(
     name: str, values: Sequence[float], length: int | None
 ) -> list[float]:
@@ -90,6 +94,7 @@ def _finite_vector(
     return out
 
 
+@_equation("EQ-INV-PDE-005")
 def _check_tridiagonal(
     lower: Sequence[float],
     diagonal: Sequence[float],
@@ -146,6 +151,8 @@ class TridiagonalFactorization:
         "order",
     )
 
+    @_equation("EQ-INV-PDE-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def __init__(
         self,
         lower: Sequence[float],
@@ -191,6 +198,8 @@ class TridiagonalFactorization:
         self._multipliers_reversed = multipliers[::-1]
         self.order = n
 
+    @_equation("EQ-INV-PDE-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A x = rhs``.
 
@@ -232,6 +241,8 @@ class TridiagonalFactorization:
         solution.reverse()
         return solution
 
+    @_equation("EQ-INV-PDE-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve_transpose(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A' x = rhs`` with the same factors (``A' = U' L'``).
 
@@ -270,6 +281,17 @@ class TridiagonalFactorization:
         return solution
 
 
+@_equation("EQ-INV-PDE-005")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.3, Algorithms 4.3.1-4.3.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Banded LU and triangular substitutions specialize to the "
+        "bandwidth-one, no-pivot tridiagonal recurrence."
+    ),
+)
 def solve_tridiagonal(
     lower: Sequence[float],
     diagonal: Sequence[float],
@@ -299,6 +321,17 @@ def solve_tridiagonal(
     return tuple(TridiagonalFactorization(lower, diagonal, upper).solve(rhs))
 
 
+@_equation("EQ-INV-PDE-005")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.3, Algorithms 4.3.1-4.3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives bandwidth-one elimination and triangular substitutions. "
+        "Transposition exchanges the upper and lower bands."
+    ),
+)
 def solve_tridiagonal_transpose(
     lower: Sequence[float],
     diagonal: Sequence[float],
@@ -391,6 +424,7 @@ class _ForwardLike(Protocol):
     """Structural subset of the differentiable-forward protocol used here."""
 
     @property
+    @_equation("EQ-INV-PDE-008")
     def output_dimension(self) -> int:
         """Return the number of observations.
 
@@ -400,6 +434,7 @@ class _ForwardLike(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-PDE-008")
     def value(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the forward map.
 
@@ -409,6 +444,7 @@ class _ForwardLike(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-PDE-008")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Return the transposed Jacobian applied to ``w``.
 
@@ -458,6 +494,8 @@ class EllipticDiffusion1D:
 
     """
 
+    @_equation("EQ-INV-PDE-001")
+    @_equation("EQ-INV-PDE-007")
     def __init__(
         self,
         cells: int,
@@ -530,6 +568,7 @@ class EllipticDiffusion1D:
         self._adjoint_solves = 0
 
     @property
+    @_equation("EQ-INV-PDE-001")
     def cells(self) -> int:
         """Return the number of cells (read-only).
 
@@ -543,6 +582,7 @@ class EllipticDiffusion1D:
         return self._cells
 
     @property
+    @_equation("EQ-INV-PDE-001")
     def length(self) -> float:
         """Return the domain length (read-only).
 
@@ -556,6 +596,7 @@ class EllipticDiffusion1D:
         return self._length
 
     @property
+    @_equation("EQ-INV-PDE-007")
     def sensors(self) -> tuple[float, ...]:
         """Return the sensor positions (read-only).
 
@@ -569,6 +610,7 @@ class EllipticDiffusion1D:
         return self._sensors
 
     @property
+    @_equation("EQ-INV-PDE-001")
     def boundary(self) -> tuple[float, float]:
         """Return the Dirichlet values ``(u_L, u_R)``.
 
@@ -582,6 +624,7 @@ class EllipticDiffusion1D:
         return self._boundary
 
     @boundary.setter
+    @_equation("EQ-INV-PDE-001")
     def boundary(self, value: Sequence[float]) -> None:
         """Set the Dirichlet values; the cached evaluation is keyed on them.
 
@@ -599,6 +642,7 @@ class EllipticDiffusion1D:
         self._boundary = (left, right)
 
     @property
+    @_equation("EQ-INV-PDE-007")
     def _offset(self) -> list[float]:
         """Return the boundary term of each sensor reading for the current boundary.
 
@@ -618,6 +662,7 @@ class EllipticDiffusion1D:
         ]
 
     @property
+    @_equation("EQ-INV-PDE-001")
     def input_dimension(self) -> int:
         """Return the number of parameters ``n`` (one log-conductivity per cell).
 
@@ -631,6 +676,7 @@ class EllipticDiffusion1D:
         return self.cells
 
     @property
+    @_equation("EQ-INV-PDE-007")
     def output_dimension(self) -> int:
         """Return the number of sensors.
 
@@ -644,6 +690,7 @@ class EllipticDiffusion1D:
         return len(self.sensors)
 
     @property
+    @_equation("EQ-INV-PDE-004")
     def counts(self) -> PDESolveCounts:
         """Return a snapshot of the forward, tangent and adjoint solve counts.
 
@@ -658,6 +705,7 @@ class EllipticDiffusion1D:
             self._forward_solves, self._tangent_solves, self._adjoint_solves
         )
 
+    @_equation("EQ-INV-PDE-004")
     def reset_counts(self) -> None:
         """Set all solve counters to zero (the factorization cache is kept).
 
@@ -669,6 +717,7 @@ class EllipticDiffusion1D:
         self._tangent_solves = 0
         self._adjoint_solves = 0
 
+    @_equation("EQ-INV-PDE-002")
     def _conductivity(self, x: Sequence[float]) -> list[float]:
         """Return ``k = exp(x)`` after range checks.
 
@@ -695,6 +744,8 @@ class EllipticDiffusion1D:
                 )
         return [math.exp(v) for v in values]
 
+    @_equation("EQ-INV-PDE-001")
+    @_equation("EQ-INV-PDE-002")
     def _evaluate(self, x: Sequence[float]) -> _Evaluation:
         """Assemble and solve the state equation, using the cache when possible.
 
@@ -745,6 +796,8 @@ class EllipticDiffusion1D:
         )
         return self._cache
 
+    @_equation("EQ-INV-PDE-001")
+    @_equation("EQ-INV-PDE-002")
     def system(
         self, x: Sequence[float]
     ) -> tuple[
@@ -776,6 +829,7 @@ class EllipticDiffusion1D:
         rhs[n - 1] += c[n] * self.boundary[1]
         return off, diagonal, off, tuple(rhs)
 
+    @_equation("EQ-INV-PDE-001")
     def state(self, x: Sequence[float]) -> tuple[float, ...]:
         """Solve ``K(x) u = f(x)`` for the cell-average profile.
 
@@ -794,6 +848,7 @@ class EllipticDiffusion1D:
         """
         return tuple(self._evaluate(x).state)
 
+    @_equation("EQ-INV-PDE-007")
     def _observe(self, u: Sequence[float]) -> list[float]:
         """Apply the linear part ``H`` of the sensor interpolation.
 
@@ -818,6 +873,7 @@ class EllipticDiffusion1D:
             out.append(total)
         return out
 
+    @_equation("EQ-INV-PDE-007")
     def _observe_transpose(self, w: Sequence[float]) -> list[float]:
         """Apply ``H'`` to a vector of sensor weights.
 
@@ -840,6 +896,7 @@ class EllipticDiffusion1D:
                 out[b] += b_w * wi
         return out
 
+    @_equation("EQ-INV-PDE-007")
     def value(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the sensor readings ``G(x) = H u(x) + b``.
 
@@ -860,6 +917,7 @@ class EllipticDiffusion1D:
         hu = self._observe(ev.state)
         return tuple(a + b for a, b in zip(hu, self._offset, strict=True))
 
+    @_equation("EQ-INV-PDE-003")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> tuple[float, ...]:
         """Apply the Jacobian: one tangent solve ``K du = -(dr/dx)[v]``.
 
@@ -893,6 +951,7 @@ class EllipticDiffusion1D:
         self._tangent_solves += 1
         return tuple(self._observe(du))
 
+    @_equation("EQ-INV-PDE-004")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> tuple[float, ...]:
         """Apply the transposed Jacobian: one adjoint solve ``K' p = H' w``.
 
@@ -926,6 +985,7 @@ class EllipticDiffusion1D:
                 gradient[f] -= t * ev.right_weight[f]
         return tuple(gradient)
 
+    @_equation("EQ-INV-PDE-006")
     def face_fluxes(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the fluxes ``F_f = -c_f (u_f - u_(f-1))`` at the ``n + 1`` faces.
 
@@ -945,6 +1005,7 @@ class EllipticDiffusion1D:
         ev = self._evaluate(x)
         return tuple(-c * j for c, j in zip(ev.conductance, ev.jump, strict=True))
 
+    @_equation("EQ-INV-PDE-006")
     def flux_balance(self, x: Sequence[float]) -> FluxBalance:
         """Measure conservation of the computed solution.
 
@@ -976,6 +1037,8 @@ class EllipticDiffusion1D:
         )
 
 
+@_equation("EQ-INV-PDE-008")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def adjoint_gradient(
     model: _ForwardLike,
     x: Sequence[float],

@@ -90,6 +90,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.uq.sparse_grid.correlated import (
@@ -157,6 +158,7 @@ class BetaPosterior:
     lower: float = 0.0
     upper: float = 1.0
 
+    @_equation("EQ-MEAS-GUM-130")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -208,6 +210,7 @@ class LognormalPosterior:
     log_mean: float
     log_sd: float
 
+    @_equation("EQ-MEAS-GUM-131")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -237,6 +240,7 @@ BetaLognormalPosterior = (
 )
 
 
+@_equation("EQ-MEAS-GUM-130")
 def _check_order_shapes(order: int, alpha: float, beta: float) -> tuple[float, float]:
     """Validate the arguments of a beta rule.
 
@@ -272,6 +276,7 @@ def _check_order_shapes(order: int, alpha: float, beta: float) -> tuple[float, f
     return a, b
 
 
+@_equation("EQ-MEAS-GUM-130")
 def beta_recurrence(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -316,6 +321,7 @@ def beta_recurrence(
     return _recurrence_coefficients(order, a_shape, b_shape)
 
 
+@_equation("EQ-MEAS-GUM-130")
 def _recurrence_coefficients(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -352,6 +358,8 @@ def _recurrence_coefficients(
     return tuple(diag), tuple(off)
 
 
+@_equation("EQ-MEAS-GUM-091")
+@_equation("EQ-MEAS-GUM-130")
 def _orthonormal(
     diag: Sequence[float], off: Sequence[float], x: float, order: int
 ) -> tuple[float, float, float]:
@@ -391,6 +399,8 @@ def _orthonormal(
 
 
 @cache
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-GUM-130")
 def _beta_rule(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -439,6 +449,8 @@ def _beta_rule(
     return tuple(nodes), tuple(w / total for w in weights)
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-GUM-130")
 def beta_gauss_rule(
     order: int, alpha: float, beta: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -478,6 +490,7 @@ def beta_gauss_rule(
     return _beta_rule(order, a, b)
 
 
+@_equation("EQ-MEAS-GUM-130")
 def beta_rule_moment_error(
     order: int, alpha: float, beta: float
 ) -> tuple[float, float]:
@@ -538,6 +551,10 @@ def beta_rule_moment_error(
 _Dim = tuple[Literal["n", "u", "g", "b"], float, float]
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-091")
+@_equation("EQ-MEAS-GUM-130")
+@_equation("EQ-MEAS-GUM-132")
 def _latent_rule(dim: _Dim, order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the standard rule of one latent dimension.
 
@@ -568,6 +585,8 @@ def _latent_rule(dim: _Dim, order: int) -> tuple[tuple[float, ...], tuple[float,
     return _beta_rule(order, p, q)
 
 
+@_equation("EQ-MEAS-GUM-092")
+@_equation("EQ-MEAS-GUM-132")
 def _latent_dimensions(inputs: Sequence[BetaLognormalPosterior]) -> list[_Dim]:
     """List the latent dimensions of the inputs in order.
 
@@ -603,6 +622,9 @@ def _latent_dimensions(inputs: Sequence[BetaLognormalPosterior]) -> list[_Dim]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-092")
+@_equation("EQ-MEAS-GUM-131")
+@_equation("EQ-MEAS-GUM-132")
 def _map_point(
     inputs: Sequence[BetaLognormalPosterior], latent: Sequence[float]
 ) -> tuple[float, ...]:
@@ -658,6 +680,8 @@ def _map_point(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-132")
 def _smolyak(
     dims: Sequence[_Dim], level: int
 ) -> tuple[dict[tuple[float, ...], float], int]:
@@ -706,6 +730,10 @@ def _smolyak(
     return merged, terms
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-130")
+@_equation("EQ-MEAS-GUM-131")
+@_equation("EQ-MEAS-GUM-132")
 def beta_lognormal_sparse_grid_rule(
     inputs: Sequence[BetaLognormalPosterior], level: int
 ) -> SparseGridRule:
@@ -771,6 +799,8 @@ def beta_lognormal_sparse_grid_rule(
     return SparseGridRule(tuple(keys), tuple(merged[k] for k in keys), level, terms)
 
 
+@_equation("EQ-MEAS-GUM-085")
+@_equation("EQ-MEAS-GUM-132")
 def propagate_beta_lognormal_sparse_grid(
     model: Callable[..., float],
     inputs: Sequence[BetaLognormalPosterior],

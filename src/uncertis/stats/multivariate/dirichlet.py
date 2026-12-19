@@ -11,6 +11,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics import log_minus_digamma
@@ -26,6 +28,10 @@ from uncertis.stats.multivariate._support import (
 _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
 
+@_equation("EQ-DIST-DIR-001")
+@_equation("EQ-DIST-DIR-007")
+@_source("REF-BISHOP-2006", where="Appendix B", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 5.2 and 5.11", relation="background")
 def log_multivariate_beta(alpha: Vector) -> float:
     """Return ``log B(alpha) = sum_i log Gamma(alpha_i) - log Gamma(alpha_0)``.
 
@@ -81,6 +87,8 @@ class Dirichlet:
 
     alpha: Vector
 
+    @_equation("EQ-DIST-DIR-001")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def __post_init__(self) -> None:
         """Validate the concentration vector.
 
@@ -98,6 +106,8 @@ class Dirichlet:
         )
 
     @property
+    @_equation("EQ-DIST-DIR-001")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def dimension(self) -> int:
         """Return the number of categories ``K``.
 
@@ -108,6 +118,8 @@ class Dirichlet:
         return len(self.alpha)
 
     @property
+    @_equation("EQ-DIST-DIR-001")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def concentration(self) -> float:
         """Return the total concentration ``alpha_0 = sum_i alpha_i``.
 
@@ -117,6 +129,7 @@ class Dirichlet:
         """
         return math.fsum(self.alpha)
 
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def _checked_point(self, value: Iterable[float]) -> Vector:
         """Validate that a point lies on the hyperplane ``sum x_i = 1``.
 
@@ -142,6 +155,13 @@ class Dirichlet:
             raise ValueError("value must sum to one (a point of the simplex)")
         return point
 
+    @_equation("EQ-DIST-DIR-001")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
+    @_source(
+        "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000",
+        where="Chapter 49",
+        relation="background",
+    )
     def log_pdf(self, value: Iterable[float]) -> float:
         """Evaluate the Dirichlet log-density at a point of the simplex.
 
@@ -192,6 +212,8 @@ class Dirichlet:
             return math.inf
         return math.fsum(terms) - log_multivariate_beta(self.alpha)
 
+    @_equation("EQ-DIST-DIR-001")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def pdf(self, value: Iterable[float]) -> float:
         """Evaluate the Dirichlet density at a point of the simplex.
 
@@ -216,6 +238,8 @@ class Dirichlet:
         return math.exp(self.log_pdf(value))
 
     @property
+    @_equation("EQ-DIST-DIR-002")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def mean(self) -> Vector:
         """Return the mean vector ``alpha / alpha_0``.
 
@@ -227,6 +251,8 @@ class Dirichlet:
         return tuple(value / total for value in self.alpha)
 
     @property
+    @_equation("EQ-DIST-DIR-002")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def covariance(self) -> Matrix:
         """Return ``(diag(m) - m m') / (alpha_0 + 1)`` with ``m`` the mean.
 
@@ -245,6 +271,8 @@ class Dirichlet:
         )
 
     @property
+    @_equation("EQ-DIST-DIR-003")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
     def mode(self) -> Vector:
         """Return the mode ``(alpha_i - 1) / (alpha_0 - K)``.
 
@@ -262,6 +290,10 @@ class Dirichlet:
         return tuple((value - 1.0) / denominator for value in self.alpha)
 
     @property
+    @_equation("EQ-DIST-DIR-004")
+    @_equation("EQ-DIST-DIR-007")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy in nats.
 
@@ -294,6 +326,13 @@ class Dirichlet:
         terms.append((count - 1) * _LOG_SQRT_TWO_PI)
         return math.fsum(terms)
 
+    @_equation("EQ-DIST-DIR-005")
+    @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
+    @_source(
+        "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000",
+        where="Chapter 49",
+        relation="background",
+    )
     def marginal(self, index: int) -> Beta:
         """Return the marginal law ``X_i ~ Beta(alpha_i, alpha_0 - alpha_i)``.
 
@@ -323,6 +362,12 @@ class Dirichlet:
         rest = math.fsum(value for i, value in enumerate(self.alpha) if i != index)
         return Beta(shape, rest)
 
+    @_equation("EQ-DIST-DIR-005")
+    @_source(
+        "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000",
+        where="Chapter 49",
+        relation="background",
+    )
     def aggregate(self, groups: Iterable[Iterable[int]]) -> Dirichlet:
         """Merge categories: sums over a partition are again Dirichlet.
 
@@ -375,6 +420,9 @@ class Dirichlet:
             tuple(math.fsum(self.alpha[i] for i in group) for group in materialized)
         )
 
+    @_equation("EQ-DIST-DIR-006")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:

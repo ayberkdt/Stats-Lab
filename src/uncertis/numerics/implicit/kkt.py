@@ -118,6 +118,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics._shared import matrix_norm_inf as _matrix_norm_inf
@@ -224,6 +226,12 @@ class _Refusal(Exception):  # noqa: N818 - internal control flow, not an error
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, status: str, reason: str) -> None:
         """Store the status and the reason.
 
@@ -245,6 +253,7 @@ class _Refusal(Exception):  # noqa: N818 - internal control flow, not an error
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _matrix_norm_one(matrix: Sequence[Sequence[float]]) -> float:
     """Return the 1-norm (largest absolute column sum) of a matrix.
 
@@ -263,6 +272,12 @@ def _matrix_norm_one(matrix: Sequence[Sequence[float]]) -> float:
     return max(math.fsum(abs(row[j]) for row in matrix) for j in range(len(matrix[0])))
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vector:
     """Return ``M v`` with compensated sums.
 
@@ -280,6 +295,12 @@ def _matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vecto
     return tuple(_dot(row, vector) for row in matrix)
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vector:
     """Return ``M' v`` with compensated sums, from the rows of ``M``.
 
@@ -303,6 +324,7 @@ def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Vect
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _transpose(matrix: Sequence[Sequence[float]]) -> Matrix:
     """Return the transpose of a non-empty matrix.
 
@@ -324,6 +346,7 @@ def _transpose(matrix: Sequence[Sequence[float]]) -> Matrix:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _input_vector(name: str, values: object, size: int | None = None) -> Vector:
     """Return a finite float vector for an argument, else raise.
 
@@ -359,6 +382,7 @@ def _input_vector(name: str, values: object, size: int | None = None) -> Vector:
     return tuple(out)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _positive(name: str, value: object) -> float:
     """Return a positive finite float, else raise.
 
@@ -384,6 +408,7 @@ def _positive(name: str, value: object) -> float:
     return number
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _callback_vector(name: str, values: object, size: int) -> Vector:
     """Validate the output of a callback as a finite vector.
 
@@ -416,6 +441,7 @@ def _callback_vector(name: str, values: object, size: int) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _callback_matrix(name: str, values: object, rows: int, cols: int) -> Matrix:
     """Validate the output of a callback as a finite ``rows x cols`` matrix.
 
@@ -634,6 +660,8 @@ class ImplicitSolutionMap:
 
     """
 
+    @_equation("EQ-IMPL-KKT-001")
+    @_equation("EQ-IMPL-KKT-003")
     def __init__(
         self,
         jacobian_z: Sequence[Sequence[float]],
@@ -698,6 +726,7 @@ class ImplicitSolutionMap:
         self.condition_estimate: float | None = None
         self._prepare()
 
+    @_equation("EQ-IMPL-KKT-003")
     def _prepare(self) -> None:
         """Factor ``K`` once (symmetric route) and estimate its condition.
 
@@ -754,6 +783,7 @@ class ImplicitSolutionMap:
                 "certified"
             )
 
+    @_equation("EQ-IMPL-KKT-001")
     def _raw_solve(self, rhs: Vector, *, transpose: bool) -> Vector:
         """Solve ``K x = rhs`` (or ``K' x = rhs``) once, with refinement.
 
@@ -802,6 +832,7 @@ class ImplicitSolutionMap:
             self.solves += 1
         return tuple(lu_solve(matrix, rhs))
 
+    @_equation("EQ-IMPL-KKT-007")
     def newton_correction(self, residual: Sequence[float]) -> Vector:
         """Return ``K^-1 residual``, counted as an auxiliary solve.
 
@@ -827,6 +858,7 @@ class ImplicitSolutionMap:
         finally:
             self._auxiliary = False
 
+    @_equation("EQ-IMPL-KKT-003")
     def _count(self, value: Vector) -> Vector:
         """Count one solve with the stored factors and pass the value through.
 
@@ -846,6 +878,7 @@ class ImplicitSolutionMap:
             self.solves += 1
         return value
 
+    @_equation("EQ-IMPL-KKT-002")
     def _transposed(self) -> Matrix:
         """Return the explicit transpose of the matrix that is solved.
 
@@ -858,6 +891,8 @@ class ImplicitSolutionMap:
         """
         return _transpose(self._k)
 
+    @_equation("EQ-IMPL-KKT-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def _estimate_condition(self) -> float:
         """Estimate ``cond_1(K)`` from below by alternating solves.
 
@@ -881,6 +916,7 @@ class ImplicitSolutionMap:
         finally:
             self._auxiliary = False
 
+    @_equation("EQ-IMPL-KKT-003")
     def _estimate_loop(self, n: int) -> float:
         """Run the alternating iteration of the condition estimate.
 
@@ -912,6 +948,7 @@ class ImplicitSolutionMap:
             x[j] = 1.0
         return _matrix_norm_one(self._k) * estimate
 
+    @_equation("EQ-IMPL-KKT-001")
     def _refusal_certificate(
         self, status: str, reason: str
     ) -> SolutionDerivativeCertificate:
@@ -943,6 +980,7 @@ class ImplicitSolutionMap:
             auxiliary_solves=self.auxiliary_solves,
         )
 
+    @_equation("EQ-IMPL-KKT-001")
     def certificate(self) -> SolutionDerivativeCertificate:
         """Return the map-level certificate (no tangent or adjoint residual).
 
@@ -955,6 +993,8 @@ class ImplicitSolutionMap:
         """
         return self._refusal_certificate(self.status, self.reason)
 
+    @_equation("EQ-IMPL-KKT-001")
+    @_equation("EQ-IMPL-KKT-003")
     def tangent_vector(self, direction: Sequence[float]) -> SolutionTangent:
         """Return ``dz = -K^-1 R_theta d`` and the independent residual.
 
@@ -1013,6 +1053,7 @@ class ImplicitSolutionMap:
             )
         return SolutionTangent(_CONVERGED, "", dz, None, None, None, cert)
 
+    @_equation("EQ-IMPL-KKT-001")
     def _failed_tangent(self, status: str, reason: str) -> SolutionTangent:
         """Return a refused tangent after a failed solve.
 
@@ -1030,6 +1071,8 @@ class ImplicitSolutionMap:
         cert = self._refusal_certificate(status, reason)
         return SolutionTangent(status, reason, None, None, None, None, cert)
 
+    @_equation("EQ-IMPL-KKT-002")
+    @_equation("EQ-IMPL-KKT-003")
     def adjoint_vector(
         self,
         goal_z: Sequence[float],
@@ -1098,6 +1141,7 @@ class ImplicitSolutionMap:
         gradient = tuple(q - r for q, r in zip(q_theta, rt_a, strict=True))
         return SolutionAdjoint(_CONVERGED, "", a, gradient, cert)
 
+    @_equation("EQ-IMPL-KKT-004")
     def dot_test(
         self,
         direction: Sequence[float] | None = None,
@@ -1156,6 +1200,7 @@ class ImplicitSolutionMap:
         return DotTestResult(status, left, right, diff, tol)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _input_matrix(name: str, values: object, *, rows: int | None = None) -> Matrix:
     """Return a finite non-empty rectangular matrix for an argument.
 
@@ -1300,6 +1345,7 @@ class ActiveSetClassification:
     active_tolerance: float
 
 
+@_equation("EQ-IMPL-KKT-005")
 def classify_active_set(
     values: Sequence[float],
     multipliers: Sequence[float],
@@ -1398,6 +1444,7 @@ class KKTSolutionMap:
 
     """
 
+    @_equation("EQ-IMPL-KKT-001")
     def __init__(
         self,
         status: str,
@@ -1429,6 +1476,7 @@ class KKTSolutionMap:
         self.n, self.m, self.q, self.a, self.p = sizes
 
     @property
+    @_equation("EQ-IMPL-KKT-001")
     def certificate(self) -> SolutionDerivativeCertificate:
         """Return the certificate with the current factorization and solve counts.
 
@@ -1448,6 +1496,7 @@ class KKTSolutionMap:
             auxiliary_solves=self.inner.auxiliary_solves,
         )
 
+    @_equation("EQ-IMPL-KKT-005")
     def _active_rows(self) -> tuple[int, ...]:
         """Return the strictly active inequality indices.
 
@@ -1460,6 +1509,7 @@ class KKTSolutionMap:
         """
         return self._certificate.active
 
+    @_equation("EQ-IMPL-KKT-001")
     def jvp(self, direction: Sequence[float]) -> SolutionTangent:
         """Return ``(dx, dlambda, dnu)`` along a parameter direction.
 
@@ -1504,6 +1554,7 @@ class KKTSolutionMap:
             dnu[row] = dnu_active[slot]
         return SolutionTangent(_CONVERGED, "", dz, dx, dlam, tuple(dnu), cert)
 
+    @_equation("EQ-IMPL-KKT-002")
     def vjp(
         self,
         goal_x: Sequence[float],
@@ -1575,6 +1626,7 @@ class KKTSolutionMap:
         )
         return replace(result, certificate=cert)
 
+    @_equation("EQ-IMPL-KKT-004")
     def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
         """Check the tangent-adjoint dot identity on the KKT map.
 
@@ -1596,6 +1648,7 @@ class KKTSolutionMap:
         return self.inner.dot_test(tolerance=tolerance)
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _fmt(value: float | None) -> str:
     """Format an optional scaled residual for a message.
 
@@ -1612,6 +1665,7 @@ def _fmt(value: float | None) -> str:
     return "n/a (no constraint terms)" if value is None else f"{value:.3e}"
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _has_nonfinite(values: object) -> bool:
     """Return whether a sequence of numbers holds a NaN or an infinity.
 
@@ -1633,6 +1687,7 @@ def _has_nonfinite(values: object) -> bool:
     )
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _primal_scale(row: Sequence[float], x_size: float) -> float:
     """Return the default scale of a constraint value ``max(1, |J_i|_1 max(|x|, 1))``.
 
@@ -1650,6 +1705,9 @@ def _primal_scale(row: Sequence[float], x_size: float) -> float:
     return max(1.0, math.fsum(abs(v) for v in row) * max(x_size, 1.0))
 
 
+@_equation("EQ-IMPL-KKT-001")
+@_equation("EQ-IMPL-KKT-003")
+@_equation("EQ-IMPL-KKT-005")
 def kkt_solution_map(
     problem: ParametricKKTProblem,
     point: KKTPoint,
@@ -2011,6 +2069,7 @@ def kkt_solution_map(
     return KKTSolutionMap(status, reason, cert, inner, classification, (n, m, q, a, p))
 
 
+@_equation("EQ-IMPL-KKT-001")
 def _block_kkt(hess: Matrix, jc: Matrix, ja: Matrix) -> Matrix:
     """Assemble ``[[H, Jc', JA'], [Jc, 0, 0], [JA, 0, 0]]`` from its blocks.
 
@@ -2104,6 +2163,7 @@ class FiniteDifferenceStudy:
     tolerance: float
 
 
+@_equation("EQ-IMPL-KKT-006")
 def finite_difference_study(
     solve: Callable[[Vector], Sequence[float]],
     theta: Sequence[float],
@@ -2322,6 +2382,7 @@ class BilevelObjective:
 
     """
 
+    @_equation("EQ-IMPL-KKT-002")
     def __init__(
         self,
         inner_solve: Callable[[Vector], InnerSolution],
@@ -2390,6 +2451,7 @@ class BilevelObjective:
         self.adjoint_solves = 0
         self.regularized_solves = 0
 
+    @_equation("EQ-IMPL-KKT-002")
     def __call__(self, theta: Sequence[float]) -> BilevelResult:
         """Evaluate the outer value and gradient at ``theta``.
 
@@ -2524,6 +2586,7 @@ class BilevelObjective:
             certificate=adjoint.certificate,
         )
 
+    @_equation("EQ-IMPL-KKT-008")
     def approximate(
         self,
         theta: Sequence[float],
@@ -2750,6 +2813,7 @@ class ApproximateBilevelResult:
     certificate: RegularizedDerivativeCertificate | None
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def certified(self) -> bool:
         """Return ``False``: a regularized bilevel gradient is never certified.
 
@@ -2834,6 +2898,7 @@ class RegularizedDerivativeCertificate:
         "nothing bounds the error, and it can be O(1)",
     )
 
+    @_equation("EQ-IMPL-KKT-008")
     def __post_init__(self) -> None:
         """Refuse a certificate that claims to be certified.
 
@@ -2882,6 +2947,7 @@ class RegularizedTangent:
     certificate: RegularizedDerivativeCertificate
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def certified(self) -> bool:
         """Return ``False``: a regularized tangent is never certified.
 
@@ -2921,6 +2987,7 @@ class RegularizedAdjoint:
     certificate: RegularizedDerivativeCertificate
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def certified(self) -> bool:
         """Return ``False``: a regularized gradient is never certified.
 
@@ -2934,6 +3001,7 @@ class RegularizedAdjoint:
         return False
 
 
+@_equation("EQ-IMPL-KKT-008")
 def _stacked_ridge(matrix: Matrix, alpha: float) -> Matrix:
     """Return ``[M; sqrt(alpha) I]``, the stacked matrix of the ridge problem.
 
@@ -2985,6 +3053,7 @@ class RegularizedKKTMap:
 
     """
 
+    @_equation("EQ-IMPL-KKT-008")
     def __init__(
         self,
         certificate: RegularizedDerivativeCertificate,
@@ -3020,6 +3089,7 @@ class RegularizedKKTMap:
         self._last_residual: float | None = None
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def solve_status(self) -> str:
         """Return the status of the map build (``"converged"`` if usable).
 
@@ -3033,6 +3103,7 @@ class RegularizedKKTMap:
         return self._certificate.solve_status
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def reason(self) -> str:
         """Return the cause of a refusal (empty if usable).
 
@@ -3046,6 +3117,7 @@ class RegularizedKKTMap:
         return self._certificate.reason
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def certified(self) -> bool:
         """Return ``False``: a regularized map is never certified.
 
@@ -3059,6 +3131,7 @@ class RegularizedKKTMap:
         return False
 
     @property
+    @_equation("EQ-IMPL-KKT-008")
     def certificate(self) -> RegularizedDerivativeCertificate:
         """Return the certificate with the current solve count and residual.
 
@@ -3073,6 +3146,7 @@ class RegularizedKKTMap:
             self._certificate, solves=self.solves, normal_residual=self._last_residual
         )
 
+    @_equation("EQ-IMPL-KKT-008")
     def _refused(self, status: str, reason: str) -> RegularizedDerivativeCertificate:
         """Return the certificate of a refused solve.
 
@@ -3089,6 +3163,7 @@ class RegularizedKKTMap:
         """
         return replace(self.certificate, solve_status=status, reason=reason)
 
+    @_equation("EQ-IMPL-KKT-008")
     def _ridge_solve(self, side: str, rhs: Vector) -> tuple[Vector | None, str, str]:
         """Solve ``min |M y - rhs|^2 + alpha |y|^2`` by QR and test the residual.
 
@@ -3147,6 +3222,7 @@ class RegularizedKKTMap:
             )
         return y, _CONVERGED, ""
 
+    @_equation("EQ-IMPL-KKT-008")
     def _tangent_z(self, d: Vector) -> tuple[Vector | None, str, str]:
         """Return the regularized ``dz`` along ``d``.
 
@@ -3168,6 +3244,7 @@ class RegularizedKKTMap:
             return None, status, reason
         return y, status, reason
 
+    @_equation("EQ-IMPL-KKT-008")
     def _adjoint_gradient(
         self, qz: Vector, qt: Vector
     ) -> tuple[Vector | None, str, str]:
@@ -3192,6 +3269,7 @@ class RegularizedKKTMap:
         rt_a = _rmatvec(r_theta, a)
         return tuple(q - r for q, r in zip(qt, rt_a, strict=True)), status, reason
 
+    @_equation("EQ-IMPL-KKT-008")
     def jvp(self, direction: Sequence[float]) -> RegularizedTangent:
         """Return the regularized ``(dx, dlambda, dnu)`` along a direction.
 
@@ -3261,6 +3339,7 @@ class RegularizedKKTMap:
             self.certificate,
         )
 
+    @_equation("EQ-IMPL-KKT-008")
     def vjp(
         self,
         goal_x: Sequence[float],
@@ -3351,6 +3430,7 @@ class RegularizedKKTMap:
             self.certificate,
         )
 
+    @_equation("EQ-IMPL-KKT-008")
     def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
         """Check ``<w, J d> = <J' w, d>`` for the regularized map.
 
@@ -3393,6 +3473,8 @@ class RegularizedKKTMap:
         )
 
 
+@_equation("EQ-IMPL-KKT-007")
+@_equation("EQ-IMPL-KKT-008")
 def _regularized_record_test(
     problem: ParametricKKTProblem,
     x: Vector,
@@ -3508,6 +3590,7 @@ def _regularized_record_test(
     return ""
 
 
+@_equation("EQ-IMPL-KKT-008")
 def regularized_kkt_solution_map(
     problem: ParametricKKTProblem,
     point: KKTPoint,
@@ -3763,6 +3846,7 @@ class OperatorKKTProblem:
     inequality_theta: Callable[[Vector, Vector], Any] | None = None
 
 
+@_equation("EQ-IMPL-KKT-009")
 def operator_problem_from_dense(problem: ParametricKKTProblem) -> OperatorKKTProblem:
     """Wrap a dense problem as an operator problem (small cases, comparisons).
 
@@ -3871,6 +3955,7 @@ class OperatorDerivativeCertificate(SolutionDerivativeCertificate):
     scale_source: str = ""
 
 
+@_equation("EQ-IMPL-KKT-009")
 def _callback_operator(name: str, value: object, rows: int, cols: int) -> Any:
     """Validate the output of a callback as a ``rows x cols`` operator.
 
@@ -3905,6 +3990,7 @@ def _callback_operator(name: str, value: object, rows: int, cols: int) -> Any:
     return operator
 
 
+@_equation("EQ-IMPL-KKT-009")
 def _call_operator(
     name: str,
     function: Callable[..., Any],
@@ -3939,6 +4025,7 @@ def _call_operator(
     return _callback_operator(name, value, rows, cols)
 
 
+@_equation("EQ-IMPL-KKT-003")
 def _row_norms(operator: Any, order: float) -> tuple[float, ...] | None:
     """Return the row norms of an inspectable operator, else ``None``.
 
@@ -3975,6 +4062,7 @@ class _KKTOperator(OperatorBase):
 
     """
 
+    @_equation("EQ-IMPL-KKT-001")
     def __init__(self, hess: Any, jc: Any | None, ja: Any | None) -> None:
         """Store the blocks.
 
@@ -3995,6 +4083,7 @@ class _KKTOperator(OperatorBase):
         self._stack = VStackOperator(blocks) if blocks else None
         self._h = hess
 
+    @_equation("EQ-IMPL-KKT-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``K (x, y) = (H x + A'y, A x)``.
 
@@ -4010,6 +4099,7 @@ class _KKTOperator(OperatorBase):
         ax = self._stack.matvec(vector[:n])
         return [*(h + t for h, t in zip(hx, aty, strict=True)), *ax]
 
+    @_equation("EQ-IMPL-KKT-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``K'(x, y) = K (x, y)`` (symmetric).
 
@@ -4037,6 +4127,7 @@ class OperatorSolutionMap:
 
     """
 
+    @_equation("EQ-IMPL-KKT-009")
     def __init__(
         self,
         status: str,
@@ -4080,6 +4171,7 @@ class OperatorSolutionMap:
             self._counted = CountingOperator(parts["kkt"])
 
     @property
+    @_equation("EQ-IMPL-KKT-009")
     def certificate(self) -> OperatorDerivativeCertificate:
         """Return the certificate with the current counts.
 
@@ -4100,6 +4192,7 @@ class OperatorSolutionMap:
             check_products=self.check_products,
         )
 
+    @_equation("EQ-IMPL-KKT-009")
     def _krylov(
         self,
         rhs: Vector,
@@ -4148,6 +4241,8 @@ class OperatorSolutionMap:
             "iterations without meeting its test",
         )
 
+    @_equation("EQ-IMPL-KKT-003")
+    @_equation("EQ-IMPL-KKT-009")
     def _blockwise_residual(self, z: Vector, rhs: Vector) -> float:
         """Return the scaled residual of ``K z = rhs`` from the unsolved blocks.
 
@@ -4209,6 +4304,7 @@ class OperatorSolutionMap:
             worst = max(worst, _scaled(residual, scale))
         return worst
 
+    @_equation("EQ-IMPL-KKT-009")
     def _checked_solve(
         self, rhs: Vector
     ) -> tuple[Vector | None, str, str, float | None]:
@@ -4241,6 +4337,7 @@ class OperatorSolutionMap:
             return None, status, reason, scaled
         return z, _CONVERGED, "", scaled
 
+    @_equation("EQ-IMPL-KKT-009")
     def _refusal(self, status: str, reason: str) -> OperatorDerivativeCertificate:
         """Return the current certificate with a refusal status.
 
@@ -4257,6 +4354,7 @@ class OperatorSolutionMap:
         """
         return replace(self.certificate, status=status, reason=reason)
 
+    @_equation("EQ-IMPL-KKT-005")
     def _active(self) -> tuple[int, ...]:
         """Return the strictly active inequality indices.
 
@@ -4269,6 +4367,8 @@ class OperatorSolutionMap:
         """
         return self.classification.active if self.classification else ()
 
+    @_equation("EQ-IMPL-KKT-001")
+    @_equation("EQ-IMPL-KKT-009")
     def jvp(self, direction: Sequence[float]) -> SolutionTangent:
         """Return ``(dx, dlambda, dnu)`` along a parameter direction.
 
@@ -4315,6 +4415,8 @@ class OperatorSolutionMap:
             cert,
         )
 
+    @_equation("EQ-IMPL-KKT-002")
+    @_equation("EQ-IMPL-KKT-009")
     def vjp(
         self,
         goal_x: Sequence[float],
@@ -4386,6 +4488,8 @@ class OperatorSolutionMap:
         cert = replace(self.certificate, adjoint_residual=scaled)
         return SolutionAdjoint(_CONVERGED, "", z, gradient, cert)
 
+    @_equation("EQ-IMPL-KKT-004")
+    @_equation("EQ-IMPL-KKT-009")
     def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
         """Check ``<w, J d> = <J' w, d>`` with one tangent and one adjoint solve.
 
@@ -4425,6 +4529,8 @@ class OperatorSolutionMap:
             _CONVERGED if diff <= tol else "breakdown", left, right, diff, tol
         )
 
+    @_equation("EQ-IMPL-KKT-007")
+    @_equation("EQ-IMPL-KKT-009")
     def newton_correction(self, residual: Sequence[float]) -> Vector | None:
         """Return ``K^-1 residual`` by Krylov, counted as an auxiliary solve.
 
@@ -4449,6 +4555,7 @@ class OperatorSolutionMap:
             return None
         return z
 
+    @_equation("EQ-IMPL-KKT-009")
     def _refuse_with(self, status: str, reason: str) -> OperatorSolutionMap:
         """Turn this map into a refused one, keeping the evidence gathered.
 
@@ -4469,6 +4576,7 @@ class OperatorSolutionMap:
         return self
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _unit_random(size: int, rng: random.Random) -> list[float]:
     """Return a random vector of 2-norm one.
 
@@ -4488,6 +4596,7 @@ def _unit_random(size: int, rng: random.Random) -> list[float]:
     return [t / norm for t in v]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _two_norm(values: Sequence[float]) -> float:
     """Return the Euclidean norm.
 
@@ -4504,6 +4613,8 @@ def _two_norm(values: Sequence[float]) -> float:
     return math.hypot(*values) if values else 0.0
 
 
+@_equation("EQ-IMPL-KKT-009")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _two_norm_estimate(operator: Any, rng: random.Random, steps: int = 8) -> float:
     """Return a lower bound of ``|J|_2`` from power iteration on ``J'J``.
 
@@ -4544,6 +4655,8 @@ def _two_norm_estimate(operator: Any, rng: random.Random, steps: int = 8) -> flo
     return 0.0
 
 
+@_equation("EQ-IMPL-KKT-009")
+@_equation("EQ-LINALG-KRY-002")
 def _extreme_singular_probe(
     kkt: Any, steps: int, seed: int
 ) -> tuple[float, float, int]:
@@ -4582,6 +4695,11 @@ def _extreme_singular_probe(
     return max(bounds), min(bounds), run.steps
 
 
+@_equation("EQ-IMPL-KKT-001")
+@_equation("EQ-IMPL-KKT-003")
+@_equation("EQ-IMPL-KKT-005")
+@_equation("EQ-IMPL-KKT-007")
+@_equation("EQ-IMPL-KKT-009")
 def operator_kkt_solution_map(
     problem: OperatorKKTProblem,
     point: KKTPoint,

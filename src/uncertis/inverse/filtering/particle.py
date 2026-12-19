@@ -17,6 +17,8 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering.kalman import Observation, _observation_vector
@@ -103,6 +105,8 @@ class ParticleFilterResult:
     degenerate_steps: tuple[int, ...] = ()
 
     @property
+    @_equation("EQ-FILT-PF-001")
+    @_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
     def log_likelihood(self) -> float:
         """Return the particle estimate of ``log p(y_1:T)``.
 
@@ -119,6 +123,7 @@ class ParticleFilterResult:
         return math.fsum(self.log_likelihood_terms)
 
 
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _normalized(weights: Sequence[float]) -> tuple[float, ...]:
     """Validate non-negative weights and normalize them to sum to one.
 
@@ -149,6 +154,8 @@ def _normalized(weights: Sequence[float]) -> tuple[float, ...]:
     return tuple(value / total for value in values)
 
 
+@_equation("EQ-FILT-PF-002")
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def effective_sample_size(weights: Sequence[float]) -> float:
     """Return the effective sample size ``1 / sum_i w_i^2``.
 
@@ -172,6 +179,9 @@ def effective_sample_size(weights: Sequence[float]) -> float:
     return 1.0 / math.fsum(value * value for value in normalized)
 
 
+@_equation("EQ-FILT-PF-003")
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
+@_source("REF-KITAGAWA-1996", where=None, relation="background")
 def systematic_resample(weights: Sequence[float], offset: float) -> tuple[int, ...]:
     """Return ancestor indices by systematic resampling.
 
@@ -214,6 +224,7 @@ def systematic_resample(weights: Sequence[float], offset: float) -> tuple[int, .
     return tuple(indices)
 
 
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _weighted_moments(
     particles: Sequence[Vector], weights: Sequence[float]
 ) -> tuple[Vector, Matrix]:
@@ -248,6 +259,22 @@ def _weighted_moments(
     return mean, covariance
 
 
+@_equation("EQ-FILT-BAYES-001")
+@_equation("EQ-FILT-PF-001")
+@_equation("EQ-FILT-PF-002")
+@_equation("EQ-FILT-PF-003")
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
+@_source("REF-GORDON-SALMOND-SMITH-1993", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 7.4, Eq. (7.27) and Algorithm 7.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the bootstrap proposal and likelihood weights, and defines the "
+        "adaptive effective-sample-size criterion for SIR."
+    ),
+)
 def bootstrap_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],

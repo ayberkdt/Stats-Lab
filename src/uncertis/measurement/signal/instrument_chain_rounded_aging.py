@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain_estimation import (
     _invert,
@@ -77,6 +78,7 @@ _NAMES = ("s0", "rate", "sd")
 _FLOOR = 1e-300
 
 
+@_equation("EQ-MEAS-INST-042")
 def _pdf(z: float) -> float:
     """Return the standard normal density.
 
@@ -93,6 +95,7 @@ def _pdf(z: float) -> float:
     return _INV_SQRT_2PI * math.exp(-0.5 * z * z)
 
 
+@_equation("EQ-MEAS-INST-042")
 def _record(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -136,6 +139,7 @@ def _record(
 # ------------------------------------------------------------ interval law
 
 
+@_equation("EQ-MEAS-INST-042")
 def rounded_aging_log_likelihood(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -180,6 +184,7 @@ def rounded_aging_log_likelihood(
     return total
 
 
+@_equation("EQ-MEAS-INST-042")
 def rounded_aging_derivatives(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -280,6 +285,8 @@ class AgingLeastSquares:
     count: int
 
 
+@_equation("EQ-MEAS-INST-022")
+@_equation("EQ-MEAS-INST-043")
 def least_squares_aging(
     times: Sequence[float], inputs: Sequence[float], readings: Sequence[float]
 ) -> AgingLeastSquares:
@@ -376,6 +383,7 @@ class RoundedAgingFit:
     count: int
 
 
+@_equation("EQ-MEAS-INST-043")
 def _solve_ridge(matrix: list[list[float]], rhs: list[float]) -> list[float]:
     """Solve ``(-H + lambda I) d = g`` with the smallest tried ridge.
 
@@ -406,6 +414,8 @@ def _solve_ridge(matrix: list[list[float]], rhs: list[float]) -> list[float]:
     return list(lu_solve(tuple(tuple(r) for r in matrix), tuple(rhs)))
 
 
+@_equation("EQ-MEAS-INST-042")
+@_equation("EQ-MEAS-INST-043")
 def fit_rounded_aging(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -602,6 +612,7 @@ class RoundedAgingStudy:
     failures: int
 
 
+@_equation("EQ-MEAS-INST-044")
 def rounded_aging_study(
     times: Sequence[float],
     inputs: Sequence[float],

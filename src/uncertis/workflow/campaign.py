@@ -62,6 +62,8 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, NoReturn, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import resolve_stream
 from uncertis.engineering.risk import (
     decide_conformity,
@@ -283,6 +285,11 @@ class CampaignIntegrityError(CampaignError):
     """
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def canonical_json(value: object) -> str:
     """Return compact JSON with sorted keys, the text that is hashed.
 
@@ -301,6 +308,11 @@ def canonical_json(value: object) -> str:
     )
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def sha256_text(text: str) -> str:
     """Return the SHA-256 digest of UTF-8 text.
 
@@ -317,6 +329,11 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _refuse_other_fields(
     mapping: Mapping[str, Any], fields: tuple[str, ...], what: str
 ) -> None:
@@ -365,6 +382,11 @@ class ModelReference:
     version: str
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, str]:
         """Return the reference as a JSON-safe mapping.
 
@@ -387,6 +409,11 @@ class ModelRegistry:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __init__(self) -> None:
         """Create an empty registry.
 
@@ -396,6 +423,11 @@ class ModelRegistry:
         """
         self._models: dict[tuple[str, str], Callable[..., object]] = {}
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def register(
         self,
         identifier: str,
@@ -429,6 +461,11 @@ class ModelRegistry:
         self._models[key] = model
         return ModelReference(identifier, version, description)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __contains__(self, reference: object) -> bool:
         """Return whether a reference resolves.
 
@@ -441,6 +478,11 @@ class ModelRegistry:
             and (reference.identifier, reference.version) in self._models
         )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def resolve(self, reference: ModelReference) -> Callable[..., object]:
         """Return the callable of a reference.
 
@@ -530,6 +572,11 @@ class CampaignEvent:
     previous_sha256: str
     event_sha256: str
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, Any]:
         """Return the event as a JSON-safe mapping.
 
@@ -548,6 +595,11 @@ class CampaignEvent:
         }
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _event_hash(
     sequence: int,
     kind: str,
@@ -642,6 +694,8 @@ class CampaignLedger:
     child_seeds: Mapping[str, int] = field(default_factory=dict)
 
 
+@_equation("EQ-MEAS-CAL-001")
+@_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
 def _fit_from_dict(data: Mapping[str, Any]) -> StraightLineFit:
     """Rebuild a fit from its stored coefficients.
 
@@ -690,6 +744,8 @@ def _fit_from_dict(data: Mapping[str, Any]) -> StraightLineFit:
     )
 
 
+@_equation("EQ-MEAS-CAL-001")
+@_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
 def _fit_to_dict(fit: StraightLineFit) -> dict[str, Any]:
     """Return a fit as a JSON-safe mapping at full precision.
 
@@ -765,6 +821,12 @@ class ExperimentCampaign:
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __init__(
         self,
         name: str,
@@ -831,6 +893,11 @@ class ExperimentCampaign:
 
     # ------------------------------------------------------------ derived
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _reset_derived(self) -> None:
         """Clear every piece of state that is replayed from the events.
 
@@ -867,6 +934,11 @@ class ExperimentCampaign:
         self._closing: dict[str, Any] | None = None
         self._history: list[dict[str, Any]] = []
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _apply(self, event: CampaignEvent) -> None:
         """Update the derived state from one event (live and on resume).
 
@@ -941,6 +1013,7 @@ class ExperimentCampaign:
             }
         )
 
+    @_source("REF-JCGM-200-2012", where=None, relation="background")
     def _apply_ingest(self, p: Mapping[str, Any]) -> None:
         """Record the observations, roles, units and cost of one batch.
 
@@ -968,6 +1041,11 @@ class ExperimentCampaign:
     # ----------------------------------------------------------- plumbing
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def state(self) -> CampaignState:
         """Return the current state.
 
@@ -978,6 +1056,11 @@ class ExperimentCampaign:
         return self._state
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def events(self) -> tuple[CampaignEvent, ...]:
         """Return the append-only record.
 
@@ -988,6 +1071,11 @@ class ExperimentCampaign:
         return tuple(self._events)
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def head_sha256(self) -> str:
         """Return the hash of the last event.
 
@@ -997,6 +1085,11 @@ class ExperimentCampaign:
         """
         return self._events[-1].event_sha256
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def model(self, role: str) -> Callable[..., object]:
         """Return the callable registered for a model role.
 
@@ -1018,6 +1111,11 @@ class ExperimentCampaign:
             raise CampaignInputError(f"model {role!r} cannot be resolved")
         return self.registry.resolve(self._models[role])
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _commit(
         self,
         kind: str,
@@ -1064,6 +1162,11 @@ class ExperimentCampaign:
         self._apply(event)
         return event
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _require(self, kind: str, allowed: Sequence[CampaignState]) -> None:
         """Refuse a call that the current state does not allow.
 
@@ -1083,6 +1186,11 @@ class ExperimentCampaign:
                 f"{kind} is not allowed in state {self._state.value!r}"
             )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _block(self, attempted: str, reason: str, *, budget: bool = False) -> NoReturn:
         """Record a refusal for an invalid input and raise.
 
@@ -1109,6 +1217,7 @@ class ExperimentCampaign:
         )
         raise (CampaignBudgetError if budget else CampaignInputError)(reason)
 
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def child_seed(self, label: str) -> int:
         """Return the seed of the named child stream of the root seed.
 
@@ -1128,6 +1237,11 @@ class ExperimentCampaign:
 
     # ---------------------------------------------------------- the ledger
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def ledger(self) -> CampaignLedger:
         """Return the counts and costs derived from the record.
 
@@ -1162,6 +1276,11 @@ class ExperimentCampaign:
             child_seeds=dict(self._seeds),
         )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _current_version(self) -> int:
         """Return the number of the current protocol version (0 before one).
 
@@ -1171,6 +1290,7 @@ class ExperimentCampaign:
         """
         return int(self._protocols[-1]["version"]) if self._protocols else 0
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def plans(self) -> tuple[Mapping[str, Any], ...]:
         """Return every issued plan, superseded ones included.
 
@@ -1180,6 +1300,11 @@ class ExperimentCampaign:
         """
         return tuple(self._plans.values())
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def plan_status(self, plan_id: str) -> str:
         """Return whether a plan was performed, judged by ingested data only.
 
@@ -1203,6 +1328,11 @@ class ExperimentCampaign:
             return "not performed"
         return "performed" if done == len(runs) else "partially performed"
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def run_role(self, run_id: str) -> str | None:
         """Return the current role of an ingested run.
 
@@ -1219,6 +1349,7 @@ class ExperimentCampaign:
         return self._roles.get(run_id)
 
     @property
+    @_source("REF-JCGM-200-2012", where=None, relation="background")
     def observations(self) -> tuple[Observation, ...]:
         """Return every ingested record, in ingestion order.
 
@@ -1229,6 +1360,7 @@ class ExperimentCampaign:
         return tuple(self._observations)
 
     @property
+    @_equation("EQ-MEAS-CAL-001")
     def fit(self) -> StraightLineFit | None:
         """Return the primary calibration line, or ``None``.
 
@@ -1240,6 +1372,11 @@ class ExperimentCampaign:
             return None
         return _fit_from_dict(self._fits[self._primary]["fit"])
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def result(self, kind: str) -> Any:
         """Return the latest stored result of a stage.
 
@@ -1273,6 +1410,7 @@ class ExperimentCampaign:
         }
         return table[kind]
 
+    @_equation("EQ-MEAS-CAL-001")
     def fit_by_method(self, method: str) -> Mapping[str, Any] | None:
         """Return the stored calibration of one method, primary or not.
 
@@ -1290,6 +1428,8 @@ class ExperimentCampaign:
 
     # -------------------------------------------------------------- stages
 
+    @_equation("EQ-MEAS-PLAN-002")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def assess_feasibility(
         self, *, sigma: float, shared_u: float, targets: Sequence[float]
     ) -> dict[str, Any]:
@@ -1344,6 +1484,12 @@ class ExperimentCampaign:
         self._commit("feasibility", payload, _S.FEASIBILITY_ASSESSED)
         return payload
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def register_protocol(
         self, *, approved_by: str, description: str
     ) -> dict[str, Any]:
@@ -1378,6 +1524,11 @@ class ExperimentCampaign:
         self._commit("protocol", payload, _S.PROTOCOL_REGISTERED)
         return payload
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def amend_protocol(
         self, *, approved_by: str, reason: str, description: str = ""
     ) -> dict[str, Any]:
@@ -1428,6 +1579,8 @@ class ExperimentCampaign:
         self._commit("amend", payload, _S.PROTOCOL_REGISTERED)
         return payload
 
+    @_equation("EQ-STAT-007")
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def issue_plan(
         self,
         levels: Sequence[float],
@@ -1557,6 +1710,12 @@ class ExperimentCampaign:
         self._commit("plan", payload, _S.PLAN_ISSUED)
         return payload
 
+    @_source("REF-JCGM-200-2012", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def ingest(
         self,
         raw_csv: str,
@@ -1605,6 +1764,12 @@ class ExperimentCampaign:
             dataset=None,
         )
 
+    @_source("REF-JCGM-200-2012", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _ingest_text(
         self,
         raw_csv: str,
@@ -1718,6 +1883,13 @@ class ExperimentCampaign:
         self._commit("ingest", payload, _S.DATA_INGESTED)
         return {k: v for k, v in payload.items() if k != "raw_csv"}
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def ingest_manifest(
         self,
         manifest: DatasetManifest,
@@ -1823,6 +1995,8 @@ class ExperimentCampaign:
             ),
         )
 
+    @_equation("EQ-MEAS-TRC-001")
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
     def review_quality(
         self,
         policy: QCPolicy,
@@ -1940,6 +2114,7 @@ class ExperimentCampaign:
         self._commit("qc", payload, _S.QC_REVIEWED)
         return payload
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def _usable(
         self, role: str, run_ids: Sequence[str] | None = None
     ) -> list[Observation]:
@@ -1965,6 +2140,12 @@ class ExperimentCampaign:
             and (wanted is None or o.record.run_id in wanted)
         ]
 
+    @_equation("EQ-MEAS-CAL-001")
+    @_equation("EQ-MEAS-CAL-003")
+    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
+    @_source(
+        "REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background"
+    )
     def calibrate(
         self,
         *,
@@ -2076,6 +2257,9 @@ class ExperimentCampaign:
         self._commit("calibrate", payload, _S.INFERENCE_COMPLETE)
         return payload
 
+    @_equation("EQ-MEAS-CAL-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
+    @_source("REF-JCGM-101-2008", where=None, relation="background")
     def infer(
         self,
         *,
@@ -2171,6 +2355,10 @@ class ExperimentCampaign:
         self._commit("infer", payload, self._state)
         return payload
 
+    @_equation("EQ-BAYES-NIG-001")
+    @_equation("EQ-WF-CAMPAIGN-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 14.2", relation="background")
+    @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def infer_bayesian(
         self,
         *,
@@ -2252,6 +2440,9 @@ class ExperimentCampaign:
         self._commit("bayes", payload)
         return payload
 
+    @_equation("EQ-BAYES-NIG-001")
+    @_equation("EQ-MEAS-CAL-001")
+    @_equation("EQ-WF-CAMPAIGN-001")
     def _bayes_posterior(self, inputs: Mapping[str, Any]) -> dict[str, Any]:
         """Compute the posterior of the calibration line from stored inputs.
 
@@ -2351,6 +2542,10 @@ class ExperimentCampaign:
             },
         }
 
+    @_equation("EQ-MEAS-DES-014")
+    @_equation("EQ-OED-EIG-LIN-001")
+    @_equation("EQ-WF-CAMPAIGN-002")
+    @_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
     def search_design(
         self,
         *,
@@ -2432,6 +2627,9 @@ class ExperimentCampaign:
         self._commit("design_search", payload)
         return payload
 
+    @_equation("EQ-MEAS-DES-014")
+    @_equation("EQ-OED-EIG-LIN-001")
+    @_equation("EQ-WF-CAMPAIGN-002")
     def _search_ranking(self, inputs: Mapping[str, Any]) -> dict[str, Any]:
         """Score and rank the candidate levels of a design search.
 
@@ -2567,6 +2765,9 @@ class ExperimentCampaign:
             ),
         }
 
+    @_equation("EQ-MEAS-CAL-004")
+    @_equation("EQ-MEAS-HOLD-001")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
     def validate(
         self,
         *,
@@ -2666,6 +2867,8 @@ class ExperimentCampaign:
         self._commit("validate", payload, _S.VALIDATION_EVALUATED)
         return payload
 
+    @_equation("EQ-MEAS-CONF-001")
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
     def assess_conformity(
         self,
         *,
@@ -2750,6 +2953,12 @@ class ExperimentCampaign:
         self._commit("conformity", payload, _S.VALIDATION_EVALUATED)
         return payload
 
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def record_decision(self, *, decided_by: str, text: str) -> dict[str, Any]:
         """Record the decision a named person took on the evidence.
 
@@ -2787,6 +2996,10 @@ class ExperimentCampaign:
         self._commit("decision", payload, _S.DECISION_RECORDED)
         return payload
 
+    @_equation("EQ-MEAS-DES-001")
+    @_equation("EQ-MEAS-VOI-001")
+    @_equation("EQ-MEAS-VOI-002")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
     def propose_next(
         self,
         *,
@@ -2894,6 +3107,11 @@ class ExperimentCampaign:
 
     # ----------------------------------------------- ledger and exceptions
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def charge(
         self, *, cost: float = 0.0, evaluations: int = 0, label: str = ""
     ) -> None:
@@ -2936,6 +3154,12 @@ class ExperimentCampaign:
             },
         )
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def reclassify(
         self, run_ids: Sequence[str], *, to: str, reason: str
     ) -> dict[str, Any]:
@@ -2988,6 +3212,11 @@ class ExperimentCampaign:
         self._commit("reclassify", payload, _S.QC_REVIEWED)
         return payload
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def fail(self, stage: str, reason: str) -> None:
         """Record a failed attempt of a stage.
 
@@ -3015,6 +3244,11 @@ class ExperimentCampaign:
             _S.FAILED,
         )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def retry(self) -> None:
         """Return from ``failed`` to the state the failed attempt started in.
 
@@ -3030,6 +3264,11 @@ class ExperimentCampaign:
             self._failed_from,
         )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def declare_incomplete(self, reason: str) -> None:
         """Declare that planned data will not all arrive.
 
@@ -3050,6 +3289,11 @@ class ExperimentCampaign:
             self._block("declare_incomplete", "a reason is required")
         self._commit("incomplete", {"reason": reason, "summary": reason}, _S.INCOMPLETE)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def close(self, reason: str) -> None:
         """Close the campaign.
 
@@ -3071,6 +3315,11 @@ class ExperimentCampaign:
             self._block("close", "a reason is required")
         self._commit("close", {"reason": reason, "summary": reason}, _S.CLOSED)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def abort(self, reason: str, *, by: str) -> None:
         """Abort the campaign; the record stays.
 
@@ -3094,6 +3343,11 @@ class ExperimentCampaign:
 
     # ---------------------------------------------------------- persistence
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def evidence_sha256(self) -> str:
         """Return the hash of the evidence: plans, data and reclassifications.
 
@@ -3112,6 +3366,11 @@ class ExperimentCampaign:
         ]
         return sha256_text(canonical_json(items))
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, Any]:
         """Return the whole record as a JSON-safe mapping.
 
@@ -3133,6 +3392,11 @@ class ExperimentCampaign:
             "events": [e.to_dict() for e in self._events],
         }
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_json(self) -> str:
         """Return the record as deterministic JSON (sorted keys, indent 2).
 
@@ -3147,6 +3411,11 @@ class ExperimentCampaign:
             + "\n"
         )
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def export_record(self, path: str | Path) -> Path:
         """Write :meth:`to_json` to a file.
 
@@ -3165,6 +3434,11 @@ class ExperimentCampaign:
         target.write_text(self.to_json(), encoding="utf-8", newline="\n")
         return target
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def export_report(self, path: str | Path) -> Path:
         """Write :meth:`to_markdown` to a file.
 
@@ -3184,6 +3458,11 @@ class ExperimentCampaign:
         return target
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def from_json(
         cls, text: str, *, registry: ModelRegistry | None = None
     ) -> ExperimentCampaign:
@@ -3259,6 +3538,11 @@ class ExperimentCampaign:
             raise CampaignIntegrityError("saved state differs from the replayed state")
         return campaign
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _replay(self, entry: Mapping[str, Any]) -> None:
         """Verify one saved event and apply it.
 
@@ -3327,6 +3611,7 @@ class ExperimentCampaign:
         self._events.append(event)
         self._apply(event)
 
+    @_equation("EQ-WF-CAMPAIGN-003")
     def _verify_derived(self, event: CampaignEvent) -> None:
         """Recompute a Bayesian or design-search event from its stored inputs.
 
@@ -3360,6 +3645,12 @@ class ExperimentCampaign:
 
     # --------------------------------------------------------------- report
 
+    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_markdown(self) -> str:
         """Return the campaign report as Markdown.
 
@@ -3451,6 +3742,7 @@ class ExperimentCampaign:
         ]
         return "\n".join(lines)
 
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
     def _findings(self) -> list[str]:
         """Return the unfavourable or open items, as sentences.
 
@@ -3489,6 +3781,7 @@ class ExperimentCampaign:
             out.append(f"{self._closing['kind']}: {self._closing['reason']}")
         return out
 
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
     def _qc_lines(self) -> list[str]:
         """Return the quality-review and equipment section.
 
@@ -3520,6 +3813,7 @@ class ExperimentCampaign:
             lines += [f"  - {p}" for p in cert["problems"]]
         return [*lines, ""]
 
+    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
     def _fit_lines(self, unit: str, ref_unit: str) -> list[str]:
         """Return the calibration section with coefficients and residuals.
 
@@ -3564,6 +3858,7 @@ class ExperimentCampaign:
                 lines.append(f"- {name}: n = {len(values)}, mean {mean:+.3g} {unit}")
         return [*lines, ""]
 
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
     def _result_lines(self, ref_unit: str) -> list[str]:
         """Return the inference, validation, decision and proposal sections.
 
@@ -3635,6 +3930,8 @@ class ExperimentCampaign:
             ]
         return lines
 
+    @_equation("EQ-WF-CAMPAIGN-001")
+    @_equation("EQ-WF-CAMPAIGN-002")
     def _bayes_lines(self) -> list[str]:
         """Return the Bayesian posterior and design-search sections.
 
@@ -3707,6 +4004,8 @@ class ExperimentCampaign:
             lines += ["", f"Chosen: **{choice}**.", ""]
         return lines
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def _source_lines(self) -> list[str]:
         """Return the source table and covariance of the observation model.
 
@@ -3734,6 +4033,7 @@ class ExperimentCampaign:
         return [*lines, ""]
 
 
+@_equation("EQ-WF-CAMPAIGN-003")
 def _same_numbers(a: Any, b: Any) -> bool:
     """Return whether two JSON-like values agree to a relative ``1e-9``.
 
@@ -3762,6 +4062,7 @@ def _same_numbers(a: Any, b: Any) -> bool:
     return bool(a == b)
 
 
+@_equation("EQ-STAT-007")
 def _pearson(a: Sequence[float], b: Sequence[float]) -> float:
     """Return the Pearson correlation of two equal-length sequences.
 

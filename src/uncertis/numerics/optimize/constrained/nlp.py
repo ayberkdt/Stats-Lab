@@ -81,6 +81,8 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 from uncertis.numerics.optimize.results import OptimizationResult
 
@@ -137,6 +139,7 @@ class BudgetExhaustedError(Exception):
     """
 
 
+@_equation("EQ-OPT-NLP-001")
 def _positive_vector(values: Sequence[float] | None, size: int, name: str) -> Vector:
     """Return validated positive finite scales (ones when ``values`` is None).
 
@@ -194,6 +197,7 @@ class ConstraintBlock:
     linear: bool = False
     name: str = ""
 
+    @_equation("EQ-OPT-NLP-001")
     def __post_init__(self) -> None:
         """Validate the declaration.
 
@@ -254,6 +258,7 @@ class NonlinearProblem:
     max_evaluations: int | None = None
     name: str = ""
 
+    @_equation("EQ-OPT-NLP-001")
     def __post_init__(self) -> None:
         """Validate and normalise the declaration.
 
@@ -303,6 +308,7 @@ class NonlinearProblem:
             raise ValueError("max_evaluations must be a positive integer or None")
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def equality_size(self) -> int:
         """Return the number of equality rows ``m``.
 
@@ -313,6 +319,7 @@ class NonlinearProblem:
         return 0 if self.equality is None else self.equality.size
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def inequality_size(self) -> int:
         """Return the number of user inequality rows ``p`` (bounds excluded).
 
@@ -323,6 +330,7 @@ class NonlinearProblem:
         return 0 if self.inequality is None else self.inequality.size
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def has_exact_hessian(self) -> bool:
         """Return whether every callback of the exact Lagrangian Hessian exists.
 
@@ -336,6 +344,7 @@ class NonlinearProblem:
             and (self.inequality is None or self.inequality.hessian is not None)
         )
 
+    @_equation("EQ-OPT-NLP-001")
     def lagrangian_hessian(
         self,
         x: Sequence[float],
@@ -426,6 +435,7 @@ class EvaluationCounts:
     failures: int = 0
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def total(self) -> int:
         """Return the number of evaluations that count against a budget.
 
@@ -444,6 +454,7 @@ class EvaluationCounts:
         )
 
 
+@_equation("EQ-OPT-NLP-001")
 def _finite_vector(values: Sequence[float], size: int, what: str) -> Vector:
     """Return ``values`` as a finite float tuple of the given size.
 
@@ -478,6 +489,7 @@ class CountedProblem:
 
     """
 
+    @_equation("EQ-OPT-NLP-001")
     def __init__(self, problem: NonlinearProblem) -> None:
         """Wrap ``problem`` with fresh counters.
 
@@ -509,6 +521,7 @@ class CountedProblem:
         }
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def counts(self) -> EvaluationCounts:
         """Return the counts so far.
 
@@ -518,6 +531,7 @@ class CountedProblem:
         """
         return EvaluationCounts(**self._counts)
 
+    @_equation("EQ-OPT-NLP-001")
     def _tick(self, kind: str, amount: int = 1) -> None:
         """Count one evaluation and enforce the budget.
 
@@ -533,6 +547,7 @@ class CountedProblem:
             raise BudgetExhaustedError("evaluation budget exhausted")
         self._counts[kind] += amount
 
+    @_equation("EQ-OPT-NLP-001")
     def _guard(
         self, kind: str, call: Callable[[], Sequence[float]], size: int
     ) -> Vector:
@@ -554,6 +569,7 @@ class CountedProblem:
             self._counts["failures"] += 1
             raise NLPEvaluationError(str(error)) from error
 
+    @_equation("EQ-OPT-NLP-001")
     def objective(self, x: Vector) -> float:
         """Return ``f(x)``.
 
@@ -567,6 +583,7 @@ class CountedProblem:
         problem = self.problem
         return self._guard("objective", lambda: (problem.objective(x),), 1)[0]
 
+    @_equation("EQ-OPT-NLP-001")
     def gradient(self, x: Vector) -> Vector:
         """Return ``grad f(x)``.
 
@@ -579,6 +596,7 @@ class CountedProblem:
         """
         return self._guard("gradient", lambda: self.problem.gradient(x), self.n)
 
+    @_equation("EQ-OPT-NLP-001")
     def equality_values(self, x: Vector) -> Vector:
         """Return ``c(x)`` (empty without an equality block).
 
@@ -594,6 +612,7 @@ class CountedProblem:
             return ()
         return self._guard("equality", lambda: block.value(x), block.size)
 
+    @_equation("EQ-OPT-NLP-001")
     def inequality_values(self, x: Vector) -> Vector:
         """Return the stacked ``[g(x); x - u; l - x]`` (bound rows last).
 
@@ -614,6 +633,7 @@ class CountedProblem:
         lo = tuple(problem.lower[j] - x[j] for j in self.lower_index)
         return (*user, *up, *lo)
 
+    @_equation("EQ-OPT-NLP-001")
     def _dense(self, block: ConstraintBlock, x: Vector) -> Matrix:
         """Return the dense Jacobian of a block from its callbacks.
 
@@ -662,6 +682,7 @@ class CountedProblem:
             self._counts["failures"] += 1
             raise NLPEvaluationError(str(error)) from error
 
+    @_equation("EQ-OPT-NLP-001")
     def equality_jacobian(self, x: Vector) -> Matrix:
         """Return ``Jc(x)`` (an empty tuple without an equality block).
 
@@ -675,6 +696,7 @@ class CountedProblem:
         block = self.problem.equality
         return () if block is None else self._dense(block, x)
 
+    @_equation("EQ-OPT-NLP-001")
     def inequality_jacobian(self, x: Vector) -> Matrix:
         """Return the stacked Jacobian of ``[g; x - u; l - x]``.
 
@@ -696,6 +718,7 @@ class CountedProblem:
             rows.append(tuple(-1.0 if i == j else 0.0 for i in range(n)))
         return tuple(rows)
 
+    @_equation("EQ-OPT-NLP-001")
     def lagrangian_hessian(
         self, x: Vector, equality: Vector, inequality_user: Vector
     ) -> Matrix:
@@ -774,6 +797,7 @@ class NLPKKTResidual:
     scaled_stationarity_relative: float = 0.0
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def max_scaled(self) -> float:
         """Return the largest scaled component (``nan`` if any is ``nan``).
 
@@ -794,6 +818,7 @@ class NLPKKTResidual:
         return max(parts)
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def max_unscaled(self) -> float:
         """Return the largest unscaled component.
 
@@ -810,6 +835,7 @@ class NLPKKTResidual:
         )
 
 
+@_equation("EQ-OPT-NLP-001")
 def _kkt_from_data(
     *,
     n: int,
@@ -915,6 +941,7 @@ def _kkt_from_data(
     )
 
 
+@_equation("EQ-OPT-NLP-001")
 def _constraint_scales(problem: NonlinearProblem) -> tuple[Vector, Vector]:
     """Return the scales ``t_i`` of the equality rows and of the stacked rows.
 
@@ -934,6 +961,7 @@ def _constraint_scales(problem: NonlinearProblem) -> tuple[Vector, Vector]:
     return eq, (*user, *bounds)
 
 
+@_equation("EQ-OPT-NLP-001")
 def nlp_kkt_residual(
     problem: NonlinearProblem,
     x: Sequence[float],
@@ -1061,6 +1089,17 @@ class DerivativeCheck:
     ok: bool
 
 
+@_equation("EQ-OPT-NLP-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.7)-(8.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives centered differences and derivative approximations. The "
+        "simultaneous problem-wide tolerance report is local."
+    ),
+)
 def check_problem_derivatives(
     problem: NonlinearProblem,
     x: Sequence[float],

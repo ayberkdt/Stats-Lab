@@ -36,6 +36,8 @@ from dataclasses import dataclass
 from statistics import NormalDist, median
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import StudentT
 
@@ -58,6 +60,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-PT-003")
 def _normal_quantile(probability: float) -> float:
     """Return the standard normal quantile.
 
@@ -74,6 +77,7 @@ def _normal_quantile(probability: float) -> float:
     return NormalDist().inv_cdf(probability)
 
 
+@_source("REF-LIN-1989", where=None, relation="background")
 def _common_unit_scaled(
     xs: list[float], ys: list[float]
 ) -> tuple[list[float], list[float]]:
@@ -142,6 +146,8 @@ class AlgorithmAResult:
     winsorized: int
 
 
+@_equation("EQ-MEAS-PT-001")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def robust_algorithm_a(
     values: Sequence[float],
     *,
@@ -266,6 +272,7 @@ class PerformanceScore:
     action: float
 
 
+@_equation("EQ-MEAS-PT-002")
 def classify_score(
     score: float, *, warning: float = 2.0, action: float = 3.0
 ) -> Decision:
@@ -299,6 +306,7 @@ def classify_score(
     return "questionable"
 
 
+@_equation("EQ-MEAS-PT-002")
 def _score(
     statistic: str,
     numerator: float,
@@ -337,6 +345,8 @@ def _score(
     )
 
 
+@_equation("EQ-MEAS-PT-002")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def z_score(
     x: float,
     x_pt: float,
@@ -373,6 +383,8 @@ def z_score(
     return _score("z", d, s * s, warning, action)
 
 
+@_equation("EQ-MEAS-PT-002")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def z_prime_score(
     x: float,
     x_pt: float,
@@ -414,6 +426,8 @@ def z_prime_score(
     return _score("z'", d, s * s + u * u, warning, action)
 
 
+@_equation("EQ-MEAS-PT-002")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def zeta_score(
     x: float,
     u_x: float,
@@ -489,6 +503,10 @@ class ConcordanceInterval:
     level: float
 
 
+@_equation("EQ-MEAS-PT-003")
+@_source("REF-FISHER-1921", where=None, relation="background")
+@_source("REF-LIN-1989", where=None, relation="background")
+@_source("REF-LIN-2000", where=None, relation="background")
 def concordance_interval(
     a: Sequence[float], b: Sequence[float], *, level: float = 0.95
 ) -> ConcordanceInterval:
@@ -599,6 +617,8 @@ class GwetAc1:
     level: float
 
 
+@_equation("EQ-MEAS-PT-004")
+@_source("REF-GWET-2008", where=None, relation="background")
 def gwet_ac1(
     rater_a: Sequence[Hashable],
     rater_b: Sequence[Hashable],
@@ -700,6 +720,8 @@ class McDonaldOmega:
     items: int
 
 
+@_equation("EQ-MEAS-PT-005")
+@_source("REF-MCDONALD-1999", where=None, relation="background")
 def mcdonald_omega(
     loadings: Sequence[float],
     *,
@@ -813,6 +835,8 @@ class RepeatedBlandAltman:
     level: float
 
 
+@_equation("EQ-MEAS-PT-006")
+@_source("REF-BLAND-ALTMAN-2007", where=None, relation="background")
 def repeated_bland_altman(
     subjects: Sequence[tuple[Sequence[float], Sequence[float]]],
     *,

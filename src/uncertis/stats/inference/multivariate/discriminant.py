@@ -18,6 +18,8 @@ import math
 from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -39,6 +41,11 @@ __all__ = [
 ]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _labelled_rows(
     data: Iterable[Iterable[object]], labels: Iterable[Hashable]
 ) -> tuple[tuple[Vector, ...], tuple[Hashable, ...]]:
@@ -60,6 +67,11 @@ def _labelled_rows(
     return rows, tags
 
 
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 4.3",
+    relation="background",
+)
 def _classes_and_priors(
     tags: Sequence[Hashable], priors: Mapping[Hashable, float] | None
 ) -> tuple[tuple[Hashable, ...], Vector]:
@@ -87,6 +99,7 @@ def _classes_and_priors(
     return classes, values
 
 
+@_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
 def _class_moments(
     rows: Sequence[Vector], tags: Sequence[Hashable], cls: Hashable
 ) -> tuple[int, Vector, Matrix]:
@@ -107,6 +120,11 @@ def _class_moments(
     return n, mean, scatter
 
 
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 4.3",
+    relation="background",
+)
 def _softmax(scores: Sequence[float]) -> Vector:
     """Return ``exp(s_k) / sum_j exp(s_j)`` without overflow.
 
@@ -121,6 +139,11 @@ def _softmax(scores: Sequence[float]) -> Vector:
     return tuple(w / total for w in weights)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _new_rows(data: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     """Validate rows to be classified or projected.
 
@@ -133,6 +156,11 @@ def _new_rows(data: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_width(rows: Sequence[Vector], width: int) -> None:
     """Reject rows of the wrong dimension.
 
@@ -175,6 +203,12 @@ class LinearDiscriminant:
     directions: tuple[Vector, ...]
     discriminant_ratios: Vector
 
+    @_equation("EQ-MVA-005")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def decision_function(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Return the linear discriminant scores of each row.
 
@@ -194,6 +228,12 @@ class LinearDiscriminant:
             for row in rows
         )
 
+    @_equation("EQ-MVA-005")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def predict_proba(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Return posterior class probabilities, one row per point.
 
@@ -203,6 +243,12 @@ class LinearDiscriminant:
         """
         return tuple(_softmax(scores) for scores in self.decision_function(data))
 
+    @_equation("EQ-MVA-005")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def predict(self, data: Iterable[Iterable[object]]) -> tuple[Hashable, ...]:
         """Return the class of largest posterior probability.
 
@@ -215,6 +261,8 @@ class LinearDiscriminant:
             for scores in self.decision_function(data)
         )
 
+    @_equation("EQ-MVA-007")
+    @_source("REF-FISHER-1936", where=None, relation="background")
     def transform(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Project rows on the canonical discriminant directions.
 
@@ -233,6 +281,14 @@ class LinearDiscriminant:
         )
 
 
+@_equation("EQ-MVA-005")
+@_equation("EQ-MVA-007")
+@_source("REF-FISHER-1936", where=None, relation="background")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 4.3",
+    relation="background",
+)
 def fit_linear_discriminant(
     data: Iterable[Iterable[object]],
     labels: Iterable[Hashable],
@@ -356,6 +412,12 @@ class QuadraticDiscriminant:
     covariances: tuple[Matrix, ...]
     log_determinants: Vector
 
+    @_equation("EQ-MVA-006")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def decision_function(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Return the quadratic discriminant scores of each row.
 
@@ -385,6 +447,12 @@ class QuadraticDiscriminant:
             out.append(tuple(scores))
         return tuple(out)
 
+    @_equation("EQ-MVA-006")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def predict_proba(self, data: Iterable[Iterable[object]]) -> Matrix:
         """Return posterior class probabilities, one row per point.
 
@@ -394,6 +462,12 @@ class QuadraticDiscriminant:
         """
         return tuple(_softmax(scores) for scores in self.decision_function(data))
 
+    @_equation("EQ-MVA-006")
+    @_source(
+        "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+        where="Section 4.3",
+        relation="background",
+    )
     def predict(self, data: Iterable[Iterable[object]]) -> tuple[Hashable, ...]:
         """Return the class of largest posterior probability.
 
@@ -407,6 +481,12 @@ class QuadraticDiscriminant:
         )
 
 
+@_equation("EQ-MVA-006")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 4.3",
+    relation="background",
+)
 def fit_quadratic_discriminant(
     data: Iterable[Iterable[object]],
     labels: Iterable[Hashable],

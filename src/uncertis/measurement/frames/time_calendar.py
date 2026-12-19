@@ -34,6 +34,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.timescales import TimeStamp
 from uncertis.measurement.frames.leap_seconds import (
     IANA_LEAP_SECOND_TABLE,
@@ -94,6 +95,7 @@ class WeekDate:
     weekday: int
 
 
+@_equation("EQ-MEAS-TIME-040")
 def _weekday(day: date) -> int:
     """Return the day of the week, 1 for Monday to 7 for Sunday.
 
@@ -111,6 +113,7 @@ def _weekday(day: date) -> int:
     return (day.toordinal() - 1) % 7 + 1
 
 
+@_equation("EQ-MEAS-TIME-040")
 def iso_week_date(day: date) -> WeekDate:
     """Return the ISO 8601 week date of a calendar date.
 
@@ -142,6 +145,7 @@ def iso_week_date(day: date) -> WeekDate:
     return WeekDate(thursday.year, week, weekday)
 
 
+@_equation("EQ-MEAS-TIME-040")
 def weeks_in_iso_year(year: int) -> int:
     """Return the number of weeks, 52 or 53, of a week-numbering year.
 
@@ -161,6 +165,7 @@ def weeks_in_iso_year(year: int) -> int:
     return iso_week_date(date(year, 12, 28)).week
 
 
+@_equation("EQ-MEAS-TIME-040")
 def date_from_week(year: int, week: int, weekday: int) -> date:
     """Return the calendar date of an ISO 8601 week date.
 
@@ -193,6 +198,8 @@ def date_from_week(year: int, week: int, weekday: int) -> date:
         raise ValueError("the week date leaves the supported years") from error
 
 
+@_equation("EQ-MEAS-TIME-040")
+@_equation("EQ-MEAS-TIME-041")
 def format_iso8601_date(day: date, *, basic: bool = False, week: bool = False) -> str:
     """Write a calendar date, as a calendar date or as a week date.
 
@@ -218,6 +225,8 @@ def format_iso8601_date(day: date, *, basic: bool = False, week: bool = False) -
     return f"{day.year:04d}-{day.month:02d}-{day.day:02d}"
 
 
+@_equation("EQ-MEAS-TIME-040")
+@_equation("EQ-MEAS-TIME-041")
 def parse_iso8601_date(text: str) -> date:
     """Read a calendar date or a week date in the extended or basic layout.
 
@@ -251,6 +260,7 @@ def parse_iso8601_date(text: str) -> date:
     return date_from_week(int(match["wy"]), int(match["w"]), int(match["wd"]))
 
 
+@_equation("EQ-MEAS-TIME-041")
 def _offset_minutes(zone: str, text: str) -> int:
     """Convert an offset designator to signed minutes.
 
@@ -283,6 +293,7 @@ def _offset_minutes(zone: str, text: str) -> int:
     return -total if zone[0] == "-" else total
 
 
+@_equation("EQ-MEAS-TIME-042")
 def _shift_minutes(day: date, hour: int, minute: int, minutes: int) -> datetime:
     """Return the minute ``day hour:minute`` moved by ``minutes``.
 
@@ -340,6 +351,7 @@ class OffsetReading:
     fraction: float = 0.0
     offset_minutes: int = 0
 
+    @_equation("EQ-MEAS-TIME-042")
     def __post_init__(self) -> None:
         """Validate the ranges of the fields.
 
@@ -359,6 +371,8 @@ class OffsetReading:
         if not -1440 < self.offset_minutes < 1440:
             raise ValueError("the offset must be within one day of UTC")
 
+    @_equation("EQ-MEAS-TIME-012")
+    @_equation("EQ-MEAS-TIME-042")
     def to_utc(
         self, table: LeapSecondTable | None = IANA_LEAP_SECOND_TABLE
     ) -> UtcCalendar:
@@ -391,6 +405,7 @@ class OffsetReading:
         return calendar
 
     @classmethod
+    @_equation("EQ-MEAS-TIME-042")
     def from_utc(cls, calendar: UtcCalendar, offset_minutes: int) -> OffsetReading:
         """Express a UTC reading as the local reading of an offset.
 
@@ -417,6 +432,8 @@ class OffsetReading:
             offset_minutes,
         )
 
+    @_equation("EQ-MEAS-TIME-041")
+    @_equation("EQ-MEAS-TIME-042")
     def isoformat(self, *, basic: bool = False, week: bool = False) -> str:
         """Write the reading with its offset.
 
@@ -446,6 +463,9 @@ class OffsetReading:
         return text + f"{sign}{hours:02d}{sep}{minutes:02d}"
 
 
+@_equation("EQ-MEAS-TIME-040")
+@_equation("EQ-MEAS-TIME-041")
+@_equation("EQ-MEAS-TIME-042")
 def parse_iso8601(text: str) -> OffsetReading:
     """Read ``<date>T<time><offset>`` in the extended or the basic layout.
 
@@ -501,6 +521,8 @@ def parse_iso8601(text: str) -> OffsetReading:
     )
 
 
+@_equation("EQ-MEAS-TIME-012")
+@_equation("EQ-MEAS-TIME-042")
 def offset_text_to_tai(
     text: str, table: LeapSecondTable = IANA_LEAP_SECOND_TABLE
 ) -> TimeStamp:
@@ -523,6 +545,8 @@ def offset_text_to_tai(
     return utc_calendar_to_tai(parse_iso8601(text).to_utc(table), table)
 
 
+@_equation("EQ-MEAS-TIME-012")
+@_equation("EQ-MEAS-TIME-042")
 def tai_to_offset_text(
     stamp: TimeStamp,
     offset_minutes: int,

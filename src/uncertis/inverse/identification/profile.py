@@ -39,6 +39,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.identification._shared import real as _real
 from uncertis.numerics.linalg import (
@@ -125,6 +127,7 @@ class ProfileLikelihoodResult:
     improvement_tolerance: float
 
     @property
+    @_equation("EQ-INV-PROF-001")
     def grid(self) -> Vector:
         """Return the grid values of the target parameter.
 
@@ -138,6 +141,7 @@ class ProfileLikelihoodResult:
         return tuple(p.value for p in self.points)
 
     @property
+    @_equation("EQ-INV-PROF-001")
     def profile_values(self) -> Vector:
         """Return the profile negative log-likelihood per grid point.
 
@@ -217,6 +221,7 @@ class EstimabilityResult:
     tolerance: float
 
 
+@_equation("EQ-INV-PROF-001")
 def _invalid_to_inf(
     function: Callable[[Vector], float], counter: list[int]
 ) -> Callable[[Vector], float]:
@@ -244,6 +249,7 @@ def _invalid_to_inf(
     return wrapped
 
 
+@_equation("EQ-INV-PROF-001")
 def _bounds_vector(
     bound: Sequence[float | None] | None, size: int, name: str, fill: float
 ) -> tuple[float, ...]:
@@ -267,6 +273,20 @@ def _bounds_vector(
     return tuple(out)
 
 
+@_equation("EQ-INV-PROF-001")
+@_equation("EQ-INV-PROF-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the local unconstrained optimizer underlying profile "
+        "evaluations. The continuation directions and profile likelihood are "
+        "outside this attribution."
+    ),
+)
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def profile_likelihood(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -483,6 +503,9 @@ def profile_likelihood(
     )
 
 
+@_equation("EQ-INV-PROF-003")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def profile_interval(
     result: ProfileLikelihoodResult, level: float = 0.95
 ) -> ProfileInterval:
@@ -571,6 +594,7 @@ def profile_interval(
     )
 
 
+@_equation("EQ-INV-PROF-004")
 def _symmetric_matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a square, numerically symmetric matrix.
 
@@ -588,6 +612,18 @@ def _symmetric_matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return mat
 
 
+@_equation("EQ-INV-PROF-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The KKT and reduced-Hessian treatment does not identify this Schur "
+        "complement as the nuisance-corrected statistical information."
+    ),
+)
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def efficient_information(
     fisher: Sequence[Sequence[float]], target_indices: Sequence[int]
 ) -> Matrix:
@@ -656,6 +692,8 @@ def efficient_information(
     return sym
 
 
+@_equation("EQ-INV-PROF-005")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def delta_method_variance(
     gradient: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> float:
@@ -692,6 +730,18 @@ def delta_method_variance(
     return value
 
 
+@_equation("EQ-INV-PROF-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The optimization text does not establish the Jacobian-null-space "
+        "criterion for statistical estimability of a linear functional."
+    ),
+)
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def functional_estimability(
     functional: Sequence[float],
     matrix: Sequence[Sequence[float]],

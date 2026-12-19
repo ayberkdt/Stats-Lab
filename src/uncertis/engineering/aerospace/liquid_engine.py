@@ -50,6 +50,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -94,6 +96,8 @@ SUMMERFIELD_RATIO = 0.4
 """Summerfield separation criterion: separation when ``p_e < 0.4 p_a``."""
 
 
+@_equation("EQ-AERO-LRE-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _gamma(value: object) -> float:
     """Return a validated ratio of specific heats ``gamma > 1``.
 
@@ -117,6 +121,8 @@ def _gamma(value: object) -> float:
     return result
 
 
+@_equation("EQ-AERO-LRE-005")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def _fraction(value: object, name: str) -> float:
     """Return a real in ``(0, 1]``.
 
@@ -141,6 +147,8 @@ def _fraction(value: object, name: str) -> float:
     return result
 
 
+@_equation("EQ-AERO-LRE-001")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def characteristic_velocity(
     gamma: float, molecular_weight: float, chamber_temperature: float
 ) -> float:
@@ -179,6 +187,8 @@ def characteristic_velocity(
     return root / float((2.0 / (g + 1.0)) ** exponent)
 
 
+@_equation("EQ-AERO-LRE-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def area_ratio_from_mach(gamma: float, mach: float) -> float:
     """Return the isentropic area ratio ``A/A*`` at Mach number ``M``.
 
@@ -208,6 +218,7 @@ def area_ratio_from_mach(gamma: float, mach: float) -> float:
     return math.exp(_log_area_ratio(g, m))
 
 
+@_equation("EQ-AERO-LRE-002")
 def _log_area_ratio(g: float, m: float) -> float:
     """Return ``ln(A/A*)`` for a validated ``gamma`` and Mach number.
 
@@ -227,6 +238,7 @@ def _log_area_ratio(g: float, m: float) -> float:
     return -math.log(m) + p * (math.log(2.0 / (g + 1.0)) + math.log(inner))
 
 
+@_equation("EQ-AERO-LRE-002")
 def _log_minus_linear(z: float) -> float:
     """Return ``ln(1 + z) - z`` for ``z >= 0`` without cancellation.
 
@@ -257,6 +269,7 @@ def _log_minus_linear(z: float) -> float:
     return total
 
 
+@_equation("EQ-AERO-LRE-002")
 def _log_area_ratio_offset(g: float, x: float) -> float:
     """Return ``ln(A/A*)`` at ``M = 1 + x`` without cancellation near ``x = 0``.
 
@@ -285,6 +298,7 @@ def _log_area_ratio_offset(g: float, x: float) -> float:
     return p * _log_minus_linear(u) - _log_minus_linear(x) + 0.5 * x * x
 
 
+@_equation("EQ-AERO-LRE-002")
 def _log_area_ratio_offset_slope(g: float, x: float) -> float:
     """Return ``d ln(A/A*) / dM`` at ``M = 1 + x`` without cancellation.
 
@@ -337,6 +351,8 @@ class AreaMachSolution:
     mach_excess: float = 0.0
 
 
+@_equation("EQ-AERO-LRE-002")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def exit_mach_from_area_ratio(
     gamma: float,
     expansion_ratio: float,
@@ -437,6 +453,8 @@ def exit_mach_from_area_ratio(
     )
 
 
+@_equation("EQ-AERO-LRE-003")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def exit_pressure_ratio(gamma: float, exit_mach: float) -> float:
     """Return the isentropic pressure ratio ``p_e / p_c``.
 
@@ -465,6 +483,9 @@ def exit_pressure_ratio(gamma: float, exit_mach: float) -> float:
     return float((1.0 + 0.5 * (g - 1.0) * m * m) ** (-g / (g - 1.0)))
 
 
+@_equation("EQ-AERO-LRE-002")
+@_equation("EQ-AERO-LRE-003")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def expansion_ratio_from_pressure_ratio(gamma: float, pressure_ratio: float) -> float:
     """Return the area ratio whose exit pressure ratio is ``p_e / p_c``.
 
@@ -500,6 +521,8 @@ def expansion_ratio_from_pressure_ratio(gamma: float, pressure_ratio: float) -> 
     return area_ratio_from_mach(g, math.sqrt(mach_squared))
 
 
+@_equation("EQ-AERO-LRE-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def divergence_factor(half_angle: float) -> float:
     """Return the conical-nozzle divergence factor ``lambda``.
 
@@ -531,6 +554,8 @@ def divergence_factor(half_angle: float) -> float:
     return 0.5 * (1.0 + math.cos(alpha))
 
 
+@_equation("EQ-AERO-LRE-004")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def limiting_thrust_coefficient(gamma: float) -> float:
     """Return the vacuum thrust coefficient of an infinite expansion.
 
@@ -560,6 +585,7 @@ def limiting_thrust_coefficient(gamma: float) -> float:
     )
 
 
+@_equation("EQ-AERO-LRE-004")
 def _momentum_coefficient(g: float, ratio: float) -> float:
     """Return the momentum part of ``CF`` for exit pressure ratio ``ratio``.
 
@@ -578,6 +604,8 @@ def _momentum_coefficient(g: float, ratio: float) -> float:
     return limit * math.sqrt(max(0.0, 1.0 - ratio ** ((g - 1.0) / g)))
 
 
+@_equation("EQ-AERO-LRE-004")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def thrust_coefficient(
     gamma: float,
     expansion_ratio: float,
@@ -628,6 +656,8 @@ def thrust_coefficient(
     )
 
 
+@_equation("EQ-AERO-LRE-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def separation_margin(exit_pressure: float, ambient_pressure: float) -> float:
     """Return the Summerfield separation margin ``p_e - 0.4 p_a`` in Pa.
 
@@ -706,6 +736,13 @@ class EnginePerformance:
     mach_iterations: int
 
 
+@_equation("EQ-AERO-LRE-001")
+@_equation("EQ-AERO-LRE-002")
+@_equation("EQ-AERO-LRE-003")
+@_equation("EQ-AERO-LRE-004")
+@_equation("EQ-AERO-LRE-005")
+@_equation("EQ-AERO-LRE-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def ideal_rocket_performance(
     *,
     gamma: float,
@@ -818,6 +855,8 @@ class MixtureState:
     molecular_weight: float
 
 
+@_equation("EQ-AERO-LRE-008")
+@_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
 def _pchip_slopes(x: tuple[float, ...], y: tuple[float, ...]) -> tuple[float, ...]:
     """Return Fritsch-Carlson shape-preserving node slopes.
 
@@ -911,6 +950,8 @@ class MixtureRatioTable:
     method: Literal["linear", "pchip"] = "pchip"
     label: str = "user table"
 
+    @_equation("EQ-AERO-LRE-008")
+    @_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the table.
 
@@ -954,6 +995,7 @@ class MixtureRatioTable:
             raise ValueError("mixture_ratio must be strictly increasing")
 
     @property
+    @_equation("EQ-AERO-LRE-008")
     def bounds(self) -> tuple[float, float]:
         """Return the supported ``(O/F_min, O/F_max)``.
 
@@ -963,6 +1005,8 @@ class MixtureRatioTable:
         """
         return (self.mixture_ratio[0], self.mixture_ratio[-1])
 
+    @_equation("EQ-AERO-LRE-008")
+    @_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
     def _interpolate(self, values: tuple[float, ...], of: float) -> float:
         """Interpolate one column at ``of`` (already range-checked).
 
@@ -998,6 +1042,8 @@ class MixtureRatioTable:
             + (t3 - t2) * h * d[hi]
         )
 
+    @_equation("EQ-AERO-LRE-008")
+    @_source("REF-FRITSCH-CARLSON-1980", where=None, relation="background")
     def at(self, mixture_ratio: float) -> MixtureState:
         """Return the interpolated chamber state at ``O/F``.
 
@@ -1076,6 +1122,8 @@ class PumpSpec:
     efficiency: float
 
 
+@_equation("EQ-AERO-LRE-009")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def pump_power(pump: PumpSpec) -> float:
     """Return the shaft power ``P = mdot dp / (rho eta_p)`` of one pump in W.
 
@@ -1106,6 +1154,8 @@ def pump_power(pump: PumpSpec) -> float:
     return flow * rise / (density * eta)
 
 
+@_equation("EQ-AERO-LRE-009")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def turbine_specific_work(
     *,
     specific_heat: float,
@@ -1175,6 +1225,8 @@ class PowerBalance:
     feasible: bool
 
 
+@_equation("EQ-AERO-LRE-009")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def power_balance(
     pumps: Sequence[PumpSpec],
     engine_mass_flow: float,
@@ -1284,6 +1336,9 @@ class _EngineForward:
 
     table: MixtureRatioTable
 
+    @_equation("EQ-AERO-LRE-001")
+    @_equation("EQ-AERO-LRE-008")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Evaluate the QoIs for one realization of the named inputs.
 
@@ -1331,6 +1386,8 @@ class _EngineForward:
         }
 
 
+@_equation("EQ-AERO-LRE-010")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def liquid_engine_model(
     *,
     chamber_pressure: Marginal | float,

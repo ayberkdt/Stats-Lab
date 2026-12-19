@@ -63,6 +63,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -84,6 +86,7 @@ _CRITERIA = ("a", "d", "total_heat", "peak_flux")
 _NEGLIGIBLE_GAIN = 1e-12
 
 
+@_equation("EQ-DES-IHCPD-001")
 def _positive(name: str, value: object) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -101,6 +104,7 @@ def _positive(name: str, value: object) -> float:
     return number
 
 
+@_equation("EQ-DES-IHCPD-001")
 def _count(name: str, value: object, minimum: int) -> int:
     """Return ``value`` as an integer ``>= minimum``.
 
@@ -118,6 +122,7 @@ def _count(name: str, value: object, minimum: int) -> int:
     return number
 
 
+@_equation("EQ-DES-IHCPD-002")
 def _check_criterion(criterion: str) -> str:
     """Validate a criterion name.
 
@@ -208,6 +213,7 @@ class IHCPDesignProblem:
     excluded_depths: tuple[float, ...]
 
     @property
+    @_equation("EQ-DES-IHCPD-001")
     def noise_variances(self) -> Vector:
         """Return the per-row noise variance ``sigma^2 + (f r)^2``.
 
@@ -229,6 +235,7 @@ class IHCPDesignProblem:
         )
 
     @property
+    @_equation("EQ-DES-IHCPD-001")
     def depths(self) -> tuple[float, ...]:
         """Return the candidate depths (m), in candidate order.
 
@@ -242,6 +249,11 @@ class IHCPDesignProblem:
         return tuple(c.depth for c in self.candidates)
 
 
+@_equation("EQ-DES-IHCPD-001")
+@_equation("EQ-DES-IHCPD-003")
+@_equation("EQ-INV-IHCP-006")
+@_equation("EQ-INV-IHCP-010")
+@_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
 def build_ihcp_design_problem(
     slab: SlabProperties,
     depths: Sequence[float],
@@ -408,6 +420,8 @@ def build_ihcp_design_problem(
     )
 
 
+@_equation("EQ-DES-IHCPD-001")
+@_equation("EQ-INV-IHCP-010")
 def ihcp_problem_with(
     problem: IHCPDesignProblem,
     *,
@@ -511,6 +525,7 @@ class IHCPDesignEvaluation:
     prior_peak_flux_variance: float
     criteria: LinearDesignCriteria
 
+    @_equation("EQ-DES-IHCPD-002")
     def value(self, criterion: str) -> float:
         """Return the value of a criterion (``d`` is maximized, others minimized).
 
@@ -536,6 +551,7 @@ class IHCPDesignEvaluation:
             return self.total_heat_variance
         return self.peak_flux_variance
 
+    @_equation("EQ-DES-IHCPD-002")
     def reduction(self, criterion: str) -> float:
         """Return the relative variance reduction ``1 - post / prior``.
 
@@ -565,6 +581,7 @@ class IHCPDesignEvaluation:
         return 1.0 - self.value(criterion) / prior
 
 
+@_equation("EQ-DES-IHCPD-001")
 def _selected_rows(problem: IHCPDesignProblem, selected: Sequence[int]) -> list[int]:
     """Return the stacked-row indices of the chosen candidates.
 
@@ -587,6 +604,11 @@ def _selected_rows(problem: IHCPDesignProblem, selected: Sequence[int]) -> list[
     return [r for index in chosen for r in problem.candidates[index].rows]
 
 
+@_equation("EQ-DES-IHCPD-002")
+@_equation("EQ-DES-IHCPD-003")
+@_equation("EQ-DES-LIN-001")
+@_equation("EQ-DES-LIN-004")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def ihcp_design_criteria(
     problem: IHCPDesignProblem, selected: Sequence[int]
 ) -> IHCPDesignEvaluation:
@@ -697,6 +719,7 @@ class IHCPSensorSelection:
     stop_reason: str
 
 
+@_equation("EQ-DES-IHCPD-004")
 def _better(criterion: str, candidate: float, incumbent: float) -> bool:
     """Return whether ``candidate`` beats ``incumbent`` for the criterion.
 
@@ -707,6 +730,7 @@ def _better(criterion: str, candidate: float, incumbent: float) -> bool:
     return candidate > incumbent if criterion == "d" else candidate < incumbent
 
 
+@_equation("EQ-DES-IHCPD-004")
 def _depth_conflict(
     problem: IHCPDesignProblem, chosen: Sequence[int], candidate: int
 ) -> bool:
@@ -720,6 +744,9 @@ def _depth_conflict(
     return any(problem.candidates[i].depth == depth for i in chosen)
 
 
+@_equation("EQ-DES-IHCPD-004")
+@_equation("EQ-DES-LIN-006")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def greedy_sensor_selection(
     problem: IHCPDesignProblem,
     size: int,
@@ -805,6 +832,9 @@ def greedy_sensor_selection(
     )
 
 
+@_equation("EQ-DES-IHCPD-004")
+@_equation("EQ-DES-LIN-008")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def exhaustive_sensor_selection(
     problem: IHCPDesignProblem,
     size: int,
@@ -897,6 +927,8 @@ class IHCPGreedyGap:
     size: int
 
 
+@_equation("EQ-DES-IHCPD-004")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def greedy_gap(
     problem: IHCPDesignProblem,
     size: int,
@@ -988,6 +1020,8 @@ class IHCPDepthStudyRow:
     reduction: float
 
 
+@_equation("EQ-DES-IHCPD-004")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def optimal_depth_study(
     problem: IHCPDesignProblem,
     sizes: Sequence[int],
@@ -1077,6 +1111,8 @@ class IHCPSecondSensorValue:
     winner: str
 
 
+@_equation("EQ-DES-IHCPD-007")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
 def second_sensor_value(
     problem: IHCPDesignProblem, *, criterion: str = "a"
 ) -> IHCPSecondSensorValue:
@@ -1161,6 +1197,9 @@ class IHCPFrequencyProfile:
     peak_flux_ratio: float
 
 
+@_equation("EQ-DES-IHCPD-006")
+@_source("REF-HANSEN-2008", where=None, relation="background")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
 def sensor_frequency_profile(
     problem: IHCPDesignProblem, selected: Sequence[int]
 ) -> IHCPFrequencyProfile:
@@ -1218,6 +1257,7 @@ def sensor_frequency_profile(
     )
 
 
+@_equation("EQ-DES-IHCPD-006")
 def depth_frequency_study(
     problem: IHCPDesignProblem,
 ) -> tuple[IHCPFrequencyProfile, ...]:
@@ -1289,6 +1329,9 @@ class IHCPMonteCarloCheck:
     max_reported_deviation: float
 
 
+@_equation("EQ-DES-IHCPD-005")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
 def posterior_error_monte_carlo(
     problem: IHCPDesignProblem,
     selected: Sequence[int],

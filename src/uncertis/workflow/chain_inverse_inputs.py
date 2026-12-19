@@ -59,6 +59,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse import NonlinearBayesProblem
 from uncertis.measurement import MeasurementChain
@@ -95,6 +97,7 @@ Sensitivity = Callable[[Sequence[float]], Sequence[float]] | Sequence[float]
 # ------------------------------------------------------- small dense helpers
 
 
+@_equation("EQ-MEAS-INST-040")
 def _matmul(a: Sequence[Sequence[float]], b: Sequence[Sequence[float]]) -> Matrix:
     """Return the product of two dense matrices.
 
@@ -116,6 +119,7 @@ def _matmul(a: Sequence[Sequence[float]], b: Sequence[Sequence[float]]) -> Matri
     )
 
 
+@_equation("EQ-MEAS-INST-040")
 def _transpose(a: Sequence[Sequence[float]]) -> Matrix:
     """Return the transpose of a dense matrix.
 
@@ -132,6 +136,7 @@ def _transpose(a: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(c) for c in zip(*a, strict=True))
 
 
+@_equation("EQ-MEAS-INST-040")
 def _spd_inverse(a: Sequence[Sequence[float]]) -> Matrix:
     """Return the inverse of a symmetric positive definite matrix.
 
@@ -150,6 +155,7 @@ def _spd_inverse(a: Sequence[Sequence[float]]) -> Matrix:
     return inverse_spd(sym)
 
 
+@_equation("EQ-MEAS-INST-040")
 def _matvec(a: Sequence[Sequence[float]], v: Sequence[float]) -> Vector:
     """Return the product of a matrix and a vector.
 
@@ -192,6 +198,7 @@ class UncertainInput:
     sd: float
     sensitivity: Sensitivity | None = None
 
+    @_equation("EQ-MEAS-INST-040")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -210,6 +217,7 @@ class UncertainInput:
             raise ValueError("sd must not be negative")
 
 
+@_equation("EQ-MEAS-INST-040")
 def input_sensitivities(
     build: InputBuilder,
     inputs: Sequence[UncertainInput],
@@ -267,6 +275,7 @@ def input_sensitivities(
     return tuple(zip(*columns, strict=True)) if columns else tuple(() for _ in q)
 
 
+@_equation("EQ-MEAS-INST-040")
 def input_noise_covariance(
     inputs: Sequence[UncertainInput], sensitivities: Sequence[Sequence[float]]
 ) -> Matrix:
@@ -400,6 +409,7 @@ class InputReplicationStudy:
 # --------------------------------------------------------------- the solver
 
 
+@_equation("EQ-MEAS-INST-040")
 def _gauss_newton(
     value: Callable[[Sequence[float]], Vector],
     jacobian: Callable[[Sequence[float]], Matrix],
@@ -502,6 +512,7 @@ class ChainInputInverse:
 
     """
 
+    @_equation("EQ-MEAS-INST-040")
     def __init__(
         self,
         build: InputBuilder,
@@ -565,6 +576,7 @@ class ChainInputInverse:
         )
 
     @property
+    @_equation("EQ-MEAS-INST-040")
     def nominal(self) -> tuple[float, ...]:
         """Return the nominal input values.
 
@@ -577,6 +589,7 @@ class ChainInputInverse:
         """
         return self._nominal
 
+    @_equation("EQ-MEAS-INST-040")
     def sensitivities(self, theta: Sequence[float]) -> Matrix:
         """Return ``J_w`` at ``theta`` and the nominal inputs.
 
@@ -599,6 +612,8 @@ class ChainInputInverse:
             step=self._input_step,
         )
 
+    @_equation("EQ-MEAS-INST-040")
+    @_equation("EQ-WF-CHAININV-001")
     def noise_matrix(self) -> Matrix:
         """Return the dense noise covariance ``R`` of the chain.
 
@@ -618,6 +633,7 @@ class ChainInputInverse:
             cols.append(noise.apply(e))  # type: ignore[attr-defined]
         return tuple(zip(*cols, strict=True))
 
+    @_equation("EQ-MEAS-INST-040")
     def effective_noise(self, theta: Sequence[float]) -> Matrix:
         """Return ``R + J_w diag(u^2) J_w'`` at ``theta``.
 
@@ -638,6 +654,7 @@ class ChainInputInverse:
             for k in range(len(r))
         )
 
+    @_equation("EQ-MEAS-INST-040")
     def marginal_study(self, theta: Sequence[float], *, seed: int = 0) -> InverseStudy:
         """Return the study with the input covariance moved into the noise.
 
@@ -672,6 +689,8 @@ class ChainInputInverse:
             problem, seed=seed, label="Inverse study with uncertain inputs"
         )
 
+    @_equation("EQ-INV-LAPX-003")
+    @_equation("EQ-MEAS-INST-040")
     def _gauss_newton_covariance(self, j_theta: Matrix, noise: Matrix) -> Matrix:
         """Return the Gauss-Newton posterior covariance at a Jacobian.
 
@@ -693,6 +712,8 @@ class ChainInputInverse:
             h[i][i] += 1.0 / s**2
         return _spd_inverse(h)
 
+    @_equation("EQ-MEAS-INST-040")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def propagate(self, *, seed: int = 0) -> InputPropagation:
         """Run the plain study and propagate the inputs through it.
 
@@ -751,6 +772,7 @@ class ChainInputInverse:
         )
 
     # ----- seeded studies --------------------------------------------------
+    @_equation("EQ-MEAS-INST-041")
     def _solver(
         self,
         inputs_value: Sequence[float],
@@ -806,6 +828,7 @@ class ChainInputInverse:
 
         return solve
 
+    @_equation("EQ-MEAS-INST-041")
     def _draw_inputs(self, rng: random.Random) -> tuple[float, ...]:
         """Draw the input values from ``N(w0, diag(u^2))``.
 
@@ -821,6 +844,7 @@ class ChainInputInverse:
         """
         return tuple(rng.gauss(u.nominal, u.sd) for u in self.inputs)
 
+    @_equation("EQ-MEAS-INST-041")
     def monte_carlo(
         self, draws: int, *, seed: int = 0, start: Sequence[float] | None = None
     ) -> InputMonteCarlo:
@@ -868,6 +892,7 @@ class ChainInputInverse:
             tuple(cov[i][i] * math.sqrt(2.0 / (draws - 1)) for i in range(n)),
         )
 
+    @_equation("EQ-MEAS-INST-041")
     def replication_study(
         self,
         truth: Sequence[float],
@@ -962,6 +987,7 @@ class ChainInputInverse:
         )
 
 
+@_equation("EQ-MEAS-INST-040")
 def chain_input_inverse(
     build: InputBuilder,
     inputs: Sequence[UncertainInput],

@@ -56,6 +56,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse.identification.modal import generalized_eigen
 from uncertis.measurement.data.laboratories import TwoDofChain
@@ -128,6 +130,7 @@ class ThreeDofChain:
     k2: float = 1.0
     k3: float = 1.0
 
+    @_equation("EQ-MEAS-LAB-120")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -142,6 +145,7 @@ class ThreeDofChain:
             if require_finite_real(getattr(self, name), name=name) <= 0.0:
                 raise ValueError(f"{name} must be positive")
 
+    @_equation("EQ-MEAS-LAB-120")
     def mass_matrix(self) -> Matrix:
         """Return the diagonal mass matrix.
 
@@ -157,6 +161,7 @@ class ThreeDofChain:
             tuple(masses[i] if i == j else 0.0 for j in range(3)) for i in range(3)
         )
 
+    @_equation("EQ-MEAS-LAB-120")
     def stiffness_matrix(self) -> Matrix:
         """Return the stiffness matrix of the chain.
 
@@ -174,6 +179,8 @@ class ThreeDofChain:
             (0.0, -k3, k3),
         )
 
+    @_equation("EQ-INV-MODAL-001")
+    @_equation("EQ-MEAS-LAB-120")
     def modes(self) -> ThreeDofModes:
         """Return eigenvalues, frequencies and mass-normalised shapes.
 
@@ -200,6 +207,8 @@ class ThreeDofChain:
         omega = (math.sqrt(lams[0]), math.sqrt(lams[1]), math.sqrt(lams[2]))
         return ThreeDofModes(lams, omega, shapes)
 
+    @_equation("EQ-INV-MODAL-002")
+    @_equation("EQ-MEAS-LAB-121")
     def eigenvalue_gradient(self) -> tuple[Vector, Vector, Vector]:
         """Return ``d lambda_j`` over ``(k1, k2, k3, m1, m2, m3)``.
 
@@ -222,6 +231,7 @@ class ThreeDofChain:
             rows.append((*stiff, *mass))
         return rows[0], rows[1], rows[2]
 
+    @_equation("EQ-MEAS-LAB-121")
     def omega_jacobian(self) -> tuple[Vector, Vector, Vector]:
         """Return ``d omega_j`` over ``(k1, k2, k3, m1, m2, m3)``.
 
@@ -240,6 +250,13 @@ class ThreeDofChain:
         )
         return rows[0], rows[1], rows[2]
 
+    @_equation("EQ-MEAS-LAB-121")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Annex H.2.3, Eq. (H.9)",
+        review="locator_checked",
+        relation="background",
+    )
     def omega_covariance(self, parameter_covariance: Matrix) -> Matrix:
         """Return the first-order covariance of the three frequencies.
 
@@ -264,6 +281,13 @@ class ThreeDofChain:
         jac = self.omega_jacobian()
         return matmul(matmul(jac, cov), transpose(jac))
 
+    @_equation("EQ-MEAS-LAB-121")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.2, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+    )
     def omega_uncertainty(
         self,
         rel_u_k: float | Sequence[float],
@@ -294,6 +318,8 @@ class ThreeDofChain:
         diag = self.omega_covariance(cov)
         return (math.sqrt(diag[0][0]), math.sqrt(diag[1][1]), math.sqrt(diag[2][2]))
 
+    @_equation("EQ-MEAS-LAB-002")
+    @_equation("EQ-MEAS-LAB-122")
     def two_mass_limit(self) -> TwoDofChain:
         """Return the two-mass chain that ``k3 -> infinity`` approaches.
 
@@ -314,6 +340,7 @@ class ThreeDofChain:
         """
         return TwoDofChain(self.m1, self.m2 + self.m3, self.k1, self.k2)
 
+    @_equation("EQ-MEAS-LAB-123")
     def rayleigh_damping_ratios(
         self, alpha: float, beta: float
     ) -> tuple[float, float, float]:
@@ -334,6 +361,7 @@ class ThreeDofChain:
         return rayleigh_damping_ratios(omega, alpha, beta)
 
 
+@_equation("EQ-MEAS-LAB-121")
 def _three(value: float | Sequence[float], name: str) -> tuple[float, float, float]:
     """Return one number repeated or a sequence of three finite numbers.
 
@@ -357,6 +385,7 @@ def _three(value: float | Sequence[float], name: str) -> tuple[float, float, flo
     return out[0], out[1], out[2]
 
 
+@_equation("EQ-MEAS-LAB-121")
 def _as_square(matrix: Matrix, size: int, name: str) -> Matrix:
     """Return ``matrix`` as a symmetric ``size x size`` tuple of tuples.
 
@@ -384,6 +413,7 @@ def _as_square(matrix: Matrix, size: int, name: str) -> Matrix:
 # ------------------------------------------------------ Rayleigh damping
 
 
+@_equation("EQ-MEAS-LAB-123")
 def rayleigh_damping_ratios(
     omega: Sequence[float], alpha: float, beta: float
 ) -> tuple[float, float, float]:
@@ -421,6 +451,7 @@ def rayleigh_damping_ratios(
     )
 
 
+@_equation("EQ-MEAS-LAB-123")
 def rayleigh_coefficients(
     omega_a: float, zeta_a: float, omega_b: float, zeta_b: float
 ) -> tuple[float, float]:
@@ -461,6 +492,7 @@ def rayleigh_coefficients(
     return alpha, beta
 
 
+@_equation("EQ-MEAS-LAB-123")
 def _omega3(omega: Sequence[float]) -> tuple[float, float, float]:
     """Return three positive frequencies.
 
@@ -522,6 +554,9 @@ class ChainModalCalibration:
     converged: bool
 
 
+@_equation("EQ-MEAS-LAB-121")
+@_equation("EQ-MEAS-LAB-123")
+@_equation("EQ-MEAS-LAB-124")
 def _model(
     masses: tuple[float, float, float],
     nominal: tuple[float, float, float],
@@ -573,6 +608,7 @@ def _model(
     return data, tuple(tuple(row) for row in jac)
 
 
+@_equation("EQ-MEAS-LAB-124")
 def _positive_vector(
     value: float | Sequence[float], size: int, name: str, *, strict: bool
 ) -> Vector:
@@ -598,6 +634,18 @@ def _positive_vector(
     return out
 
 
+@_equation("EQ-MEAS-LAB-124")
+@_equation("EQ-MEAS-LAB-125")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching modal calibration of the three-mass chain was located in "
+        "the guide."
+    ),
+)
 def calibrate_chain_modal(
     masses: Sequence[float],
     nominal_stiffness: Sequence[float],
@@ -789,6 +837,7 @@ def calibrate_chain_modal(
     )
 
 
+@_equation("EQ-MEAS-LAB-125")
 def _discrepancy_posterior(
     var_d: Vector, weight: Vector, resid: Vector, jac: Matrix, cov: Matrix
 ) -> tuple[Vector, Vector]:

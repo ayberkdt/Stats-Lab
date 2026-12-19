@@ -36,6 +36,8 @@ from dataclasses import dataclass, field
 from statistics import median
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.comparison.agreement import _correlation
 from uncertis.numerics.linalg import symmetric_eigen
@@ -94,6 +96,7 @@ class InterpolatedSeries:
     shared_variance: float
 
 
+@_equation("EQ-MEAS-QC-001")
 def interpolate_with_covariance(
     times: Sequence[float],
     values: Sequence[float],
@@ -195,6 +198,7 @@ class ClockAlignment:
     correlation: float
     n_anchors: int
 
+    @_equation("EQ-MEAS-QC-002")
     def align(self, local_time: float) -> tuple[float, float]:
         """Return the reference time of a local time and its uncertainty.
 
@@ -215,6 +219,7 @@ class ClockAlignment:
         return t + self.offset + self.drift * t, math.sqrt(max(var, 0.0))
 
 
+@_equation("EQ-MEAS-QC-002")
 def fit_clock(
     local_times: Sequence[float],
     reference_times: Sequence[float],
@@ -259,6 +264,7 @@ def fit_clock(
     return ClockAlignment(offset, drift, ((var_a, cov_ab), (cov_ab, var_b)), corr, n)
 
 
+@_equation("EQ-MEAS-QC-003")
 def _low_median(values: Sequence[float]) -> float:
     """Return the low median, the ``((n + 1) // 2)``-th order statistic.
 
@@ -270,6 +276,7 @@ def _low_median(values: Sequence[float]) -> float:
     return s[(len(s) + 1) // 2 - 1]
 
 
+@_equation("EQ-MEAS-QC-003")
 def _high_median(values: Sequence[float]) -> float:
     """Return the high median, the ``(n // 2 + 1)``-th order statistic.
 
@@ -306,6 +313,7 @@ class RobustScale:
     message: str
 
 
+@_equation("EQ-MEAS-QC-003")
 def robust_scale(values: Sequence[float]) -> RobustScale:
     """Return the scaled MAD, Qn and Sn of a sample.
 
@@ -375,6 +383,8 @@ class HuberLocation:
     n: int
 
 
+@_equation("EQ-MEAS-QC-004")
+@_source("REF-HUBER-1964", where=None, relation="background")
 def huber_location(
     values: Sequence[float],
     *,
@@ -481,6 +491,7 @@ class PairwiseCorrelation:
     counts: tuple[tuple[int, ...], ...]
 
 
+@_equation("EQ-MEAS-QC-005")
 def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorrelation:
     """Return pairwise-complete correlations; ``None`` marks a missing value.
 
@@ -547,6 +558,7 @@ class CovarianceCheck:
     message: str
 
 
+@_equation("EQ-MEAS-QC-005")
 def check_covariance(
     matrix: Sequence[Sequence[float]], *, tolerance: float = 1e-12
 ) -> CovarianceCheck:
@@ -640,6 +652,7 @@ class QualityFlag:
     policy_version: str
 
 
+@_equation("EQ-MEAS-QC-003")
 def quality_flags(
     values: Sequence[float | None], policy: QualityPolicy
 ) -> tuple[QualityFlag, ...]:
@@ -721,6 +734,7 @@ def quality_flags(
     return tuple(flags)
 
 
+@_equation("EQ-MEAS-QC-006")
 def content_digest(data: bytes | str) -> str:
     """Return the SHA-256 digest of raw content.
 
@@ -767,6 +781,7 @@ class ProcessingStep:
     parents: tuple[str, ...] = ()
     seed: int | None = None
 
+    @_equation("EQ-MEAS-QC-006")
     def as_dict(self) -> dict[str, Any]:
         """Return the step as plain JSON data.
 
@@ -800,6 +815,7 @@ class Lineage:
 
     steps: tuple[ProcessingStep, ...] = ()
 
+    @_equation("EQ-MEAS-QC-006")
     def add(self, step: ProcessingStep) -> Lineage:
         """Return a new lineage with ``step`` appended.
 
@@ -828,6 +844,7 @@ class Lineage:
         json.dumps(dict(step.config), sort_keys=True, allow_nan=False)
         return Lineage((*self.steps, step))
 
+    @_equation("EQ-MEAS-QC-006")
     def canonical_json(self) -> str:
         """Return the deterministic JSON form with the schema version.
 
@@ -843,6 +860,7 @@ class Lineage:
         }
         return json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
+    @_equation("EQ-MEAS-QC-006")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -853,6 +871,7 @@ class Lineage:
         return content_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-QC-006")
     def from_json(cls, text: str) -> Lineage:
         """Rebuild a lineage from canonical JSON, checking the graph.
 

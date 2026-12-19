@@ -58,3 +58,6 @@ desktop.ini
 
 # release evidence output is written here by default
 release-evidence/
+
+# Generated YKN catalog, native sidecars and append-only evidence
+.science/

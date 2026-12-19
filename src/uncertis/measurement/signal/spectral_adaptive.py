@@ -52,6 +52,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.multitaper import SlepianTapers, slepian_tapers
 from uncertis.measurement.signal.signal import dft
@@ -134,6 +136,7 @@ class AdaptiveSpectrum:
     converged: bool
 
 
+@_equation("EQ-MEAS-SIG-090")
 def _check_eigenvalues(eigenvalues: Sequence[float]) -> tuple[float, ...]:
     """Return validated concentration eigenvalues.
 
@@ -158,6 +161,8 @@ def _check_eigenvalues(eigenvalues: Sequence[float]) -> tuple[float, ...]:
     return lam
 
 
+@_equation("EQ-MEAS-SIG-090")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def adaptive_weight_squares(
     eigenvalues: Sequence[float], level: float, variance: float
 ) -> tuple[float, ...]:
@@ -199,6 +204,9 @@ def adaptive_weight_squares(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-SIG-090")
+@_equation("EQ-MEAS-SIG-091")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def adaptive_combine(
     eigenspectra: Sequence[float],
     eigenvalues: Sequence[float],
@@ -278,6 +286,9 @@ def adaptive_combine(
     return AdaptiveBin(level, weights, dof, used, converged)
 
 
+@_equation("EQ-MEAS-SIG-090")
+@_equation("EQ-MEAS-SIG-091")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def adaptive_multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -395,6 +406,7 @@ def adaptive_multitaper_psd(
     )
 
 
+@_equation("EQ-MEAS-SIG-092")
 def ar_autocovariance(
     coefficients: Sequence[float], noise_variance: float, max_lag: int
 ) -> tuple[float, ...]:
@@ -447,6 +459,7 @@ def ar_autocovariance(
     return tuple(gamma[: int(max_lag) + 1])
 
 
+@_equation("EQ-MEAS-SIG-092")
 def ar_spectrum(
     coefficients: Sequence[float], noise_variance: float, frequency: float
 ) -> float:
@@ -480,6 +493,7 @@ def ar_spectrum(
     return s2 / abs(z) ** 2
 
 
+@_equation("EQ-MEAS-SIG-092")
 def eigenspectrum_expectation(
     autocovariance: Sequence[float], taper: Sequence[float], frequency: float
 ) -> float:

@@ -43,6 +43,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.stats.distributions._interval_mass import log_interval_mass_value
 
@@ -79,6 +81,7 @@ _MAX_CODES = 1_000_000
 _EXACT_CODE = 2.0**52
 
 
+@_equation("EQ-MEAS-INST-005")
 def _require_integer(value: object, name: str) -> None:
     """Refuse a value that is not an integer (a boolean or a float is not).
 
@@ -97,6 +100,7 @@ def _require_integer(value: object, name: str) -> None:
         raise ValueError(f"{name} must be an integer")
 
 
+@_equation("EQ-MEAS-INST-001")
 def _upper_tail(z: float) -> float:
     """Return ``P(Z > z)`` for a standard normal ``Z``.
 
@@ -113,6 +117,7 @@ def _upper_tail(z: float) -> float:
     return 0.5 * math.erfc(z / _SQRT2)
 
 
+@_equation("EQ-MEAS-INST-001")
 def _log_upper_tail(z: float) -> float:
     """Return ``log P(Z > z)`` without underflow for large ``z``.
 
@@ -136,6 +141,7 @@ def _log_upper_tail(z: float) -> float:
     return -0.5 * z * z - math.log(z) - _LOG_SQRT_2PI + math.log(series)
 
 
+@_equation("EQ-MEAS-INST-001")
 def _log_bin_probability(lo: float, hi: float) -> float:
     """Return ``log P(lo < Z <= hi)`` by a stable log-difference.
 
@@ -161,6 +167,7 @@ def _log_bin_probability(lo: float, hi: float) -> float:
     return a + math.log1p(-math.exp(b - a))
 
 
+@_equation("EQ-MEAS-DES-139")
 def _needs_stable_mass(lo: float, hi: float) -> bool:
     """Return whether the log-difference route of a bin loses digits.
 
@@ -191,6 +198,7 @@ def _needs_stable_mass(lo: float, hi: float) -> bool:
     return width * (near + width) <= _NARROW_BIN
 
 
+@_equation("EQ-MEAS-INST-001")
 def _density(z: float) -> float:
     """Return the standard normal density, zero at infinity.
 
@@ -278,6 +286,7 @@ class Quantizer:
     code_min: int | None = None
     code_max: int | None = None
 
+    @_equation("EQ-MEAS-INST-001")
     def __post_init__(self) -> None:
         """Validate the step and the code range.
 
@@ -295,6 +304,7 @@ class Quantizer:
         ):
             raise ValueError("code_min must not exceed code_max")
 
+    @_equation("EQ-MEAS-INST-001")
     def value(self, code: int) -> float:
         """Return the value represented by ``code``.
 
@@ -310,6 +320,7 @@ class Quantizer:
         """
         return self.offset + code * self.step
 
+    @_equation("EQ-MEAS-INST-001")
     def edges(self, code: int) -> tuple[float, float]:
         """Return the analog interval that produces ``code``.
 
@@ -331,6 +342,7 @@ class Quantizer:
             upper = math.inf
         return lower, upper
 
+    @_equation("EQ-MEAS-INST-001")
     def quantize(self, analog: float) -> QuantizedReading:
         """Quantize one analog value, keeping the raw code and its status.
 
@@ -384,6 +396,7 @@ class Quantizer:
             code, status = self.code_max, "high_saturated"
         return QuantizedReading(code, self.value(code), status)
 
+    @_equation("EQ-MEAS-INST-001")
     def _codes(self, mu: float, sigma: float) -> range:
         """Return the codes that carry probability for ``N(mu, sigma^2)``.
 
@@ -417,6 +430,7 @@ class Quantizer:
             )
         return range(lo, hi + 1)
 
+    @_equation("EQ-MEAS-INST-001")
     def _support_end(self, z: float, rounder: Any) -> int:
         """Return one end of the code support from a position in steps.
 
@@ -446,6 +460,8 @@ class Quantizer:
             )
         return end
 
+    @_equation("EQ-MEAS-DES-139")
+    @_equation("EQ-MEAS-INST-001")
     def _log_code_mass(self, code: int, mu: float, sigma: float) -> float:
         """Return ``log P(code)`` for ``N(mu, sigma^2)``.
 
@@ -474,6 +490,7 @@ class Quantizer:
             return log_interval_mass_value(lo, hi, mu, sigma)
         return _log_bin_probability(zl, zh)
 
+    @_equation("EQ-MEAS-INST-001")
     def code_probabilities(self, mu: float, sigma: float) -> dict[int, float]:
         """Return ``P(code = k)`` for a Gaussian analog value.
 
@@ -507,6 +524,7 @@ class Quantizer:
             out[k] = math.exp(self._log_code_mass(k, m, s))
         return out
 
+    @_equation("EQ-MEAS-INST-001")
     def log_likelihood(self, codes: Sequence[int], mu: float, sigma: float) -> float:
         """Return the exact log-likelihood of observed codes.
 
@@ -538,6 +556,7 @@ class Quantizer:
             total += self._log_code_mass(k, m, s)
         return total
 
+    @_equation("EQ-MEAS-INST-001")
     def fisher_information(self, mu: float, sigma: float) -> float:
         """Return the Fisher information about ``mu`` in one quantized code.
 
@@ -565,6 +584,7 @@ class Quantizer:
             terms.append(dp * dp / p)
         return math.fsum(terms)
 
+    @_equation("EQ-MEAS-INST-002")
     def reading_moments(self, mu: float, sigma: float) -> ReadingMoments:
         """Return the mean and variance of one quantized reading.
 
@@ -625,6 +645,7 @@ class ResolutionAssessment:
     message: str
 
 
+@_equation("EQ-MEAS-INST-002")
 def _distinct_codes(values: Sequence[float], step: float) -> int:
     """Count the groups of readings that lie more than half a step apart.
 
@@ -655,6 +676,7 @@ def _distinct_codes(values: Sequence[float], step: float) -> int:
     return count
 
 
+@_equation("EQ-MEAS-INST-002")
 def _sample_deviation(values: Sequence[float], mean: float) -> float:
     """Return the sample standard deviation without squaring raw deviations.
 
@@ -687,6 +709,7 @@ def _sample_deviation(values: Sequence[float], mean: float) -> float:
     return s
 
 
+@_equation("EQ-MEAS-INST-002")
 def resolution_assessment(
     readings: Sequence[float], step: float, *, min_codes: int = 3
 ) -> ResolutionAssessment:
@@ -774,6 +797,7 @@ class AffineResponse:
     offset: float = 0.0
     valid_range: tuple[float, float] | None = None
 
+    @_equation("EQ-MEAS-INST-003")
     def forward(self, q: Any) -> Any:
         """Return the indication for the quantity ``q``.
 
@@ -789,6 +813,7 @@ class AffineResponse:
         """
         return self.gain * q + self.offset
 
+    @_equation("EQ-MEAS-INST-003")
     def inverse(self, r: float) -> float:
         """Return the quantity that gives the noiseless indication ``r``.
 
@@ -809,6 +834,7 @@ class AffineResponse:
             raise ValueError("a zero gain has no inverse")
         return (require_finite_real(r, name="r") - self.offset) / self.gain
 
+    @_equation("EQ-MEAS-INST-003")
     def extrapolated(self, q: float) -> bool:
         """Return whether ``q`` lies outside the calibrated range.
 
@@ -844,6 +870,7 @@ class PolynomialResponse:
     coefficients: tuple[float, ...]
     valid_range: tuple[float, float]
 
+    @_equation("EQ-MEAS-INST-003")
     def forward(self, q: Any) -> Any:
         """Return the indication for ``q`` by Horner's rule.
 
@@ -862,6 +889,7 @@ class PolynomialResponse:
             acc = acc * q + c
         return acc
 
+    @_equation("EQ-MEAS-INST-003")
     def inverse(self, r: float, *, grid: int = 2000) -> float:
         """Return the unique ``q`` in the calibrated range with ``h(q) = r``.
 
@@ -941,6 +969,8 @@ class PolynomialResponse:
         return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-INST-003")
+@_source("REF-JCGM-200-2012", where="entry 4.17", relation="background")
 def dead_band(value: float, half_width: float) -> float:
     """Apply a symmetric dead band to an input change.
 
@@ -988,6 +1018,7 @@ class Backlash:
     width: float
     initial_output: float
 
+    @_equation("EQ-MEAS-INST-003")
     def run(self, inputs: Sequence[float]) -> tuple[float, ...]:
         """Return the outputs for an input path.
 
@@ -1022,6 +1053,7 @@ class Backlash:
 Matrix3 = tuple[tuple[float, float, float], ...]
 
 
+@_equation("EQ-MEAS-INST-003")
 def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
     """Return the exact right-handed rotation about ``axis`` by ``angle``.
 
@@ -1064,6 +1096,7 @@ def rotation_matrix(axis: Sequence[float], angle: float) -> Matrix3:
     )
 
 
+@_equation("EQ-MEAS-INST-003")
 def small_angle_rotation(angles: Sequence[float]) -> Matrix3:
     """Return the small-angle approximation ``I + [theta]_x`` of a rotation.
 
@@ -1108,6 +1141,7 @@ class FirstOrderSensor:
     initial_state: float = 0.0
 
     @property
+    @_equation("EQ-MEAS-INST-004")
     def pole(self) -> float:
         """Return the discrete pole ``a = exp(-dt / tau)``.
 
@@ -1120,6 +1154,8 @@ class FirstOrderSensor:
         return math.exp(-self.dt / self.tau)
 
     @property
+    @_equation("EQ-MEAS-INST-004")
+    @_equation("EQ-MEAS-SIG-004")
     def hold_gain(self) -> float:
         """Return the input gain ``1 - a`` as ``-expm1(-dt / tau)``.
 
@@ -1134,6 +1170,7 @@ class FirstOrderSensor:
             raise ValueError("tau and dt must be positive")
         return -math.expm1(-self.dt / self.tau)
 
+    @_equation("EQ-MEAS-INST-004")
     def run(
         self, inputs: Sequence[float], *, resets: Sequence[int] = ()
     ) -> tuple[float, ...]:
@@ -1189,6 +1226,7 @@ class ExposureOperator:
     delay: int = 0
     n_output: int = field(init=False)
 
+    @_equation("EQ-MEAS-INST-005")
     def __post_init__(self) -> None:
         """Validate the sizes and weights and compute the number of outputs.
 
@@ -1216,6 +1254,7 @@ class ExposureOperator:
             raise ValueError("the window does not fit in the input")
         object.__setattr__(self, "n_output", span // self.stride + 1)
 
+    @_equation("EQ-MEAS-INST-005")
     def apply(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the window averages of ``x``.
 
@@ -1237,6 +1276,7 @@ class ExposureOperator:
             out.append(math.fsum(w * x[start + j] for j, w in enumerate(self.weights)))
         return tuple(out)
 
+    @_equation("EQ-MEAS-INST-005")
     def adjoint(self, y: Sequence[float]) -> tuple[float, ...]:
         """Return the adjoint applied to ``y``, without forming a matrix.
 
@@ -1260,6 +1300,7 @@ class ExposureOperator:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-INST-006")
 def affine_observation_covariance(
     gains: Sequence[float],
     input_covariance: Sequence[Sequence[float]],
@@ -1360,6 +1401,7 @@ class GaussianQuantizedChain:
     quantizer: Quantizer
 
     @property
+    @_equation("EQ-MEAS-INST-006")
     def capabilities(self) -> dict[str, bool]:
         """Return what the chain supports.
 
@@ -1374,6 +1416,7 @@ class GaussianQuantizedChain:
         """
         return {"exact_likelihood": True, "invertible": False, "differentiable": False}
 
+    @_equation("EQ-MEAS-INST-006")
     def predict_latent(self, q: float) -> float:
         """Return the noiseless analog indication for ``q``.
 
@@ -1389,6 +1432,7 @@ class GaussianQuantizedChain:
         """
         return float(self.response.forward(q))
 
+    @_equation("EQ-MEAS-INST-006")
     def simulate(
         self, q: float, n: int, rng: random.Random
     ) -> tuple[QuantizedReading, ...]:
@@ -1418,6 +1462,7 @@ class GaussianQuantizedChain:
         r = self.predict_latent(q)
         return tuple(self.quantizer.quantize(r + rng.gauss(0.0, sd)) for _ in range(n))
 
+    @_equation("EQ-MEAS-INST-001")
     def code_probabilities(self, q: float) -> dict[int, float]:
         """Return the code probabilities for the quantity ``q``.
 
@@ -1433,6 +1478,7 @@ class GaussianQuantizedChain:
         """
         return self.quantizer.code_probabilities(self.predict_latent(q), self.noise_sd)
 
+    @_equation("EQ-MEAS-INST-001")
     def log_likelihood(self, codes: Sequence[int], q: float) -> float:
         """Return the exact log-likelihood of ``codes`` at ``q``.
 
@@ -1451,6 +1497,7 @@ class GaussianQuantizedChain:
             codes, self.predict_latent(q), self.noise_sd
         )
 
+    @_equation("EQ-MEAS-INST-006")
     def fit_latent(
         self, codes: Sequence[int], bounds: tuple[float, float]
     ) -> LatentFit:

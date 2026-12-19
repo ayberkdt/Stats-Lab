@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector
 
 
@@ -112,6 +113,11 @@ class MultiStartResult:
     seed: int
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def converged_runs(self) -> int:
         """Return the number of runs that met a stopping tolerance.
 
@@ -123,6 +129,11 @@ class MultiStartResult:
         return sum(run.converged for run in self.runs)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def evaluations(self) -> int:
         """Return the total number of objective evaluations of all runs.
 

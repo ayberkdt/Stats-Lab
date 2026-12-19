@@ -42,6 +42,8 @@ from dataclasses import dataclass
 from operator import mul
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
@@ -78,6 +80,11 @@ class SemiMarkovEstimate:
     error_estimate: float
     steps: int
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __float__(self) -> float:
         """Return the value.
 
@@ -111,6 +118,7 @@ class SemiMarkovTransient:
     error_estimate: float
     steps: int
 
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def probability(self, state: State) -> float:
         """Return ``pi_state(t)``.
 
@@ -131,6 +139,7 @@ class SemiMarkovTransient:
             raise ValueError(f"unknown state {state!r}")
         return self.probabilities[self.states.index(state)]
 
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def total(self, states: Iterable[State]) -> float:
         """Return ``sum_(j in states) pi_j(t)``.
 
@@ -199,6 +208,7 @@ class RenewalCurve:
     steps: int
 
     @property
+    @_equation("EQ-PROC-SMP-003")
     def max_error_estimate(self) -> float:
         """Return the largest error estimate on the grid.
 
@@ -236,6 +246,8 @@ class SemiMarkovAbsorption:
     initial_absorption: Vector
     initial_mean_time: float
 
+    @_equation("EQ-PROC-SMP-004")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def mean_time(self, start: State) -> float:
         """Return the mean time to absorption from ``start``.
 
@@ -285,6 +297,11 @@ class SemiMarkovMonteCarlo:
     standard_errors: tuple[float, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(value: object, *, name: str = "t") -> float:
     """Validate a finite non-negative time.
 
@@ -302,6 +319,11 @@ def _require_time(value: object, *, name: str = "t") -> float:
     return checked
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_steps(value: object) -> int:
     """Validate the number of coarse grid steps.
 
@@ -320,6 +342,8 @@ def _require_steps(value: object) -> int:
     return value
 
 
+@_equation("EQ-PROC-SMP-001")
+@_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
 def _law_mean(law: object, *, name: str) -> float:
     """Validate a sojourn law and return its finite positive mean.
 
@@ -346,6 +370,12 @@ def _law_mean(law: object, *, name: str) -> float:
     return mean
 
 
+@_equation("EQ-PROC-SMP-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _tail_pair(law: object, x: float) -> tuple[float, float]:
     """Return ``(F(x), 1 - F(x))`` without cancellation in either part.
 
@@ -387,6 +417,8 @@ class SemiMarkovProcess:
 
     """
 
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
     def __init__(
         self,
         states: Sequence[State],
@@ -459,6 +491,10 @@ class SemiMarkovProcess:
 
     # ------------------------------------------------------------------ build
     @classmethod
+    @_equation("EQ-PROC-CTMC-007")
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def from_ctmc(cls, chain: ContinuousTimeMarkovChain) -> SemiMarkovProcess:
         """Return the semi-Markov form of a CTMC (exponential sojourns).
 
@@ -497,6 +533,7 @@ class SemiMarkovProcess:
 
     # -------------------------------------------------------------- structure
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def states(self) -> tuple[State, ...]:
         """Return the state labels.
 
@@ -507,6 +544,7 @@ class SemiMarkovProcess:
         return self._states
 
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def size(self) -> int:
         """Return the number of states.
 
@@ -517,6 +555,8 @@ class SemiMarkovProcess:
         return len(self._states)
 
     @property
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
     def transitions(self) -> Mapping[tuple[State, State], tuple[float, object]]:
         """Return the read-only kernel ``{(i, j): (p_ij, F_ij)}``.
 
@@ -527,6 +567,8 @@ class SemiMarkovProcess:
         return self._transitions
 
     @property
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
     def embedded_matrix(self) -> Matrix:
         """Return the embedded jump matrix ``P`` (absorbing rows ``P_ii = 1``).
 
@@ -548,6 +590,8 @@ class SemiMarkovProcess:
         return tuple(rows)
 
     @property
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def mean_sojourn_times(self) -> Vector:
         """Return ``tau_i = sum_j p_ij E[T_ij]`` (zero for absorbing states).
 
@@ -561,6 +605,7 @@ class SemiMarkovProcess:
         return self._mean_sojourn
 
     @property
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def absorbing_states(self) -> tuple[State, ...]:
         """Return the states without outgoing transitions.
 
@@ -574,6 +619,11 @@ class SemiMarkovProcess:
             if not arcs
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def index(self, state: State) -> int:
         """Return the position of a state label.
 
@@ -590,6 +640,10 @@ class SemiMarkovProcess:
         except (KeyError, TypeError) as error:
             raise ValueError(f"unknown state {state!r}") from error
 
+    @_equation("EQ-PROC-SMP-004")
+    @_equation("EQ-PROC-SMP-005")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
     def embedded_chain(self) -> ContinuousTimeMarkovChain:
         """Return a CTMC with rates ``p_ij`` (``i != j``) carrying the jump structure.
 
@@ -606,6 +660,11 @@ class SemiMarkovProcess:
         """
         return self._proxy
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def distribution(self, initial: object) -> Vector:
         """Normalize an initial law to a probability vector in state order.
 
@@ -626,6 +685,8 @@ class SemiMarkovProcess:
         """
         return self._proxy.distribution(initial)
 
+    @_equation("EQ-PROC-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 2", relation="background")
     def kernel(self, t: float) -> Matrix:
         """Return the semi-Markov kernel ``Q(t)`` with ``Q_ij(t) = p_ij F_ij(t)``.
 
@@ -651,6 +712,7 @@ class SemiMarkovProcess:
             rows.append(tuple(row))
         return tuple(rows)
 
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def make_absorbing(self, states: Iterable[State]) -> SemiMarkovProcess:
         """Return a copy in which ``states`` have no outgoing transitions.
 
@@ -675,6 +737,10 @@ class SemiMarkovProcess:
         )
 
     # ------------------------------------------------- Markov renewal equation
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-CORRADI-JANSSEN-MANCA-2004", where=None, relation="background")
+    @_source("REF-LINZ-1985", where="Chapter 7", relation="background")
     def _grid_solution(
         self, rewards: Sequence[Sequence[float]], horizon: float, steps: int
     ) -> list[list[list[float]]]:
@@ -762,6 +828,9 @@ class SemiMarkovProcess:
             solution.append(current)
         return solution
 
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-CORRADI-JANSSEN-MANCA-2004", where=None, relation="background")
+    @_source("REF-LINZ-1985", where="Chapter 7", relation="background")
     def _extrapolated(
         self, rewards: Sequence[Sequence[float]], horizon: float, steps: int
     ) -> tuple[list[list[list[float]]], list[list[list[float]]]]:
@@ -797,6 +866,10 @@ class SemiMarkovProcess:
             )
         return values, errors
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-CORRADI-JANSSEN-MANCA-2004", where=None, relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def transition_matrix(
         self, t: float, *, steps: int = _DEFAULT_STEPS
     ) -> SemiMarkovTransitionMatrix:
@@ -832,6 +905,9 @@ class SemiMarkovProcess:
         error = max(e for row in errors[-1] for e in row)
         return SemiMarkovTransitionMatrix(self._states, time, matrix, error, count)
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def transient(
         self, initial: object, t: float, *, steps: int = _DEFAULT_STEPS
     ) -> SemiMarkovTransient:
@@ -873,6 +949,10 @@ class SemiMarkovProcess:
         )
         return SemiMarkovTransient(self._states, time, law, error, count)
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-CORRADI-JANSSEN-MANCA-2004", where=None, relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def expected_reward_curve(
         self,
         initial: object,
@@ -923,6 +1003,8 @@ class SemiMarkovProcess:
         )
         return RenewalCurve(times, curve, bounds, count)
 
+    @_equation("EQ-PROC-SMP-002")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def probability_curve(
         self,
         initial: object,
@@ -959,6 +1041,9 @@ class SemiMarkovProcess:
             curve.steps,
         )
 
+    @_equation("EQ-PROC-SMP-002")
+    @_equation("EQ-PROC-SMP-003")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def probability(
         self,
         initial: object,
@@ -995,6 +1080,9 @@ class SemiMarkovProcess:
         curve = self.probability_curve(initial, labels, time, steps=count)
         return SemiMarkovEstimate(curve.values[-1], curve.error_estimates[-1], count)
 
+    @_equation("EQ-PROC-SMP-002")
+    @_source("REF-CINLAR-1969", where=None, relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def first_passage_curve(
         self,
         targets: Iterable[State],
@@ -1035,6 +1123,9 @@ class SemiMarkovProcess:
         return absorbed.probability_curve(initial, chosen, horizon, steps=steps)
 
     # ------------------------------------------------------------ exact parts
+    @_equation("EQ-PROC-SMP-004")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def absorption(self, initial: object) -> SemiMarkovAbsorption:
         """Return exact absorption probabilities and mean times to absorption.
 
@@ -1081,6 +1172,8 @@ class SemiMarkovProcess:
             initial_mean,
         )
 
+    @_equation("EQ-PROC-SMP-004")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def mean_first_passage_time(
         self, targets: Iterable[State], initial: object
     ) -> float:
@@ -1128,6 +1221,9 @@ class SemiMarkovProcess:
             return 0.0
         return absorbed.absorption(start).initial_mean_time
 
+    @_equation("EQ-PROC-SMP-005")
+    @_source("REF-CINLAR-1969", where=None, relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def steady_state(self) -> Vector:
         """Return the limiting law ``pi_j = nu_j tau_j / sum_k nu_k tau_k``.
 
@@ -1158,6 +1254,8 @@ class SemiMarkovProcess:
         return tuple(w / total for w in weights)
 
     # ------------------------------------------------------------- simulation
+    @_equation("EQ-PROC-SMP-006")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def _jump(
         self, state: int, uniform_target: float, uniform_time: float
     ) -> tuple[int, float]:
@@ -1183,6 +1281,9 @@ class SemiMarkovProcess:
             raise TypeError("simulation needs sojourn laws with quantile(p)")
         return chosen[0], float(quantile(uniform_time))
 
+    @_equation("EQ-PROC-SMP-006")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def simulate(
         self,
         initial: object,
@@ -1230,6 +1331,9 @@ class SemiMarkovProcess:
             visited.append(self._states[state])
         return CTMCPath(tuple(visited), tuple(times), end)
 
+    @_equation("EQ-PROC-SMP-006")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 3", relation="background")
     def monte_carlo_probabilities(
         self,
         initial: object,
@@ -1293,6 +1397,7 @@ class SemiMarkovProcess:
         return SemiMarkovMonteCarlo(moments, tuple(hits), samples, estimates, errors)
 
 
+@_source("REF-LINZ-1985", where="Chapter 7", relation="background")
 def _invert(matrix: list[list[float]]) -> list[list[float]]:
     """Invert a small dense matrix by Gauss-Jordan elimination with pivoting.
 
@@ -1322,6 +1427,7 @@ def _invert(matrix: list[list[float]]) -> list[list[float]]:
     return [row[size:] for row in a]
 
 
+@_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
 def _open_uniform(value: float) -> float:
     """Map a draw from ``[0, 1)`` into ``(0, 1)`` for inversion.
 
