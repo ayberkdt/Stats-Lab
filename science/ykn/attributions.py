@@ -7,6 +7,11 @@ import re
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .call_graph import CallGraph
+else:
+    from call_graph import CallGraph
+
 CITATION = re.compile(r"\[((?:EQ|REF)-[A-Z0-9-]+)(?:,\s+([^\[\]]+))?\]")
 REFERENCE_HEADING = re.compile(r"(?m)^## (REF-[A-Z0-9-]+)[ \t]*$")
 DECORATORS = {"equation", "infrastructure", "scientific_method", "source"}
@@ -103,7 +108,11 @@ class _Definitions(ast.NodeVisitor):
 
 
 def attribution_index(
-    root: Path, source: Path, equations: dict[str, dict[str, object]]
+    root: Path,
+    source: Path,
+    equations: dict[str, dict[str, object]],
+    *,
+    calls: CallGraph | None = None,
 ) -> dict[str, Any]:
     """Build a reproducible index of source definitions and registry locations."""
     bibliography = Path("docs/references.md")
@@ -129,6 +138,11 @@ def attribution_index(
         tree = ast.parse(path.read_bytes(), filename=str(path))
         visitor = _Definitions(tree, source / relative, module)
         visitor.visit(tree)
+        if calls is not None:
+            package = (
+                module if relative.stem == "__init__" else module.rpartition(".")[0]
+            )
+            calls.collect(tree, module, package)
         for symbol, records in visitor.records.items():
             for record in records:
                 keys = set(record["documented_citations"])

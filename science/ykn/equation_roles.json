@@ -1,0 +1,19 @@
+{
+  "EQ-INF-CI-WILSON-001": {
+    "uncertis.stats.descriptive.streaming.ExceedanceCounter.wilson_interval": ["computes"],
+    "uncertis.stats.inference.testing.confidence.wilson_score_interval": ["computes"],
+    "uncertis.uq.monte_carlo.estimation.estimate_probability": ["uses"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance_interval": ["uses"],
+    "uncertis.uq.validation.calibration._coverage": ["uses"],
+    "uncertis.uq.validation.calibration.interval_coverage": ["uses"],
+    "uncertis.uq.validation.calibration.pit_coverage": ["uses"],
+    "uncertis.visualization.interactive.bayesian_updating_explainer": ["displays", "uses"],
+    "uncertis.visualization.scoring_plots.plot_coverage": ["displays"],
+    "uncertis.workflow.study._propagation._PropagationStages.propagate_until": ["uses"]
+  },
+  "EQ-MC-PROB-001": {
+    "uncertis.uq.monte_carlo.estimation.estimate_probability": ["computes"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"]
+  }
+}
