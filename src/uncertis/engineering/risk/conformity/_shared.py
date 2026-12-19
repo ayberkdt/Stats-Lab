@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-VOI-001")
 def after_sd(sd_now: float, noise_sd: float) -> float:
     """Return the posterior sd after one reading of noise sd ``noise_sd``.
 

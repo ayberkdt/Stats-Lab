@@ -48,6 +48,8 @@ from functools import lru_cache
 from operator import mul
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics.linalg import (
     cholesky,
@@ -90,6 +92,11 @@ _STANDARD_NORMAL = Normal(0.0, 1.0)
 _EIGENVALUE_FLOOR = 1e-12
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: float, name: str) -> float:
     """Validate a finite real number.
 
@@ -111,6 +118,11 @@ def _real(value: float, name: str) -> float:
     return require_finite_real(value, name=name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Validate a finite strictly positive real number.
 
@@ -137,6 +149,9 @@ def _positive(value: float, name: str) -> float:
 # ------------------------------------------------- regression dilution
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
+@_source("REF-FULLER-1987", where=None, relation="background")
 def reliability_ratio(var_x: float, var_u: float) -> float:
     """Return the reliability ratio of an error-prone regressor.
 
@@ -166,6 +181,9 @@ def reliability_ratio(var_x: float, var_u: float) -> float:
     return vx / (vx + vu)
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
+@_source("REF-FULLER-1987", where=None, relation="background")
 def attenuated_slope(
     beta: float, var_x: float, var_u: float, lam: float = 0.0
 ) -> float:
@@ -201,6 +219,8 @@ def attenuated_slope(
     return b * vx / (vx + (1.0 + extra) * vu)
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
 def simex_extrapolate(
     lambdas: Sequence[float], estimates: Sequence[float], degree: int = 2
 ) -> float:
@@ -245,6 +265,8 @@ def simex_extrapolate(
     return math.fsum(c * (-1.0) ** k for k, c in enumerate(coefficients))
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
 def simex_sensitivity(
     lambdas: Sequence[float],
     estimates: Sequence[float],
@@ -302,6 +324,8 @@ class SimexFit:
     replications: int
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-FULLER-1987", where=None, relation="background")
 def _ols_slope(x: Sequence[float], y: Sequence[float]) -> float:
     """Return the least-squares slope of ``y`` on ``x`` with an intercept.
 
@@ -331,6 +355,9 @@ def _ols_slope(x: Sequence[float], y: Sequence[float]) -> float:
     return math.fsum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / sxx
 
 
+@_equation("EQ-MEAS-INT-001")
+@_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
+@_source("REF-COOK-STEFANSKI-1994", where=None, relation="background")
 def simex_slope(
     x: Sequence[float],
     y: Sequence[float],
@@ -451,6 +478,8 @@ class EquivalenceSummary:
     not_different: bool
 
 
+@_equation("EQ-MEAS-INT-002")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def equivalence_from_summary(
     difference: float,
     standard_error: float,
@@ -520,6 +549,12 @@ def equivalence_from_summary(
 # ------------------------------------------------- simultaneous bands
 
 
+@_equation("EQ-MEAS-INT-003")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def pointwise_constant(level: float = 0.95) -> float:
     """Return the two-sided pointwise normal constant.
 
@@ -546,6 +581,7 @@ def pointwise_constant(level: float = 0.95) -> float:
 
 
 @lru_cache(maxsize=8)
+@_equation("EQ-MEAS-INT-003")
 def _eigen(
     matrix: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
@@ -576,6 +612,7 @@ class _CurveSampler:
 
     """
 
+    @_equation("EQ-MEAS-INT-003")
     def __init__(self, covariance: Sequence[Sequence[float]], seed: int) -> None:
         """Factor the covariance and seed the generator.
 
@@ -606,6 +643,7 @@ class _CurveSampler:
         self.rank = len(keep)
         self.rng = random.Random(seed)
 
+    @_equation("EQ-MEAS-INT-003")
     def max_abs(self, draws: int) -> list[float]:
         """Return the maximum absolute standardized deviation per curve.
 
@@ -653,6 +691,12 @@ class SimultaneousBand:
     rank: int
 
 
+@_equation("EQ-MEAS-INT-003")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def simultaneous_constant(
     covariance: Sequence[Sequence[float]],
     level: float = 0.95,
@@ -718,6 +762,7 @@ class BandCoverage:
     draws: int
 
 
+@_equation("EQ-MEAS-INT-003")
 def joint_coverage(
     covariance: Sequence[Sequence[float]],
     constant: float,
@@ -789,6 +834,17 @@ class GaussianUpdate:
     prior_weight_ratio: float
 
 
+@_equation("EQ-MEAS-INT-004")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E19, p. 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the precision-weighted Gaussian update from a Gaussian prior and "
+        "Gaussian sampling distribution."
+    ),
+)
 def gaussian_update(
     prior_mean: float, prior_sd: float, estimate: float, standard_error: float
 ) -> GaussianUpdate:
@@ -830,6 +886,17 @@ def gaussian_update(
     )
 
 
+@_equation("EQ-MEAS-INT-004")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E19, p. 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Converts elicited lower and upper odds-reduction bounds to a central "
+        "Gaussian prior interval on the log-odds scale."
+    ),
+)
 def prior_from_reduction_range(
     low: float, high: float, level: float = 0.95
 ) -> tuple[float, float]:
@@ -896,6 +963,18 @@ class OddsRatioShrinkage:
     wald_reduction: tuple[float, float]
 
 
+@_equation("EQ-MEAS-INT-004")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E19, pp. 64-66",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Computes a Gaussian likelihood on the log-odds scale and updates it "
+        "with the elicited Gaussian prior."
+    ),
+)
+@_source("REF-WOOLF-1955", where=None, relation="background")
 def sceptical_odds_ratio(
     treated: tuple[int, int],
     control: tuple[int, int],
@@ -993,6 +1072,18 @@ class DifferenceSignificance:
     in_standard_uncertainties: float
 
 
+@_equation("EQ-MEAS-INT-005")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E16, pp. 56-57",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Illustrates standardizing an independent estimate difference by a "
+        "quadrature sum of uncertainties. The function allows covariance as "
+        "well."
+    ),
+)
 def difference_significance(
     x1: float, u1: float, x2: float, u2: float, correlation: float = 0.0
 ) -> DifferenceSignificance:
@@ -1034,6 +1125,17 @@ def difference_significance(
     return DifferenceSignificance(diff, u, z, 2.0 * _STANDARD_NORMAL.sf(abs(z)), abs(z))
 
 
+@_equation("EQ-MEAS-INT-005")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E33, pp. 88-89",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the relative isotope-ratio delta and the atomic weight as the "
+        "isotope-fraction weighted average of the two masses."
+    ),
+)
 def isotope_atomic_weight(
     delta: float, light_fraction_reference: float, light_mass: float, heavy_mass: float
 ) -> float:
@@ -1074,6 +1176,28 @@ def isotope_atomic_weight(
     return light_mass + r / (1.0 + r) * (heavy_mass - light_mass)
 
 
+@_equation("EQ-MEAS-INT-005")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.1.2 and 5.2.2, Eqs. (10), (16)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The function uses the first-order sensitivity and covariance law for "
+        "its atomic-weight model."
+    ),
+)
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E33, pp. 88-90; Section 6, p. 23",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the atomic-weight model and general uncertainty propagation. The "
+        "example uses Monte Carlo with uncertain isotope masses; the function "
+        "uses a first-order approximation with fixed masses."
+    ),
+)
 def isotope_atomic_weight_uncertainty(
     delta: float,
     u_delta: float,
@@ -1122,6 +1246,8 @@ def isotope_atomic_weight_uncertainty(
 # ----------------------------------------- least squares and its LRE
 
 
+@_equation("EQ-MEAS-INT-006")
+@_source("REF-NIST-STRD-LLS", where=None, relation="background")
 def log_relative_error(computed: float, certified: float, cap: float = 15.0) -> float:
     """Return the number of correct digits of a computed value.
 
@@ -1176,6 +1302,18 @@ class LeastSquaresFit:
     scaled: bool
 
 
+@_equation("EQ-MEAS-INT-006")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Householder solution of the ordinary full-rank regression "
+        "subproblem."
+    ),
+)
+@_source("REF-NIST-STRD-LLS", where=None, relation="background")
 def least_squares_fit(
     design: Sequence[Sequence[float]],
     response: Sequence[float],

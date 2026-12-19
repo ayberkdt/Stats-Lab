@@ -35,6 +35,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, householder_qr, lu_solve
@@ -61,6 +63,8 @@ _MAD_NORMAL = 1.482602218505602
 """``1 / Phi^-1(3/4)``: makes the MAD consistent for a normal standard deviation."""
 
 
+@_equation("EQ-INF-ROB-001")
+@_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
 def _check_psi(psi: object, tuning: object) -> tuple[PsiFunction, float]:
     """Validate the ``psi`` family and its tuning constant.
 
@@ -94,6 +98,10 @@ def _check_psi(psi: object, tuning: object) -> tuple[PsiFunction, float]:
     return family, constant
 
 
+@_equation("EQ-INF-ROB-001")
+@_source("REF-BEATON-TUKEY-1974", where=None, relation="background")
+@_source("REF-HUBER-1964", where=None, relation="background")
+@_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
 def psi_function(
     value: float, *, psi: PsiFunction = "huber", tuning: float | None = None
 ) -> float:
@@ -126,6 +134,7 @@ def psi_function(
     return _psi(require_finite_real(value, name="value"), family, constant)
 
 
+@_equation("EQ-INF-ROB-001")
 def _psi(u: float, family: PsiFunction, c: float) -> float:
     """Evaluate ``psi`` without validation.
 
@@ -141,6 +150,7 @@ def _psi(u: float, family: PsiFunction, c: float) -> float:
     return u * (1.0 - ratio * ratio) ** 2
 
 
+@_equation("EQ-INF-ROB-001")
 def _psi_derivative(u: float, family: PsiFunction, c: float) -> float:
     """Evaluate ``psi'(u)`` (zero at the Huber corners by convention).
 
@@ -156,6 +166,7 @@ def _psi_derivative(u: float, family: PsiFunction, c: float) -> float:
     return (1.0 - ratio2) * (1.0 - 5.0 * ratio2)
 
 
+@_equation("EQ-INF-ROB-001")
 def _weight(u: float, family: PsiFunction, c: float) -> float:
     """Evaluate the IRLS weight ``w(u) = psi(u)/u`` (``w(0) = 1``).
 
@@ -206,6 +217,11 @@ class RobustLocationResult:
     sample_size: int
 
 
+@_equation("EQ-INF-ROB-001")
+@_equation("EQ-INF-ROB-002")
+@_source("REF-HUBER-1964", where=None, relation="background")
+@_source("REF-HUBER-1981", where=None, relation="background")
+@_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
 def robust_location(
     values: Iterable[object],
     *,
@@ -360,6 +376,7 @@ class RobustRegressionResult:
     iterations: int
     converged: bool
 
+    @_equation("EQ-INF-ROB-003")
     def coefficient(self, name: str) -> float:
         """Return one coefficient by column name.
 
@@ -381,6 +398,8 @@ class RobustRegressionResult:
         return self.coefficients[self.column_names.index(name)]
 
 
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _weighted_least_squares(
     rows: Matrix, response: Vector, weights: Sequence[float], names: tuple[str, ...]
 ) -> Vector:
@@ -403,6 +422,7 @@ def _weighted_least_squares(
     return factor.solve(tuple(roots[i] * response[i] for i in kept))
 
 
+@_equation("EQ-INF-ROB-003")
 def _residuals(rows: Matrix, response: Vector, beta: Vector) -> tuple[float, ...]:
     """Return ``y_i - x_i' beta``.
 
@@ -416,6 +436,8 @@ def _residuals(rows: Matrix, response: Vector, beta: Vector) -> tuple[float, ...
     )
 
 
+@_equation("EQ-INF-ROB-003")
+@_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
 def _residual_scale(residuals: Sequence[float]) -> float:
     """Return the normalized MAD of residuals about zero, ``1.4826 med |r|``.
 
@@ -426,6 +448,8 @@ def _residual_scale(residuals: Sequence[float]) -> float:
     return _MAD_NORMAL * median(abs(r) for r in residuals)
 
 
+@_equation("EQ-LINALG-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _inverse(matrix: Matrix) -> Matrix:
     """Invert a small square matrix column by column with pivoted LU.
 
@@ -441,6 +465,11 @@ def _inverse(matrix: Matrix) -> Matrix:
     return tuple(tuple(columns[j][i] for j in range(size)) for i in range(size))
 
 
+@_equation("EQ-INF-ROB-001")
+@_equation("EQ-INF-ROB-003")
+@_source("REF-BEATON-TUKEY-1974", where=None, relation="background")
+@_source("REF-HUBER-1981", where=None, relation="background")
+@_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
 def fit_robust_linear_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -627,6 +656,10 @@ class TheilSenResult:
     method: str
 
 
+@_equation("EQ-INF-ROB-004")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 9", relation="background")
+@_source("REF-KENDALL-1938", where=None, relation="background")
+@_source("REF-SEN-1968", where=None, relation="background")
 def theil_sen_slope(
     x: Iterable[object],
     y: Iterable[object],

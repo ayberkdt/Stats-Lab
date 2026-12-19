@@ -34,6 +34,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -136,6 +138,7 @@ class StudyProtocol:
     seed: int
     primary_comparison: str
 
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate that every ADEMP item is stated.
 
@@ -161,6 +164,7 @@ class StudyProtocol:
             raise ValueError("repetitions must be at least two")
         require_non_negative_integer(self.seed, name="seed")
 
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def canonical_text(self) -> str:
         """Return the protocol as canonical JSON (sorted keys, no spaces).
 
@@ -181,6 +185,12 @@ class StudyProtocol:
         }
         return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def fingerprint(self) -> str:
         """Return the SHA-256 hash of the canonical protocol text.
 
@@ -240,6 +250,7 @@ class Performance:
     measures: Mapping[str, tuple[float, float]]
     estimates: tuple[float, ...]
 
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def value(self, measure: str) -> float:
         """Return the estimate of one performance measure.
 
@@ -256,6 +267,7 @@ class Performance:
         """
         return self.measures[measure][0]
 
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def standard_error(self, measure: str) -> float:
         """Return the Monte Carlo standard error of one measure.
 
@@ -273,6 +285,8 @@ class Performance:
         return self.measures[measure][1]
 
 
+@_equation("EQ-STAT-002")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 5", relation="background")
 def _variance(values: Sequence[float]) -> float:
     """Return the unbiased sample variance.
 
@@ -285,6 +299,13 @@ def _variance(values: Sequence[float]) -> float:
     return math.fsum((v - mean) ** 2 for v in values) / (count - 1)
 
 
+@_equation("EQ-MLAB-ADEMP-001")
+@_equation("EQ-MLAB-ADEMP-002")
+@_equation("EQ-MLAB-ADEMP-003")
+@_equation("EQ-MLAB-ADEMP-004")
+@_equation("EQ-MLAB-ADEMP-005")
+@_equation("EQ-MLAB-ADEMP-006")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def performance_measures(
     estimates: Sequence[float],
     truth: float,
@@ -450,6 +471,7 @@ class SimulationStudyResult:
     fingerprint: str
     performances: tuple[Performance, ...]
 
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def performance(self, mechanism: str, method: str) -> Performance:
         """Return the performance of one method under one mechanism.
 
@@ -466,6 +488,8 @@ class SimulationStudyResult:
                 return record
         raise KeyError((mechanism, method))
 
+    @_equation("EQ-MLAB-ADEMP-007")
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def compare_precision(
         self, mechanism: str, method: str, reference: str
     ) -> PrecisionComparison:
@@ -557,6 +581,12 @@ class SimulationStudyResult:
             reference_record.failures,
         )
 
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def render(self) -> str:
         """Return the results as a Markdown report.
 
@@ -613,6 +643,7 @@ class SimulationStudyResult:
         return "\n".join(lines)
 
 
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
 def _safe_fit(method: Method[D], data: D) -> MethodOutput | None:
     """Return a method's output, or ``None`` if it failed.
 
@@ -634,6 +665,10 @@ def _safe_fit(method: Method[D], data: D) -> MethodOutput | None:
     return output
 
 
+@_equation("EQ-MLAB-ADEMP-001")
+@_equation("EQ-MLAB-ADEMP-006")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source("REF-PAWEL-KOOK-REEVE-2024", where=None, relation="background")
 def run_simulation_study(
     protocol: StudyProtocol,
     mechanisms: Sequence[DataGeneratingMechanism[D]],
@@ -732,6 +767,9 @@ def run_simulation_study(
     return SimulationStudyResult(protocol, fingerprint, tuple(performances))
 
 
+@_equation("EQ-MLAB-ADEMP-001")
+@_equation("EQ-MLAB-ADEMP-006")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def repetitions_for_standard_error(
     measure: str, target_standard_error: float, *, pilot: float
 ) -> int:

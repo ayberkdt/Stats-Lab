@@ -22,6 +22,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -36,6 +38,10 @@ from uncertis.engineering.reliability.model_based import ModelLimitState
 from uncertis.numerics.linalg import Vector
 
 
+@_equation("EQ-REL-SIS-002")
+@_equation("EQ-REL-SUBSET-004")
+@_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+@_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
 def _smoothed_chain(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -94,6 +100,8 @@ def _smoothed_chain(
     return accepted
 
 
+@_equation("EQ-REL-SIS-004")
+@_source("REF-GEYER-1992", where=None, relation="background")
 def _batch_relative_variance(terms: Sequence[float], batch: int) -> float:
     """Return the squared c.o.v. of the mean of ``terms`` from batch means.
 
@@ -180,6 +188,29 @@ class SequentialImportanceResult:
     converged: bool
 
 
+@_equation("EQ-REL-ICE-001")
+@_equation("EQ-REL-ICE-002")
+@_equation("EQ-REL-ICE-004")
+@_equation("EQ-REL-SIS-001")
+@_equation("EQ-REL-SIS-002")
+@_equation("EQ-REL-SIS-003")
+@_equation("EQ-REL-SIS-004")
+@_equation("EQ-REL-SUBSET-005")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the pCN proposal and density-ratio acceptance relative to a "
+        "Gaussian reference, used for one mutation. Importance weights and "
+        "rare-event bridges are separate."
+    ),
+)
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
 def sequential_importance_sampling(
     limit_state: ModelLimitState,
     *,

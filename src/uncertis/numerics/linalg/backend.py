@@ -50,6 +50,8 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from typing import Any, Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import dense
 from uncertis.numerics.linalg.dense import Matrix, ScaledResidual, Vector
@@ -67,6 +69,12 @@ _NUMPY_HINT = (
 )
 
 
+@_equation("EQ-LINALG-010")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_jitter(jitter: float) -> float:
     """Validate an explicit diagonal shift ``delta >= 0``.
 
@@ -90,6 +98,8 @@ def _check_jitter(jitter: float) -> float:
     return shift
 
 
+@_equation("EQ-LINALG-010")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _shifted(matrix: Matrix, shift: float) -> Matrix:
     """Return ``A + delta I`` for a square tuple matrix.
 
@@ -116,6 +126,13 @@ def _shifted(matrix: Matrix, shift: float) -> Matrix:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+)
 def _lower_times(lower: Matrix, vector: Vector) -> Vector:
     """Return ``L z`` reading only the lower triangle, with ``math.fsum`` sums.
 
@@ -137,6 +154,7 @@ def _lower_times(lower: Matrix, vector: Vector) -> Vector:
     )
 
 
+@_equation("EQ-LINALG-002")
 def _check_columns(rhs_columns: Sequence[Vector], size: int) -> tuple[Vector, ...]:
     """Return the right-hand-side columns as tuples after a shape check.
 
@@ -176,6 +194,8 @@ class CholeskyFactorization(Protocol):
     """
 
     @property
+    @_equation("EQ-LINALG-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def lower(self) -> Matrix:
         """Lower factor ``L`` as a square tuple matrix (zeros above the diagonal).
 
@@ -186,6 +206,8 @@ class CholeskyFactorization(Protocol):
         ...
 
     @property
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def jitter(self) -> float:
         """Diagonal shift ``delta`` that was added before factorizing.
 
@@ -195,6 +217,8 @@ class CholeskyFactorization(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_lower(self, right_hand_side: Vector) -> Vector:
         """Return ``L^-1 b`` by forward substitution.
 
@@ -204,6 +228,9 @@ class CholeskyFactorization(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve(self, right_hand_side: Vector) -> Vector:
         """Return ``(L L')^-1 b`` by forward and back substitution.
 
@@ -213,6 +240,8 @@ class CholeskyFactorization(Protocol):
         """
         ...
 
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def multiply_lower(self, vector: Vector) -> Vector:
         """Return ``L z`` (the Gaussian sampling transform).
 
@@ -222,6 +251,8 @@ class CholeskyFactorization(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def log_det(self) -> float:
         """Return ``log det (L L') = 2 sum_i log L_ii``.
 
@@ -231,6 +262,8 @@ class CholeskyFactorization(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-011")
+    @_source("REF-HIGHAM-2002", where="Chapter 14", relation="background")
     def inverse(self) -> Matrix:
         """Return the symmetrized inverse ``L^-T L^-1``.
 
@@ -255,6 +288,8 @@ class ReusableCholeskyFactorization(CholeskyFactorization, Protocol):
 
     """
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
     def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
         """Return ``(L L')^-1 b_j`` for every column ``b_j``.
 
@@ -264,6 +299,7 @@ class ReusableCholeskyFactorization(CholeskyFactorization, Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-FACT-001")
     def scaled_residual(
         self,
         matrix: Matrix,
@@ -295,6 +331,8 @@ class WhiteningCholeskyFactorization(CholeskyFactorization, Protocol):
 
     """
 
+    @_equation("EQ-DIST-MVN-008")
+    @_equation("EQ-LINALG-002")
     def whitened_squared_norms(
         self, centered_columns: Sequence[Vector]
     ) -> tuple[float, ...]:
@@ -323,6 +361,7 @@ class DenseBackend(Protocol):
     """
 
     @property
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def name(self) -> str:
         """Registry name of the backend.
 
@@ -332,6 +371,9 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def cholesky(self, matrix: Matrix, *, jitter: float = 0.0) -> Matrix:
         """Return the lower factor of ``A + delta I``.
 
@@ -341,6 +383,9 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def factorize(
         self, matrix: Matrix, *, jitter: float = 0.0
     ) -> CholeskyFactorization:
@@ -352,6 +397,8 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L x = b`` by forward substitution.
 
@@ -361,6 +408,8 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_upper(self, upper: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``U x = b`` by back substitution.
 
@@ -370,6 +419,9 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def cholesky_solve(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L L' x = b`` from a lower factor.
 
@@ -379,6 +431,14 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 4.2",
+        relation="background",
+    )
     def solve_spd(self, matrix: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``A x = b`` for symmetric positive-definite ``A``.
 
@@ -389,6 +449,8 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def log_det_spd(self, matrix: Matrix) -> float:
         """Return ``log det A`` for symmetric positive-definite ``A``.
 
@@ -398,6 +460,12 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-011")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 4.2",
+        relation="background",
+    )
     def inverse_spd(self, matrix: Matrix) -> Matrix:
         """Return the symmetrized inverse of symmetric positive-definite ``A``.
 
@@ -407,6 +475,7 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def matmul(self, left: Matrix, right: Matrix) -> Matrix:
         """Return the product ``A B``.
 
@@ -416,6 +485,7 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def matvec(self, matrix: Matrix, vector: Vector) -> Vector:
         """Return the product ``A x``.
 
@@ -425,6 +495,8 @@ class DenseBackend(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
     def symmetric_eigen(self, matrix: Matrix) -> tuple[Vector, Matrix]:
         """Return ascending eigenvalues and eigenvector columns of symmetric ``A``.
 
@@ -451,6 +523,8 @@ class SymmetryGuardedBackend(DenseBackend, Protocol):
 
     """
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-FACT-002")
     def cholesky(
         self,
         matrix: Matrix,
@@ -466,6 +540,8 @@ class SymmetryGuardedBackend(DenseBackend, Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-FACT-002")
     def factorize(
         self,
         matrix: Matrix,
@@ -481,6 +557,8 @@ class SymmetryGuardedBackend(DenseBackend, Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-FACT-002")
     def solve_spd(
         self,
         matrix: Matrix,
@@ -507,6 +585,8 @@ class _PythonCholesky:
 
     __slots__ = ("_jitter", "_lower")
 
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __init__(self, lower: Matrix, jitter: float) -> None:
         """Store the factor and the shift that produced it.
 
@@ -522,6 +602,8 @@ class _PythonCholesky:
         self._jitter = jitter
 
     @property
+    @_equation("EQ-LINALG-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def lower(self) -> Matrix:
         """Lower factor ``L``.
 
@@ -532,6 +614,8 @@ class _PythonCholesky:
         return self._lower
 
     @property
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def jitter(self) -> float:
         """Diagonal shift ``delta``.
 
@@ -541,6 +625,8 @@ class _PythonCholesky:
         """
         return self._jitter
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_lower(self, right_hand_side: Vector) -> Vector:
         """Return ``L^-1 b`` through :func:`uncertis.numerics.linalg.solve_lower`.
 
@@ -550,6 +636,9 @@ class _PythonCholesky:
         """
         return dense.solve_lower(self._lower, right_hand_side)
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve(self, right_hand_side: Vector) -> Vector:
         """Return ``(L L')^-1 b`` through.
 
@@ -561,6 +650,9 @@ class _PythonCholesky:
         """
         return dense.cholesky_solve(self._lower, right_hand_side)
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
         """Return ``(L L')^-1 b_j`` for each column, transposing ``L`` once.
 
@@ -592,6 +684,9 @@ class _PythonCholesky:
             for column in columns
         )
 
+    @_equation("EQ-DIST-MVN-008")
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def whitened_squared_norms(
         self, centered_columns: Sequence[Vector]
     ) -> tuple[float, ...]:
@@ -627,6 +722,7 @@ class _PythonCholesky:
             for column in columns
         )
 
+    @_equation("EQ-LINALG-FACT-001")
     def scaled_residual(
         self,
         matrix: Matrix,
@@ -659,6 +755,8 @@ class _PythonCholesky:
             matrix, solution, right_hand_side, jitter=self._jitter, norm=norm
         )
 
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def multiply_lower(self, vector: Vector) -> Vector:
         """Return ``L z`` over the lower triangle with ``math.fsum`` sums.
 
@@ -668,6 +766,8 @@ class _PythonCholesky:
         """
         return _lower_times(self._lower, vector)
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def log_det(self) -> float:
         """Return ``2 sum_i log L_ii`` with a ``math.fsum`` sum.
 
@@ -679,6 +779,12 @@ class _PythonCholesky:
             math.log(self._lower[i][i]) for i in range(len(self._lower))
         )
 
+    @_equation("EQ-LINALG-011")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 4.2",
+        relation="background",
+    )
     def inverse(self) -> Matrix:
         """Return ``(L L')^-1`` by unit-vector Cholesky solves.
 
@@ -705,6 +811,7 @@ class PythonBackend:
     __slots__ = ()
 
     @property
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def name(self) -> str:
         """Registry name ``"python"``.
 
@@ -714,6 +821,13 @@ class PythonBackend:
         """
         return PYTHON_BACKEND
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return ``PythonBackend()``.
 
@@ -723,6 +837,10 @@ class PythonBackend:
         """
         return "PythonBackend()"
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def cholesky(
         self,
         matrix: Matrix,
@@ -760,6 +878,10 @@ class PythonBackend:
             dense.check_symmetric(matrix, symmetry_tolerance)
         return dense.cholesky(_shifted(matrix, shift) if shift else matrix)
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def factorize(
         self,
         matrix: Matrix,
@@ -796,6 +918,8 @@ class PythonBackend:
         )
         return _PythonCholesky(lower, shift)
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L x = b`` via :func:`uncertis.numerics.linalg.solve_lower`.
 
@@ -808,6 +932,8 @@ class PythonBackend:
         """
         return dense.solve_lower(lower, right_hand_side)
 
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def solve_upper(self, upper: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``U x = b`` via :func:`uncertis.numerics.linalg.solve_upper`.
 
@@ -820,6 +946,9 @@ class PythonBackend:
         """
         return dense.solve_upper(upper, right_hand_side)
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
     def cholesky_solve(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L L' x = b`` via :func:`uncertis.numerics.linalg.cholesky_solve`.
 
@@ -832,6 +961,15 @@ class PythonBackend:
         """
         return dense.cholesky_solve(lower, right_hand_side)
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 4.2",
+        relation="background",
+    )
     def solve_spd(
         self,
         matrix: Matrix,
@@ -853,6 +991,8 @@ class PythonBackend:
             matrix, right_hand_side, symmetry_tolerance=symmetry_tolerance
         )
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def log_det_spd(self, matrix: Matrix) -> float:
         """Return ``log det A`` via :func:`uncertis.numerics.linalg.log_det_spd`.
 
@@ -865,6 +1005,12 @@ class PythonBackend:
         """
         return dense.log_det_spd(matrix)
 
+    @_equation("EQ-LINALG-011")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 4.2",
+        relation="background",
+    )
     def inverse_spd(self, matrix: Matrix) -> Matrix:
         """Return ``A^-1`` via :func:`uncertis.numerics.linalg.inverse_spd`.
 
@@ -877,6 +1023,7 @@ class PythonBackend:
         """
         return dense.inverse_spd(matrix)
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def matmul(self, left: Matrix, right: Matrix) -> Matrix:
         """Return ``A B`` via :func:`uncertis.numerics.linalg.matmul`.
 
@@ -886,6 +1033,7 @@ class PythonBackend:
         """
         return dense.matmul(left, right)
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def matvec(self, matrix: Matrix, vector: Vector) -> Vector:
         """Return ``A x`` via :func:`uncertis.numerics.linalg.matvec`.
 
@@ -895,6 +1043,8 @@ class PythonBackend:
         """
         return dense.matvec(matrix, vector)
 
+    @_equation("EQ-LINALG-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
     def symmetric_eigen(self, matrix: Matrix) -> tuple[Vector, Matrix]:
         """Diagonalize via :func:`uncertis.numerics.linalg.symmetric_eigen` (Jacobi).
 
@@ -908,6 +1058,7 @@ class PythonBackend:
         return dense.symmetric_eigen(matrix)
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def _import_numpy() -> Any:
     """Import NumPy on demand and return the module.
 
@@ -928,6 +1079,7 @@ def _import_numpy() -> Any:
         raise ImportError(_NUMPY_HINT) from error
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def _matrix_from(array: Any) -> Matrix:
     """Convert a two-dimensional float array to a tuple matrix.
 
@@ -939,6 +1091,7 @@ def _matrix_from(array: Any) -> Matrix:
     return tuple(tuple(row) for row in rows)
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def _vector_from(array: Any) -> Vector:
     """Convert a one-dimensional float array to a tuple vector.
 
@@ -961,6 +1114,7 @@ class _NumPyKernels:
     __slots__ = ()
 
     @property
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def np(self) -> Any:
         """The NumPy module, looked up in ``sys.modules`` on each access.
 
@@ -973,6 +1127,7 @@ class _NumPyKernels:
         """
         return _import_numpy()
 
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def square(self, matrix: Matrix | Sequence[Sequence[float]]) -> Any:
         """Return a square ``float64`` array or raise ``ValueError``.
 
@@ -985,6 +1140,7 @@ class _NumPyKernels:
             raise ValueError("matrix must be non-empty and square")
         return array
 
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def vector(self, values: Vector, size: int) -> Any:
         """Return a ``float64`` right-hand side of length ``size``.
 
@@ -997,6 +1153,8 @@ class _NumPyKernels:
             raise ValueError("right-hand side length must match the matrix")
         return array
 
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def check_symmetric(self, array: Any, tolerance: float) -> None:
         """Refuse a square array with ``|a_ij - a_ji| > tol * max|a|`` anywhere.
 
@@ -1029,6 +1187,11 @@ class _NumPyKernels:
         if not bool((difference <= limit).all()):
             raise ValueError(dense.SYMMETRY_ASYMMETRIC_MESSAGE)
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-HIGHAM-2002", where="Chapter 10", relation="background")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def cholesky(
         self,
         matrix: Matrix,
@@ -1062,6 +1225,9 @@ class _NumPyKernels:
             raise ValueError("matrix must be positive definite")
         return np.tril(lower)
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def forward(self, lower: Any, right_hand_side: Any) -> Any:
         """Solve ``L X = B`` row by row (one vector product per row).
 
@@ -1089,6 +1255,9 @@ class _NumPyKernels:
             ) / diagonal[row]
         return solution
 
+    @_equation("EQ-LINALG-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def backward(self, upper: Any, right_hand_side: Any) -> Any:
         """Solve ``U X = B`` row by row from the last row upward.
 
@@ -1114,6 +1283,9 @@ class _NumPyKernels:
             ) / diagonal[row]
         return solution
 
+    @_equation("EQ-LINALG-011")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
+    @_source("REF-HIGHAM-2002", where="Chapter 14", relation="background")
     def inverse(self, lower: Any) -> Any:
         """Return ``L^-T L^-1``, symmetrized, from a lower factor array.
 
@@ -1129,6 +1301,15 @@ class _NumPyKernels:
         product = inverse_lower.T @ inverse_lower
         return 0.5 * (product + product.T)
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.fsum",
+        review="locator_checked",
+        relation="background",
+        note="Documented behavior of directly called math primitives.",
+    )
     def log_det(self, lower: Any) -> float:
         """Return ``2 sum_i log L_ii`` with a ``math.fsum`` sum.
 
@@ -1153,6 +1334,8 @@ class _NumPyCholesky:
 
     __slots__ = ("_array", "_jitter", "_kernels", "_lower")
 
+    @_equation("EQ-LINALG-010")
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def __init__(self, kernels: _NumPyKernels, array: Any, jitter: float) -> None:
         """Store the array factor and its tuple view.
 
@@ -1166,6 +1349,8 @@ class _NumPyCholesky:
         self._lower = _matrix_from(array)
 
     @property
+    @_equation("EQ-LINALG-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def lower(self) -> Matrix:
         """Lower factor ``L`` as a tuple matrix.
 
@@ -1176,6 +1361,8 @@ class _NumPyCholesky:
         return self._lower
 
     @property
+    @_equation("EQ-LINALG-010")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def jitter(self) -> float:
         """Diagonal shift ``delta``.
 
@@ -1185,6 +1372,8 @@ class _NumPyCholesky:
         """
         return self._jitter
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def solve_lower(self, right_hand_side: Vector) -> Vector:
         """Return ``L^-1 b`` by row-wise forward substitution.
 
@@ -1196,6 +1385,9 @@ class _NumPyCholesky:
         target = kernels.vector(right_hand_side, self._array.shape[0])
         return _vector_from(kernels.forward(self._array, target))
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def solve(self, right_hand_side: Vector) -> Vector:
         """Return ``(L L')^-1 b`` by forward and back substitution.
 
@@ -1208,6 +1400,9 @@ class _NumPyCholesky:
         forward = kernels.forward(self._array, target)
         return _vector_from(kernels.backward(self._array.T, forward))
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def solve_many(self, rhs_columns: Sequence[Vector]) -> tuple[Vector, ...]:
         """Return ``(L L')^-1 b_j`` for all columns in one pair of sweeps.
 
@@ -1239,6 +1434,9 @@ class _NumPyCholesky:
         solution = kernels.backward(self._array.T, forward)
         return _matrix_from(solution.T)
 
+    @_equation("EQ-DIST-MVN-008")
+    @_equation("EQ-LINALG-002")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def whitened_squared_norms(
         self, centered_columns: Sequence[Vector]
     ) -> tuple[float, ...]:
@@ -1275,6 +1473,7 @@ class _NumPyCholesky:
             squares = (whitened * whitened).T.tolist()
         return tuple(math.fsum(column) for column in squares)
 
+    @_equation("EQ-LINALG-FACT-001")
     def scaled_residual(
         self,
         matrix: Matrix,
@@ -1300,6 +1499,8 @@ class _NumPyCholesky:
             matrix, solution, right_hand_side, jitter=self._jitter, norm=norm
         )
 
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-HIGHAM-2002", where="Chapter 3", relation="background")
     def multiply_lower(self, vector: Vector) -> Vector:
         """Return ``L z`` by one BLAS matrix-vector product.
 
@@ -1310,6 +1511,8 @@ class _NumPyCholesky:
         kernels = self._kernels
         return _vector_from(self._array @ kernels.vector(vector, self._array.shape[0]))
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def log_det(self) -> float:
         """Return ``2 sum_i log L_ii``.
 
@@ -1319,6 +1522,8 @@ class _NumPyCholesky:
         """
         return self._kernels.log_det(self._array)
 
+    @_equation("EQ-LINALG-011")
+    @_source("REF-HIGHAM-2002", where="Chapter 14", relation="background")
     def inverse(self) -> Matrix:
         """Return ``L^-T L^-1`` from one triangular inversion.
 
@@ -1352,6 +1557,7 @@ class NumPyBackend:
 
     __slots__ = ("_kernels",)
 
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def __init__(self) -> None:
         """Import NumPy now; fail with installation advice if it is absent.
 
@@ -1366,6 +1572,7 @@ class NumPyBackend:
         self._kernels = _NumPyKernels()
 
     @property
+    @_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
     def name(self) -> str:
         """Registry name ``"numpy"``.
 
@@ -1375,6 +1582,13 @@ class NumPyBackend:
         """
         return NUMPY_BACKEND
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return ``NumPyBackend()``.
 
@@ -1384,6 +1598,10 @@ class NumPyBackend:
         """
         return "NumPyBackend()"
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def cholesky(
         self,
         matrix: Matrix,
@@ -1418,6 +1636,10 @@ class NumPyBackend:
         shift = _check_jitter(jitter)
         return _matrix_from(self._kernels.cholesky(matrix, shift, symmetry_tolerance))
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-010")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def factorize(
         self,
         matrix: Matrix,
@@ -1454,6 +1676,8 @@ class NumPyBackend:
             kernels, kernels.cholesky(matrix, shift, symmetry_tolerance), shift
         )
 
+    @_equation("EQ-LINALG-002")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def solve_lower(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L x = b`` by row-wise forward substitution.
 
@@ -1469,6 +1693,8 @@ class NumPyBackend:
         target = kernels.vector(right_hand_side, array.shape[0])
         return _vector_from(kernels.forward(kernels.np.tril(array), target))
 
+    @_equation("EQ-LINALG-003")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def solve_upper(self, upper: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``U x = b`` by row-wise back substitution.
 
@@ -1484,6 +1710,9 @@ class NumPyBackend:
         target = kernels.vector(right_hand_side, array.shape[0])
         return _vector_from(kernels.backward(kernels.np.triu(array), target))
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_source("REF-HIGHAM-2002", where="Chapter 8", relation="background")
     def cholesky_solve(self, lower: Matrix, right_hand_side: Vector) -> Vector:
         """Solve ``L L' x = b`` by forward and back substitution.
 
@@ -1499,6 +1728,12 @@ class NumPyBackend:
         target = kernels.vector(right_hand_side, array.shape[0])
         return _vector_from(kernels.backward(array.T, kernels.forward(array, target)))
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-LINALG-003")
+    @_equation("EQ-LINALG-FACT-002")
+    @_source("REF-HIGHAM-2002", where="Chapter 10", relation="background")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def solve_spd(
         self,
         matrix: Matrix,
@@ -1524,6 +1759,8 @@ class NumPyBackend:
             right_hand_side
         )
 
+    @_equation("EQ-LINALG-006")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def log_det_spd(self, matrix: Matrix) -> float:
         """Return ``log det A`` from a LAPACK Cholesky factor.
 
@@ -1540,6 +1777,8 @@ class NumPyBackend:
         kernels = self._kernels
         return kernels.log_det(kernels.cholesky(matrix, 0.0))
 
+    @_equation("EQ-LINALG-011")
+    @_source("REF-HIGHAM-2002", where="Chapter 14", relation="background")
     def inverse_spd(self, matrix: Matrix) -> Matrix:
         """Return ``A^-1 = L^-T L^-1`` from a LAPACK Cholesky factor.
 
@@ -1556,6 +1795,7 @@ class NumPyBackend:
         kernels = self._kernels
         return _matrix_from(kernels.inverse(kernels.cholesky(matrix, 0.0)))
 
+    @_source("REF-HIGHAM-2002", where="Chapter 3", relation="background")
     def matmul(self, left: Matrix, right: Matrix) -> Matrix:
         """Return ``A B`` by one BLAS matrix product.
 
@@ -1573,6 +1813,7 @@ class NumPyBackend:
             raise ValueError("inner matrix dimensions must agree")
         return _matrix_from(first @ second)
 
+    @_source("REF-HIGHAM-2002", where="Chapter 3", relation="background")
     def matvec(self, matrix: Matrix, vector: Vector) -> Vector:
         """Return ``A x`` by one BLAS matrix-vector product.
 
@@ -1590,6 +1831,9 @@ class NumPyBackend:
             raise ValueError("vectors must have equal length")
         return _vector_from(array @ values)
 
+    @_equation("EQ-LINALG-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Chapter 8", relation="background")
+    @_source("REF-LAPACK-1999", where="Chapter 2", relation="background")
     def symmetric_eigen(self, matrix: Matrix) -> tuple[Vector, Matrix]:
         """Diagonalize a symmetric matrix by LAPACK through ``numpy.linalg.eigh``.
 
@@ -1617,6 +1861,7 @@ _FACTORIES: dict[str, type[PythonBackend] | type[NumPyBackend]] = {
 _active: list[DenseBackend] = [PythonBackend()]
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def available_backends() -> tuple[str, ...]:
     """Return the registered backend names (not a check that NumPy imports).
 
@@ -1630,6 +1875,11 @@ def available_backends() -> tuple[str, ...]:
     return tuple(_FACTORIES)
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def get_backend() -> DenseBackend:
     """Return the active dense backend (initially :class:`PythonBackend`).
 
@@ -1643,6 +1893,11 @@ def get_backend() -> DenseBackend:
     return _active[0]
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _resolve(backend: str | DenseBackend) -> DenseBackend:
     """Return a backend instance for a registry name or a backend object.
 
@@ -1668,6 +1923,12 @@ def _resolve(backend: str | DenseBackend) -> DenseBackend:
     raise TypeError("backend must be a backend name or a DenseBackend")
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def set_backend(backend: str | DenseBackend) -> DenseBackend:
     """Select the dense backend for the whole process.
 
@@ -1694,6 +1955,11 @@ def set_backend(backend: str | DenseBackend) -> DenseBackend:
     return previous
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 @contextmanager
 def use_backend(backend: str | DenseBackend) -> Iterator[DenseBackend]:
     """Activate a dense backend for the duration of a ``with`` block.

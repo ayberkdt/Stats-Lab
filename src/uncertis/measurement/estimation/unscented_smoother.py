@@ -38,6 +38,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -86,6 +88,17 @@ class UnscentedSmoothed:
     log_likelihood: float
 
 
+@_equation("EQ-MEAS-FUS-030")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.2.5, Eqs. (3.99), (3.101), pp. 53-54",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the scaling parameter and separate mean and covariance weights "
+        "with a special central weight."
+    ),
+)
 def unscented_weights(
     dimension: int,
     *,
@@ -135,6 +148,7 @@ def unscented_weights(
     return lam, mean_w, cov_w
 
 
+@_equation("EQ-MEAS-FUS-030")
 def _symmetric(matrix: Matrix) -> Matrix:
     """Average a square matrix with its transpose.
 
@@ -154,6 +168,7 @@ def _symmetric(matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-FUS-030")
 def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a finite rectangular matrix.
 
@@ -179,6 +194,11 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return rows
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.98), (3.108)",
+    relation="background",
+)
 def _sigma_points(mean: Vector, covariance: Matrix, lam: float) -> list[Vector]:
     """Return the ``2n + 1`` sigma points ``m`` and ``m +/- sqrt(n + lambda) L_i``.
 
@@ -211,6 +231,8 @@ def _sigma_points(mean: Vector, covariance: Matrix, lam: float) -> list[Vector]:
     return points
 
 
+@_equation("EQ-MEAS-FUS-030")
+@_source("REF-SARKKA-2012-BOOKLET", where="Equation (3.100)", relation="background")
 def _moments(
     points: Sequence[Vector],
     images: Sequence[Vector],
@@ -258,6 +280,7 @@ def _moments(
     )
 
 
+@_equation("EQ-MEAS-FUS-030")
 def _right_divide(numerator: Matrix, denominator: Matrix) -> Matrix:
     """Return ``N D^-1`` for a symmetric positive-definite ``D``.
 
@@ -278,6 +301,11 @@ def _right_divide(numerator: Matrix, denominator: Matrix) -> Matrix:
     return tuple(solve_spd(denominator, row) for row in numerator)
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.108)-(3.110) and (4.27)-(4.28)",
+    relation="background",
+)
 def _predict(
     f: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -319,6 +347,11 @@ def _predict(
     return mu, pred, cross
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.111)-(3.114)",
+    relation="background",
+)
 def _update(
     h: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -382,6 +415,17 @@ def _update(
     return new_mean, new_cov, loglik
 
 
+@_equation("EQ-MEAS-FUS-030")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 4.2.3, Algorithm 4.3, pp. 102-103",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the additive unscented backward step using sigma-point "
+        "cross-covariance."
+    ),
+)
 def unscented_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

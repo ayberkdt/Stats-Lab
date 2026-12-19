@@ -47,6 +47,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.measurement.estimation._shared import matrix as _matrix
@@ -74,6 +76,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-FUS-011")
 def _plus(a: Matrix, b: Matrix, sign: float = 1.0) -> Matrix:
     """Return ``a + sign * b`` for equally shaped matrices.
 
@@ -117,6 +120,8 @@ class SmoothedRun:
     gains: tuple[Matrix, ...]
 
 
+@_equation("EQ-MEAS-FUS-011")
+@_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
 def _rts_core(
     transitions: Sequence[Matrix],
     filtered_means: Sequence[Vector],
@@ -170,6 +175,8 @@ def _rts_core(
     return SmoothedRun(tuple(means), tuple(covs), tuple(gains))
 
 
+@_equation("EQ-MEAS-FUS-011")
+@_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
 def rts_smoother(
     transition: Sequence[Sequence[float]],
     run: KalmanRun,
@@ -223,6 +230,8 @@ def rts_smoother(
 Block = tuple[Sequence[Sequence[float]], Sequence[float], Sequence[Sequence[float]]]
 
 
+@_equation("EQ-MEAS-FUS-012")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def batch_gls_smoother(
     initial_mean: Sequence[float],
     initial_covariance: Sequence[Sequence[float]],
@@ -323,6 +332,8 @@ def batch_gls_smoother(
 # ------------------------------------------------ exact discretization
 
 
+@_equation("EQ-MEAS-FUS-013")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def constant_velocity_discretization(dt: float, q: float) -> tuple[Matrix, Matrix]:
     """Return the exact transition and process covariance of a CV model.
 
@@ -361,6 +372,8 @@ def constant_velocity_discretization(dt: float, q: float) -> tuple[Matrix, Matri
     return f, cov
 
 
+@_equation("EQ-MEAS-FUS-013")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def first_order_discretization(
     dt: float, tau: float, q: float
 ) -> tuple[Matrix, Matrix]:
@@ -480,6 +493,8 @@ class AsyncFusion:
     innovations: tuple[Innovation, ...]
 
 
+@_equation("EQ-MEAS-FUS-014")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def _joseph_update(
     mean: Vector, cov: Matrix, h: Matrix, z: Vector, r: Matrix
 ) -> tuple[Vector, Matrix, Vector, Matrix]:
@@ -521,6 +536,9 @@ def _joseph_update(
     return new_mean, _sym(_plus(joseph, krk)), v, s
 
 
+@_equation("EQ-MEAS-FUS-013")
+@_equation("EQ-MEAS-FUS-014")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def async_fusion(
     measurements: Sequence[SensorMeasurement],
     discretize: Callable[[float], tuple[Matrix, Matrix]],

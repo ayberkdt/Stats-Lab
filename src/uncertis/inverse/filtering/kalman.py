@@ -20,6 +20,8 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.filtering.state_space import (
     LinearGaussianStateSpace,
     _control_plan,
@@ -111,6 +113,7 @@ class GaussianState:
     covariance: Matrix
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def variances(self) -> Vector:
         """Return the marginal variances (covariance diagonal).
 
@@ -121,6 +124,7 @@ class GaussianState:
         return tuple(self.covariance[i][i] for i in range(len(self.mean)))
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def standard_deviations(self) -> Vector:
         """Return marginal standard deviations.
 
@@ -200,6 +204,7 @@ class KalmanFilterResult:
     degraded_steps: tuple[int, ...] = ()
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def steps(self) -> int:
         """Return the number of filtered time steps ``T``.
 
@@ -210,6 +215,8 @@ class KalmanFilterResult:
         return len(self.predicted)
 
     @property
+    @_equation("EQ-FILT-KF-004")
+    @_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
     def log_likelihood(self) -> float:
         """Return ``log p(y_1:T)`` by the innovation (prediction-error) form.
 
@@ -223,6 +230,7 @@ class KalmanFilterResult:
         return math.fsum(self.log_likelihood_terms)
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def means(self) -> tuple[Vector, ...]:
         """Return filtered means for ``k = 0..T``.
 
@@ -250,6 +258,7 @@ class SmootherResult:
     gains: tuple[Matrix, ...]
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 8", relation="background")
     def means(self) -> tuple[Vector, ...]:
         """Return smoothed means for ``k = 0..T``.
 
@@ -284,6 +293,11 @@ class SteadyStateKalman:
     converged: bool
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_state(state: GaussianState, size: int) -> GaussianState:
     """Validate a Gaussian state's type and dimension.
 
@@ -309,6 +323,11 @@ def _require_state(state: GaussianState, size: int) -> GaussianState:
     return state
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _observation_vector(observation: Sequence[float], size: int) -> Vector:
     """Validate one observation vector.
 
@@ -332,6 +351,19 @@ def _observation_vector(observation: Sequence[float], size: int) -> Vector:
     return vector
 
 
+@_equation("EQ-DIST-MVN-001")
+@_equation("EQ-FILT-KF-004")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 12.3, Theorem 12.3, Eq. (12.38)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the quadratic and log-determinant terms of the zero-mean "
+        "Gaussian innovation log density."
+    ),
+)
 def gaussian_log_density(residual: Vector, covariance: Matrix) -> float:
     """Return ``log N(residual; 0, covariance)`` through a Cholesky factor.
 
@@ -359,6 +391,27 @@ def gaussian_log_density(residual: Vector, covariance: Matrix) -> float:
     return -0.5 * (len(residual) * _LOG_TWO_PI + log_det + quadratic)
 
 
+@_equation("EQ-FILT-KF-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1, Algorithms 3.1.1-3.1.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Cholesky factorization and the two triangular solves used to "
+        "apply the inverse innovation covariance."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Theorem 4.2, Eq. (4.21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the gain as cross-covariance times inverse innovation "
+        "covariance. The implementation obtains it through Cholesky solves."
+    ),
+)
 def gain_from_cross_covariance(cross: Matrix, innovation_covariance: Matrix) -> Matrix:
     """Return ``K = C S^-1`` by Cholesky solves, never by explicit inversion.
 
@@ -383,6 +436,21 @@ def gain_from_cross_covariance(cross: Matrix, innovation_covariance: Matrix) -> 
     return tuple(cholesky_solve(lower, row) for row in cross)
 
 
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-003")
+@_equation("EQ-FILT-KF-004")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where="Chapter 5", relation="background")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (28)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the linear gain-and-covariance update background. Applying it "
+        "after nonlinear model linearization needs a separate attribution."
+    ),
+)
+@_source("REF-SIMON-2006", where="Chapter 5", relation="background")
 def linear_gaussian_update(
     predicted: GaussianState,
     observation: Sequence[float],
@@ -443,6 +511,28 @@ def linear_gaussian_update(
     )
 
 
+@_equation("EQ-FILT-KF-001")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives transition of the estimate and covariance with additive process "
+        "noise. The library separates prediction and conditioning into "
+        "different calls."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Theorem 4.2, Eq. (4.20)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the one-step affine Gaussian prediction moments for the linear "
+        "state update."
+    ),
+)
 def kalman_predict(
     model: LinearGaussianStateSpace,
     state: GaussianState,
@@ -481,6 +571,20 @@ def kalman_predict(
     return GaussianState(mean, covariance)
 
 
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-003")
+@_equation("EQ-FILT-KF-004")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (28)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives gain-based linear conditioning in the paper's notation. The "
+        "modern separate measurement-noise covariance requires its own source."
+    ),
+)
+@_source("REF-SIMON-2006", where="Chapter 5", relation="background")
 def kalman_update(
     model: LinearGaussianStateSpace,
     predicted: GaussianState,
@@ -519,6 +623,9 @@ def kalman_update(
     )
 
 
+@_equation("EQ-FILT-KF-002")
+@_source("REF-HIGHAM-2002", where="Chapter 1", relation="background")
+@_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
 def _noise_ratio(noise: Matrix, innovation_covariance: Matrix) -> float:
     """Return the smallest ratio ``R_ii / S_ii`` of a noise variance to ``S``.
 
@@ -540,6 +647,9 @@ def _noise_ratio(noise: Matrix, innovation_covariance: Matrix) -> float:
     return min(noise[i][i] / innovation_covariance[i][i] for i in range(len(noise)))
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+@_source("REF-HIGHAM-2002", where="Chapter 9", relation="background")
 def _prediction_information(covariance: Matrix) -> tuple[Matrix | None, float]:
     """Return ``P^-1`` and the diagonal-scaled closeness to singular of ``P``.
 
@@ -572,6 +682,9 @@ def _prediction_information(covariance: Matrix) -> tuple[Matrix | None, float]:
     return inverse, spread
 
 
+@_equation("EQ-FILT-KF-002")
+@_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+@_source("REF-SIMON-2006", where="Chapter 6", relation="background")
 def _information_update(
     model: LinearGaussianStateSpace,
     predicted: GaussianState,
@@ -624,6 +737,32 @@ def _information_update(
     return GaussianState(mean, covariance), gain
 
 
+@_equation("EQ-FILT-BAYES-001")
+@_equation("EQ-FILT-KF-001")
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-003")
+@_equation("EQ-FILT-KF-004")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (28)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives optimal linear filtering in the article's state-transition form. "
+        "The library's separate measurement covariance and likelihood are "
+        "covered by later sources."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Theorem 4.2, Eqs. (4.19)-(4.21); Section 12.3, Eq. (12.38)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the linear Gaussian filtering recursion and the accumulation of "
+        "innovation likelihood."
+    ),
+)
 def kalman_filter(
     model: LinearGaussianStateSpace,
     observations: Sequence[Observation],
@@ -782,6 +921,9 @@ def kalman_filter(
     )
 
 
+@_equation("EQ-FILT-RTS-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
+@_source("REF-SARKKA-2013", where="Chapter 8", relation="background")
 def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
     """Return ``C P^+`` for a singular positive-semidefinite ``P``.
 
@@ -857,6 +999,18 @@ def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
     return tuple(gain)
 
 
+@_equation("EQ-FILT-RTS-001")
+@_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 8.2, Theorem 8.2, Eq. (8.6)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the smoother gain and the backward conditional mean and "
+        "covariance recursion."
+    ),
+)
 def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
     """Run the Rauch-Tung-Striebel backward pass on a filter result.
 
@@ -947,6 +1101,9 @@ def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
     return SmootherResult(tuple(smoothed), tuple(gains))
 
 
+@_equation("EQ-FILT-KF-005")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where="Chapter 5", relation="background")
+@_source("REF-SIMON-2006", where="Chapter 7", relation="background")
 def steady_state_kalman(
     model: LinearGaussianStateSpace,
     *,

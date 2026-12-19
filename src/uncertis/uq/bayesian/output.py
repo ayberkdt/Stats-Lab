@@ -32,6 +32,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -78,6 +80,7 @@ class JointNormalInverseGamma:
     alpha: float
     beta: float
 
+    @_equation("EQ-MEAS-GUM-025")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -102,6 +105,8 @@ class JointNormalInverseGamma:
         cholesky_semidefinite(tuple(tuple(r) for r in self.scale))
 
 
+@_equation("EQ-MEAS-GUM-021")
+@_equation("EQ-MEAS-GUM-025")
 def common_variance_inputs(
     inputs: Sequence[NormalInverseGamma],
 ) -> JointNormalInverseGamma:
@@ -151,6 +156,7 @@ def common_variance_inputs(
     )
 
 
+@_equation("EQ-MEAS-GUM-025")
 def _coefficients(coefficients: Sequence[float], size: int) -> tuple[float, ...]:
     """Validate the coefficient vector of a linear model.
 
@@ -174,6 +180,19 @@ def _coefficients(coefficients: Sequence[float], size: int) -> tuple[float, ...]
     return c
 
 
+@_equation("EQ-MEAS-GUM-021")
+@_equation("EQ-MEAS-GUM-025")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 6.4.9",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6.4.9 gives a single input t-law, while the"
+        " common-variance linear predictive law here has a different"
+        " derivation."
+    ),
+)
 def linear_output_posterior(
     coefficients: Sequence[float], joint: JointNormalInverseGamma
 ) -> MeanPosterior:
@@ -237,6 +256,17 @@ class IndependentTCombination:
     standard_deviation: float | None
 
 
+@_equation("EQ-MEAS-GUM-026")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.9.4 and 9.2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Student-t input moments and an additive model; the "
+        "coefficient-weighted extension is local."
+    ),
+)
 def linear_output_independent(
     coefficients: Sequence[float], components: Sequence[MeanPosterior]
 ) -> IndependentTCombination:
@@ -276,6 +306,17 @@ def linear_output_independent(
     return IndependentTCombination(c, tuple(components), mean, variance, sd)
 
 
+@_equation("EQ-MEAS-GUM-026")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 6.4.9.5 and 7.3-7.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Sample independent t-valued inputs and evaluate the measurement model "
+        "on each draw."
+    ),
+)
 def sample_independent_output(
     coefficients: Sequence[float],
     components: Sequence[MeanPosterior],
@@ -310,6 +351,8 @@ def sample_independent_output(
     )
 
 
+@_equation("EQ-MEAS-GUM-021")
+@_equation("EQ-MEAS-GUM-025")
 def sample_common_variance_output(
     coefficients: Sequence[float],
     joint: JointNormalInverseGamma,
@@ -388,6 +431,17 @@ class DrawSummary:
     quantile_mcse: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-GUM-026")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.6 and 7.7.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the sample estimate, standard uncertainty and coverage "
+        "interval; Monte Carlo error estimates are local."
+    ),
+)
 def summarize_draws(
     values: Sequence[float], probabilities: Sequence[float] = (0.025, 0.5, 0.975)
 ) -> DrawSummary:

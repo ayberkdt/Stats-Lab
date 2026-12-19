@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Literal, cast
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core._dense import dot as _dot
 from uncertis.numerics.autodiff.reverse import ReverseVariable, reverse_gradient
 from uncertis.numerics.linalg import (
@@ -104,6 +105,7 @@ GradientSource = Literal["analytic", "finite_difference", "reverse_ad"]
 MapMethod = Literal["newton", "gradient"]
 
 
+@_equation("EQ-MEAS-SRC-024")
 def _real(value: object, name: str) -> float:
     """Return a finite real number as a float or refuse it.
 
@@ -131,6 +133,7 @@ def _real(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-MEAS-SRC-024")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a tuple of finite floats.
 
@@ -152,6 +155,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return tuple(_real(v, f"{name}[{i}]") for i, v in enumerate(values))
 
 
+@_equation("EQ-MEAS-SRC-027")
 def _norm(a: Sequence[float]) -> float:
     """Return the Euclidean norm of a vector.
 
@@ -190,6 +194,7 @@ class SourceData:
     observation_ids: tuple[str, ...]
     values: tuple[float, ...]
 
+    @_equation("EQ-MEAS-SRC-024")
     def __post_init__(self) -> None:
         """Validate the identifiers and the values.
 
@@ -211,6 +216,7 @@ class SourceData:
         object.__setattr__(self, "values", values)
 
     @classmethod
+    @_equation("EQ-MEAS-SRC-024")
     def from_mapping(cls, readings: Mapping[str, float]) -> SourceData:
         """Build the data from a mapping, keeping its insertion order.
 
@@ -303,6 +309,7 @@ class GoalInformation:
     expected_information_gain: float
 
     @property
+    @_equation("EQ-MEAS-SRC-026")
     def posterior_variances(self) -> Vector:
         """Return the diagonal of the posterior covariance of the goal.
 
@@ -345,6 +352,7 @@ class LinearSourceModel:
 
     """
 
+    @_equation("EQ-MEAS-SRC-024")
     def __init__(
         self,
         covariance: SourceGraphCovariance | SourceGraph,
@@ -452,6 +460,7 @@ class LinearSourceModel:
         self._posterior_cache: tuple[Matrix, Matrix] | None = None
 
     @property
+    @_equation("EQ-MEAS-SRC-024")
     def observation_ids(self) -> tuple[str, ...]:
         """Return the observation identifiers in model order.
 
@@ -462,6 +471,7 @@ class LinearSourceModel:
         return self._cov.observation_ids
 
     @property
+    @_equation("EQ-MEAS-SRC-024")
     def parameter_dimension(self) -> int:
         """Return the number ``p`` of parameters.
 
@@ -472,6 +482,7 @@ class LinearSourceModel:
         return self._p
 
     @property
+    @_equation("EQ-MEAS-OBS-001")
     def covariance(self) -> SourceGraphCovariance:
         """Return the structured error covariance ``R``.
 
@@ -482,6 +493,7 @@ class LinearSourceModel:
         return self._cov
 
     @property
+    @_equation("EQ-MEAS-SRC-025")
     def prior_mean(self) -> Vector:
         """Return the prior mean ``m0``.
 
@@ -492,6 +504,7 @@ class LinearSourceModel:
         return self._m0
 
     @property
+    @_equation("EQ-MEAS-SRC-025")
     def prior_covariance(self) -> Matrix:
         """Return the prior covariance ``S0``.
 
@@ -501,6 +514,7 @@ class LinearSourceModel:
         """
         return self._s0
 
+    @_equation("EQ-MEAS-SRC-024")
     def _data(self, data: SourceData) -> Vector:
         """Return the data values after matching them to the graph by ID.
 
@@ -535,6 +549,7 @@ class LinearSourceModel:
             )
         return data.values
 
+    @_equation("EQ-MEAS-SRC-024")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Validate a parameter vector.
 
@@ -556,6 +571,7 @@ class LinearSourceModel:
             raise ValueError(f"theta needs {self._p} entries, got {len(t)}")
         return t
 
+    @_equation("EQ-MEAS-SRC-024")
     def _mean(self, theta: Vector) -> Vector:
         """Return ``H theta``.
 
@@ -571,6 +587,7 @@ class LinearSourceModel:
         """
         return tuple(_dot(row, theta) for row in self._h)
 
+    @_equation("EQ-MEAS-OBS-003")
     def _log_det(self) -> float:
         """Return ``ln det R`` by the determinant lemma, once.
 
@@ -585,6 +602,8 @@ class LinearSourceModel:
             self._log_det_r = self._cov.log_det()
         return self._log_det_r
 
+    @_equation("EQ-MEAS-OBS-002")
+    @_equation("EQ-MEAS-SRC-024")
     def _solve(self, v: Vector) -> Vector:
         """Return ``R^-1 v`` by a structured solve and one refinement step.
 
@@ -609,6 +628,7 @@ class LinearSourceModel:
         step = self._cov.solve(residual)
         return tuple(a + b for a, b in zip(x, step, strict=True))
 
+    @_equation("EQ-MEAS-OBS-002")
     def _solved_columns(self) -> tuple[Vector, ...]:
         """Return the columns ``R^-1 H_j`` by ``p`` structured solves, once.
 
@@ -623,6 +643,8 @@ class LinearSourceModel:
             self._columns = tuple(self._solve(col) for col in self._ht)
         return self._columns
 
+    @_equation("EQ-MEAS-OBS-002")
+    @_equation("EQ-MEAS-SRC-024")
     def _residual_solve(self, y: Vector, theta: Vector) -> tuple[Vector, Vector]:
         """Return ``r = y - H theta`` and ``R^-1 r``.
 
@@ -641,6 +663,8 @@ class LinearSourceModel:
         r = tuple(a - b for a, b in zip(y, mean, strict=True))
         return r, self._solve(r)
 
+    @_equation("EQ-MEAS-SRC-012")
+    @_equation("EQ-MEAS-SRC-024")
     def log_likelihood(self, data: SourceData, theta: Sequence[float]) -> float:
         """Return ``ln p(y | theta)``, constants included.
 
@@ -664,6 +688,7 @@ class LinearSourceModel:
         r, z = self._residual_solve(y, t)
         return -0.5 * (self._n * _LOG_TWO_PI + self._log_det() + _dot(r, z))
 
+    @_equation("EQ-MEAS-SRC-024")
     def score(self, data: SourceData, theta: Sequence[float]) -> Vector:
         """Return ``H^T R^-1 (y - H theta)``, the gradient of ``ln p(y|theta)``.
 
@@ -687,6 +712,7 @@ class LinearSourceModel:
         _, z = self._residual_solve(y, t)
         return tuple(_dot(col, z) for col in self._ht)
 
+    @_equation("EQ-MEAS-SRC-024")
     def fisher_information(self) -> Matrix:
         """Return ``H^T R^-1 H``, the Fisher information of the data.
 
@@ -709,6 +735,7 @@ class LinearSourceModel:
             )
         return self._fisher
 
+    @_equation("EQ-MEAS-SRC-025")
     def _precision(self) -> tuple[Matrix, Matrix]:
         """Return the posterior precision and its Cholesky factor, once.
 
@@ -728,6 +755,7 @@ class LinearSourceModel:
             self._posterior_cache = (q, cholesky(q))
         return self._posterior_cache
 
+    @_equation("EQ-MEAS-SRC-025")
     def posterior_precision(self) -> Matrix:
         """Return the posterior precision ``S0^-1 + H^T R^-1 H``.
 
@@ -740,6 +768,7 @@ class LinearSourceModel:
         """
         return self._precision()[0]
 
+    @_equation("EQ-MEAS-SRC-025")
     def log_prior(self, theta: Sequence[float]) -> float:
         """Return ``ln N(theta; m0, S0)``, constants included.
 
@@ -758,6 +787,8 @@ class LinearSourceModel:
         quad = _dot(d, tuple(_dot(row, d) for row in self._prior_precision))
         return -0.5 * (self._p * _LOG_TWO_PI + self._prior_log_det + quad)
 
+    @_equation("EQ-MEAS-SRC-024")
+    @_equation("EQ-MEAS-SRC-025")
     def log_posterior(self, data: SourceData, theta: Sequence[float]) -> float:
         """Return ``ln p(y | theta) + ln p(theta)``.
 
@@ -775,6 +806,8 @@ class LinearSourceModel:
         """
         return self.log_likelihood(data, theta) + self.log_prior(theta)
 
+    @_equation("EQ-INV-LG-001")
+    @_equation("EQ-MEAS-SRC-025")
     def posterior(self, data: SourceData) -> LinearSourcePosterior:
         """Return the exact posterior and the log evidence.
 
@@ -811,6 +844,7 @@ class LinearSourceModel:
         )
         return LinearSourcePosterior(mean, covariance, q, evidence)
 
+    @_equation("EQ-MEAS-SRC-026")
     def expected_information_gain(
         self, goal: Sequence[float] | Sequence[Sequence[float]] | None = None
     ) -> GoalInformation:
@@ -858,6 +892,8 @@ class LinearSourceModel:
             ) from exc
         return GoalInformation(rows, prior_goal, post_goal, gain)
 
+    @_equation("EQ-MEAS-SRC-024")
+    @_equation("EQ-MEAS-SRC-027")
     def _gradient_analytic(self, y: Vector, theta: Vector) -> Vector:
         """Return the gradient of ``ln p(y|theta) + ln p(theta)``.
 
@@ -879,6 +915,7 @@ class LinearSourceModel:
             for j in range(self._p)
         )
 
+    @_equation("EQ-MEAS-SRC-027")
     def _gradient_finite_difference(self, y: Vector, theta: Vector) -> Vector:
         """Return central differences of the log posterior.
 
@@ -909,6 +946,8 @@ class LinearSourceModel:
             )
         return tuple(out)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-MEAS-SRC-027")
     def _gradient_reverse_ad(self, y: Vector, theta: Vector) -> Vector:
         """Return the reverse-mode gradient of the log posterior.
 
@@ -973,6 +1012,7 @@ class LinearSourceModel:
 
         return reverse_gradient(objective, theta)
 
+    @_equation("EQ-MEAS-SRC-027")
     def _gradient(self, source: GradientSource, y: Vector, theta: Vector) -> Vector:
         """Dispatch to the gradient named by ``source``.
 
@@ -1001,6 +1041,8 @@ class LinearSourceModel:
             "gradient must be 'analytic', 'finite_difference' or 'reverse_ad'"
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-MEAS-SRC-027")
     def gradient(
         self,
         data: SourceData,
@@ -1028,6 +1070,8 @@ class LinearSourceModel:
         """
         return self._gradient(source, self._data(data), self._theta(theta))
 
+    @_equation("EQ-MEAS-SRC-025")
+    @_equation("EQ-MEAS-SRC-027")
     def map_estimate(
         self,
         data: SourceData,
@@ -1111,6 +1155,7 @@ class LinearSourceModel:
         )
 
 
+@_equation("EQ-MEAS-SRC-026")
 def _congruence(rows: Matrix, matrix: Matrix) -> Matrix:
     """Return ``C M C^T`` for a ``q x p`` matrix ``C`` and a ``p x p`` matrix.
 
@@ -1141,6 +1186,8 @@ def _congruence(rows: Matrix, matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-006")
+@_equation("EQ-MEAS-SRC-028")
 def shared_offset_model(
     readings: int,
     calibrations: int,
@@ -1265,6 +1312,8 @@ class SourceAllocationSearch:
     budget: float
 
 
+@_equation("EQ-MEAS-DES-006")
+@_equation("EQ-MEAS-SRC-028")
 def search_source_allocation(
     budget: float,
     reading_cost: float,

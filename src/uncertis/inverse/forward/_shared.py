@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-INV-PDE2-001")
 def positive(name: str, value: object) -> float:
     """Validate a positive finite real.
 

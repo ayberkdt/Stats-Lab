@@ -65,6 +65,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -130,6 +132,9 @@ class SMCResult:
     evaluations: int
 
     @property
+    @_source(
+        "REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011", where=None, relation="background"
+    )
     def stages(self) -> int:
         """Return the number of tempering stages ``T``.
 
@@ -141,6 +146,7 @@ class SMCResult:
         return len(self.temperatures) - 1
 
     @property
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
     def dimension(self) -> int:
         """Return the state dimension.
 
@@ -150,6 +156,8 @@ class SMCResult:
         """
         return len(self.names)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the weighted particle mean.
 
@@ -162,6 +170,8 @@ class SMCResult:
         """
         return _weighted_mean(self.particles, self.weights)
 
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the weighted particle covariance ``sum w (x - m)(x - m)'``.
 
@@ -175,6 +185,7 @@ class SMCResult:
         return _weighted_covariance(self.particles, self.weights)
 
 
+@_equation("EQ-MC-MEAN-001")
 def _weighted_mean(points: Sequence[Vector], weights: Sequence[float]) -> Vector:
     """Return ``sum_i w_i x_i`` for normalized weights.
 
@@ -189,6 +200,7 @@ def _weighted_mean(points: Sequence[Vector], weights: Sequence[float]) -> Vector
     )
 
 
+@_equation("EQ-MC-VAR-001")
 def _weighted_covariance(points: Sequence[Vector], weights: Sequence[float]) -> Matrix:
     """Return ``sum_i w_i (x_i - m)(x_i - m)'`` for normalized weights.
 
@@ -213,6 +225,7 @@ def _weighted_covariance(points: Sequence[Vector], weights: Sequence[float]) -> 
     )
 
 
+@_equation("EQ-SMC-EVID-001")
 def _log_sum_exp(values: Sequence[float]) -> float:
     """Return ``log sum exp(values)``; ``-inf`` if every value is ``-inf``.
 
@@ -226,6 +239,8 @@ def _log_sum_exp(values: Sequence[float]) -> float:
     return top + math.log(math.fsum(math.exp(value - top) for value in values))
 
 
+@_equation("EQ-FILT-PF-002")
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _ess(log_weights: Sequence[float]) -> float:
     """Return ``(sum w)^2 / sum w^2`` from log-weights.
 
@@ -240,6 +255,9 @@ def _ess(log_weights: Sequence[float]) -> float:
     return math.exp(2.0 * first - second)
 
 
+@_equation("EQ-SMC-TEMPER-002")
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source("REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011", where=None, relation="background")
 def _next_temperature(
     log_likelihoods: Sequence[float], current: float, target_ess: float
 ) -> float:
@@ -311,6 +329,7 @@ def _next_temperature(
     return min(1.0, beta + low)
 
 
+@_equation("EQ-MCMC-PCN-001")
 def _zero_log_density(point: Vector) -> float:
     """Return zero, the flat placeholder prior of the pCN mutation.
 
@@ -321,6 +340,7 @@ def _zero_log_density(point: Vector) -> float:
     return 0.0
 
 
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _multinomial(weights: Sequence[float], generator: random.Random) -> tuple[int, ...]:
     """Draw ``N`` ancestor indices with probabilities ``weights``.
 
@@ -332,6 +352,8 @@ def _multinomial(weights: Sequence[float], generator: random.Random) -> tuple[in
     return tuple(generator.choices(range(count), weights=weights, k=count))
 
 
+@_equation("EQ-FILT-PF-003")
+@_source("REF-KITAGAWA-1996", where=None, relation="background")
 def _systematic(weights: Sequence[float], generator: random.Random) -> tuple[int, ...]:
     """Draw ``N`` ancestors by systematic resampling with one uniform offset.
 
@@ -353,6 +375,7 @@ def _systematic(weights: Sequence[float], generator: random.Random) -> tuple[int
     return tuple(indices)
 
 
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
 def _initial_particles(
     prior: PriorSampler | Sequence[Sequence[float]],
     particles: int | None,
@@ -382,6 +405,27 @@ def _initial_particles(
     return points
 
 
+@_equation("EQ-MCMC-MH-001")
+@_equation("EQ-MCMC-PCN-001")
+@_equation("EQ-SMC-EVID-001")
+@_equation("EQ-SMC-EVID-002")
+@_equation("EQ-SMC-TEMPER-001")
+@_equation("EQ-SMC-TEMPER-002")
+@_source("REF-CHOPIN-2002", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the optional pCN mutation applied to a stage's tempered target. "
+        "Resampling, temperature schedule and evidence accumulation are "
+        "separate."
+    ),
+)
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source("REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011", where=None, relation="background")
+@_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
 def sequential_monte_carlo(
     prior: PriorSampler | Sequence[Sequence[float]],
     log_prior: LogDensity | None,

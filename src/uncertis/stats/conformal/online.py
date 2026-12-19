@@ -38,6 +38,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
     require_finite_real,
@@ -84,6 +86,8 @@ class OnlineQuantileTracker:
         "_target",
     )
 
+    @_equation("EQ-CONF-013")
+    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
     def __init__(
         self,
         alpha: float = 0.1,
@@ -119,6 +123,9 @@ class OnlineQuantileTracker:
         self._last_step = self._step
 
     @property
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+    )
     def alpha(self) -> float:
         """Return the target miscoverage level.
 
@@ -129,6 +136,7 @@ class OnlineQuantileTracker:
         return self._target
 
     @property
+    @_equation("EQ-CONF-013")
     def quantile(self) -> float:
         """Return the threshold ``q_t`` used by the next interval.
 
@@ -139,6 +147,7 @@ class OnlineQuantileTracker:
         return self._quantile
 
     @property
+    @_equation("EQ-CONF-013")
     def errors(self) -> tuple[bool, ...]:
         """Return the miss indicators ``err_1, ..., err_T`` recorded so far.
 
@@ -149,6 +158,7 @@ class OnlineQuantileTracker:
         return tuple(self._errors)
 
     @property
+    @_equation("EQ-CONF-014")
     def bound_violated(self) -> bool:
         """Return whether a score exceeded the declared ``score_bound``.
 
@@ -158,6 +168,8 @@ class OnlineQuantileTracker:
         """
         return self._bound_violated
 
+    @_equation("EQ-CONF-013")
+    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
     def step_size(self, index: int) -> float:
         """Return ``eta_t = eta t^(-decay)`` for the one-based step ``t``.
 
@@ -181,6 +193,10 @@ class OnlineQuantileTracker:
             raise ValueError("index must be a positive integer")
         return self._step * math.pow(index, -self._decay)
 
+    @_equation("EQ-CONF-013")
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+    )
     def interval(self, prediction: float, scale: float = 1.0) -> PredictionInterval:
         """Return the current interval ``prediction +/- q_t scale``.
 
@@ -207,6 +223,11 @@ class OnlineQuantileTracker:
         half = self._quantile * _positive(scale, "scale")
         return PredictionInterval(centre - half, centre + half, centre)
 
+    @_equation("EQ-CONF-013")
+    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+    )
     def update_score(self, score: float) -> bool:
         """Record one revealed score and step the threshold.
 
@@ -238,6 +259,10 @@ class OnlineQuantileTracker:
         self._quantile += eta * ((1.0 if missed else 0.0) - self._target)
         return missed
 
+    @_equation("EQ-CONF-013")
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+    )
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score a revealed response as ``|y - yhat| / scale`` and step.
 
@@ -264,6 +289,11 @@ class OnlineQuantileTracker:
         response = require_finite_real(observation, name="observation")
         return self.update_score(abs(response - centre) / _positive(scale, "scale"))
 
+    @_equation("EQ-CONF-014")
+    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+    )
     def long_run_bound(self) -> float:
         """Return ``(b + eta_1) / (eta_T T)``, the bound on ``|mean(err) - alpha|``.
 
@@ -320,6 +350,7 @@ class OnlineQuantileResult:
     bound_valid: bool
 
     @property
+    @_equation("EQ-CONF-014")
     def miscoverage_rate(self) -> float:
         """Return the realized miss frequency ``mean(err_t)``.
 
@@ -330,6 +361,10 @@ class OnlineQuantileResult:
         return sum(self.errors) / len(self.errors)
 
 
+@_equation("EQ-CONF-013")
+@_equation("EQ-CONF-014")
+@_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
+@_source("REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background")
 def online_quantile_intervals(
     predictions: Sequence[object],
     observations: Sequence[object],

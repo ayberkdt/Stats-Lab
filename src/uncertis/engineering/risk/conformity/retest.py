@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from functools import cache
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.numerics.optimize import brent_root
@@ -103,6 +105,7 @@ class RetestProblem:
     prior_mean: float | None = None
     prior_sd: float | None = None
 
+    @_equation("EQ-MEAS-CONF-062")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -142,6 +145,7 @@ class RetestProblem:
             raise ValueError("prior_sd must be positive")
 
     @property
+    @_equation("EQ-MEAS-CONF-062")
     def threshold(self) -> float:
         """Return the conformance probability at which accepting breaks even.
 
@@ -159,6 +163,7 @@ class RetestProblem:
 
 
 @cache
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _rule() -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the cached Gauss-Legendre rule used by the integrals.
 
@@ -173,6 +178,7 @@ def _rule() -> tuple[tuple[float, ...], tuple[float, ...]]:
     return _legendre_rule(_ORDER)
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _conformance(mean: float, sd: float, problem: RetestProblem) -> float:
     """Return ``P(L <= q <= U)`` for ``q ~ N(mean, sd^2)``.
 
@@ -193,6 +199,7 @@ def _conformance(mean: float, sd: float, problem: RetestProblem) -> float:
     return max(upper - lower, 0.0)
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _bayes_loss(mean: float, sd: float, problem: RetestProblem) -> float:
     """Return the smaller of the posterior expected losses of the two actions.
 
@@ -212,6 +219,7 @@ def _bayes_loss(mean: float, sd: float, problem: RetestProblem) -> float:
     return min(problem.false_accept_loss * (1.0 - p), problem.false_reject_loss * p)
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _accept_set(sd: float, problem: RetestProblem) -> tuple[float, float] | None:
     """Return the posterior means that are accepted when the posterior sd is ``sd``.
 
@@ -255,6 +263,7 @@ def _accept_set(sd: float, problem: RetestProblem) -> tuple[float, float] | None
     return (centre - half, centre + half)
 
 
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _integral(f: Callable[[float], float], a: float, b: float, scale: float) -> float:
     """Integrate a smooth function over a finite interval by Gauss-Legendre panels.
 
@@ -286,6 +295,7 @@ def _integral(f: Callable[[float], float], a: float, b: float, scale: float) -> 
     return half * math.fsum(terms)
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _loss_after(
     mean: float, var_now: float, var_after: float, problem: RetestProblem
 ) -> float:
@@ -341,6 +351,7 @@ def _loss_after(
     )
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _first_posterior(
     first_reading: float, problem: RetestProblem
 ) -> tuple[float, float]:
@@ -365,6 +376,7 @@ def _first_posterior(
     return v1 * (problem.prior_mean / t + first_reading / s1), v1
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _after_variance(var_now: float, problem: RetestProblem) -> float:
     """Return the posterior variance after the second reading.
 
@@ -413,6 +425,8 @@ class RetestCosts:
     sd_after_retest: float
 
 
+@_equation("EQ-MEAS-CONF-062")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def retest_costs(first_reading: float, problem: RetestProblem) -> RetestCosts:
     """Return the cost of deciding now against buying one more reading.
 
@@ -478,6 +492,7 @@ class RetestRegion:
     window: tuple[float, float]
 
 
+@_equation("EQ-MEAS-CONF-063")
 def _scan_window_means(
     problem: RetestProblem, half_width: float
 ) -> tuple[float, float]:
@@ -506,6 +521,7 @@ def _scan_window_means(
     return (min(ends) - reach, max(ends) + reach)
 
 
+@_equation("EQ-MEAS-CONF-062")
 def _reading_of_mean(mean: float, problem: RetestProblem) -> float:
     """Return the first reading whose first posterior mean is ``mean``.
 
@@ -527,6 +543,7 @@ def _reading_of_mean(mean: float, problem: RetestProblem) -> float:
     return (mean / v1 - problem.prior_mean / t) * s1
 
 
+@_equation("EQ-MEAS-CONF-063")
 def _mean_intervals(
     problem: RetestProblem, grid_points: int, half_width: float
 ) -> tuple[list[tuple[float, float]], tuple[float, float]]:
@@ -584,6 +601,7 @@ def _mean_intervals(
     return out, window
 
 
+@_equation("EQ-MEAS-CONF-063")
 def _region_of_readings(
     mean_ivs: list[tuple[float, float]],
     window: tuple[float, float],
@@ -616,6 +634,7 @@ def _region_of_readings(
     )
 
 
+@_equation("EQ-MEAS-CONF-063")
 def retest_region(
     problem: RetestProblem, *, grid_points: int = 401, half_width: float = 9.0
 ) -> RetestRegion:
@@ -685,6 +704,8 @@ class RetestValue:
     retest_intervals: tuple[tuple[float, float], ...]
 
 
+@_equation("EQ-MEAS-CONF-063")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def retest_value(
     problem: RetestProblem, *, grid_points: int = 401, half_width: float = 9.0
 ) -> RetestValue:

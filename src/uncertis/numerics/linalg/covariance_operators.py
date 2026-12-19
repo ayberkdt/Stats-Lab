@@ -32,6 +32,8 @@ import math
 from collections.abc import Sequence
 from operator import mul, truediv
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -53,6 +55,7 @@ class _CovarianceBase:
     __slots__ = ()
 
     @property
+    @_equation("EQ-LINALG-COV-001")
     def dimension(self) -> int:
         """Return the dimension (implemented by subclasses).
 
@@ -65,6 +68,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``C^-1 r`` (implemented by subclasses).
 
@@ -77,6 +81,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``C^-T v`` (implemented by subclasses).
 
@@ -89,6 +94,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return ``C z`` (implemented by subclasses).
 
@@ -101,6 +107,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``C'v`` (implemented by subclasses).
 
@@ -113,6 +120,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def log_det(self) -> float:
         """Return ``log det Gamma`` (implemented by subclasses).
 
@@ -125,6 +133,7 @@ class _CovarianceBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-COV-001")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Gamma v = C (C'v)``.
 
@@ -140,6 +149,7 @@ class _CovarianceBase:
         """
         return self.unwhiten(self.unwhiten_transpose(vector))
 
+    @_equation("EQ-LINALG-COV-001")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Gamma^-1 v = C^-T (C^-1 v)``.
 
@@ -155,6 +165,7 @@ class _CovarianceBase:
         """
         return self.whiten_transpose(self.whiten(vector))
 
+    @_equation("EQ-LINALG-COV-001")
     def quadratic_form(self, vector: Sequence[float]) -> float:
         """Return the squared Mahalanobis norm ``r'Gamma^-1 r = ||C^-1 r||^2``.
 
@@ -171,6 +182,7 @@ class _CovarianceBase:
         whitened = self.whiten(vector)
         return math.fsum(map(mul, whitened, whitened))
 
+    @_equation("EQ-LINALG-COV-001")
     def whitening_operator(self) -> CallbackOperator:
         """Return ``W = C^-1`` as an operator with ``rmatvec = W'``.
 
@@ -183,6 +195,7 @@ class _CovarianceBase:
             (n, n), self.whiten, self.whiten_transpose, name="whitening"
         )
 
+    @_equation("EQ-LINALG-COV-001")
     def factor_operator(self) -> CallbackOperator:
         """Return ``C`` as an operator with ``rmatvec = C'``.
 
@@ -195,6 +208,7 @@ class _CovarianceBase:
             (n, n), self.unwhiten, self.unwhiten_transpose, name="covariance factor"
         )
 
+    @_equation("EQ-LINALG-COV-001")
     def covariance_operator(self) -> CallbackOperator:
         """Return ``Gamma`` as a symmetric operator.
 
@@ -205,6 +219,7 @@ class _CovarianceBase:
         n = self.dimension
         return CallbackOperator((n, n), self.apply, self.apply, name="covariance")
 
+    @_equation("EQ-LINALG-COV-001")
     def precision_operator(self) -> CallbackOperator:
         """Return ``Gamma^-1`` as a symmetric operator (by solves, never inverted).
 
@@ -226,6 +241,11 @@ class DiagonalCovariance(_CovarianceBase):
 
     __slots__ = ("standard_deviations",)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, variances: Sequence[float]) -> None:
         """Store positive variances.
 
@@ -248,6 +268,7 @@ class DiagonalCovariance(_CovarianceBase):
         self.standard_deviations = tuple(math.sqrt(value) for value in values)
 
     @classmethod
+    @_equation("EQ-LINALG-COV-001")
     def from_standard_deviations(
         cls, deviations: Sequence[float]
     ) -> DiagonalCovariance:
@@ -269,6 +290,7 @@ class DiagonalCovariance(_CovarianceBase):
         return cls(tuple(value * value for value in values))
 
     @property
+    @_equation("EQ-LINALG-COV-001")
     def dimension(self) -> int:
         """Return ``m``.
 
@@ -278,6 +300,7 @@ class DiagonalCovariance(_CovarianceBase):
         """
         return len(self.standard_deviations)
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``r_i / s_i``.
 
@@ -288,6 +311,7 @@ class DiagonalCovariance(_CovarianceBase):
         checked = _vector(vector, self.dimension, "vector")
         return tuple(map(truediv, checked, self.standard_deviations))
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``v_i / s_i`` (the factor is symmetric).
 
@@ -297,6 +321,7 @@ class DiagonalCovariance(_CovarianceBase):
         """
         return self.whiten(vector)
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return ``s_i z_i``.
 
@@ -307,6 +332,7 @@ class DiagonalCovariance(_CovarianceBase):
         checked = _vector(vector, self.dimension, "vector")
         return tuple(map(mul, checked, self.standard_deviations))
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``s_i v_i``.
 
@@ -316,6 +342,7 @@ class DiagonalCovariance(_CovarianceBase):
         """
         return self.unwhiten(vector)
 
+    @_equation("EQ-LINALG-COV-001")
     def log_det(self) -> float:
         """Return ``sum_i log s_i^2``.
 
@@ -336,6 +363,11 @@ class ScaledIdentityCovariance(DiagonalCovariance):
 
     __slots__ = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, dimension: int, variance: float = 1.0) -> None:
         """Store the dimension and the common variance.
 
@@ -369,6 +401,7 @@ class DenseCovariance(_CovarianceBase):
 
     __slots__ = ("lower", "_upper")
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __init__(
         self,
         covariance: Sequence[Sequence[float]],
@@ -408,6 +441,7 @@ class DenseCovariance(_CovarianceBase):
         self._upper: Matrix = tuple(zip(*self.lower, strict=True))
 
     @classmethod
+    @_equation("EQ-LINALG-COV-001")
     def from_factor(cls, lower: Sequence[Sequence[float]]) -> DenseCovariance:
         """Build the covariance ``L L'`` from a lower-triangular factor.
 
@@ -440,6 +474,7 @@ class DenseCovariance(_CovarianceBase):
         return instance
 
     @property
+    @_equation("EQ-LINALG-COV-001")
     def dimension(self) -> int:
         """Return ``m``.
 
@@ -449,6 +484,7 @@ class DenseCovariance(_CovarianceBase):
         """
         return len(self.lower)
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``L^-1 r`` by forward substitution.
 
@@ -458,6 +494,7 @@ class DenseCovariance(_CovarianceBase):
         """
         return solve_lower(self.lower, _vector(vector, self.dimension, "vector"))
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``L^-T v`` by back substitution.
 
@@ -474,6 +511,7 @@ class DenseCovariance(_CovarianceBase):
             values[i] = total / upper_row[i]
         return tuple(values)
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return ``L z``.
 
@@ -487,6 +525,7 @@ class DenseCovariance(_CovarianceBase):
             for i, row in enumerate(self.lower)
         )
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``L'v``.
 
@@ -501,6 +540,7 @@ class DenseCovariance(_CovarianceBase):
             math.fsum(map(mul, upper[i][i:], checked[i:])) for i in range(size)
         )
 
+    @_equation("EQ-LINALG-COV-001")
     def log_det(self) -> float:
         """Return ``2 sum_i log L_ii``.
 
@@ -523,6 +563,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
 
     __slots__ = ("blocks", "offsets")
 
+    @_equation("EQ-LINALG-COV-001")
     def __init__(self, blocks: Sequence[_CovarianceBase]) -> None:
         """Store the blocks.
 
@@ -549,6 +590,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         self.offsets = tuple(offsets)
 
     @property
+    @_equation("EQ-LINALG-COV-001")
     def dimension(self) -> int:
         """Return the total dimension.
 
@@ -558,6 +600,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         """
         return self.offsets[-1]
 
+    @_equation("EQ-LINALG-COV-001")
     def _blockwise(self, vector: Sequence[float], method: str) -> Vector:
         """Apply a block method to the matching segments.
 
@@ -573,6 +616,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
             result.extend(getattr(block, method)(checked[start:stop]))
         return tuple(result)
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return the blockwise ``C_k^-1 r_k``.
 
@@ -582,6 +626,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         """
         return self._blockwise(vector, "whiten")
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return the blockwise ``C_k^-T v_k``.
 
@@ -591,6 +636,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         """
         return self._blockwise(vector, "whiten_transpose")
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return the blockwise ``C_k z_k``.
 
@@ -600,6 +646,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         """
         return self._blockwise(vector, "unwhiten")
 
+    @_equation("EQ-LINALG-COV-001")
     def unwhiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return the blockwise ``C_k'v_k``.
 
@@ -609,6 +656,7 @@ class BlockDiagonalCovariance(_CovarianceBase):
         """
         return self._blockwise(vector, "unwhiten_transpose")
 
+    @_equation("EQ-LINALG-COV-001")
     def log_det(self) -> float:
         """Return ``sum_k log det Gamma_k``.
 
@@ -623,6 +671,7 @@ CovarianceFactor = DiagonalCovariance | DenseCovariance | BlockDiagonalCovarianc
 """Union of the concrete covariance factors (scaled identity is diagonal)."""
 
 
+@_equation("EQ-LINALG-COV-001")
 def is_covariance_factor(value: object) -> bool:
     """Return whether ``value`` is one of this module's covariance factors.
 

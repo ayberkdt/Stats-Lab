@@ -55,6 +55,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "GREENHALL_ALPHAS",
     "GREENHALL_KINDS",
@@ -184,6 +187,8 @@ class GreenhallEdf:
     branch: str
 
 
+@_equation("EQ-MEAS-SIG-040")
+@_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
 def greenhall_sw(t: float, alpha: int) -> float:
     """Return the generalized autocovariance ``s_w(t, alpha)`` of Eq. (7).
 
@@ -226,6 +231,8 @@ def greenhall_sw(t: float, alpha: int) -> float:
     raise ValueError(f"alpha must be one of {GREENHALL_ALPHAS}")
 
 
+@_equation("EQ-MEAS-SIG-040")
+@_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
 def greenhall_sx(t: float, f: float, alpha: int) -> float:
     """Return ``s_x(t, F, alpha)`` of Eq. (8).
 
@@ -270,6 +277,8 @@ def greenhall_sx(t: float, f: float, alpha: int) -> float:
     )
 
 
+@_equation("EQ-MEAS-SIG-040")
+@_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
 def greenhall_sz(t: float, f: float, alpha: int, d: int) -> float:
     """Return ``s_z(t, F, alpha, d)`` of Eq. (9).
 
@@ -302,6 +311,8 @@ def greenhall_sz(t: float, f: float, alpha: int, d: int) -> float:
     return sum(w * greenhall_sx(t + k, f, alpha) for k, w in _DIFF_WEIGHTS[d])
 
 
+@_equation("EQ-MEAS-SIG-041")
+@_source("REF-GREENHALL-RILEY-2004", where="Eqs. (1), (6)", relation="background")
 def _basic_sum(
     j_terms: int, m_terms: float, s: float, f: float, alpha: int, d: int
 ) -> tuple[float, float]:
@@ -333,6 +344,8 @@ def _basic_sum(
     return total, s0
 
 
+@_equation("EQ-MEAS-SIG-041")
+@_source("REF-GREENHALL-RILEY-2004", where="Eqs. (1), (6)", relation="background")
 def _edf_from_sum(
     j_terms: int,
     m_terms: float,
@@ -372,6 +385,7 @@ def _edf_from_sum(
     return denominator / total
 
 
+@_equation("EQ-MEAS-SIG-042")
 def _table_pair(
     table: dict[tuple[int, int], tuple[float, float]], alpha: int, d: int, name: str
 ) -> tuple[float, float]:
@@ -398,6 +412,8 @@ def _table_pair(
     return table[(alpha, d)]
 
 
+@_equation("EQ-MEAS-SIG-043")
+@_source("REF-GREENHALL-RILEY-2004", where="Section 3.6.4", relation="background")
 def _whpm_edf(d: int, m_terms: int, r: float) -> tuple[float, str]:
     """Return the closed-form degrees of freedom of Case 4 (WHPM).
 
@@ -426,6 +442,10 @@ def _whpm_edf(d: int, m_terms: int, r: float) -> tuple[float, str]:
     return m_terms / (a0 - a1 / r), "case 4: a0, a1"
 
 
+@_equation("EQ-MEAS-SIG-041")
+@_equation("EQ-MEAS-SIG-042")
+@_equation("EQ-MEAS-SIG-043")
+@_source("REF-GREENHALL-RILEY-2004", where=None, relation="background")
 def greenhall_riley_edf(
     alpha: int,
     d: int,
@@ -571,6 +591,10 @@ def greenhall_riley_edf(
     return result(edf, branch)
 
 
+@_equation("EQ-MEAS-SIG-041")
+@_equation("EQ-MEAS-SIG-044")
+@_source("REF-GREENHALL-RILEY-2004", where=None, relation="background")
+@_source("REF-WEISS-NIST1436", where="P. 5", relation="background")
 def stability_variance_edf(
     kind: str,
     alpha: int,

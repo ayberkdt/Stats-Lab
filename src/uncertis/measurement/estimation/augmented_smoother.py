@@ -58,6 +58,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_fifth_degree import fifth_degree_rule
 from uncertis.measurement.estimation.cubature_smoother import (
@@ -108,6 +110,10 @@ class GaussianRule:
     covariance_weights: Vector
 
 
+@_equation("EQ-MEAS-FUS-030")
+@_equation("EQ-MEAS-FUS-040")
+@_equation("EQ-MEAS-FUS-052")
+@_equation("EQ-MEAS-FUS-060")
 def gaussian_rule(
     name: str,
     dimension: int,
@@ -192,6 +198,7 @@ class _Config:
     kappa: float
 
 
+@_equation("EQ-MEAS-FUS-060")
 def _config(rule: str, scheme: str, alpha: float, beta: float, kappa: float) -> _Config:
     """Validate the rule family and the scheme.
 
@@ -219,6 +226,7 @@ def _config(rule: str, scheme: str, alpha: float, beta: float, kappa: float) -> 
     return _Config(rule, scheme, alpha, beta, kappa)
 
 
+@_equation("EQ-MEAS-FUS-060")
 def _rule(config: _Config, dimension: int) -> GaussianRule:
     """Return the rule of a given dimension for the run.
 
@@ -242,6 +250,7 @@ def _rule(config: _Config, dimension: int) -> GaussianRule:
     )
 
 
+@_equation("EQ-MEAS-FUS-060")
 def _place(mean: Vector, covariance: Matrix, rule: GaussianRule) -> list[Vector]:
     """Return the points ``m + L xi`` of a rule.
 
@@ -271,6 +280,7 @@ def _place(mean: Vector, covariance: Matrix, rule: GaussianRule) -> list[Vector]
     ]
 
 
+@_equation("EQ-MEAS-FUS-060")
 def _block_diagonal(first: Matrix, second: Matrix) -> Matrix:
     """Return ``diag(first, second)``.
 
@@ -291,6 +301,8 @@ def _block_diagonal(first: Matrix, second: Matrix) -> Matrix:
     return top + bottom
 
 
+@_equation("EQ-MEAS-FUS-060")
+@_source("REF-SARKKA-2012-BOOKLET", where="Algorithm 3.14", relation="background")
 def _augmented_points(
     mean: Vector, covariance: Matrix, noise: Matrix, config: _Config
 ) -> tuple[list[Vector], list[Vector], Vector, Vector]:
@@ -354,6 +366,12 @@ def _augmented_points(
     return xs, zs, tuple(mw), tuple(cw)
 
 
+@_equation("EQ-MEAS-FUS-060")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Algorithm 3.14, Equation (3.105) and the sums after it",
+    relation="background",
+)
 def _transform(
     g: Callable[[Vector, Vector], Sequence[float]],
     mean: Vector,
@@ -394,6 +412,17 @@ def _transform(
     return _moments(xs, images, mean, mw, cw)
 
 
+@_equation("EQ-MEAS-FUS-060")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.2.5, Algorithm 3.14; Section 3.3.1, Algorithm 3.20",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives non-additive Gaussian transform moment matching and the "
+        "augmented unscented option. Other point rules are supplied separately."
+    ),
+)
 def augmented_transform(
     g: Callable[[Vector, Vector], Sequence[float]],
     mean: Sequence[float],
@@ -473,6 +502,7 @@ class _Model:
     config: _Config
 
 
+@_equation("EQ-MEAS-FUS-061")
 def _validate(
     process_covariance: Sequence[Sequence[float]],
     observation_covariance: Sequence[Sequence[float]],
@@ -515,6 +545,12 @@ def _validate(
     return _Model(m0, p0, q, r, data, config)
 
 
+@_equation("EQ-MEAS-FUS-061")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Algorithm 3.16 step 1, Algorithm 3.28 step 1 and Algorithm 4.4 steps 1 to 3",
+    relation="background",
+)
 def _predict(
     f: Callable[[Vector, Vector], Sequence[float]],
     mean: Vector,
@@ -549,6 +585,12 @@ def _predict(
     return mu, _symmetric(spread), cross
 
 
+@_equation("EQ-MEAS-FUS-061")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Algorithm 3.16 step 2 and Algorithm 3.28 step 2",
+    relation="background",
+)
 def _update(
     h: Callable[[Vector, Vector], Sequence[float]],
     mean: Vector,
@@ -609,6 +651,12 @@ def _update(
     return new_mean, new_cov, loglik
 
 
+@_equation("EQ-MEAS-FUS-061")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Algorithms 3.16 and 3.28",
+    relation="background",
+)
 def _forward(
     transition: Callable[[Vector, Vector], Sequence[float]],
     observe: Callable[[Vector, Vector], Sequence[float]],
@@ -656,6 +704,17 @@ def _forward(
     )
 
 
+@_equation("EQ-MEAS-FUS-061")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.2, Algorithm 3.22",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives non-additive Gaussian prediction and measurement moment "
+        "matching. The library supplies the selected point rule."
+    ),
+)
 def non_additive_kalman_filter(
     transition: Callable[[Vector, Vector], Sequence[float]],
     observe: Callable[[Vector, Vector], Sequence[float]],
@@ -719,6 +778,17 @@ def non_additive_kalman_filter(
     return _forward(transition, observe, model)
 
 
+@_equation("EQ-MEAS-FUS-061")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.2, Algorithm 3.22; Section 4.3.1, Algorithm 4.6",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian filtering and the non-additive smoothing recursion "
+        "using a state-noise integral."
+    ),
+)
 def non_additive_rts_smoother(
     transition: Callable[[Vector, Vector], Sequence[float]],
     observe: Callable[[Vector, Vector], Sequence[float]],

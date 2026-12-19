@@ -37,6 +37,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -71,6 +73,8 @@ _STANDARD_NORMAL = Normal(0.0, 1.0)
 _DEFAULT_REGULARIZATION = GaussianProcessRegularization()
 
 
+@_equation("EQ-DIST-NORM-001")
+@_source("REF-NIST-DLMF", where="Section 7.2", relation="background")
 def _density(z: float) -> float:
     """Return the standard-normal density ``phi(z)``.
 
@@ -81,6 +85,8 @@ def _density(z: float) -> float:
     return math.exp(-0.5 * z * z - _LOG_SQRT_TWO_PI)
 
 
+@_equation("EQ-DIST-NORM-002")
+@_source("REF-NIST-DLMF", where="Equation 7.2.1", relation="background")
 def _cdf(z: float) -> float:
     """Return the standard-normal CDF ``Phi(z) = erfc(-z / sqrt 2) / 2``.
 
@@ -91,6 +97,8 @@ def _cdf(z: float) -> float:
     return 0.5 * math.erfc(-z / _SQRT_TWO)
 
 
+@_equation("EQ-DES-BO-002")
+@_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
 def _tail_fraction(t: float) -> float:
     """Return ``c(t) = 1 / (t + 2 / (t + 3 / (t + ...)))`` for ``t >= 1``.
 
@@ -112,6 +120,18 @@ def _tail_fraction(t: float) -> float:
     return 1.0 / (t + value)
 
 
+@_equation("EQ-DES-BO-002")
+@_source("REF-AMENT-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF",
+    where="Sections 7.8-7.9, Eq. (7.9.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the complementary-error-function fraction underlying the Mills "
+        "ratio. Rearrangement of the expected-improvement tail is local."
+    ),
+)
 def log_improvement_function(z: float) -> float:
     """Return ``log h(z)`` with ``h(z) = phi(z) + z Phi(z)``, stable in the tail.
 
@@ -158,6 +178,9 @@ def log_improvement_function(z: float) -> float:
     return -0.5 * t * t - _LOG_SQRT_TWO_PI + math.log(tail) - math.log(t + tail)
 
 
+@_equation("EQ-DES-BO-001")
+@_equation("EQ-DES-BO-002")
+@_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
 def improvement_function(z: float) -> float:
     """Return ``h(z) = phi(z) + z Phi(z) = E[max(z + Z, 0)]``, ``Z ~ N(0, 1)``.
 
@@ -188,6 +211,11 @@ def improvement_function(z: float) -> float:
     return math.exp(log_improvement_function(z))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _moments(mean: float, standard_deviation: float) -> tuple[float, float]:
     """Validate a predictive mean and standard deviation.
 
@@ -206,6 +234,8 @@ def _moments(mean: float, standard_deviation: float) -> tuple[float, float]:
     return mu, sd
 
 
+@_equation("EQ-DES-BO-001")
+@_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
 def expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -248,6 +278,10 @@ def expected_improvement(
     return sd * improvement_function(gain / sd)
 
 
+@_equation("EQ-DES-BO-001")
+@_equation("EQ-DES-BO-002")
+@_source("REF-AMENT-ETAL-2023", where=None, relation="background")
+@_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
 def log_expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -285,6 +319,8 @@ def log_expected_improvement(
     return math.log(sd) + log_improvement_function(gain / sd)
 
 
+@_equation("EQ-DES-BO-003")
+@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
 def confidence_bound(
     mean: float,
     standard_deviation: float,
@@ -326,6 +362,8 @@ def confidence_bound(
     return mu + width if maximize else mu - width
 
 
+@_equation("EQ-DES-BO-003")
+@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
 def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
     """Return the GP-UCB weight ``2 log(|D| t^2 pi^2 / (6 delta))``.
 
@@ -365,6 +403,8 @@ def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
     return 2.0 * math.log(candidates * iteration**2 * math.pi**2 / (6.0 * level))
 
 
+@_equation("EQ-DES-BO-004")
+@_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
 def probability_of_feasibility(
     mean: float, standard_deviation: float, threshold: float = 0.0
 ) -> float:
@@ -395,6 +435,9 @@ def probability_of_feasibility(
     return _cdf((limit - mu) / sd)
 
 
+@_equation("EQ-DES-BO-004")
+@_equation("EQ-DIST-NORM-007")
+@_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
 def _log_feasibility(mean: float, standard_deviation: float) -> float:
     """Return ``log P(C <= 0)`` without underflow.
 
@@ -407,6 +450,9 @@ def _log_feasibility(mean: float, standard_deviation: float) -> float:
     return _STANDARD_NORMAL.log_cdf(-mean / standard_deviation)
 
 
+@_equation("EQ-DES-BO-004")
+@_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
+@_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
 def constrained_expected_improvement(
     mean: float,
     standard_deviation: float,
@@ -463,6 +509,8 @@ def constrained_expected_improvement(
     return value
 
 
+@_equation("EQ-DES-BO-005")
+@_source("REF-FRAZIER-POWELL-DAYANIK-2008", where=None, relation="background")
 def knowledge_gradient(
     means: Sequence[float],
     standard_deviations: Sequence[float],
@@ -536,6 +584,18 @@ def knowledge_gradient(
     return tuple(result)
 
 
+@_equation("EQ-DES-BO-006")
+@_equation("EQ-SUR-GP-003")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.22)-(2.24)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the jointly conditioned latent mean and cross-covariance at the "
+        "requested test inputs."
+    ),
+)
 def gaussian_process_joint_posterior(
     model: GaussianProcessRegression, points: Sequence[Sequence[float]]
 ) -> tuple[Vector, Matrix]:
@@ -625,6 +685,17 @@ class ThompsonDraw:
     values: Vector
 
 
+@_equation("EQ-DES-BO-006")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.22)-(2.24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Establishes the joint law of the finite-set draw. The Thompson "
+        "acquisition rule has separate attribution."
+    ),
+)
 def thompson_sample(
     model: GaussianProcessRegression,
     candidates: Sequence[Sequence[float]],
@@ -749,6 +820,7 @@ class BayesianOptimizationResult:
     seed: int
 
     @property
+    @_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
     def feasible_found(self) -> bool:
         """Return whether at least one evaluated point is feasible.
 
@@ -758,6 +830,7 @@ class BayesianOptimizationResult:
         """
         return self.best_point is not None
 
+    @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
     def summary(self) -> str:
         """Return a one-sentence account of the run without overclaiming.
 
@@ -779,6 +852,15 @@ class BayesianOptimizationResult:
         )
 
 
+@_equation("EQ-DES-BO-001")
+@_equation("EQ-DES-BO-002")
+@_equation("EQ-DES-BO-003")
+@_equation("EQ-DES-BO-004")
+@_equation("EQ-DES-BO-006")
+@_source("REF-AMENT-ETAL-2023", where=None, relation="background")
+@_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
+@_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
+@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
 def bayesian_optimization(
     objective: Callable[[Vector], float],
     bounds: Sequence[tuple[float, float]],

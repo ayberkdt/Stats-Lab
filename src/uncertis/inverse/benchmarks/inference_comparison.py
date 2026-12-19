@@ -78,6 +78,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._scalar import sorted_quantile as _quantile
@@ -131,6 +133,7 @@ _LN10 = math.log(10.0)
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-INV-APP-COSMO-010")
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -182,6 +185,7 @@ class ModelSpec:
     offset_sd: float
 
     @property
+    @_equation("EQ-INV-APP-COSMO-010")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the free parameter names (``omega_m`` first when free).
 
@@ -201,6 +205,7 @@ class ModelSpec:
         return (("omega_m",) if self.free_omega else ()) + names
 
     @property
+    @_equation("EQ-INV-APP-COSMO-010")
     def dimension(self) -> int:
         """Return the number of free parameters.
 
@@ -214,6 +219,7 @@ class ModelSpec:
         return len(self.parameter_names)
 
     @property
+    @_equation("EQ-INV-APP-COSMO-010")
     def prior_mean(self) -> Vector:
         """Return the prior mean vector of the free parameters.
 
@@ -227,6 +233,7 @@ class ModelSpec:
         return ((self.omega_m,) if self.free_omega else ()) + self.w_mean
 
     @property
+    @_equation("EQ-INV-APP-COSMO-010")
     def prior_sd(self) -> Vector:
         """Return the prior standard deviation vector.
 
@@ -240,6 +247,7 @@ class ModelSpec:
         return ((self.omega_sd,) if self.free_omega else ()) + self.w_sd
 
 
+@_equation("EQ-INV-APP-COSMO-010")
 def model_spec(
     kind: str,
     *,
@@ -333,6 +341,7 @@ class _Integrator:
         "omega_fixed",
     )
 
+    @_equation("EQ-INV-APP-COSMO-010")
     def __init__(
         self, spec: ModelSpec, redshifts: Sequence[float], order: int = 6
     ) -> None:
@@ -392,6 +401,7 @@ class _Integrator:
         self.omega_fixed = spec.omega_m
         self.n_w = len(spec.w_mean)
 
+    @_equation("EQ-INV-APP-COSMO-010")
     def moduli(
         self, theta: Sequence[float], *, jacobian: bool
     ) -> tuple[Vector, list[Vector]]:
@@ -466,6 +476,7 @@ class _Integrator:
         return tuple(mu), rows
 
 
+@_equation("EQ-INV-APP-COSMO-011")
 def offset_marginal_covariance(
     size: int, sigma: float, offset_sd: float
 ) -> list[list[float]]:
@@ -497,6 +508,7 @@ def offset_marginal_covariance(
     return [[o2 + (s2 if i == j else 0.0) for j in range(m)] for i in range(m)]
 
 
+@_equation("EQ-INV-APP-COSMO-011")
 def offset_marginal_log_likelihood(
     residual: Sequence[float], sigma: float, offset_sd: float
 ) -> float:
@@ -577,6 +589,7 @@ class ExpansionData:
     notice: str
 
 
+@_equation("EQ-INV-APP-COSMO-010")
 def _truth_w(name: str) -> Callable[[float], float]:
     """Return the equation of state ``w(z)`` of a named truth.
 
@@ -591,6 +604,7 @@ def _truth_w(name: str) -> Callable[[float], float]:
     return lambda z: -1.0 + 0.3 * 0.5 * (1.0 - math.tanh((z - 0.6) / 0.25))
 
 
+@_equation("EQ-INV-APP-COSMO-010")
 def _fine_moduli(
     w: Callable[[float], float],
     redshifts: Sequence[float],
@@ -633,6 +647,8 @@ def _fine_moduli(
     return tuple(out)
 
 
+@_equation("EQ-INV-APP-COSMO-010")
+@_source("REF-HOGG-1999", where=None, relation="background")
 def synthetic_expansion_data(
     truth: str = "cpl",
     *,
@@ -736,6 +752,7 @@ class ExpansionInferenceProblem:
     fixed_log_evidence: float
     _integrator: _Integrator
 
+    @_equation("EQ-INV-APP-COSMO-010")
     def moduli(self, theta: Sequence[float]) -> Vector:
         """Return the model distance moduli at ``theta``.
 
@@ -756,6 +773,7 @@ class ExpansionInferenceProblem:
             raise ValueError(f"theta needs {self.spec.dimension} entries")
         return self._integrator.moduli(tuple(theta), jacobian=False)[0]
 
+    @_equation("EQ-INV-APP-COSMO-010")
     def jacobian(self, theta: Sequence[float]) -> list[Vector]:
         """Return the analytic Jacobian rows ``d mu_i / d theta``.
 
@@ -776,6 +794,7 @@ class ExpansionInferenceProblem:
             raise ValueError(f"theta needs {self.spec.dimension} entries")
         return self._integrator.moduli(tuple(theta), jacobian=True)[1]
 
+    @_equation("EQ-INV-APP-COSMO-012")
     def to_physical(self, z: Sequence[float]) -> Vector:
         """Map whitened ``z`` to parameters ``mu + sd * z``.
 
@@ -795,6 +814,8 @@ class ExpansionInferenceProblem:
         )
 
 
+@_equation("EQ-INV-APP-COSMO-010")
+@_equation("EQ-INV-APP-COSMO-011")
 def build_problem(
     spec: ModelSpec, data: ExpansionData, *, quadrature_order: int = 6
 ) -> ExpansionInferenceProblem:
@@ -907,6 +928,17 @@ class LaplaceFit:
     evaluations: int
 
 
+@_equation("EQ-INV-APP-COSMO-012")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.31)-(10.35); Section 2.1, Theorem 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the least-squares optimization step and local objective "
+        "expansion. The statistical Laplace normalization is separate."
+    ),
+)
 def laplace_fit(problem: ExpansionInferenceProblem) -> LaplaceFit:
     """Return the Laplace approximation of a problem at its MAP.
 
@@ -1095,6 +1127,7 @@ class InferenceComparison:
     seeds: tuple[tuple[str, int], ...]
     notice: str
 
+    @_equation("EQ-INV-APP-COSMO-013")
     def method(self, name: str) -> MethodSummary:
         """Return the summary of the method called ``name``.
 
@@ -1117,6 +1150,7 @@ class InferenceComparison:
         raise KeyError(name)
 
 
+@_equation("EQ-INV-APP-COSMO-013")
 def _errors(
     mean: Vector,
     sd: Vector,
@@ -1147,6 +1181,7 @@ def _errors(
     return mean_error, ratio, q_error
 
 
+@_equation("EQ-INV-APP-COSMO-013")
 def _sample_summary(
     method: str,
     samples: Sequence[Vector],
@@ -1191,6 +1226,8 @@ def _sample_summary(
     )
 
 
+@_equation("EQ-INV-APP-COSMO-012")
+@_equation("EQ-INV-APP-COSMO-013")
 def _laplace_summary(
     fit: LaplaceFit, reference: MethodSummary | None, seconds: float
 ) -> MethodSummary:
@@ -1229,6 +1266,8 @@ def _laplace_summary(
     )
 
 
+@_equation("EQ-INV-APP-COSMO-013")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _reference_summary(
     problem: ExpansionInferenceProblem,
     fit: LaplaceFit,
@@ -1304,6 +1343,11 @@ def _reference_summary(
     return summary, ref, note
 
 
+@_equation("EQ-INV-APP-COSMO-013")
+@_equation("EQ-INV-SMP-001")
+@_equation("EQ-INV-SMP-002")
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
 def compare_inference_methods(
     problem: ExpansionInferenceProblem,
     *,
@@ -1568,6 +1612,8 @@ class ModelComparison:
     notice: str
 
 
+@_equation("EQ-INV-APP-COSMO-014")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
 def evidence_category(log_bayes_factor: float) -> str:
     """Return the Kass-Raftery category of ``2 ln B``.
 
@@ -1604,6 +1650,8 @@ def evidence_category(log_bayes_factor: float) -> str:
     return f"{label} for {side}" if size >= 2.0 else label
 
 
+@_equation("EQ-INV-APP-COSMO-014")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
 def compare_models(
     data: ExpansionData,
     specs: Sequence[ModelSpec],
@@ -1757,6 +1805,7 @@ class PriorSensitivityRow:
     error: float
 
 
+@_equation("EQ-INV-APP-COSMO-014")
 def prior_width_sensitivity(
     data: ExpansionData,
     kind: str,

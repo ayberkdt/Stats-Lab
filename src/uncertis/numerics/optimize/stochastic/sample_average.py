@@ -67,6 +67,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.parallel_executor import (
     block_ranges,
@@ -122,6 +124,7 @@ class SampleFailureError(RuntimeError):
 
     """
 
+    @_equation("EQ-OPT-SAA-001")
     def __init__(self, message: str, sample_id: int | None = None) -> None:
         """Store the message, the failed identifier and the reason.
 
@@ -138,6 +141,7 @@ class SampleFailureError(RuntimeError):
         self.reason = message
 
 
+@_equation("EQ-OPT-SAA-002")
 def _freeze(value: Any) -> Any:
     """Turn nested lists into tuples so JSON-decoded values equal fresh ones.
 
@@ -211,6 +215,11 @@ class ScenarioSet:
     blocks_computed: tuple[int, ...] = ()
     blocks_resumed: tuple[int, ...] = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate identifiers and weights.
 
@@ -235,6 +244,7 @@ class ScenarioSet:
                 raise ValueError("weights must be positive and finite")
 
     @classmethod
+    @_equation("EQ-OPT-SAA-002")
     def from_values(
         cls,
         values: Sequence[Any],
@@ -275,6 +285,7 @@ class ScenarioSet:
         return cls(scenarios, None, "user", 0, None, "user", units, fidelity)
 
     @property
+    @_equation("EQ-OPT-SAA-002")
     def n(self) -> int:
         """Number of scenarios.
 
@@ -285,6 +296,7 @@ class ScenarioSet:
         return len(self.scenarios)
 
     @property
+    @_equation("EQ-OPT-SAA-002")
     def sample_ids(self) -> tuple[int, ...]:
         """Sample identifiers in order.
 
@@ -295,6 +307,7 @@ class ScenarioSet:
         return tuple(s.sample_id for s in self.scenarios)
 
     @property
+    @_equation("EQ-OPT-SAA-002")
     def values(self) -> tuple[Any, ...]:
         """Realizations in order.
 
@@ -304,6 +317,7 @@ class ScenarioSet:
         """
         return tuple(s.value for s in self.scenarios)
 
+    @_equation("EQ-OPT-SAA-002")
     def digest(self) -> str:
         """Return a SHA-256 digest of the lineage (not of the values).
 
@@ -347,6 +361,7 @@ class _DrawBlock:
     sampler: Sampler
     ranges: tuple[tuple[int, int], ...]
 
+    @_equation("EQ-OPT-SAA-002")
     def __call__(self, index: int, stream: RandomStream) -> list[Any]:
         """Return the realizations of block ``index``.
 
@@ -391,6 +406,11 @@ class ScenarioProvider:
     fidelity: str | None = None
     config_digest: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the seed and the block size.
 
@@ -411,6 +431,8 @@ class ScenarioProvider:
         ):
             raise ValueError("block_size must be a positive integer")
 
+    @_equation("EQ-OPT-SAA-002")
+    @_equation("EQ-RNG-BLOCK-001")
     def draw(
         self,
         n: int,
@@ -505,6 +527,11 @@ class ScenarioProvider:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_point(x: Sequence[float]) -> tuple[float, ...]:
     """Return a non-empty finite point as a tuple of floats.
 
@@ -539,6 +566,7 @@ class _GradientLengthError(Exception):
 
     """
 
+    @_equation("EQ-OPT-SAA-001")
     def __init__(self, got: int, want: int) -> None:
         """Store the two lengths.
 
@@ -577,6 +605,7 @@ class SampleAverageObjective:
 
     """
 
+    @_equation("EQ-OPT-SAA-001")
     def __init__(
         self,
         scenarios: ScenarioSet,
@@ -611,6 +640,7 @@ class SampleAverageObjective:
         self._last_terms: tuple[list[float], list[float]] | None = None
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def has_gradient(self) -> bool:
         """Whether a gradient callback was supplied.
 
@@ -621,6 +651,7 @@ class SampleAverageObjective:
         return self._gradient is not None
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def loss_evaluations(self) -> int:
         """Calls of the loss callback so far (one per scenario and request).
 
@@ -631,6 +662,7 @@ class SampleAverageObjective:
         return self._loss_evaluations
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def gradient_evaluations(self) -> int:
         """Calls of the gradient callback so far.
 
@@ -641,6 +673,7 @@ class SampleAverageObjective:
         return self._gradient_evaluations
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def visits(self) -> int:
         """Scenario visits so far (a visit may use the loss, the gradient or both).
 
@@ -651,6 +684,7 @@ class SampleAverageObjective:
         return self._visits
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def failed_visits(self) -> int:
         """Visits in which the scenario failed, whatever the policy.
 
@@ -661,6 +695,7 @@ class SampleAverageObjective:
         return sum(self._failed.values())
 
     @property
+    @_equation("EQ-OPT-SAA-001")
     def failure_rate(self) -> float:
         """Failed visits over visits (0 before the first visit).
 
@@ -670,6 +705,7 @@ class SampleAverageObjective:
         """
         return self.failed_visits / self._visits if self._visits else 0.0
 
+    @_equation("EQ-OPT-SAA-001")
     def failure_counts(self) -> dict[int, int]:
         """Return the failed visits per sample identifier.
 
@@ -682,6 +718,7 @@ class SampleAverageObjective:
         """
         return dict(self._failed)
 
+    @_equation("EQ-OPT-SAA-001")
     def _visit(
         self,
         x: tuple[float, ...],
@@ -754,6 +791,7 @@ class SampleAverageObjective:
             return (self.penalty if want_value else None), zero
         return None, None
 
+    @_equation("EQ-OPT-SAA-001")
     def _average(
         self, x: Sequence[float], want_value: bool, want_gradient: bool
     ) -> tuple[float | None, tuple[float, ...] | None]:
@@ -814,6 +852,7 @@ class SampleAverageObjective:
         )
         return mean, mean_grad
 
+    @_equation("EQ-OPT-SAA-001")
     def value(self, x: Sequence[float]) -> float:
         """Return ``F_N(x)``.
 
@@ -834,6 +873,7 @@ class SampleAverageObjective:
         assert mean is not None
         return mean
 
+    @_equation("EQ-OPT-SAA-001")
     def gradient(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the gradient of ``F_N`` at ``x``.
 
@@ -855,6 +895,7 @@ class SampleAverageObjective:
         assert grad is not None
         return grad
 
+    @_equation("EQ-OPT-SAA-001")
     def value_and_gradient(self, x: Sequence[float]) -> tuple[float, tuple[float, ...]]:
         """Return ``F_N(x)`` and its gradient from one pass over the scenarios.
 
@@ -875,6 +916,8 @@ class SampleAverageObjective:
         assert mean is not None and grad is not None
         return mean, grad
 
+    @_equation("EQ-OPT-SAA-001")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def last_loss_moments(self) -> WeightedRunningMoments:
         """Return the streaming moments of the losses of the last value pass.
 
@@ -909,6 +952,7 @@ class SampleAverageObjective:
             moments.push(loss, weight)
         return moments
 
+    @_equation("EQ-OPT-SAA-001")
     def losses(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the loss of every usable scenario at ``x`` (no weights).
 
@@ -936,6 +980,7 @@ class SampleAverageObjective:
             raise SampleFailureError("every scenario failed; nothing to average")
         return tuple(out)
 
+    @_equation("EQ-OPT-SAA-001")
     def batch_value_and_gradient(
         self, x: Sequence[float], indices: Sequence[int]
     ) -> tuple[float, tuple[float, ...]]:
@@ -976,6 +1021,7 @@ class SampleAverageObjective:
         )
 
 
+@_equation("EQ-OPT-SAA-001")
 def finite_sum_objective(
     objective: SampleAverageObjective, *, batch_size: int = 1
 ) -> Callable[[tuple[float, ...], RandomStream], tuple[float, tuple[float, ...]]]:
@@ -1029,6 +1075,7 @@ def finite_sum_objective(
     return batch
 
 
+@_equation("EQ-OPT-SAA-001")
 def streaming_objective(
     sampler: Sampler,
     loss: LossFunction,
@@ -1150,6 +1197,7 @@ class SAAResult:
     value_standard_error: float = math.nan
 
 
+@_equation("EQ-OPT-SGD-002")
 def _stationarity(
     objective: SampleAverageObjective,
     x: tuple[float, ...],
@@ -1180,6 +1228,17 @@ def _stationarity(
     return math.sqrt(math.fsum((a - b) ** 2 for a, b in zip(x, moved, strict=True)))
 
 
+@_equation("EQ-OPT-SAA-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching sample-average approximation on a fixed random batch was "
+        "located in this cited edition."
+    ),
+)
 def solve_saa(
     loss: LossFunction,
     scenarios: ScenarioSet,
@@ -1283,6 +1342,7 @@ def solve_saa(
     )
 
 
+@_equation("EQ-OPT-SAA-003")
 def _mean_and_se(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and its standard error (two-pass, ``fsum``).
 
@@ -1306,6 +1366,8 @@ def _mean_and_se(values: Sequence[float]) -> tuple[float, float]:
     return mean, math.sqrt(var / m)
 
 
+@_equation("EQ-OPT-SAA-003")
+@_source("REF-WELFORD-1962", where=None, relation="background")
 def _streaming_mean_and_se(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and standard error from a streaming accumulator.
 
@@ -1422,6 +1484,8 @@ class SAAValidationReport:
     holdout_ses_streaming: tuple[float, ...] = ()
 
 
+@_equation("EQ-OPT-SAA-002")
+@_equation("EQ-OPT-SAA-003")
 def replicated_saa(
     loss: LossFunction,
     provider: ScenarioProvider,

@@ -83,6 +83,7 @@ from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_interpolation import (
     _MAX_DEGREE,
@@ -121,6 +122,7 @@ _ZERO3: Vector = (0.0, 0.0, 0.0)
 # ------------------------------------------------------------ truncated series
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _merge(a: Mono, b: Mono) -> Mono:
     """Return the sorted concatenation of two sorted index tuples.
 
@@ -150,6 +152,7 @@ def _merge(a: Mono, b: Mono) -> Mono:
     return (x, v, y) if v <= y else (x, y, v)
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _jmul(a: Poly, b: Poly) -> Poly:
     """Return the product of two polynomials truncated at total degree three.
 
@@ -178,6 +181,7 @@ def _jmul(a: Poly, b: Poly) -> Poly:
     return out
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _drop_constant(a: Poly) -> Poly:
     """Return the polynomial without its constant term.
 
@@ -194,6 +198,7 @@ def _drop_constant(a: Poly) -> Poly:
     return {m: c for m, c in a.items() if m}
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _series_coefficients(sign_scale: float, odd: bool, point: float) -> list[float]:
     """Return the Taylor coefficients about ``point`` of an entire series in ``s``.
 
@@ -225,6 +230,7 @@ def _series_coefficients(sign_scale: float, odd: bool, point: float) -> list[flo
     return out
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _quat_exp(c: Sequence[Poly]) -> JetQuaternion:
     """Return the unit quaternion of a rotation-vector jet.
 
@@ -260,6 +266,7 @@ def _quat_exp(c: Sequence[Poly]) -> JetQuaternion:
     return [w] + [_jmul(f, ci) for ci in c]
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _quat_mul(p: Sequence[Poly], q: Sequence[Poly]) -> JetQuaternion:
     """Return the Hamilton product of two quaternion jets.
 
@@ -296,6 +303,7 @@ def _quat_mul(p: Sequence[Poly], q: Sequence[Poly]) -> JetQuaternion:
     return [w, x, y, z]
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _quat_conj(q: Sequence[Poly]) -> JetQuaternion:
     """Return the conjugate, the inverse of a unit quaternion jet.
 
@@ -312,6 +320,7 @@ def _quat_conj(q: Sequence[Poly]) -> JetQuaternion:
     return [q[0]] + [_pscale(p, -1.0) for p in q[1:]]
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _quat_const(q: Quaternion) -> JetQuaternion:
     """Return a numeric quaternion as constant polynomials.
 
@@ -328,6 +337,7 @@ def _quat_const(q: Quaternion) -> JetQuaternion:
     return [{(): v} for v in (q.w, q.x, q.y, q.z)]
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _quat_value(q: Sequence[Poly]) -> Quaternion:
     """Return the constant part of a quaternion jet.
 
@@ -344,6 +354,7 @@ def _quat_value(q: Sequence[Poly]) -> Quaternion:
     return Quaternion(*(p.get((), 0.0) for p in q))
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _small_log(r: Sequence[Poly]) -> JetVector:
     """Return the rotation vector of a quaternion jet whose constant is 1.
 
@@ -369,6 +380,8 @@ def _small_log(r: Sequence[Poly]) -> JetVector:
     return [_pscale(_jmul(v, factor), 2.0) for v in r[1:]]
 
 
+@_equation("EQ-MEAS-TIME-081")
+@_equation("EQ-MEAS-TIME-110")
 def _vec_log(q: Sequence[Poly]) -> JetVector:
     """Return the rotation vector jet of a unit quaternion jet.
 
@@ -416,6 +429,8 @@ def _vec_log(q: Sequence[Poly]) -> JetVector:
 # ------------------------------------------------------------ interpolations
 
 
+@_equation("EQ-MEAS-TIME-080")
+@_equation("EQ-MEAS-TIME-111")
 def _jet_slerp(x: Sequence[Poly], y: Sequence[Poly], fraction: float) -> JetQuaternion:
     """Return the spherical linear interpolation of two quaternion jets.
 
@@ -436,6 +451,8 @@ def _jet_slerp(x: Sequence[Poly], y: Sequence[Poly], fraction: float) -> JetQuat
     return _quat_mul(_quat_exp(scaled), x)
 
 
+@_equation("EQ-MEAS-TIME-090")
+@_equation("EQ-MEAS-TIME-112")
 def _jet_control(
     before: Sequence[Poly] | None, current: Sequence[Poly], after: Sequence[Poly] | None
 ) -> JetQuaternion:
@@ -462,6 +479,7 @@ def _jet_control(
     return _quat_mul(_quat_exp(shift), current)
 
 
+@_equation("EQ-MEAS-TIME-080")
 def _locate(samples: SampledAttitude, time: float) -> tuple[float, int, float]:
     """Return the time, the interval index and the fraction in the interval.
 
@@ -487,6 +505,7 @@ def _locate(samples: SampledAttitude, time: float) -> tuple[float, int, float]:
     return t, idx, (t - times[idx]) / (times[idx + 1] - times[idx])
 
 
+@_equation("EQ-MEAS-TIME-110")
 def _sample_jets(
     samples: SampledAttitude, lo: int, hi: int
 ) -> dict[int, JetQuaternion]:
@@ -528,6 +547,7 @@ def _sample_jets(
     return jets
 
 
+@_equation("EQ-MEAS-TIME-111")
 def _error_polynomials(
     result: Sequence[Poly], error_in: str
 ) -> tuple[Quaternion, JetVector]:
@@ -601,6 +621,7 @@ class SecondOrderAttitude:
     error_in: str
 
     @property
+    @_equation("EQ-MEAS-TIME-111")
     def width(self) -> int:
         """Return the number of stacked errors of the window.
 
@@ -613,6 +634,7 @@ class SecondOrderAttitude:
         """
         return len(self.jacobian[0])
 
+    @_equation("EQ-MEAS-TIME-110")
     def hessians(self) -> tuple[Matrix, Matrix, Matrix]:
         """Return the second derivatives of the error at zero error.
 
@@ -641,6 +663,7 @@ class SecondOrderAttitude:
             out.append(tuple(tuple(row) for row in h))
         return out[0], out[1], out[2]
 
+    @_equation("EQ-MEAS-TIME-110")
     def error(self, errors: Sequence[float]) -> Vector:
         """Evaluate the degree-three Taylor polynomial of the error.
 
@@ -671,6 +694,7 @@ class SecondOrderAttitude:
         return (out[0], out[1], out[2])
 
     @property
+    @_equation("EQ-MEAS-TIME-111")
     def curvature_ratio(self) -> float:
         """Return the relative size of the second-order correction.
 
@@ -702,6 +726,7 @@ class SecondOrderAttitude:
         return diff / base
 
 
+@_equation("EQ-MEAS-TIME-111")
 def _assemble(
     samples: SampledAttitude,
     time: float,
@@ -762,6 +787,9 @@ def _assemble(
     )
 
 
+@_equation("EQ-MEAS-TIME-081")
+@_equation("EQ-MEAS-TIME-110")
+@_equation("EQ-MEAS-TIME-111")
 def interpolate_attitude_second_order(
     samples: SampledAttitude, time: float
 ) -> SecondOrderAttitude:
@@ -803,6 +831,9 @@ def interpolate_attitude_second_order(
     return _assemble(samples, t, idx, s, idx, idx + 1, result, nominal)
 
 
+@_equation("EQ-MEAS-TIME-092")
+@_equation("EQ-MEAS-TIME-110")
+@_equation("EQ-MEAS-TIME-112")
 def squad_attitude_second_order(
     samples: SampledAttitude, time: float
 ) -> SecondOrderAttitude:

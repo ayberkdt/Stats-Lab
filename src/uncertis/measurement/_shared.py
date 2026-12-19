@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg.dense import Matrix
 
 
+@_equation("EQ-MEAS-DES-104")
 def add(left: Matrix, right: Matrix) -> Matrix:
     """Return the sum of two square matrices.
 

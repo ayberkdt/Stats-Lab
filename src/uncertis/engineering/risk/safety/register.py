@@ -39,6 +39,8 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -59,6 +61,7 @@ class ImpactLaw(Protocol):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the inverse CDF.
 
@@ -69,6 +72,7 @@ class ImpactLaw(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def mean(self) -> float:
         """Return ``E[I]``.
 
@@ -79,6 +83,7 @@ class ImpactLaw(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def variance(self) -> float:
         """Return ``Var[I]``.
 
@@ -105,6 +110,8 @@ class DiscreteImpact:
     values: tuple[float, ...]
     probabilities: tuple[float, ...]
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate, sort, and merge the support.
 
@@ -135,6 +142,7 @@ class DiscreteImpact:
         )
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def mean(self) -> float:
         """Return ``E[I] = sum v_k q_k``.
 
@@ -147,6 +155,7 @@ class DiscreteImpact:
         )
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def variance(self) -> float:
         """Return ``Var[I]`` by the two-pass formula.
 
@@ -160,6 +169,12 @@ class DiscreteImpact:
             for v, p in zip(self.values, self.probabilities, strict=True)
         )
 
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 2, Definition 1, p. 362",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return the lower quantile ``inf{v : F(v) >= u}``.
 
@@ -182,6 +197,11 @@ class DiscreteImpact:
         return self.values[-1]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _impact(value: object, *, name: str) -> float | DiscreteImpact | ImpactLaw:
     """Validate an impact: a finite amount, a discrete law, or a continuous law.
 
@@ -211,6 +231,7 @@ def _impact(value: object, *, name: str) -> float | DiscreteImpact | ImpactLaw:
         raise TypeError(f"{name} must be a number, DiscreteImpact, or a law") from error
 
 
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def _moments(impact: float | DiscreteImpact | ImpactLaw) -> tuple[float, float]:
     """Return ``(E[I], E[I^2])`` of an impact.
 
@@ -262,6 +283,11 @@ class Risk:
     mitigated_impact: float | DiscreteImpact | ImpactLaw | None = None
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate every field.
 
@@ -305,6 +331,11 @@ class Risk:
             )
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def has_mitigation(self) -> bool:
         """Return whether a mitigated state is specified.
 
@@ -317,6 +348,11 @@ class Risk:
             self.mitigated_probability is not None or self.mitigated_impact is not None
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def state(
         self, *, mitigated: bool = False
     ) -> tuple[float, float | DiscreteImpact | ImpactLaw]:
@@ -343,6 +379,9 @@ class Risk:
         impact = self.impact if self.mitigated_impact is None else self.mitigated_impact
         return p, impact
 
+    @_equation("EQ-RISK-REG-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def expected_exposure(self, *, mitigated: bool = False) -> float:
         """Return ``E[X] = p E[I]``.
 
@@ -359,6 +398,8 @@ class Risk:
         p, impact = self.state(mitigated=mitigated)
         return p * _moments(impact)[0]
 
+    @_equation("EQ-RISK-REG-001")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def exposure_variance(self, *, mitigated: bool = False) -> float:
         """Return ``Var[X] = p E[I^2] - p^2 E[I]^2``.
 
@@ -377,6 +418,8 @@ class Risk:
         return max(p * second - p * p * first * first, 0.0)
 
     @property
+    @_equation("EQ-RISK-REG-003")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def risk_reduction(self) -> float:
         """Return the drop in expected exposure achieved by the mitigation.
 
@@ -390,6 +433,8 @@ class Risk:
         return self.expected_exposure() - self.expected_exposure(mitigated=True)
 
     @property
+    @_equation("EQ-RISK-REG-003")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def mitigation_roi(self) -> float:
         """Return ``risk_reduction / mitigation_cost``.
 
@@ -428,6 +473,7 @@ class ExposureDistribution:
     probabilities: tuple[float, ...]
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def mean(self) -> float:
         """Return the expected total exposure.
 
@@ -440,6 +486,7 @@ class ExposureDistribution:
         )
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def variance(self) -> float:
         """Return the variance of the total exposure.
 
@@ -453,6 +500,7 @@ class ExposureDistribution:
             for v, p in zip(self.values, self.probabilities, strict=True)
         )
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(T <= x)``.
 
@@ -466,6 +514,8 @@ class ExposureDistribution:
         index = bisect.bisect_right(self.values, require_finite_real(x, name="x"))
         return min(1.0, math.fsum(self.probabilities[:index]))
 
+    @_equation("EQ-RISK-EXC-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def exceedance(self, x: float) -> float:
         """Return ``P(T > x)``, summed over the upper tail for accuracy.
 
@@ -482,6 +532,13 @@ class ExposureDistribution:
         index = bisect.bisect_right(self.values, require_finite_real(x, name="x"))
         return math.fsum(self.probabilities[index:])
 
+    @_equation("EQ-RISK-VAR-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 2, Definition 1, p. 362",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, level: float) -> float:
         """Return the lower quantile (VaR) ``inf{x : P(T <= x) >= level}``.
 
@@ -543,6 +600,11 @@ class RiskRegister:
 
     risks: tuple[Risk, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the register.
 
@@ -566,6 +628,9 @@ class RiskRegister:
             raise ValueError("risk names must be distinct")
         object.__setattr__(self, "risks", risks)
 
+    @_equation("EQ-RISK-REG-001")
+    @_equation("EQ-RISK-REG-002")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def expected_exposure(self, *, mitigated: bool = False) -> float:
         """Return ``E[T] = sum p_i E[I_i]``.
 
@@ -581,6 +646,8 @@ class RiskRegister:
         """
         return math.fsum(r.expected_exposure(mitigated=mitigated) for r in self.risks)
 
+    @_equation("EQ-RISK-REG-002")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def exposure_variance(self, *, mitigated: bool = False) -> float:
         """Return ``Var[T] = sum Var[X_i]`` (independent risks).
 
@@ -596,6 +663,8 @@ class RiskRegister:
         """
         return math.fsum(r.exposure_variance(mitigated=mitigated) for r in self.risks)
 
+    @_equation("EQ-RISK-REG-002")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def totals_by(
         self, attribute: str, *, mitigated: bool = False
     ) -> Mapping[str, float]:
@@ -624,6 +693,9 @@ class RiskRegister:
             )
         return MappingProxyType({k: math.fsum(v) for k, v in groups.items()})
 
+    @_equation("EQ-RISK-REG-001")
+    @_equation("EQ-RISK-REG-003")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def ranking(self, by: str = "exposure") -> tuple[Risk, ...]:
         """Return risks in descending order of a key (stable on ties).
 
@@ -669,6 +741,8 @@ class RiskRegister:
 
         return tuple(sorted(self.risks, key=key, reverse=True))
 
+    @_equation("EQ-RISK-REG-004")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def exposure_distribution(
         self, *, mitigated: bool = False, max_support: int = 200_000
     ) -> ExposureDistribution:
@@ -729,6 +803,9 @@ class RiskRegister:
             tuple(float(k) for k in keys), tuple(distribution[k] for k in keys)
         )
 
+    @_equation("EQ-RISK-REG-001")
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
     def simulate(
         self,
         samples: int,
@@ -775,6 +852,8 @@ class RiskRegister:
             totals.append(math.fsum(parts))
         return tuple(sorted(totals))
 
+    @_equation("EQ-RISK-REG-003")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def mitigation_waterfall(self, order: str = "roi") -> tuple[WaterfallStep, ...]:
         """Return the expected-exposure waterfall of the specified mitigations.
 
@@ -824,6 +903,11 @@ class RiskRegister:
         return tuple(steps)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def register_from_rows(rows: Iterable[Mapping[str, object]]) -> RiskRegister:
     """Build a register from dictionaries (for example parsed CSV rows).
 

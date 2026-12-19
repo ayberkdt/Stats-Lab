@@ -49,6 +49,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.identification._shared import real as _real
@@ -76,6 +78,7 @@ OdeRhs = Callable[[float, Sequence[float], Sequence[float]], Sequence[float]]
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-PLX-001")
 def _bounds_vector(
     bound: Sequence[float | None] | None, size: int, name: str, fill: float
 ) -> tuple[float, ...]:
@@ -93,6 +96,7 @@ def _bounds_vector(
     return tuple(fill if item is None else _real(item, name) for item in items)
 
 
+@_equation("EQ-INV-PLX-001")
 def _safe(
     function: Callable[[Vector], float], counter: list[int]
 ) -> Callable[[Vector], float]:
@@ -120,6 +124,7 @@ def _safe(
     return wrapped
 
 
+@_equation("EQ-INV-PLX-001")
 def _minimize(
     objective: Callable[[Vector], float],
     start: Vector,
@@ -148,6 +153,7 @@ def _minimize(
     return res.value, res.x, res.converged, res.message
 
 
+@_equation("EQ-INV-PLX-001")
 def _box(
     lo: Sequence[float], hi: Sequence[float], which: Sequence[int]
 ) -> list[tuple[float | None, float | None]]:
@@ -163,6 +169,7 @@ def _box(
     ]
 
 
+@_equation("EQ-INV-PLX-001")
 def _check_grid(values: Sequence[float], name: str, centre: float) -> Vector:
     """Validate a strictly increasing grid that brackets ``centre``.
 
@@ -220,6 +227,7 @@ class Profile2DPoint:
     order: int
 
     @property
+    @_equation("EQ-INV-PLX-001")
     def status(self) -> str:
         """Return ``"ok"``, ``"not_converged"`` or ``"failed"``.
 
@@ -283,6 +291,7 @@ class Profile2DResult:
     improvement_tolerance: float
 
     @property
+    @_equation("EQ-INV-PLX-001")
     def all_ok(self) -> bool:
         """Return whether every cell converged with a finite value.
 
@@ -295,6 +304,7 @@ class Profile2DResult:
         """
         return self.n_failed == 0 and self.n_not_converged == 0
 
+    @_equation("EQ-INV-PLX-001")
     def cell(self, row: int, col: int) -> Profile2DPoint:
         """Return the point at grid indices ``(row, col)``.
 
@@ -356,6 +366,18 @@ class ProfileRegion2D:
     improved_estimate_found: bool
 
 
+@_equation("EQ-INV-PLX-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for the conditional optimization subproblem after two "
+        "coordinates are fixed. The grid and profile interpretation are local."
+    ),
+)
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def profile_likelihood_2d(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -554,6 +576,7 @@ def profile_likelihood_2d(
     )
 
 
+@_equation("EQ-INV-PLX-002")
 def _uniform_step(grid: Vector) -> float | None:
     """Return the common step of a uniform grid or ``None``.
 
@@ -568,6 +591,9 @@ def _uniform_step(grid: Vector) -> float | None:
     return None
 
 
+@_equation("EQ-INV-PLX-002")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def profile_region_2d(result: Profile2DResult, level: float = 0.95) -> ProfileRegion2D:
     """Threshold a 2D profile at the ``chi2(2)`` quantile.
 
@@ -705,6 +731,11 @@ class BootstrapCalibrationResult:
     seed: int
 
 
+@_equation("EQ-INV-PLX-003")
+@_equation("EQ-INV-PLX-004")
+@_source("REF-DAVISON-HINKLEY-1997", where=None, relation="background")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_source("REF-SELF-LIANG-1987", where=None, relation="background")
 def bootstrap_lr_calibration(
     simulate: Callable[[Vector, random.Random], _Data],
     nll_factory: Callable[[_Data], Callable[[Vector], float]],
@@ -975,6 +1006,7 @@ class ODESensitivityResult:
     steps_per_interval: int
 
 
+@_equation("EQ-INV-PLX-005")
 def _fd_jacobian(
     function: Callable[[Vector], Sequence[float]], point: Vector, rows: int
 ) -> list[list[float]]:
@@ -997,6 +1029,10 @@ def _fd_jacobian(
     return jac
 
 
+@_equation("EQ-INV-PLX-005")
+@_equation("EQ-INV-PLX-006")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def ode_sensitivity(
     rhs: OdeRhs,
     theta: Sequence[float],

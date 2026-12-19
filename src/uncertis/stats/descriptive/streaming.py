@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from numbers import Real
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -60,6 +62,7 @@ from uncertis.stats.descriptive.accumulator_state import (
 from uncertis.stats.descriptive.order import quantile as _exact_quantile
 
 
+@_source("REF-NIST-EDA", where="Section 1.3.5.2", relation="background")
 def _check_ddof(ddof: int, count: float) -> int:
     """Validate a degrees-of-freedom offset against a sample size.
 
@@ -107,6 +110,7 @@ class NonFiniteCounts:
     negative_infinity: int = 0
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def total(self) -> int:
         """Return the number of excluded values of every kind.
 
@@ -119,6 +123,7 @@ class NonFiniteCounts:
         """
         return self.nan + self.positive_infinity + self.negative_infinity
 
+    @_equation("EQ-STAT-STREAM-009")
     def plus(self, other: NonFiniteCounts) -> NonFiniteCounts:
         """Return the componentwise sum of two count records.
 
@@ -138,6 +143,7 @@ class NonFiniteCounts:
             self.negative_infinity + other.negative_infinity,
         )
 
+    @_equation("EQ-STAT-STREAM-009")
     def with_value(self, value: float) -> NonFiniteCounts:
         """Return the record with one more excluded non-finite value.
 
@@ -164,6 +170,7 @@ class NonFiniteCounts:
         )
 
 
+@_equation("EQ-STAT-STREAM-009")
 def _check_policy(policy: object) -> str:
     """Validate a non-finite policy name.
 
@@ -188,6 +195,7 @@ def _check_policy(policy: object) -> str:
     return policy
 
 
+@_equation("EQ-STAT-STREAM-009")
 def _real_or_nonfinite(value: object, *, name: str) -> float:
     """Return a real number as a float, letting NaN and infinities through.
 
@@ -220,6 +228,7 @@ _POLICY_DEFAULTS: dict[str, object] = {
 _EXTREME_DEFAULTS: dict[str, object] = {"_min": None, "_max": None}
 
 
+@_equation("EQ-STAT-STREAM-009")
 def _restore_slots(
     obj: object, state: object, defaults: Mapping[str, object] | None = None
 ) -> None:
@@ -258,6 +267,7 @@ def _restore_slots(
         object.__setattr__(obj, name, value)
 
 
+@_equation("EQ-STAT-STREAM-010")
 def _smaller(a: float, b: float) -> float:
     """Return the smaller of two doubles, with ``-0.0`` below ``+0.0``.
 
@@ -285,6 +295,7 @@ def _smaller(a: float, b: float) -> float:
     return a if math.copysign(1.0, a) < math.copysign(1.0, b) else b
 
 
+@_equation("EQ-STAT-STREAM-010")
 def _larger(a: float, b: float) -> float:
     """Return the larger of two doubles, with ``+0.0`` above ``-0.0``.
 
@@ -309,6 +320,7 @@ def _larger(a: float, b: float) -> float:
     return a if math.copysign(1.0, a) > math.copysign(1.0, b) else b
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _excluded_state(counts: NonFiniteCounts) -> dict[str, int]:
     """Return the three exclusion counts as plain JSON data.
 
@@ -330,6 +342,7 @@ def _excluded_state(counts: NonFiniteCounts) -> dict[str, int]:
     }
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _read_excluded(reader: StateReader, name: str) -> NonFiniteCounts:
     """Read the exclusion counts written by :func:`_excluded_state`.
 
@@ -360,6 +373,7 @@ _SUBNORMAL_UNIT = 2.0**-1074
 _SQRT_SUBNORMAL_UNIT = math.sqrt(_SUBNORMAL_UNIT)
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _rounding_floor(count: int) -> float:
     """Return the absolute slack that subnormal rounding can add to a sum.
 
@@ -383,6 +397,7 @@ def _rounding_floor(count: int) -> float:
     return 16.0 * count * _SUBNORMAL_UNIT
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _plus_zero(value: float) -> bool:
     """Return whether a double is ``+0.0`` (not ``-0.0``).
 
@@ -402,6 +417,7 @@ def _plus_zero(value: float) -> bool:
     return value == 0.0 and math.copysign(1.0, value) > 0.0
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _same(a: float, b: float) -> bool:
     """Return whether two doubles are equal, two NaNs counting as equal.
 
@@ -419,6 +435,8 @@ def _same(a: float, b: float) -> bool:
     return a == b or (a != a and b != b)
 
 
+@_equation("EQ-STAT-STREAM-010")
+@_equation("EQ-STAT-STREAM-012")
 def _check_extreme_pair(
     reader: StateReader,
     count: int,
@@ -549,6 +567,8 @@ class RunningMoments:
         "_excluded",
     )
 
+    @_source("REF-WELFORD-1962", where=None, relation="background")
+    @_equation("EQ-STAT-STREAM-009")
     def __init__(
         self, values: Iterable[float] = (), *, nonfinite: str = "raise"
     ) -> None:
@@ -581,6 +601,12 @@ class RunningMoments:
         self._max: float | None = None
         self.extend(values)
 
+    @_equation("EQ-STAT-STREAM-001")
+    @_equation("EQ-STAT-STREAM-003")
+    @_equation("EQ-STAT-STREAM-009")
+    @_equation("EQ-STAT-STREAM-010")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def push(self, value: float) -> None:
         """Add one observation in constant time and memory.
 
@@ -638,6 +664,8 @@ class RunningMoments:
         self._mean += delta_n
         self._count = n
 
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def _scaled_offset(self, x: float) -> float:
         """Return ``(x - shift) / 2**sexp``, moving the scale first if needed.
 
@@ -674,6 +702,7 @@ class RunningMoments:
                 self._rebase(exponent)
         return _scaled_difference(x, self._shift, self._sexp)
 
+    @_source("REF-WEST-1979", where=None, relation="background")
     def _rebase(self, exponent: int) -> None:
         """Re-express the mean offset and central sums at scale ``2**exponent``.
 
@@ -694,6 +723,8 @@ class RunningMoments:
         self._m4 = _rescale(self._m4, 4 * shift)
         self._sexp = exponent
 
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def extend(self, values: Iterable[float]) -> None:
         """Add every observation of an iterable, one at a time.
 
@@ -712,6 +743,12 @@ class RunningMoments:
         for value in values:
             self.push(value)
 
+    @_equation("EQ-STAT-STREAM-002")
+    @_equation("EQ-STAT-STREAM-003")
+    @_equation("EQ-STAT-STREAM-009")
+    @_equation("EQ-STAT-STREAM-010")
+    @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def merge(self, other: RunningMoments) -> RunningMoments:
         """Return the accumulator of the concatenated data of two accumulators.
 
@@ -825,6 +862,7 @@ class RunningMoments:
             result._max = _larger(self._max, other._max)
         return result
 
+    @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
     def _merge_exponent(self, other: RunningMoments) -> int:
         """Return the binary scale at which two accumulators are combined.
 
@@ -861,6 +899,7 @@ class RunningMoments:
             exponent = gap_exponent
         return exponent
 
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def _copy_from(self, other: RunningMoments) -> None:
         """Copy all state from another accumulator into this one.
 
@@ -882,6 +921,7 @@ class RunningMoments:
         self._max = other._max
 
     @property
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def count(self) -> int:
         """Return the number of finite observations consumed.
 
@@ -898,6 +938,7 @@ class RunningMoments:
         return self._count
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_policy(self) -> str:
         """Return the non-finite policy, ``"raise"`` or ``"count"``.
 
@@ -911,6 +952,7 @@ class RunningMoments:
         return self._policy
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_counts(self) -> NonFiniteCounts:
         """Return the counts of the excluded non-finite values.
 
@@ -925,6 +967,7 @@ class RunningMoments:
         return self._excluded
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def observed_count(self) -> int:
         """Return the finite count plus the excluded non-finite count.
 
@@ -938,6 +981,7 @@ class RunningMoments:
         return self._count + self._excluded.total
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def extremes_known(self) -> bool:
         """Return whether the minimum and maximum are known.
 
@@ -957,6 +1001,7 @@ class RunningMoments:
         return self._count == 0 or self._min is not None
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def minimum(self) -> float:
         """Return the smallest finite observation consumed.
 
@@ -983,6 +1028,7 @@ class RunningMoments:
         return self._min
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def maximum(self) -> float:
         """Return the largest finite observation consumed.
 
@@ -1005,6 +1051,7 @@ class RunningMoments:
             raise ValueError("the extremes are unknown for this restored state")
         return self._max
 
+    @_equation("EQ-STAT-STREAM-009")
     def require_no_exclusions(self) -> None:
         """Raise if any non-finite value was excluded.
 
@@ -1020,6 +1067,11 @@ class RunningMoments:
                 f"{self._excluded.total} non-finite value(s) were excluded"
             )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _require(self, minimum: int) -> None:
         """Raise when fewer than ``minimum`` observations were consumed.
 
@@ -1040,6 +1092,8 @@ class RunningMoments:
             )
 
     @property
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def mean(self) -> float:
         """Return the arithmetic mean of the consumed observations.
 
@@ -1073,6 +1127,8 @@ class RunningMoments:
         return value
 
     @property
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def sum_of_squared_deviations(self) -> float:
         """Return the central sum ``M_2 = sum (x_i - mean)^2``.
 
@@ -1092,6 +1148,7 @@ class RunningMoments:
             max(self._m2, 0.0), "the sum of squared deviations"
         )
 
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def _unscaled_square(self, value: float, what: str) -> float:
         """Return a scaled second-order quantity in the units of the data.
 
@@ -1116,6 +1173,10 @@ class RunningMoments:
             raise ValueError(f"{what} exceeds the largest double")
         return result
 
+    @_equation("EQ-STAT-002")
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-NIST-EDA", where="Section 1.3.5.2", relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def variance(self, *, ddof: int = 0) -> float:
         """Return ``M_2 / (n - ddof)`` as in :func:`statistics.variance`.
 
@@ -1142,6 +1203,8 @@ class RunningMoments:
             max(self._m2, 0.0) / (self._count - checked), "the variance"
         )
 
+    @_equation("EQ-STAT-003")
+    @_source("REF-NIST-EDA", where="Section 1.3.5.2", relation="background")
     def standard_deviation(self, *, ddof: int = 0) -> float:
         """Return the square root of :meth:`variance`.
 
@@ -1163,6 +1226,8 @@ class RunningMoments:
         scaled = math.sqrt(max(self._m2, 0.0) / (self._count - checked))
         return _rescale(scaled, self._sexp) if self._sexp else scaled
 
+    @_equation("EQ-MC-SE-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
     def standard_error(self) -> float:
         """Return the Monte Carlo standard error ``s / sqrt(n)`` with ``ddof=1``.
 
@@ -1183,6 +1248,8 @@ class RunningMoments:
         scaled = math.sqrt(max(self._m2, 0.0) / (self._count - 1) / self._count)
         return _rescale(scaled, self._sexp) if self._sexp else scaled
 
+    @_equation("EQ-STAT-STREAM-007")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
     def relative_standard_error(self) -> float:
         """Return ``standard_error / |mean|`` (infinite when the mean is zero).
 
@@ -1204,6 +1271,10 @@ class RunningMoments:
             return math.inf
         return error / center
 
+    @_equation("EQ-STAT-SHAPE-001")
+    @_equation("EQ-STAT-STREAM-003")
+    @_source("REF-JOANES-GILL-1998", where=None, relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def skewness(self) -> float:
         """Return the moment skewness ``g1 = sqrt(n) M_3 / M_2^(3/2)``.
 
@@ -1227,6 +1298,10 @@ class RunningMoments:
             raise ValueError("skewness is undefined for zero variance")
         return float(math.sqrt(self._count) * self._m3 / self._m2**1.5)
 
+    @_equation("EQ-STAT-SHAPE-001")
+    @_equation("EQ-STAT-STREAM-003")
+    @_source("REF-JOANES-GILL-1998", where=None, relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def excess_kurtosis(self) -> float:
         """Return the moment excess kurtosis ``g2 = n M_4 / M_2^2 - 3``.
 
@@ -1250,6 +1325,8 @@ class RunningMoments:
             raise ValueError("kurtosis is undefined for zero variance")
         return self._count * self._m4 / (self._m2 * self._m2) - 3.0
 
+    @_equation("EQ-STAT-STREAM-009")
+    @_equation("EQ-STAT-STREAM-010")
     def __setstate__(self, state: object) -> None:
         """Restore the state, defaulting the fields an older pickle lacks.
 
@@ -1267,6 +1344,13 @@ class RunningMoments:
             self, state, {**_POLICY_DEFAULTS, **_EXTREME_DEFAULTS, "_sexp": 0}
         )
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
 
@@ -1284,6 +1368,7 @@ class RunningMoments:
             return f"RunningMoments(count=0{tail})"
         return f"RunningMoments(count={self._count}, mean={self.mean!r}{tail})"
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -1328,6 +1413,7 @@ class RunningMoments:
         return state
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> RunningMoments:
         """Rebuild an accumulator from :meth:`to_state` output.
 
@@ -1474,6 +1560,7 @@ _WEIGHT_KEEP_LIMIT = 256
 _WEIGHT_REBASE_LIMIT = 400
 
 
+@_source("REF-WEST-1979", where=None, relation="background")
 def _weight_base_exponent(weight: float) -> int:
     """Return the power-of-two exponent that normalises a weight scale.
 
@@ -1503,6 +1590,7 @@ _MOMENT_REBASE_LIMIT = 128
 _MAX_STATE_EXPONENT = 4400
 
 
+@_source("REF-WEST-1979", where=None, relation="background")
 def _scaled_difference(a: float, b: float, exponent: int) -> float:
     """Return ``(a - b) / 2**exponent`` without overflowing the difference.
 
@@ -1524,6 +1612,7 @@ def _scaled_difference(a: float, b: float, exponent: int) -> float:
     return _rescale(0.5 * a - 0.5 * b, 1 - exponent)
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _split_optional(
     state: object, names: Sequence[str]
 ) -> tuple[object, dict[str, object]]:
@@ -1548,6 +1637,7 @@ def _split_optional(
     return {k: v for k, v in state.items() if k not in extras}, extras
 
 
+@_equation("EQ-STAT-STREAM-012")
 def _optional_exponent(
     reader: StateReader, extras: Mapping[str, object], name: str
 ) -> int:
@@ -1583,6 +1673,7 @@ def _optional_exponent(
     return value
 
 
+@_source("REF-WEST-1979", where=None, relation="background")
 def _rescale(value: float, shift: int) -> float:
     """Return ``value * 2**shift``, saturating to a signed infinity.
 
@@ -1604,6 +1695,7 @@ def _rescale(value: float, shift: int) -> float:
         return math.inf if value > 0.0 else -math.inf
 
 
+@_source("REF-WEST-1979", where=None, relation="background")
 def _recentred_mean(shift: float, mean: float, half_step: float) -> tuple[float, float]:
     """Return a shift and a zero offset for a mean whose offset overflows.
 
@@ -1635,6 +1727,7 @@ def _recentred_mean(shift: float, mean: float, half_step: float) -> tuple[float,
     return absolute, 0.0
 
 
+@_source("REF-WEST-1979", where=None, relation="background")
 def _pair_weight_from_sums(weight: float, weight_sq: float) -> float:
     """Return ``sum_{i<j} w_i w_j = (W^2 - V) / 2`` from the two totals.
 
@@ -1699,6 +1792,8 @@ class WeightedRunningMoments:
         "_excluded",
     )
 
+    @_source("REF-WEST-1979", where=None, relation="background")
+    @_equation("EQ-STAT-STREAM-009")
     def __init__(
         self,
         pairs: Iterable[tuple[float, float]] = (),
@@ -1732,6 +1827,9 @@ class WeightedRunningMoments:
         for value, weight in pairs:
             self.push(value, weight)
 
+    @_equation("EQ-STAT-STREAM-004")
+    @_equation("EQ-STAT-STREAM-009")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def push(self, value: float, weight: float = 1.0) -> None:
         """Add one observation with a non-negative weight.
 
@@ -1800,6 +1898,7 @@ class WeightedRunningMoments:
         self._weight_sq += w * w
         self._pairs += w * old_weight
 
+    @_source("REF-WEST-1979", where=None, relation="background")
     def _rebase(self, exponent: int) -> None:
         """Re-express the stored weight sums relative to ``2**exponent``.
 
@@ -1820,6 +1919,10 @@ class WeightedRunningMoments:
         self._s = _rescale(self._s, shift)
         self._wexp = exponent
 
+    @_equation("EQ-STAT-STREAM-004")
+    @_equation("EQ-STAT-STREAM-009")
+    @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def merge(self, other: WeightedRunningMoments) -> WeightedRunningMoments:
         """Return the accumulator of the concatenated weighted data.
 
@@ -1906,6 +2009,7 @@ class WeightedRunningMoments:
         return result
 
     @property
+    @_source("REF-WEST-1979", where=None, relation="background")
     def count(self) -> int:
         """Return the number of pushed observations, zero weights included.
 
@@ -1922,6 +2026,7 @@ class WeightedRunningMoments:
         return self._count
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_policy(self) -> str:
         """Return the non-finite policy, ``"raise"`` or ``"count"``.
 
@@ -1935,6 +2040,7 @@ class WeightedRunningMoments:
         return self._policy
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def nonfinite_counts(self) -> NonFiniteCounts:
         """Return the counts of the pairs excluded as non-finite.
 
@@ -1948,6 +2054,7 @@ class WeightedRunningMoments:
         """
         return self._excluded
 
+    @_equation("EQ-STAT-STREAM-009")
     def require_no_exclusions(self) -> None:
         """Raise if any pair was excluded as non-finite.
 
@@ -1962,6 +2069,7 @@ class WeightedRunningMoments:
             raise ValueError(f"{self._excluded.total} non-finite pair(s) were excluded")
 
     @property
+    @_equation("EQ-STAT-STREAM-009")
     def observed_count(self) -> int:
         """Return the pushed count plus the number of excluded pairs.
 
@@ -1974,6 +2082,7 @@ class WeightedRunningMoments:
         """
         return self._count + self._excluded.total
 
+    @_equation("EQ-STAT-STREAM-009")
     def __setstate__(self, state: object) -> None:
         """Restore the state, defaulting the non-finite policy fields.
 
@@ -1991,6 +2100,13 @@ class WeightedRunningMoments:
         if math.isnan(self._pairs):
             self._pairs = _pair_weight_from_sums(self._weight, self._weight_sq)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a compact description of the accumulator state.
 
@@ -2012,6 +2128,7 @@ class WeightedRunningMoments:
             f"total_weight={self.total_weight!r}, mean={self.mean!r}{tail})"
         )
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -2074,6 +2191,7 @@ class WeightedRunningMoments:
         return state
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> WeightedRunningMoments:
         """Rebuild an accumulator from :meth:`to_state` output.
 
@@ -2239,6 +2357,8 @@ class WeightedRunningMoments:
         return result
 
     @property
+    @_equation("EQ-STAT-STREAM-004")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def total_weight(self) -> float:
         """Return ``W = sum w_i``.
 
@@ -2253,6 +2373,8 @@ class WeightedRunningMoments:
         return _rescale(self._weight, self._wexp)
 
     @property
+    @_equation("EQ-STAT-STREAM-004")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def effective_sample_size(self) -> float:
         """Return the weight-based effective sample size ``W^2 / sum w_i^2``.
 
@@ -2274,6 +2396,8 @@ class WeightedRunningMoments:
         return self._weight * self._weight / self._weight_sq
 
     @property
+    @_equation("EQ-STAT-STREAM-004")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def mean(self) -> float:
         """Return the weighted mean ``sum w_i x_i / W``.
 
@@ -2294,6 +2418,8 @@ class WeightedRunningMoments:
             raise ValueError("total weight must be positive")
         return self._shift + self._mean
 
+    @_equation("EQ-STAT-STREAM-004")
+    @_source("REF-WEST-1979", where=None, relation="background")
     def variance(self, *, kind: str = "population") -> float:
         """Return a weighted variance under an explicit weight convention.
 
@@ -2372,6 +2498,7 @@ class RunningCovariance:
 
     __slots__ = ("_dimension", "_count", "_shift", "_mean", "_comoment", "_min", "_max")
 
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def __init__(self, dimension: int) -> None:
         """Create an empty accumulator for vectors of a fixed length.
 
@@ -2397,6 +2524,10 @@ class RunningCovariance:
         self._min: list[float] | None = None
         self._max: list[float] | None = None
 
+    @_equation("EQ-STAT-STREAM-001")
+    @_equation("EQ-STAT-STREAM-002")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def push(self, vector: Sequence[float]) -> None:
         """Add one observation vector.
 
@@ -2457,6 +2588,8 @@ class RunningCovariance:
                     comoment[k][j] += increment
         self._count = n
 
+    @_equation("EQ-STAT-STREAM-002")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def extend(self, vectors: Iterable[Sequence[float]]) -> None:
         """Add every vector of an iterable.
 
@@ -2470,6 +2603,9 @@ class RunningCovariance:
         for vector in vectors:
             self.push(vector)
 
+    @_equation("EQ-STAT-STREAM-002")
+    @_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def merge(self, other: RunningCovariance) -> RunningCovariance:
         """Return the accumulator of the concatenated vector data.
 
@@ -2550,6 +2686,7 @@ class RunningCovariance:
         return result
 
     @property
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def dimension(self) -> int:
         """Return the vector length.
 
@@ -2563,6 +2700,7 @@ class RunningCovariance:
         return self._dimension
 
     @property
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def count(self) -> int:
         """Return the number of vectors consumed.
 
@@ -2576,6 +2714,8 @@ class RunningCovariance:
         return self._count
 
     @property
+    @_equation("EQ-STAT-STREAM-001")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def mean(self) -> tuple[float, ...]:
         """Return the componentwise mean vector.
 
@@ -2597,6 +2737,7 @@ class RunningCovariance:
         return tuple(s + m for s, m in zip(self._shift, self._mean, strict=True))
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def extremes_known(self) -> bool:
         """Return whether the coordinate extremes are known.
 
@@ -2615,6 +2756,7 @@ class RunningCovariance:
         return self._count == 0 or self._min is not None
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def minimum(self) -> tuple[float, ...]:
         """Return the componentwise minimum of the vectors consumed.
 
@@ -2638,6 +2780,7 @@ class RunningCovariance:
         return tuple(self._min)
 
     @property
+    @_equation("EQ-STAT-STREAM-010")
     def maximum(self) -> tuple[float, ...]:
         """Return the componentwise maximum of the vectors consumed.
 
@@ -2660,6 +2803,10 @@ class RunningCovariance:
             raise ValueError("the extremes are unknown for this restored state")
         return tuple(self._max)
 
+    @_equation("EQ-STAT-006")
+    @_equation("EQ-STAT-STREAM-002")
+    @_source("REF-NIST-EDA", where="Section 1.3.5.1", relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def covariance(self, i: int = 0, j: int = 1, *, ddof: int = 0) -> float:
         """Return the covariance of components ``i`` and ``j``.
 
@@ -2700,6 +2847,7 @@ class RunningCovariance:
             value = max(value, 0.0)
         return value / (self._count - checked)
 
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def _check_component(self, index: int) -> None:
         """Refuse a component index outside ``0 <= index < dimension``.
 
@@ -2719,6 +2867,9 @@ class RunningCovariance:
                 f"component index {index!r} must satisfy 0 <= index < {self._dimension}"
             )
 
+    @_equation("EQ-STAT-007")
+    @_source("REF-NIST-EDA", where="Section 1.3.5.1", relation="background")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def correlation(self, i: int = 0, j: int = 1) -> float:
         """Return the Pearson correlation of components ``i`` and ``j``.
 
@@ -2789,6 +2940,8 @@ class RunningCovariance:
         value = c_ij / root
         return min(1.0, max(-1.0, value))
 
+    @_equation("EQ-STAT-STREAM-002")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def covariance_matrix(self, *, ddof: int = 0) -> tuple[tuple[float, ...], ...]:
         """Return the full covariance matrix.
 
@@ -2810,6 +2963,8 @@ class RunningCovariance:
             for i in range(self._dimension)
         )
 
+    @_equation("EQ-STAT-007")
+    @_source("REF-PEBAY-2008", where=None, relation="background")
     def correlation_matrix(self) -> tuple[tuple[float, ...], ...]:
         """Return the full Pearson correlation matrix.
 
@@ -2831,6 +2986,7 @@ class RunningCovariance:
             for i in range(self._dimension)
         )
 
+    @_equation("EQ-STAT-STREAM-010")
     def __setstate__(self, state: object) -> None:
         """Restore the state, giving a pickle without extremes unknown ones.
 
@@ -2843,6 +2999,7 @@ class RunningCovariance:
         """
         _restore_slots(self, state, _EXTREME_DEFAULTS)
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -2876,6 +3033,7 @@ class RunningCovariance:
         }
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> RunningCovariance:
         """Rebuild an accumulator from :meth:`to_state` output.
 
@@ -3019,6 +3177,7 @@ class P2Quantile:
 
     __slots__ = ("_p", "_count", "_heights", "_positions", "_desired", "_steps")
 
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def __init__(self, probability: float) -> None:
         """Create an empty estimator for one quantile level.
 
@@ -3044,6 +3203,7 @@ class P2Quantile:
         self._steps = (0.0, p / 2.0, p, (1.0 + p) / 2.0, 1.0)
 
     @property
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def probability(self) -> float:
         """Return the target quantile level.
 
@@ -3057,6 +3217,7 @@ class P2Quantile:
         return self._p
 
     @property
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def count(self) -> int:
         """Return the number of observations consumed.
 
@@ -3069,6 +3230,8 @@ class P2Quantile:
         """
         return self._count
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def push(self, value: float) -> None:
         """Add one observation and adjust the markers.
 
@@ -3123,6 +3286,8 @@ class P2Quantile:
                 q[i] = candidate
                 n[i] += step
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def _parabolic(self, i: int, step: int) -> float:
         """Return the piecewise-parabolic prediction for marker ``i``.
 
@@ -3149,6 +3314,8 @@ class P2Quantile:
             + (right - step) * (q[i] - q[i - 1]) / left
         )
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def extend(self, values: Iterable[float]) -> None:
         """Add every observation of an iterable.
 
@@ -3163,6 +3330,9 @@ class P2Quantile:
             self.push(value)
 
     @property
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def estimate(self) -> float:
         """Return the current quantile estimate.
 
@@ -3205,6 +3375,7 @@ class ReservoirSampler:
 
     __slots__ = ("_capacity", "_count", "_items", "_rng")
 
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def __init__(
         self, capacity: int, *, seed: int | RandomStream | None = None
     ) -> None:
@@ -3231,6 +3402,7 @@ class ReservoirSampler:
         self._rng = resolve_stream(seed).generator()
 
     @property
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def capacity(self) -> int:
         """Return the reservoir size.
 
@@ -3244,6 +3416,7 @@ class ReservoirSampler:
         return self._capacity
 
     @property
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def count(self) -> int:
         """Return the number of observations seen.
 
@@ -3256,6 +3429,8 @@ class ReservoirSampler:
         """
         return self._count
 
+    @_equation("EQ-STAT-STREAM-006")
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def push(self, value: float) -> None:
         """Offer one observation to the reservoir.
 
@@ -3282,6 +3457,8 @@ class ReservoirSampler:
                 self._items[slot] = x
         self._count += 1
 
+    @_equation("EQ-STAT-STREAM-006")
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def extend(self, values: Iterable[float]) -> None:
         """Offer every observation of an iterable.
 
@@ -3296,6 +3473,7 @@ class ReservoirSampler:
             self.push(value)
 
     @property
+    @_source("REF-VITTER-1985", where=None, relation="background")
     def sample(self) -> tuple[float, ...]:
         """Return the retained values in reservoir-slot order.
 
@@ -3326,6 +3504,7 @@ class ExceedanceCounter:
 
     __slots__ = ("_threshold", "_trials", "_events")
 
+    @_source("REF-WILSON-1927", where=None, relation="background")
     def __init__(self, threshold: float | None = None) -> None:
         """Create an empty counter.
 
@@ -3348,6 +3527,8 @@ class ExceedanceCounter:
         self._trials = 0
         self._events = 0
 
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def push(self, value: bool | float) -> None:
         """Record one indicator, or one value compared with the threshold.
 
@@ -3374,6 +3555,7 @@ class ExceedanceCounter:
         self._trials += 1
         self._events += int(event)
 
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def extend(self, values: Iterable[bool | float]) -> None:
         """Record every item of an iterable.
 
@@ -3387,6 +3569,7 @@ class ExceedanceCounter:
         for value in values:
             self.push(value)
 
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def merge(self, other: ExceedanceCounter) -> ExceedanceCounter:
         """Return the counter of the concatenated streams.
 
@@ -3413,6 +3596,7 @@ class ExceedanceCounter:
         result._events = self._events + other._events
         return result
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -3438,6 +3622,7 @@ class ExceedanceCounter:
         }
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> ExceedanceCounter:
         """Rebuild a counter from :meth:`to_state` output.
 
@@ -3478,6 +3663,7 @@ class ExceedanceCounter:
         return result
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def trials(self) -> int:
         """Return the number of recorded items.
 
@@ -3491,6 +3677,7 @@ class ExceedanceCounter:
         return self._trials
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def events(self) -> int:
         """Return the number of events (exceedances).
 
@@ -3504,6 +3691,8 @@ class ExceedanceCounter:
         return self._events
 
     @property
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def proportion(self) -> float:
         """Return the empirical event proportion.
 
@@ -3524,6 +3713,8 @@ class ExceedanceCounter:
             raise ValueError("at least one trial required")
         return self._events / self._trials
 
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def standard_error(self) -> float:
         """Return the plug-in Bernoulli standard error ``sqrt(p (1-p) / n)``.
 
@@ -3540,6 +3731,13 @@ class ExceedanceCounter:
         p = self.proportion
         return math.sqrt(p * (1.0 - p) / self._trials)
 
+    @_equation("EQ-INF-CI-WILSON-001")
+    @_source(
+        "REF-WILSON-1927",
+        where="pp. 209–210 (improved probable inference)",
+        review="locator_checked",
+        relation="background",
+    )
     def wilson_interval(self, *, confidence: float = 0.95) -> tuple[float, float]:
         """Return the Wilson score interval for the event probability.
 
@@ -3621,6 +3819,10 @@ class StreamingRunResult:
     trace: tuple[tuple[int, float, float], ...]
 
 
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-STAT-STREAM-007")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_source("REF-WELFORD-1962", where=None, relation="background")
 def run_until(
     source: Iterable[float] | Callable[[], float],
     *,

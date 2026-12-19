@@ -38,6 +38,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import ClassVar, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
@@ -54,6 +56,12 @@ Polynomial = dict[tuple[int, int], float]
 MixedMoment = Callable[[int, int], float]
 
 
+@_source(
+    "REF-BRYANT-1986",
+    where="Section 4.3 (memoization in Apply; author reprint)",
+    review="locator_checked",
+    relation="background",
+)
 def _postorder(
     root: _K,
     leaf: Callable[[_K], _V | None],
@@ -115,6 +123,7 @@ class _ExactSum:
 
     __slots__ = ("_partials",)
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def __init__(self) -> None:
         """Start an empty sum.
 
@@ -124,6 +133,7 @@ class _ExactSum:
         """
         self._partials: list[float] = []
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def add(self, x: float) -> None:
         """Add ``x`` exactly.
 
@@ -147,6 +157,13 @@ class _ExactSum:
             x = high
         partials[index:] = [x]
 
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.fsum",
+        review="locator_checked",
+        relation="background",
+        note="Documented behavior of directly called math primitives.",
+    )
     def value(self) -> float:
         """Return the correctly rounded current sum.
 
@@ -249,6 +266,7 @@ class BDD:
     FALSE: ClassVar[int] = 0
     TRUE: ClassVar[int] = 1
 
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def __init__(self, order: Iterable[str] = (), *, max_nodes: int = 5_000_000):
         """Create an empty manager with optional pre-declared variables.
 
@@ -277,6 +295,7 @@ class BDD:
     # ------------------------------------------------------------------
     # variables and nodes
     # ------------------------------------------------------------------
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def declare(self, name: str) -> int:
         """Declare a variable (if new) and return its level.
 
@@ -305,6 +324,12 @@ class BDD:
             self._levels[name] = level
         return level
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+    )
     def variable(self, name: str) -> int:
         """Return the node of the single-variable function ``x_name``.
 
@@ -321,6 +346,7 @@ class BDD:
         return self._mk(self.declare(name), self.FALSE, self.TRUE)
 
     @property
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def variables(self) -> tuple[str, ...]:
         """Return the declared variable names in order.
 
@@ -330,6 +356,7 @@ class BDD:
         """
         return tuple(self._names)
 
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def level(self, name: str) -> int:
         """Return the level of a declared variable.
 
@@ -348,6 +375,12 @@ class BDD:
         """
         return self._levels[name]
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+    )
     def node(self, node: int) -> tuple[str, int, int]:
         """Return ``(variable, low, high)`` of an internal node.
 
@@ -370,6 +403,7 @@ class BDD:
         return self._names[self._level[node]], self._low[node], self._high[node]
 
     @property
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def size(self) -> int:
         """Return the number of stored nodes, terminals included.
 
@@ -379,6 +413,11 @@ class BDD:
         """
         return len(self._level)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check(self, node: int) -> int:
         """Validate a node id.
 
@@ -403,6 +442,12 @@ class BDD:
             raise ValueError(f"unknown node id {node}")
         return node
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+    )
     def _new(self, level: int, low: int, high: int) -> int:
         """Return the unique node ``(level, low, high)`` without reduction.
 
@@ -426,6 +471,13 @@ class BDD:
         self._unique[key] = node
         return node
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+    )
     def _mk(self, level: int, low: int, high: int) -> int:
         """Return the reduced Boolean node ``ite(x_level, high, low)``.
 
@@ -437,6 +489,8 @@ class BDD:
             return low
         return self._new(level, low, high)
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def _family_mk(self, level: int, low: int, high: int) -> int:
         """Return a set-family node: sets of ``low`` plus ``{v} + high`` sets.
 
@@ -452,6 +506,13 @@ class BDD:
             return low
         return self._new(level, low, high)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def _cofactors(self, node: int, level: int) -> tuple[int, int]:
         """Return ``(f|x=0, f|x=1)`` for the variable at ``level``.
 
@@ -468,6 +529,12 @@ class BDD:
     # ------------------------------------------------------------------
     # Boolean operations
     # ------------------------------------------------------------------
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def _terminal_case(self, op: str, a: int, b: int) -> int | None:
         """Return the result of a binary operation when it is immediate.
 
@@ -491,6 +558,13 @@ class BDD:
             return a
         return None
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def _apply(self, op: str, f: int, g: int) -> int:
         """Combine two functions with ``op`` in ``{"and", "or"}``.
 
@@ -545,6 +619,13 @@ class BDD:
             (op, min(f, g), max(f, g)), leaf, children, combine, self._cache
         )
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def apply_and(self, f: int, g: int) -> int:
         """Return the conjunction ``f and g``.
 
@@ -564,6 +645,13 @@ class BDD:
         """
         return self._apply("and", f, g)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def apply_or(self, f: int, g: int) -> int:
         """Return the disjunction ``f or g``.
 
@@ -583,6 +671,12 @@ class BDD:
         """
         return self._apply("or", f, g)
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def conjunction(self, nodes: Iterable[int]) -> int:
         """Return the conjunction of several functions (``TRUE`` if none).
 
@@ -601,6 +695,12 @@ class BDD:
             result = self.apply_and(result, node)
         return result
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def disjunction(self, nodes: Iterable[int]) -> int:
         """Return the disjunction of several functions (``FALSE`` if none).
 
@@ -619,6 +719,7 @@ class BDD:
             result = self.apply_or(result, node)
         return result
 
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def _unary(self, tag: str, f: int, build: Callable[[int, int, int], int]) -> int:
         """Run a memoized structural map ``node -> build(level, lo', hi')``.
 
@@ -669,6 +770,13 @@ class BDD:
 
         return _postorder((tag, f), leaf, children, combine, self._cache)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def negate(self, f: int) -> int:
         """Return the complement ``not f``.
 
@@ -687,6 +795,9 @@ class BDD:
         """
         return self._unary("not", f, self._mk)
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def dual(self, f: int) -> int:
         """Return the dual ``f^D(y) = not f(not y)``.
 
@@ -710,6 +821,13 @@ class BDD:
         """
         return self._unary("dual", f, lambda level, lo, hi: self._mk(level, hi, lo))
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+    )
     def ite(self, f: int, g: int, h: int) -> int:
         """Return ``if f then g else h``.
 
@@ -730,6 +848,13 @@ class BDD:
         """
         return self.apply_or(self.apply_and(f, g), self.apply_and(self.negate(f), h))
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.4",
+        review="locator_checked",
+        relation="background",
+    )
     def restrict(self, f: int, name: str, value: bool) -> int:
         """Return the cofactor ``f|_{x_name = value}``.
 
@@ -801,6 +926,12 @@ class BDD:
     # ------------------------------------------------------------------
     # inspection
     # ------------------------------------------------------------------
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.1, Fig. 3 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def _reachable(self, f: int) -> list[int]:
         """Return internal nodes reachable from ``f`` sorted by level.
 
@@ -820,6 +951,12 @@ class BDD:
             stack.append(self._high[node])
         return sorted(seen, key=lambda node: (self._level[node], node))
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.1, Fig. 3 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def nodes(self, f: int) -> tuple[int, ...]:
         """Return the internal nodes reachable from ``f``, sorted by level.
 
@@ -835,6 +972,12 @@ class BDD:
         """
         return tuple(self._reachable(f))
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.1, Fig. 3 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def node_count(self, f: int) -> int:
         """Return the number of internal nodes reachable from ``f``.
 
@@ -850,6 +993,12 @@ class BDD:
         """
         return len(self._reachable(f))
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 3.1 (indices of the dependency set; author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def support(self, f: int) -> tuple[str, ...]:
         """Return the variables ``f`` depends on, in order.
 
@@ -866,6 +1015,13 @@ class BDD:
         levels = sorted({self._level[node] for node in self._reachable(f)})
         return tuple(self._names[level] for level in levels)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 2, Definition 2 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def evaluate(self, f: int, assignment: Mapping[str, bool | int]) -> bool:
         """Return ``f`` at a complete assignment of its support.
 
@@ -896,6 +1052,8 @@ class BDD:
             node = self._high[node] if value else self._low[node]
         return node == self.TRUE
 
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def is_monotone(self, f: int) -> bool:
         """Return whether ``f`` is non-decreasing in every variable.
 
@@ -925,6 +1083,8 @@ class BDD:
     # ------------------------------------------------------------------
     # probabilities
     # ------------------------------------------------------------------
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def _weights(
         self,
         nodes: Sequence[int],
@@ -961,6 +1121,8 @@ class BDD:
             weights[level] = (zero, one)
         return weights
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def _values(
         self, nodes: Sequence[int], weights: Mapping[int, tuple[float, float]]
     ) -> tuple[dict[int, float], dict[int, float]]:
@@ -982,6 +1144,14 @@ class BDD:
             zero[node] = w0 * zero[low] + w1 * zero[high]
         return one, zero
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source("REF-BRYANT-1986", where=None, relation="background")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def probability(
         self,
         f: int,
@@ -1018,6 +1188,9 @@ class BDD:
         one, zero = self._values(nodes, weights)
         return min(1.0, max(0.0, one[f] if value else zero[f]))
 
+    @_equation("EQ-SYS-BDD-002")
+    @_source("REF-BIRNBAUM-1969", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def variable_effects(
         self,
         f: int,
@@ -1152,6 +1325,13 @@ class BDD:
     # ------------------------------------------------------------------
     # minimal solutions (Rauzy 1993)
     # ------------------------------------------------------------------
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def _without(self, family: int, other: int) -> int:
         """Return the sets of ``family`` that contain no set of ``other``.
 
@@ -1219,6 +1399,13 @@ class BDD:
             ("without", family, other), leaf, children, combine, self._cache
         )
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def minimal_solution_family(self, f: int) -> int:
         """Return the set-family diagram of the minimal solutions of ``f``.
 
@@ -1285,6 +1472,7 @@ class BDD:
 
         return _postorder(("minsol", f), leaf, children, combine, self._cache)
 
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def family_count(self, family: int) -> int:
         """Return the number of sets in a family diagram.
 
@@ -1304,6 +1492,7 @@ class BDD:
             counts[node] = counts[self._low[node]] + counts[self._high[node]]
         return counts[family]
 
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def family_sets(
         self, family: int, *, limit: int = 1_000_000
     ) -> tuple[frozenset[str], ...]:
@@ -1340,6 +1529,7 @@ class BDD:
             stack.append((self._high[node], (*chosen, name)))
         return tuple(sorted(found, key=lambda s: (len(s), sorted(s))))
 
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def family_onset(self, family: int, name: str) -> int:
         """Return the sub-family of sets that contain a variable.
 
@@ -1405,6 +1595,8 @@ class BDD:
             ("onset", target, family), leaf, children, combine, self._cache
         )
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def family_function(self, family: int) -> int:
         """Return the monotone function ``OR_{S in family} AND_{v in S} x_v``.
 
@@ -1462,6 +1654,11 @@ class BDD:
     # ------------------------------------------------------------------
     # variable reordering
     # ------------------------------------------------------------------
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _roots(self, roots: int | Iterable[int]) -> tuple[int, ...]:
         """Validate one root or several roots.
 
@@ -1487,6 +1684,12 @@ class BDD:
             raise ValueError("at least one root is required")
         return tuple(self._check(root) for root in chosen)
 
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.1, Fig. 3 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def shared_node_count(self, roots: int | Iterable[int]) -> int:
         """Return the number of distinct internal nodes reachable from roots.
 
@@ -1505,6 +1708,7 @@ class BDD:
             seen.update(self._reachable(root))
         return len(seen)
 
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def _resolve_order(self, order: Sequence[str]) -> tuple[str, ...]:
         """Complete a partial variable order with the current order.
 
@@ -1526,6 +1730,8 @@ class BDD:
         chosen.extend(name for name in self._names if name not in seen)
         return tuple(chosen)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def reorder(
         self, roots: int | Iterable[int], order: Sequence[str]
     ) -> ReorderResult:
@@ -1577,6 +1783,9 @@ class BDD:
             0,
         )
 
+    @_equation("EQ-SYS-SIFT-001")
+    @_source("REF-BRYANT-1986", where=None, relation="background")
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def sift(
         self,
         roots: int | Iterable[int],
@@ -1647,6 +1856,9 @@ class BDD:
     # ------------------------------------------------------------------
     # epistemic moments
     # ------------------------------------------------------------------
+    @_equation("EQ-SYS-MOM-001")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def moments(
         self,
         f: int,
@@ -1750,6 +1962,8 @@ class BDD:
         variance = _postorder((f, f), leaf, children, combine, memo)
         return PolynomialMoments(_clip(one[f]), _clip(zero[f]), max(0.0, variance))
 
+    @_equation("EQ-SYS-MOM-001")
+    @_source("REF-KOLMOGOROV-1956", where=None, relation="background")
     def _moment_inputs(
         self,
         nodes: Sequence[int],
@@ -1778,6 +1992,9 @@ class BDD:
             stats[level] = _mean_variance(means[name], variances[name], name=name)
         return stats
 
+    @_equation("EQ-SYS-MOM-002")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def grouped_moments(
         self,
         f: int,
@@ -1989,6 +2206,7 @@ class _SwapTable:
 
     """
 
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def __init__(self, source: BDD, roots: Sequence[int]) -> None:
         """Copy the nodes reachable from ``roots`` out of ``source``.
 
@@ -2021,6 +2239,7 @@ class _SwapTable:
         for root in self.roots:
             self._incref(root)
 
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def _incref(self, node: int) -> None:
         """Add one reference to an internal node.
 
@@ -2031,6 +2250,7 @@ class _SwapTable:
         if node >= 2:
             self.ref[node] += 1
 
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def _deref(self, node: int) -> None:
         """Remove one reference and free nodes that become unreferenced.
 
@@ -2052,6 +2272,13 @@ class _SwapTable:
                 stack.append(self.low[current])
                 stack.append(self.high[current])
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.2, Fig. 4 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def _find_or_add(self, variable: int, low: int, high: int) -> int:
         """Return the node ``(variable, low, high)``, creating it if new.
 
@@ -2086,6 +2313,8 @@ class _SwapTable:
         self.live += 1
         return node
 
+    @_equation("EQ-SYS-SIFT-001")
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def swap(self, position: int) -> None:
         """Exchange the variables at ``position`` and ``position + 1``.
 
@@ -2125,6 +2354,7 @@ class _SwapTable:
         self.pos_of[x] = position + 1
         self.pos_of[y] = position
 
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def _sift_variable(self, variable: int, growth: float) -> None:
         """Move one variable to the position with the smallest diagram.
 
@@ -2154,6 +2384,7 @@ class _SwapTable:
             self.swap(position - 1)
             position -= 1
 
+    @_source("REF-RUDELL-1993", where=None, relation="background")
     def sift_pass(self, growth: float) -> None:
         """Sift every variable once, largest levels first.
 
@@ -2166,6 +2397,13 @@ class _SwapTable:
             if size:
                 self._sift_variable(variable, growth)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.2, Fig. 4 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def materialize(
         self, names: Sequence[str], max_nodes: int
     ) -> tuple[BDD, tuple[int, ...], tuple[str, ...]]:
@@ -2198,6 +2436,7 @@ class _SwapTable:
         return target, tuple(mapping[root] for root in self.roots), order
 
 
+@_equation("EQ-SYS-MOM-001")
 def _pair(a: int, b: int) -> tuple[int, int]:
     """Return an unordered node pair as a sorted tuple.
 
@@ -2208,6 +2447,7 @@ def _pair(a: int, b: int) -> tuple[int, int]:
     return (a, b) if a <= b else (b, a)
 
 
+@_equation("EQ-SYS-MOM-002")
 def _add_shifted(
     target: Polynomial,
     source: Mapping[tuple[int, int], float],
@@ -2226,6 +2466,8 @@ def _add_shifted(
         target[key] = target.get(key, 0.0) + scale * coefficient
 
 
+@_equation("EQ-PROB-001")
+@_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
 def _probability(value: object, *, name: str) -> float:
     """Validate a probability (rejecting booleans).
 
@@ -2236,6 +2478,8 @@ def _probability(value: object, *, name: str) -> float:
     return require_probability(value, name=name)
 
 
+@_equation("EQ-SYS-MOM-001")
+@_source("REF-KOLMOGOROV-1956", where=None, relation="background")
 def _mean_variance(mean: object, variance: object, *, name: str) -> tuple[float, float]:
     """Validate the mean and variance of an uncertain probability.
 

@@ -40,6 +40,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -68,6 +70,7 @@ _METHODS = ("linearized", "laplace", "nested")
 _SYMMETRY_TOLERANCE = 1e-10
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _require_symmetric(matrix: Matrix, *, name: str) -> None:
     """Raise if a square matrix is not symmetric relative to its scale.
 
@@ -90,6 +93,7 @@ def _require_symmetric(matrix: Matrix, *, name: str) -> None:
                 raise ValueError(f"{name} must be symmetric")
 
 
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _log_mean_exp(values: Sequence[float]) -> float:
     """Return ``log((1/M) sum exp(v_m))`` without overflow.
 
@@ -103,6 +107,8 @@ def _log_mean_exp(values: Sequence[float]) -> float:
     return top + math.log(math.fsum(math.exp(v - top) for v in values) / len(values))
 
 
+@_equation("EQ-LINALG-006")
+@_equation("EQ-OED-EIG-LIN-001")
 def _half_log_det_identity_plus(gram: Matrix) -> float:
     """Return ``1/2 log det(I + G)`` for a symmetric PSD matrix ``G``.
 
@@ -118,6 +124,18 @@ def _half_log_det_identity_plus(gram: Matrix) -> float:
     return 0.5 * log_det_spd(shifted)
 
 
+@_equation("EQ-OED-EIG-LIN-001")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, Eqs. (3)-(4), p. 277",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Gaussian prior and posterior information criterion, "
+        "equivalent to the difference of Gaussian log determinants."
+    ),
+)
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
 def linear_gaussian_information_gain(
     jacobian: Sequence[Sequence[float]],
     prior_covariance: Sequence[Sequence[float]],
@@ -220,6 +238,7 @@ class BayesianDesignProblem:
     model: ProbabilisticModel
     noise: tuple[NoiseModel, ...]
 
+    @_equation("EQ-OED-EIG-001")
     def __post_init__(self) -> None:
         """Validate the declarations.
 
@@ -249,6 +268,7 @@ class BayesianDesignProblem:
         object.__setattr__(self, "noise", noise)
 
     @classmethod
+    @_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
     def from_calibration(cls, problem: CalibrationProblem) -> BayesianDesignProblem:
         """Reuse the prior, model, and noise of a calibration problem.
 
@@ -274,6 +294,11 @@ class BayesianDesignProblem:
         return cls(problem.model, problem.noise)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names of the uncertain parameters.
 
@@ -284,6 +309,11 @@ class BayesianDesignProblem:
         return self.model.inputs.names
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the number of uncertain parameters.
 
@@ -293,6 +323,7 @@ class BayesianDesignProblem:
         """
         return self.model.dimension
 
+    @_equation("EQ-CAL-NL-001")
     def _checked_design(self, design: Sequence[Condition]) -> tuple[Condition, ...]:
         """Validate and freeze a list of experimental conditions.
 
@@ -320,6 +351,8 @@ class BayesianDesignProblem:
             frozen.append(MappingProxyType(values))
         return tuple(frozen)
 
+    @_equation("EQ-CAL-LIK-001")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def noise_scales(self, design: Sequence[Condition]) -> Vector:
         """Return the total noise scale of every observation of a design.
 
@@ -337,6 +370,9 @@ class BayesianDesignProblem:
         )
         return tuple(s for _ in conditions for s in scales)
 
+    @_equation("EQ-CAL-NL-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def predictions(
         self, theta: Sequence[float], design: Sequence[Condition]
     ) -> Vector:
@@ -366,6 +402,8 @@ class BayesianDesignProblem:
             as_vector(theta, name="theta"), self._checked_design(design)
         )
 
+    @_equation("EQ-CAL-NL-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def _predictions(self, theta: Vector, conditions: Sequence[Condition]) -> Vector:
         """Evaluate predictions for validated inputs.
 
@@ -387,6 +425,11 @@ class BayesianDesignProblem:
             output.extend(result[item.quantity] for item in self.noise)
         return tuple(output)
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-OED-LAP-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def standard_jacobian(
         self, u: Sequence[float], design: Sequence[Condition]
     ) -> tuple[Matrix, int]:
@@ -472,6 +515,19 @@ class InformationGainEstimate:
     bias: str
 
 
+@_equation("EQ-OED-EIG-LIN-001")
+@_equation("EQ-OED-LAP-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2 and 4.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides the Gaussian linear criterion and local nonlinear design "
+        "rationale. The particular fixed-point Jacobian approximation is local."
+    ),
+)
 def linearized_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -509,6 +565,7 @@ def linearized_information_gain(
     )
 
 
+@_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
 def _standard_normal_points(
     count: int, dimension: int, stream: RandomStream
 ) -> tuple[Vector, ...]:
@@ -524,6 +581,8 @@ def _standard_normal_points(
     )
 
 
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and its standard error.
 
@@ -537,6 +596,20 @@ def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     return mean, statistics.stdev(values) / math.sqrt(len(values))
 
 
+@_equation("EQ-OED-EIG-LIN-001")
+@_equation("EQ-OED-LAP-001")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 4.2, Eqs. (12)-(16), pp. 284-286",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives posterior normal approximations and prior averages of local "
+        "information criteria. The implementation's curvature and numerical "
+        "averaging are local."
+    ),
+)
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -594,6 +667,22 @@ def laplace_information_gain(
     )
 
 
+@_equation("EQ-OED-EIG-001")
+@_equation("EQ-OED-NMC-001")
+@_source("REF-FOSTER-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (9)-(10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Derives the outer average of log likelihood minus log evidence and the "
+        "inner prior average for evidence. The paper also discusses a separate "
+        "reuse variant."
+    ),
+)
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_monte_carlo_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -745,6 +834,18 @@ class GreedyDesignResult:
     model_evaluations: int
 
 
+@_equation("EQ-OED-EIG-001")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3), p. 277",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives expected posterior-to-prior relative entropy, the common target "
+        "of the dispatcher's estimators."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def expected_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -797,6 +898,29 @@ def expected_information_gain(
     raise ValueError(f"method must be one of {_METHODS}")
 
 
+@_equation("EQ-OED-EIG-001")
+@_equation("EQ-OED-GREEDY-001")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3); Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information utility and discusses sequential design. The "
+        "discrete greedy set construction is separate."
+    ),
+)
+@_source("REF-COVER-THOMAS-2006", where="Chapter 2", relation="background")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (8)-(10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information-gain objective for a fixed design. Conditional "
+        "one-point-at-a-time selection is a separate algorithm."
+    ),
+)
 def greedy_design(
     problem: BayesianDesignProblem,
     candidates: Sequence[Condition],

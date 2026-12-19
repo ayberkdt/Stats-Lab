@@ -38,6 +38,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.numerics.linalg import cholesky_semidefinite
 from uncertis.uq.gum.monte_carlo import draw_multivariate_normal
@@ -200,6 +202,7 @@ class CurveFunctionalCoverage:
     truth: float
 
 
+@_equation("EQ-MEAS-GUM-027")
 def _values(y: Sequence[float], name: str, minimum: int) -> tuple[float, ...]:
     """Validate a sequence of finite reals.
 
@@ -224,6 +227,7 @@ def _values(y: Sequence[float], name: str, minimum: int) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-027")
 def _grid(grid: Sequence[float], minimum: int = 2) -> tuple[float, ...]:
     """Validate a strictly increasing grid.
 
@@ -247,6 +251,7 @@ def _grid(grid: Sequence[float], minimum: int = 2) -> tuple[float, ...]:
     return t
 
 
+@_source("REF-JCGM-102-2011", where=None, relation="background")
 def _covariance(
     covariance: Sequence[Sequence[float]], m: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -281,6 +286,7 @@ def _covariance(
     return mat
 
 
+@_equation("EQ-MEAS-GUM-027")
 def trapezoid_weights(grid: Sequence[float]) -> tuple[float, ...]:
     """Return the weights of the composite trapezoid rule.
 
@@ -313,6 +319,7 @@ def trapezoid_weights(grid: Sequence[float]) -> tuple[float, ...]:
     return tuple(w)
 
 
+@_equation("EQ-MEAS-GUM-027")
 def simpson_weights(grid: Sequence[float]) -> tuple[float, ...]:
     """Return the weights of the composite Simpson rule.
 
@@ -353,6 +360,7 @@ def simpson_weights(grid: Sequence[float]) -> tuple[float, ...]:
     return tuple(h / 3.0 * v for v in w)
 
 
+@_equation("EQ-MEAS-GUM-027")
 def _quad_form(
     u: Sequence[float], mat: Sequence[Sequence[float]], v: Sequence[float]
 ) -> float:
@@ -378,6 +386,27 @@ def _quad_form(
     )
 
 
+@_equation("EQ-MEAS-GUM-027")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "A weighted linear curve integral has the exact variance obtained from "
+        "the correlated-input covariance law."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 6.3.1.3, Eq. (8)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Propagation of a linear functional uses the published matrix "
+        "covariance law with a row of quadrature weights."
+    ),
+)
 def integral_of_curve(
     grid: Sequence[float],
     y: Sequence[float],
@@ -425,6 +454,17 @@ def integral_of_curve(
     return IntegratedQuantity(rule, w, value, var, math.sqrt(max(var, 0.0)))
 
 
+@_equation("EQ-MEAS-GUM-027")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The bilinear covariance is the cross term obtained from the guide's "
+        "scalar covariance law."
+    ),
+)
 def functional_cross_covariance(
     weights_1: Sequence[float],
     weights_2: Sequence[float],
@@ -458,6 +498,17 @@ def functional_cross_covariance(
     return _quad_form(w1, s, w2)
 
 
+@_equation("EQ-MEAS-GUM-027")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Taking a sample coordinate as one functional gives the corresponding "
+        "covariance-column expression."
+    ),
+)
 def functional_sample_covariance(
     weights: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> tuple[float, ...]:
@@ -487,6 +538,7 @@ def functional_sample_covariance(
     )
 
 
+@_equation("EQ-MEAS-GUM-028")
 def _vertex(
     h1: float, h2: float, y0: float, y1: float, y2: float
 ) -> tuple[float, float, float, float]:
@@ -519,6 +571,7 @@ def _vertex(
     return b, c, -b / (2.0 * c), y1 - b * b / (4.0 * c)
 
 
+@_equation("EQ-MEAS-GUM-028")
 def _sensitivities(
     h1: float, h2: float, b: float, c: float
 ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
@@ -551,6 +604,27 @@ def _sensitivities(
     return (ds[0], ds[1], ds[2]), (dp[0], dp[1], dp[2])
 
 
+@_equation("EQ-MEAS-GUM-028")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies first-order sensitivity propagation; the local interpolation "
+        "determines peak geometry."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 6.3.1.3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The published covariance law applies after local differentiation of "
+        "the peak interpolation."
+    ),
+)
 def peak_of_curve(
     grid: Sequence[float],
     y: Sequence[float],
@@ -679,6 +753,17 @@ def peak_of_curve(
     )
 
 
+@_equation("EQ-MEAS-GUM-028")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 6.3.1.3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The vector covariance law is the propagation step; the peak "
+        "interpolation and sensitivities are local."
+    ),
+)
 def peak_functional_covariance(
     peak: PeakEstimate,
     weights: Sequence[float],
@@ -720,6 +805,12 @@ def peak_functional_covariance(
     )
 
 
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.6, Eqs. (16) and (17), pp. 29–30",
+    review="locator_checked",
+    relation="background",
+)
 def _mean_sd(xs: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the sample standard deviation.
 
@@ -742,6 +833,27 @@ def _mean_sd(xs: Sequence[float]) -> tuple[float, float]:
     return mean, math.sqrt(math.fsum((x - mean) ** 2 for x in xs) / (n - 1))
 
 
+@_equation("EQ-MEAS-GUM-029")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.3-7.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Evaluates a scalar model output per trial; using the peak of a sampled "
+        "curve is the local model."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 7.4.1 and 7.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Applies sample-by-sample model evaluation and empirical summarization "
+        "to a curve peak."
+    ),
+)
 def peak_monte_carlo(
     grid: Sequence[float],
     y: Sequence[float],
@@ -815,6 +927,7 @@ def peak_monte_carlo(
     )
 
 
+@_equation("EQ-MEAS-GUM-029")
 def _coverage(
     quantity: str,
     level: float,
@@ -849,6 +962,7 @@ def _coverage(
     )
 
 
+@_equation("EQ-MEAS-GUM-029")
 def _level(level: float, replications: int) -> float:
     """Validate the level and the number of replications.
 
@@ -873,6 +987,28 @@ def _level(level: float, replications: int) -> float:
     return _NORMAL.inv_cdf(0.5 + level / 2.0)
 
 
+@_equation("EQ-MEAS-GUM-029")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 6",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6 defines expanded uncertainty. No matching"
+        " repeated-coverage study for an integral of a sampled curve was"
+        " located."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 8.1–8.2",
+    review="pending",
+    relation="background",
+    note=(
+        "The GUM comparison procedure does not supply this curve-integral "
+        "repeated-coverage experiment."
+    ),
+)
 def integral_coverage_study(
     grid: Sequence[float],
     true_curve: Callable[[float], float],
@@ -921,6 +1057,27 @@ def integral_coverage_study(
     return _coverage("integral", level, replications, hits, replications, true_integral)
 
 
+@_equation("EQ-MEAS-GUM-029")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 6",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6 gives coverage guidance. A matching repeated-coverage"
+        " study for a sampled curve peak was not located."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 8.1–8.2",
+    review="pending",
+    relation="background",
+    note=(
+        "The GUM comparison procedure does not supply this curve-peak "
+        "repeated-coverage experiment."
+    ),
+)
 def peak_coverage_study(
     grid: Sequence[float],
     true_curve: Callable[[float], float],

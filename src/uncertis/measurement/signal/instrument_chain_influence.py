@@ -46,6 +46,8 @@ import random
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.chain_stages import (
     CrossChannelNoiseStage,
@@ -113,6 +115,7 @@ class NoiseComponent:
     slope_sd: float = 0.0
     shift: float = 0.0
 
+    @_equation("EQ-MEAS-INST-010")
     def __post_init__(self) -> None:
         """Validate the component.
 
@@ -133,6 +136,7 @@ class NoiseComponent:
         if a < 0.0 or b < 0.0:
             raise ValueError("offset_sd and slope_sd must not be negative")
 
+    @_equation("EQ-MEAS-INST-010")
     def sd(self, level: float) -> float:
         """Return the standard deviation at the noise-free level.
 
@@ -149,6 +153,7 @@ class NoiseComponent:
         return self.offset_sd + self.slope_sd * abs(level)
 
 
+@_equation("EQ-MEAS-INST-010")
 def _check_components(
     components: Sequence[NoiseComponent],
 ) -> tuple[NoiseComponent, ...]:
@@ -175,6 +180,8 @@ def _check_components(
     return comps
 
 
+@_equation("EQ-MEAS-INST-001")
+@_equation("EQ-MEAS-INST-010")
 def quantized_code_law(
     quantizer: Quantizer, level: float, components: Sequence[NoiseComponent]
 ) -> dict[int, float]:
@@ -226,6 +233,8 @@ class QuantizedLawMoments:
     analog_variance: float
 
 
+@_equation("EQ-MEAS-INST-002")
+@_equation("EQ-MEAS-INST-010")
 def quantized_law_moments(
     quantizer: Quantizer, level: float, components: Sequence[NoiseComponent]
 ) -> QuantizedLawMoments:
@@ -258,6 +267,8 @@ def quantized_law_moments(
     )
 
 
+@_equation("EQ-MEAS-INST-001")
+@_equation("EQ-MEAS-INST-010")
 def quantized_log_likelihood(
     quantizer: Quantizer,
     codes: Sequence[int],
@@ -307,6 +318,7 @@ def quantized_log_likelihood(
     return total
 
 
+@_equation("EQ-MEAS-INST-010")
 def simulate_quantized_codes(
     quantizer: Quantizer,
     levels: Sequence[float],
@@ -347,6 +359,9 @@ def simulate_quantized_codes(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-INST-010")
+@_equation("EQ-MEAS-NOISE-007")
+@_equation("EQ-MEAS-NOISE-008")
 def noise_components(stage: ChainStage) -> tuple[NoiseComponent, ...]:
     """Return the normal components of a chain noise stage.
 
@@ -390,6 +405,7 @@ def noise_components(stage: ChainStage) -> tuple[NoiseComponent, ...]:
     )
 
 
+@_equation("EQ-MEAS-INST-010")
 def _mixed_chain_parts(
     chain: MeasurementChain, path_known: bool
 ) -> tuple[Quantizer, tuple[NoiseComponent, ...]]:
@@ -432,6 +448,7 @@ def _mixed_chain_parts(
     return quant.quantizer, noise_components(chain.stages[-2])
 
 
+@_equation("EQ-MEAS-INST-010")
 def chain_quantized_code_laws(
     chain: MeasurementChain,
     q: Sequence[float],
@@ -460,6 +477,8 @@ def chain_quantized_code_laws(
     return tuple(quantized_code_law(quantizer, mu, comps) for mu in latent)
 
 
+@_equation("EQ-MEAS-INST-009")
+@_equation("EQ-MEAS-INST-010")
 def chain_quantized_log_likelihood(
     chain: MeasurementChain,
     codes: Sequence[int],
@@ -508,6 +527,7 @@ class PlayScan:
 
     """
 
+    @_equation("EQ-MEAS-INST-011")
     def __init__(self, half_width: float, initial_output: float) -> None:
         """Store the half-width and the initial memory.
 
@@ -530,6 +550,7 @@ class PlayScan:
         self.output = self.initial_output
         self.time: float | None = None
 
+    @_equation("EQ-MEAS-INST-011")
     def reset(self) -> None:
         """Return to the initial memory and forget the scan time.
 
@@ -540,6 +561,7 @@ class PlayScan:
         self.output = self.initial_output
         self.time = None
 
+    @_equation("EQ-MEAS-INST-011")
     def update(self, time: float, x: float) -> float:
         """Apply one reading of the input at ``time``.
 
@@ -569,6 +591,7 @@ class PlayScan:
         self.time = t
         return self.output
 
+    @_equation("EQ-MEAS-INST-011")
     def run(self, times: Sequence[float], inputs: Sequence[float]) -> tuple[float, ...]:
         """Return the outputs of a whole scan, continuing from the state.
 
@@ -614,6 +637,7 @@ class HysteresisLoop:
     half_width: float
 
 
+@_equation("EQ-MEAS-INST-011")
 def hysteresis_loop(half_width: float, inputs: Sequence[float]) -> HysteresisLoop:
     """Return the up-scan and down-scan of a play over ascending inputs.
 
@@ -670,6 +694,7 @@ class KnownPathPlayStage(ChainStage):
     name = "known_path_play"
     path_dependent = True
 
+    @_equation("EQ-MEAS-INST-011")
     def __init__(
         self,
         half_width: float,
@@ -701,6 +726,7 @@ class KnownPathPlayStage(ChainStage):
                 raise ValueError("the scan is not ordered in time")
             self.times = ts
 
+    @_equation("EQ-MEAS-INST-011")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return the play output along the path ``values``.
 
@@ -719,6 +745,7 @@ class KnownPathPlayStage(ChainStage):
         del rng
         return self.apply_latent(values, dt)
 
+    @_equation("EQ-MEAS-INST-011")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return the play output along the path; it is deterministic.
 
@@ -745,6 +772,7 @@ class KnownPathPlayStage(ChainStage):
         scan = PlayScan(self.half_width, self.initial_output)
         return list(scan.run(times, values))
 
+    @_equation("EQ-MEAS-INST-011")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``nan``: the slope is 1 or 0 depending on the path.
 
@@ -820,6 +848,7 @@ class InfluenceResponseStage(ChainStage):
 
     name = "influence_response"
 
+    @_equation("EQ-MEAS-INST-012")
     def __init__(
         self,
         gain: float,
@@ -871,6 +900,7 @@ class InfluenceResponseStage(ChainStage):
         self.cross_input = self._declared(cross_input, "cross_input")
 
     @staticmethod
+    @_equation("EQ-MEAS-INST-012")
     def _declared(
         value: float | Sequence[float], name: str
     ) -> float | tuple[float, ...]:
@@ -892,6 +922,7 @@ class InfluenceResponseStage(ChainStage):
         return tuple(require_finite_real(v, name=name) for v in value)
 
     @staticmethod
+    @_equation("EQ-MEAS-INST-012")
     def _per_sample(value: float | tuple[float, ...], n: int, name: str) -> list[float]:
         """Return one value per sample.
 
@@ -916,6 +947,7 @@ class InfluenceResponseStage(ChainStage):
             raise ValueError(f"{name} needs one value per sample")
         return list(value)
 
+    @_equation("EQ-MEAS-INST-012")
     def apply(self, values: list[float], dt: float, rng: random.Random) -> list[float]:
         """Return ``y_k`` for the quantities ``values``.
 
@@ -934,6 +966,7 @@ class InfluenceResponseStage(ChainStage):
         del rng
         return self.apply_latent(values, dt)
 
+    @_equation("EQ-MEAS-INST-012")
     def apply_latent(self, values: list[float], dt: float) -> list[float]:
         """Return ``g (1 + a (T - T0)) (1 + r t) x + c z + b``; deterministic.
 
@@ -964,6 +997,7 @@ class InfluenceResponseStage(ChainStage):
             for k, v in enumerate(values)
         ]
 
+    @_equation("EQ-MEAS-INST-012")
     def derivative(self, value: float) -> tuple[float, str | None]:
         """Return ``dy/dx`` when it does not depend on the sample.
 
@@ -986,6 +1020,7 @@ class InfluenceResponseStage(ChainStage):
         )
         return self.gain * f_t, None
 
+    @_equation("EQ-MEAS-INST-012")
     def linearize(self, q: Sequence[float], dt: float = 1.0) -> InfluenceLinearization:
         """Return the derivatives of the output in every input.
 
@@ -1028,6 +1063,13 @@ class InfluenceResponseStage(ChainStage):
             tuple(out), {name: tuple(v) for name, v in rows.items()}
         )
 
+    @_equation("EQ-MEAS-INST-012")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, Eq. (16); Annex H.2.3, Eq. (H.9)",
+        review="locator_checked",
+        relation="background",
+    )
     def propagate(
         self,
         q: Sequence[float],

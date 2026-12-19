@@ -40,6 +40,8 @@ import random
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -72,6 +74,11 @@ _IncompleteRows = tuple[tuple[float, ...], ...]
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _coerce_incomplete(rows: Iterable[Iterable[object]]) -> _IncompleteRows:
     """Validate rows and encode missing entries as ``nan``.
 
@@ -122,6 +129,7 @@ class _PatternGroup:
     values: tuple[Vector, ...]
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _group_patterns(data: _IncompleteRows) -> tuple[_PatternGroup, ...]:
     """Group rows by missingness pattern in a deterministic order.
 
@@ -173,6 +181,7 @@ class MissingPattern:
     complete_cases: int
 
     @property
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def overall_missing_fraction(self) -> float:
         """Return the fraction of all ``n p`` entries that are missing.
 
@@ -183,6 +192,7 @@ class MissingPattern:
         return math.fsum(self.missing_fraction) / self.n_variables
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _pattern_summary(
     data: _IncompleteRows, groups: Sequence[_PatternGroup]
 ) -> MissingPattern:
@@ -202,6 +212,8 @@ def _pattern_summary(
     return MissingPattern(n, p, fractions, patterns, counts, complete)
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def missing_pattern(rows: Iterable[Iterable[object]]) -> MissingPattern:
     """Summarize the missingness of a data set.
 
@@ -224,6 +236,8 @@ def missing_pattern(rows: Iterable[Iterable[object]]) -> MissingPattern:
     return _pattern_summary(data, _group_patterns(data))
 
 
+@_equation("EQ-MISS-009")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def complete_cases(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     """Return the fully observed rows (listwise deletion).
 
@@ -254,6 +268,8 @@ def complete_cases(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     return tuple(row for row in data if not any(math.isnan(v) for v in row))
 
 
+@_equation("EQ-MISS-009")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def mean_impute(rows: Iterable[Iterable[object]]) -> tuple[Vector, ...]:
     """Fill each missing entry with its variable's observed mean.
 
@@ -307,6 +323,7 @@ class _Standardization:
 
     """
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def __init__(self, data: _IncompleteRows) -> None:
         """Compute the centres and exponents of every variable of ``data``.
 
@@ -333,6 +350,7 @@ class _Standardization:
         self.exponents = tuple(exponents)
 
     @property
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def trivial(self) -> bool:
         """Return whether no variable is centred or scaled.
 
@@ -342,6 +360,7 @@ class _Standardization:
         """
         return not any(self.centres) and not any(self.exponents)
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def forward(self, data: _IncompleteRows) -> _IncompleteRows:
         """Return the data as ``(x - centre) 2**-exponent`` (missing stays ``nan``).
 
@@ -361,6 +380,7 @@ class _Standardization:
             for row in data
         )
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def forward_parameters(
         self, mean: Vector, covariance: Matrix
     ) -> tuple[Vector, Matrix]:
@@ -382,6 +402,7 @@ class _Standardization:
         )
         return scaled_mean, scaled_covariance
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def back_mean(self, mean: Vector) -> Vector:
         """Return a mean from standardized coordinates in the units of the data.
 
@@ -399,6 +420,7 @@ class _Standardization:
             for m, c, k in zip(mean, self.centres, self.exponents, strict=True)
         )
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def back_matrix(self, matrix: Matrix, quantity: str) -> Matrix:
         """Return a covariance-type matrix in the units of the data.
 
@@ -425,6 +447,7 @@ class _Standardization:
             for i in range(size)
         )
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def back_vector(self, values: Vector, quantity: str) -> Vector:
         """Return per-variable values that carry the unit of the variable.
 
@@ -442,6 +465,7 @@ class _Standardization:
             for v, k in zip(values, self.exponents, strict=True)
         )
 
+    @_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
     def log_jacobian(self, data: _IncompleteRows) -> float:
         """Return ``ln 2`` times the sum over observed entries of the exponents.
 
@@ -461,6 +485,7 @@ class _Standardization:
         return total * math.log(2.0)
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _unscaled(value: float, exponent: int, quantity: str, strict: bool = True) -> float:
     """Return ``value * 2**exponent`` or refuse a result the float range lacks.
 
@@ -486,6 +511,7 @@ def _unscaled(value: float, exponent: int, quantity: str, strict: bool = True) -
     return result
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _observed_means(data: _IncompleteRows) -> Vector:
     """Return available-case means of each variable.
 
@@ -507,6 +533,7 @@ def _observed_means(data: _IncompleteRows) -> Vector:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _submatrix(matrix: Matrix, rows: Sequence[int], columns: Sequence[int]) -> Matrix:
     """Return ``matrix[rows][columns]``.
 
@@ -517,6 +544,8 @@ def _submatrix(matrix: Matrix, rows: Sequence[int], columns: Sequence[int]) -> M
     return tuple(tuple(matrix[i][j] for j in columns) for i in rows)
 
 
+@_equation("EQ-MISS-001")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _observed_log_likelihood(
     groups: Sequence[_PatternGroup], mean: Vector, covariance: Matrix
 ) -> float:
@@ -545,6 +574,11 @@ def _observed_log_likelihood(
     return math.fsum(terms)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_parameters(
     mean: Iterable[object], covariance: Iterable[Iterable[object]], width: int
 ) -> tuple[Vector, Matrix]:
@@ -563,6 +597,9 @@ def _checked_parameters(
     return law.mean, law.covariance
 
 
+@_equation("EQ-MISS-001")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def incomplete_normal_log_likelihood(
     rows: Iterable[Iterable[object]],
     mean: Iterable[object],
@@ -599,6 +636,9 @@ def incomplete_normal_log_likelihood(
     return _observed_log_likelihood(_group_patterns(data), mu, sigma)
 
 
+@_equation("EQ-MISS-002")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
 def _conditional_law(
     group: _PatternGroup, mean: Vector, covariance: Matrix
 ) -> tuple[tuple[Vector, ...], Matrix]:
@@ -636,6 +676,8 @@ def _conditional_law(
     return coefficients, symmetric
 
 
+@_equation("EQ-MISS-002")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
 def _conditional_mean(
     group: _PatternGroup,
     value: Vector,
@@ -655,6 +697,7 @@ def _conditional_mean(
     )
 
 
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _completed_row(
     group: _PatternGroup, value: Vector, filled: Vector, width: int
 ) -> Vector:
@@ -675,6 +718,9 @@ def _completed_row(
 _Statistics = tuple[tuple[Vector, ...], Matrix]
 
 
+@_equation("EQ-MISS-002")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _e_step(
     groups: Sequence[_PatternGroup],
     n: int,
@@ -707,6 +753,9 @@ def _e_step(
     return tuple(completed), tuple(tuple(row) for row in correction)
 
 
+@_equation("EQ-MISS-002")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def _m_step(statistics: _Statistics) -> tuple[Vector, Matrix]:
     """Return the complete-data MLE from completed rows and corrections.
 
@@ -771,6 +820,7 @@ class IncompleteNormalFit:
     em: EMResult[tuple[Vector, Matrix]]
 
     @property
+    @_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
     def distribution(self) -> MultivariateNormal:
         """Return the fitted law as a :class:`MultivariateNormal`.
 
@@ -781,6 +831,7 @@ class IncompleteNormalFit:
         return MultivariateNormal(self.mean, self.covariance)
 
 
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def _initial_parameters(data: _IncompleteRows) -> tuple[Vector, Matrix]:
     """Return available-case means and a diagonal available-case covariance.
 
@@ -806,6 +857,9 @@ def _initial_parameters(data: _IncompleteRows) -> tuple[Vector, Matrix]:
     return means, covariance
 
 
+@_equation("EQ-MISS-003")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _mean_information_covariance(
     groups: Sequence[_PatternGroup],
     mean: Vector,
@@ -859,6 +913,13 @@ def _mean_information_covariance(
     )
 
 
+@_equation("EQ-EM-001")
+@_equation("EQ-MISS-001")
+@_equation("EQ-MISS-002")
+@_equation("EQ-MISS-003")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def fit_incomplete_multivariate_normal(
     rows: Iterable[Iterable[object]],
     *,
@@ -1008,6 +1069,9 @@ class LittleMCARResult:
     n_patterns: int
 
 
+@_equation("EQ-MISS-004")
+@_source("REF-LITTLE-1988", where=None, relation="background")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
 def little_mcar_test(
     rows: Iterable[Iterable[object]],
     *,
@@ -1077,6 +1141,9 @@ def little_mcar_test(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MISS-005")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def _inverse_wishart_draw(
     generator: random.Random, scale_factor: Matrix, degrees: float
 ) -> Matrix:
@@ -1126,6 +1193,11 @@ def _inverse_wishart_draw(
     return tuple(tuple(row) for row in result)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_scale(scale: Iterable[Iterable[object]]) -> Matrix:
     """Validate a symmetric positive-definite scale matrix.
 
@@ -1140,6 +1212,20 @@ def _checked_scale(scale: Iterable[Iterable[object]]) -> Matrix:
     return MultivariateNormal((0.0,) * width, rows).covariance
 
 
+@_equation("EQ-MISS-005")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Appendix A.1, Wishart and Inverse-Wishart, p. 584",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "States that inverting a Wishart draw gives the inverse-Wishart law. It "
+        "shows the Gaussian outer-product sampler and does not give the "
+        "Bartlett triangular sampler."
+    ),
+)
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 3", relation="background")
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def sample_inverse_wishart(
     scale: Iterable[Iterable[object]],
     degrees_of_freedom: float,
@@ -1210,6 +1296,11 @@ class NormalInverseWishartPrior:
     scale: Matrix | None = None
     degrees_of_freedom: float = -1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -1241,6 +1332,9 @@ class NormalInverseWishartPrior:
             object.__setattr__(self, "scale", rows)
 
 
+@_equation("EQ-MISS-006")
+@_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def _posterior_step(
     completed: Sequence[Vector],
     prior: NormalInverseWishartPrior,
@@ -1296,6 +1390,9 @@ def _posterior_step(
     return mu, sigma
 
 
+@_equation("EQ-MISS-006")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
+@_source("REF-TANNER-WONG-1987", where=None, relation="background")
 def _imputation_step(
     groups: Sequence[_PatternGroup],
     n: int,
@@ -1361,6 +1458,13 @@ class MultipleImputation:
     pattern: MissingPattern
 
 
+@_equation("EQ-MISS-002")
+@_equation("EQ-MISS-005")
+@_equation("EQ-MISS-006")
+@_source("REF-LITTLE-RUBIN-2019", where=None, relation="background")
+@_source("REF-RUBIN-1987", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
+@_source("REF-TANNER-WONG-1987", where=None, relation="background")
 def impute_multivariate_normal(
     rows: Iterable[Iterable[object]],
     imputations: int = 5,
@@ -1511,6 +1615,11 @@ class PooledEstimate:
     imputations: int
 
 
+@_equation("EQ-MISS-007")
+@_equation("EQ-MISS-008")
+@_source("REF-BARNARD-RUBIN-1999", where=None, relation="background")
+@_source("REF-RUBIN-1987", where=None, relation="background")
+@_source("REF-SCHAFER-1997", where=None, relation="background")
 def pool_estimates(
     estimates: Iterable[float],
     variances: Iterable[float],

@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import source as _source
 
+
+@_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
 def draw(probabilities: Sequence[float], uniform: float) -> int:
     """Return an index drawn by inversion of a probability vector.
 

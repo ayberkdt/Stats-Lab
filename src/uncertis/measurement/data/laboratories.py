@@ -54,6 +54,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.special.polygamma import digamma
 from uncertis.stats.inference.estimation.continuous_mle import fit_weibull_mle
@@ -64,6 +66,7 @@ from uncertis.stats.inference.estimation.continuous_mle import fit_weibull_mle
 NEAR_VERTICAL_SIGMAS = 3.0
 
 
+@_equation("EQ-MEAS-LAB-001")
 def tilt_from_gravity(ax: float, ay: float, az: float) -> tuple[float, float]:
     """Return ``(pitch, roll)`` in radians from a static accelerometer triple.
 
@@ -118,6 +121,7 @@ class TiltUncertainty:
     first_order_valid: bool
 
 
+@_equation("EQ-MEAS-LAB-001")
 def tilt_uncertainty(pitch: float, sigma: float, g: float = 9.80665) -> TiltUncertainty:
     """Return the first-order uncertainty of pitch and roll.
 
@@ -195,6 +199,7 @@ class TwoDofChain:
     k1: float = 1.0
     k2: float = 1.0
 
+    @_equation("EQ-MEAS-LAB-002")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -209,6 +214,7 @@ class TwoDofChain:
             if require_finite_real(getattr(self, name), name=name) <= 0.0:
                 raise ValueError(f"{name} must be positive")
 
+    @_equation("EQ-MEAS-LAB-002")
     def modes(self) -> TwoDofModes:
         """Return eigenvalues, frequencies and mass-normalised shapes.
 
@@ -245,6 +251,13 @@ class TwoDofChain:
             lams, (math.sqrt(lams[0]), math.sqrt(lams[1])), (shapes[0], shapes[1])
         )
 
+    @_equation("EQ-MEAS-LAB-002")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.2, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+    )
     def omega_uncertainty(
         self, rel_u_k1: float, rel_u_k2: float
     ) -> tuple[float, float]:
@@ -301,6 +314,7 @@ class HeaterStepResponse:
     lag: float
 
 
+@_equation("EQ-MEAS-LAB-003")
 def _check_thermal(
     heat: float, conductance: float, capacitance: float, tau: float
 ) -> None:
@@ -324,6 +338,8 @@ def _check_thermal(
         raise ValueError("conductance, capacitance and tau must be positive")
 
 
+@_equation("EQ-MEAS-LAB-003")
+@_equation("EQ-MEAS-SIG-004")
 def heater_step_response(
     t: float, heat: float, conductance: float, capacitance: float, tau_sensor: float
 ) -> HeaterStepResponse:
@@ -368,6 +384,7 @@ def heater_step_response(
     return HeaterStepResponse(t, node, sensor, node - sensor)
 
 
+@_equation("EQ-MEAS-LAB-003")
 def lag_peak(
     heat: float, conductance: float, capacitance: float, tau_sensor: float
 ) -> tuple[float, float]:
@@ -399,6 +416,7 @@ def lag_peak(
     return t_peak, heater_step_response(t_peak, heat, conductance, capacitance, ts).lag
 
 
+@_equation("EQ-MEAS-LAB-003")
 def node_energy_balance(
     t: float, heat: float, conductance: float, capacitance: float
 ) -> tuple[float, float]:
@@ -451,6 +469,7 @@ class PixelMeanUncertainty:
     variance_parts: tuple[float, float, float]
 
 
+@_equation("EQ-MEAS-LAB-004")
 def pixel_covariance(
     n: int,
     sd_common: float,
@@ -501,6 +520,8 @@ def pixel_covariance(
     )
 
 
+@_equation("EQ-MEAS-LAB-004")
+@_source("REF-MITTAZ-2019", where=None, relation="background")
 def pixel_mean_uncertainty(
     n: int,
     sd_common: float,
@@ -589,6 +610,7 @@ class WeibullStrengthSummary:
     replicates: int
 
 
+@_equation("EQ-MEAS-LAB-005")
 def _weibull_loglik(data: Sequence[float], k: float, lam: float) -> float:
     """Return the Weibull log-likelihood.
 
@@ -613,6 +635,7 @@ def _weibull_loglik(data: Sequence[float], k: float, lam: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-LAB-005")
 def _profile_shape(data: Sequence[float], lam: float, start: float) -> float:
     """Return the shape maximising the likelihood at a fixed scale.
 
@@ -668,6 +691,7 @@ def _profile_shape(data: Sequence[float], lam: float, start: float) -> float:
     return math.exp(0.5 * (a + b))
 
 
+@_equation("EQ-MEAS-LAB-005")
 def _profile_interval(
     data: Sequence[float], k_hat: float, lam_hat: float, level: float
 ) -> tuple[float, float]:
@@ -726,6 +750,7 @@ def _profile_interval(
     return ends[0], ends[1]
 
 
+@_equation("EQ-MEAS-LAB-005")
 def _information_covariance(
     data: Sequence[float], k: float, lam: float
 ) -> tuple[float, float, float]:
@@ -759,6 +784,17 @@ def _information_covariance(
     return d / det, a / det, -b / det
 
 
+@_equation("EQ-MEAS-LAB-005")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E14, pp. 51-54",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Fits the Weibull strength model and describes characteristic strength "
+        "and a lower strength quantile as two measurands."
+    ),
+)
 def weibull_strength_summary(
     data: Sequence[float],
     *,

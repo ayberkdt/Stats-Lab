@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -56,6 +58,8 @@ class GeneralizedPareto(ContinuousDistribution):
     sigma: float = 1.0
     xi: float = 0.0
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate location, scale, and shape.
 
@@ -78,6 +82,8 @@ class GeneralizedPareto(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def upper_endpoint(self) -> float | None:
         """Return the finite upper endpoint ``mu - sigma/xi`` for ``xi < 0``.
 
@@ -100,6 +106,8 @@ class GeneralizedPareto(ContinuousDistribution):
         return value if admath.isfinite(value) else None
 
     @property
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def support(self) -> RealSupport:
         """Return ``[mu, inf)`` or ``[mu, mu - sigma/xi]``.
 
@@ -112,6 +120,8 @@ class GeneralizedPareto(ContinuousDistribution):
             self.mu, end, lower_closed=True, upper_closed=end is not None
         )
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def _reduced(self, x: float) -> float:
         """Return ``y = log1p(xi z)/xi`` (``y = z`` at ``xi = 0``), ``S = e^-y``.
 
@@ -152,6 +162,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return z
         return admath.log1p(w) / self.xi
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate ``-log sigma - (1 + xi) y`` on the support.
 
@@ -189,6 +201,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return math.inf
         return -admath.log(self.sigma) - (1.0 + self.xi) * y
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the GPD density.
 
@@ -214,6 +228,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return math.inf
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def log_sf(self, x: float) -> float:
         """Evaluate ``log S(x) = -y`` without forming ``S``.
 
@@ -238,6 +254,8 @@ class GeneralizedPareto(ContinuousDistribution):
         y = self._reduced(x)
         return 0.0 if y == -math.inf else -y
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct survival function ``exp(-y)``.
 
@@ -261,6 +279,8 @@ class GeneralizedPareto(ContinuousDistribution):
         log_survival = self.log_sf(x)
         return math.exp(log_survival) if log_survival > -745.2 else 0.0
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate ``F(x) = -expm1(-y)`` with full accuracy near ``mu``.
 
@@ -286,6 +306,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return 0.0
         return -math.expm1(-y)
 
+    @_equation("EQ-DIST-GPD-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def hazard(self, x: float) -> float:
         """Return the hazard ``1/(sigma (1 + xi z))`` on the support.
 
@@ -314,6 +336,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return math.inf
         return 1.0 / (self.sigma * denominator)
 
+    @_equation("EQ-DIST-GPD-002")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def _from_log_tail(self, exponent: float) -> float:
         """Return ``mu + sigma expm1(xi L)/xi`` for ``L = -log S >= 0``.
 
@@ -346,6 +370,8 @@ class GeneralizedPareto(ContinuousDistribution):
         end = self.upper_endpoint
         return min(result, end) if end is not None else result
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` as the logarithm of ``y = log1p(xi z)/xi``.
 
@@ -378,6 +404,8 @@ class GeneralizedPareto(ContinuousDistribution):
             return math.log(abs(math.log1p(scaled))) - math.log(abs(self.xi))
         return math.log(x - self.mu) - math.log(self.sigma)
 
+    @_equation("EQ-DIST-GPD-002")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form GPD quantile with ``L = -log1p(-p)``.
 
@@ -408,6 +436,9 @@ class GeneralizedPareto(ContinuousDistribution):
             return end if end is not None else math.inf
         return self._from_log_tail(-math.log1p(-p))
 
+    @_equation("EQ-DIST-GPD-002")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function with ``L = -log q``.
 
@@ -438,6 +469,9 @@ class GeneralizedPareto(ContinuousDistribution):
         return self._from_log_tail(-math.log(q))
 
     @property
+    @_equation("EQ-DIST-GPD-003")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
+    @_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
     def mean(self) -> float:
         """Return ``mu + sigma/(1 - xi)``.
 
@@ -456,6 +490,8 @@ class GeneralizedPareto(ContinuousDistribution):
         return self.mu + self.sigma / (1.0 - self.xi)
 
     @property
+    @_equation("EQ-DIST-GPD-003")
+    @_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
     def variance(self) -> float:
         """Return ``sigma^2 / ((1 - xi)^2 (1 - 2 xi))``.
 
@@ -482,6 +518,8 @@ class GeneralizedPareto(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GPD-003")
+    @_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
     def std(self) -> float:
         """Return ``sigma / ((1 - xi) sqrt(1 - 2 xi))``, ``inf`` for ``xi >= 1/2``.
 
@@ -504,6 +542,9 @@ class GeneralizedPareto(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GPD-003")
+    @_source("REF-COLES-2001", where="Section 4.2", relation="background")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return the differential entropy ``log sigma + xi + 1`` in nats.
 
@@ -519,6 +560,8 @@ class GeneralizedPareto(ContinuousDistribution):
         """
         return math.log(self.sigma) + self.xi + 1.0
 
+    @_equation("EQ-DIST-GPD-002")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

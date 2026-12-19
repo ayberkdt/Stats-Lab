@@ -27,6 +27,8 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.distributions import (
     Gumbel,
     Normal,
@@ -119,6 +121,8 @@ RASTRIGIN_REFERENCE_PROBABILITY = 7.2983e-2
 line with the ``7.30e-2`` reported in the literature."""
 
 
+@_equation("EQ-MOD-FLOOD-001")
+@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
 def flood_overflow(parameters: Mapping[str, float]) -> float:
     """Return the dike overflow ``S`` (m) of the flood model.
 
@@ -156,6 +160,8 @@ def flood_overflow(parameters: Mapping[str, float]) -> float:
     return float(zv + height - parameters["Hd"] - parameters["Cb"])
 
 
+@_equation("EQ-MOD-FLOOD-002")
+@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
 def flood_cost(parameters: Mapping[str, float]) -> float:
     """Return the annual dike maintenance cost ``C`` (million euros).
 
@@ -188,6 +194,9 @@ def flood_cost(parameters: Mapping[str, float]) -> float:
     return damage + max(parameters["Hd"], 8.0) / 20.0
 
 
+@_equation("EQ-MOD-FLOOD-001")
+@_equation("EQ-MOD-FLOOD-002")
+@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
 def _flood_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return both flood outputs for one input mapping.
 
@@ -205,6 +214,10 @@ def _flood_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     return {"overflow": flood_overflow(parameters), "cost": flood_cost(parameters)}
 
 
+@_equation("EQ-DIST-TRUNC-001")
+@_equation("EQ-MOD-FLOOD-001")
+@_equation("EQ-MOD-FLOOD-002")
+@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
 def flood_model() -> ProbabilisticModel:
     """Return the flood model with its eight independent input laws.
 
@@ -259,6 +272,9 @@ def flood_model() -> ProbabilisticModel:
     )
 
 
+@_equation("EQ-REL-WAARTS-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-WAARTS-2000", where=None, relation="background")
 def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
     """Return the four-branch series limit state (failure when ``<= 0``).
 
@@ -288,6 +304,8 @@ def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
     return min(inner, outer)
 
 
+@_equation("EQ-REL-WAARTS-001")
+@_source("REF-WAARTS-2000", where=None, relation="background")
 def _four_branch_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return the four-branch value for one input mapping.
 
@@ -304,6 +322,9 @@ def _four_branch_response(parameters: Mapping[str, float]) -> Mapping[str, float
     return {"g": four_branch(parameters["u1"], parameters["u2"], parameters["k"])}
 
 
+@_equation("EQ-REL-WAARTS-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-WAARTS-2000", where=None, relation="background")
 def four_branch_model(k: float = 7.0) -> ProbabilisticModel:
     """Return the four-branch limit state on two independent standard normals.
 
@@ -340,6 +361,9 @@ def four_branch_model(k: float = 7.0) -> ProbabilisticModel:
     )
 
 
+@_equation("EQ-LAB-ISHIGAMI-001")
+@_source("REF-ISHIGAMI-HOMMA-1990", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
 def ishigami(x1: float, x2: float, x3: float, a: float = 7.0, b: float = 0.1) -> float:
     """Return the Ishigami function ``sin x1 + a sin^2 x2 + b x3^4 sin x1``.
 
@@ -363,6 +387,8 @@ def ishigami(x1: float, x2: float, x3: float, a: float = 7.0, b: float = 0.1) ->
     return math.sin(x1) + a * math.sin(x2) ** 2 + b * x3**4 * math.sin(x1)
 
 
+@_equation("EQ-LAB-ISHIGAMI-001")
+@_source("REF-ISHIGAMI-HOMMA-1990", where=None, relation="background")
 def _ishigami_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return the Ishigami value for one input mapping.
 
@@ -387,6 +413,9 @@ def _ishigami_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     }
 
 
+@_equation("EQ-LAB-ISHIGAMI-001")
+@_source("REF-ISHIGAMI-HOMMA-1990", where=None, relation="background")
+@_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
 def ishigami_model(a: float = 7.0, b: float = 0.1) -> ProbabilisticModel:
     """Return the Ishigami function with inputs independent uniform on ``[-pi, pi]``.
 
@@ -426,6 +455,9 @@ def ishigami_model(a: float = 7.0, b: float = 0.1) -> ProbabilisticModel:
     )
 
 
+@_equation("EQ-MOD-OSC-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
 def oscillator(m: float, c1: float, c2: float, r: float, f1: float, t1: float) -> float:
     """Return the non-linear oscillator limit state (failure when ``<= 0``).
 
@@ -462,6 +494,8 @@ def oscillator(m: float, c1: float, c2: float, r: float, f1: float, t1: float) -
     return 3.0 * r - abs(2.0 * f1 / (m * omega * omega) * math.sin(omega * t1 / 2.0))
 
 
+@_equation("EQ-MOD-OSC-001")
+@_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
 def _oscillator_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return the oscillator value for one input mapping.
 
@@ -488,6 +522,10 @@ def _oscillator_response(parameters: Mapping[str, float]) -> Mapping[str, float]
     }
 
 
+@_equation("EQ-MOD-OSC-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-RELUN-2013", where=None, relation="background")
+@_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
 def oscillator_model(
     force_mean: float = 1.0, force_std: float = 0.2
 ) -> ProbabilisticModel:
@@ -541,6 +579,8 @@ def oscillator_model(
     )
 
 
+@_equation("EQ-MOD-RASTRIGIN-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 def rastrigin(x1: float, x2: float) -> float:
     """Return the modified Rastrigin limit state (failure when ``<= 0``).
 
@@ -567,6 +607,8 @@ def rastrigin(x1: float, x2: float) -> float:
     return 10.0 - math.fsum(x * x - 5.0 * math.cos(two_pi * x) for x in (x1, x2))
 
 
+@_equation("EQ-MOD-RASTRIGIN-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 def _rastrigin_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return the modified Rastrigin value for one input mapping.
 
@@ -583,6 +625,8 @@ def _rastrigin_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     return {"g": rastrigin(parameters["x1"], parameters["x2"])}
 
 
+@_equation("EQ-MOD-RASTRIGIN-001")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 def rastrigin_model() -> ProbabilisticModel:
     """Return the modified Rastrigin limit state on two independent standard normals.
 

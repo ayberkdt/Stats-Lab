@@ -32,6 +32,8 @@ from enum import StrEnum
 from functools import lru_cache
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import integrate
 from uncertis.numerics.optimize import brent_root
@@ -43,6 +45,17 @@ from uncertis.stats.distributions._continuous import (
 _STANDARD = NormalDist()
 
 
+@_equation("EQ-MEAS-CONF-001")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 7.4, Eq. (11)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The two-sided normal conformance probability is the difference of two "
+        "standardized CDFs."
+    ),
+)
 def conformance_probability(
     mean: float,
     standard_deviation: float,
@@ -83,6 +96,7 @@ def conformance_probability(
     return _conformance_split(m, s, lo, hi)[0]
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _standard_tails(z: float) -> tuple[float, float]:
     """Return ``(Phi(z), 1 - Phi(z))`` with each tail accurate on its own side.
 
@@ -100,6 +114,7 @@ def _standard_tails(z: float) -> tuple[float, float]:
     return 0.5 * math.erfc(-z / math.sqrt(2.0)), 0.5 * math.erfc(z / math.sqrt(2.0))
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _interval_split(z_low: float, z_high: float) -> tuple[float, float]:
     """Return the probability of ``[z_low, z_high]`` and of its complement.
 
@@ -135,6 +150,7 @@ def _interval_split(z_low: float, z_high: float) -> tuple[float, float]:
     return max(inside, 0.0), min(outside, 1.0)
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _conformance_split(
     mean: float, sd: float, lower: float, upper: float
 ) -> tuple[float, float]:
@@ -204,6 +220,17 @@ class ConformityResult:
     interpretation: str
 
 
+@_equation("EQ-MEAS-CONF-001")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1 and 8.3.2-8.3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports decisions from posterior conformance mass; the two "
+        "probability thresholds are local."
+    ),
+)
 def decide_conformity(
     mean: float,
     standard_deviation: float,
@@ -297,6 +324,8 @@ class NormalValueOfInformation:
     cost: float
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def _expected_positive_part(mean: float, sd: float) -> float:
     """Return ``E[max(Y, 0)]`` for ``Y ~ N(mean, sd^2)``.
 
@@ -318,6 +347,10 @@ def _expected_positive_part(mean: float, sd: float) -> float:
     return mean * _STANDARD.cdf(t) + sd * _STANDARD.pdf(t)
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def normal_value_of_information(
     prior_mean: float,
     prior_variance: float,
@@ -373,6 +406,17 @@ def normal_value_of_information(
     return NormalValueOfInformation(now, evpi, evsi, s, evsi - c, c)
 
 
+@_equation("EQ-MEAS-VOI-002")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 4.2.3 and 5.2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses variance of an average and a shared uncertainty component; the "
+        "common-offset formula is local."
+    ),
+)
 def effective_noise_variance(
     repeats: int,
     repeat_variance: float,
@@ -457,6 +501,7 @@ _LOG_SQRT_2PI = 0.5 * math.log(2.0 * math.pi)
 _ROUNDOFF = 50.0 * 2.220446049250313e-16
 
 
+@_equation("EQ-MEAS-CONF-002")
 def _concave_peak(
     log_f: Callable[[float], float], a: float, b: float, resolution: float
 ) -> float:
@@ -505,6 +550,7 @@ def _concave_peak(
     return best_x
 
 
+@_equation("EQ-MEAS-CONF-002")
 def _log_concave_integral(
     log_f: Callable[[float], float], a: float, b: float, scale: float
 ) -> tuple[float, float]:
@@ -593,6 +639,8 @@ def _log_concave_integral(
     return total * weight, error * weight
 
 
+@_equation("EQ-MEAS-CONF-002")
+@_source("REF-JCGM-106-2012", where=None, relation="background")
 def _global_risk_parts(
     mu: float,
     sp: float,
@@ -725,6 +773,8 @@ risks of ``1e-7`` or more and grows to ``1e-7`` near ``1e-11``.
 """
 
 
+@_equation("EQ-MEAS-CONF-002")
+@_source("REF-JCGM-106-2012", where=None, relation="background")
 def _direct_global_risks(
     mu: float, sp: float, um: float, lo: float, hi: float, alo: float, ahi: float
 ) -> GlobalConformityRisks:
@@ -806,6 +856,17 @@ def _direct_global_risks(
     return GlobalConformityRisks(consumer, producer, p_acc, p_conf, conditional)
 
 
+@_equation("EQ-MEAS-CONF-002")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 9.5.2.2 and 9.5.3.1, Eqs. (17)-(20)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The integrals describe unconditional false acceptance and false "
+        "rejection."
+    ),
+)
 def global_conformity_risks(
     process_mean: float,
     process_sd: float,
@@ -922,6 +983,7 @@ class PriorConformityRisks:
 
 
 @lru_cache(maxsize=4)
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -953,6 +1015,7 @@ def _legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-MEAS-CONF-003")
 def _noise_ratio_cdf(w: float, relative_sd: float) -> float:
     """Return ``int_0^w exp(-(1 - s)^2 / (2 k^2)) / (k s sqrt(2 pi)) ds``.
 
@@ -1003,6 +1066,18 @@ def _noise_ratio_cdf(w: float, relative_sd: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-CONF-003")
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 7.7.3 notes proportional uncertainty but does not give the "
+        "normalized measured-value-dependent joint kernel used here."
+    ),
+)
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def global_conformity_risks_relative_noise(
     prior_density: Callable[[float], float],
     relative_sd: float,
@@ -1096,6 +1171,17 @@ class PriorSpecificRisks:
     producer_risk: float
 
 
+@_equation("EQ-MEAS-CONF-003")
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 7.7.3 mentions proportional uncertainty; a matching posterior "
+        "for the local relative-noise kernel was not located."
+    ),
+)
 def specific_conformity_risks_relative_noise(
     prior_density: Callable[[float], float],
     relative_sd: float,
@@ -1165,6 +1251,8 @@ def specific_conformity_risks_relative_noise(
     return PriorSpecificRisks(m, above / total, below / total)
 
 
+@_equation("EQ-MEAS-CONF-003")
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def acceptance_limit_for_producer_risk(
     prior_density: Callable[[float], float],
     relative_sd: float,

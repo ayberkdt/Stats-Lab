@@ -70,6 +70,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
@@ -144,6 +146,8 @@ _TOP_TEMPERATURE = 214.65 - 0.002 * (_TOP_GEOPOTENTIAL - 71000.0)  # 186.946 K
 _GM_OVER_R = STANDARD_GRAVITY * _M_AIR / _R_STAR
 
 
+@_equation("EQ-AERO-ASC-001")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def _layer_table() -> tuple[tuple[float, float, float, float], ...]:
     """Build ``(H_b, T_b, L_b, P_b)`` for every layer, base pressures chained.
 
@@ -199,6 +203,8 @@ class AtmosphereState:
     extended: bool
 
 
+@_equation("EQ-AERO-ASC-001")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def geometric_from_geopotential(geopotential: float) -> float:
     """Convert geopotential altitude to geometric altitude.
 
@@ -227,6 +233,8 @@ def geometric_from_geopotential(geopotential: float) -> float:
     return _R0_GEOPOTENTIAL * value / (_R0_GEOPOTENTIAL - value)
 
 
+@_equation("EQ-AERO-ASC-001")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def _atmosphere_raw(altitude: float) -> tuple[float, float, float]:
     """Return ``(T, p, rho)`` for a validated non-negative geometric altitude.
 
@@ -256,6 +264,8 @@ def _atmosphere_raw(altitude: float) -> tuple[float, float, float]:
     return temperature, pressure, pressure / (_AIR_R * temperature)
 
 
+@_equation("EQ-AERO-ASC-001")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def atmosphere(altitude: float) -> AtmosphereState:
     """Evaluate the U.S. Standard Atmosphere 1976 at a geometric altitude.
 
@@ -315,6 +325,7 @@ class DragModel:
     mach: tuple[float, ...]
     coefficients: tuple[float, ...]
 
+    @_equation("EQ-AERO-ASC-004")
     def __post_init__(self) -> None:
         """Validate the table.
 
@@ -341,6 +352,8 @@ class DragModel:
             raise ValueError("coefficients must be finite and non-negative")
 
     @classmethod
+    @_equation("EQ-AERO-ASC-004")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def constant(cls, coefficient: float) -> DragModel:
         """Mach-independent drag coefficient.
 
@@ -364,6 +377,8 @@ class DragModel:
         return cls((), (_non_negative(coefficient, "coefficient"),))
 
     @classmethod
+    @_equation("EQ-AERO-ASC-004")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def tabulated(cls, points: Sequence[tuple[float, float]]) -> DragModel:
         """Drag coefficient from ``(Mach, C_D)`` pairs.
 
@@ -389,6 +404,8 @@ class DragModel:
         coefficients = tuple(require_finite_real(p[1], name="C_D") for p in pairs)
         return cls(mach, coefficients)
 
+    @_equation("EQ-AERO-ASC-004")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def at(self, mach: float) -> float:
         """Return ``C_D`` at a Mach number.
 
@@ -425,6 +442,8 @@ class DragModel:
         w = (mach - grid[lo]) / (grid[hi] - grid[lo])
         return (1.0 - w) * self.coefficients[lo] + w * self.coefficients[hi]
 
+    @_equation("EQ-AERO-ASC-004")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def scaled(self, factor: float) -> DragModel:
         """Return the model with every coefficient multiplied by ``factor``.
 
@@ -477,6 +496,7 @@ class StageSpec:
     reference_area: float
     coast_after: float = 0.0
 
+    @_equation("EQ-AERO-ASC-003")
     def __post_init__(self) -> None:
         """Validate the stage.
 
@@ -500,6 +520,7 @@ class StageSpec:
             raise ValueError("vacuum_thrust must exceed p0 * exit_area")
 
     @property
+    @_equation("EQ-AERO-ASC-003")
     def mass_flow(self) -> float:
         """Propellant mass flow ``F_vac / (Isp_vac g0)`` in kg/s.
 
@@ -510,6 +531,7 @@ class StageSpec:
         return self.vacuum_thrust / (self.vacuum_isp * STANDARD_GRAVITY)
 
     @property
+    @_equation("EQ-AERO-ASC-003")
     def burn_time(self) -> float:
         """Burn time ``m_p / mdot`` in s.
 
@@ -519,6 +541,8 @@ class StageSpec:
         """
         return self.propellant_mass / self.mass_flow
 
+    @_equation("EQ-AERO-ASC-003")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def thrust(self, ambient_pressure: float) -> float:
         """Thrust ``F_vac - p_a A_e`` in N.
 
@@ -545,6 +569,8 @@ class StageSpec:
             raise ValueError("thrust is not positive at this ambient pressure")
         return value
 
+    @_equation("EQ-AERO-ASC-003")
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def specific_impulse(self, ambient_pressure: float) -> float:
         """Delivered ``Isp = F / (mdot g0)`` in s at an ambient pressure.
 
@@ -567,6 +593,8 @@ class StageSpec:
         return self.thrust(ambient_pressure) / (self.mass_flow * STANDARD_GRAVITY)
 
 
+@_equation("EQ-AERO-ASC-003")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def stage_from_engine(
     performance: EnginePerformance,
     *,
@@ -639,6 +667,7 @@ class VehicleSpec:
     stages: tuple[StageSpec, ...]
     payload_mass: float
 
+    @_equation("EQ-AERO-ASC-003")
     def __post_init__(self) -> None:
         """Validate the vehicle.
 
@@ -657,6 +686,7 @@ class VehicleSpec:
         _non_negative(self.payload_mass, "payload_mass")
 
     @property
+    @_equation("EQ-AERO-ASC-006")
     def liftoff_mass(self) -> float:
         """Total mass at liftoff in kg.
 
@@ -687,6 +717,7 @@ class GuidanceSpec:
     kick_time: float
     kick_angle: float
 
+    @_equation("EQ-AERO-ASC-002")
     def __post_init__(self) -> None:
         """Validate the guidance.
 
@@ -710,6 +741,7 @@ class GuidanceSpec:
             raise ValueError("kick_angle must satisfy 0 <= angle < pi/2")
 
     @classmethod
+    @_equation("EQ-AERO-ASC-002")
     def vertical(cls) -> GuidanceSpec:
         """Purely vertical flight (no kick).
 
@@ -744,6 +776,7 @@ class InsertionWindow:
     apogee_min: float
     apogee_max: float
 
+    @_equation("EQ-AERO-ASC-005")
     def __post_init__(self) -> None:
         """Validate the window.
 
@@ -797,6 +830,8 @@ class OrbitalElements:
     bound: bool
 
 
+@_equation("EQ-AERO-ASC-005")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def specific_energy(altitude: float, speed: float) -> float:
     """Specific orbital energy ``v^2/2 - mu/(R_E + h)`` in J/kg.
 
@@ -825,6 +860,8 @@ def specific_energy(altitude: float, speed: float) -> float:
     return 0.5 * v * v - EARTH_MU / (EARTH_RADIUS + h)
 
 
+@_equation("EQ-AERO-ASC-005")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def orbital_elements(
     altitude: float, speed: float, flight_path_angle: float
 ) -> OrbitalElements:
@@ -902,6 +939,8 @@ def orbital_elements(
     )
 
 
+@_equation("EQ-AERO-ASC-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def rocket_equation_delta_v(
     specific_impulse: float, initial_mass: float, final_mass: float
 ) -> float:
@@ -940,6 +979,8 @@ def rocket_equation_delta_v(
     return isp * STANDARD_GRAVITY * logarithm
 
 
+@_equation("EQ-AERO-ASC-006")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def vertical_burn_closed_form(
     specific_impulse: float,
     initial_mass: float,
@@ -998,6 +1039,7 @@ def vertical_burn_closed_form(
     return speed, altitude
 
 
+@_equation("EQ-AERO-ASC-006")
 def _burn_altitude_bracket(x: float) -> float:
     """Return ``(1 - x) ln(1 - x) + x`` for ``0 <= x < 1`` without cancellation.
 
@@ -1107,6 +1149,9 @@ class _Phase:
     turning: bool
 
 
+@_equation("EQ-AERO-ASC-002")
+@_equation("EQ-AERO-ASC-003")
+@_equation("EQ-AERO-ASC-004")
 def _make_rhs(
     stage: StageSpec | None,
     *,
@@ -1197,6 +1242,8 @@ def _make_rhs(
     return rhs
 
 
+@_equation("EQ-AERO-ASC-002")
+@_equation("EQ-AERO-ASC-003")
 def _build_phases(vehicle: VehicleSpec, guidance: GuidanceSpec) -> list[_Phase]:
     """Lay out burn, coast and kick segments in time order.
 
@@ -1231,6 +1278,8 @@ def _build_phases(vehicle: VehicleSpec, guidance: GuidanceSpec) -> list[_Phase]:
     return phases
 
 
+@_equation("EQ-AERO-ASC-002")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def _locate_impact(
     rhs: Callable[[float, Sequence[float]], Sequence[float]],
     t0: float,
@@ -1268,6 +1317,8 @@ def _locate_impact(
     return t0 + lo, best
 
 
+@_equation("EQ-AERO-ASC-002")
+@_equation("EQ-AERO-ASC-003")
 def _run_phases(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -1400,6 +1451,7 @@ def _run_phases(
     )
 
 
+@_equation("EQ-AERO-ASC-002")
 def _was_turning(phases: Sequence[_Phase], position: int) -> bool:
     """Return whether the previous phase was already in the gravity turn.
 
@@ -1417,6 +1469,13 @@ def _was_turning(phases: Sequence[_Phase], position: int) -> bool:
     return position > 0 and phases[position - 1].turning
 
 
+@_equation("EQ-AERO-ASC-002")
+@_equation("EQ-AERO-ASC-003")
+@_equation("EQ-AERO-ASC-004")
+@_equation("EQ-AERO-ASC-005")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def simulate_ascent(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -1552,6 +1611,8 @@ def simulate_ascent(
     )
 
 
+@_equation("EQ-AERO-ASC-002")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def coast_arc(
     altitude: float,
     speed: float,
@@ -1698,6 +1759,8 @@ class _AscentForward:
     stages: tuple[int, ...]
     max_step: float
 
+    @_equation("EQ-AERO-ASC-007")
+    @_source("REF-CURTIS-2014", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Run one ascent for named parameter values.
 
@@ -1788,6 +1851,9 @@ _QUANTITY_TABLE = (
 )
 
 
+@_equation("EQ-AERO-ASC-007")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def ascent_model(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -1965,6 +2031,7 @@ class DispersionInterval:
     empirical_interval: tuple[float, float]
 
 
+@_equation("EQ-AERO-ASC-008")
 def _normal_two_sided_k(coverage: float) -> float:
     """Return ``k`` with ``P(|Z| <= k) = coverage`` by bisection.
 
@@ -1988,6 +2055,7 @@ def _normal_two_sided_k(coverage: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-AERO-ASC-008")
 def _quantile(sorted_values: Sequence[float], p: float) -> float:
     """Linear-interpolation sample quantile (type 7).
 
@@ -2009,6 +2077,7 @@ def _quantile(sorted_values: Sequence[float], p: float) -> float:
     return (1.0 - frac) * sorted_values[lo] + frac * sorted_values[hi]
 
 
+@_equation("EQ-AERO-ASC-008")
 def _check_coverage(coverage: float) -> float:
     """Validate a coverage probability.
 
@@ -2032,6 +2101,7 @@ def _check_coverage(coverage: float) -> float:
     return value
 
 
+@_equation("EQ-AERO-ASC-008")
 def _run_samples(
     model: ProbabilisticModel,
     quantities: Sequence[str],
@@ -2082,6 +2152,8 @@ def _run_samples(
     return out
 
 
+@_equation("EQ-AERO-ASC-008")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def dispersion_intervals(
     model: ProbabilisticModel,
     quantities: Sequence[str],
@@ -2144,6 +2216,7 @@ def dispersion_intervals(
     return tuple(out)
 
 
+@_equation("EQ-AERO-ASC-008")
 def _exponent_of_largest(values: Sequence[float]) -> int:
     """Return the binary exponent of the largest absolute value, or 0 if all are 0.
 
@@ -2161,6 +2234,7 @@ def _exponent_of_largest(values: Sequence[float]) -> int:
     return math.frexp(largest)[1] if largest > 0.0 else 0
 
 
+@_equation("EQ-AERO-ASC-008")
 def _unscaled_semi_axis(value: float, exponent: int) -> float:
     """Return ``value * 2**exponent`` or refuse if it is not a positive double.
 
@@ -2217,6 +2291,8 @@ class DispersionEllipse:
     empirical_coverage: float
 
 
+@_equation("EQ-AERO-ASC-008")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def dispersion_ellipse(
     x: Sequence[float], y: Sequence[float], *, coverage: float = 0.9973
 ) -> DispersionEllipse:
@@ -2340,6 +2416,8 @@ class DispersionBudget:
     nonlinearity: float
 
 
+@_equation("EQ-AERO-ASC-008")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def dispersion_budget(
     model: ProbabilisticModel,
     quantity: str,

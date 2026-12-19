@@ -53,6 +53,9 @@ from typing import Final
 from xml.parsers import expat
 from xml.sax.saxutils import escape, quoteattr
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "DCC_NAMESPACE",
     "DCC_SCHEMA_VERSION",
@@ -76,6 +79,7 @@ _SECTIONS: Final = ("result", "influenceCondition")
 _ILLEGAL_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f￾￿]")
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _dcc(name: str) -> str:
     """Return a ``dcc:`` element name in Clark notation.
 
@@ -92,6 +96,7 @@ def _dcc(name: str) -> str:
     return f"{{{DCC_NAMESPACE}}}{name}"
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _si(name: str) -> str:
     """Return an ``si:`` element name in Clark notation.
 
@@ -149,6 +154,7 @@ class DccQuantity:
     coverage_factor: float | None = None
     coverage_probability: float | None = None
 
+    @_equation("EQ-MEAS-TRC-008")
     def __post_init__(self) -> None:
         """Validate the numbers and the section.
 
@@ -182,6 +188,7 @@ class DccQuantity:
             raise ValueError("coverage_probability must lie in (0, 1)")
 
     @property
+    @_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
     def label(self) -> str:
         """The quantity name, or its reference type when it has no name.
 
@@ -194,6 +201,7 @@ class DccQuantity:
         """
         return self.name if self.name else self.ref_type
 
+    @_equation("EQ-MEAS-TRC-008")
     def standard_uncertainty(self) -> float | None:
         """Return the standard uncertainty ``U / k`` when it can be formed.
 
@@ -233,6 +241,7 @@ class DccDocument:
     quantities: tuple[DccQuantity, ...]
     skipped: int = 0
 
+    @_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
     def select(
         self,
         *,
@@ -267,6 +276,7 @@ class DccDocument:
         return tuple(out)
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _refuse_declaration(*_: object) -> None:
     """Refuse a document type or entity declaration.
 
@@ -280,6 +290,7 @@ def _refuse_declaration(*_: object) -> None:
     raise ValueError("a DOCTYPE or entity declaration is refused")
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _text(element: ET.Element | None) -> str | None:
     """Return the stripped text of an element, or ``None`` if absent or empty.
 
@@ -299,6 +310,7 @@ def _text(element: ET.Element | None) -> str | None:
     return text or None
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _name(parent: ET.Element) -> str | None:
     """Return the first ``dcc:name/dcc:content`` text of an element.
 
@@ -315,6 +327,7 @@ def _name(parent: ET.Element) -> str | None:
     return _text(parent.find(f"{_dcc('name')}/{_dcc('content')}"))
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _number(element: ET.Element | None, what: str) -> float | None:
     """Parse the text of an element as a finite real number.
 
@@ -346,6 +359,8 @@ def _number(element: ET.Element | None, what: str) -> float | None:
     return number
 
 
+@_equation("EQ-MEAS-TRC-008")
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _read_quantity(
     quantity: ET.Element,
     *,
@@ -407,6 +422,9 @@ def _read_quantity(
     )
 
 
+@_equation("EQ-MEAS-TRC-008")
+@_source("REF-HACKEL-2021-DCC", where=None, relation="background")
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def read_dcc(source: str | bytes, *, max_bytes: int = _MAX_BYTES) -> DccDocument:
     """Read the numerical results of a certificate from XML text.
 
@@ -477,6 +495,8 @@ def read_dcc(source: str | bytes, *, max_bytes: int = _MAX_BYTES) -> DccDocument
     return DccDocument(root.get("schemaVersion", ""), tuple(out), skipped)
 
 
+@_equation("EQ-MEAS-TRC-008")
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def read_dcc_file(path: str | Path, *, max_bytes: int = _MAX_BYTES) -> DccDocument:
     """Read a certificate file with :func:`read_dcc`.
 
@@ -502,6 +522,7 @@ def read_dcc_file(path: str | Path, *, max_bytes: int = _MAX_BYTES) -> DccDocume
     return read_dcc(file.read_bytes(), max_bytes=max_bytes)
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _xml_text(text: str, what: str) -> str:
     """Return escaped element text, refusing characters XML cannot hold.
 
@@ -524,6 +545,7 @@ def _xml_text(text: str, what: str) -> str:
     return escape(text)
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _xml_attribute(text: str, what: str) -> str:
     """Return a quoted attribute value, refusing forbidden characters.
 
@@ -546,6 +568,7 @@ def _xml_attribute(text: str, what: str) -> str:
     return quoteattr(text)
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _real_lines(q: DccQuantity, pad: str) -> list[str]:
     """Return the lines of one ``si:real`` element.
 
@@ -585,6 +608,7 @@ def _real_lines(q: DccQuantity, pad: str) -> list[str]:
     return lines
 
 
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def _name_lines(name: str, pad: str) -> list[str]:
     """Return the lines of a ``dcc:name`` element.
 
@@ -606,6 +630,8 @@ def _name_lines(name: str, pad: str) -> list[str]:
     ]
 
 
+@_equation("EQ-MEAS-TRC-008")
+@_source("REF-PTB-DCC-MASS-SET", where=None, relation="background")
 def write_dcc(
     quantities: Sequence[DccQuantity], *, schema_version: str = DCC_SCHEMA_VERSION
 ) -> str:

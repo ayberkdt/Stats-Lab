@@ -35,11 +35,15 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
 from uncertis.stats.information.transport import _logsumexp, _weights
 
 
+@_equation("EQ-OT-UB-001")
+@_source("REF-CHIZAT-ETAL-2018", where=None, relation="background")
 def _generalized_kl(p: Sequence[float], q: Sequence[float]) -> float:
     """Return ``sum_i (p_i log(p_i/q_i) - p_i + q_i)`` with ``0 log 0 = 0``.
 
@@ -126,6 +130,8 @@ class UnbalancedSinkhornResult:
     trace: Vector
 
     @property
+    @_equation("EQ-OT-UB-003")
+    @_source("REF-CHIZAT-ETAL-2018", where=None, relation="background")
     def duality_gap(self) -> float:
         """Return ``primal_objective - dual_objective`` (non-negative in theory).
 
@@ -136,6 +142,20 @@ class UnbalancedSinkhornResult:
         return self.primal_objective - self.dual_objective
 
 
+@_equation("EQ-OT-UB-001")
+@_equation("EQ-OT-UB-002")
+@_equation("EQ-OT-UB-003")
+@_source("REF-CHIZAT-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 10.2, Eqs. (10.8)-(10.9); Section 4.4, arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives KL-penalized marginals and the power-damped scalings. The "
+        "computation uses the scalings in log variables."
+    ),
+)
 def unbalanced_sinkhorn(
     source_weights: Iterable[object],
     target_weights: Iterable[object],

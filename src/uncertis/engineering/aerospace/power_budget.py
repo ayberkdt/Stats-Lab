@@ -79,6 +79,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.engineering.aerospace._shared import real as _real
@@ -129,6 +131,7 @@ FadeLaw = Literal["linear", "sqrt"]
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-POWER-001")
 def _positive(value: object, *, name: str) -> float:
     """Return a finite strictly positive real number.
 
@@ -142,6 +145,7 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-POWER-001")
 def _non_negative(value: object, *, name: str) -> float:
     """Return a finite non-negative real number.
 
@@ -155,6 +159,7 @@ def _non_negative(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-POWER-005")
 def _efficiency(value: object, *, name: str) -> float:
     """Return an efficiency in ``(0, 1]``.
 
@@ -168,6 +173,7 @@ def _efficiency(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-POWER-008")
 def _open_probability(value: object, *, name: str) -> float:
     """Return a probability strictly inside ``(0, 1)``.
 
@@ -186,6 +192,8 @@ def _open_probability(value: object, *, name: str) -> float:
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-POWER-002")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def orbital_period(altitude: float) -> float:
     """Return the period of a circular orbit, ``T = 2 pi sqrt(r^3 / mu)``.
 
@@ -211,6 +219,8 @@ def orbital_period(altitude: float) -> float:
     return 2.0 * math.pi * math.sqrt(r**3 / EARTH_MU)
 
 
+@_equation("EQ-AERO-POWER-001")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def critical_beta(altitude: float) -> float:
     """Return the beta angle above which the orbit has no eclipse.
 
@@ -239,6 +249,8 @@ def critical_beta(altitude: float) -> float:
     return math.asin(EARTH_RADIUS / (EARTH_RADIUS + h))
 
 
+@_equation("EQ-AERO-POWER-001")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def eclipse_fraction(altitude: float, beta: float) -> float:
     """Return the eclipse fraction of a circular orbit (cylindrical shadow).
 
@@ -285,6 +297,8 @@ def eclipse_fraction(altitude: float, beta: float) -> float:
     return math.acos(root / cos_b) / math.pi
 
 
+@_equation("EQ-AERO-POWER-001")
+@_equation("EQ-AERO-POWER-002")
 def eclipse_duration(altitude: float, beta: float) -> float:
     """Return the eclipse duration per orbit, ``f T`` (s).
 
@@ -361,6 +375,7 @@ class PowerDesign:
     load_sunlit: float
     load_eclipse: float
 
+    @_equation("EQ-AERO-POWER-003")
     def __post_init__(self) -> None:
         """Validate the design.
 
@@ -393,6 +408,7 @@ class PowerDesign:
         _non_negative(self.load_eclipse, name="load_eclipse")
 
     @property
+    @_equation("EQ-AERO-POWER-002")
     def period(self) -> float:
         """Orbital period (s).
 
@@ -403,6 +419,7 @@ class PowerDesign:
         return orbital_period(self.altitude)
 
     @property
+    @_equation("EQ-AERO-POWER-001")
     def eclipse_seconds(self) -> float:
         """Eclipse duration per orbit (s).
 
@@ -413,6 +430,7 @@ class PowerDesign:
         return eclipse_duration(self.altitude, self.beta)
 
     @property
+    @_equation("EQ-AERO-POWER-002")
     def orbits_per_year(self) -> float:
         """Number of orbits (battery cycles) per Julian year.
 
@@ -423,6 +441,7 @@ class PowerDesign:
         return SECONDS_PER_YEAR / self.period
 
 
+@_equation("EQ-AERO-POWER-003")
 def demonstration_design() -> PowerDesign:
     """Return a *synthetic* design: 600 km, beta 0, invented parameters.
 
@@ -458,6 +477,7 @@ def demonstration_design() -> PowerDesign:
     )
 
 
+@_equation("EQ-AERO-POWER-003")
 def _degradation_factor(law: str, rate: float, years: float) -> float:
     """Return the degradation factor ``D(t)`` (may be non-positive for linear).
 
@@ -470,6 +490,7 @@ def _degradation_factor(law: str, rate: float, years: float) -> float:
     return 1.0 - rate * years
 
 
+@_equation("EQ-AERO-POWER-004")
 def _fade_factor(law: str, rate: float, cycles: float) -> float:
     """Return the remaining capacity fraction ``1 - fade(n)`` (may be <= 0).
 
@@ -482,6 +503,7 @@ def _fade_factor(law: str, rate: float, cycles: float) -> float:
     return 1.0 - rate * math.sqrt(cycles)
 
 
+@_equation("EQ-AERO-POWER-003")
 def array_power(
     design: PowerDesign,
     bol_power: float,
@@ -544,6 +566,7 @@ def array_power(
     )
 
 
+@_equation("EQ-AERO-POWER-004")
 def battery_capacity(design: PowerDesign, years: float, *, fade_rate: float) -> float:
     """Return the battery capacity at year ``t`` after ``n`` cycles (Wh).
 
@@ -626,6 +649,8 @@ class PowerBudgetState:
     combined_margin: float
 
 
+@_equation("EQ-AERO-POWER-005")
+@_equation("EQ-AERO-POWER-006")
 def power_budget(
     design: PowerDesign,
     years: float,
@@ -736,6 +761,7 @@ class PowerLifetime:
     survived: bool
 
 
+@_equation("EQ-AERO-POWER-006")
 def power_lifetime(
     design: PowerDesign,
     horizon_years: float,
@@ -872,6 +898,7 @@ class _PowerForward:
     horizon_years: float
     lifetime: bool
 
+    @_equation("EQ-AERO-POWER-007")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Return the EOL margins and the lifetime.
 
@@ -927,6 +954,19 @@ class _PowerForward:
         return out
 
 
+@_equation("EQ-AERO-POWER-007")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "This builder returns a spacecraft power model and does not run the "
+        "source's sensitivity design. The power degradation and budget formulas "
+        "are outside the article."
+    ),
+)
 def power_budget_model(
     design: PowerDesign,
     eol_years: float,
@@ -1067,6 +1107,20 @@ class PowerReliabilityEstimate:
     evaluations: int
 
 
+@_equation("EQ-AERO-POWER-008")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Establishes the nested conditional probability algorithm used on the "
+        "power margin. It does not give the power budget model or the FORM "
+        "branch."
+    ),
+)
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def power_failure_probability(
     model: ProbabilisticModel,
     *,
@@ -1163,6 +1217,8 @@ class ComponentBounds:
     evaluations: int
 
 
+@_equation("EQ-AERO-POWER-008")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def component_form_bounds(
     model: ProbabilisticModel, *, form_relative_step: float = 1.0e-6
 ) -> ComponentBounds:
@@ -1207,6 +1263,7 @@ def component_form_bounds(
     )
 
 
+@_equation("EQ-AERO-POWER-009")
 def string_failure_pmf(
     total_strings: int, failure_probability: float
 ) -> tuple[float, ...]:
@@ -1261,6 +1318,7 @@ class BinomialMixture:
     counts: tuple[int, ...]
 
 
+@_equation("EQ-AERO-POWER-009")
 def binomial_mixture_probability(
     probability_given_failures: Callable[[int], float],
     total_strings: int,
@@ -1345,6 +1403,8 @@ class RequiredPower:
     evaluations: int
 
 
+@_equation("EQ-AERO-POWER-010")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def required_bol_power(
     build: Callable[[float], ProbabilisticModel],
     target_probability: float,

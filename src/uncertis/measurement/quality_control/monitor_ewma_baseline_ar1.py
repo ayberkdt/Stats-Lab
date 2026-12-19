@@ -90,6 +90,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
@@ -129,6 +130,7 @@ __all__ = [
 _DEFAULT_GRID = (-0.6, -0.4, -0.2, 0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9)
 
 
+@_equation("EQ-MEAS-QC-090")
 def _check_smoothing(smoothing: float) -> float:
     """Validate the EWMA weight.
 
@@ -151,6 +153,7 @@ def _check_smoothing(smoothing: float) -> float:
     return lam
 
 
+@_equation("EQ-MEAS-QC-090")
 def ewma_ar1_variance(smoothing: float, phi: float, t: int | None = None) -> float:
     """Variance of the EWMA statistic of a unit-variance stationary AR(1) process.
 
@@ -190,6 +193,7 @@ def ewma_ar1_variance(smoothing: float, phi: float, t: int | None = None) -> flo
     return var
 
 
+@_equation("EQ-MEAS-QC-091")
 def ewma_peak(z: Sequence[float], smoothing: float) -> float:
     """Largest ``|y_t|`` reached by the EWMA statistic over a path.
 
@@ -220,6 +224,7 @@ def ewma_peak(z: Sequence[float], smoothing: float) -> float:
     return _peak(values, lam)
 
 
+@_equation("EQ-MEAS-QC-091")
 def _peak(z: Sequence[float], lam: float) -> float:
     """Return the EWMA peak without validation.
 
@@ -244,6 +249,7 @@ def _peak(z: Sequence[float], lam: float) -> float:
     return peak
 
 
+@_equation("EQ-MEAS-QC-091")
 def known_parameter_ewma_limit(
     phi: float,
     smoothing: float,
@@ -287,6 +293,7 @@ def known_parameter_ewma_limit(
     return _quantile_limit(peaks, a)
 
 
+@_equation("EQ-MEAS-QC-091")
 def known_ewma_limit_table(
     phis: Sequence[float],
     smoothing: float,
@@ -330,6 +337,7 @@ def known_ewma_limit_table(
     )
 
 
+@_equation("EQ-MEAS-QC-091")
 def ewma_false_alarm_probability(
     phi: float,
     smoothing: float,
@@ -392,6 +400,7 @@ class EwmaRunLengthStudy:
     n_paths: int
 
 
+@_equation("EQ-MEAS-QC-091")
 def ewma_run_length_study(
     phi: float,
     smoothing: float,
@@ -452,6 +461,7 @@ def ewma_run_length_study(
     return EwmaRunLengthStudy(mean, math.sqrt(var / paths), censored, paths)
 
 
+@_equation("EQ-MEAS-QC-092")
 def ewma_bootstrap_limit_multiplier(
     phi: float,
     n: int,
@@ -523,6 +533,7 @@ def ewma_bootstrap_limit_multiplier(
     return _quantile_limit(ratios, a)
 
 
+@_equation("EQ-MEAS-QC-093")
 def ewma_direct_limit(
     phi: float,
     n: int,
@@ -583,6 +594,7 @@ def ewma_direct_limit(
     return _quantile_limit(peaks, a)
 
 
+@_equation("EQ-MEAS-QC-092")
 def _interpolate_multiplier(
     grid: Sequence[float], values: Sequence[float], phi: float
 ) -> float:
@@ -638,6 +650,7 @@ class EwmaLimitCurve:
     alpha: float
     n_boot: int
 
+    @_equation("EQ-MEAS-QC-092")
     def limits(self, phi_hat: float) -> tuple[float, float]:
         """Return the plug-in and the corrected limit at an estimate.
 
@@ -658,6 +671,7 @@ class EwmaLimitCurve:
         return plug, lam_m * plug
 
 
+@_equation("EQ-MEAS-QC-092")
 def ewma_limit_curve(
     n: int,
     smoothing: float,
@@ -753,6 +767,7 @@ class EstimatedEwmaChart:
     corrected_limit: float
     multiplier: float
 
+    @_equation("EQ-MEAS-QC-011")
     def monitor(self, *, corrected: bool = True) -> EwmaMonitor:
         """Return a fresh monitor standardized with the fitted baseline.
 
@@ -776,6 +791,7 @@ class EstimatedEwmaChart:
             scale=math.sqrt(self.fit.variance),
         )
 
+    @_equation("EQ-MEAS-QC-090")
     def ar1_width(self, *, corrected: bool = True) -> float:
         """Return the limit in asymptotic standard deviations under AR(1).
 
@@ -797,6 +813,8 @@ class EstimatedEwmaChart:
         return limit / math.sqrt(ewma_ar1_variance(self.smoothing, self.fit.phi))
 
 
+@_equation("EQ-MEAS-QC-074")
+@_equation("EQ-MEAS-QC-092")
 def estimated_ewma_chart(
     baseline: Sequence[float],
     smoothing: float,
@@ -897,6 +915,7 @@ class EstimatedEwmaStudy:
     mc_se: tuple[float, float, float]
 
 
+@_equation("EQ-MEAS-QC-092")
 def estimated_ewma_false_alarm_study(
     true_mean: float,
     true_variance: float,

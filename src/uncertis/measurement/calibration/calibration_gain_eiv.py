@@ -44,6 +44,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_matrix_gain import (
     MatrixGainFit,
@@ -66,6 +68,7 @@ _MAX_ALTERNATING = 1500
 _MAX_NEWTON = 40
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a non-empty vector of finite floats.
 
@@ -89,6 +92,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a rectangular matrix of finite floats.
 
@@ -114,6 +118,7 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _rows(values: Sequence[object], name: str) -> Matrix:
     """Return rows of finite floats; a flat sequence is a single column.
 
@@ -144,6 +149,7 @@ def _rows(values: Sequence[object], name: str) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
     """Return a symmetric matrix with non-negative variances of a given order.
 
@@ -176,6 +182,7 @@ def _symmetric(values: Sequence[Sequence[float]], size: int, name: str) -> Matri
     return rows
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _reference_covariances(spec: object, n: int, q: int) -> tuple[Matrix, ...]:
     """Return one ``q`` by ``q`` reference covariance for every standard.
 
@@ -220,6 +227,7 @@ def _reference_covariances(spec: object, n: int, q: int) -> tuple[Matrix, ...]:
     return tuple(_symmetric(m, q, "reference_covariance") for m in spec)
 
 
+@_equation("EQ-MEAS-CAL-073")
 def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     """Return ``L z`` for standard normal ``z`` and a lower factor ``L``.
 
@@ -240,6 +248,7 @@ def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _kron(a: Matrix, b: Matrix) -> Matrix:
     """Return the Kronecker product ``a kron b``.
 
@@ -261,6 +270,7 @@ def _kron(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _flatten(gain: Matrix, offset: Vector) -> Vector:
     """Return the stacked coefficients channel by channel.
 
@@ -282,6 +292,7 @@ def _flatten(gain: Matrix, offset: Vector) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _unflatten(theta: Sequence[float], p: int, q: int) -> tuple[Matrix, Vector]:
     """Return the gain matrix and the offsets of stacked coefficients.
 
@@ -324,6 +335,7 @@ class _Standard:
     residual: Vector
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _standards(
     gain: Matrix,
     offset: Vector,
@@ -372,6 +384,7 @@ def _standards(
     return out
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _objective(terms: Sequence[_Standard]) -> float:
     """Return ``(1/2) sum r' S^-1 r``, the negative log-likelihood.
 
@@ -391,6 +404,7 @@ def _objective(terms: Sequence[_Standard]) -> float:
     )
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _gradient(terms: Sequence[_Standard]) -> Vector:
     """Return the gradient of the profile negative log-likelihood.
 
@@ -417,6 +431,7 @@ def _gradient(terms: Sequence[_Standard]) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _expected_information(terms: Sequence[_Standard]) -> Matrix:
     """Return ``sum_i S_i^-1 kron (xi_i, 1)(xi_i, 1)'``.
 
@@ -444,6 +459,7 @@ def _expected_information(terms: Sequence[_Standard]) -> Matrix:
     return tuple(tuple(r) for r in acc)
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _observed_information(
     gain: Matrix,
     terms: Sequence[_Standard],
@@ -502,6 +518,7 @@ def _observed_information(
     )
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _solve_theta(matrix: Matrix, rhs: Vector) -> Vector:
     """Solve ``matrix z = rhs`` for a symmetric positive-definite matrix.
 
@@ -570,6 +587,7 @@ class EivGainFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-070")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -580,6 +598,7 @@ class EivGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-070")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -590,6 +609,7 @@ class EivGainFit:
         return len(self.gain[0])
 
     @property
+    @_equation("EQ-MEAS-CAL-071")
     def observed_covariance(self) -> Matrix:
         """Return the inverse of the observed information.
 
@@ -602,6 +622,7 @@ class EivGainFit:
         """
         return inverse_spd(self.observed_information)
 
+    @_equation("EQ-MEAS-CAL-070")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a true reference vector.
 
@@ -624,6 +645,7 @@ class EivGainFit:
         gx = matvec(self.gain, xs)
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
+    @_equation("EQ-MEAS-CAL-072")
     def as_matrix_gain_fit(self) -> MatrixGainFit:
         """Return the fit as a :class:`MatrixGainFit` for the inverse step.
 
@@ -650,6 +672,7 @@ class EivGainFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _prepare(
     x: Sequence[object],
     y: Sequence[object],
@@ -689,6 +712,7 @@ def _prepare(
     return xs, ys, sx, se, se_inv
 
 
+@_equation("EQ-MEAS-CAL-070")
 def _coefficients(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -720,6 +744,7 @@ def _coefficients(
     return g, b
 
 
+@_equation("EQ-MEAS-CAL-070")
 def eiv_gain_negative_log_likelihood(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -759,6 +784,7 @@ def eiv_gain_negative_log_likelihood(
     return _objective(_standards(g, b, xs, ys, sx, se))
 
 
+@_equation("EQ-MEAS-CAL-071")
 def eiv_gain_gradient(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -796,6 +822,7 @@ def eiv_gain_gradient(
     return _gradient(_standards(g, b, xs, ys, sx, se))
 
 
+@_equation("EQ-MEAS-CAL-071")
 def eiv_gain_observed_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -833,6 +860,7 @@ def eiv_gain_observed_information(
     return _observed_information(g, terms, sx, se_inv)
 
 
+@_equation("EQ-MEAS-CAL-071")
 def eiv_gain_expected_information(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],
@@ -869,6 +897,7 @@ def eiv_gain_expected_information(
     return _expected_information(_standards(g, b, xs, ys, sx, se))
 
 
+@_equation("EQ-MEAS-CAL-071")
 def _alternate(
     theta: Vector,
     p: int,
@@ -915,6 +944,8 @@ def _alternate(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-070")
+@_equation("EQ-MEAS-CAL-071")
 def eiv_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -1038,6 +1069,17 @@ def eiv_gain_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-072")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Annex H.3 covers least-squares calibration; a matching "
+        "errors-in-variables gain inversion was not located."
+    ),
+)
 def eiv_gain_inverse_prediction(
     fit: EivGainFit,
     y_new: Sequence[float],
@@ -1116,6 +1158,7 @@ class EivGainCoverageStudy:
     not_converged: int
 
 
+@_equation("EQ-MEAS-CAL-073")
 def eiv_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

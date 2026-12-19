@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -37,6 +39,13 @@ class Weibull(ContinuousDistribution):
     shape: float
     scale: float = 1.0
 
+    @_equation("EQ-DIST-WEIB-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.8",
+        review="locator_checked",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalize shape and scale.
 
@@ -56,6 +65,13 @@ class Weibull(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-WEIB-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.8",
+        review="locator_checked",
+        relation="background",
+    )
     def support(self) -> RealSupport:
         """Return non-negative real support.
 
@@ -65,6 +81,13 @@ class Weibull(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=True)
 
+    @_equation("EQ-DIST-WEIB-001")
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.inf",
+        review="locator_checked",
+        relation="background",
+    )
     def _powered_ratio(self, point: float) -> float:
         """Return ``(point/scale)^shape`` with overflow mapped to infinity.
 
@@ -83,6 +106,12 @@ class Weibull(ContinuousDistribution):
         except OverflowError:
             return math.inf
 
+    @_equation("EQ-DIST-WEIB-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def log_pdf(self, x: float) -> float:
         """Evaluate the Weibull log-density, including its endpoint limit.
 
@@ -120,6 +149,12 @@ class Weibull(ContinuousDistribution):
             - powered
         )
 
+    @_equation("EQ-DIST-WEIB-001")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def pdf(self, x: float) -> float:
         """Evaluate the Weibull probability density.
 
@@ -143,6 +178,20 @@ class Weibull(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-WEIB-002")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Section 1.3.6.6.8",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.expm1",
+        review="locator_checked",
+        relation="background",
+        note="Documented behavior of directly called math primitives.",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate the Weibull CDF with stable near-zero subtraction.
 
@@ -169,6 +218,12 @@ class Weibull(ContinuousDistribution):
         powered = self._powered_ratio(point)
         return 1.0 if powered == math.inf else -math.expm1(-powered)
 
+    @_equation("EQ-DIST-WEIB-002")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct Weibull survival function.
 
@@ -194,6 +249,12 @@ class Weibull(ContinuousDistribution):
             return 1.0
         return math.exp(-self._powered_ratio(point))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-u))`` as ``log u`` for ``u = (x/scale)^shape``.
 
@@ -219,6 +280,12 @@ class Weibull(ContinuousDistribution):
             return -math.inf
         return self.shape * (math.log(x) - math.log(self.scale))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = -u`` for ``u = (x/scale)^shape``.
 
@@ -242,6 +309,12 @@ class Weibull(ContinuousDistribution):
         powered = self._powered_ratio(x)
         return -powered
 
+    @_equation("EQ-DIST-WEIB-003")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return the Weibull generalized inverse CDF.
 
@@ -272,6 +345,9 @@ class Weibull(ContinuousDistribution):
             raise OverflowError("Weibull quantile exceeds float range")
         return result
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
+    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -304,6 +380,12 @@ class Weibull(ContinuousDistribution):
         return result
 
     @property
+    @_equation("EQ-DIST-WEIB-004")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def mean(self) -> float:
         """Return the Weibull expected value.
 
@@ -326,6 +408,12 @@ class Weibull(ContinuousDistribution):
         return result
 
     @property
+    @_equation("EQ-DIST-WEIB-005")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def variance(self) -> float:
         """Return the Weibull variance.
 
@@ -347,6 +435,12 @@ class Weibull(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-WEIB-005")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def std(self) -> float:
         """Return the standard deviation ``scale sqrt(g2 - g1^2)``.
 
@@ -367,6 +461,12 @@ class Weibull(ContinuousDistribution):
             "standard deviation",
         )
 
+    @_equation("EQ-DIST-WEIB-005")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def _variance_factor(self) -> float:
         """Return ``Gamma(1 + 2/k) - Gamma(1 + 1/k)^2``, the variance over ``scale^2``.
 
@@ -390,6 +490,12 @@ class Weibull(ContinuousDistribution):
             raise OverflowError("Weibull variance exceeds float range")
         return max(0.0, result)
 
+    @_equation("EQ-DIST-WEIB-006")
+    @_source(
+        "REF-NIST-DISTRIBUTIONS",
+        where="Weibull Distribution",
+        relation="background",
+    )
     def hazard(self, x: float) -> float:
         """Evaluate the Weibull hazard rate, including its zero limit.
 
@@ -426,6 +532,8 @@ class Weibull(ContinuousDistribution):
         except OverflowError:
             return math.inf
 
+    @_equation("EQ-DIST-WEIB-003")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

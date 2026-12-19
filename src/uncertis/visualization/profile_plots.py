@@ -17,6 +17,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import PerformanceProfile
 from uncertis.visualization._layout import wrapped_title_block
 from uncertis.visualization.contingency_plots import _relative_luminance
@@ -35,6 +37,7 @@ _LABEL_CONTRAST = 4.5
 _WIDTH_FACTORS = (2.2, 1.5, 0.95, 0.55)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _legible(colour: str) -> str:
     """Return ``colour`` mixed toward the ink until it reads as small text.
 
@@ -71,6 +74,8 @@ def _legible(colour: str) -> str:
     return palette.ink
 
 
+@_equation("EQ-NUM-PROFILE-002")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def _step_points(
     profile: PerformanceProfile, solver: str, upper: float
 ) -> tuple[list[float], list[float]]:
@@ -100,6 +105,10 @@ def _step_points(
 
 
 @themed
+@_equation("EQ-NUM-PROFILE-002")
+@_equation("EQ-NUM-PROFILE-003")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_performance_profile(
     profile: PerformanceProfile,
     *,

@@ -75,6 +75,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
@@ -133,6 +135,7 @@ class DelayedAcceptanceResult:
     exact_target: bool = True
 
 
+@_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
 def _checked(function: object, name: str) -> LogFunction:
     """Wrap a log-function so NaN and ``+inf`` raise.
 
@@ -160,6 +163,7 @@ def _checked(function: object, name: str) -> LogFunction:
     return call
 
 
+@_equation("EQ-INF-DA-001")
 def _positive_steps(step: float | Sequence[float], dimension: int) -> tuple[float, ...]:
     """Return per-coordinate positive finite scales.
 
@@ -178,6 +182,21 @@ def _positive_steps(step: float | Sequence[float], dimension: int) -> tuple[floa
     return values
 
 
+@_equation("EQ-INF-DA-001")
+@_equation("EQ-INF-DA-002")
+@_equation("EQ-INF-DA-003")
+@_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the optional pCN proposal and its one-stage Gaussian-reference "
+        "acceptance formula. The surrogate screen and second-stage correction "
+        "are separate."
+    ),
+)
 def delayed_acceptance_metropolis(
     log_target: LogFunction,
     log_surrogate: LogFunction,

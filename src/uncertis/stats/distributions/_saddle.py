@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import _stirling_remainder
 
 _LOG_TWO_PI = math.log(2.0 * math.pi)
@@ -45,6 +47,9 @@ _DEVIANCE_SERIES_TERMS = 40
 _STEP_TERMS = 40
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-LOADER-2000", where="Equation 4", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def stirling_error(n: float) -> float:
     """Return ``delta(n) = log(n!) - [(n + 1/2) log n - n + log sqrt(2 pi)]``.
 
@@ -99,6 +104,8 @@ def stirling_error(n: float) -> float:
     return math.fsum([_stirling_remainder(n), *steps])
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-LOADER-2000", where="Equation 6", relation="background")
 def deviance_term(x: float, m: float, difference: float | None = None) -> float:
     """Return ``D0(x, m) = x log(x / m) + m - x`` for ``x >= 0`` and ``m > 0``.
 
@@ -149,6 +156,7 @@ def deviance_term(x: float, m: float, difference: float | None = None) -> float:
     return x * logarithm - gap
 
 
+@_source("REF-LOADER-2000", where="Section 2", relation="background")
 def _log_unit_power(count: int, numerator: int, denominator: int) -> float:
     """Return ``count * log(p)`` for ``p = numerator / denominator`` in ``(0, 1]``.
 
@@ -165,6 +173,8 @@ def _log_unit_power(count: int, numerator: int, denominator: int) -> float:
     return count * math.log1p(-((denominator - numerator) / denominator))
 
 
+@_equation("EQ-DIST-POIS-001")
+@_source("REF-LOADER-2000", where="Section 2", relation="background")
 def poisson_log_mass(k: int, rate: float) -> float:
     """Return ``log(exp(-rate) rate^k / k!)`` for ``k >= 0`` and ``rate > 0``.
 
@@ -196,6 +206,8 @@ def poisson_log_mass(k: int, rate: float) -> float:
     )
 
 
+@_equation("EQ-DIST-BIN-001")
+@_source("REF-LOADER-2000", where="Equation 2", relation="background")
 def binomial_log_mass(k: int, trials: int, numerator: int, denominator: int) -> float:
     """Return ``log`` of the binomial mass ``C(n, k) p^k (1 - p)^(n - k)``.
 

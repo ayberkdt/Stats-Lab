@@ -77,6 +77,8 @@ from fractions import Fraction
 from itertools import combinations_with_replacement
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics import MLP, admath, integrate_fixed_step
@@ -122,6 +124,11 @@ _RESIDUAL_LEARNERS = ("gp", "ensemble", "none")
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_int(value: object, name: str) -> int:
     """Return ``value`` as a positive integer or raise.
 
@@ -147,6 +154,11 @@ def _positive_int(value: object, name: str) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a finite float tuple or raise.
 
@@ -172,6 +184,11 @@ def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _hidden_widths(hidden: Sequence[int], name: str) -> tuple[int, ...]:
     """Validate hidden-layer widths.
 
@@ -205,6 +222,7 @@ class _CachedObjective:
 
     """
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __init__(self, program: Callable[[Sequence[Any]], Any]) -> None:
         """Store the program ``x -> scalar`` written with tape-safe operations.
 
@@ -218,6 +236,7 @@ class _CachedObjective:
         self._gradient: tuple[float, ...] = ()
         self.recordings = 0
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _evaluate(self, x: Sequence[float]) -> None:
         """Record the program at ``x`` unless it is the cached point.
 
@@ -237,6 +256,7 @@ class _CachedObjective:
             raise ValueError("non-finite loss or gradient")
         self._point, self._value, self._gradient = point, float(value), gradient
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value(self, x: Sequence[float]) -> float:
         """Return the loss at ``x``.
 
@@ -247,6 +267,7 @@ class _CachedObjective:
         self._evaluate(x)
         return self._value
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the exact loss gradient at ``x``.
 
@@ -285,6 +306,8 @@ class _Trained:
     seconds: float
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
 def _train(
     program: Callable[[Sequence[Any]], Any],
     start: Sequence[float],
@@ -337,6 +360,7 @@ def _train(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-PIML-001")
 def _require_scalar_tanh(network: MLP) -> None:
     """Check that ``network`` supports input jets.
 
@@ -360,6 +384,18 @@ def _require_scalar_tanh(network: MLP) -> None:
         raise ValueError("input jets need tanh hidden layers and an identity output")
 
 
+@_equation("EQ-SUR-PIML-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Chapter 13",
+    review="pending",
+    relation="background",
+    note=(
+        "The chapter 13 preview did not expose a passage supporting the"
+        " explicit second-order tanh recurrence used here."
+    ),
+)
+@_source("REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019", where=None, relation="background")
 def network_jet(
     network: MLP, parameters: Sequence[Any], t: Any
 ) -> tuple[Any, Any, Any]:
@@ -482,6 +518,12 @@ class PINNLossWeights:
     condition: float = 1.0
     data: float = 1.0
 
+    @_equation("EQ-SUR-PIML-002")
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate that the weights are finite and non-negative.
 
@@ -540,6 +582,7 @@ class PINNResult:
     seconds: float
     residual: Callable[..., Any]
 
+    @_equation("EQ-SUR-PIML-001")
     def predict(self, t: float) -> float:
         """Return the trained solution ``u(t)``.
 
@@ -555,6 +598,7 @@ class PINNResult:
         """
         return float(network_jet(self.network, self.parameters, _finite(t, "t"))[0])
 
+    @_equation("EQ-SUR-PIML-001")
     def derivative(self, t: float, order: int = 1) -> float:
         """Return the exact input derivative of the trained network.
 
@@ -577,6 +621,7 @@ class PINNResult:
         jet = network_jet(self.network, self.parameters, _finite(t, "t"))
         return float(jet[order])
 
+    @_equation("EQ-SUR-PIML-002")
     def residual_at(self, t: float) -> float:
         """Return the equation residual of the trained solution at ``t``.
 
@@ -595,6 +640,20 @@ class PINNResult:
         return float(self.residual(point, u, du, d2u, self.physical))
 
 
+@_equation("EQ-SUR-PIML-001")
+@_equation("EQ-SUR-PIML-002")
+@_equation("EQ-SUR-PIML-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for the optimization stage. The ODE residual, trial network "
+        "and boundary enforcement are separate."
+    ),
+)
+@_source("REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019", where=None, relation="background")
 def fit_pinn_1d(
     residual: Callable[[Any, Any, Any, Any, Sequence[Any]], Any],
     domain: tuple[float, float],
@@ -809,6 +868,7 @@ class HybridODEResult:
     seconds: float
     physics: Callable[[Any, Sequence[Any], Sequence[Any]], Sequence[Any]]
 
+    @_equation("EQ-SUR-PIML-004")
     def correction(self, state: Sequence[float]) -> tuple[float, ...]:
         """Return the learned term ``NN(y; w)`` at a state.
 
@@ -829,6 +889,7 @@ class HybridODEResult:
             )
         )
 
+    @_equation("EQ-SUR-PIML-004")
     def rhs(self, t: float, state: Sequence[float]) -> tuple[float, ...]:
         """Return the hybrid right-hand side ``f_phys + E NN`` at ``(t, y)``.
 
@@ -856,6 +917,12 @@ class HybridODEResult:
             )
         )
 
+    @_equation("EQ-SUR-PIML-004")
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def simulate(
         self, initial_state: Sequence[float], *, step: float, steps: int
     ) -> tuple[tuple[float, ...], ...]:
@@ -884,6 +951,7 @@ class HybridODEResult:
         return trajectory.states
 
 
+@_equation("EQ-SUR-PIML-004")
 def _hybrid_rhs(
     physics: Callable[[Any, Sequence[Any], Sequence[Any]], Sequence[Any]],
     network: MLP,
@@ -923,6 +991,13 @@ def _hybrid_rhs(
     return slope
 
 
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-SUR-PIML-004")
+@_source(
+    "REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018", where=None, relation="background"
+)
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source("REF-RACKAUCKAS-ETAL-2020", where=None, relation="background")
 def fit_hybrid_ode(
     physics: Callable[[Any, Sequence[Any], Sequence[Any]], Sequence[Any]],
     times: Sequence[float],
@@ -1137,6 +1212,7 @@ class SparseDistillation:
     rounds: int
     converged: bool
 
+    @_equation("EQ-SUR-PIML-005")
     def terms(self) -> dict[str, float]:
         """Return the retained terms as ``{name: coefficient}``.
 
@@ -1146,6 +1222,7 @@ class SparseDistillation:
         """
         return {self.names[i]: self.coefficients[i] for i in self.active}
 
+    @_equation("EQ-SUR-PIML-005")
     def evaluate(self, x: Sequence[float]) -> float:
         """Evaluate the sparse polynomial at a point.
 
@@ -1180,6 +1257,7 @@ class SparseDistillation:
         return value
 
 
+@_equation("EQ-SUR-PIML-005")
 def _monomial(point: Sequence[float], exponent: Sequence[int]) -> float:
     """Return ``prod_i point_i ** exponent_i``, refusing an overflow by name.
 
@@ -1203,6 +1281,7 @@ def _monomial(point: Sequence[float], exponent: Sequence[int]) -> float:
     return value
 
 
+@_equation("EQ-SUR-PIML-005")
 def _scaled_back(value: float, exponent: int, what: str) -> float:
     """Return ``value * 2**exponent``, refusing a result beyond the float range.
 
@@ -1221,6 +1300,18 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
         ) from None
 
 
+@_equation("EQ-SUR-PIML-005")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports repeated full-rank least-squares fits. The coefficient "
+        "thresholding and sparse distillation policy are local."
+    ),
+)
 def distill_sparse_regression(
     inputs: Sequence[Sequence[float]],
     targets: Sequence[float],
@@ -1380,6 +1471,15 @@ def distill_sparse_regression(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-PIML-007")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def split_conformal_halfwidth(scores: Sequence[float], alpha: float) -> float:
     """Return the finite-sample split-conformal quantile of calibration scores.
 
@@ -1452,6 +1552,7 @@ class ResidualHybridModel:
     quantile: float
     calibration_scores: tuple[float, ...]
 
+    @_equation("EQ-SUR-PIML-006")
     def predict(self, x: Sequence[float]) -> float:
         """Return the hybrid point prediction ``f_phys(x) + r(x)``.
 
@@ -1471,6 +1572,8 @@ class ResidualHybridModel:
             return base
         return base + float(self.residual_model.predict(point))
 
+    @_equation("EQ-SUR-PIML-006")
+    @_equation("EQ-SUR-PIML-007")
     def interval(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the split-conformal interval at ``x``.
 
@@ -1488,6 +1591,11 @@ class ResidualHybridModel:
         return centre - self.quantile, centre + self.quantile
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _points(
     points: Sequence[Sequence[float]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -1513,6 +1621,14 @@ def _points(
     return rows
 
 
+@_equation("EQ-SUR-PIML-006")
+@_equation("EQ-SUR-PIML-007")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source(
+    "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017", where=None, relation="background"
+)
+@_source("REF-LEI-ETAL-2018", where=None, relation="background")
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def fit_residual_hybrid(
     physics: Callable[[Sequence[float]], float] | None,
     x_train: Sequence[Sequence[float]],
@@ -1678,6 +1794,7 @@ class HybridComparison:
     nominal_coverage: float
     models: tuple[tuple[str, ResidualHybridModel], ...]
 
+    @_equation("EQ-SUR-PIML-006")
     def get(self, model: str, test_set: str) -> ModelScore:
         """Return the score of ``model`` on ``test_set``.
 
@@ -1701,6 +1818,8 @@ class HybridComparison:
         raise KeyError((model, test_set))
 
 
+@_equation("EQ-SUR-PIML-006")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def compare_physics_ml_hybrid(
     physics: Callable[[Sequence[float]], float],
     x_train: Sequence[Sequence[float]],
@@ -1855,6 +1974,7 @@ def compare_physics_ml_hybrid(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-PIML-008")
 def _deeponet_output(
     branch: MLP,
     trunk: MLP,
@@ -1919,6 +2039,7 @@ class DeepONet:
     sensors: tuple[float, ...]
     parameters: tuple[float, ...]
 
+    @_equation("EQ-SUR-PIML-008")
     def predict(
         self, u_values: Sequence[float], queries: Sequence[float]
     ) -> tuple[float, ...]:
@@ -1976,6 +2097,7 @@ class DeepONetDataset:
     coefficients: tuple[tuple[float, float, float], ...]
 
 
+@_equation("EQ-SUR-PIML-009")
 def _trig_function(coefficients: tuple[float, float, float], s: float) -> float:
     """Return ``a0 + a1 cos(pi s) + b1 sin(pi s)``.
 
@@ -1987,6 +2109,7 @@ def _trig_function(coefficients: tuple[float, float, float], s: float) -> float:
     return a0 + a1 * math.cos(math.pi * s) + b1 * math.sin(math.pi * s)
 
 
+@_equation("EQ-SUR-PIML-009")
 def antiderivative_exact(coefficients: tuple[float, float, float], y: float) -> float:
     """Return ``int_0^y u(s) ds`` for ``u = a0 + a1 cos(pi s) + b1 sin(pi s)``.
 
@@ -2015,6 +2138,8 @@ def antiderivative_exact(coefficients: tuple[float, float, float], y: float) -> 
     )
 
 
+@_equation("EQ-SUR-PIML-009")
+@_source("REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021", where=None, relation="background")
 def antiderivative_dataset(
     n_functions: int,
     *,
@@ -2101,6 +2226,9 @@ class DeepONetFit:
     seconds: float
 
 
+@_equation("EQ-SUR-PIML-008")
+@_source("REF-CHEN-CHEN-1995", where=None, relation="background")
+@_source("REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021", where=None, relation="background")
 def fit_deeponet(
     sensors: Sequence[float],
     branch_inputs: Sequence[Sequence[float]],
@@ -2226,6 +2354,7 @@ def fit_deeponet(
     )
 
 
+@_equation("EQ-SUR-PIML-008")
 def _scaled_norm(values: Sequence[float]) -> float:
     """Return the Euclidean norm without overflow or underflow of the squares.
 
@@ -2245,6 +2374,7 @@ def _scaled_norm(values: Sequence[float]) -> float:
     return top * math.sqrt(math.fsum((v / top) ** 2 for v in values))
 
 
+@_equation("EQ-SUR-PIML-008")
 def deeponet_relative_error(model: DeepONet, dataset: DeepONetDataset) -> float:
     """Return the relative L2 error of a DeepONet on a dataset.
 

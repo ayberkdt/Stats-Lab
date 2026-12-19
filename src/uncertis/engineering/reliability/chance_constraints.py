@@ -68,6 +68,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -82,6 +84,11 @@ ConstraintFunction = Callable[[Vector, object], float | Sequence[float]]
 DISTRIBUTION_FREE_INEQUALITIES = ("cantelli", "chebyshev")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _unit_open(value: object, name: str) -> float:
     """Return a float strictly inside ``(0, 1)``.
 
@@ -95,6 +102,7 @@ def _unit_open(value: object, name: str) -> float:
     return checked
 
 
+@_equation("EQ-REL-SCENARIO-001")
 def _log_binomial(n: int, k: int) -> float:
     """Return ``ln C(n, k)``.
 
@@ -105,6 +113,7 @@ def _log_binomial(n: int, k: int) -> float:
     return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
 
 
+@_equation("EQ-REL-SCENARIO-001")
 def _binomial_lower_tail(n: int, p: float, k: int) -> float:
     """Return ``P(Binomial(n, p) <= k)`` as a log-space sum of ``k + 1`` terms.
 
@@ -128,6 +137,8 @@ def _binomial_lower_tail(n: int, p: float, k: int) -> float:
     return min(1.0, total)
 
 
+@_equation("EQ-REL-SCENARIO-001")
+@_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
 def scenario_confidence(
     sample_size: int, decision_dimension: int, violation_level: float
 ) -> float:
@@ -165,6 +176,8 @@ def scenario_confidence(
     return 1.0 - _binomial_lower_tail(n, eps, d - 1)
 
 
+@_equation("EQ-REL-SCENARIO-001")
+@_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
 def scenario_violation_bound(
     sample_size: int, decision_dimension: int, confidence: float
 ) -> float:
@@ -237,6 +250,9 @@ class ScenarioSampleSize:
     achieved_confidence: float
 
 
+@_equation("EQ-REL-SCENARIO-001")
+@_equation("EQ-REL-SCENARIO-002")
+@_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
 def scenario_sample_size(
     violation_level: float, confidence: float, decision_dimension: int
 ) -> ScenarioSampleSize:
@@ -290,6 +306,8 @@ def scenario_sample_size(
     )
 
 
+@_equation("EQ-REL-SCENARIO-003")
+@_source("REF-CAMPI-GARATTI-2018", where="Theorem 2", relation="background")
 def scenario_posterior_violation_bound(
     sample_size: int,
     support_constraints: int,
@@ -401,6 +419,17 @@ class ViolationCertificate:
     confidence: float
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), p. 406, Eq. (4) and p. 407, item (2)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the lower-tail inversion used for the upper bound on the "
+        "binomial violation rate."
+    ),
+)
 def certify_violation_frequency(
     violations: int, samples: int, *, confidence: float = 0.95
 ) -> ViolationCertificate:
@@ -447,6 +476,11 @@ def certify_violation_frequency(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _worst(value: float | Sequence[float]) -> float:
     """Return the largest component of a constraint value (joint constraint).
 
@@ -466,6 +500,18 @@ def _worst(value: float | Sequence[float]) -> float:
     return worst
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), p. 406, Eq. (4) and p. 407, item (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives inversion of the violation-count tail for a fixed proposed "
+        "design. Independent validation draws and design selection are "
+        "separate."
+    ),
+)
 def certify_design(
     design: Sequence[float],
     constraint: ConstraintFunction,
@@ -559,6 +605,21 @@ class ChanceConstrainedResult:
     posterior_bound: float | None
 
 
+@_equation("EQ-REL-SAA-001")
+@_equation("EQ-REL-SCENARIO-001")
+@_source("REF-CAMPI-GARATTI-2008", where="Theorem 2.4", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the exact binomial certification step. The sampled nonlinear "
+        "design objective and optimizer are outside the paper."
+    ),
+)
+@_source("REF-LUEDTKE-AHMED-2008", where="Section 2", relation="background")
+@_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
 def solve_chance_constrained(
     objective: Callable[[Vector], float],
     constraint: ConstraintFunction,
@@ -742,6 +803,7 @@ def solve_chance_constrained(
     )
 
 
+@_equation("EQ-REL-CHANCE-NORMAL-001")
 def _quadratic_form(x: Vector, covariance: Matrix) -> float:
     """Return ``sqrt(x' Sigma x)`` after checking symmetry and non-negativity.
 
@@ -769,6 +831,8 @@ def _quadratic_form(x: Vector, covariance: Matrix) -> float:
     return math.sqrt(max(q, 0.0))
 
 
+@_equation("EQ-REL-CHANCE-NORMAL-001")
+@_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
 def normal_linear_chance_margin(
     x: Sequence[float],
     mean: Sequence[float],
@@ -821,6 +885,8 @@ def normal_linear_chance_margin(
     )
 
 
+@_equation("EQ-REL-CHANCE-NORMAL-001")
+@_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
 def normal_linear_violation_probability(
     x: Sequence[float], mean: Sequence[float], covariance: Matrix, bound: float
 ) -> float:
@@ -862,6 +928,8 @@ def normal_linear_violation_probability(
     return standard_normal_cdf(-slack / spread)
 
 
+@_equation("EQ-REL-CHANCE-FREE-001")
+@_source("REF-NEMIROVSKI-SHAPIRO-2006", where=None, relation="background")
 def distribution_free_chance_margin(
     x: Sequence[float],
     mean: Sequence[float],

@@ -19,12 +19,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.systems._shared import clip as _clip
 from uncertis.engineering.systems.markov import MarkovReliabilityModel
 from uncertis.engineering.systems.semi_markov import SemiMarkovReliabilityModel
 from uncertis.engineering.systems.system import SystemModel
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(t: object) -> float:
     """Return a validated non-negative finite time.
 
@@ -73,6 +80,11 @@ class MarkovComponent:
         default_factory=dict, init=False, repr=False, compare=False
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the wrapped model and the tolerance.
 
@@ -95,6 +107,7 @@ class MarkovComponent:
             raise ValueError("tolerance must lie in (0, 1e-3]")
 
     @property
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def last_error_bound(self) -> float:
         """Return the largest truncation bound seen so far (absolute).
 
@@ -104,6 +117,11 @@ class MarkovComponent:
         """
         return max(self._errors.values(), default=0.0)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _record(self, key: str, value: object) -> float:
         """Store the error bound of a bounded value and return its value.
 
@@ -116,6 +134,13 @@ class MarkovComponent:
         self._errors[key] = max(self._errors.get(key, 0.0), bound)
         return _clip(float(value))  # type: ignore[arg-type]
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 8.5.2",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return ``P(no subsystem failure in [0, t])``.
 
@@ -137,6 +162,13 @@ class MarkovComponent:
             "reliability", self.model.reliability(time, tolerance=self.tolerance)
         )
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 8.5.2",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return ``1 - reliability(t)`` computed without cancellation.
 
@@ -158,6 +190,8 @@ class MarkovComponent:
             "unreliability", self.model.unreliability(time, tolerance=self.tolerance)
         )
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``P(subsystem up at t)``.
 
@@ -179,6 +213,8 @@ class MarkovComponent:
             "availability", self.model.availability(time, tolerance=self.tolerance)
         )
 
+    @_equation("EQ-SYS-MKV-001")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``1 - availability(t)`` computed without cancellation.
 
@@ -223,6 +259,11 @@ class SubsystemComponent:
 
     system: SystemModel
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the wrapped subsystem.
 
@@ -237,6 +278,13 @@ class SubsystemComponent:
         if not isinstance(self.system, SystemModel):
             raise TypeError("system must be a SystemModel")
 
+    @_equation("EQ-SYS-ADAPT-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return the subsystem's exact mission reliability.
 
@@ -255,6 +303,13 @@ class SubsystemComponent:
         """
         return self.system.reliability(_require_time(t))
 
+    @_equation("EQ-SYS-ADAPT-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return the subsystem's exact mission unreliability.
 
@@ -273,6 +328,13 @@ class SubsystemComponent:
         """
         return self.system.unreliability(_require_time(t))
 
+    @_equation("EQ-SYS-ADAPT-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def availability(self, t: float) -> float:
         """Return the subsystem's exact point availability.
 
@@ -291,6 +353,13 @@ class SubsystemComponent:
         """
         return self.system.availability(_require_time(t))
 
+    @_equation("EQ-SYS-ADAPT-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
     def unavailability(self, t: float) -> float:
         """Return the subsystem's exact point unavailability.
 
@@ -342,6 +411,11 @@ class SemiMarkovComponent:
         default_factory=dict, init=False, repr=False, compare=False
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the wrapped model and the step count.
 
@@ -363,6 +437,7 @@ class SemiMarkovComponent:
             raise ValueError("steps must lie in [2, 20000]")
 
     @property
+    @_equation("EQ-PROC-SMP-003")
     def last_error_estimate(self) -> float:
         """Return the largest renewal-solver error estimate seen so far.
 
@@ -372,6 +447,8 @@ class SemiMarkovComponent:
         """
         return max(self._errors.values(), default=0.0)
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def _measure(self, key: str, t: float) -> float:
         """Evaluate one measure at ``t`` with caching and error bookkeeping.
 
@@ -390,6 +467,8 @@ class SemiMarkovComponent:
         self._cache[(key, time)] = value
         return value
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def reliability(self, t: float) -> float:
         """Return ``P(no subsystem failure in [0, t])``.
 
@@ -408,6 +487,8 @@ class SemiMarkovComponent:
         """
         return self._measure("reliability", t)
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def unreliability(self, t: float) -> float:
         """Return ``1 - reliability(t)`` solved directly.
 
@@ -426,6 +507,8 @@ class SemiMarkovComponent:
         """
         return self._measure("unreliability", t)
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def availability(self, t: float) -> float:
         """Return ``P(subsystem up at t)``.
 
@@ -444,6 +527,8 @@ class SemiMarkovComponent:
         """
         return self._measure("availability", t)
 
+    @_equation("EQ-SYS-SMP-001")
+    @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``1 - availability(t)`` solved directly.
 

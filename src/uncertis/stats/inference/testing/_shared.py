@@ -7,7 +7,12 @@ from collections import Counter
 from collections.abc import Iterable
 from numbers import Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 
+
+@_equation("EQ-INF-DIST-NCT-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` by Newton's method.
 
@@ -55,6 +60,7 @@ def gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-INF-GOF-AD-001")
 def require_statistic(statistic: object) -> float:
     """Validate a real, non-NaN statistic argument.
 
@@ -80,6 +86,7 @@ def require_statistic(statistic: object) -> float:
     return value
 
 
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 6", relation="background")
 def tie_sum(values: Iterable[float]) -> float:
     """Return ``sum (t^3 - t)`` over groups of equal values.
 

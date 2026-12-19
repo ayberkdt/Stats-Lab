@@ -71,6 +71,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import _STRICT_KINKS
 from uncertis.numerics.autodiff.forward import Dual, _first_order, _new, _point, _primal
@@ -121,6 +123,7 @@ class DerivativeProduct:
     function_evaluations: int
     backward_sweeps: int
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __post_init__(self) -> None:
         """Reject an unknown product kind.
 
@@ -135,6 +138,7 @@ class DerivativeProduct:
             raise ValueError(f"kind must be one of {_KINDS}, got {self.kind!r}")
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _real_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Validate a finite real sequence (``direction`` or ``cotangent``).
 
@@ -153,6 +157,17 @@ def _real_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-AD-PROD-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and p. 37",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the one-seed forward evaluation of a primal and its "
+        "Jacobian-vector product."
+    ),
+)
 def jacobian_vector_product(
     function: Callable[[tuple[Dual, ...]], Sequence[float | Dual]],
     x: Sequence[float],
@@ -208,6 +223,18 @@ def jacobian_vector_product(
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the reverse weighted-output derivative and accumulation through "
+        "the recorded operations."
+    ),
+)
 def value_and_vjp(
     function: Callable[[tuple[ReverseVariable, ...]], Sequence[object]],
     x: Sequence[float],
@@ -271,6 +298,15 @@ def value_and_vjp(
     )
 
 
+@_equation("EQ-AD-FOR-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 5.3, Table 5.6 and Eq. (5.12)",
+    review="equation_read",
+    relation="background",
+    note="Gives the tangent of a reverse adjoint for a Hessian-vector product.",
+)
+@_source("REF-PEARLMUTTER-1994", where=None, relation="background")
 def value_and_hvp(
     function: Callable[[tuple[ReverseVariable, ...]], object],
     x: Sequence[float],
@@ -333,6 +369,18 @@ def value_and_hvp(
     )
 
 
+@_equation("EQ-AD-PROD-002")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Chapter 14",
+    review="pending",
+    relation="background",
+    note=(
+        "The chapter concerns nonsmooth differentiation. No passage was"
+        " accessible that supported raising Python exceptions for both of"
+        " these kinks."
+    ),
+)
 @contextmanager
 def strict_kinks() -> Iterator[None]:
     """Make ``abs`` at 0 and ``hypot`` at the origin raise instead of return 0.

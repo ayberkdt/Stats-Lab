@@ -26,6 +26,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.assimilation.enkf import Ensemble, _mean
 
@@ -54,6 +56,7 @@ class Relaxation:
     method: str
     factor: float
 
+    @_source("REF-WHITAKER-HAMILL-2012", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the method and the factor.
 
@@ -71,6 +74,10 @@ class Relaxation:
         value = _factor(self.factor)
         object.__setattr__(self, "factor", value)
 
+    @_equation("EQ-DA-RELAX-001")
+    @_equation("EQ-DA-RELAX-002")
+    @_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
+    @_source("REF-ZHANG-SNYDER-SUN-2004", where="Equation 5", relation="background")
     def apply(self, forecast: Ensemble, analysis: Ensemble) -> Ensemble:
         """Relax an analysis ensemble towards its forecast.
 
@@ -96,6 +103,7 @@ class Relaxation:
         return relax_to_prior_spread(forecast, analysis, self.factor)
 
 
+@_source("REF-WHITAKER-HAMILL-2012", where=None, relation="background")
 def _factor(value: float) -> float:
     """Validate a relaxation factor in ``[0, 1]``.
 
@@ -112,6 +120,7 @@ def _factor(value: float) -> float:
     return alpha
 
 
+@_source("REF-WHITAKER-HAMILL-2012", where=None, relation="background")
 def _check_pair(forecast: Ensemble, analysis: Ensemble) -> None:
     """Require two ensembles of the same size and dimension.
 
@@ -128,6 +137,8 @@ def _check_pair(forecast: Ensemble, analysis: Ensemble) -> None:
         raise ValueError("forecast and analysis ensembles must have the same shape")
 
 
+@_equation("EQ-DA-RELAX-001")
+@_source("REF-ZHANG-SNYDER-SUN-2004", where="Equation 5", relation="background")
 def relax_to_prior_perturbations(
     forecast: Ensemble, analysis: Ensemble, factor: float
 ) -> Ensemble:
@@ -174,6 +185,8 @@ def relax_to_prior_perturbations(
     )
 
 
+@_equation("EQ-DA-RELAX-002")
+@_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
 def _spread_factors(
     forecast: Ensemble, analysis: Ensemble, alpha: float
 ) -> list[float]:
@@ -205,6 +218,8 @@ def _spread_factors(
     return factors
 
 
+@_equation("EQ-DA-RELAX-002")
+@_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
 def relax_to_prior_spread(
     forecast: Ensemble, analysis: Ensemble, factor: float
 ) -> Ensemble:

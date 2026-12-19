@@ -31,6 +31,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.engineering.cost import (
     CostRiskResult,
@@ -46,6 +48,11 @@ from uncertis.uq.modeling import RandomInput
 from uncertis.workflow.study import UQStudy
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Return a validated positive finite real.
 
@@ -65,6 +72,11 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative(value: object, *, name: str) -> float:
     """Return a validated non-negative finite real.
 
@@ -235,6 +247,11 @@ class MissionAssessment:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         system: SystemModel,
@@ -287,6 +304,11 @@ class MissionAssessment:
         self._compute_mttf = bool(compute_mttf)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def name(self) -> str:
         """Return the mission label.
 
@@ -298,6 +320,7 @@ class MissionAssessment:
         return self._name
 
     @property
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def system(self) -> SystemModel:
         """Return the mission system model.
 
@@ -308,6 +331,7 @@ class MissionAssessment:
         return self._system
 
     @property
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def mission_time(self) -> float:
         """Return the mission duration ``T``.
 
@@ -318,6 +342,7 @@ class MissionAssessment:
         return self._time
 
     @property
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def root_seed(self) -> int:
         """Return the root seed.
 
@@ -327,6 +352,20 @@ class MissionAssessment:
         """
         return self._root.seed
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Sections 4.1 and 4.2, Eqs. (4.1)–(4.2)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, *, cut_set_limit: int = 100_000) -> MissionReliability:
         """Return exact mission reliability measures (no sampling).
 
@@ -358,6 +397,10 @@ class MissionAssessment:
             single_points_of_failure=singles,
         )
 
+    @_equation("EQ-SYS-IMP-001")
+    @_equation("EQ-SYS-IMP-002")
+    @_source("REF-BIRNBAUM-1969", where=None, relation="background")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def importance(self) -> tuple[ImportanceMeasures, ...]:
         """Return importance measures sorted by Birnbaum importance.
 
@@ -376,6 +419,11 @@ class MissionAssessment:
             sorted(table.values(), key=lambda m: (-m.birnbaum, m.component))
         )
 
+    @_equation("EQ-SENS-FIRST-001")
+    @_equation("EQ-SENS-TOTAL-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def uncertainty(
         self,
         samples: int = 2048,
@@ -451,6 +499,11 @@ class MissionAssessment:
             evaluations=study.total_evaluations,
         )
 
+    @_equation("EQ-WF-MISSION-001")
+    @_equation("EQ-WF-MISSION-002")
+    @_equation("EQ-WF-MISSION-003")
+    @_source("REF-NASA-CEH-2015", where=None, relation="background")
+    @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
     def cost(
         self,
         *,
@@ -516,6 +569,8 @@ class MissionAssessment:
             cost_risk=risk_result,
         )
 
+    @_equation("EQ-WF-MISSION-001")
+    @_source("REF-NASA-RMH-2011", where=None, relation="background")
     def register(self) -> RiskRegister:
         """Return the project risk register with the mission-loss risk added.
 
@@ -544,6 +599,7 @@ class MissionAssessment:
         )
         return RiskRegister(tuple(risks))
 
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def run(self, *, samples: int = 2048, sensitivity_samples: int = 512) -> (
         MissionAssessmentResult
     ):
@@ -575,6 +631,7 @@ class MissionAssessment:
             root_seed=self._root.seed,
         )
 
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def report(self, result: MissionAssessmentResult | None = None) -> str:
         """Return a Markdown report of a mission assessment.
 
@@ -592,6 +649,11 @@ class MissionAssessment:
         return render_mission_report(outcome)
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _fmt(value: float | None, digits: int = 6) -> str:
     """Format a number compactly for a report table.
 
@@ -606,6 +668,17 @@ def _fmt(value: float | None, digits: int = 6) -> str:
     return f"{value:.{max(digits - 2, 2)}e}"
 
 
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide discusses PRA analysis and reporting, but no source passage "
+        "specifies the Markdown renderer, field schema or presentation rules "
+        "used here."
+    ),
+)
 def render_mission_report(result: MissionAssessmentResult) -> str:
     """Render a :class:`MissionAssessmentResult` as Markdown.
 

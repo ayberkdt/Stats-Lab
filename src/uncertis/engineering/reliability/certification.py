@@ -49,6 +49,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least_one as _positive_integer
 from uncertis.core._checks import open_level as _open_level
 from uncertis.core.validation import require_finite_real
@@ -160,6 +162,11 @@ class MovingParticlesCertification:
     expected_calls: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _closed_probability(value: float, *, name: str) -> float:
     """Return a finite probability in ``[0, 1]``.
 
@@ -177,6 +184,11 @@ def _closed_probability(value: float, *, name: str) -> float:
     return level
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_rule(rule: str) -> str:
     """Return a known certification rule name.
 
@@ -192,6 +204,11 @@ def _check_rule(rule: str) -> str:
     return rule
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _largest_true(predicate: Callable[[int], bool], low: int, high: int) -> int:
     """Return the largest ``k`` in ``[low, high)`` with ``predicate(k)`` true.
 
@@ -212,6 +229,11 @@ def _largest_true(predicate: Callable[[int], bool], low: int, high: int) -> int:
     return low
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _first_true(predicate: Callable[[int], bool], guess: int, *, limit: int) -> int:
     """Return the smallest ``n >= 1`` with ``predicate(n)`` true.
 
@@ -248,6 +270,8 @@ def _first_true(predicate: Callable[[int], bool], guess: int, *, limit: int) -> 
     return high
 
 
+@_equation("EQ-REL-CERT-001")
+@_source("REF-ROSS-2019", where="Section 8.3", relation="background")
 def certification_margin(
     size: int, risk: float, false_certification: float = 0.05
 ) -> float:
@@ -285,6 +309,9 @@ def certification_margin(
     return z * math.sqrt(alpha * (1.0 - alpha) / n)
 
 
+@_equation("EQ-REL-CERT-001")
+@_equation("EQ-REL-CERT-002")
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
 def _certifies(size: int, count: int, alpha: float, beta: float, rule: str) -> bool:
     """Return whether ``count`` failures in ``size`` runs certify.
 
@@ -307,6 +334,9 @@ def _certifies(size: int, count: int, alpha: float, beta: float, rule: str) -> b
     return float(Binomial(size, alpha).cdf(count)) <= beta
 
 
+@_equation("EQ-REL-CERT-001")
+@_equation("EQ-REL-CERT-002")
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
 def _max_failures(size: int, alpha: float, beta: float, rule: str) -> int:
     """Return the largest failure count ``k_n`` that certifies (``-1`` if none).
 
@@ -336,6 +366,29 @@ def _max_failures(size: int, alpha: float, beta: float, rule: str) -> int:
     return _largest_true(lambda k: float(law.cdf(k)) <= beta, 0, size)
 
 
+@_equation("EQ-REL-CERT-001")
+@_equation("EQ-REL-CERT-002")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5) and p. 407, item (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the exact binomial limit used as a certification rule. "
+        "Probability of passing that rule under another rate is a separate "
+        "calculation."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eq. (8.17.5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the integer-shape beta identity for the binomial tail. The "
+        "certification threshold and its power calculation are local."
+    ),
+)
 def certification_probability(
     size: int,
     failure_probability: float,
@@ -385,6 +438,27 @@ def certification_probability(
     return CertificationProbability(n, p_f, alpha, beta, rule, k, probability)
 
 
+@_equation("EQ-REL-CERT-002")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5) and p. 407, item (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the binomial inversion used inside the search. The "
+        "implementation solves for a target probability of certifying."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Eq. (8.17.5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the binomial tail used at each candidate sample size. Searching "
+        "for the first acceptable design is outside the identity."
+    ),
+)
 def certification_sample_size(
     failure_probability: float,
     risk: float,
@@ -543,6 +617,9 @@ def certification_sample_size(
     )
 
 
+@_equation("EQ-REL-CERT-003")
+@_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
+@_source("REF-WALTER-2015", where=None, relation="background")
 def moving_particles_certification_probability(
     particles: int,
     failure_probability: float,

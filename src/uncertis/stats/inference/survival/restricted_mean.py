@@ -18,6 +18,8 @@ import math
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.inference.survival.data import SurvivalData
 from uncertis.stats.inference.survival.nonparametric import (
     RestrictedMeanSurvival,
@@ -70,6 +72,9 @@ class RestrictedMeanComparison:
     confidence: float
 
 
+@_equation("EQ-SURV-RMST-001")
+@_source("REF-GREENWOOD-1926", where=None, relation="background")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
 def restricted_mean_survival(
     data: SurvivalData, tau: float, *, confidence: float = 0.95
 ) -> RestrictedMeanSurvival:
@@ -105,6 +110,19 @@ def restricted_mean_survival(
     return kaplan_meier(data, confidence=confidence).restricted_mean(tau)
 
 
+@_equation("EQ-SURV-RMST-001")
+@_equation("EQ-SURV-RMST-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No source passage in the cited testing and estimation chapters was "
+        "located for censored restricted-mean survival time inference."
+    ),
+)
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
 def compare_restricted_means(
     first: SurvivalData,
     second: SurvivalData,

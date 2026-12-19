@@ -40,6 +40,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg import (
     ComposedOperator,
@@ -78,6 +80,11 @@ from uncertis.numerics.optimize.convex.proximal import (
 _FROBENIUS_LIMIT = 250_000
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Return ``values`` as a finite float tuple of the given length.
 
@@ -111,6 +118,11 @@ def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _nonnegative(value: float, name: str) -> float:
     """Return a finite non-negative scalar.
 
@@ -135,6 +147,11 @@ def _nonnegative(value: float, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a finite strictly positive scalar.
 
@@ -172,6 +189,7 @@ class _Misfit:
 
     __slots__ = ("_cache", "_noise", "operator", "data")
 
+    @_equation("EQ-INV-SPARSE-001")
     def __init__(self, operator: LinearOperator, data: Vector, noise: object) -> None:
         """Store the (counted) operator, the data and the covariance factor.
 
@@ -198,6 +216,7 @@ class _Misfit:
         self._noise = noise
         self._cache: tuple[Vector, Vector, Vector, Vector, LinearOperator] | None = None
 
+    @_equation("EQ-INV-SPARSE-001")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``W v`` (the identity without a covariance factor).
 
@@ -209,6 +228,7 @@ class _Misfit:
             return tuple(vector)
         return self._noise.whiten(vector)  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-INV-SPARSE-001")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``W' v``.
 
@@ -220,6 +240,7 @@ class _Misfit:
             return tuple(vector)
         return self._noise.whiten_transpose(vector)  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-INV-SPARSE-001")
     def whitening_operator(self) -> LinearOperator:
         """Return ``W`` as an operator.
 
@@ -231,6 +252,7 @@ class _Misfit:
             return IdentityOperator(self.operator.shape[0])
         return self._noise.whitening_operator()  # type: ignore[attr-defined, no-any-return]
 
+    @_equation("EQ-INV-SPARSE-001")
     def _evaluate(self, point: Vector) -> tuple[Vector, Vector]:
         """Return ``(A x - y, W (A x - y))`` with a one-entry cache.
 
@@ -255,6 +277,7 @@ class _Misfit:
         self._cache = (point, residual, whitened, self.data, self.operator)
         return residual, whitened
 
+    @_equation("EQ-INV-SPARSE-001")
     def residual(self, point: Vector) -> Vector:
         """Return the raw residual ``A x - y``.
 
@@ -264,6 +287,7 @@ class _Misfit:
         """
         return self._evaluate(point)[0]
 
+    @_equation("EQ-INV-SPARSE-001")
     def value(self, point: Vector) -> float:
         """Return ``1/2 ||W (A x - y)||^2``.
 
@@ -274,6 +298,7 @@ class _Misfit:
         whitened = self._evaluate(point)[1]
         return 0.5 * math.fsum(a * a for a in whitened)
 
+    @_equation("EQ-INV-SPARSE-001")
     def gradient(self, point: Vector) -> Vector:
         """Return ``A' W' W (A x - y)``.
 
@@ -285,6 +310,8 @@ class _Misfit:
         return tuple(self.operator.rmatvec(self.whiten_transpose(whitened)))
 
 
+@_equation("EQ-INV-SPARSE-002")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 def lasso_zero_threshold(
     operator: LinearOperator,
     data: Sequence[float],
@@ -387,6 +414,7 @@ class L1Result:
     method: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -397,6 +425,7 @@ class L1Result:
         return self.solution
 
 
+@_equation("EQ-INV-SPARSE-001")
 def _bounds_pair(
     bounds: tuple[object, object] | None, n: int, nonnegative: bool
 ) -> tuple[Vector | None, Vector | None]:
@@ -444,6 +473,11 @@ def _bounds_pair(
     return (tuple(lower) if has_lower else None, tuple(upper) if has_upper else None)
 
 
+@_equation("EQ-INV-SPARSE-001")
+@_equation("EQ-INV-SPARSE-002")
+@_equation("EQ-INV-SPARSE-006")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
 def l1_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -637,6 +671,7 @@ def l1_regularized_least_squares(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SPARSE-003")
 def _default_components(gradient: LinearOperator) -> int:
     """Return 2 for a grid gradient and 1 for any other difference operator.
 
@@ -653,6 +688,7 @@ def _default_components(gradient: LinearOperator) -> int:
     return 2 if isinstance(gradient, GridGradientOperator) else 1
 
 
+@_equation("EQ-INV-SPARSE-003")
 def _point_weights(weights: Sequence[float] | None, points: int) -> Vector:
     """Return per-point weights (default one).
 
@@ -678,6 +714,7 @@ def _point_weights(weights: Sequence[float] | None, points: int) -> Vector:
     return result
 
 
+@_equation("EQ-INV-SPARSE-003")
 def _tv_of_gradient(
     values: Sequence[float],
     components: int,
@@ -710,6 +747,8 @@ def _tv_of_gradient(
     return math.fsum(total)
 
 
+@_equation("EQ-INV-SPARSE-003")
+@_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
 def total_variation_value(
     values: Sequence[float],
     gradient: LinearOperator | None = None,
@@ -765,6 +804,17 @@ def total_variation_value(
     return _tv_of_gradient(d.matvec(x), c, w, isotropic)
 
 
+@_equation("EQ-INV-SPARSE-008")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Corollary 2.4.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Expresses the spectral norm as the largest singular value and the "
+        "squared Frobenius norm as their sum of squares."
+    ),
+)
 def frobenius_norm_bound(
     operator: LinearOperator, *, max_entries: int = _FROBENIUS_LIMIT
 ) -> float:
@@ -792,6 +842,8 @@ def frobenius_norm_bound(
     return math.sqrt(math.fsum(a * a for row in matrix for a in row))
 
 
+@_equation("EQ-INV-SPARSE-008")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
 def _gradient_bound(gradient: LinearOperator) -> float | None:
     """Return a closed-form bound ``||D||_2 <= b`` for the known stencils.
 
@@ -872,6 +924,7 @@ class TotalVariationResult:
     stop_reason: str
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def estimate(self) -> Vector:
         """Return ``solution`` (the name used by the other inverse results).
 
@@ -892,6 +945,7 @@ class _TVProxies:
 
     __slots__ = ("alpha", "components", "isotropic", "radius", "weights")
 
+    @_equation("EQ-INV-SPARSE-003")
     def __init__(
         self, alpha: float, components: int, weights: Vector, isotropic: bool
     ) -> None:
@@ -913,6 +967,7 @@ class _TVProxies:
         self.weights = weights
         self.radius = tuple(alpha * wi for wi in weights)
 
+    @_equation("EQ-INV-SPARSE-004")
     def project_dual(self, vector: Sequence[float]) -> Vector:
         """Project onto the dual ball ``|p_i| <= alpha w_i`` (conjugate prox).
 
@@ -926,6 +981,7 @@ class _TVProxies:
             )
         return project_linf_ball(vector, self.radius * self.components)
 
+    @_equation("EQ-INV-SPARSE-005")
     def prox_norm(self, vector: Sequence[float], step: float) -> Vector:
         """Return the prox of ``step alpha sum w_i |.|``.
 
@@ -959,6 +1015,7 @@ class _AdmmXUpdate:
 
     __slots__ = ("data", "failures", "forward", "gradient", "iterations", "tolerance")
 
+    @_equation("EQ-INV-SPARSE-005")
     def __init__(
         self,
         forward: LinearOperator,
@@ -985,6 +1042,7 @@ class _AdmmXUpdate:
         self.iterations = 0
         self.failures = 0
 
+    @_equation("EQ-INV-SPARSE-005")
     def __call__(self, v: Vector, rho: float, x_old: Vector) -> Vector:
         """Solve the x-subproblem for the penalty ``rho``.
 
@@ -1008,6 +1066,13 @@ class _AdmmXUpdate:
         return fit.solution
 
 
+@_equation("EQ-INV-SPARSE-003")
+@_equation("EQ-INV-SPARSE-004")
+@_equation("EQ-INV-SPARSE-005")
+@_equation("EQ-INV-SPARSE-008")
+@_source("REF-BOYD-ETAL-2011", where=None, relation="background")
+@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
 def total_variation_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],

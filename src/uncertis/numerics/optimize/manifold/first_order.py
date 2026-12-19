@@ -56,6 +56,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, symmetric_eigen
@@ -143,6 +145,7 @@ class RiemannianResult:
     gradient_norm_history: tuple[float, ...]
     message: str
 
+    @_equation("EQ-OPT-RIEM-005")
     def as_optimization_result(self) -> OptimizationResult:
         """Return the common :class:`OptimizationResult` view.
 
@@ -189,6 +192,11 @@ class GradientCheck:
     relative_error: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_count(value: object, name: str) -> int:
     """Validate a positive integer.
 
@@ -202,6 +210,7 @@ def _positive_count(value: object, name: str) -> int:
     return value
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _scale(a: float, v: Sequence[float]) -> Vector:
     """Return ``a v``.
 
@@ -212,6 +221,7 @@ def _scale(a: float, v: Sequence[float]) -> Vector:
     return tuple(a * c for c in v)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _combine(a: float, u: Sequence[float], b: float, v: Sequence[float]) -> Vector:
     """Return ``a u + b v``.
 
@@ -222,6 +232,7 @@ def _combine(a: float, u: Sequence[float], b: float, v: Sequence[float]) -> Vect
     return tuple(a * p + b * q for p, q in zip(u, v, strict=True))
 
 
+@_equation("EQ-OPT-RIEM-005")
 def _has_hidden_metric(manifold: object) -> bool:
     """Return whether a product hides a component metric that it does not combine.
 
@@ -249,6 +260,7 @@ def _has_hidden_metric(manifold: object) -> bool:
     return False
 
 
+@_equation("EQ-OPT-RIEM-005")
 def _gradient_of(
     manifold: Manifold, gradient: EuclideanGradient, x: Vector
 ) -> tuple[Vector, float] | None:
@@ -331,6 +343,8 @@ class _Search:
     nonfinite_values: int
 
 
+@_equation("EQ-OPT-RIEM-005")
+@_equation("EQ-OPT-RIEM-006")
 def _armijo(
     manifold: Manifold,
     objective: Objective,
@@ -405,6 +419,8 @@ def _armijo(
     return _Search(None, evaluations, retractions, errors, nonfinite)
 
 
+@_equation("EQ-OPT-RIEM-005")
+@_equation("EQ-OPT-RIEM-006")
 def _run(
     manifold: Manifold,
     objective: Objective,
@@ -588,6 +604,17 @@ def _run(
     )
 
 
+@_equation("EQ-OPT-RIEM-005")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 3.1, Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Armijo sufficient-decrease backtracking. The Riemannian "
+        "direction and retraction are separately sourced."
+    ),
+)
 def riemannian_steepest_descent(
     manifold: Manifold,
     objective: Objective,
@@ -663,6 +690,17 @@ def riemannian_steepest_descent(
     )
 
 
+@_equation("EQ-OPT-RIEM-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Chapter 5, pp. 120-129",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Euclidean nonlinear conjugate-gradient updates. Retraction, "
+        "tangent-space transport and the manifold formulation are separate."
+    ),
+)
 def riemannian_conjugate_gradient(
     manifold: Manifold,
     objective: Objective,
@@ -753,6 +791,11 @@ def riemannian_conjugate_gradient(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _options(
     gradient_tolerance: float,
     step_tolerance: float,
@@ -794,6 +837,7 @@ def _options(
     )
 
 
+@_equation("EQ-OPT-RIEM-007")
 def check_gradient(
     manifold: Manifold,
     objective: Objective,
@@ -862,6 +906,7 @@ def check_gradient(
     )
 
 
+@_equation("EQ-OPT-RIEM-008")
 def riemannian_hessian_eigenvalues(
     manifold: HessianManifold,
     x: Sequence[float],

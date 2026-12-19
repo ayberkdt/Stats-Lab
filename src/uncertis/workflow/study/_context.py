@@ -16,12 +16,15 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.reliability import FORMResult
 from uncertis.engineering.risk import ReturnLevel
 from uncertis.measurement.design import Condition
 from uncertis.stats.descriptive import ExceedanceCounter, P2Quantile, RunningMoments
 
 
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _orient_return_level(level: ReturnLevel, sign: float) -> ReturnLevel:
     """Map a return level of ``sign * Y`` back to QoI units.
 
@@ -42,6 +45,11 @@ def _orient_return_level(level: ReturnLevel, sign: float) -> ReturnLevel:
     )
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _format_settings(settings: Mapping[str, object]) -> str:
     """Render stage settings as ``name=value`` pairs.
 
@@ -61,6 +69,7 @@ def _format_settings(settings: Mapping[str, object]) -> str:
     return "; ".join(parts)
 
 
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def _converged_text(result: FORMResult) -> str:
     """Return ``"yes"`` or ``"no (<termination reason>)"`` for a FORM search.
 
@@ -71,6 +80,11 @@ def _converged_text(result: FORMResult) -> str:
     return "yes" if result.converged else f"no ({result.message})"
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _format_condition(condition: Condition) -> str:
     """Render a condition mapping as ``name=value`` pairs.
 
@@ -83,6 +97,11 @@ def _format_condition(condition: Condition) -> str:
     return ", ".join(f"{name}={value:g}" for name, value in condition.items())
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sized(value: object) -> Sequence[Any]:
     """Return ``value`` if it is a list or tuple, else an empty tuple.
 
@@ -96,6 +115,11 @@ def _sized(value: object) -> Sequence[Any]:
     return value if isinstance(value, tuple | list) else ()
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _setting_value(value: object) -> object:
     """Return a compact, JSON-safe description of one stage argument.
 
@@ -149,6 +173,7 @@ class _Accumulators:
 
     """
 
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def __init__(
         self, levels: tuple[float, ...], event: Callable[[float], bool] | None
     ) -> None:
@@ -164,6 +189,7 @@ class _Accumulators:
         self.counter = None if event is None else ExceedanceCounter()
 
     @property
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def count(self) -> int:
         """Return the number of pushed outputs.
 
@@ -173,6 +199,9 @@ class _Accumulators:
         """
         return self.moments.count
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def push(self, value: float) -> None:
         """Push one model output into every accumulator.
 
@@ -187,6 +216,9 @@ class _Accumulators:
         if self.counter is not None and self.event is not None:
             self.counter.push(self.event(value))
 
+    @_equation("EQ-MC-PROB-001")
+    @_equation("EQ-STAT-STREAM-007")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
     def relative_error(self) -> float:
         """Return the relative standard error of the controlled estimate.
 
@@ -214,6 +246,8 @@ class _Accumulators:
             p = (counter.events + 0.5) / (counter.trials + 1.0)
         return math.sqrt((1.0 - p) / (counter.trials * p))
 
+    @_equation("EQ-STAT-STREAM-005")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
     def quantiles(self) -> tuple[tuple[float, float], ...]:
         """Return ``(level, P² estimate)`` pairs.
 

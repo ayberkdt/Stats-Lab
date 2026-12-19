@@ -27,6 +27,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -75,6 +77,11 @@ class DiscrepancyEstimate:
     truncated: bool
 
 
+@_equation("EQ-VAL-ASME-001")
+@_equation("EQ-VAL-DISC-002")
+@_source("REF-ASME-VV20-2009", where=None, relation="background")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
 def estimate_discrepancy(
     evidence: ValidationAssessment | Sequence[AsmeComparison],
     *,
@@ -176,6 +183,8 @@ class DiscrepancyAtCondition:
     rule: str
 
     @property
+    @_equation("EQ-VAL-DISC-001")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def variance(self) -> float:
         """Return ``sigma_delta(x)^2``.
 
@@ -225,6 +234,7 @@ class DiscrepancyExtrapolation:
     growth_rate: float
     distance_threshold: float = 0.25
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the rule's inputs.
 
@@ -249,6 +259,9 @@ class DiscrepancyExtrapolation:
             ),
         )
 
+    @_equation("EQ-VAL-DISC-001")
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def at(self, condition: Mapping[str, float]) -> DiscrepancyAtCondition:
         """Evaluate the extrapolated discrepancy at one condition.
 
@@ -338,6 +351,8 @@ class ComponentPrediction:
     parametric_samples: tuple[float, ...] = field(repr=False)
     combined_samples: tuple[float, ...] = field(repr=False)
 
+    @_equation("EQ-VAL-PRED-001")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def variance_shares(self) -> Mapping[str, float]:
         """Return each budget variance as a fraction of their sum.
 
@@ -358,6 +373,7 @@ class ComponentPrediction:
             {name: value / total for name, value in self.variance_budget.items()}
         )
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def uncertainty_sources(self) -> str:
         """Return a sentence naming what the combined interval includes.
 
@@ -383,6 +399,7 @@ class ComponentPrediction:
             text += "; excludes " + "; ".join(self.excluded)
         return text
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def to_prediction_statement(self) -> PredictionStatement:
         """Return the combined interval as a credibility prediction statement.
 
@@ -404,6 +421,7 @@ class ComponentPrediction:
             None if self.discrepancy is None else self.discrepancy.domain_check,
         )
 
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def summary(self) -> str:
         """Return a multi-line report with one line per component.
 
@@ -461,6 +479,34 @@ class ComponentPrediction:
         return "\n".join(lines)
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_equation("EQ-VAL-DISC-001")
+@_equation("EQ-VAL-PRED-001")
+@_equation("EQ-VAL-PRED-002")
+@_equation("EQ-VV-UNUM-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the interpolation used in empirical interval endpoints. The "
+        "parametric, numerical and model-form decomposition is outside the "
+        "article."
+    ),
+)
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 4.3.7 and 6.2, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports rectangular conversion of a bound and expanded uncertainty; "
+        "separate model-form treatment is local."
+    ),
+)
+@_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
+@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
 def predict_with_uncertainty_components(
     quantity: str,
     condition: Mapping[str, float],

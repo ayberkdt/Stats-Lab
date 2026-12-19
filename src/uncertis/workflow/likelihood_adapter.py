@@ -68,6 +68,8 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement import (
     CrossChannelNoiseStage,
     HeteroscedasticNoiseStage,
@@ -112,6 +114,7 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 _FD = 1e-4
 
 
+@_equation("EQ-WF-CHAININV-002")
 def _refuse(chain: MeasurementChain) -> None:
     """Refuse a chain whose likelihood cannot be a fixed Gaussian model.
 
@@ -144,6 +147,8 @@ def _refuse(chain: MeasurementChain) -> None:
             )
 
 
+@_equation("EQ-WF-CHAININV-001")
+@_equation("EQ-WF-CHAININV-002")
 def _dense_noise(chain: MeasurementChain, n_values: int) -> Matrix:
     """Return the dense noise covariance of a chain's record.
 
@@ -181,6 +186,7 @@ def _dense_noise(chain: MeasurementChain, n_values: int) -> Matrix:
     )
 
 
+@_equation("EQ-WF-CHAININV-002")
 def _diagonal(matrix: Matrix) -> Vector | None:
     """Return the diagonal of a matrix, or ``None`` if it has off-diagonals.
 
@@ -200,6 +206,7 @@ def _diagonal(matrix: Matrix) -> Vector | None:
     return tuple(matrix[i][i] for i in range(n))
 
 
+@_equation("EQ-WF-CHAININV-002")
 def _prior_arguments(
     prior_mean: Sequence[float], prior_sd: Sequence[float]
 ) -> tuple[Vector, Vector]:
@@ -238,6 +245,7 @@ class LikelihoodAdapter:
 
     """
 
+    @_equation("EQ-WF-CHAININV-002")
     def __init__(
         self,
         build: ChainBuilder,
@@ -292,6 +300,7 @@ class LikelihoodAdapter:
                 )
 
     @property
+    @_equation("EQ-WF-CHAININV-002")
     def forward(self) -> ChainForwardModel:
         """Return the forward model shared by both sides.
 
@@ -305,6 +314,7 @@ class LikelihoodAdapter:
         return self._forward
 
     @property
+    @_equation("EQ-WF-CHAININV-002")
     def noise_matrix(self) -> Matrix:
         """Return the dense noise covariance ``Gamma`` of the record.
 
@@ -318,6 +328,7 @@ class LikelihoodAdapter:
         return self._noise
 
     @property
+    @_equation("EQ-WF-CHAININV-002")
     def prior_mean(self) -> Vector:
         """Return the prior mean of ``theta``.
 
@@ -331,6 +342,7 @@ class LikelihoodAdapter:
         return self._mean
 
     @property
+    @_equation("EQ-WF-CHAININV-002")
     def prior_covariance(self) -> Matrix:
         """Return the prior covariance ``diag(t^2)``.
 
@@ -347,6 +359,8 @@ class LikelihoodAdapter:
             for i in range(n)
         )
 
+    @_equation("EQ-WF-CHAININV-001")
+    @_equation("EQ-WF-CHAININV-002")
     def jacobian(self, theta: Sequence[float] | None = None) -> tuple[Vector, ...]:
         """Return the Jacobian ``J(theta)`` of the latent prediction.
 
@@ -363,6 +377,8 @@ class LikelihoodAdapter:
         point = self._mean if theta is None else as_vector(theta, name="theta")
         return self._forward.jacobian(point)
 
+    @_equation("EQ-MEAS-NOISE-006")
+    @_equation("EQ-WF-CHAININV-002")
     def simulate(self, theta: Sequence[float], rng: random.Random) -> Vector:
         """Simulate a record with the chain that the study consumes.
 
@@ -380,6 +396,7 @@ class LikelihoodAdapter:
         chain = self._build(tuple(theta))
         return tuple(chain.simulate(self._q, self._dt, rng).output)
 
+    @_equation("EQ-WF-CHAININV-002")
     def noise_variances(self) -> Vector | None:
         """Return the diagonal of ``Gamma`` when the noise is independent.
 
@@ -392,6 +409,8 @@ class LikelihoodAdapter:
         """
         return _diagonal(self._noise)
 
+    @_equation("EQ-WF-CHAININV-001")
+    @_equation("EQ-WF-CHAININV-002")
     def inverse_problem(self, data: Sequence[float]) -> ChainInverseProblem:
         """Return the inverse side: the problem ``InverseStudy`` consumes.
 
@@ -418,6 +437,8 @@ class LikelihoodAdapter:
             step=self._step,
         )
 
+    @_equation("EQ-MEAS-DES-003")
+    @_equation("EQ-WF-CHAININV-002")
     def design_problem(
         self, theta: Sequence[float] | None = None
     ) -> MeasurementAwareDesignProblem:
@@ -470,6 +491,8 @@ class LikelihoodAdapter:
             tuple((float(k),) for k in range(len(rows))), basis, variance
         )
 
+    @_equation("EQ-OED-EIG-LIN-001")
+    @_equation("EQ-WF-CHAININV-002")
     def design_information_gain(self, theta: Sequence[float] | None = None) -> float:
         """Return the expected information gain through the design problem.
 
@@ -493,6 +516,8 @@ class LikelihoodAdapter:
         runs = tuple((float(k),) for k in range(len(self._q)))
         return exact_design_information_gain(problem, runs, self.prior_covariance).joint
 
+    @_equation("EQ-OED-EIG-LIN-001")
+    @_equation("EQ-WF-CHAININV-002")
     def expected_information_gain(self, theta: Sequence[float] | None = None) -> float:
         """Return the expected information gain with the full covariance.
 
@@ -513,6 +538,8 @@ class LikelihoodAdapter:
             noise_covariance=self._noise,
         )
 
+    @_equation("EQ-INV-LAPX-003")
+    @_equation("EQ-WF-CHAININV-002")
     def laplace_covariance(self, study: InverseStudy) -> Matrix:
         """Return the Laplace posterior covariance of a study as a matrix.
 
@@ -542,6 +569,8 @@ class LikelihoodAdapter:
             for i in range(n)
         )
 
+    @_equation("EQ-INV-LAPX-003")
+    @_equation("EQ-WF-CHAININV-002")
     def laplace_information_gain(self, study: InverseStudy) -> float:
         """Return the information of the Laplace posterior of a study.
 
@@ -591,6 +620,7 @@ class NoiseMapEstimate:
     converged: bool
     covariance: Matrix
 
+    @_equation("EQ-WF-CHAININV-003")
     def standard_deviations(self) -> Vector:
         """Return the Laplace marginal standard deviations.
 
@@ -603,6 +633,8 @@ class NoiseMapEstimate:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.theta)))
 
+    @_equation("EQ-WF-CHAININV-003")
+    @_equation("EQ-WF-CHAININV-004")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return the central Laplace intervals of every parameter.
 
@@ -626,6 +658,7 @@ class NoiseMapEstimate:
         )
 
 
+@_equation("EQ-WF-CHAININV-004")
 def _normal_quantile(level: float) -> float:
     """Return the two-sided normal quantile of a probability content.
 
@@ -661,6 +694,7 @@ class NoiseInferenceProblem:
 
     """
 
+    @_equation("EQ-WF-CHAININV-003")
     def __init__(
         self,
         build: ChainBuilder,
@@ -709,6 +743,7 @@ class NoiseInferenceProblem:
         _dense_noise(chain, len(self._y))
 
     @property
+    @_equation("EQ-WF-CHAININV-003")
     def dimension(self) -> int:
         """Return the number of parameters, noise parameters included.
 
@@ -721,6 +756,7 @@ class NoiseInferenceProblem:
         """
         return len(self._mean)
 
+    @_equation("EQ-WF-CHAININV-003")
     def noise_matrix(self, theta: Sequence[float]) -> Matrix:
         """Return the dense covariance ``Gamma(theta)``.
 
@@ -736,6 +772,7 @@ class NoiseInferenceProblem:
         """
         return _dense_noise(self._build(tuple(theta)), len(self._y))
 
+    @_equation("EQ-WF-CHAININV-003")
     def log_likelihood(self, theta: Sequence[float]) -> float:
         """Return the normalized Gaussian log-likelihood at ``theta``.
 
@@ -763,6 +800,7 @@ class NoiseInferenceProblem:
         log_det = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
         return -0.5 * (quad + log_det + len(self._y) * _LOG_TWO_PI)
 
+    @_equation("EQ-WF-CHAININV-003")
     def log_prior(self, theta: Sequence[float]) -> float:
         """Return the normalized Gaussian log-prior at ``theta``.
 
@@ -781,6 +819,7 @@ class NoiseInferenceProblem:
             for t, m, s in zip(theta, self._mean, self._sd, strict=True)
         )
 
+    @_equation("EQ-WF-CHAININV-003")
     def log_posterior(self, theta: Sequence[float]) -> float:
         """Return the unnormalized log-posterior at ``theta``.
 
@@ -796,6 +835,7 @@ class NoiseInferenceProblem:
         """
         return self.log_likelihood(theta) + self.log_prior(theta)
 
+    @_equation("EQ-WF-CHAININV-003")
     def _safe(self, theta: Sequence[float]) -> float:
         """Return the log-posterior, or ``-inf`` where the chain is invalid.
 
@@ -814,6 +854,7 @@ class NoiseInferenceProblem:
         except ValueError:
             return -math.inf
 
+    @_equation("EQ-WF-CHAININV-003")
     def _derivatives(self, theta: Vector) -> tuple[Vector, Matrix]:
         """Return the central-difference gradient and Hessian.
 
@@ -857,6 +898,7 @@ class NoiseInferenceProblem:
                 hess[i][j] = hess[j][i] = (pp - pm - mp + mm) / (4.0 * h[i] * h[j])
         return tuple(grad), tuple(tuple(r) for r in hess)
 
+    @_equation("EQ-WF-CHAININV-003")
     def map(
         self,
         initial: Sequence[float] | None = None,
@@ -971,6 +1013,7 @@ class CoverageStudy:
     unconverged: int
 
     @property
+    @_equation("EQ-WF-CHAININV-004")
     def z_scores(self) -> Vector:
         """Return ``(coverage - level) / nominal_mcse`` per parameter.
 
@@ -984,6 +1027,8 @@ class CoverageStudy:
         return tuple((c - self.level) / self.nominal_mcse for c in self.coverage)
 
 
+@_equation("EQ-WF-CHAININV-004")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def coverage_study(
     adapter: LikelihoodAdapter,
     *,

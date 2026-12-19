@@ -16,6 +16,8 @@ from collections.abc import Hashable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from itertools import islice
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     CholeskyFactorization,
     Vector,
@@ -49,6 +51,11 @@ class BatchLogDensity:
     blocks: int
     max_block: int
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __len__(self) -> int:
         """Return the number of points.
 
@@ -59,6 +66,11 @@ class BatchLogDensity:
         """
         return len(self.values)
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def labelled(self) -> tuple[tuple[Hashable, float], ...]:
         """Return ``(label, value)`` pairs, or ``(index, value)`` without labels.
 
@@ -76,6 +88,11 @@ class BatchLogDensity:
         return tuple(zip(keys, self.values, strict=True))
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _blocks(
     points: Iterable[Iterable[float]], size: int
 ) -> Iterator[list[Iterable[float]]]:
@@ -100,6 +117,19 @@ def _blocks(
         yield chunk
 
 
+@_equation("EQ-DIST-MVN-001")
+@_equation("EQ-DIST-MVN-008")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7; Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the factor and solve computations reused across observations. "
+        "The Gaussian density itself has separate attribution."
+    ),
+)
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
 def batch_log_pdf(
     law: MultivariateNormal,
     points: Iterable[Iterable[float]],
@@ -221,6 +251,8 @@ def batch_log_pdf(
     )
 
 
+@_equation("EQ-DIST-MVN-008")
+@_equation("EQ-LINALG-002")
 def _squared_norms(
     factor: CholeskyFactorization, centered: Sequence[Vector]
 ) -> tuple[float, ...]:

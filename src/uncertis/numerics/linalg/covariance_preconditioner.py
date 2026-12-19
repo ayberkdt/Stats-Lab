@@ -51,6 +51,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.covariance_like import CovarianceFactorView
 from uncertis.numerics.linalg.covariance_operators import (
     DenseCovariance,
@@ -87,6 +89,7 @@ __all__ = [
 _FORMS = ("split", "left")
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def _dimension_of(prior: object) -> int:
     """Return ``prior.dimension`` as an integer.
 
@@ -100,6 +103,7 @@ def _dimension_of(prior: object) -> int:
     return dimension
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def _unwrap(prior: object) -> object:
     """Return the library factor wrapped by a ``CovarianceFactorView``.
 
@@ -113,6 +117,7 @@ def _unwrap(prior: object) -> object:
     return prior.factor if isinstance(prior, CovarianceFactorView) else prior
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def _require_definite_prior(
     prior: object, role: str, *, what: str = "prior", inverse: str = "C^-1"
 ) -> None:
@@ -155,6 +160,7 @@ def _require_definite_prior(
         )
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def _split_factor(prior: object) -> tuple[Any, str]:
     """Return a factor object ``(L, source)`` with ``C = L L'``.
 
@@ -208,6 +214,7 @@ class PriorPreconditioner(OperatorBase):
 
     __slots__ = ("prior",)
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def __init__(self, prior: object) -> None:
         """Validate the prior.
 
@@ -228,6 +235,7 @@ class PriorPreconditioner(OperatorBase):
         super().__init__(size, size, name="prior preconditioner")
         self.prior = prior
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``C v``.
 
@@ -237,6 +245,7 @@ class PriorPreconditioner(OperatorBase):
         """
         return tuple(self.prior.apply(vector))  # type: ignore[attr-defined]
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``C v`` (the covariance is symmetric).
 
@@ -247,6 +256,8 @@ class PriorPreconditioner(OperatorBase):
         return self._forward(vector)
 
 
+@_equation("EQ-LINALG-COVPRE-001")
+@_equation("EQ-LINALG-KRY-011")
 def prior_preconditioner(prior: object) -> PriorPreconditioner:
     """Return the left prior preconditioner ``P = C`` of a Gauss-Newton Hessian.
 
@@ -302,6 +313,7 @@ class SplitPriorPreconditioning(OperatorBase):
         "_factor_applications",
     )
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def __init__(self, hessian: LinearOperator, prior: object) -> None:
         """Validate the pieces and split the prior.
 
@@ -337,6 +349,11 @@ class SplitPriorPreconditioning(OperatorBase):
         self._factor_applications = 0
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def hessian_counts(self) -> OperatorCounts:
         """Return the numbers of products with ``H`` made by this operator.
 
@@ -348,6 +365,11 @@ class SplitPriorPreconditioning(OperatorBase):
         return self._counted.counts
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def factor_applications(self) -> int:
         """Return the number of products with ``L`` and ``L'`` made so far.
 
@@ -358,6 +380,7 @@ class SplitPriorPreconditioning(OperatorBase):
         """
         return self._factor_applications
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def transform_rhs(self, data: Sequence[float]) -> Vector:
         """Return ``L' b``, the right-hand side of the split system.
 
@@ -368,6 +391,7 @@ class SplitPriorPreconditioning(OperatorBase):
         self._factor_applications += 1
         return tuple(self._factor.unwhiten_transpose(data))
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def recover(self, split_solution: Sequence[float]) -> Vector:
         """Return ``x = L y`` from the solution ``y`` of the split system.
 
@@ -378,6 +402,7 @@ class SplitPriorPreconditioning(OperatorBase):
         self._factor_applications += 1
         return tuple(self._factor.unwhiten(split_solution))
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def transform_initial(self, initial: Sequence[float]) -> Vector:
         """Return ``y_0 = L^-1 x_0`` for a start ``x_0`` of the original system.
 
@@ -388,6 +413,7 @@ class SplitPriorPreconditioning(OperatorBase):
         self._factor_applications += 1
         return tuple(self._factor.whiten(initial))
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``L'(H(L y))``.
 
@@ -399,6 +425,7 @@ class SplitPriorPreconditioning(OperatorBase):
         scaled = self._factor.unwhiten(vector)
         return tuple(self._factor.unwhiten_transpose(self._counted.matvec(scaled)))
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return the same map (``L' H L`` is symmetric for symmetric ``H``).
 
@@ -409,6 +436,7 @@ class SplitPriorPreconditioning(OperatorBase):
         return self._forward(vector)
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def split_prior_preconditioning(
     hessian: LinearOperator, prior: object
 ) -> SplitPriorPreconditioning:
@@ -457,6 +485,7 @@ class PriorPreconditionedMisfit(OperatorBase):
 
     __slots__ = ("jacobian", "noise", "prior", "factor_source", "_factor", "_counted")
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def __init__(self, jacobian: LinearOperator, noise: object, prior: object) -> None:
         """Validate the pieces and split the prior.
 
@@ -498,6 +527,11 @@ class PriorPreconditionedMisfit(OperatorBase):
         self._counted = CountingOperator(base)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def jacobian_counts(self) -> OperatorCounts:
         """Return the numbers of products with ``J`` and ``J'`` so far.
 
@@ -509,6 +543,7 @@ class PriorPreconditionedMisfit(OperatorBase):
         return self._counted.counts
 
     @property
+    @_equation("EQ-LINALG-COVPRE-001")
     def max_distinct_eigenvalues(self) -> int:
         """Return ``min(min(m, n) + 1, n)``, a bound on the distinct eigenvalues.
 
@@ -528,6 +563,7 @@ class PriorPreconditionedMisfit(OperatorBase):
         rows, columns = self.jacobian.shape
         return min(min(rows, columns) + 1, columns)
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``y + L'(J'(R^-1 (J (L y))))``.
 
@@ -540,6 +576,7 @@ class PriorPreconditionedMisfit(OperatorBase):
         back = self._factor.unwhiten_transpose(self._counted.rmatvec(tuple(misfit)))
         return tuple(y + g for y, g in zip(vector, back, strict=True))
 
+    @_equation("EQ-LINALG-COVPRE-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return the same map (the operator is symmetric).
 
@@ -550,6 +587,7 @@ class PriorPreconditionedMisfit(OperatorBase):
         return self._forward(vector)
 
 
+@_equation("EQ-LINALG-COVPRE-001")
 def prior_preconditioned_misfit(
     jacobian: LinearOperator, noise: object, prior: object
 ) -> PriorPreconditionedMisfit:
@@ -618,6 +656,7 @@ class KrylovResultWithBackwardError:
     least_squares_caveat: bool
 
     @property
+    @_equation("EQ-LINALG-PMR-002")
     def eta(self) -> float:
         """Return the normwise backward error ``eta``.
 
@@ -628,6 +667,7 @@ class KrylovResultWithBackwardError:
         return self.backward_error.eta
 
     @property
+    @_equation("EQ-LINALG-COVPRE-002")
     def solution(self) -> Vector:
         """Return the solution of the wrapped result.
 
@@ -638,6 +678,7 @@ class KrylovResultWithBackwardError:
         return self.result.solution
 
     @property
+    @_equation("EQ-LINALG-COVPRE-002")
     def status(self) -> str:
         """Return the status of the wrapped result, unchanged.
 
@@ -649,6 +690,7 @@ class KrylovResultWithBackwardError:
         """
         return self.result.status
 
+    @_equation("EQ-LINALG-COVPRE-002")
     def accepts(self, eta_tolerance: float) -> bool:
         """Return whether the result converged AND ``eta <= eta_tolerance``.
 
@@ -678,6 +720,8 @@ class KrylovResultWithBackwardError:
         )
 
 
+@_equation("EQ-LINALG-COVPRE-002")
+@_equation("EQ-LINALG-PMR-002")
 def attach_backward_error(
     operator: LinearOperator,
     data: Sequence[float],
@@ -790,6 +834,7 @@ class PriorPreconditionedSolve:
     original_residual_ok: bool | None
 
     @property
+    @_equation("EQ-LINALG-COVPRE-001")
     def status(self) -> str:
         """Return the status of the iteration (never upgraded).
 
@@ -804,6 +849,9 @@ class PriorPreconditionedSolve:
         return self.krylov.status
 
 
+@_equation("EQ-LINALG-COVPRE-001")
+@_equation("EQ-LINALG-COVPRE-002")
+@_equation("EQ-LINALG-KRY-011")
 def solve_prior_preconditioned(
     hessian: LinearOperator,
     data: Sequence[float],

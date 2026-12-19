@@ -24,6 +24,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     coerce_finite_sample,
     require_finite_real,
@@ -37,6 +39,7 @@ _CUMULATIVE_TOLERANCE = 1e-10
 MEASURES = ("var", "cvar", "expected_loss")
 
 
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def _require_level(alpha: object, *, name: str = "alpha") -> float:
     """Validate a risk level strictly inside ``(0, 1)``.
 
@@ -61,6 +64,7 @@ def _require_level(alpha: object, *, name: str = "alpha") -> float:
     return level
 
 
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def _sorted_weighted(
     losses: Iterable[float], weights: Iterable[float] | None
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -102,6 +106,8 @@ def _sorted_weighted(
     )
 
 
+@_equation("EQ-RISK-VAR-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def _lower_quantile(
     values: Sequence[float], weights: Sequence[float], alpha: float
 ) -> float:
@@ -128,6 +134,8 @@ def _lower_quantile(
     return values[-1]
 
 
+@_equation("EQ-RISK-CVAR-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def _cvar_sorted(
     values: Sequence[float], weights: Sequence[float], alpha: float
 ) -> float:
@@ -154,6 +162,9 @@ def _cvar_sorted(
     return var + excess / (1.0 - alpha)
 
 
+@_equation("EQ-RISK-EL-001")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
 def expected_loss(
     losses: Iterable[float], *, weights: Iterable[float] | None = None
 ) -> float:
@@ -180,6 +191,19 @@ def expected_loss(
     return math.fsum(v * w for v, w in zip(values, normalized, strict=True))
 
 
+@_equation("EQ-RISK-VAR-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 2, Definition 1, p. 362",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the inverse empirical CDF definition for equal weights. The "
+        "routine generalizes to a weighted law and adds a floating-point "
+        "tolerance."
+    ),
+)
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def value_at_risk(
     losses: Iterable[float],
     alpha: float,
@@ -212,6 +236,11 @@ def value_at_risk(
     return _lower_quantile(values, normalized, level)
 
 
+@_equation("EQ-RISK-CVAR-001")
+@_source("REF-ACERBI-TASCHE-2002", where=None, relation="background")
+@_source("REF-ARTZNER-ETAL-1999", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def conditional_value_at_risk(
     losses: Iterable[float],
     alpha: float,
@@ -249,6 +278,9 @@ def conditional_value_at_risk(
     return _cvar_sorted(values, normalized, level)
 
 
+@_equation("EQ-RISK-CVAR-001")
+@_source("REF-ACERBI-TASCHE-2002", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def expected_shortfall(
     losses: Iterable[float],
     alpha: float,
@@ -275,6 +307,9 @@ def expected_shortfall(
     return conditional_value_at_risk(losses, alpha, weights=weights)
 
 
+@_equation("EQ-RISK-EXC-001")
+@_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def exceedance_probability(
     losses: Iterable[float],
     level: float,
@@ -306,6 +341,9 @@ def exceedance_probability(
     return min(1.0, probability)
 
 
+@_equation("EQ-RISK-EXC-001")
+@_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
+@_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 def loss_exceedance_curve(
     losses: Iterable[float],
     levels: Iterable[float] | None = None,
@@ -345,6 +383,8 @@ def loss_exceedance_curve(
     return tuple(curve)
 
 
+@_equation("EQ-RISK-RP-001")
+@_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
 def return_period(annual_rate: float) -> float:
     """Return the mean recurrence interval ``T = 1 / lambda`` in years.
 
@@ -370,6 +410,8 @@ def return_period(annual_rate: float) -> float:
     return 1.0 / rate
 
 
+@_equation("EQ-RISK-RP-001")
+@_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
 def poisson_exceedance_probability(annual_rate: float, years: float = 1.0) -> float:
     """Return ``P(at least one exceedance in t years) = 1 - exp(-lambda t)``.
 
@@ -397,6 +439,10 @@ def poisson_exceedance_probability(annual_rate: float, years: float = 1.0) -> fl
     return -math.expm1(-rate * exposure)
 
 
+@_equation("EQ-RISK-CVAR-001")
+@_equation("EQ-RISK-EL-001")
+@_equation("EQ-RISK-VAR-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def _equal_weight_measure(
     ordered: Sequence[float], measure: str, alpha: float
 ) -> float:
@@ -459,6 +505,20 @@ class BootstrapInterval:
     replicates: int
 
 
+@_equation("EQ-RISK-BOOT-001")
+@_equation("EQ-RISK-CVAR-001")
+@_equation("EQ-RISK-VAR-001")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 13", relation="background")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Sections 1 and 3, Eq. (1) and Definition 7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the sample quantile rule used at both bootstrap tails. Sampling "
+        "with replacement and the risk statistics have other support."
+    ),
+)
 def bootstrap_risk_interval(
     losses: Iterable[float],
     alpha: float = 0.95,
@@ -532,6 +592,13 @@ def bootstrap_risk_interval(
     )
 
 
+@_equation("EQ-DIST-NORM-001")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.1 and Eq. 7.2.2",
+    review="locator_checked",
+    relation="background",
+)
 def _standard_normal_pdf(z: float) -> float:
     """Return the standard normal density ``phi(z)``.
 
@@ -548,6 +615,11 @@ def _standard_normal_pdf(z: float) -> float:
     return math.exp(-0.5 * z * z) / math.sqrt(2.0 * math.pi)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_scale(sigma: float) -> float:
     """Validate a positive finite scale parameter.
 
@@ -570,6 +642,8 @@ def _require_scale(sigma: float) -> float:
     return scale
 
 
+@_equation("EQ-RISK-NORMAL-001")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
 def normal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``VaR_alpha`` of a ``Normal(mu, sigma^2)`` loss.
 
@@ -594,6 +668,9 @@ def normal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     )
 
 
+@_equation("EQ-RISK-NORMAL-001")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
 def normal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``CVaR_alpha`` of a ``Normal(mu, sigma^2)`` loss.
 
@@ -619,6 +696,8 @@ def normal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> f
     return location + _require_scale(sigma) * _standard_normal_pdf(z) / (1.0 - level)
 
 
+@_equation("EQ-RISK-LOGNORMAL-001")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
 def lognormal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``VaR_alpha`` of a loss with ``ln L ~ Normal(mu, sigma^2)``.
 
@@ -644,6 +723,8 @@ def lognormal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     )
 
 
+@_equation("EQ-RISK-LOGNORMAL-001")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
 def lognormal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``CVaR_alpha`` of a loss with ``ln L ~ Normal(mu, sigma^2)``.
 

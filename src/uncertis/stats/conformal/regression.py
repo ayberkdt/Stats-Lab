@@ -19,6 +19,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.stats.conformal.quantile import (
@@ -35,6 +37,7 @@ FitFunction = Callable[[tuple[Vector, ...], Vector], PredictorLike]
 ScoreKind = Literal["absolute", "normalized"]
 
 
+@_source("REF-LEI-ETAL-2018", where=None, relation="background")
 def as_predictor(predictor: PredictorLike) -> PointPredictor:
     """Return a plain callable for a callable or a ``predict``-bearing object.
 
@@ -58,6 +61,11 @@ def as_predictor(predictor: PredictorLike) -> PointPredictor:
     raise TypeError("predictor must be callable or provide predict(x)")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _evaluate(function: PointPredictor, x: Sequence[float], name: str) -> float:
     """Evaluate a user function and require a finite real result.
 
@@ -68,6 +76,11 @@ def _evaluate(function: PointPredictor, x: Sequence[float], name: str) -> float:
     return require_finite_real(function(x), name=name)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _calibration(
     points: Sequence[Sequence[float]], values: Sequence[float]
 ) -> tuple[tuple[Vector, ...], Vector]:
@@ -107,6 +120,12 @@ class PredictionInterval:
     prediction: float
 
     @property
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def width(self) -> float:
         """Return ``max(upper - lower, 0)``.
 
@@ -116,6 +135,12 @@ class PredictionInterval:
         """
         return max(self.upper - self.lower, 0.0)
 
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def contains(self, value: float) -> bool:
         """Return whether ``lower <= value <= upper``.
 
@@ -162,6 +187,7 @@ class SplitConformalRegressor:
     quantile: float
 
     @property
+    @_source("REF-LEI-ETAL-2018", where=None, relation="background")
     def calibration_size(self) -> int:
         """Return the number ``n`` of calibration points.
 
@@ -172,6 +198,13 @@ class SplitConformalRegressor:
         return len(self.scores)
 
     @property
+    @_equation("EQ-CONF-005")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Theorem 2",
+        review="locator_checked",
+        relation="background",
+    )
     def guaranteed_coverage(self) -> float:
         """Return the marginal coverage ``k / (n + 1) >= 1 - alpha``.
 
@@ -181,6 +214,13 @@ class SplitConformalRegressor:
         """
         return split_conformal_coverage(self.calibration_size, self.alpha)
 
+    @_equation("EQ-CONF-002")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the conformal interval at one input vector.
 
@@ -206,6 +246,13 @@ class SplitConformalRegressor:
         half = self.quantile * spread
         return PredictionInterval(center - half, center + half, center)
 
+    @_equation("EQ-CONF-002")
+    @_source(
+        "REF-LEI-ETAL-2018",
+        where="Section 2.2, Algorithm 2",
+        review="locator_checked",
+        relation="background",
+    )
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -227,6 +274,7 @@ class SplitConformalRegressor:
         return tuple(self.interval(x) for x in xs)
 
 
+@_source("REF-LEI-ETAL-2018", where=None, relation="background")
 def _positive_scale(scale: PointPredictor, x: Sequence[float]) -> float:
     """Evaluate a spread function and require a positive finite value.
 
@@ -240,6 +288,16 @@ def _positive_scale(scale: PointPredictor, x: Sequence[float]) -> float:
     return value
 
 
+@_equation("EQ-CONF-001")
+@_equation("EQ-CONF-002")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -327,6 +385,8 @@ class ConformalizedQuantileRegressor:
     quantile: float
 
     @property
+    @_equation("EQ-CONF-005")
+    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
     def guaranteed_coverage(self) -> float:
         """Return the marginal coverage ``k / (n + 1) >= 1 - alpha``.
 
@@ -336,6 +396,8 @@ class ConformalizedQuantileRegressor:
         """
         return split_conformal_coverage(len(self.scores), self.alpha)
 
+    @_equation("EQ-CONF-003")
+    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the conformalized quantile interval at one input.
 
@@ -360,6 +422,8 @@ class ConformalizedQuantileRegressor:
             low - self.quantile, high + self.quantile, 0.5 * (low + high)
         )
 
+    @_equation("EQ-CONF-003")
+    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -381,6 +445,10 @@ class ConformalizedQuantileRegressor:
         return tuple(self.interval(x) for x in xs)
 
 
+@_equation("EQ-CONF-001")
+@_equation("EQ-CONF-003")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
 def conformalized_quantile_regression(
     lower_predictor: PredictorLike,
     upper_predictor: PredictorLike,
@@ -458,6 +526,7 @@ class JackknifePlusRegressor:
     alpha: float
 
     @property
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def size(self) -> int:
         """Return the number ``n`` of training points.
 
@@ -467,6 +536,8 @@ class JackknifePlusRegressor:
         """
         return len(self.residuals)
 
+    @_equation("EQ-CONF-004")
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the jackknife+ interval at one input.
 
@@ -509,6 +580,8 @@ class JackknifePlusRegressor:
         )
         return PredictionInterval(lower, upper, center)
 
+    @_equation("EQ-CONF-004")
+    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -530,6 +603,8 @@ class JackknifePlusRegressor:
         return tuple(self.interval(x) for x in xs)
 
 
+@_equation("EQ-CONF-004")
+@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
 def jackknife_plus_regression(
     fit: FitFunction,
     x_train: Sequence[Sequence[float]],

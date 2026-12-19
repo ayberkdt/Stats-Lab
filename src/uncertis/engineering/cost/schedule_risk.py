@@ -98,6 +98,8 @@ import random
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -132,6 +134,11 @@ DEFAULT_CONFIDENCE = 0.95
 DurationLaw = ContinuousMarginal | DiscreteMarginal
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _is_law(value: object) -> bool:
     """Return whether a value is a law rather than a number.
 
@@ -143,6 +150,11 @@ def _is_law(value: object) -> bool:
     return not isinstance(value, bool | int | float)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _name(value: object, *, what: str) -> str:
     """Return a validated non-empty name.
 
@@ -186,6 +198,11 @@ class Precedence:
     kind: str = "FS"
     lag: float = 0.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -230,6 +247,11 @@ class Activity:
     predecessors: tuple[str | Precedence, ...] = ()
     description: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields and normalize the predecessors.
 
@@ -257,6 +279,11 @@ class Activity:
             raise TypeError("description must be a string")
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def is_random(self) -> bool:
         """Return whether the duration is a law.
 
@@ -268,6 +295,7 @@ class Activity:
         return _is_law(self.duration)
 
     @property
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def mean(self) -> float:
         """Return the expected duration.
 
@@ -280,6 +308,7 @@ class Activity:
         return float(self.duration.mean)
 
     @property
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def variance(self) -> float:
         """Return the duration variance (zero for a number).
 
@@ -292,6 +321,11 @@ class Activity:
         return float(self.duration.variance)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _find_cycle(
     names: Sequence[str], preds: Sequence[Sequence[int]], left: set[int]
 ) -> str:
@@ -350,6 +384,7 @@ class ActivityNetwork:
         init=False, repr=False, compare=False
     )
 
+    @_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the graph and cache the topological order.
 
@@ -404,6 +439,11 @@ class ActivityNetwork:
         object.__setattr__(self, "_succs", tuple(tuple(r) for r in succs))
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return the activity names in input order.
 
@@ -415,6 +455,7 @@ class ActivityNetwork:
         return tuple(a.name for a in self.activities)
 
     @property
+    @_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
     def topological_order(self) -> tuple[str, ...]:
         """Return the names in a valid precedence order.
 
@@ -425,6 +466,11 @@ class ActivityNetwork:
         return tuple(self.activities[i].name for i in self._order)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def has_only_finish_to_start(self) -> bool:
         """Return whether every relation is finish-to-start.
 
@@ -435,6 +481,11 @@ class ActivityNetwork:
         """
         return all(kind == "FS" for row in self._preds for _, kind, _ in row)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def index(self, name: str) -> int:
         """Return the position of an activity.
 
@@ -452,6 +503,8 @@ class ActivityNetwork:
             raise ValueError(f"unknown activity {name!r}") from None
 
 
+@_equation("EQ-COST-CPM-001")
+@_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
 def _passes(
     network: ActivityNetwork, d: Sequence[float]
 ) -> tuple[list[float], list[float], list[float], list[float], float]:
@@ -499,6 +552,11 @@ def _passes(
     return es, ef, ls, lf, finish
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _tolerance(finish: float) -> float:
     """Return the float tolerance that marks an activity as critical.
 
@@ -563,6 +621,11 @@ class CriticalPathResult:
     critical_paths: tuple[tuple[str, ...], ...]
     paths_truncated: bool
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def timing(self, name: str) -> ActivityTiming:
         """Return the timing of one activity.
 
@@ -579,6 +642,11 @@ class CriticalPathResult:
                 return row
         raise ValueError(f"unknown activity {name!r}")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def table(self) -> str:
         """Return the timings as a plain-text table.
 
@@ -610,6 +678,11 @@ class CriticalPathResult:
         return "\n".join(lines)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _num(value: float) -> str:
     """Format a number compactly for tables.
 
@@ -621,6 +694,11 @@ def _num(value: float) -> str:
     return f"{value:.4g}"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _render(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     """Return a left-aligned plain-text table with a rule under the header.
 
@@ -649,6 +727,8 @@ def _render(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     return "\n".join([line(head), "  ".join("-" * w for w in widths), *map(line, rows)])
 
 
+@_equation("EQ-COST-CPM-001")
+@_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
 def _build_timings(
     network: ActivityNetwork, d: Sequence[float]
 ) -> tuple[float, tuple[ActivityTiming, ...], list[bool]]:
@@ -694,6 +774,8 @@ def _build_timings(
     return finish, tuple(rows), flags
 
 
+@_equation("EQ-COST-CPM-001")
+@_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
 def _critical_paths(
     network: ActivityNetwork,
     d: Sequence[float],
@@ -744,6 +826,8 @@ def _critical_paths(
     return tuple(paths), truncated
 
 
+@_equation("EQ-COST-CPM-001")
+@_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
 def critical_path(
     network: ActivityNetwork,
     durations: Mapping[str, float] | None = None,
@@ -813,6 +897,7 @@ class PertEstimate:
     notes: tuple[str, ...]
 
     @property
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def standard_deviation(self) -> float:
         """Return the square root of the variance.
 
@@ -822,6 +907,8 @@ class PertEstimate:
         """
         return math.sqrt(self.variance)
 
+    @_equation("EQ-COST-PERT-001")
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def probability_by(self, deadline: float) -> float:
         """Return the normal-approximation ``P(duration <= deadline)``.
 
@@ -837,6 +924,8 @@ class PertEstimate:
             return 1.0 if t >= self.mean else 0.0
         return float(Normal(self.mean, self.standard_deviation).cdf(t))
 
+    @_equation("EQ-COST-PERT-001")
+    @_source("REF-MALCOLM-1959", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return the normal-approximation quantile of the duration.
 
@@ -855,6 +944,8 @@ class PertEstimate:
         return float(Normal(self.mean, self.standard_deviation).quantile(p))
 
 
+@_equation("EQ-COST-PERT-001")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
 def pert_three_point(
     optimistic: float, most_likely: float, pessimistic: float
 ) -> tuple[float, float]:
@@ -890,6 +981,9 @@ def pert_three_point(
     return (a + 4.0 * m + b) / 6.0, ((b - a) / 6.0) ** 2
 
 
+@_equation("EQ-COST-PERT-001")
+@_source("REF-MACCRIMMON-RYAVEC-1964", where=None, relation="background")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
 def pert_estimate(network: ActivityNetwork) -> PertEstimate:
     """Return the classical PERT approximation for a network.
 
@@ -967,6 +1061,11 @@ class ScheduleRiskEvent:
     activity: str
     mitigated: bool = False
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -979,6 +1078,8 @@ class ScheduleRiskEvent:
             raise TypeError("risk must be a Risk")
         _name(self.activity, what="activity")
 
+    @_equation("EQ-COST-SRA-003")
+    @_source("REF-GAO-16-89G", where=None, relation="background")
     def draw(self, uniform_occurrence: float, uniform_impact: float) -> float:
         """Return the added duration for two uniform draws (zero if absent).
 
@@ -1055,6 +1156,9 @@ class DeadlineProbability:
     standard_error: float
 
 
+@_equation("EQ-COST-SRA-002")
+@_equation("EQ-PROP-QCI-001")
+@_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
 def _quantile_interval(
     ordered: Sequence[float], probability: float, confidence: float
 ) -> QuantileInterval:
@@ -1167,6 +1271,11 @@ class ScheduleRiskResult:
     _ordered: tuple[float, ...] = field(repr=False, compare=False, default=())
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def ordered(self) -> tuple[float, ...]:
         """Return the completion times in ascending order.
 
@@ -1177,6 +1286,11 @@ class ScheduleRiskResult:
         """
         return self._ordered
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def activity(self, name: str) -> ActivityRisk:
         """Return the risk measures of one activity.
 
@@ -1193,6 +1307,8 @@ class ScheduleRiskResult:
                 return row
         raise ValueError(f"unknown activity {name!r}")
 
+    @_equation("EQ-COST-SRA-002")
+    @_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
     def quantile(
         self, probability: float, confidence: float | None = None
     ) -> QuantileInterval:
@@ -1216,6 +1332,9 @@ class ScheduleRiskResult:
         level = self.confidence if confidence is None else confidence
         return _quantile_interval(self.ordered, probability, level)
 
+    @_equation("EQ-COST-SRA-002")
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
+    @_source("REF-GAO-16-89G", where=None, relation="background")
     def probability_by(
         self, deadline: float, confidence: float | None = None
     ) -> DeadlineProbability:
@@ -1246,6 +1365,8 @@ class ScheduleRiskResult:
             math.sqrt(p * (1.0 - p) / n),
         )
 
+    @_equation("EQ-COST-SRA-002")
+    @_source("REF-GAO-16-89G", where=None, relation="background")
     def s_curve(self, points: int = 21) -> tuple[tuple[float, float], ...]:
         """Return ``(completion time, empirical CDF)`` on an equally spaced grid.
 
@@ -1266,6 +1387,11 @@ class ScheduleRiskResult:
         grid = [low + width * k / (points - 1) for k in range(points)]
         return tuple((t, self.probability_by(t).probability) for t in grid)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def table(self) -> str:
         """Return the completion summary and activity measures as plain text.
 
@@ -1308,6 +1434,11 @@ class ScheduleRiskResult:
         return "\n".join(lines)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _correlation_matrix(
     network: ActivityNetwork,
     random_names: Sequence[str],
@@ -1351,6 +1482,8 @@ def _correlation_matrix(
     return tuple(tuple(row) for row in matrix) if k >= 2 else None
 
 
+@_equation("EQ-COST-SRA-001")
+@_source("REF-WILLIAMS-1992", where=None, relation="background")
 def _safe_pearson(x: Sequence[float], y: Sequence[float]) -> float:
     """Return the Pearson correlation, or zero when a sample is constant.
 
@@ -1367,6 +1500,8 @@ def _safe_pearson(x: Sequence[float], y: Sequence[float]) -> float:
         return 0.0
 
 
+@_equation("EQ-COST-SRA-001")
+@_source("REF-WILLIAMS-1992", where=None, relation="background")
 def _safe_spearman(x: Sequence[float], y: Sequence[float]) -> float:
     """Return the Spearman correlation, or zero when a sample is constant.
 
@@ -1383,6 +1518,14 @@ def _safe_spearman(x: Sequence[float], y: Sequence[float]) -> float:
         return 0.0
 
 
+@_equation("EQ-COST-SRA-001")
+@_equation("EQ-COST-SRA-002")
+@_equation("EQ-COST-SRA-003")
+@_equation("EQ-MOD-NATAF-002")
+@_source("REF-GAO-16-89G", where=None, relation="background")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source("REF-VAN-SLYKE-1963", where=None, relation="background")
+@_source("REF-WILLIAMS-1992", where=None, relation="background")
 def simulate_schedule(
     network: ActivityNetwork,
     *,
@@ -1562,6 +1705,11 @@ class ScheduleCostSamples:
     correlation: float
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def size(self) -> int:
         """Return the number of pairs.
 
@@ -1573,6 +1721,11 @@ class ScheduleCostSamples:
         return len(self.costs)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _cost_value(
     spec: float | DurationLaw, generator: random.Random, *, name: str
 ) -> float:
@@ -1588,6 +1741,9 @@ def _cost_value(
     return require_finite_real(spec, name=name)
 
 
+@_equation("EQ-COST-LOAD-001")
+@_source("REF-GAO-16-89G", where=None, relation="background")
+@_source("REF-NASA-CEH-2015", where="Appendix J", relation="background")
 def cost_schedule_samples(
     result: ScheduleRiskResult,
     *,
@@ -1667,6 +1823,8 @@ def cost_schedule_samples(
     return ScheduleCostSamples(tuple(costs), result.completion, rho)
 
 
+@_equation("EQ-COST-JCL-001")
+@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
 def joint_cost_schedule_confidence(
     samples: ScheduleCostSamples, cost_target: float, deadline: float
 ) -> JointConfidenceLevel:
@@ -1736,6 +1894,11 @@ class IsoConfidenceFrontier:
     level: float
     points: tuple[FrontierPoint, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def table(self) -> str:
         """Return the frontier as a plain-text table.
 
@@ -1757,6 +1920,8 @@ class IsoConfidenceFrontier:
         return f"joint confidence {self.level:g}\n" + _render(head, rows)
 
 
+@_equation("EQ-COST-JCL-001")
+@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
 def cost_schedule_frontier(
     samples: ScheduleCostSamples,
     level: float,

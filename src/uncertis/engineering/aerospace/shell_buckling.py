@@ -78,6 +78,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -126,6 +128,7 @@ SP8007_MAX_RADIUS_TO_THICKNESS = 1500.0
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _poisson(value: object) -> float:
     """Return a Poisson ratio in ``[0, 0.5)``.
 
@@ -154,6 +157,8 @@ def _poisson(value: object) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-BUCK-001")
+@_source("REF-NASA-SP-8007-2020", where="Eq. 7 with gamma = 1", relation="background")
 def classical_buckling_stress(
     youngs_modulus: float,
     thickness: float,
@@ -192,6 +197,8 @@ def classical_buckling_stress(
     return modulus * wall / (mean_radius * math.sqrt(3.0 * (1.0 - nu * nu)))
 
 
+@_equation("EQ-AERO-BUCK-001")
+@_source("REF-NASA-SP-8007-2020", where="Eq. 7", relation="background")
 def classical_buckling_load(
     youngs_modulus: float,
     thickness: float,
@@ -229,6 +236,8 @@ def classical_buckling_load(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-BUCK-002")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
 def koiter_coefficient(poisson_ratio: float = 0.33) -> float:
     """Return the Koiter constant ``c = (3/2) sqrt(3 (1 - nu^2))``.
 
@@ -260,6 +269,9 @@ def koiter_coefficient(poisson_ratio: float = 0.33) -> float:
     return 1.5 * math.sqrt(3.0 * (1.0 - nu * nu))
 
 
+@_equation("EQ-AERO-BUCK-002")
+@_equation("EQ-AERO-BUCK-003")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
 def koiter_knockdown(imperfection_ratio: float, coefficient: float) -> float:
     """Solve ``(1 - lambda)^2 = c lambda d`` for the knockdown ``lambda``.
 
@@ -292,6 +304,8 @@ def koiter_knockdown(imperfection_ratio: float, coefficient: float) -> float:
     return 2.0 / (2.0 + x + math.sqrt(x * x + 4.0 * x))
 
 
+@_equation("EQ-AERO-BUCK-003")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
 def koiter_imperfection_for_knockdown(knockdown: float, coefficient: float) -> float:
     """Return the imperfection ratio ``d = (1 - lambda)^2 / (c lambda)``.
 
@@ -322,6 +336,8 @@ def koiter_imperfection_for_knockdown(knockdown: float, coefficient: float) -> f
     return (1.0 - lam) ** 2 / (constant * lam)
 
 
+@_equation("EQ-AERO-BUCK-003")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
 def koiter_knockdown_derivative(imperfection_ratio: float, coefficient: float) -> float:
     """Return ``d lambda / d d`` of the Koiter law (implicit differentiation).
 
@@ -358,6 +374,9 @@ def koiter_knockdown_derivative(imperfection_ratio: float, coefficient: float) -
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-BUCK-004")
+@_source("REF-NASA-SP-8007-1968", where=None, relation="background")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 9-10", relation="background")
 def sp8007_axial_knockdown(radius: float, thickness: float) -> float:
     """Return the NASA SP-8007 axial-compression knockdown factor.
 
@@ -393,6 +412,8 @@ def sp8007_axial_knockdown(radius: float, thickness: float) -> float:
     return 1.0 - SP8007_COEFFICIENT * (1.0 - math.exp(-phi))
 
 
+@_equation("EQ-AERO-BUCK-004")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 7 and 9", relation="background")
 def sp8007_buckling_load(
     youngs_modulus: float,
     thickness: float,
@@ -427,6 +448,9 @@ def sp8007_buckling_load(
     )
 
 
+@_equation("EQ-AERO-BUCK-004")
+@_source("REF-BRENT-1973", where=None, relation="background")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 7 and 9", relation="background")
 def sp8007_design_thickness(
     applied_load: float,
     youngs_modulus: float,
@@ -502,6 +526,8 @@ def sp8007_design_thickness(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-BUCK-006")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def lognormal_from_mean_cov(mean: float, cov: float) -> LogNormal:
     """Return the lognormal law with the given mean and coefficient of variation.
 
@@ -531,6 +557,13 @@ def lognormal_from_mean_cov(mean: float, cov: float) -> LogNormal:
     return LogNormal(math.log(m) - 0.5 * variance, math.sqrt(variance))
 
 
+@_equation("EQ-AERO-BUCK-006")
+@_source(
+    "REF-NIST-DISTRIBUTIONS",
+    where="Section 1.3.6.6.8",
+    review="locator_checked",
+    relation="background",
+)
 def weibull_from_mean_cov(mean: float, cov: float) -> Weibull:
     """Return the two-parameter Weibull law with the given mean and c.o.v.
 
@@ -584,6 +617,8 @@ def weibull_from_mean_cov(mean: float, cov: float) -> Weibull:
     return Weibull(shape, m / math.exp(math.lgamma(1.0 + 1.0 / shape)))
 
 
+@_equation("EQ-AERO-BUCK-005")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def probabilistic_knockdown(
     imperfection: ContinuousMarginal,
     thickness: float,
@@ -655,6 +690,7 @@ class KnockdownComparison:
     probability: float
 
     @property
+    @_equation("EQ-AERO-BUCK-005")
     def sp8007_conservative(self) -> tuple[bool, ...]:
         """Return, per point, whether the SP-8007 value is not above ``k_p``.
 
@@ -667,6 +703,8 @@ class KnockdownComparison:
         )
 
 
+@_equation("EQ-AERO-BUCK-005")
+@_source("REF-NASA-SP-8007-2020", where="Eqs. 9-10", relation="background")
 def compare_knockdowns(
     imperfection: ContinuousMarginal,
     radius: float,
@@ -753,6 +791,8 @@ class _BucklingForward:
     poisson_ratio: float
     coefficient: float
 
+    @_equation("EQ-AERO-BUCK-006")
+    @_source("REF-NASA-SP-8007-2020", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Evaluate the outputs for one realization.
 
@@ -786,6 +826,8 @@ class _BucklingForward:
         }
 
 
+@_equation("EQ-AERO-BUCK-006")
+@_source("REF-NASA-SP-8007-2020", where=None, relation="background")
 def shell_buckling_model(
     *,
     youngs_modulus: Marginal | float,
@@ -903,6 +945,9 @@ class ThicknessDesign:
     converged: bool
 
 
+@_equation("EQ-AERO-BUCK-007")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def design_thickness_for_reliability(
     *,
     target_probability: float,

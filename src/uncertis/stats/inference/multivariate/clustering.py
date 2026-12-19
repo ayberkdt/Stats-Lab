@@ -18,6 +18,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Vector
@@ -59,6 +61,8 @@ class KMeansResult:
     converged: bool
     restart_inertias: tuple[float, ...]
 
+    @_equation("EQ-MVA-008")
+    @_source("REF-LLOYD-1982", where=None, relation="background")
     def predict(self, data: Iterable[object]) -> tuple[int, ...]:
         """Assign new points to the nearest centre.
 
@@ -70,6 +74,8 @@ class KMeansResult:
         return tuple(_nearest(point, self.centers) for point in points)
 
 
+@_equation("EQ-MVA-008")
+@_source("REF-LLOYD-1982", where=None, relation="background")
 def _nearest(point: Vector, centers: Sequence[Vector]) -> int:
     """Return the index of the nearest centre (lowest index on ties).
 
@@ -80,6 +86,13 @@ def _nearest(point: Vector, centers: Sequence[Vector]) -> int:
     return min(range(len(centers)), key=lambda k: _squared_distance(point, centers[k]))
 
 
+@_equation("EQ-MVA-008")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 14.3.6",
+    relation="background",
+)
+@_source("REF-LLOYD-1982", where=None, relation="background")
 def _lloyd_run(
     points: Sequence[Vector], centers: list[Vector], max_iterations: int
 ) -> tuple[list[Vector], list[int], float, int, bool]:
@@ -138,6 +151,10 @@ def _lloyd_run(
     return centers, labels, inertia, iterations, converged
 
 
+@_equation("EQ-GMM-003")
+@_equation("EQ-MVA-008")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
+@_source("REF-LLOYD-1982", where=None, relation="background")
 def kmeans(
     data: Iterable[object],
     clusters: int,
@@ -206,6 +223,8 @@ def kmeans(
     )
 
 
+@_equation("EQ-MVA-009")
+@_source("REF-ROUSSEEUW-1987", where=None, relation="background")
 def silhouette_samples(data: Iterable[object], labels: Iterable[int]) -> Vector:
     """Return Rousseeuw's silhouette width of every point.
 
@@ -259,6 +278,8 @@ def silhouette_samples(data: Iterable[object], labels: Iterable[int]) -> Vector:
     return tuple(widths)
 
 
+@_equation("EQ-MVA-009")
+@_source("REF-ROUSSEEUW-1987", where=None, relation="background")
 def silhouette_score(data: Iterable[object], labels: Iterable[int]) -> float:
     """Return the average silhouette width of a partition.
 

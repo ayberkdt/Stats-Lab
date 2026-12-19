@@ -35,6 +35,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -60,6 +61,7 @@ _BATCHES = 20
 _SYMMETRY = 1e-10
 
 
+@_equation("EQ-MEAS-GUM-074")
 def _orthonormal(order: int, x: float) -> tuple[float, float]:
     """Return the orthonormal Hermite values ``p_order(x)`` and ``p_{order-1}(x)``.
 
@@ -89,6 +91,7 @@ def _orthonormal(order: int, x: float) -> tuple[float, float]:
     return current, previous
 
 
+@_equation("EQ-MEAS-GUM-074")
 @cache
 def gauss_hermite_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Hermite rule for the standard normal weight.
@@ -158,6 +161,7 @@ class GaussianJointPosterior:
     factor: tuple[tuple[float, ...], ...]
 
     @property
+    @_equation("EQ-MEAS-GUM-074")
     def dimension(self) -> int:
         """Return the number of inputs.
 
@@ -171,6 +175,7 @@ class GaussianJointPosterior:
         return len(self.means)
 
     @property
+    @_equation("EQ-MEAS-GUM-074")
     def standard_uncertainties(self) -> tuple[float, ...]:
         """Return the posterior standard deviations of the inputs.
 
@@ -184,6 +189,7 @@ class GaussianJointPosterior:
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(self.dimension))
 
     @property
+    @_equation("EQ-MEAS-GUM-074")
     def correlation(self) -> tuple[tuple[float, ...], ...]:
         """Return the correlation matrix of the inputs.
 
@@ -207,6 +213,7 @@ class GaussianJointPosterior:
         )
 
 
+@_equation("EQ-MEAS-GUM-074")
 def _square(
     matrix: Sequence[Sequence[float]], size: int, name: str
 ) -> list[list[float]]:
@@ -239,6 +246,7 @@ def _square(
     return rows
 
 
+@_equation("EQ-MEAS-GUM-074")
 def _joint(
     means: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> GaussianJointPosterior:
@@ -279,6 +287,7 @@ def _joint(
     )
 
 
+@_equation("EQ-MEAS-GUM-074")
 def gaussian_joint_posterior(
     means: Sequence[float],
     covariance: Sequence[Sequence[float]] | None = None,
@@ -338,6 +347,7 @@ def gaussian_joint_posterior(
     return _joint(means, cov)
 
 
+@_equation("EQ-MEAS-GUM-075")
 def joint_posterior_from_samples(
     samples: Sequence[Sequence[float]],
 ) -> GaussianJointPosterior:
@@ -380,6 +390,7 @@ def joint_posterior_from_samples(
     return _joint(means, cov)
 
 
+@_equation("EQ-MEAS-GUM-076")
 def straight_line_posterior(
     x: Sequence[float], y: Sequence[float], sigma: float | None = None
 ) -> GaussianJointPosterior:
@@ -471,6 +482,7 @@ class CorrelatedOutput:
     evaluations: int
 
 
+@_equation("EQ-MEAS-GUM-074")
 def _value(model: Callable[..., float], *args: float) -> float:
     """Evaluate the model and require a finite number.
 
@@ -494,6 +506,7 @@ def _value(model: Callable[..., float], *args: float) -> float:
     return float(y)
 
 
+@_equation("EQ-MEAS-GUM-074")
 def propagate_correlated_quadrature(
     model: Callable[..., float], joint: GaussianJointPosterior, order: int = 12
 ) -> CorrelatedOutput:
@@ -558,6 +571,7 @@ def propagate_correlated_quadrature(
     return CorrelatedOutput(mean, sd, skew, order, order**m)
 
 
+@_equation("EQ-MEAS-GUM-075")
 def _summary(ys: Sequence[float], probability: float) -> SampledOutput:
     """Return the sampled summary of an output with batch standard errors.
 
@@ -603,6 +617,7 @@ def _summary(ys: Sequence[float], probability: float) -> SampledOutput:
     )
 
 
+@_equation("EQ-MEAS-GUM-075")
 def propagate_correlated_sampling(
     model: Callable[..., float],
     joint: GaussianJointPosterior,
@@ -649,6 +664,7 @@ def propagate_correlated_sampling(
     return _summary(ys, probability)
 
 
+@_equation("EQ-MEAS-GUM-075")
 def propagate_joint_samples(
     model: Callable[..., float],
     samples: Sequence[Sequence[float]],

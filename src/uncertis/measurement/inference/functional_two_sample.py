@@ -60,6 +60,7 @@ from dataclasses import dataclass
 from operator import mul
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.stats.distributions import Normal, StudentT
@@ -173,6 +174,7 @@ class PermutationTestResult:
     seed: int
 
 
+@_equation("EQ-MEAS-INT-080")
 def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[float]]:
     """Validate one group of curves.
 
@@ -204,6 +206,8 @@ def _check_group(curves: Sequence[Sequence[float]], name: str) -> list[list[floa
     return rows
 
 
+@_equation("EQ-MEAS-INT-072")
+@_equation("EQ-MEAS-INT-080")
 def _centred(
     rows: list[list[float]],
 ) -> tuple[list[float], list[list[float]], list[float], list[bool]]:
@@ -231,6 +235,7 @@ def _centred(
     return mean, cols, quad, moves
 
 
+@_equation("EQ-MEAS-INT-081")
 def _difference_constant(
     first: tuple[list[list[float]], list[float]],
     second: tuple[list[list[float]], list[float]] | None,
@@ -328,6 +333,8 @@ def _difference_constant(
     return maxima[rank - 1]
 
 
+@_equation("EQ-MEAS-INT-080")
+@_equation("EQ-MEAS-INT-081")
 def mean_difference_band(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]] | None = None,
@@ -476,6 +483,7 @@ def mean_difference_band(
     )
 
 
+@_equation("EQ-MEAS-INT-082")
 def _trapezoid_weights(grid: tuple[float, ...]) -> list[float]:
     """Return the trapezoid-rule weights of a strictly increasing grid.
 
@@ -505,6 +513,8 @@ def _trapezoid_weights(grid: tuple[float, ...]) -> list[float]:
     return w
 
 
+@_equation("EQ-MEAS-INT-082")
+@_equation("EQ-MEAS-INT-083")
 def functional_permutation_test(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]],

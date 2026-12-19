@@ -70,6 +70,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse._shared import is_finite as _is_finite
@@ -94,6 +96,11 @@ from uncertis.numerics.linalg import (
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: object, name: str, *, positive: bool = False) -> float:
     """Validate a finite real number, optionally strictly positive.
 
@@ -111,6 +118,11 @@ def _real(value: object, name: str, *, positive: bool = False) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, size: int, name: str, *, finite: bool = True) -> Vector:
     """Validate a real sequence of a given length and return it as a tuple.
 
@@ -133,6 +145,11 @@ def _vector(values: object, size: int, name: str, *, finite: bool = True) -> Vec
     return tuple(out)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _key(values: Vector) -> tuple[str, ...]:
     """Return the cache key of a vector: every entry by its exact bit pattern.
 
@@ -148,6 +165,11 @@ def _key(values: Vector) -> tuple[str, ...]:
     return tuple(item.hex() for item in values)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _matrix(values: object, rows: int, cols: int, name: str) -> list[list[float]]:
     """Validate a ``rows x cols`` real matrix given as nested sequences.
 
@@ -165,6 +187,11 @@ def _matrix(values: object, rows: int, cols: int, name: str) -> list[list[float]
     return [list(_vector(row, cols, f"{name} row", finite=False)) for row in values]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _light_matrix(
     values: Sequence[Sequence[float]], rows: int, cols: int, name: str
 ) -> list[list[float]]:
@@ -179,6 +206,12 @@ def _light_matrix(
     return [[float(v) for v in row] for row in values]
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.5, Algorithm 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def _dot(a: Sequence[float], b: Sequence[float]) -> float:
     """Return the Euclidean inner product.
 
@@ -189,6 +222,12 @@ def _dot(a: Sequence[float], b: Sequence[float]) -> float:
     return sum(x * y for x, y in zip(a, b, strict=True))
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matvec(a: Sequence[Sequence[float]], v: Sequence[float]) -> list[float]:
     """Return ``A v`` for a row-major matrix.
 
@@ -199,6 +238,12 @@ def _matvec(a: Sequence[Sequence[float]], v: Sequence[float]) -> list[float]:
     return [sum(x * y for x, y in zip(row, v, strict=True)) for row in a]
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _rmatvec(
     a: Sequence[Sequence[float]], v: Sequence[float], cols: int
 ) -> list[float]:
@@ -285,6 +330,8 @@ class ODEWorkCounts:
     peak_stored_states: int
 
 
+@_equation("EQ-INV-ODE-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
 def exponential_decay_system() -> ODESystem:
     """Return ``x' = -theta x`` (``d = 1``, ``p = 1``), the analytic test system.
 
@@ -330,6 +377,7 @@ def exponential_decay_system() -> ODESystem:
     return ODESystem(1, 1, rhs, state_jacobian, parameter_jacobian)
 
 
+@_equation("EQ-INV-ODE-008")
 def damped_oscillator_system(
     omega: float, zeta: float, *, pieces: int, intervals_per_piece: int
 ) -> ODESystem:
@@ -453,6 +501,8 @@ class ODEForwardModel:
         "_total_steps",
     )
 
+    @_equation("EQ-INV-ODE-001")
+    @_equation("EQ-INV-ODE-004")
     def __init__(
         self,
         system: ODESystem,
@@ -575,6 +625,7 @@ class ODEForwardModel:
     # -- dimensions and counters -------------------------------------------
 
     @property
+    @_equation("EQ-INV-ODE-001")
     def state_dimension(self) -> int:
         """Return the state dimension ``d``.
 
@@ -585,6 +636,7 @@ class ODEForwardModel:
         return self._system.state_dimension
 
     @property
+    @_equation("EQ-INV-ODE-001")
     def input_dimension(self) -> int:
         """Return ``n = d + p`` (initial state estimated) or ``p``.
 
@@ -596,6 +648,7 @@ class ODEForwardModel:
         return d + self._system.parameter_dimension
 
     @property
+    @_equation("EQ-INV-ODE-001")
     def output_dimension(self) -> int:
         """Return ``m = q J`` (rows of ``H`` times output times).
 
@@ -606,6 +659,7 @@ class ODEForwardModel:
         return self._obs_rows * sum(len(v) for v in self._obs_at.values())
 
     @property
+    @_equation("EQ-INV-ODE-001")
     def total_steps(self) -> int:
         """Return the number of RK4 steps of one trajectory.
 
@@ -616,6 +670,7 @@ class ODEForwardModel:
         return self._total_steps
 
     @property
+    @_equation("EQ-INV-ODE-004")
     def checkpoint_every(self) -> int:
         """Return the checkpoint spacing ``c`` used by the reverse sweep.
 
@@ -626,6 +681,7 @@ class ODEForwardModel:
         return self._checkpoint
 
     @property
+    @_equation("EQ-INV-ODE-004")
     def counts(self) -> ModelCounts:
         """Return the model-level evaluation counts (``value``, ``jvp``, ``vjp``).
 
@@ -641,6 +697,7 @@ class ODEForwardModel:
         )
 
     @property
+    @_equation("EQ-INV-ODE-004")
     def work(self) -> ODEWorkCounts:
         """Return the detailed work counters.
 
@@ -660,6 +717,7 @@ class ODEForwardModel:
             peak_stored_states=self._peak,
         )
 
+    @_equation("EQ-INV-ODE-004")
     def reset_counts(self) -> None:
         """Reset all counters to zero.
 
@@ -672,6 +730,7 @@ class ODEForwardModel:
 
     # -- callbacks ----------------------------------------------------------
 
+    @_equation("EQ-INV-ODE-001")
     def _split(self, z: object) -> tuple[Vector, Vector]:
         """Validate ``z`` and split it into ``(x0, theta)``.
 
@@ -685,6 +744,7 @@ class ODEForwardModel:
         d = self._system.state_dimension
         return point[:d], point[d:]
 
+    @_equation("EQ-INV-ODE-001")
     def _f(self, t: float, x: Vector, theta: Vector, seg: int) -> list[float]:
         """Evaluate and validate the right-hand side.
 
@@ -699,6 +759,7 @@ class ODEForwardModel:
             raise ValueError(f"rhs output must have length {d}, got {len(raw)}")
         return [float(v) for v in raw]
 
+    @_equation("EQ-INV-ODE-002")
     def _jac(
         self, t: float, x: Vector, theta: Vector, seg: int
     ) -> tuple[list[list[float]], list[list[float]]]:
@@ -726,6 +787,7 @@ class ODEForwardModel:
 
     # -- one RK4 step: value, tangent, adjoint -----------------------------
 
+    @_equation("EQ-INV-ODE-001")
     def _step(self, g: int, x: Vector, theta: Vector) -> Vector:
         """Advance one classical RK4 step.
 
@@ -748,6 +810,7 @@ class ODEForwardModel:
             for a, b, c, e, r in zip(x, k1, k2, k3, k4, strict=True)
         )
 
+    @_equation("EQ-INV-ODE-002")
     def _tangent_step(
         self, g: int, x: Vector, s: Vector, theta: Vector, v_theta: Vector
     ) -> tuple[Vector, Vector]:
@@ -790,6 +853,7 @@ class ODEForwardModel:
         )
         return x_next, s_next
 
+    @_equation("EQ-INV-ODE-003")
     def _adjoint_step(
         self, g: int, x: Vector, theta: Vector, a: list[float], theta_bar: list[float]
     ) -> list[float]:
@@ -836,6 +900,7 @@ class ODEForwardModel:
 
     # -- public maps ---------------------------------------------------------
 
+    @_equation("EQ-INV-ODE-001")
     def _observe(self, x: Vector) -> list[float]:
         """Return ``H x``.
 
@@ -845,6 +910,7 @@ class ODEForwardModel:
         """
         return _matvec(self._obs_matrix, x)
 
+    @_equation("EQ-INV-ODE-001")
     def _trajectory(self, x0: Vector, theta: Vector) -> list[Vector]:
         """Return the states at every observation, integrating once.
 
@@ -861,6 +927,7 @@ class ODEForwardModel:
                 out.append(x)
         return out
 
+    @_equation("EQ-INV-ODE-001")
     def states(self, x: Sequence[float]) -> tuple[Vector, ...]:
         """Return the full states ``x(t_j)`` at the output times.
 
@@ -882,6 +949,7 @@ class ODEForwardModel:
         self._counts[0] += 1
         return tuple(self._trajectory(x0, theta))
 
+    @_equation("EQ-INV-ODE-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the stacked observations ``G(z)``.
 
@@ -905,6 +973,7 @@ class ODEForwardModel:
             out.extend(self._observe(state))
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-002")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the discrete tangent ``J(z) v`` (forward sensitivity).
 
@@ -945,6 +1014,8 @@ class ODEForwardModel:
             raise ValueError("the tangent is not finite (integration blew up)")
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-003")
+    @_equation("EQ-INV-ODE-004")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the exact discrete adjoint ``J(z)' w``.
 
@@ -1059,6 +1130,7 @@ class SimulatorFailureError(RuntimeError):
 
     """
 
+    @_equation("EQ-INV-ODE-005")
     def __init__(self, failure: SimulatorFailure) -> None:
         """Store the failure and build the message.
 
@@ -1149,6 +1221,7 @@ class SimulatorAdapter:
         "_serial",
     )
 
+    @_equation("EQ-INV-ODE-005")
     def __init__(
         self,
         input_dimension: int,
@@ -1216,6 +1289,7 @@ class SimulatorAdapter:
         self._serial = 0
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def input_dimension(self) -> int:
         """Return the parameter dimension ``n``.
 
@@ -1226,6 +1300,7 @@ class SimulatorAdapter:
         return self._n
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def output_dimension(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -1236,6 +1311,7 @@ class SimulatorAdapter:
         return self._m
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def failures(self) -> tuple[SimulatorFailure, ...]:
         """Return all recorded failures in call order.
 
@@ -1246,6 +1322,7 @@ class SimulatorAdapter:
         return tuple(self._failures)
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def counts(self) -> ModelCounts:
         """Return the evaluation counts (``derivative_value`` = FD ``forward`` calls).
 
@@ -1261,6 +1338,7 @@ class SimulatorAdapter:
         )
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def diagnostics(self) -> SimulatorDiagnostics:
         """Return counts, cache hits, failures and callable wall time.
 
@@ -1279,6 +1357,7 @@ class SimulatorAdapter:
         )
 
     @property
+    @_equation("EQ-INV-ODE-005")
     def derivative_modes(self) -> dict[str, str]:
         """Return ``"analytic"``, ``"finite_difference"`` or ``"unavailable"``.
 
@@ -1298,6 +1377,7 @@ class SimulatorAdapter:
         )
         return {"jvp": jvp, "vjp": vjp}
 
+    @_equation("EQ-INV-ODE-005")
     def clear_cache(self) -> None:
         """Empty the cache.
 
@@ -1307,6 +1387,7 @@ class SimulatorAdapter:
         """
         self._cache.clear()
 
+    @_equation("EQ-INV-ODE-005")
     def _fail(
         self,
         operation: str,
@@ -1325,6 +1406,7 @@ class SimulatorAdapter:
         self._failures.append(failure)
         return failure
 
+    @_equation("EQ-INV-ODE-005")
     def _call(
         self,
         operation: str,
@@ -1393,6 +1475,7 @@ class SimulatorAdapter:
             )
         return out
 
+    @_equation("EQ-INV-ODE-005")
     def _cached(
         self,
         key: tuple[object, ...],
@@ -1416,6 +1499,7 @@ class SimulatorAdapter:
             self._cache.popitem(last=False)
         return result
 
+    @_equation("EQ-INV-ODE-005")
     def _forward_call(self, point: Vector, *, inside_fd: bool) -> Vector:
         """Run ``forward`` and count it.
 
@@ -1429,6 +1513,7 @@ class SimulatorAdapter:
             self._calls[0] += 1
         return self._call("value", self._forward, (point,), self._m)
 
+    @_equation("EQ-INV-ODE-005")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``G(x)`` from the simulator.
 
@@ -1460,6 +1545,7 @@ class SimulatorAdapter:
                 return (math.nan,) * self._m
             raise
 
+    @_equation("EQ-INV-ODE-005")
     def _fd_jvp(self, point: Vector, direction: Vector) -> Vector:
         """Return the central-difference ``J v`` with the declared step.
 
@@ -1478,6 +1564,7 @@ class SimulatorAdapter:
         fm = self._forward_call(minus, inside_fd=True)
         return tuple((a - b) / (2.0 * e) for a, b in zip(fp, fm, strict=True))
 
+    @_equation("EQ-INV-ODE-005")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v`` (analytic callback or declared central difference).
 
@@ -1529,6 +1616,7 @@ class SimulatorAdapter:
 
         return self._cached(("fdjvp", _key(point), _key(direction)), run_fd_jvp)
 
+    @_equation("EQ-INV-ODE-005")
     def _fd_vjp(self, point: Vector, weights: Vector) -> Vector:
         """Return ``J' w`` from ``n`` central-difference Jacobian columns.
 
@@ -1543,6 +1631,7 @@ class SimulatorAdapter:
             out.append(_dot(column, weights))
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-005")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w`` (analytic callback or dense finite differences).
 
@@ -1626,6 +1715,7 @@ class TimeSteppingCounts:
     adjoint_solves: int
 
 
+@_equation("EQ-INV-ODE-006")
 def _cosine_basis(size: int) -> list[Callable[[float], float]]:
     """Return ``cos(k pi s)`` for ``k = 0..size-1``.
 
@@ -1697,6 +1787,7 @@ class HeatCoefficientModel:
         "_u0",
     )
 
+    @_equation("EQ-INV-ODE-006")
     def __init__(
         self,
         interior_nodes: int,
@@ -1777,6 +1868,7 @@ class HeatCoefficientModel:
         self._counts = [0, 0, 0, 0, 0, 0, 0]
         self._failed = 0
 
+    @_equation("EQ-INV-ODE-006")
     def _locate(self, s: float) -> tuple[int, float, float]:
         """Return ``(left node, weight_left, weight_right)`` of a sensor.
 
@@ -1789,6 +1881,7 @@ class HeatCoefficientModel:
         return i, 1.0 - t, t
 
     @property
+    @_equation("EQ-INV-ODE-006")
     def input_dimension(self) -> int:
         """Return the number of basis coefficients.
 
@@ -1799,6 +1892,7 @@ class HeatCoefficientModel:
         return len(self._basis)
 
     @property
+    @_equation("EQ-INV-ODE-006")
     def output_dimension(self) -> int:
         """Return ``(#observation steps) x (#sensors)``.
 
@@ -1809,6 +1903,7 @@ class HeatCoefficientModel:
         return len(self._obs_steps) * len(self._sensors)
 
     @property
+    @_equation("EQ-INV-ODE-006")
     def failed_evaluations(self) -> int:
         """Return how many ``value`` calls failed (overflow or ``kappa = 0``).
 
@@ -1819,6 +1914,7 @@ class HeatCoefficientModel:
         return self._failed
 
     @property
+    @_equation("EQ-INV-ODE-007")
     def counts(self) -> ModelCounts:
         """Return the evaluation counts (``value``, ``jvp``, ``vjp``).
 
@@ -1834,6 +1930,7 @@ class HeatCoefficientModel:
         )
 
     @property
+    @_equation("EQ-INV-ODE-007")
     def work(self) -> TimeSteppingCounts:
         """Return the tridiagonal factorization and solve counters.
 
@@ -1844,6 +1941,7 @@ class HeatCoefficientModel:
         c = self._counts
         return TimeSteppingCounts(c[3], c[4], c[5], c[6])
 
+    @_equation("EQ-INV-ODE-006")
     def diffusivity(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return ``kappa`` at the ``N + 1`` face midpoints.
 
@@ -1874,6 +1972,7 @@ class HeatCoefficientModel:
             out.append(kappa)
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-006")
     def _apply_a(self, kappa: Sequence[float], u: Sequence[float]) -> list[float]:
         """Return ``A(kappa) u`` with zero boundary values.
 
@@ -1890,6 +1989,7 @@ class HeatCoefficientModel:
             out[i] = inv * (kappa[i] * (u[i] - left) + kappa[i + 1] * (u[i] - right))
         return out
 
+    @_equation("EQ-INV-ODE-006")
     def _factorize(self, kappa: Sequence[float]) -> TridiagonalFactorization:
         """Factorize ``M = I + dt A(kappa)``.
 
@@ -1903,6 +2003,7 @@ class HeatCoefficientModel:
         self._counts[3] += 1
         return TridiagonalFactorization(off, diagonal, off)
 
+    @_equation("EQ-INV-ODE-006")
     def _observe(self, u: Sequence[float]) -> list[float]:
         """Return the linearly interpolated sensor readings.
 
@@ -1917,6 +2018,7 @@ class HeatCoefficientModel:
             out.append(w0 * left + w1 * right)
         return out
 
+    @_equation("EQ-INV-ODE-007")
     def _observe_transpose(self, w: Sequence[float], out: list[float]) -> None:
         """Add ``H' w`` into ``out``.
 
@@ -1930,6 +2032,7 @@ class HeatCoefficientModel:
             if i < self._n:
                 out[i] += w1 * value
 
+    @_equation("EQ-INV-ODE-006")
     def _forward(
         self, kappa: Sequence[float], fact: TridiagonalFactorization
     ) -> list[list[float]]:
@@ -1945,6 +2048,7 @@ class HeatCoefficientModel:
             self._counts[4] += 1
         return states
 
+    @_equation("EQ-INV-ODE-006")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the stacked sensor readings (step-major, sensor-minor).
 
@@ -1976,6 +2080,7 @@ class HeatCoefficientModel:
             out.extend(self._observe(states[step]))
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-007")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the discrete tangent ``J(c) v``.
 
@@ -2017,6 +2122,7 @@ class HeatCoefficientModel:
                 out.extend(self._observe(du))
         return tuple(out)
 
+    @_equation("EQ-INV-ODE-007")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return the exact discrete adjoint ``J(c)' w``.
 
@@ -2066,6 +2172,7 @@ class HeatCoefficientModel:
         )
 
 
+@_equation("EQ-INV-ODE-006")
 def _default_initial_condition(s: float) -> float:
     """Return ``sin(pi s) + 0.5 sin(3 pi s)``, the benchmark initial state.
 
@@ -2076,6 +2183,8 @@ def _default_initial_condition(s: float) -> float:
     return math.sin(math.pi * s) + 0.5 * math.sin(3.0 * math.pi * s)
 
 
+@_equation("EQ-INV-ODE-006")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def heat_coefficient_benchmark(
     *,
     interior_nodes: int = 15,
@@ -2216,6 +2325,9 @@ class OscillatorBenchmark(NonlinearBenchmark):
     jacobian: Matrix = ()
 
 
+@_equation("EQ-INV-ODE-008")
+@_equation("EQ-INV-ODE-009")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def damped_oscillator_benchmark(
     *,
     omega: float = 3.0,

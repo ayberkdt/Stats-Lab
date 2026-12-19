@@ -78,6 +78,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Literal, Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
 from uncertis.numerics.optimize import brent_root
@@ -127,6 +129,7 @@ _HALF_PI = 0.5 * math.pi
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-MMOD-001")
 def _real(value: object, *, name: str) -> float:
     """Return a finite real number (``bool`` rejected).
 
@@ -142,6 +145,7 @@ def _real(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-MMOD-001")
 def _positive(value: object, *, name: str) -> float:
     """Return a finite strictly positive real number.
 
@@ -155,6 +159,7 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-MMOD-001")
 def _non_negative(value: object, *, name: str) -> float:
     """Return a finite non-negative real number.
 
@@ -168,6 +173,7 @@ def _non_negative(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-MMOD-002")
 def _angle(value: object, *, name: str = "angle") -> float:
     """Return an impact angle in ``[0, pi/2)`` rad from the surface normal.
 
@@ -181,6 +187,7 @@ def _angle(value: object, *, name: str = "angle") -> float:
     return number
 
 
+@_equation("EQ-AERO-MMOD-006")
 def _open_probability(value: object, *, name: str) -> float:
     """Return a probability strictly inside ``(0, 1)``.
 
@@ -194,6 +201,7 @@ def _open_probability(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-AERO-MMOD-006")
 def _empirical_quantile(sorted_values: Sequence[float], level: float) -> float:
     """Linear-interpolation (type 7) quantile of an ascending sample.
 
@@ -218,6 +226,7 @@ def _empirical_quantile(sorted_values: Sequence[float], level: float) -> float:
 class CumulativeFlux(Protocol):
     """A cumulative flux law ``F(>d)`` (particles larger than ``d``)."""
 
+    @_equation("EQ-AERO-MMOD-003")
     def cumulative(self, diameter: float) -> float:
         """Return ``F(>d)`` for a particle diameter ``d`` in m.
 
@@ -252,6 +261,7 @@ class PowerLawFlux:
     exponent: float
     maximum_diameter: float | None = None
 
+    @_equation("EQ-AERO-MMOD-003")
     def __post_init__(self) -> None:
         """Validate and normalise the parameters.
 
@@ -281,6 +291,8 @@ class PowerLawFlux:
                 _positive(self.maximum_diameter, name="maximum_diameter"),
             )
 
+    @_equation("EQ-AERO-MMOD-003")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def cumulative(self, diameter: float) -> float:
         """Return ``F(>d)``.
 
@@ -331,6 +343,7 @@ class TabulatedFlux:
     fluxes: tuple[float, ...]
     extrapolate: bool = False
 
+    @_equation("EQ-AERO-MMOD-003")
     def __post_init__(self) -> None:
         """Validate the table.
 
@@ -356,6 +369,8 @@ class TabulatedFlux:
         object.__setattr__(self, "fluxes", flux)
         object.__setattr__(self, "extrapolate", bool(self.extrapolate))
 
+    @_equation("EQ-AERO-MMOD-003")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def cumulative(self, diameter: float) -> float:
         """Return ``F(>d)`` by log-log interpolation.
 
@@ -394,6 +409,17 @@ class TabulatedFlux:
         return float(self.fluxes[i] * (d / xs[i]) ** slope)
 
 
+@_equation("EQ-AERO-MMOD-003")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 10.5.3 names physical flux model sources. The synthetic power "
+        "law and its demonstration parameters are not in the guide."
+    ),
+)
 def demonstration_flux() -> PowerLawFlux:
     """Return a SYNTHETIC illustrative power-law flux (not ORDEM or MASTER).
 
@@ -450,6 +476,7 @@ class PowerLawBallisticLimit:
     velocity_exponent: float
     angle_exponent: float
 
+    @_equation("EQ-AERO-MMOD-004")
     def __post_init__(self) -> None:
         """Validate the coefficient and exponents.
 
@@ -474,6 +501,8 @@ class PowerLawBallisticLimit:
         ):
             object.__setattr__(self, key, _real(getattr(self, key), name=key))
 
+    @_equation("EQ-AERO-MMOD-004")
+    @_source("REF-COUR-PALAIS-1987", where=None, relation="background")
     def critical_diameter(
         self,
         *,
@@ -555,6 +584,7 @@ class DualWallRegime:
     velocity_exponent: float
     angle_exponent: float
 
+    @_equation("EQ-AERO-MMOD-005")
     def __post_init__(self) -> None:
         """Validate the coefficient and exponents.
 
@@ -581,6 +611,8 @@ class DualWallRegime:
         ):
             object.__setattr__(self, key, _real(getattr(self, key), name=key))
 
+    @_equation("EQ-AERO-MMOD-005")
+    @_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
     def critical_diameter(
         self,
         *,
@@ -667,6 +699,7 @@ class DualWallBallisticLimit:
     ballistic_limit_velocity: float
     hypervelocity_limit_velocity: float
 
+    @_equation("EQ-AERO-MMOD-005")
     def __post_init__(self) -> None:
         """Validate the regimes and boundary speeds.
 
@@ -693,6 +726,8 @@ class DualWallBallisticLimit:
         object.__setattr__(self, "ballistic_limit_velocity", low)
         object.__setattr__(self, "hypervelocity_limit_velocity", high)
 
+    @_equation("EQ-AERO-MMOD-005")
+    @_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
     def regime(
         self, velocity: float
     ) -> Literal["ballistic", "transition", "hypervelocity"]:
@@ -719,6 +754,8 @@ class DualWallBallisticLimit:
             return "hypervelocity"
         return "transition"
 
+    @_equation("EQ-AERO-MMOD-005")
+    @_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
     def critical_diameter(
         self,
         *,
@@ -775,6 +812,8 @@ class DualWallBallisticLimit:
         return d_low + (v - v_low) / (v_high - v_low) * (d_high - d_low)
 
 
+@_equation("EQ-AERO-MMOD-004")
+@_source("REF-COUR-PALAIS-1987", where=None, relation="background")
 def demonstration_single_wall_limit() -> PowerLawBallisticLimit:
     """Return a SYNTHETIC illustrative single-wall limit (not a published BLE).
 
@@ -796,6 +835,8 @@ def demonstration_single_wall_limit() -> PowerLawBallisticLimit:
     return PowerLawBallisticLimit(50.0, 1.0, -0.5, 0.5, -0.5, 0.5)
 
 
+@_equation("EQ-AERO-MMOD-005")
+@_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
 def demonstration_dual_wall_limit() -> DualWallBallisticLimit:
     """Return a SYNTHETIC illustrative dual-wall limit (not a published BLE).
 
@@ -842,6 +883,7 @@ class SingleWallShield:
     thickness: float
     target_density: float
 
+    @_equation("EQ-AERO-MMOD-004")
     def __post_init__(self) -> None:
         """Validate the shield.
 
@@ -864,6 +906,8 @@ class SingleWallShield:
             _positive(self.target_density, name="target_density"),
         )
 
+    @_equation("EQ-AERO-MMOD-004")
+    @_source("REF-COUR-PALAIS-1987", where=None, relation="background")
     def critical_diameter(
         self, velocity: float, angle: float, projectile_density: float
     ) -> float:
@@ -915,6 +959,7 @@ class DualWallShield:
     spacing: float
     wall_density: float
 
+    @_equation("EQ-AERO-MMOD-005")
     def __post_init__(self) -> None:
         """Validate the shield.
 
@@ -931,6 +976,8 @@ class DualWallShield:
         for key in ("bumper_thickness", "wall_thickness", "spacing", "wall_density"):
             object.__setattr__(self, key, _positive(getattr(self, key), name=key))
 
+    @_equation("EQ-AERO-MMOD-005")
+    @_source("REF-CHRISTIANSEN-1993", where=None, relation="background")
     def critical_diameter(
         self, velocity: float, angle: float, projectile_density: float
     ) -> float:
@@ -987,6 +1034,7 @@ class Surface:
     shield: SingleWallShield | DualWallShield
     flux: CumulativeFlux
 
+    @_equation("EQ-AERO-MMOD-001")
     def __post_init__(self) -> None:
         """Validate the surface.
 
@@ -1033,6 +1081,7 @@ class ImpactEnvironment:
     weights: tuple[tuple[float, ...], ...]
     projectile_density: float
 
+    @_equation("EQ-AERO-MMOD-002")
     def __post_init__(self) -> None:
         """Validate the bins and weights.
 
@@ -1067,6 +1116,8 @@ class ImpactEnvironment:
         )
 
     @classmethod
+    @_equation("EQ-AERO-MMOD-002")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def single_bin(
         cls, angle: float, velocity: float, projectile_density: float
     ) -> ImpactEnvironment:
@@ -1090,6 +1141,8 @@ class ImpactEnvironment:
         return cls((angle,), (velocity,), ((1.0,),), projectile_density)
 
     @classmethod
+    @_equation("EQ-AERO-MMOD-002")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def product(
         cls,
         angles: Sequence[float],
@@ -1134,6 +1187,8 @@ class ImpactEnvironment:
         rows = tuple(tuple(wa * wv for wv in velocity_weights) for wa in angle_weights)
         return cls(tuple(angles), tuple(velocities), rows, projectile_density)
 
+    @_equation("EQ-AERO-MMOD-002")
+    @_source("REF-NASA-PRA-2011", where=None, relation="background")
     def bins(self) -> tuple[tuple[float, float, float], ...]:
         """Return the non-empty bins as ``(weight, velocity, angle)``.
 
@@ -1155,6 +1210,17 @@ class ImpactEnvironment:
         )
 
 
+@_equation("EQ-AERO-MMOD-002")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The orbital debris section discusses direction-dependent flux but does "
+        "not supply this equal-probability angular quadrature."
+    ),
+)
 def isotropic_angle_bins(count: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return equal-probability angle bins for an isotropic flux on a flat plate.
 
@@ -1195,6 +1261,7 @@ def isotropic_angle_bins(count: int) -> tuple[tuple[float, ...], tuple[float, ..
 _Table = tuple[tuple[float, float], ...]
 
 
+@_equation("EQ-AERO-MMOD-002")
 def _critical_table(surface: Surface, environment: ImpactEnvironment) -> _Table:
     """Return ``(weight, d_c)`` for every non-empty bin of one surface.
 
@@ -1209,6 +1276,8 @@ def _critical_table(surface: Surface, environment: ImpactEnvironment) -> _Table:
     )
 
 
+@_equation("EQ-AERO-MMOD-002")
+@_equation("EQ-AERO-MMOD-006")
 def _surface_n(
     table: _Table,
     surface: Surface,
@@ -1257,6 +1326,18 @@ class PenetrationRisk:
     limit_factor: float
 
 
+@_equation("EQ-AERO-MMOD-001")
+@_equation("EQ-AERO-MMOD-002")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Sections 10.5.3-10.5.5; Appendix B.5, Eq. (B-33)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives impact flux, shielding context and the Poisson zero-count "
+        "relationship. The weighted angle-bin penetration model is separate."
+    ),
+)
 def penetration_risk(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -1317,6 +1398,7 @@ def penetration_risk(
     )
 
 
+@_equation("EQ-AERO-MMOD-001")
 def _check_surfaces(surfaces: Sequence[Surface]) -> tuple[Surface, ...]:
     """Return the surfaces as a validated non-empty tuple.
 
@@ -1332,6 +1414,17 @@ def _check_surfaces(surfaces: Sequence[Surface]) -> tuple[Surface, ...]:
     return items
 
 
+@_equation("EQ-AERO-MMOD-001")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Appendix B.5, Eqs. (B-33)-(B-34), p. B-6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Poisson count law and its mean. The penetration model "
+        "supplies that mean."
+    ),
+)
 def simulate_penetration_counts(
     expected_penetrations: float,
     size: int,
@@ -1411,6 +1504,7 @@ class EpistemicFactors:
     flux_median: float = 1.0
     limit_median: float = 1.0
 
+    @_equation("EQ-AERO-MMOD-006")
     def __post_init__(self) -> None:
         """Validate the factor parameters.
 
@@ -1428,6 +1522,7 @@ class EpistemicFactors:
             object.__setattr__(self, key, _positive(getattr(self, key), name=key))
 
     @property
+    @_equation("EQ-AERO-MMOD-006")
     def flux_mean(self) -> float:
         """Return ``E[f] = median exp(sigma^2 / 2)``.
 
@@ -1438,6 +1533,7 @@ class EpistemicFactors:
         return self.flux_median * math.exp(0.5 * self.flux_sigma**2)
 
     @property
+    @_equation("EQ-AERO-MMOD-006")
     def limit_mean(self) -> float:
         """Return ``E[g] = median exp(sigma^2 / 2)``.
 
@@ -1496,6 +1592,7 @@ class PNPDistribution:
     pnp_sorted: tuple[float, ...] = field(repr=False)
 
 
+@_equation("EQ-AERO-MMOD-006")
 def _draw_factors(
     factors: EpistemicFactors, samples: int, seed: int | RandomStream | None
 ) -> tuple[tuple[float, float], ...]:
@@ -1518,6 +1615,19 @@ def _draw_factors(
     )
 
 
+@_equation("EQ-AERO-MMOD-006")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The predictive simulation example in Section 6.3 does not specify the "
+        "common outer factor draws and conditional no-penetration evaluations "
+        "used for this engineering model."
+    ),
+)
+@_source("REF-SMITH-UQ-2024", where=None, relation="background")
 def pnp_distribution(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -1648,6 +1758,29 @@ class QuadraturePNP:
     order: int
 
 
+@_equation("EQ-AERO-MMOD-007")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The book's Gamma and predictive distribution discussions do not supply "
+        "the tensor Gauss-Hermite calculation of this no-penetration "
+        "expectation and Jensen gap."
+    ),
+)
+@_source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.2)-(2.6), p. 223",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives eigenvalue-based generation of each univariate Gauss rule. "
+        "Tensor combination, impact-risk evaluation and Jensen gap are outside "
+        "the paper."
+    ),
+)
 def mean_pnp_quadrature(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -1735,6 +1868,18 @@ def mean_pnp_quadrature(
     )
 
 
+@_equation("EQ-AERO-MMOD-010")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Appendix A.1, Gamma, pp. 578, 583",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The Gamma density provides the integrand. The flux interpretation and "
+        "its exponential probability-of-no-penetration average are the local "
+        "derivation."
+    ),
+)
 def mean_pnp_gamma_flux(
     expected_penetrations: float, shape: float, rate: float
 ) -> float:
@@ -1797,6 +1942,8 @@ class _MMODForward:
     surfaces: tuple[Surface, ...]
     tables: tuple[_Table, ...]
 
+    @_equation("EQ-AERO-MMOD-011")
+    @_source("REF-SMITH-UQ-2024", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Return ``N`` and ``PNP`` for one realisation of the inputs.
 
@@ -1826,6 +1973,19 @@ class _MMODForward:
         return {"expected_penetrations": n, "pnp": math.exp(-n)}
 
 
+@_equation("EQ-AERO-MMOD-011")
+@_source(
+    "REF-SALTELLI-2010",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Returns an MMOD forward model compatible with later Sobol analysis. "
+        "The function does not evaluate pick-freeze indices and the source does "
+        "not model MMOD risk."
+    ),
+)
+@_source("REF-SMITH-UQ-2024", where=None, relation="background")
 def mmod_risk_model(
     surfaces: Sequence[Surface],
     environment: ImpactEnvironment,
@@ -1937,6 +2097,28 @@ class ThicknessDesign:
     converged: bool
 
 
+@_equation("EQ-AERO-MMOD-008")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No MMOD thickness inversion or PNP design constraint was found. The "
+        "textbook does not substantiate the bracketed engineering design "
+        "calculation."
+    ),
+)
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 10.5.5 discusses shielding and damage models. It does not "
+        "specify this numerical inversion for the minimum thickness."
+    ),
+)
 def required_thickness(
     build: Callable[[float], Sequence[Surface]],
     environment: ImpactEnvironment,
@@ -2094,6 +2276,18 @@ def required_thickness(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-MMOD-009")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Appendix A.1, Gamma, pp. 578, 583",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The shape-rate row gives mean shape/rate and variance shape/rate "
+        "squared. Solving those moments with the specified CV yields the "
+        "returned shape and rate."
+    ),
+)
 def gamma_prior_from_mean_cv(mean: float, cv: float) -> tuple[float, float]:
     """Return the Gamma ``(shape, rate)`` of a given mean and variation.
 
@@ -2125,6 +2319,17 @@ def gamma_prior_from_mean_cv(mean: float, cv: float) -> tuple[float, float]:
     return shape, shape / m
 
 
+@_equation("EQ-AERO-MMOD-009")
+@_source(
+    "REF-NASA-PRA-2011",
+    where="Section 10.5.3, Eqs. (10-3)-(10-4), p. 10-15",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives flux times effective cross-sectional area and mission duration. "
+        "The function takes projected area and flux above a chosen diameter."
+    ),
+)
 def baseline_impact_count(
     area: float, exposure_time: float, flux: CumulativeFlux, diameter: float
 ) -> float:
@@ -2184,6 +2389,7 @@ class FluxFactorPosterior:
     total_exposure: float
 
     @property
+    @_equation("EQ-AERO-MMOD-009")
     def mean(self) -> float:
         """Return the posterior mean ``a / b``.
 
@@ -2194,6 +2400,7 @@ class FluxFactorPosterior:
         return self.shape / self.rate
 
     @property
+    @_equation("EQ-AERO-MMOD-009")
     def variance(self) -> float:
         """Return the posterior variance ``a / b^2``.
 
@@ -2203,6 +2410,8 @@ class FluxFactorPosterior:
         """
         return self.shape / (self.rate * self.rate)
 
+    @_equation("EQ-AERO-MMOD-009")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return a posterior quantile of the flux factor.
 
@@ -2222,6 +2431,8 @@ class FluxFactorPosterior:
         p = _open_probability(probability, name="probability")
         return Gamma(self.shape, self.rate).quantile(p)
 
+    @_equation("EQ-AERO-MMOD-010")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def pnp_mean(self, expected_penetrations: float) -> float:
         """Return the posterior predictive PNP ``(b/(b+N0))^a`` in closed form.
 
@@ -2241,6 +2452,8 @@ class FluxFactorPosterior:
         """
         return mean_pnp_gamma_flux(expected_penetrations, self.shape, self.rate)
 
+    @_equation("EQ-AERO-MMOD-010")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def pnp_credible_bound(
         self, expected_penetrations: float, credibility: float
     ) -> float:
@@ -2266,6 +2479,8 @@ class FluxFactorPosterior:
         n0 = _non_negative(expected_penetrations, name="expected_penetrations")
         return math.exp(-n0 * self.quantile(credibility))
 
+    @_equation("EQ-AERO-MMOD-010")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def predictive_count_pmf(self, count: int, baseline_expected: float) -> float:
         """Return the negative-binomial predictive ``P(K = k)`` of a future count.
 
@@ -2299,6 +2514,17 @@ class FluxFactorPosterior:
         return math.exp(log_p)
 
 
+@_equation("EQ-AERO-MMOD-009")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.6, Eq. (2.15)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Independent Poisson counts with differing exposures update the Gamma "
+        "shape by total count and rate by total exposure."
+    ),
+)
 def update_flux_factor(
     prior_shape: float,
     prior_rate: float,

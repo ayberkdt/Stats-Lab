@@ -16,6 +16,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -26,6 +28,11 @@ _HULL_TOLERANCE = 1.0e-9
 _PIVOT_TOLERANCE = 1.0e-12
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_text(value: object, *, name: str) -> str:
     """Validate and strip a required human-readable text field.
 
@@ -52,6 +59,7 @@ def _require_text(value: object, *, name: str) -> str:
     return text
 
 
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
 def _freeze_conditions(conditions: Mapping[str, float]) -> Mapping[str, float]:
     """Validate a condition mapping and return a read-only copy.
 
@@ -115,6 +123,7 @@ class ValidationExperiment:
     provenance: str = "unspecified"
     data_uncertainty: float | None = None
 
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
     def __post_init__(self) -> None:
         """Validate and freeze every field.
 
@@ -151,6 +160,7 @@ class ValidationExperiment:
             )
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
     def size(self) -> int:
         """Return the number of measured values.
 
@@ -161,6 +171,8 @@ class ValidationExperiment:
         return len(self.observations)
 
     @property
+    @_equation("EQ-VAL-ASME-001")
+    @_source("REF-ASME-VV20-2009", where=None, relation="background")
     def mean(self) -> float:
         """Return the experimental value ``D`` (mean of the observations).
 
@@ -174,6 +186,9 @@ class ValidationExperiment:
         return math.fsum(self.observations) / len(self.observations)
 
     @property
+    @_equation("EQ-VAL-ASME-001")
+    @_source("REF-ASME-VV20-2009", where=None, relation="background")
+    @_source("REF-JCGM-100-2008", where="Section 4.2", relation="background")
     def data_standard_uncertainty(self) -> float:
         """Return ``u_D``, the standard uncertainty of the experimental value.
 
@@ -248,6 +263,7 @@ class ValidationDomain:
     points: tuple[tuple[float, ...], ...]
     labels: tuple[str, ...]
 
+    @_equation("EQ-VAL-DOM-001")
     def __post_init__(self) -> None:
         """Validate the shape of the domain description.
 
@@ -275,6 +291,8 @@ class ValidationDomain:
         object.__setattr__(self, "labels", labels)
 
     @classmethod
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def from_experiments(
         cls, experiments: Iterable[ValidationExperiment]
     ) -> ValidationDomain:
@@ -314,6 +332,7 @@ class ValidationDomain:
         return cls(names, points, tuple(item.name for item in items))
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def dimension(self) -> int:
         """Return the number of condition variables.
 
@@ -324,6 +343,8 @@ class ValidationDomain:
         return len(self.names)
 
     @property
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def lower(self) -> tuple[float, ...]:
         """Return the componentwise minimum of the validation conditions.
 
@@ -337,6 +358,8 @@ class ValidationDomain:
         return tuple(min(p[i] for p in self.points) for i in range(self.dimension))
 
     @property
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def upper(self) -> tuple[float, ...]:
         """Return the componentwise maximum of the validation conditions.
 
@@ -349,6 +372,7 @@ class ValidationDomain:
         """
         return tuple(max(p[i] for p in self.points) for i in range(self.dimension))
 
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def describe(self) -> str:
         """Return a one-line description of the validation domain.
 
@@ -368,6 +392,9 @@ class ValidationDomain:
         ]
         return "; ".join(parts) + f" ({count} validation point(s))"
 
+    @_equation("EQ-VAL-DOM-001")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 13", relation="background")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def check(
         self, condition: Mapping[str, float], *, distance_threshold: float = 0.25
     ) -> DomainCheck:
@@ -490,6 +517,8 @@ class ValidationDomain:
         )
 
 
+@_equation("EQ-VAL-DOM-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 13", relation="background")
 def _convex_hull_residual(
     points: Sequence[Sequence[float]], target: Sequence[float]
 ) -> float:

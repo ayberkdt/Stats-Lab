@@ -21,6 +21,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -32,6 +34,7 @@ from uncertis.stats.descriptive.descriptive import _sample_mean, variance
 _ASSIGNMENTS = ("random", "sequential")
 
 
+@_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
 def _open_unit(value: object, *, name: str) -> float:
     """Validate a number strictly between 0 and 1.
 
@@ -55,6 +58,8 @@ def _open_unit(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-STAT-ROB-002")
+@_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
 def median_of_means_block_count(delta: float) -> int:
     """Return the block count ``k = ceil(8 log(1/delta))``.
 
@@ -108,6 +113,8 @@ class MedianOfMeansResult:
     assignment: str
     failure_probability_bound: float
 
+    @_equation("EQ-STAT-ROB-002")
+    @_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
     def deviation_bound(self, sigma: float) -> float:
         """Return ``2 sigma / sqrt(min block size)``.
 
@@ -140,6 +147,9 @@ class MedianOfMeansResult:
         return 2.0 * scale / math.sqrt(min(self.block_sizes))
 
 
+@_equation("EQ-STAT-ROB-001")
+@_equation("EQ-STAT-ROB-002")
+@_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
 def median_of_means(
     values: Iterable[float],
     *,
@@ -248,6 +258,8 @@ def median_of_means(
     )
 
 
+@_equation("EQ-STAT-ROB-003")
+@_source("REF-CATONI-2012", where=None, relation="background")
 def catoni_influence(x: float) -> float:
     """Return Catoni's influence function ``sign(x) log(1 + |x| + x^2/2)``.
 
@@ -276,6 +288,8 @@ def catoni_influence(x: float) -> float:
     return math.copysign(math.log1p(magnitude + 0.5 * magnitude * magnitude), value)
 
 
+@_equation("EQ-STAT-ROB-004")
+@_source("REF-CATONI-2012", where=None, relation="background")
 def catoni_scale(observations: int, variance_bound: float, delta: float) -> float:
     """Return the default scale ``a = sqrt(2 log(1/delta) / (n v))``.
 
@@ -344,6 +358,7 @@ class CatoniMeanResult:
     converged: bool
 
 
+@_equation("EQ-STAT-ROB-003")
 def _unit_offsets(
     sample: tuple[float, ...], lower: float, upper: float
 ) -> tuple[list[float], int, bool]:
@@ -370,6 +385,7 @@ def _unit_offsets(
     return [math.ldexp(v, -exponent) for v in offsets], exponent, halved
 
 
+@_equation("EQ-STAT-ROB-004")
 def _scaled_or_refuse(value: float, exponent: int, name: str) -> float:
     """Return ``value * 2**exponent``, which must be positive and finite.
 
@@ -392,6 +408,11 @@ def _scaled_or_refuse(value: float, exponent: int, name: str) -> float:
     return scaled
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-STAT-ROB-003")
+@_equation("EQ-STAT-ROB-004")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-CATONI-2012", where=None, relation="background")
 def catoni_mean(
     values: Iterable[float],
     *,

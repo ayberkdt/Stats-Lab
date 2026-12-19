@@ -24,6 +24,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import AutodiffUnsupportedError, Dual, ReverseVariable
 from uncertis.numerics.autodiff.reverse import NonDifferentiableError
 from uncertis.numerics.linalg import Matrix, cholesky, inverse_spd, log_det_spd, matvec
@@ -38,6 +40,8 @@ from uncertis.uq.modeling import JointInput
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-CAL-AD-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def require_first_order(values: Sequence[object], *, where: str) -> None:
     """Reject dual numbers and second-order tapes at a first-order-only step.
 
@@ -67,6 +71,8 @@ def require_first_order(values: Sequence[object], *, where: str) -> None:
             )
 
 
+@_equation("EQ-CAL-AD-001")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def supports_prior_map(inputs: JointInput) -> str | None:
     """Return why the prior cannot be traced, or ``None`` if it can.
 
@@ -88,6 +94,8 @@ def supports_prior_map(inputs: JointInput) -> str | None:
     return None
 
 
+@_equation("EQ-MOD-NATAF-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def prior_lower(inputs: JointInput) -> Matrix | None:
     """Return the Cholesky factor of the Gaussian-copula correlation, if any.
 
@@ -100,6 +108,10 @@ def prior_lower(inputs: JointInput) -> Matrix | None:
     return cholesky(inputs.correlation)
 
 
+@_equation("EQ-CAL-AD-001")
+@_equation("EQ-MOD-NATAF-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def from_standard_normal(
     inputs: JointInput, lower: Matrix | None, u: Sequence[float]
 ) -> tuple[float, ...]:
@@ -156,6 +168,10 @@ def from_standard_normal(
     return tuple(mapped)
 
 
+@_equation("EQ-CAL-AD-001")
+@_equation("EQ-MOD-COPULA-001")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
 def log_prior(inputs: JointInput, theta: Sequence[float]) -> float:
     """Return the prior log-density ``log pi(theta)``, traceably.
 
@@ -221,6 +237,8 @@ def log_prior(inputs: JointInput, theta: Sequence[float]) -> float:
     return marginal - 0.5 * quadratic - 0.5 * log_det_spd(correlation)
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def cholesky_lower(matrix: Sequence[Sequence[float]]) -> list[list[float]] | None:
     """Return the Cholesky factor of a symmetric matrix of variables.
 
@@ -258,6 +276,8 @@ def cholesky_lower(matrix: Sequence[Sequence[float]]) -> list[list[float]] | Non
     return lower
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def solve_lower(
     lower: Sequence[Sequence[float]], right_hand_side: Sequence[float]
 ) -> list[float]:
@@ -279,6 +299,9 @@ def solve_lower(
     return solution
 
 
+@_equation("EQ-CAL-LIK-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 17.2", relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def observation_log_density(
     residual: float,
     sigma: float,

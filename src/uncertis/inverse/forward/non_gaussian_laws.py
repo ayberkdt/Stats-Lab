@@ -51,6 +51,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _logsumexp
 from uncertis.core._scalar import softplus as _softplus
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -121,6 +123,11 @@ _GL_WEIGHTS: Final = (
 _NARROW_INTERVAL: Final = 0.1
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: float, name: str) -> float:
     """Return a finite real number or raise.
 
@@ -136,6 +143,11 @@ def _real(value: float, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a strictly positive finite real or raise.
 
@@ -149,6 +161,11 @@ def _positive(value: float, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _symmetric_matrix(
     matrix: Sequence[Sequence[float]], size: int, name: str
 ) -> Matrix:
@@ -171,6 +188,7 @@ def _symmetric_matrix(
     )
 
 
+@_equation("EQ-INV-OLX-012")
 def _inverse_columns(factor: CovarianceFactor, size: int) -> Matrix:
     """Return the precision matrix ``Gamma^-1`` by ``size`` solves.
 
@@ -189,6 +207,12 @@ def _inverse_columns(factor: CovarianceFactor, size: int) -> Matrix:
     )
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.12, Algorithm 1.1.6",
+    review="locator_checked",
+    relation="background",
+)
 def _matmul(a: Matrix, b: Matrix) -> Matrix:
     """Return the dense product ``a b`` (small matrices only).
 
@@ -203,6 +227,7 @@ def _matmul(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-INV-OLX-012")
 def _trace_product(a: Matrix, b: Matrix) -> float:
     """Return ``tr(a b)`` without forming the product.
 
@@ -245,6 +270,7 @@ class NegativeBinomialLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-001")
     def __init__(self, dispersion: float) -> None:
         """Validate the dispersion.
 
@@ -260,6 +286,7 @@ class NegativeBinomialLaw(ObservationLaw):
         self.dispersion = theta
 
     @property
+    @_equation("EQ-INV-OLX-001")
     def size(self) -> None:
         """Return ``None``: any observation length is valid.
 
@@ -269,6 +296,7 @@ class NegativeBinomialLaw(ObservationLaw):
         """
         return None
 
+    @_equation("EQ-INV-OLX-001")
     def _counts(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[Vector, Vector]:
@@ -288,6 +316,8 @@ class NegativeBinomialLaw(ObservationLaw):
             raise ValueError("log link requires |eta| <= 700")
         return y_vector, eta_vector
 
+    @_equation("EQ-INV-OLX-001")
+    @_equation("EQ-INV-OLX-002")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``sum_i log NB(y_i; mu_i = exp(eta_i), theta)``.
 
@@ -325,6 +355,7 @@ class NegativeBinomialLaw(ObservationLaw):
             )
         return math.fsum(terms)
 
+    @_equation("EQ-INV-OLX-002")
     def _mean_over_theta(self, eta: Vector) -> list[float]:
         """Return ``mu / theta`` (zero in the Poisson limit).
 
@@ -336,6 +367,7 @@ class NegativeBinomialLaw(ObservationLaw):
             return [0.0] * len(eta)
         return [math.exp(e) / self.dispersion for e in eta]
 
+    @_equation("EQ-INV-OLX-002")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(y - mu) / (1 + mu / theta)``.
 
@@ -357,6 +389,7 @@ class NegativeBinomialLaw(ObservationLaw):
             for k, e, q in zip(y_vector, eta_vector, ratios, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-002")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``mu / (1 + mu / theta)`` (``mu`` for the Poisson limit).
 
@@ -381,6 +414,7 @@ class NegativeBinomialLaw(ObservationLaw):
             math.exp(e) / (1.0 + q) for e, q in zip(eta_vector, ratios, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-001")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -415,6 +449,8 @@ class NegativeBinomialLaw(ObservationLaw):
             )
         return tuple(draws)
 
+    @_equation("EQ-INV-OLX-002")
+    @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -437,6 +473,7 @@ class NegativeBinomialLaw(ObservationLaw):
         )
         return _diagonal_whitening(weights), response
 
+    @_equation("EQ-INV-OLX-001")
     def restrict(self, indices: Sequence[int]) -> NegativeBinomialLaw:
         """Return the same law (it is elementwise).
 
@@ -459,6 +496,8 @@ class NegativeBinomialLaw(ObservationLaw):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-OLX-003")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _log_interval_mass(a: float, b: float, width: float | None = None) -> float:
     """Return ``log(Phi(b) - Phi(a))`` for standardized ``a < b``.
 
@@ -532,6 +571,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-003")
     def __init__(
         self,
         sd: Sequence[float],
@@ -557,6 +597,11 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
             raise ValueError("an exact observation must be finite")
 
     @staticmethod
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _limits(
         values: Sequence[float | None], size: int, default: float, name: str
     ) -> Vector:
@@ -582,6 +627,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
         return tuple(result)
 
     @property
+    @_equation("EQ-INV-OLX-003")
     def size(self) -> int:
         """Return the observation dimension.
 
@@ -591,6 +637,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
         """
         return len(self.sd)
 
+    @_equation("EQ-INV-OLX-003")
     def representative(self) -> Vector:
         """Return a finite value inside each interval (midpoint or finite limit).
 
@@ -613,6 +660,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
                 result.append(0.0)
         return tuple(result)
 
+    @_equation("EQ-INV-OLX-003")
     def _checked(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Validate shapes and that every ``y_i`` lies in its interval.
 
@@ -626,6 +674,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
                 raise ValueError("observation lies outside its interval")
         return eta_vector
 
+    @_equation("EQ-INV-OLX-003")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return the interval-censored log-likelihood.
 
@@ -656,6 +705,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
                 )
         return math.fsum(terms)
 
+    @_equation("EQ-INV-OLX-004")
     def _derivatives(self, eta: Vector) -> list[tuple[float, float]]:
         """Return ``(score, observed information)`` per entry.
 
@@ -701,6 +751,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
             out.append((score, score * score - (ta - tb) / (s * s)))
         return out
 
+    @_equation("EQ-INV-OLX-004")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(phi(a) - phi(b)) / (s (Phi(b) - Phi(a)))``.
 
@@ -721,6 +772,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
         eta_vector = self._checked(y, eta)
         return tuple(d[0] for d in self._derivatives(eta_vector))
 
+    @_equation("EQ-INV-OLX-004")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return the observed information ``(m'/m)^2 - m''/m`` (``1/s^2`` if exact).
 
@@ -741,6 +793,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
         eta_vector = _real_vector(eta, "eta", size=self.size)
         return tuple(max(d[1], 0.0) for d in self._derivatives(eta_vector))
 
+    @_equation("EQ-INV-OLX-003")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -789,6 +842,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
             draws.append(e + s * (-z if flip else z))
         return tuple(draws)
 
+    @_equation("EQ-INV-OLX-004")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -811,6 +865,7 @@ class IntervalCensoredGaussianLaw(ObservationLaw):
         )
         return _diagonal_whitening(weights), response
 
+    @_equation("EQ-INV-OLX-003")
     def restrict(self, indices: Sequence[int]) -> IntervalCensoredGaussianLaw:
         """Return the law of the selected entries.
 
@@ -865,6 +920,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-005")
     def __init__(self, scale: Sequence[float], epsilon: float, kappa: float) -> None:
         """Validate the mixture parameters.
 
@@ -884,6 +940,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         self._information_factor: float | None = None
 
     @property
+    @_equation("EQ-INV-OLX-005")
     def size(self) -> int:
         """Return the observation dimension.
 
@@ -893,6 +950,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         """
         return len(self.scale)
 
+    @_equation("EQ-INV-OLX-005")
     def _entry(self, r: float, s: float) -> tuple[float, float]:
         """Return ``(log p, rho)`` for one residual.
 
@@ -909,6 +967,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         total = _logsumexp([log_in, log_out])
         return total, math.exp(log_out - total)
 
+    @_equation("EQ-INV-OLX-005")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``sum_i log`` of the two-component mixture density.
 
@@ -929,6 +988,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-005")
     def responsibilities(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return the posterior outlier probabilities ``rho_i``.
 
@@ -949,6 +1009,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-006")
     def irls_weights(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return the EM weights ``(1 - rho + rho / kappa^2) / s^2``.
 
@@ -969,6 +1030,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
             (1.0 - p + p / k2) / (s * s) for p, s in zip(rho, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-006")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``r (1 - rho + rho / kappa^2) / s^2``.
 
@@ -989,6 +1051,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
             (v - e) * w for v, e, w in zip(y_vector, eta_vector, weights, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-006")
     def information_factor(self) -> float:
         """Return ``J(eps, kappa) = int g'(u)^2 / g(u) du`` for the unit-scale density.
 
@@ -1042,6 +1105,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         self._information_factor = 2.0 * (near + far)
         return self._information_factor
 
+    @_equation("EQ-INV-OLX-006")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``J(eps, kappa) / s_i^2``.
 
@@ -1059,6 +1123,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         factor = self.information_factor()
         return tuple(factor / (s * s) for s in self.scale)
 
+    @_equation("EQ-INV-OLX-005")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1083,6 +1148,8 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
             draws.append(e + width * generator.gauss(0.0, 1.0))
         return tuple(draws)
 
+    @_equation("EQ-INV-OLX-006")
+    @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -1106,6 +1173,7 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
         y_vector, _ = self._pair(y, eta)
         return _diagonal_whitening(self.irls_weights(y, eta)), y_vector
 
+    @_equation("EQ-INV-OLX-005")
     def restrict(self, indices: Sequence[int]) -> GaussianMixtureOutlierLaw:
         """Return the law of the selected observations.
 
@@ -1130,6 +1198,8 @@ class GaussianMixtureOutlierLaw(ObservationLaw):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-OLX-007")
+@_source("REF-HUBER-1964", where=None, relation="background")
 def _huber_rho(u: float, k: float) -> float:
     """Return the Huber loss ``u^2/2`` (``|u| <= k``) or ``k|u| - k^2/2``.
 
@@ -1171,6 +1241,7 @@ class HuberLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-007")
     def __init__(self, scale: Sequence[float], threshold: float = 1.345) -> None:
         """Validate scale and threshold.
 
@@ -1182,6 +1253,7 @@ class HuberLaw(ObservationLaw):
         self.threshold = _positive(threshold, "threshold")
 
     @property
+    @_equation("EQ-INV-OLX-007")
     def size(self) -> int:
         """Return the observation dimension.
 
@@ -1191,6 +1263,7 @@ class HuberLaw(ObservationLaw):
         """
         return len(self.scale)
 
+    @_equation("EQ-INV-OLX-007")
     def normalizing_constant(self) -> float:
         """Return ``Z_k = int exp(-rho_k(u)) du`` in closed form.
 
@@ -1206,6 +1279,7 @@ class HuberLaw(ObservationLaw):
             _SQRT_2PI * math.erf(k / math.sqrt(2.0)) + 2.0 * math.exp(-0.5 * k * k) / k
         )
 
+    @_equation("EQ-INV-OLX-007")
     def central_probability(self) -> float:
         """Return ``P(|u| <= k)`` under the density, also the unit information.
 
@@ -1219,6 +1293,7 @@ class HuberLaw(ObservationLaw):
         k = self.threshold
         return _SQRT_2PI * math.erf(k / math.sqrt(2.0)) / self.normalizing_constant()
 
+    @_equation("EQ-INV-OLX-007")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``-sum_i [rho_k(r_i / s_i) + log(s_i Z_k)]``.
 
@@ -1240,6 +1315,7 @@ class HuberLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-008")
     def pseudo_log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``-sum_i rho_k(r_i / s_i)``: the M-estimation criterion.
 
@@ -1263,6 +1339,7 @@ class HuberLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-008")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``psi_k(r / s) / s`` with the clipped residual ``psi_k``.
 
@@ -1284,6 +1361,7 @@ class HuberLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-008")
     def curvature(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``-d^2 log p / d eta^2 = 1{|r| < k s} / s^2`` (observed).
 
@@ -1304,6 +1382,7 @@ class HuberLaw(ObservationLaw):
             for v, e, s in zip(y_vector, eta_vector, self.scale, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-008")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``P(|u| <= k) / s^2`` under the Huber density.
 
@@ -1321,6 +1400,7 @@ class HuberLaw(ObservationLaw):
         mass = self.central_probability()
         return tuple(mass / (s * s) for s in self.scale)
 
+    @_equation("EQ-INV-OLX-007")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1355,6 +1435,8 @@ class HuberLaw(ObservationLaw):
             draws.append(e + s * u)
         return tuple(draws)
 
+    @_equation("EQ-INV-OLX-008")
+    @_source("REF-HUBER-1981", where=None, relation="background")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -1380,6 +1462,7 @@ class HuberLaw(ObservationLaw):
         )
         return _diagonal_whitening(weights), y_vector
 
+    @_equation("EQ-INV-OLX-007")
     def restrict(self, indices: Sequence[int]) -> HuberLaw:
         """Return the law of the selected observations.
 
@@ -1397,6 +1480,9 @@ class HuberLaw(ObservationLaw):
         return HuberLaw([self.scale[i] for i in chosen], self.threshold)
 
 
+@_equation("EQ-INV-OLX-008")
+@_source("REF-HUBER-1981", where=None, relation="background")
+@_source("REF-WHITE-1982", where=None, relation="background")
 def huber_sandwich_covariance(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1495,6 +1581,7 @@ class MultivariateStudentTLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-009")
     def __init__(
         self, scatter: Sequence[Sequence[float]], degrees_of_freedom: float
     ) -> None:
@@ -1516,6 +1603,7 @@ class MultivariateStudentTLaw(ObservationLaw):
         self._precision_diagonal = tuple(precision[i][i] for i in range(size))
 
     @property
+    @_equation("EQ-INV-OLX-009")
     def size(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -1525,6 +1613,7 @@ class MultivariateStudentTLaw(ObservationLaw):
         """
         return len(self.scatter)
 
+    @_equation("EQ-INV-OLX-009")
     def covariance_matrix(self) -> Matrix:
         """Return ``nu / (nu - 2) Sigma`` for ``nu > 2``.
 
@@ -1544,6 +1633,7 @@ class MultivariateStudentTLaw(ObservationLaw):
         factor = nu / (nu - 2.0)
         return tuple(tuple(factor * v for v in row) for row in self.scatter)
 
+    @_equation("EQ-INV-OLX-009")
     def _delta(self, y: Vector, eta: Vector) -> float:
         """Return the squared Mahalanobis distance ``r' Sigma^-1 r``.
 
@@ -1555,6 +1645,7 @@ class MultivariateStudentTLaw(ObservationLaw):
             self._factor.quadratic_form([a - b for a, b in zip(y, eta, strict=True)])
         )
 
+    @_equation("EQ-INV-OLX-009")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return the normalized multivariate-t log-density of ``y - eta``.
 
@@ -1582,6 +1673,7 @@ class MultivariateStudentTLaw(ObservationLaw):
             )
         )
 
+    @_equation("EQ-INV-OLX-010")
     def _weight(self, y: Vector, eta: Vector) -> float:
         """Return the EM weight ``(nu + m) / (nu + delta)``.
 
@@ -1593,6 +1685,7 @@ class MultivariateStudentTLaw(ObservationLaw):
             self.degrees_of_freedom + self._delta(y, eta)
         )
 
+    @_equation("EQ-INV-OLX-010")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(nu + m) / (nu + delta) Sigma^-1 r``.
 
@@ -1612,6 +1705,7 @@ class MultivariateStudentTLaw(ObservationLaw):
         residual = [a - b for a, b in zip(y_vector, eta_vector, strict=True)]
         return tuple(weight * float(v) for v in self._factor.solve(residual))
 
+    @_equation("EQ-INV-OLX-010")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``(nu + m)/(nu + m + 2) diag(Sigma^-1)``.
 
@@ -1632,6 +1726,7 @@ class MultivariateStudentTLaw(ObservationLaw):
         factor = (nu + m) / (nu + m + 2.0)
         return tuple(factor * d for d in self._precision_diagonal)
 
+    @_equation("EQ-INV-OLX-009")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1658,6 +1753,8 @@ class MultivariateStudentTLaw(ObservationLaw):
             for i, e in enumerate(eta_vector)
         )
 
+    @_equation("EQ-INV-OLX-010")
+    @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -1685,6 +1782,7 @@ class MultivariateStudentTLaw(ObservationLaw):
             y_vector,
         )
 
+    @_equation("EQ-INV-OLX-010")
     def restrict(self, indices: Sequence[int]) -> MultivariateStudentTLaw:
         """Return the marginal ``t_nu`` law with the sub-scatter matrix.
 
@@ -1733,6 +1831,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-011")
     def __init__(
         self,
         variance: Callable[[float], tuple[float, float]],
@@ -1754,6 +1853,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
         self._size = size
 
     @classmethod
+    @_equation("EQ-INV-OLX-011")
     def quadratic(
         cls, base: float, slope: float, size: int | None = None
     ) -> HeteroscedasticGaussianLaw:
@@ -1781,6 +1881,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
         return cls(lambda e: (a + b * e * e, 2.0 * b * e), size)
 
     @property
+    @_equation("EQ-INV-OLX-011")
     def size(self) -> int | None:
         """Return the observation dimension, or ``None`` if any length is valid.
 
@@ -1790,6 +1891,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
         """
         return self._size
 
+    @_equation("EQ-INV-OLX-011")
     def _moments(self, eta: Vector) -> list[tuple[float, float]]:
         """Return validated ``(v, v')`` per entry.
 
@@ -1805,6 +1907,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
             out.append((v, dv))
         return out
 
+    @_equation("EQ-INV-OLX-011")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``-1/2 sum_i [r_i^2 / v_i + log v_i + log 2 pi]``.
 
@@ -1826,6 +1929,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
             for v, e, (var, _) in zip(y_vector, eta_vector, moments, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-011")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``r/v + (v'/2)(r^2/v^2 - 1/v)``.
 
@@ -1848,6 +1952,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
             for v, e, (var, dv) in zip(y_vector, eta_vector, moments, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-011")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``1/v + v'^2/(2 v^2)``.
 
@@ -1866,6 +1971,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
             1.0 / var + 0.5 * (dv / var) ** 2 for var, dv in self._moments(eta_vector)
         )
 
+    @_equation("EQ-INV-OLX-011")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1889,6 +1995,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
             for e, (var, _) in zip(eta_vector, self._moments(eta_vector), strict=True)
         )
 
+    @_equation("EQ-INV-OLX-011")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -1911,6 +2018,7 @@ class HeteroscedasticGaussianLaw(ObservationLaw):
         )
         return _diagonal_whitening(weights), response
 
+    @_equation("EQ-INV-OLX-011")
     def restrict(self, indices: Sequence[int]) -> HeteroscedasticGaussianLaw:
         """Return the law of the selected entries (it is elementwise).
 
@@ -1965,6 +2073,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-011")
     def __init__(
         self,
         dimension: int,
@@ -1991,6 +2100,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         self.covariance_function = covariance_function
 
     @property
+    @_equation("EQ-INV-OLX-011")
     def size(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -2000,6 +2110,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         """
         return self._dimension
 
+    @_equation("EQ-INV-OLX-011")
     def _evaluate(
         self, eta: Vector
     ) -> tuple[Matrix, tuple[Matrix, ...], DenseCovariance]:
@@ -2019,6 +2130,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         )
         return gamma, checked, DenseCovariance(gamma)
 
+    @_equation("EQ-INV-OLX-011")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``-1/2 (r' Gamma^-1 r + log det Gamma + m log 2 pi)``.
 
@@ -2040,6 +2152,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
             factor.quadratic_form(residual) + factor.log_det() + self.size * _LOG_2PI
         )
 
+    @_equation("EQ-INV-OLX-011")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``a_j - tr(Gamma^-1 Gamma_j)/2 + a' Gamma_j a / 2``.
 
@@ -2069,6 +2182,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
             result.append(a[j] - 0.5 * _trace_product(precision, gj) + 0.5 * quad)
         return tuple(result)
 
+    @_equation("EQ-INV-OLX-012")
     def fisher_matrix(self, eta: Sequence[float]) -> Matrix:
         """Return ``F_jk = (Gamma^-1)_jk + tr(Gamma^-1 Gamma_j Gamma^-1 Gamma_k)/2``.
 
@@ -2098,6 +2212,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
             tuple(0.5 * (info[j][k] + info[k][j]) for k in range(m)) for j in range(m)
         )
 
+    @_equation("EQ-INV-OLX-012")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return the diagonal of :meth:`fisher_matrix`.
 
@@ -2114,6 +2229,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         matrix = self.fisher_matrix(eta)
         return tuple(matrix[i][i] for i in range(self.size))
 
+    @_equation("EQ-INV-OLX-011")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -2136,6 +2252,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         noise = factor.unwhiten([generator.gauss(0.0, 1.0) for _ in eta_vector])
         return tuple(e + float(n) for e, n in zip(eta_vector, noise, strict=True))
 
+    @_equation("EQ-INV-OLX-012")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -2165,6 +2282,7 @@ class StateDependentCovarianceLaw(ObservationLaw):
         )
         return DenseOperator(upper), response
 
+    @_equation("EQ-INV-OLX-011")
     def restrict(self, indices: Sequence[int]) -> ObservationLaw:
         """Not supported: the marginal depends on the dropped predictions.
 
@@ -2217,6 +2335,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-013")
     def __init__(self, covariance: CovarianceFactor) -> None:
         """Store the covariance factor.
 
@@ -2231,6 +2350,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         self.covariance = covariance
 
     @property
+    @_equation("EQ-INV-OLX-013")
     def size(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -2240,6 +2360,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         """
         return int(self.covariance.dimension)
 
+    @_equation("EQ-INV-OLX-013")
     def _quadratic(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``q = r' Gamma0^-1 r`` (must be positive).
 
@@ -2259,6 +2380,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
             )
         return q
 
+    @_equation("EQ-INV-OLX-013")
     def scale_estimate(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return the profile maximizer ``sigma_hat = sqrt(q / m)``.
 
@@ -2278,6 +2400,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         """
         return math.sqrt(self._quadratic(y, eta) / self.size)
 
+    @_equation("EQ-INV-OLX-013")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return the profile log-likelihood at ``sigma = sigma_hat(eta)``.
 
@@ -2301,6 +2424,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
             self.covariance.log_det()
         )
 
+    @_equation("EQ-INV-OLX-013")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(m / q) Gamma0^-1 r``.
 
@@ -2322,6 +2446,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         )
         return tuple(self.size / q * float(v) for v in solved)
 
+    @_equation("EQ-INV-OLX-013")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Not defined: the profile likelihood has no expected information.
 
@@ -2340,6 +2465,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
             "use MarginalScaleGaussianLaw for a proper model"
         )
 
+    @_equation("EQ-INV-OLX-013")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -2358,6 +2484,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         """
         raise NotImplementedError("sigma is unknown: use simulate_with_scale")
 
+    @_equation("EQ-INV-OLX-013")
     def simulate_with_scale(
         self,
         eta: Sequence[float],
@@ -2386,6 +2513,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
         )
         return tuple(e + s * float(n) for e, n in zip(eta_vector, noise, strict=True))
 
+    @_equation("EQ-INV-OLX-013")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -2408,6 +2536,7 @@ class ProfiledScaleGaussianLaw(ObservationLaw):
             self.covariance.whitening_operator(), 1.0 / sigma
         ), y_vector
 
+    @_equation("EQ-INV-OLX-013")
     def restrict(self, indices: Sequence[int]) -> ProfiledScaleGaussianLaw:
         """Return the law with the marginal covariance submatrix at ``indices``.
 
@@ -2454,6 +2583,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
 
     """
 
+    @_equation("EQ-INV-OLX-014")
     def __init__(
         self, covariance: CovarianceFactor, shape: float, scale: float
     ) -> None:
@@ -2472,6 +2602,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         self.scale = _positive(scale, "scale")
 
     @property
+    @_equation("EQ-INV-OLX-014")
     def size(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -2482,6 +2613,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         return int(self.covariance.dimension)
 
     @property
+    @_equation("EQ-INV-OLX-014")
     def degrees_of_freedom(self) -> float:
         """Return the equivalent Student-t degrees of freedom ``2 alpha``.
 
@@ -2492,6 +2624,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         return 2.0 * self.shape
 
     @property
+    @_equation("EQ-INV-OLX-014")
     def scatter_factor(self) -> float:
         """Return ``beta / alpha``: the scatter matrix is this times ``Gamma0``.
 
@@ -2501,6 +2634,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         """
         return self.scale / self.shape
 
+    @_equation("EQ-INV-OLX-014")
     def _quadratic(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``q = r' Gamma0^-1 r``.
 
@@ -2515,6 +2649,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
             )
         )
 
+    @_equation("EQ-INV-OLX-014")
     def scale_posterior(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[float, float]:
@@ -2534,6 +2669,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         q = self._quadratic(y, eta)
         return self.shape + 0.5 * self.size, self.scale + 0.5 * q
 
+    @_equation("EQ-INV-OLX-014")
     def log_likelihood(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return the marginal log-likelihood of [EQ-INV-OLX-014].
 
@@ -2560,6 +2696,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
             )
         )
 
+    @_equation("EQ-INV-OLX-014")
     def _weight(self, y: Sequence[float], eta: Sequence[float]) -> float:
         """Return ``(alpha + m/2) / (beta + q/2)``.
 
@@ -2571,6 +2708,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
             self.scale + 0.5 * self._quadratic(y, eta)
         )
 
+    @_equation("EQ-INV-OLX-014")
     def score(self, y: Sequence[float], eta: Sequence[float]) -> Vector:
         """Return ``(alpha + m/2) / (beta + q/2) Gamma0^-1 r``.
 
@@ -2592,6 +2730,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         )
         return tuple(weight * float(v) for v in solved)
 
+    @_equation("EQ-INV-OLX-014")
     def fisher_information(self, eta: Sequence[float]) -> Vector:
         """Return ``(2 alpha + m)/(2 alpha + m + 2) (alpha / beta) diag(Gamma0^-1)``.
 
@@ -2611,6 +2750,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
         diagonal = _inverse_columns(self.covariance, m)
         return tuple(factor / self.scale * diagonal[i][i] for i in range(m))
 
+    @_equation("EQ-INV-OLX-014")
     def simulate(
         self, eta: Sequence[float], seed: int | RandomStream | None = None
     ) -> Vector:
@@ -2638,6 +2778,8 @@ class MarginalScaleGaussianLaw(ObservationLaw):
             e + sigma * float(n) for e, n in zip(eta_vector, noise, strict=True)
         )
 
+    @_equation("EQ-INV-OLX-014")
+    @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     def irls_system(
         self, y: Sequence[float], eta: Sequence[float]
     ) -> tuple[LinearOperator, Vector]:
@@ -2665,6 +2807,7 @@ class MarginalScaleGaussianLaw(ObservationLaw):
             y_vector,
         )
 
+    @_equation("EQ-INV-OLX-014")
     def restrict(self, indices: Sequence[int]) -> MarginalScaleGaussianLaw:
         """Return the marginal law on a subset (the scale prior is shared).
 

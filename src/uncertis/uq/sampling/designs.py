@@ -25,6 +25,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import xor
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import cholesky, solve_lower
 from uncertis.stats.distributions.location_scale.normal import Normal
@@ -33,6 +35,7 @@ from uncertis.uq.sampling._joe_kuo import JOE_KUO_MAX_DIMENSION, joe_kuo_table
 Point = tuple[float, ...]
 
 
+@_source("REF-HALTON-1960", where=None, relation="background")
 def _first_primes(count: int) -> tuple[int, ...]:
     """Return the first ``count`` primes by trial division.
 
@@ -94,6 +97,7 @@ class SamplingDesign:
     seed: int | None = None
 
     @property
+    @_source("REF-OWEN-2013", where="Chapter 10", relation="background")
     def size(self) -> int:
         """Return the number of points.
 
@@ -104,6 +108,7 @@ class SamplingDesign:
         return len(self.points)
 
     @property
+    @_source("REF-OWEN-2013", where="Chapter 10", relation="background")
     def dimension(self) -> int:
         """Return the hypercube dimension.
 
@@ -114,6 +119,11 @@ class SamplingDesign:
         return len(self.points[0]) if self.points else 0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_size_dimension(size: int, dimension: int) -> None:
     """Validate positive integer design size and dimension.
 
@@ -136,6 +146,7 @@ def _check_size_dimension(size: int, dimension: int) -> None:
             raise ValueError(f"{name} must be positive")
 
 
+@_source("REF-OWEN-2013", where="Section 17.1", relation="background")
 def _open_unit(value: float) -> float:
     """Clamp a coordinate into the open interval ``(0, 1)``.
 
@@ -156,6 +167,7 @@ def _open_unit(value: float) -> float:
     return min(max(value, tiny), 1.0 - tiny)
 
 
+@_source("REF-OWEN-2013", where="Section 17.1", relation="background")
 def _open_unit_row(row: list[float]) -> tuple[float, ...]:
     """Return ``row`` with every coordinate clamped as by :func:`_open_unit`.
 
@@ -173,6 +185,8 @@ def _open_unit_row(row: list[float]) -> tuple[float, ...]:
     return tuple(row)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def monte_carlo_design(
     size: int, dimension: int, *, seed: int | RandomStream | None = None
 ) -> SamplingDesign:
@@ -203,6 +217,18 @@ def monte_carlo_design(
     return SamplingDesign(points, "mc", True, stream.seed)
 
 
+@_equation("EQ-SAMP-LHS-001")
+@_source("REF-MCKAY-BECKMAN-CONOVER-1979", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 10.3, pp. 8-12",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the independent permutations and within-stratum uniform "
+        "randomization for the marginally stratified design."
+    ),
+)
 def latin_hypercube(
     size: int,
     dimension: int,
@@ -246,6 +272,18 @@ def latin_hypercube(
     return SamplingDesign(points, "lhs", True, stream.seed)
 
 
+@_equation("EQ-SAMP-HALTON-001")
+@_source("REF-HALTON-1960", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Sections 15.5-15.6, pp. 16-22",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives base-digit reflection and the extension to digit permutations. "
+        "Section 15.4 concerns the Koksma-Hlawka inequality."
+    ),
+)
 def radical_inverse(
     index: int, base: int, permutation: tuple[int, ...] | None = None
 ) -> float:
@@ -281,6 +319,7 @@ def radical_inverse(
     return result
 
 
+@_source("REF-OWEN-1995", where=None, relation="background")
 def _digit_count(base: int) -> int:
     """Return ``K`` with ``base^-K <= 2^-53``: digits carried by scrambled Halton.
 
@@ -294,6 +333,8 @@ def _digit_count(base: int) -> int:
     return count
 
 
+@_equation("EQ-SAMP-HALTON-002")
+@_source("REF-MATOUSEK-1998", where=None, relation="background")
 def _scrambled_radical_inverse(
     index: int, base: int, permutations: Sequence[Sequence[int]]
 ) -> float:
@@ -317,6 +358,23 @@ def _scrambled_radical_inverse(
     return result
 
 
+@_equation("EQ-SAMP-HALTON-001")
+@_equation("EQ-SAMP-HALTON-002")
+@_equation("EQ-SAMP-RQMC-001")
+@_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
+@_source("REF-HALTON-1960", where=None, relation="background")
+@_source("REF-MATOUSEK-1998", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Sections 15.5 and 17.10, Definition 15.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Halton via prime-base radical inverse and discusses randomized "
+        "Halton. The exact randomization used by the library must be identified "
+        "separately."
+    ),
+)
 def halton(
     size: int,
     dimension: int,
@@ -402,6 +460,9 @@ def halton(
     )
 
 
+@_equation("EQ-SAMP-SOBOL-001")
+@_source("REF-BRATLEY-FOX-1988", where=None, relation="background")
+@_source("REF-JOE-KUO-2008", where=None, relation="background")
 def _sobol_directions(dimension: int) -> list[list[int]]:
     """Return 52-bit Sobol direction integers ``v_k`` for each dimension.
 
@@ -433,6 +494,8 @@ def _sobol_directions(dimension: int) -> list[list[int]]:
     return directions
 
 
+@_equation("EQ-SAMP-OWEN-001")
+@_source("REF-OWEN-1995", where=None, relation="background")
 def _owen_scramble(
     values: list[int], bits: int, generator: object, tree: dict[tuple[int, int], int]
 ) -> list[int]:
@@ -468,6 +531,23 @@ def _owen_scramble(
     return scrambled
 
 
+@_equation("EQ-SAMP-OWEN-001")
+@_equation("EQ-SAMP-RQMC-001")
+@_equation("EQ-SAMP-SOBOL-001")
+@_source("REF-JOE-KUO-2008", where=None, relation="background")
+@_source("REF-OWEN-1995", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 15.7, pp. 25-40",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives base-two Sobol digital sequences and direction-number "
+        "construction. The 1024-dimensional direction-number table has separate "
+        "attribution."
+    ),
+)
+@_source("REF-SOBOL-1967", where=None, relation="background")
 def sobol(
     size: int,
     dimension: int,
@@ -589,6 +669,7 @@ def sobol(
     )
 
 
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
 def _pair_distances(points: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the symmetric matrix of Euclidean distances.
 
@@ -605,6 +686,8 @@ def _pair_distances(points: Sequence[Sequence[float]]) -> list[list[float]]:
     return distances
 
 
+@_equation("EQ-SAMP-MAXIMIN-001")
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
 def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
     """Return the Morris-Mitchell criterion ``phi_p = (sum_(i<j) d_ij^-p)^(1/p)``.
 
@@ -638,6 +721,10 @@ def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
     return math.pow(total, 1.0 / power)
 
 
+@_equation("EQ-SAMP-LHS-001")
+@_equation("EQ-SAMP-MAXIMIN-001")
+@_source("REF-MCKAY-BECKMAN-CONOVER-1979", where=None, relation="background")
+@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
 def maximin_latin_hypercube(
     size: int,
     dimension: int,
@@ -719,6 +806,7 @@ def maximin_latin_hypercube(
     return SamplingDesign(points, "lhs-maximin", True, stream.seed)
 
 
+@_source("REF-IMAN-CONOVER-1982", where=None, relation="background")
 def _ranks(values: Sequence[float]) -> list[int]:
     """Return the 0-based rank of each value (ties broken by position).
 
@@ -733,6 +821,8 @@ def _ranks(values: Sequence[float]) -> list[int]:
     return ranks
 
 
+@_equation("EQ-SAMP-IC-001")
+@_source("REF-IMAN-CONOVER-1982", where=None, relation="background")
 def iman_conover(
     design: SamplingDesign,
     correlation: Sequence[Sequence[float]],
@@ -828,6 +918,17 @@ def iman_conover(
     return SamplingDesign(points, f"{design.method}-iman-conover", True, design.seed)
 
 
+@_equation("EQ-SAMP-DISC-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 15.2, pp. 5-8",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines star discrepancy as a supremum over anchored boxes, so "
+        "restricting evaluation to a finite grid gives a lower bound."
+    ),
+)
 def star_discrepancy_bound(design: SamplingDesign, *, grid: int = 16) -> float:
     """Return a grid-based lower bound on the star discrepancy of a design.
 

@@ -49,6 +49,7 @@ import math
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.uq.pbox.intervals import CdfBounds, PBox, pbox_condense, pbox_negate
 
 __all__ = [
@@ -69,6 +70,7 @@ Func1 = Callable[[float], float]
 Func2 = Callable[[float, float], float]
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _direction(value: int, name: str = "direction") -> int:
     """Validate one direction of monotonicity.
 
@@ -91,6 +93,7 @@ def _direction(value: int, name: str = "direction") -> int:
     return int(value)
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _directions(values: Sequence[int]) -> tuple[int, int]:
     """Validate the pair of directions of a function of two arguments.
 
@@ -113,6 +116,7 @@ def _directions(values: Sequence[int]) -> tuple[int, int]:
     return _direction(pair[0]), _direction(pair[1])
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _real_cells(box: PBox, name: str) -> None:
     """Refuse a cell concentrated at an infinite value.
 
@@ -134,6 +138,7 @@ def _real_cells(box: PBox, name: str) -> None:
             )
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _pairing(x: PBox, y: PBox, cells: int | None) -> None:
     """Check the size of a pairing and the requested number of cells.
 
@@ -158,6 +163,7 @@ def _pairing(x: PBox, y: PBox, cells: int | None) -> None:
         raise ValueError("cells must be an integer between 1 and the number of pairs")
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _falls(value: float, previous: float) -> bool:
     """Return whether ``value`` is below ``previous`` by more than rounding.
 
@@ -180,6 +186,7 @@ def _falls(value: float, previous: float) -> bool:
     return previous - value > _SLACK * max(1.0, abs(previous))
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _eval2(func: Func2, a: float, b: float) -> float:
     """Evaluate a function of two arguments, leaving NaN to the caller.
 
@@ -204,6 +211,7 @@ def _eval2(func: Func2, a: float, b: float) -> float:
         raise ValueError(f"the function failed at ({a}, {b}): {error}") from error
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _used(value: float, a: float, b: float) -> float:
     """Return a table value that is needed, refusing NaN.
 
@@ -230,6 +238,7 @@ def _used(value: float, a: float, b: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _eval1(func: Func1, a: float) -> float:
     """Evaluate a function of one argument and refuse NaN.
 
@@ -256,6 +265,7 @@ def _eval1(func: Func1, a: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _ends(box: PBox) -> list[float]:
     """Return the sorted distinct cell ends of a p-box.
 
@@ -272,6 +282,7 @@ def _ends(box: PBox) -> list[float]:
     return sorted(set(box.lower) | set(box.upper))
 
 
+@_equation("EQ-MEAS-GUM-080")
 def _grid(
     func: Func2, xs: Sequence[float], ys: Sequence[float], dx: int, dy: int
 ) -> list[list[float]]:
@@ -323,6 +334,7 @@ def _grid(
 # ------------------------------------------------- independent, one input
 
 
+@_equation("EQ-MEAS-GUM-080")
 def pbox_monotone_unary(
     x: PBox, func: Func1, *, direction: int = 1, cells: int | None = None
 ) -> PBox:
@@ -384,6 +396,9 @@ def pbox_monotone_unary(
 # --------------------------------------------- independent, two inputs
 
 
+@_equation("EQ-MEAS-GUM-044")
+@_equation("EQ-MEAS-GUM-050")
+@_equation("EQ-MEAS-GUM-080")
 def pbox_monotone_infinite(
     x: PBox,
     y: PBox,
@@ -451,6 +466,7 @@ def pbox_monotone_infinite(
     return out if cells is None else pbox_condense(out, cells)
 
 
+@_equation("EQ-MEAS-GUM-081")
 def _divisor_sign(y: PBox) -> int:
     """Return the sign of a divisor that stays away from zero.
 
@@ -478,6 +494,7 @@ def _divisor_sign(y: PBox) -> int:
     )
 
 
+@_equation("EQ-MEAS-GUM-081")
 def _positive_cell_quotient(
     a: float, b: float, c: float, d: float
 ) -> tuple[float, float]:
@@ -501,6 +518,8 @@ def _positive_cell_quotient(
     return low, high
 
 
+@_equation("EQ-MEAS-GUM-044")
+@_equation("EQ-MEAS-GUM-081")
 def pbox_quotient_infinite(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X / Y`` for independent inputs with a divisor away from zero.
 
@@ -557,6 +576,9 @@ def pbox_quotient_infinite(x: PBox, y: PBox, *, cells: int | None = None) -> PBo
 # -------------------------------------------------- distribution-function steps
 
 
+@_equation("EQ-MEAS-GUM-043")
+@_equation("EQ-MEAS-GUM-082")
+@_equation("EQ-MEAS-GUM-083")
 def _pbox_from_steps(
     points: Sequence[float],
     f_lower: Sequence[float],
@@ -600,6 +622,7 @@ def _pbox_from_steps(
     return PBox(tuple(lower), tuple(upper))
 
 
+@_equation("EQ-MEAS-GUM-082")
 def _breakpoints(*groups: Sequence[float]) -> list[float]:
     """Return the sorted distinct values of several sequences.
 
@@ -622,6 +645,7 @@ def _breakpoints(*groups: Sequence[float]) -> list[float]:
 # ---------------------------------------------------------- minimum, maximum
 
 
+@_equation("EQ-MEAS-GUM-082")
 def _extremum_bounds(
     x: PBox, y: PBox, s: float, operation: str, dependence: str
 ) -> tuple[float, float]:
@@ -657,6 +681,8 @@ def _extremum_bounds(
     return f_lo * g_lo, min(f_up, g_up)
 
 
+@_equation("EQ-MEAS-GUM-052")
+@_equation("EQ-MEAS-GUM-082")
 def pbox_extremum(
     x: PBox,
     y: PBox,
@@ -721,6 +747,8 @@ def pbox_extremum(
 # ------------------------------------------------------- dependence-free
 
 
+@_equation("EQ-MEAS-GUM-053")
+@_equation("EQ-MEAS-GUM-083")
 def _weights_lower(cx: float, cy: float, aligned: bool) -> float:
     """Return the lower bound of a joint probability from two marginals.
 
@@ -743,6 +771,8 @@ def _weights_lower(cx: float, cy: float, aligned: bool) -> float:
     return cx * cy if aligned else max(0.0, cx + cy - 1.0)
 
 
+@_equation("EQ-MEAS-GUM-053")
+@_equation("EQ-MEAS-GUM-083")
 def _weights_upper(ax: float, ay: float, aligned: bool) -> float:
     """Return the upper bound of ``P(Z <= s)`` contributed by one pair.
 
@@ -764,6 +794,9 @@ def _weights_upper(ax: float, ay: float, aligned: bool) -> float:
     return 1.0 - (1.0 - ax) * (1.0 - ay) if aligned else min(1.0, ax + ay)
 
 
+@_equation("EQ-MEAS-GUM-045")
+@_equation("EQ-MEAS-GUM-053")
+@_equation("EQ-MEAS-GUM-083")
 def _step_tables(
     x: PBox, y: PBox, func: Func2, dx: int, dy: int, dependence: str
 ) -> tuple[list[float], list[float], list[float], list[float]]:
@@ -854,6 +887,7 @@ def _step_tables(
     return [p[0] for p in lows], best_lo, [p[0] for p in ups], best_up
 
 
+@_equation("EQ-MEAS-GUM-083")
 def _evaluate_steps(
     tables: tuple[list[float], list[float], list[float], list[float]],
     points: Sequence[float],
@@ -885,6 +919,7 @@ def _evaluate_steps(
     return lower, upper
 
 
+@_equation("EQ-MEAS-GUM-083")
 def _check_dependence(dependence: str) -> None:
     """Validate the dependence label.
 
@@ -902,6 +937,8 @@ def _check_dependence(dependence: str) -> None:
         raise ValueError("dependence must be 'any', 'pqd' or 'nqd'")
 
 
+@_equation("EQ-MEAS-GUM-045")
+@_equation("EQ-MEAS-GUM-083")
 def dependency_free_cdf_bounds(
     x: PBox,
     y: PBox,
@@ -960,6 +997,8 @@ def dependency_free_cdf_bounds(
     return CdfBounds(pts, tuple(lower), tuple(upper))
 
 
+@_equation("EQ-MEAS-GUM-043")
+@_equation("EQ-MEAS-GUM-083")
 def dependency_free_pbox(
     x: PBox,
     y: PBox,
@@ -1012,6 +1051,7 @@ def dependency_free_pbox(
     return _pbox_from_steps(pts, lower, upper, n)
 
 
+@_equation("EQ-MEAS-GUM-083")
 def _quotient_directions(x: PBox, y: PBox) -> tuple[int, int]:
     """Return the directions of ``x / y`` for operands of fixed sign.
 
@@ -1047,6 +1087,7 @@ def _quotient_directions(x: PBox, y: PBox) -> tuple[int, int]:
     )
 
 
+@_equation("EQ-MEAS-GUM-083")
 def quotient_dependency_free_bounds(
     x: PBox,
     y: PBox,

@@ -40,6 +40,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -106,6 +108,7 @@ class VectorSbcResult:
     flagged_tests: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-FUS-017")
 def _rank(
     reference: float, sample: Sequence[float], rng: random.Random
 ) -> tuple[int, bool]:
@@ -130,6 +133,18 @@ def _rank(
     return below, False
 
 
+@_equation("EQ-MEAS-FUS-018")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1; Section 5.1, multiple quantities of interest",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the scalar projection rank null for a vector parameter and "
+        "discusses using the largest thinning factor across projections. "
+        "Family-wise tests are local."
+    ),
+)
 def vector_sbc(
     prior_draw: Callable[[random.Random], Sequence[float]],
     simulate: Callable[[Sequence[float], random.Random], Any],
@@ -248,6 +263,29 @@ def vector_sbc(
     )
 
 
+@_equation("EQ-MEAS-FUS-018")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 3.5, Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the multivariate Gaussian posterior with known likelihood "
+        "covariance. The calibration harness and family-wise comparison are "
+        "local."
+    ),
+)
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Applies the rank argument to each scalar projection of a joint "
+        "posterior. The multivariate normal example and multiple-testing rule "
+        "are local."
+    ),
+)
 def conjugate_mvn_sbc(
     *,
     prior_mean: Sequence[float],
@@ -407,6 +445,7 @@ def conjugate_mvn_sbc(
     )
 
 
+@_equation("EQ-MEAS-FUS-018")
 def _gauss_vector(centre: Vector, factor: Matrix, rng: random.Random) -> Vector:
     """Return ``centre + factor z`` with ``z`` standard normal.
 
@@ -453,6 +492,18 @@ class PowerScaledNormal:
     dsd: float
 
 
+@_equation("EQ-MEAS-FUS-019")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 3.5, Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the base Gaussian precision-weighted update. The library "
+        "separately obtains the prior-power variant by rescaling prior "
+        "precision."
+    ),
+)
 def power_scaled_normal_posterior(
     *,
     prior_mean: float,
@@ -552,6 +603,17 @@ class PowerScalingEstimate:
     dsd_mcse: float
 
 
+@_equation("EQ-MEAS-FUS-019")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 10.4, Importance sampling",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives normalized density-ratio weights for changing the target law. "
+        "The prior-power ratio and returned sensitivity summaries are local."
+    ),
+)
 def power_scaling_importance(
     draws: Sequence[float],
     log_prior: Callable[[float], float],
@@ -641,6 +703,7 @@ def power_scaling_importance(
     )
 
 
+@_equation("EQ-MEAS-FUS-019")
 def _sd(values: Sequence[float], centre: float) -> float:
     """Return the sample standard deviation of ``values`` about ``centre``.
 

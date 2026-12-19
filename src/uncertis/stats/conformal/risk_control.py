@@ -30,6 +30,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector
 
@@ -71,6 +73,8 @@ class ConformalRiskControlResult:
     risks: Vector
 
     @property
+    @_equation("EQ-CONF-008")
+    @_source("REF-ANGELOPOULOS-ETAL-2024", where=None, relation="background")
     def adjusted_risks(self) -> Vector:
         """Return ``n/(n+1) Rhat_n(lambda) + B/(n+1)`` at every grid value.
 
@@ -82,6 +86,8 @@ class ConformalRiskControlResult:
         return tuple((n * risk + self.bound) / (n + 1) for risk in self.risks)
 
 
+@_equation("EQ-CONF-008")
+@_source("REF-ANGELOPOULOS-ETAL-2024", where=None, relation="background")
 def conformal_risk_control(
     losses: Sequence[Sequence[float]],
     lambdas: Sequence[float],

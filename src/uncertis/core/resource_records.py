@@ -59,6 +59,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 
 __all__ = [
@@ -97,6 +99,7 @@ class RssSnapshot:
     method: str
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _rss_windows() -> RssSnapshot | None:
     """Read the working set through ``K32GetProcessMemoryInfo`` (Windows).
 
@@ -147,6 +150,7 @@ def _rss_windows() -> RssSnapshot | None:
     )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _rss_linux() -> RssSnapshot | None:
     """Read ``VmRSS`` and ``VmHWM`` from ``/proc/self/status`` (Linux).
 
@@ -168,6 +172,7 @@ def _rss_linux() -> RssSnapshot | None:
     return RssSnapshot(values["VmRSS"], values.get("VmHWM"), "linux:/proc/self/status")
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _rss_posix_peak() -> RssSnapshot | None:
     """Read the peak resident set through ``resource.getrusage`` (POSIX).
 
@@ -188,6 +193,7 @@ def _rss_posix_peak() -> RssSnapshot | None:
     return RssSnapshot(None, peak, "posix:getrusage")
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def rss_snapshot() -> RssSnapshot:
     """Return the resident memory of this process, with the method used.
 
@@ -258,6 +264,7 @@ class ResourceRecord:
     python: str
     schema_version: int = RESOURCE_RECORD_SCHEMA_VERSION
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def to_dict(self) -> dict[str, Any]:
         """Return the record as plain data (lists and mappings).
 
@@ -282,6 +289,7 @@ class ResourceRecord:
             "python": self.python,
         }
 
+    @_equation("EQ-MEAS-OBS-005")
     def to_json(self) -> str:
         """Return the canonical JSON text of the record.
 
@@ -291,6 +299,7 @@ class ResourceRecord:
         """
         return canonical_json(self.to_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
     def digest(self) -> str:
         """Return the SHA-256 digest of :meth:`to_json`.
 
@@ -301,6 +310,7 @@ class ResourceRecord:
         return sha256_digest(self.to_json())
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _median(values: tuple[float, ...]) -> float:
     """Return the median of a non-empty tuple.
 
@@ -315,6 +325,7 @@ def _median(values: tuple[float, ...]) -> float:
     return 0.5 * (ordered[middle - 1] + ordered[middle])
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def measure_resources(
     func: Callable[[], _T],
     *,

@@ -70,6 +70,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import sorted_quantile as _sample_quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -155,6 +157,7 @@ class TemperedSMCPosterior:
     mutation: str
     evaluations: int
 
+    @_equation("EQ-INV-SMP-001")
     def mean(self) -> Vector:
         """Return the mean of the physical samples.
 
@@ -176,6 +179,7 @@ class TemperedSMCPosterior:
             for i in range(len(self.samples[0]))
         )
 
+    @_equation("EQ-INV-SMP-001")
     def variance(self) -> Vector:
         """Return the componentwise sample variance (divisor ``N``).
 
@@ -197,6 +201,7 @@ class TemperedSMCPosterior:
         )
 
 
+@_equation("EQ-INV-SMP-001")
 def _failed_result(
     message: str, mutation: str, names: tuple[str, ...]
 ) -> TemperedSMCPosterior:
@@ -225,6 +230,9 @@ def _failed_result(
     )
 
 
+@_equation("EQ-INV-SMP-001")
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
 def tempered_smc_posterior(
     prior_sampler: PriorSampler,
     log_likelihood: LogFunction,
@@ -332,6 +340,8 @@ def tempered_smc_posterior(
     )
 
 
+@_equation("EQ-INV-SMP-001")
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
 def tempered_smc_from_target(
     target: WhitenedGaussianPriorTarget,
     *,
@@ -446,6 +456,8 @@ class SMCRepeatSummary:
     variance_of_means: Vector
 
 
+@_equation("EQ-INV-SMP-002")
+@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
 def repeat_tempered_smc(
     run: Callable[[RandomStream], TemperedSMCPosterior],
     *,
@@ -533,6 +545,8 @@ def repeat_tempered_smc(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SMP-004")
+@_source("REF-STUART-2010", where=None, relation="background")
 def square_bimodal_target(
     data: float = 4.0, noise_sd: float = 0.5, prior_sd: float = 2.0
 ) -> WhitenedGaussianPriorTarget:
@@ -588,6 +602,8 @@ def square_bimodal_target(
     )
 
 
+@_equation("EQ-INV-SMP-004")
+@_source("REF-STUART-2010", where=None, relation="background")
 def banana_target(
     data: tuple[float, float] = (1.0, 0.5),
     noise_sd: tuple[float, float] = (0.5, 0.3),
@@ -711,6 +727,7 @@ class DimensionStudy:
     noise_sd: float
     decay: float
 
+    @_equation("EQ-INV-SMP-003")
     def as_table(self) -> str:
         """Return the measured acceptance rates as a plain-text table.
 
@@ -731,6 +748,7 @@ class DimensionStudy:
         return "\n".join(lines)
 
 
+@_equation("EQ-INV-SMP-003")
 def _discretised_target(
     n: int, observations: int, noise_sd: float, decay: float
 ) -> tuple[WhitenedGaussianPriorTarget, Matrix, Vector]:
@@ -770,6 +788,18 @@ def _discretised_target(
     return target, rows, data
 
 
+@_equation("EQ-INV-SMP-003")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 1.1, Fig. 1; Section 4.2, Eq. (4.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Compares pCN and a random walk as a mesh is refined. The particular "
+        "linear-Gaussian benchmark and random seed are local."
+    ),
+)
+@_source("REF-ROBERTS-ROSENTHAL-2001", where=None, relation="background")
 def pcn_dimension_study(
     dimensions: Sequence[int] = (8, 32, 128),
     *,
@@ -883,6 +913,7 @@ def pcn_dimension_study(
     return DimensionStudy(tuple(rows), observations, noise_sd, decay)
 
 
+@_equation("EQ-INV-SMP-003")
 def _first_mean(result: MCMCResult) -> float:
     """Return the pooled mean of the first whitened coordinate.
 
@@ -898,6 +929,9 @@ def _first_mean(result: MCMCResult) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SMP-004")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -935,6 +969,7 @@ def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(p[0] for p in pairs), tuple(p[1] for p in pairs)
 
 
+@_equation("EQ-INV-SMP-004")
 def _composite_grid(
     lower: float, upper: float, panels: int, order: int
 ) -> tuple[list[float], list[float]]:
@@ -956,6 +991,7 @@ def _composite_grid(
     return xs, ws
 
 
+@_equation("EQ-INV-SMP-004")
 def _quadrature_pass(
     log_density: LogFunction,
     bounds: tuple[tuple[float, float], ...],
@@ -1001,6 +1037,7 @@ def _quadrature_pass(
     return [a[0] for a in axes], [a[1] for a in axes], cells, shift
 
 
+@_equation("EQ-INV-SMP-004")
 def _checked(value: float) -> float:
     """Return ``float(value)`` or raise for NaN and ``+inf``.
 
@@ -1064,6 +1101,7 @@ class QuadratureReference:
     grid_probabilities: tuple[float, ...]
     warnings: tuple[str, ...]
 
+    @_equation("EQ-INV-SMP-004")
     def std(self) -> Vector:
         """Return the marginal standard deviations.
 
@@ -1076,6 +1114,7 @@ class QuadratureReference:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(self.dimension))
 
+    @_equation("EQ-INV-SMP-006")
     def region_mass(self, predicate: Callable[[Vector], bool]) -> float:
         """Return the reference probability of ``{x : predicate(x)}``.
 
@@ -1101,6 +1140,7 @@ class QuadratureReference:
         )
 
 
+@_equation("EQ-INV-SMP-005")
 def _marginal_nodes(
     cells: list[tuple[Vector, float]], axis: int, nodes: list[float]
 ) -> list[float]:
@@ -1117,6 +1157,8 @@ def _marginal_nodes(
     return mass
 
 
+@_equation("EQ-INV-SMP-005")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _panel_quantile(
     xs: list[float],
     ws: list[float],
@@ -1193,6 +1235,7 @@ def _panel_quantile(
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-INV-SMP-005")
 def _tail_estimate(panel_masses: list[float]) -> tuple[float, bool]:
     """Return the extrapolated mass beyond both ends and a flag for no decay.
 
@@ -1217,6 +1260,9 @@ def _tail_estimate(panel_masses: list[float]) -> tuple[float, bool]:
     return total, no_decay
 
 
+@_equation("EQ-INV-SMP-004")
+@_equation("EQ-INV-SMP-005")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def quadrature_reference(
     log_density: LogFunction,
     bounds: Sequence[tuple[float, float]],
@@ -1379,6 +1425,7 @@ def quadrature_reference(
     )
 
 
+@_equation("EQ-INV-SMP-004")
 def reference_for_target(
     target: WhitenedGaussianPriorTarget,
     bounds: Sequence[tuple[float, float]],
@@ -1472,6 +1519,7 @@ class ReferenceComparison:
     passed: bool
 
 
+@_equation("EQ-INV-SMP-006")
 def compare_to_reference(
     samples: Sequence[Sequence[float]],
     reference: QuadratureReference,
@@ -1573,6 +1621,7 @@ def compare_to_reference(
     )
 
 
+@_equation("EQ-INV-SMP-006")
 def chain_region_fractions(
     result: MCMCResult, predicate: Callable[[Vector], bool]
 ) -> tuple[float, ...]:

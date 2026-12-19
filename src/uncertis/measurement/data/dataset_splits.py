@@ -26,6 +26,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.seed_lineage import SeedLineage
 from uncertis.measurement.data.dataset_csv import OK, IngestTable
 from uncertis.measurement.data.dataset_manifest import SplitDeclaration
@@ -33,6 +34,7 @@ from uncertis.measurement.data.dataset_manifest import SplitDeclaration
 __all__ = ["assign_rows", "plan_unit_split", "table_units", "verify_split_plan"]
 
 
+@_equation("EQ-MEAS-OBS-006")
 def table_units(table: IngestTable, unit_column: str) -> tuple[str, ...]:
     """Return the distinct units of a column, sorted.
 
@@ -63,6 +65,7 @@ def table_units(table: IngestTable, unit_column: str) -> tuple[str, ...]:
     return tuple(sorted(units))
 
 
+@_equation("EQ-MEAS-OBS-006")
 def _counts(fractions: Mapping[str, float], n: int) -> dict[str, int]:
     """Cut ``n`` units into integer part sizes by largest remainder.
 
@@ -100,6 +103,7 @@ def _counts(fractions: Mapping[str, float], n: int) -> dict[str, int]:
     return sizes
 
 
+@_equation("EQ-MEAS-OBS-006")
 def plan_unit_split(
     split_id: str,
     units: Iterable[str],
@@ -156,6 +160,7 @@ def plan_unit_split(
     )
 
 
+@_equation("EQ-MEAS-OBS-006")
 def verify_split_plan(declaration: SplitDeclaration) -> None:
     """Check that a declaration is what the planner gives for its inputs.
 
@@ -188,6 +193,7 @@ def verify_split_plan(declaration: SplitDeclaration) -> None:
         )
 
 
+@_equation("EQ-MEAS-OBS-006")
 def assign_rows(
     table: IngestTable, declaration: SplitDeclaration
 ) -> dict[str, tuple[str, ...]]:

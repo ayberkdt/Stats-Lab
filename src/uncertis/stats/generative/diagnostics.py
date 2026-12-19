@@ -27,6 +27,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import integrate
 from uncertis.stats.generative._common import Point, as_points, mean_and_standard_error
 
@@ -59,6 +61,7 @@ class NormalizingConstant:
     effective_sample_size: float | None = None
 
     @property
+    @_equation("EQ-GEN-DIAG-001")
     def value(self) -> float:
         """Return ``Z = exp(log Z)``.
 
@@ -88,6 +91,11 @@ class SampleMean:
     sample_size: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _bounds(lower: object, upper: object) -> tuple[Point, Point]:
     """Validate integration limits of dimension one or two.
 
@@ -111,6 +119,11 @@ def _bounds(lower: object, upper: object) -> tuple[Point, Point]:
     return lows, highs
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _limits(value: object, name: str) -> Point:
     """Return a limit as a tuple of floats (``inf`` allowed).
 
@@ -135,6 +148,7 @@ def _limits(value: object, name: str) -> Point:
     return tuple(result)
 
 
+@_equation("EQ-GEN-DIAG-001")
 def _grid(low: float, high: float, count: int = 9) -> list[float]:
     """Return ``count`` equally spaced points of ``[low, high]`` clipped to ``±10``.
 
@@ -149,6 +163,8 @@ def _grid(low: float, high: float, count: int = 9) -> list[float]:
     return [a + (b - a) * k / (count - 1) for k in range(count)]
 
 
+@_equation("EQ-GEN-DIAG-001")
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def quadrature_normalizing_constant(
     log_function: LogFunction,
     lower: object,
@@ -265,6 +281,19 @@ def quadrature_normalizing_constant(
     )
 
 
+@_equation("EQ-GEN-DIAG-001")
+@_equation("EQ-MC-ESS-001")
+@_equation("EQ-MC-IS-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eqs. (9.1)-(9.3)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The evidence is the proposal average of the unnormalized "
+        "target-to-proposal ratio. The code works in logs."
+    ),
+)
 def importance_normalizing_constant(
     log_function: LogFunction,
     samples: object,
@@ -317,6 +346,8 @@ def importance_normalizing_constant(
     )
 
 
+@_equation("EQ-GEN-DIAG-002")
+@_source("REF-PAPAMAKARIOS-ETAL-2021", where="Section 2.3.1", relation="background")
 def mean_log_likelihood(log_density: LogFunction, data: object) -> SampleMean:
     """Return the mean log-density of data and its standard error.
 
@@ -342,6 +373,9 @@ def mean_log_likelihood(log_density: LogFunction, data: object) -> SampleMean:
     return SampleMean(mean, error, len(values))
 
 
+@_equation("EQ-GEN-DIAG-003")
+@_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
+@_source("REF-PAPAMAKARIOS-ETAL-2021", where="Section 2.3.1", relation="background")
 def kl_divergence_estimate(
     log_p: LogFunction, log_q: LogFunction, samples: object
 ) -> SampleMean:

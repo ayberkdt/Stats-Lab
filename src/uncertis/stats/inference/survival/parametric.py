@@ -20,6 +20,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, inverse_spd, solve_spd, symmetrize
 from uncertis.numerics.optimize import central_jacobian, minimize_bfgs
@@ -35,6 +37,7 @@ _FAMILIES = ("exponential", "weibull", "lognormal")
 _HALF_LOG_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 
 
+@_source("REF-NIST-DLMF", where="Section 7.12", relation="background")
 def _log_normal_sf(z: float) -> float:
     """Return ``log(1 - Phi(z))`` accurately in the upper tail.
 
@@ -57,6 +60,8 @@ def _log_normal_sf(z: float) -> float:
     )
 
 
+@_equation("EQ-SURV-AFT-001")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
 def _contribution(family: AftFamily, z: float, event: bool) -> tuple[float, float]:
     """Return ``log f_W(z)`` (event) or ``log S_W(z)`` (censored) and its slope.
 
@@ -123,6 +128,7 @@ class ParametricSurvivalFit:
     message: str
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def coefficient_count(self) -> int:
         """Return the number of regression coefficients (with intercept).
 
@@ -133,6 +139,7 @@ class ParametricSurvivalFit:
         return len(self.estimates) - (0 if self.family == "exponential" else 1)
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def coefficients(self) -> Vector:
         """Return ``beta`` (intercept first).
 
@@ -143,6 +150,8 @@ class ParametricSurvivalFit:
         return self.estimates[: self.coefficient_count]
 
     @property
+    @_equation("EQ-SURV-AFT-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def sigma(self) -> float:
         """Return the AFT scale ``sigma`` (``1`` for the exponential).
 
@@ -155,6 +164,7 @@ class ParametricSurvivalFit:
         return math.exp(self.estimates[-1])
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5", relation="background")
     def sigma_standard_error(self) -> float:
         """Return the delta-method standard error ``sigma * se(log sigma)``.
 
@@ -167,6 +177,7 @@ class ParametricSurvivalFit:
         return self.sigma * self.standard_errors[-1]
 
     @property
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
     def aic(self) -> float:
         """Return Akaike's criterion ``2k - 2 log L``.
 
@@ -176,6 +187,8 @@ class ParametricSurvivalFit:
         """
         return 2.0 * len(self.estimates) - 2.0 * self.log_likelihood
 
+    @_equation("EQ-SURV-AFT-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def linear_predictor(self, covariates: Sequence[float] = ()) -> float:
         """Return ``eta = x' beta`` for one covariate row (without intercept).
 
@@ -201,6 +214,8 @@ class ParametricSurvivalFit:
             raise ValueError(f"expected {len(beta) - 1} covariate values")
         return beta[0] + math.fsum(b * v for b, v in zip(beta[1:], row, strict=True))
 
+    @_equation("EQ-SURV-AFT-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def distribution(
         self, covariates: Sequence[float] = ()
     ) -> Exponential | Weibull | LogNormal:
@@ -228,6 +243,8 @@ class ParametricSurvivalFit:
             return Weibull(shape=1.0 / self.sigma, scale=math.exp(eta))
         return LogNormal(mu=eta, sigma=self.sigma)
 
+    @_equation("EQ-SURV-AFT-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
     def survival(self, time: float, covariates: Sequence[float] = ()) -> float:
         """Return the fitted survival probability ``S(t | x)``.
 
@@ -247,6 +264,8 @@ class ParametricSurvivalFit:
         """
         return self.distribution(covariates).sf(time)
 
+    @_equation("EQ-SURV-AFT-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 5.5", relation="background")
     def weibull_parameters(self) -> tuple[float, float, float, float]:
         """Return ``(shape, se, scale, se)`` of a covariate-free Weibull fit.
 
@@ -278,6 +297,8 @@ class ParametricSurvivalFit:
         )
 
 
+@_equation("EQ-SURV-AFT-001")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
 def _negative_log_likelihood(
     family: AftFamily,
     theta: Vector,
@@ -316,6 +337,7 @@ def _negative_log_likelihood(
     return total, tuple(gradient)
 
 
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
 def _start(
     family: AftFamily, log_times: Vector, design: tuple[tuple[float, ...], ...]
 ) -> Vector:
@@ -348,6 +370,18 @@ def _start(
     return (*beta, math.log(spread) if spread > 1e-8 else 0.0)
 
 
+@_equation("EQ-SURV-AFT-001")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 12", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for smooth optimization. The censored survival likelihood "
+        "is separately sourced."
+    ),
+)
 def fit_parametric_survival(
     data: SurvivalData,
     family: AftFamily = "weibull",

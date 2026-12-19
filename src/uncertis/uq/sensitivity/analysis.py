@@ -10,6 +10,8 @@ from itertools import repeat
 from operator import mul, sub
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -35,6 +37,8 @@ class LocalSensitivityResult:
     steps: tuple[float, ...]
     evaluations: int
 
+    @_equation("EQ-SENS-LOCAL-001")
+    @_source("REF-FORNBERG-1988", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate aligned finite vectors and exact evaluation accounting.
 
@@ -77,6 +81,8 @@ class SensitivityDecision:
     fix_candidates: tuple[int, ...]
     threshold: float
 
+    @_equation("EQ-SENS-DECISION-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 6", relation="background")
     def __post_init__(self) -> None:
         """Validate disjoint decision groups and a non-negative threshold.
 
@@ -138,6 +144,9 @@ class SobolResult:
     first_order_standard_errors: tuple[float, ...] = ()
     total_effect_standard_errors: tuple[float, ...] = ()
 
+    @_equation("EQ-SENS-ANOVA-001")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
+    @_source("REF-SOBOL-1993", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate dimensions, finite indices, variance, and work metadata.
 
@@ -190,6 +199,8 @@ class SobolResult:
         object.__setattr__(self, "sample_size", sample_size)
         object.__setattr__(self, "evaluations", evaluations)
 
+    @_equation("EQ-SENS-TOTAL-001")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def ranking(self) -> tuple[int, ...]:
         """Return input indices in descending total-effect order.
 
@@ -205,6 +216,8 @@ class SobolResult:
             )
         )
 
+    @_equation("EQ-SENS-TOTAL-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def negligible_inputs(self, *, threshold: float = 0.01) -> tuple[int, ...]:
         """Return inputs whose estimated total effect does not exceed a threshold.
 
@@ -217,6 +230,8 @@ class SobolResult:
             raise ValueError("threshold must be non-negative")
         return tuple(i for i, value in enumerate(self.total_effect) if value <= checked)
 
+    @_equation("EQ-SENS-DECISION-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 6", relation="background")
     def decision(self, *, threshold: float = 0.01) -> SensitivityDecision:
         """Separate measurement priorities from dimension-reduction candidates.
 
@@ -237,6 +252,8 @@ class SobolResult:
         return SensitivityDecision(priorities, candidates, checked)
 
 
+@_equation("EQ-SENS-LOCAL-001")
+@_source("REF-FORNBERG-1988", where=None, relation="background")
 def central_difference_gradient(
     model: Callable[[tuple[float, ...]], float],
     point: Sequence[object],
@@ -279,6 +296,33 @@ def central_difference_gradient(
     return LocalSensitivityResult(x, tuple(gradient), h, 2 * len(x))
 
 
+@_equation("EQ-SENS-ANOVA-001")
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-SECOND-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The default first-order estimator uses the B times mixed-minus-A "
+        "product. The total effect uses the squared A-minus-mixed difference. "
+        "Other estimators have separate sources."
+    ),
+)
+@_source("REF-SOBOL-1993", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def estimate_sobol_indices(
     model: Callable[[tuple[float, ...]], float],
     sample_a: Iterable[Sequence[object]],
@@ -442,6 +486,7 @@ _CENTRED_ESTIMATORS = ("saltelli2002", "sobol2007")
 """Estimators whose raw sums are not translation invariant in floating point."""
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _output_shift(ya: Sequence[float], yb: Sequence[float]) -> int:
     """Return the binary exponent that brings extreme outputs to unit size.
 
@@ -461,6 +506,7 @@ def _output_shift(ya: Sequence[float], yb: Sequence[float]) -> int:
     return exponent if abs(exponent) > _ORDINARY_EXPONENT else 0
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _centres(values: Sequence[float]) -> tuple[float, ...]:
     """Return the centring constants of the pooled outputs: the mean, then a residual.
 
@@ -484,6 +530,7 @@ def _centres(values: Sequence[float]) -> tuple[float, ...]:
     return centre, statistics.fmean(deviations)
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _working_outputs(
     values: Sequence[float], shift: int, centres: tuple[float, ...] = ()
 ) -> tuple[float, ...]:
@@ -504,6 +551,7 @@ def _working_outputs(
     return scaled
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _unscaled_variance(variance: float, shift: int) -> float:
     """Return the variance of the original outputs from the scaled variance.
 
@@ -527,6 +575,8 @@ def _unscaled_variance(variance: float, shift: int) -> float:
     return value
 
 
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _ratio_error(
     numerator: Sequence[float], denominator: Sequence[float], ratio: float
 ) -> float:
@@ -555,6 +605,14 @@ def _ratio_error(
     return math.sqrt(spread / n) / abs(math.fsum(denominator) / n)
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-006")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def _alternative_errors(
     estimator: str,
     ya: Sequence[float],
@@ -635,6 +693,18 @@ def _alternative_errors(
     return tuple(first_errors), tuple(total_errors)
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-SECOND-001")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def _alternative_sobol(
     model: Callable[[tuple[float, ...]], float],
     a: tuple[tuple[float, ...], ...],
@@ -730,6 +800,7 @@ def _alternative_sobol(
 _FLOAT_ONLY = {float}
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _matrix(
     rows: Iterable[Sequence[object]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -762,6 +833,7 @@ def _matrix(
     return result
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _evaluate(
     model: Callable[[tuple[float, ...]], float], row: tuple[float, ...]
 ) -> float:
@@ -774,6 +846,12 @@ def _evaluate(
     return require_finite_real(model(row), name="model output")
 
 
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b), p. 262",
+    review="locator_checked",
+    relation="background",
+)
 def _hybrid_rows(
     a: tuple[tuple[float, ...], ...], b: tuple[tuple[float, ...], ...], i: int
 ) -> Iterator[tuple[float, ...]]:
@@ -787,6 +865,12 @@ def _hybrid_rows(
         yield a_row[:i] + (b_row[i],) + a_row[i + 1 :]
 
 
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Fig. 1 and Eq. (20), p. 262",
+    review="locator_checked",
+    relation="background",
+)
 def _pair_rows(
     a: tuple[tuple[float, ...], ...],
     b: tuple[tuple[float, ...], ...],
@@ -806,6 +890,7 @@ def _pair_rows(
         yield tuple(row)
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _evaluate_rows(
     model: Callable[[tuple[float, ...]], float], rows: Iterable[tuple[float, ...]]
 ) -> tuple[float, ...]:
@@ -830,6 +915,7 @@ def _evaluate_rows(
     return tuple(result)
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _error_tuple(
     values: Iterable[object], dimension: int, name: str
 ) -> tuple[float, ...]:
@@ -847,6 +933,12 @@ def _error_tuple(
     return checked
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isfinite",
+    review="locator_checked",
+    relation="background",
+)
 def _finite_tuple(values: Iterable[object], name: str) -> tuple[float, ...]:
     """Return a validated tuple of finite real values.
 
@@ -860,6 +952,7 @@ def _finite_tuple(values: Iterable[object], name: str) -> tuple[float, ...]:
     )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _index_tuple(values: Iterable[object], name: str) -> tuple[int, ...]:
     """Return distinct non-negative integer indices in declared order.
 

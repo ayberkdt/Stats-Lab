@@ -6,7 +6,16 @@ import math
 from collections.abc import Iterable
 from numbers import Complex, Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 
+
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Python 3.12 Data Model, Section 3.2.4.1",
+    review="locator_checked",
+    relation="background",
+)
 def require_non_negative_integer(value: object, *, name: str) -> int:
     """Validate and return a non-negative integer.
 
@@ -36,6 +45,8 @@ def require_non_negative_integer(value: object, *, name: str) -> int:
     return value
 
 
+@_equation("EQ-PROB-001")
+@_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
 def require_probability(value: object, *, name: str = "p") -> float:
     """Validate and return a finite probability in the closed unit interval.
 
@@ -65,6 +76,13 @@ def require_probability(value: object, *, name: str = "p") -> float:
     return result
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isfinite",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def require_finite_real(value: object, *, name: str) -> float:
     """Validate and return a finite real number.
 
@@ -95,6 +113,7 @@ def require_finite_real(value: object, *, name: str) -> float:
     return result
 
 
+@_source("REF-PYTHON-CMATH", where=None, relation="background")
 def require_finite_complex(value: object, *, name: str) -> complex:
     """Validate and return a finite complex number.
 
@@ -122,6 +141,12 @@ def require_finite_complex(value: object, *, name: str) -> complex:
     return result
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isfinite",
+    review="locator_checked",
+    relation="background",
+)
 def require_non_negative_finite_real(value: object, *, name: str) -> float:
     """Validate and return a finite non-negative real number.
 
@@ -147,6 +172,17 @@ def require_non_negative_finite_real(value: object, *, name: str) -> float:
     return result
 
 
+@_source(
+    "REF-NIST-EDA",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Sections on EDA techniques assume numeric observations but do not "
+        "specify the finite-number coercion, empty-input behavior, or callable "
+        "input contract."
+    ),
+)
 def coerce_finite_sample(
     values: Iterable[object], *, name: str = "values"
 ) -> tuple[float, ...]:

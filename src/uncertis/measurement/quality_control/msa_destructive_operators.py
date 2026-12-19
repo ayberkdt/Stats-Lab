@@ -25,6 +25,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -78,6 +80,8 @@ class DestructiveOperatorStudy:
     identifiable: bool
     grand_mean: float
 
+    @_equation("EQ-MEAS-MSA-043")
+    @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
     def expected_mean_squares(
         self,
         operator: float,
@@ -120,6 +124,9 @@ class DestructiveOperatorStudy:
         }
 
 
+@_equation("EQ-MEAS-MSA-043")
+@_equation("EQ-MEAS-MSA-044")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def destructive_operator_study(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -246,6 +253,8 @@ class DestructiveOperatorSimulation:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-044")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def simulate_destructive_operator_study(
     operators: int,
     batches: int,

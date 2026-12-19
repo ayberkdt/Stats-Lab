@@ -68,6 +68,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import normal_cdf as _standard_normal_cdf
 from uncertis.core.batch import (
     EvaluationRequest,
@@ -127,6 +129,11 @@ class QuantityKind(StrEnum):
     WORST_CASE_BOUND = "worst-case bound"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_choice(value: object, choices: Sequence[str], name: str) -> str:
     """Return ``value`` as text after checking it is one of ``choices``.
 
@@ -155,6 +162,7 @@ def _check_choice(value: object, choices: Sequence[str], name: str) -> str:
     return text
 
 
+@_source("REF-JCGM-100-2008", where="Annex G.3-G.4", relation="background")
 def _positive_dof(value: object) -> float:
     """Validate degrees of freedom: positive, infinity allowed.
 
@@ -190,6 +198,7 @@ class _InputLaw(Protocol):
 
     """
 
+    @_source("REF-JCGM-101-2008", where="Section 7.3", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -201,6 +210,7 @@ class _InputLaw(Protocol):
 
         """
 
+    @_source("REF-JCGM-101-2008", where="Section 7.3", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the quantile function at ``probability``.
 
@@ -255,6 +265,7 @@ class BudgetEntry:
     half_width: float | None = None
     source: str = ""
 
+    @_source("REF-JCGM-100-2008", where="Sections 4.2 and 4.3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalise every field.
 
@@ -294,6 +305,8 @@ class BudgetEntry:
             )
 
     @property
+    @_equation("EQ-UQ-BUDGET-001")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
     def contribution(self) -> float:
         """Return the signed contribution ``c u`` to the output.
 
@@ -307,6 +320,8 @@ class BudgetEntry:
         return self.c * self.u
 
     @property
+    @_equation("EQ-UQ-BUDGET-001")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
     def variance_contribution(self) -> float:
         """Return ``(c u)^2``, the uncorrelated variance contribution.
 
@@ -320,6 +335,8 @@ class BudgetEntry:
         return (self.c * self.u) ** 2
 
     @property
+    @_equation("EQ-UQ-BUDGET-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
     def bound_contribution(self) -> float | None:
         """Return ``|c| a`` for the worst-case half-width ``a``, or ``None``.
 
@@ -334,6 +351,12 @@ class BudgetEntry:
         return None if self.half_width is None else abs(self.c) * self.half_width
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 4.3.4, 4.3.7 and 4.3.9",
+        relation="background",
+    )
     def _from_bound(
         cls,
         name: str,
@@ -382,6 +405,9 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source("REF-JCGM-100-2008", where="Section 4.3.7", relation="background")
+    @_source("REF-JCGM-101-2008", where="Section 6.4.2", relation="background")
     def rectangular(
         cls,
         name: str,
@@ -430,6 +456,9 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source("REF-JCGM-100-2008", where="Section 4.3.9", relation="background")
+    @_source("REF-JCGM-101-2008", where="Section 6.4.5", relation="background")
     def triangular(
         cls,
         name: str,
@@ -477,6 +506,8 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source("REF-JCGM-101-2008", where="Section 6.4.6", relation="background")
     def arcsine(
         cls,
         name: str,
@@ -523,6 +554,8 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source("REF-JCGM-100-2008", where="Section 4.3.4", relation="background")
     def normal(
         cls,
         name: str,
@@ -572,6 +605,9 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source("REF-JCGM-100-2008", where="Section 4.3.1", relation="background")
+    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
     def from_distribution(
         cls,
         name: str,
@@ -630,6 +666,12 @@ class BudgetEntry:
         )
 
     @classmethod
+    @_equation("EQ-UQ-BUDGET-003")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 4.2.1-4.2.3 and 4.2.6",
+        relation="background",
+    )
     def from_observations(
         cls,
         name: str,
@@ -718,6 +760,7 @@ class CombinedUncertainty:
     coverage_factor: float | None = None
     notes: tuple[str, ...] = ()
 
+    @_source("REF-JCGM-100-2008", where="Section 5.1", relation="background")
     def describe(self) -> str:
         """Return one line naming the value, its kind and its rule.
 
@@ -799,6 +842,7 @@ class ExpandedUncertainty:
     effective_dof: float
     warnings: tuple[str, ...] = ()
 
+    @_source("REF-JCGM-100-2008", where="Section 6.2.1", relation="background")
     def interval(self, estimate: float) -> tuple[float, float]:
         """Return ``(y - U, y + U)`` for an output estimate ``y``.
 
@@ -817,6 +861,7 @@ class ExpandedUncertainty:
         return (y - self.value, y + self.value)
 
 
+@_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
 def _checked_correlation(
     correlation: Sequence[Sequence[float]] | None, size: int
 ) -> tuple[tuple[float, ...], ...] | None:
@@ -897,6 +942,7 @@ class UncertaintyBudget:
     entries: Sequence[BudgetEntry]
     correlation: Sequence[Sequence[float]] | None = None
 
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def __post_init__(self) -> None:
         """Validate entries and correlation, normalising both to tuples.
 
@@ -923,6 +969,7 @@ class UncertaintyBudget:
             self, "correlation", _checked_correlation(self.correlation, len(entries))
         )
 
+    @_source("REF-JCGM-100-2008", where="Section 5.1", relation="background")
     def __len__(self) -> int:
         """Return the number of entries.
 
@@ -934,6 +981,7 @@ class UncertaintyBudget:
         return len(self.entries)
 
     @property
+    @_source("REF-JCGM-100-2008", where="Section 5.1", relation="background")
     def names(self) -> tuple[str, ...]:
         """Return the entry names in table order.
 
@@ -945,6 +993,7 @@ class UncertaintyBudget:
         return tuple(entry.name for entry in self.entries)
 
     @property
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def has_correlation(self) -> bool:
         """Return whether any off-diagonal correlation is non-zero.
 
@@ -955,6 +1004,7 @@ class UncertaintyBudget:
         """
         return self.correlation is not None
 
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def _correlation_row(self, i: int) -> tuple[float, ...]:
         """Return row ``i`` of the correlation matrix (identity if absent).
 
@@ -973,6 +1023,9 @@ class UncertaintyBudget:
             return tuple(self.correlation[i])
         return tuple(1.0 if j == i else 0.0 for j in range(len(self.entries)))
 
+    @_equation("EQ-UQ-BUDGET-001")
+    @_equation("EQ-UQ-BUDGET-005")
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def _correlated_terms(self) -> tuple[float, ...]:
         """Return ``t_i = c_i u_i sum_j c_j u_j r_ij`` for every entry.
 
@@ -1000,6 +1053,12 @@ class UncertaintyBudget:
             )
         return tuple(terms)
 
+    @_equation("EQ-UQ-BUDGET-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 5.1.2 and 5.2.2",
+        relation="background",
+    )
     def combined_variance(self) -> float:
         """Return ``u_c^2`` of the law of propagation with correlation terms.
 
@@ -1015,6 +1074,12 @@ class UncertaintyBudget:
         """
         return max(0.0, math.fsum(self._correlated_terms()))
 
+    @_equation("EQ-UQ-BUDGET-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 5.1.2 and 5.2.2",
+        relation="background",
+    )
     def combined_standard_uncertainty(self) -> float:
         """Return ``u_c`` of the law of propagation, correlations included.
 
@@ -1030,6 +1095,12 @@ class UncertaintyBudget:
         """
         return math.sqrt(self.combined_variance())
 
+    @_equation("EQ-UQ-BUDGET-001")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 5.1.2 and 5.2.2",
+        relation="background",
+    )
     def law_of_propagation(self) -> CombinedUncertainty:
         """Combine by GUM 5.2.2 and return the rule-tagged record.
 
@@ -1050,6 +1121,8 @@ class UncertaintyBudget:
             len(self),
         )
 
+    @_equation("EQ-UQ-BUDGET-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
     def root_sum_square(self) -> CombinedUncertainty:
         """Combine as ``sqrt(sum (c_i u_i)^2)``, ignoring any correlation.
 
@@ -1081,6 +1154,8 @@ class UncertaintyBudget:
             notes=notes,
         )
 
+    @_equation("EQ-UQ-BUDGET-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def worst_case_sum(self, basis: str = HALF_WIDTH_BASIS) -> CombinedUncertainty:
         """Combine as the linear sum of absolute contributions.
 
@@ -1121,6 +1196,8 @@ class UncertaintyBudget:
             kind = QuantityKind.STANDARD_UNCERTAINTY
         return CombinedUncertainty(value, RULE_WORST_CASE_SUM, kind, len(self))
 
+    @_equation("EQ-UQ-BUDGET-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def mixed_rule(
         self, *, level: str = "standard", random_coverage_factor: float | None = None
     ) -> CombinedUncertainty:
@@ -1196,6 +1273,14 @@ class UncertaintyBudget:
             notes=tuple(notes),
         )
 
+    @_equation("EQ-UQ-BUDGET-002")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section G.4.1, Equation G.2b",
+        relation="background",
+    )
+    @_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
+    @_source("REF-WELCH-1947", where=None, relation="background")
     def effective_degrees_of_freedom(self, *, correlated: str = "approximate") -> float:
         """Return the Welch-Satterthwaite effective degrees of freedom.
 
@@ -1248,6 +1333,12 @@ class UncertaintyBudget:
             return math.inf
         return u_c**4 / denominator
 
+    @_equation("EQ-UQ-BUDGET-002")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section G.4.1, Equation G.2b",
+        relation="background",
+    )
     def _scaled_effective_dof(self, exponent: int) -> float:
         """Return ``nu_eff`` from contributions rescaled by ``2**-exponent``.
 
@@ -1288,6 +1379,8 @@ class UncertaintyBudget:
             return math.inf
         return u_c**4 / denominator
 
+    @_equation("EQ-UQ-BUDGET-002")
+    @_source("REF-JCGM-100-2008", where="Sections 6.2 and G.4.1", relation="background")
     def expanded_uncertainty(
         self,
         coverage: float = 0.95,
@@ -1344,6 +1437,12 @@ class UncertaintyBudget:
             )
         return ExpandedUncertainty(k * u_c, u_c, k, p, nu, warnings)
 
+    @_equation("EQ-UQ-BUDGET-005")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 5.1.3 and 5.2.2",
+        relation="background",
+    )
     def contributions(self) -> tuple[Contribution, ...]:
         """Return the contribution table, one :class:`Contribution` per entry.
 
@@ -1384,6 +1483,7 @@ class UncertaintyBudget:
             )
         return tuple(rows)
 
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def _subset(self, keep: Callable[[BudgetEntry], bool]) -> UncertaintyBudget | None:
         """Return the sub-budget of entries accepted by ``keep``, or ``None``.
 
@@ -1407,6 +1507,7 @@ class UncertaintyBudget:
             sub = tuple(tuple(self.correlation[i][j] for j in index) for i in index)
         return UncertaintyBudget(tuple(self.entries[i] for i in index), sub)
 
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def select(
         self,
         *,
@@ -1469,6 +1570,7 @@ class UncertaintyBudget:
             raise ValueError("no entry matches the selection")
         return result
 
+    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
     def group_by(self, attribute: str) -> dict[str, UncertaintyBudget]:
         """Split into one sub-budget per value of an entry attribute.
 
@@ -1503,6 +1605,8 @@ class UncertaintyBudget:
             groups[value] = sub
         return groups
 
+    @_equation("EQ-UQ-BUDGET-005")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
     def to_rows(self, precision: int = 4) -> tuple[tuple[str, ...], ...]:
         """Return the contribution table as text cells, header row first.
 
@@ -1570,6 +1674,8 @@ class UncertaintyBudget:
         )
         return tuple(rows)
 
+    @_equation("EQ-UQ-BUDGET-005")
+    @_source("REF-JCGM-100-2008", where="Clause 7", relation="background")
     def to_markdown(self, precision: int = 4, *, coverage: float | None = None) -> str:
         """Render the budget as a GitHub-flavoured Markdown table.
 
@@ -1602,6 +1708,7 @@ class UncertaintyBudget:
             )
         return "\n".join(lines)
 
+    @_source("REF-JCGM-100-2008", where="Clause 7", relation="background")
     def to_text(self, precision: int = 4) -> str:
         """Render the budget as an aligned plain-text table.
 
@@ -1688,6 +1795,11 @@ class ModelBudget:
     linearization: LinearizationCheck | None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _scalar_model(
     function: Callable[[Sequence[float]], float],
 ) -> Callable[[Sequence[float]], float]:
@@ -1722,6 +1834,28 @@ def _scalar_model(
     return checked
 
 
+@_equation("EQ-UQ-BUDGET-001")
+@_equation("EQ-UQ-BUDGET-006")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.1.2-5.1.4, Eq. (10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Sensitivity coefficients and input uncertainties define the "
+        "first-order budget."
+    ),
+)
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.1) and (8.7)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the numerical derivative stencils used for sensitivities. The "
+        "uncertainty budget and its propagation formula are separate."
+    ),
+)
 def budget_from_model(
     function: Callable[[Sequence[float]], float],
     estimates: Sequence[float],
@@ -1893,6 +2027,17 @@ class MonteCarloResult:
     correlated: bool
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 5.3.3-5.3.5 and 7.7.1-7.7.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Distinguishes equal-tail and shortest intervals from sorted Monte "
+        "Carlo outcomes."
+    ),
+)
 def sample_coverage_intervals(
     values: Sequence[float], coverage: float = 0.95
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -1930,6 +2075,8 @@ def sample_coverage_intervals(
     return _intervals_from_sorted(ordered, p)
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_source("REF-JCGM-101-2008", where="Section 7.7.2", relation="background")
 def _intervals_from_sorted(
     ordered: Sequence[float], p: float
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -1970,6 +2117,8 @@ def _intervals_from_sorted(
     return symmetric, (ordered[best - 1], ordered[best - 1 + q])
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
 def _endpoint_errors(ordered: Sequence[float], p: float) -> tuple[float, float]:
     """Estimate the Monte Carlo errors of the symmetric-interval endpoints.
 
@@ -2013,6 +2162,11 @@ def _endpoint_errors(ordered: Sequence[float], p: float) -> tuple[float, float]:
     return errors[0], errors[1]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_laws(distributions: Sequence[_InputLaw]) -> tuple[_InputLaw, ...]:
     """Return the input laws after checking that each can be sampled.
 
@@ -2042,6 +2196,11 @@ def _checked_laws(distributions: Sequence[_InputLaw]) -> tuple[_InputLaw, ...]:
     return laws
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_coverage(coverage: float) -> float:
     """Return a coverage probability strictly between 0 and 1.
 
@@ -2065,6 +2224,11 @@ def _checked_coverage(coverage: float) -> float:
     return p
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_stream(seed: int | RandomStream) -> RandomStream:
     """Return the root stream of a seed or stream argument.
 
@@ -2087,6 +2251,10 @@ def _checked_stream(seed: int | RandomStream) -> RandomStream:
     return seed if isinstance(seed, RandomStream) else RandomStream(seed)
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_equation("EQ-UQ-BUDGET-008")
+@_source("REF-JCGM-101-2008", where="Sections 7.3-7.4", relation="background")
+@_source("REF-NELSEN-2006", where=None, relation="background")
 def _draw_points(
     laws: Sequence[_InputLaw],
     corr: tuple[tuple[float, ...], ...] | None,
@@ -2137,6 +2305,8 @@ def _draw_points(
     return [tuple(column[t] for column in columns) for t in range(m)]
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_source("REF-JCGM-101-2008", where="Sections 7.5-7.7", relation="background")
 def _summarize(
     outputs: Sequence[float], p: float, correlated: bool
 ) -> MonteCarloResult:
@@ -2197,6 +2367,19 @@ def _summarize(
     )
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_equation("EQ-UQ-BUDGET-008")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.2-7.7; Section 6.4.8 for joint normal inputs",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Draw inputs, compute outputs, estimate standard uncertainty and "
+        "evaluate coverage."
+    ),
+)
+@_source("REF-NELSEN-2006", where=None, relation="background")
 def monte_carlo_budget(
     function: Callable[[Sequence[float]], float],
     distributions: Sequence[_InputLaw],
@@ -2320,6 +2503,17 @@ class AdaptiveMonteCarloResult(MonteCarloResult):
     stabilized: bool
 
 
+@_equation("EQ-UQ-BUDGET-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.4, steps g-h",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Computes the standard deviation attached to an average of batch "
+        "summary values."
+    ),
+)
 def average_standard_deviation(values: Sequence[float]) -> float:
     """Return the standard deviation associated with an average (7.9.4, step g).
 
@@ -2350,6 +2544,17 @@ def average_standard_deviation(values: Sequence[float]) -> float:
     return math.sqrt(math.fsum((v - mean) ** 2 for v in data) / (h * (h - 1)))
 
 
+@_equation("EQ-UQ-BUDGET-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.4, steps k-l and Note 5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Checks stabilization of estimate, standard uncertainty and coverage "
+        "endpoints."
+    ),
+)
 def adaptive_stopping_rule(deviations: Sequence[float], delta: float) -> bool:
     """Return whether the computation has stabilised (7.9.4, steps k and l).
 
@@ -2385,6 +2590,8 @@ def adaptive_stopping_rule(deviations: Sequence[float], delta: float) -> bool:
     return all(2.0 * s <= tolerance for s in values)
 
 
+@_equation("EQ-UQ-BUDGET-010")
+@_source("REF-JCGM-101-2008", where="Section 7.9.4, step b", relation="background")
 def _clause_batch_size(coverage: float) -> int:
     """Return ``M = max(J, 10^4)`` with ``J = ceil(100 / (1 - p))`` (step b).
 
@@ -2404,6 +2611,11 @@ def _clause_batch_size(coverage: float) -> int:
     return max(math.ceil(100.0 / (1.0 - coverage)), 10_000)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_batch_outputs(values: Sequence[object], count: int) -> list[float]:
     """Coerce the outputs of one batch to finite floats.
 
@@ -2428,6 +2640,16 @@ def _finite_batch_outputs(values: Sequence[object], count: int) -> list[float]:
     return list(outputs)
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_equation("EQ-UQ-BUDGET-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.4",
+    review="locator_checked",
+    relation="background",
+    note="The adaptive procedure is exposed through a local batch-oriented API.",
+)
+@_source("REF-PEP-342", where=None, relation="background")
 def adaptive_monte_carlo_budget_procedure(
     distributions: Sequence[_InputLaw],
     *,
@@ -2519,6 +2741,8 @@ def adaptive_monte_carlo_budget_procedure(
     )
 
 
+@_equation("EQ-UQ-BUDGET-010")
+@_source("REF-JCGM-101-2008", where="Section 7.9.4", relation="background")
 def _adaptive_batches(
     laws: Sequence[_InputLaw],
     ndig: int,
@@ -2637,6 +2861,18 @@ def _adaptive_batches(
     )
 
 
+@_equation("EQ-UQ-BUDGET-007")
+@_equation("EQ-UQ-BUDGET-010")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.9.2-7.9.4 and 8.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Implements an adaptive series of batches with a numerical tolerance "
+        "and interval-endpoint checks."
+    ),
+)
 def adaptive_monte_carlo_budget(
     function: Callable[[Sequence[float]], float],
     distributions: Sequence[_InputLaw],
@@ -2772,6 +3008,14 @@ class GumValidation:
     adequacy_basis: str
 
 
+@_equation("EQ-UQ-BUDGET-009")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.2, Eq. (18)",
+    review="equation_read",
+    relation="background",
+    note="Tolerance is half the place value of the last retained digit.",
+)
 def numerical_tolerance(value: float, significant_digits: int) -> float:
     """Return the numerical tolerance ``delta`` of a value (JCGM 101, 7.9.2).
 
@@ -2808,6 +3052,17 @@ def numerical_tolerance(value: float, significant_digits: int) -> float:
     return 0.5 * 10.0**exponent
 
 
+@_equation("EQ-UQ-BUDGET-009")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.9.2 and 8.1.2-8.1.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Compares corresponding GUM and Monte Carlo endpoints against numerical "
+        "tolerance."
+    ),
+)
 def compare_with_law_of_propagation(
     estimate: float,
     standard_uncertainty: float,

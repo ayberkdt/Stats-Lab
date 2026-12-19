@@ -47,6 +47,8 @@ from numbers import Real
 from operator import add, mul
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_complex, require_finite_real
 from uncertis.numerics.transforms.planning import (
     _POINTWISE_UNIT,
@@ -90,6 +92,11 @@ _Samples = list[Any]
 # ------------------------------------------------------------- validation
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _samples(values: object, name: str) -> tuple[_Samples, bool]:
     """Return a non-empty finite sequence as a list, and whether it is real.
 
@@ -122,6 +129,11 @@ def _samples(values: object, name: str) -> tuple[_Samples, bool]:
     return [require_finite_complex(item, name=name) for item in items], False
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_complex(data: _Samples, real: bool) -> _Samples:
     """Return the samples as built-in ``complex`` numbers.
 
@@ -142,6 +154,7 @@ def _as_complex(data: _Samples, real: bool) -> _Samples:
 # ---------------------------------------------------------------- scaling
 
 
+@_equation("EQ-NUM-CONV-004")
 def _peak_exponent(data: _Samples, real: bool) -> int | None:
     """Return the binary exponent of the largest component, if there is one.
 
@@ -167,6 +180,8 @@ def _peak_exponent(data: _Samples, real: bool) -> int | None:
     return math.frexp(peak)[1] if peak > 0.0 else None
 
 
+@_equation("EQ-NUM-CONV-004")
+@_equation("EQ-NUM-FFT-007")
 def _rescaled(data: _Samples, real: bool, exponent: int) -> tuple[_Samples, int]:
     """Bring the samples into a safe range by an exact power of two.
 
@@ -197,6 +212,14 @@ def _rescaled(data: _Samples, real: bool, exponent: int) -> tuple[_Samples, int]
     ], exponent
 
 
+@_equation("EQ-NUM-CONV-004")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.ldexp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _restore(value: float, shift: int) -> float:
     """Return ``value 2^shift``, refusing a result outside binary64.
 
@@ -225,6 +248,7 @@ def _restore(value: float, shift: int) -> float:
         ) from None
 
 
+@_equation("EQ-NUM-CONV-004")
 def _restore_all(values: _Samples, real: bool, shift: int) -> _Samples:
     """Restore the binary exponent of every value.
 
@@ -259,6 +283,7 @@ def _restore_all(values: _Samples, real: bool, shift: int) -> _Samples:
 # ------------------------------------------------------------- direct sum
 
 
+@_equation("EQ-NUM-CONV-004")
 def _wide_dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return ``sum_i left_i right_i`` when the plain sum left the range.
 
@@ -296,6 +321,14 @@ def _wide_dot(left: Sequence[float], right: Sequence[float]) -> float:
     return _restore(total, top)
 
 
+@_equation("EQ-NUM-CONV-004")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum, math.isinf",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return ``sum_i left_i right_i`` summed by ``math.fsum``.
 
@@ -326,6 +359,14 @@ def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     return total
 
 
+@_equation("EQ-NUM-CONV-004")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum, math.isinf",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _dot_pair(
     left: Sequence[float],
     right: Sequence[float],
@@ -369,6 +410,8 @@ def _dot_pair(
     return total
 
 
+@_equation("EQ-NUM-CONV-001")
+@_equation("EQ-NUM-CONV-004")
 def _direct_range(
     a: _Samples, b: _Samples, real: bool, start: int, stop: int
 ) -> _Samples:
@@ -427,6 +470,8 @@ def _direct_range(
     return out
 
 
+@_equation("EQ-NUM-CONV-002")
+@_equation("EQ-NUM-CONV-004")
 def _direct_circular(a: _Samples, b: _Samples, real: bool) -> _Samples:
     """Return the circular convolution of two sequences of one length, directly.
 
@@ -473,6 +518,8 @@ def _direct_circular(a: _Samples, b: _Samples, real: bool) -> _Samples:
 # -------------------------------------------------------- transform routes
 
 
+@_equation("EQ-NUM-CONV-002")
+@_source("REF-POCKETFFT", where=None, relation="background")
 def _even_smooth_lengths(minimum: int, maximum: int) -> list[int]:
     """Return the even integers ``2^a 3^b 5^c`` between two bounds.
 
@@ -503,6 +550,8 @@ def _even_smooth_lengths(minimum: int, maximum: int) -> list[int]:
     return sorted(found)
 
 
+@_equation("EQ-NUM-CONV-005")
+@_equation("EQ-NUM-FFT-009")
 def _transform_work(size: int, real: bool) -> float:
     """Return the modelled work of one transform of a padded length.
 
@@ -531,6 +580,8 @@ def _transform_work(size: int, real: bool) -> float:
     return extra + min(mixed, chirp)
 
 
+@_equation("EQ-NUM-CONV-002")
+@_equation("EQ-NUM-CONV-005")
 def _padded_length(minimum: int, real: bool) -> int:
     """Return the transform length used for a circular convolution.
 
@@ -558,6 +609,8 @@ def _padded_length(minimum: int, real: bool) -> int:
     )
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-006")
 def _engine(
     size: int, real: bool, backend: str
 ) -> tuple[Callable[[_Samples], _Samples], Callable[[_Samples], _Samples]]:
@@ -607,6 +660,7 @@ def _engine(
     return kernel.run, inverse_sum
 
 
+@_equation("EQ-NUM-CONV-002")
 def _zeros(count: int, real: bool) -> _Samples:
     """Return ``count`` zeros of the working kind.
 
@@ -624,6 +678,7 @@ def _zeros(count: int, real: bool) -> _Samples:
     return [0.0] * count if real else [0j] * count
 
 
+@_equation("EQ-NUM-CONV-002")
 def _circular(
     a: _Samples, b: _Samples, real: bool, size: int, backend: str
 ) -> _Samples:
@@ -653,6 +708,7 @@ def _circular(
     return [value / size for value in summed]
 
 
+@_equation("EQ-NUM-CONV-002")
 def _wrap_free_length(m: int, n: int, start: int, stop: int) -> int:
     """Return the smallest circular length that leaves a range of outputs intact.
 
@@ -678,6 +734,8 @@ def _wrap_free_length(m: int, n: int, start: int, stop: int) -> int:
     return max(m, n, stop, m + n - 1 - start)
 
 
+@_equation("EQ-NUM-CONV-003")
+@_source("REF-STOCKHAM-1966", where=None, relation="background")
 def _overlap_add(
     a: _Samples, b: _Samples, real: bool, size: int, backend: str
 ) -> _Samples:
@@ -718,6 +776,8 @@ def _overlap_add(
     return out
 
 
+@_equation("EQ-NUM-CONV-003")
+@_source("REF-STOCKHAM-1966", where=None, relation="background")
 def _overlap_save(
     a: _Samples, b: _Samples, real: bool, size: int, backend: str
 ) -> _Samples:
@@ -758,6 +818,7 @@ def _overlap_save(
 # -------------------------------------------------------------- planning
 
 
+@_equation("EQ-NUM-CONV-005")
 def _products_before(k: int, m: int, n: int) -> int:
     """Return the number of products in outputs ``0 .. k - 1`` of a convolution.
 
@@ -788,6 +849,7 @@ def _products_before(k: int, m: int, n: int) -> int:
     return count
 
 
+@_equation("EQ-NUM-CONV-005")
 def _direct_work(m: int, n: int, start: int, stop: int, real: bool) -> float:
     """Return the modelled work of the direct sum over a range of outputs.
 
@@ -813,6 +875,7 @@ def _direct_work(m: int, n: int, start: int, stop: int, real: bool) -> float:
     return work if real else _COMPLEX_DIRECT_FACTOR * work
 
 
+@_equation("EQ-NUM-CONV-005")
 def _single_work(size: int, real: bool, transforms: int = 3) -> float:
     """Return the modelled work of one circular convolution.
 
@@ -836,6 +899,7 @@ def _single_work(size: int, real: bool, transforms: int = 3) -> float:
     return transforms * each + _CIRCULAR_SAMPLE_UNIT * size
 
 
+@_equation("EQ-NUM-CONV-005")
 def _block_work(long: int, short: int, size: int, real: bool) -> float:
     """Return the modelled work of a block convolution with one block length.
 
@@ -863,6 +927,7 @@ def _block_work(long: int, short: int, size: int, real: bool) -> float:
     return transform + blocks * each
 
 
+@_equation("EQ-NUM-CONV-005")
 def _block_length(long: int, short: int, real: bool) -> int:
     """Return the transform length of a block convolution with the least work.
 
@@ -933,6 +998,7 @@ class ConvolutionPlan:
     work: float
 
     @property
+    @_equation("EQ-NUM-CONV-001")
     def output_length(self) -> int:
         """Return the number of outputs.
 
@@ -946,6 +1012,7 @@ class ConvolutionPlan:
         return self.stop - self.start
 
 
+@_equation("EQ-NUM-CONV-001")
 def _mode_range(m: int, n: int, mode: str) -> tuple[int, int]:
     """Return the range of the full convolution that a mode keeps.
 
@@ -975,6 +1042,11 @@ def _mode_range(m: int, n: int, mode: str) -> tuple[int, int]:
     return min(m, n) - 1, max(m, n)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_size(value: object, name: str) -> int:
     """Validate a positive integer length.
 
@@ -1000,6 +1072,7 @@ def _check_size(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-NUM-CONV-005")
 def _plan_range(
     m: int,
     n: int,
@@ -1075,6 +1148,8 @@ def _plan_range(
     )
 
 
+@_equation("EQ-NUM-CONV-001")
+@_equation("EQ-NUM-CONV-005")
 def plan_convolution(
     first_length: int,
     second_length: int,
@@ -1132,6 +1207,8 @@ def plan_convolution(
 # ------------------------------------------------------------- execution
 
 
+@_equation("EQ-NUM-CONV-001")
+@_equation("EQ-NUM-CONV-004")
 def _run_plan(
     a: _Samples, b: _Samples, plan: ConvolutionPlan, backend: str
 ) -> _Samples:
@@ -1178,6 +1255,9 @@ def _run_plan(
     return _restore_all(values, real, shift_a + shift_b)
 
 
+@_equation("EQ-NUM-CONV-001")
+@_equation("EQ-NUM-CONV-005")
+@_source("REF-STOCKHAM-1966", where=None, relation="background")
 def convolve(
     a: Sequence[complex],
     b: Sequence[complex],
@@ -1242,6 +1322,8 @@ def convolve(
     return tuple(_run_plan(first, second, plan, backend))
 
 
+@_equation("EQ-NUM-CONV-002")
+@_equation("EQ-NUM-CONV-005")
 def circular_method(length: int, *, real: bool = True, method: str = "auto") -> str:
     """Return the algorithm :func:`circular_convolve` uses for a length.
 
@@ -1277,6 +1359,8 @@ def circular_method(length: int, *, real: bool = True, method: str = "auto") -> 
     return "fft" if _single_work(n, real) < direct else "direct"
 
 
+@_equation("EQ-NUM-CONV-002")
+@_equation("EQ-NUM-CONV-004")
 def circular_convolve(
     a: Sequence[complex],
     b: Sequence[complex],

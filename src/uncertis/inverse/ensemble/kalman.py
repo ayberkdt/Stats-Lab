@@ -44,6 +44,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -124,6 +126,7 @@ class EnsembleInversionResult:
     seed: int
 
     @property
+    @_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
     def ensemble_size(self) -> int:
         """Return the number of ensemble members ``N``.
 
@@ -133,6 +136,8 @@ class EnsembleInversionResult:
         """
         return len(self.ensemble)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return the final ensemble mean of ``theta`` keyed by name.
 
@@ -150,6 +155,9 @@ class EnsembleInversionResult:
             dict(zip(self.parameter_names, self.mean_history[-1], strict=True))
         )
 
+    @_equation("EQ-INV-EKI-001")
+    @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``theta`` (divisor ``N - 1``).
 
@@ -165,6 +173,8 @@ class EnsembleInversionResult:
         """
         return _covariance(self.ensemble)
 
+    @_equation("EQ-INV-EKI-001")
+    @_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
     def standard_covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``u`` (divisor ``N - 1``).
 
@@ -181,6 +191,7 @@ class EnsembleInversionResult:
         """
         return _covariance(self.standard_ensemble)
 
+    @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return the final members keyed by parameter name.
 
@@ -196,6 +207,8 @@ class EnsembleInversionResult:
             for member in self.ensemble
         )
 
+    @_source("REF-IGLESIAS-2016", where=None, relation="background")
+    @_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
     def summary(self) -> str:
         """Return a one-paragraph description of the run.
 
@@ -242,6 +255,15 @@ class EnsembleInversionResult:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-EKI-001")
+@_equation("EQ-INV-EKI-002")
+@_source("REF-IGLESIAS-2016", where="Algorithm 1, Eq. (6)", relation="background")
+@_source(
+    "REF-IGLESIAS-LAW-STUART-2013",
+    where="Section 2, Algorithm 1",
+    relation="background",
+)
+@_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
 def ensemble_kalman_inversion(
     problem: CalibrationProblem,
     *,
@@ -350,6 +372,9 @@ def ensemble_kalman_inversion(
     )
 
 
+@_equation("EQ-INV-ESMDA-001")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def ensemble_smoother_mda(
     problem: CalibrationProblem,
     *,
@@ -436,6 +461,10 @@ def ensemble_smoother_mda(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-CAL-LIK-001")
+@_equation("EQ-INV-EKI-001")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+@_source("REF-IGLESIAS-LAW-STUART-2013", where="Algorithm 1", relation="background")
 def _observation_variances(problem: CalibrationProblem) -> Vector:
     """Return the diagonal of ``Gamma`` aligned with ``problem.observed``.
 
@@ -493,6 +522,8 @@ def _observation_variances(problem: CalibrationProblem) -> Vector:
     return tuple(variances)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _mean(members: Sequence[Vector]) -> Vector:
     """Return the componentwise ensemble mean.
 
@@ -510,6 +541,8 @@ def _mean(members: Sequence[Vector]) -> Vector:
     )
 
 
+@_equation("EQ-INV-EKI-001")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _spread(members: Sequence[Vector], center: Vector) -> Vector:
     """Return the componentwise ensemble standard deviation (divisor ``N - 1``).
 
@@ -526,6 +559,8 @@ def _spread(members: Sequence[Vector], center: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INV-EKI-001")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _covariance(members: Sequence[Vector]) -> Matrix:
     """Return the sample covariance of ensemble members (divisor ``N - 1``).
 
@@ -549,6 +584,8 @@ def _covariance(members: Sequence[Vector]) -> Matrix:
     return tuple(tuple(row) for row in rows)
 
 
+@_equation("EQ-INV-EKI-001")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _whitened_gain(
     deviations_u: Sequence[Vector],
     deviations_g: Sequence[Vector],
@@ -618,6 +655,15 @@ def _whitened_gain(
     return tuple(rows)
 
 
+@_equation("EQ-INV-EKI-001")
+@_equation("EQ-INV-EKI-002")
+@_equation("EQ-INV-ESMDA-001")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
+@_source(
+    "REF-IGLESIAS-LAW-STUART-2013",
+    where="Section 2, Algorithm 1",
+    relation="background",
+)
 def _run(
     problem: CalibrationProblem,
     variances: Vector,
@@ -732,6 +778,9 @@ def _run(
     )
 
 
+@_equation("EQ-INV-EKI-001")
+@_equation("EQ-INV-ESMDA-001")
+@_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
 def _update(
     members: Sequence[Vector],
     center_u: Vector,

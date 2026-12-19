@@ -56,6 +56,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse.linear.regularization import (
     discrepancy_principle,
@@ -100,6 +102,7 @@ _SYMMETRY_TOLERANCE = 1e-10
 _MAX_ORDER = 2
 
 
+@_equation("EQ-MEAS-SIG-021")
 def _covariance(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
     """Return a validated symmetric covariance matrix of the given size.
 
@@ -132,6 +135,7 @@ def _covariance(values: Sequence[Sequence[float]], size: int, name: str) -> Matr
     return matrix
 
 
+@_equation("EQ-MEAS-SIG-021")
 def _zero_matrix(rows: int, cols: int) -> Matrix:
     """Return a ``rows`` by ``cols`` matrix of zeros.
 
@@ -149,6 +153,7 @@ def _zero_matrix(rows: int, cols: int) -> Matrix:
     return tuple((0.0,) * cols for _ in range(rows))
 
 
+@_equation("EQ-MEAS-SIG-021")
 def _check_samples(size: int, max_samples: int) -> None:
     """Refuse a record whose dense filter matrix would be too large.
 
@@ -207,6 +212,7 @@ class FilterCovariance:
     start_index: int
 
     @property
+    @_equation("EQ-MEAS-SIG-021")
     def standard_uncertainties(self) -> Vector:
         """Return the square roots of the diagonal of the total covariance.
 
@@ -222,6 +228,7 @@ class FilterCovariance:
         )
 
 
+@_equation("EQ-MEAS-SIG-021")
 def convolution_matrix(
     impulse_response: Sequence[float], size: int, rows: int | None = None
 ) -> Matrix:
@@ -258,6 +265,7 @@ def convolution_matrix(
     )
 
 
+@_equation("EQ-MEAS-SIG-022")
 def _denominator(denominator: Sequence[float]) -> Vector:
     """Return the tail ``(a_1 .. a_n)`` of a monic denominator of order 0 to 2.
 
@@ -283,6 +291,7 @@ def _denominator(denominator: Sequence[float]) -> Vector:
     return den[1:]
 
 
+@_equation("EQ-MEAS-SIG-022")
 def _poles(tail: Vector) -> tuple[complex, ...]:
     """Return the roots of ``z^n + a_1 z^(n-1) + ... + a_n``.
 
@@ -305,6 +314,8 @@ def _poles(tail: Vector) -> tuple[complex, ...]:
     return ((-a1 + root) / 2.0, (-a1 - root) / 2.0)
 
 
+@_equation("EQ-MEAS-SIG-022")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def _iir_matrix(numerator: Vector, tail: Vector, size: int) -> Matrix:
     """Return ``H`` built row by row from the state-space recursion.
 
@@ -355,6 +366,8 @@ def _iir_matrix(numerator: Vector, tail: Vector, size: int) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-SIG-021")
+@_equation("EQ-MEAS-SIG-022")
 def filter_matrix(
     numerator: Sequence[float], denominator: Sequence[float], size: int
 ) -> Matrix:
@@ -393,6 +406,9 @@ def filter_matrix(
     return _iir_matrix(num, tail, size)
 
 
+@_equation("EQ-MEAS-SIG-021")
+@_source("REF-ELSTER-LINK-2008", where=None, relation="background")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def fir_filter_covariance(
     coefficients: Sequence[float],
     signal: Sequence[float],
@@ -470,6 +486,8 @@ def fir_filter_covariance(
     )
 
 
+@_equation("EQ-MEAS-SIG-022")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def _iir_run(
     numerator: Vector, tail: Vector, x: Vector, state: Vector
 ) -> tuple[Vector, Matrix]:
@@ -521,6 +539,9 @@ def _iir_run(
     return tuple(out), tuple(jac)
 
 
+@_equation("EQ-MEAS-SIG-022")
+@_source("REF-ELSTER-LINK-2008", where=None, relation="background")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def iir_filter_covariance(
     numerator: Sequence[float],
     denominator: Sequence[float],
@@ -669,6 +690,7 @@ class DynamicCalibrationFit:
     kind: str
 
     @property
+    @_equation("EQ-MEAS-SIG-023")
     def standard_uncertainties(self) -> Vector:
         """Return ``(u(omega_n), u(zeta), u(K))``.
 
@@ -682,6 +704,7 @@ class DynamicCalibrationFit:
         return tuple(math.sqrt(max(self.covariance[i][i], 0.0)) for i in range(3))
 
     @property
+    @_equation("EQ-MEAS-SIG-023")
     def correlation(self) -> Matrix:
         """Return the correlation matrix of the three parameters.
 
@@ -699,6 +722,7 @@ class DynamicCalibrationFit:
         )
 
     @property
+    @_equation("EQ-MEAS-SIG-015")
     def sensor(self) -> SecondOrderSensor:
         """Return the fitted :class:`SecondOrderSensor`.
 
@@ -712,6 +736,7 @@ class DynamicCalibrationFit:
         return SecondOrderSensor(self.omega_n, self.zeta, self.gain)
 
 
+@_equation("EQ-MEAS-SIG-023")
 def _log_covariance(cov_p: Matrix, wn: float, zeta: float) -> Matrix:
     """Convert a covariance in ``(ln wn, ln zeta, K)`` to ``(wn, zeta, K)``.
 
@@ -733,6 +758,8 @@ def _log_covariance(cov_p: Matrix, wn: float, zeta: float) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-SIG-023")
+@_source("REF-MORE-1978", where=None, relation="background")
 def _fit(
     residual_function: Callable[[Sequence[float]], Vector],
     start: Vector,
@@ -779,6 +806,9 @@ def _fit(
     )
 
 
+@_equation("EQ-MEAS-SIG-015")
+@_equation("EQ-MEAS-SIG-023")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def calibrate_second_order_step(
     times: Sequence[float],
     response: Sequence[float],
@@ -909,6 +939,7 @@ def calibrate_second_order_step(
     )
 
 
+@_equation("EQ-MEAS-SIG-023")
 def _per_point(value: float | Sequence[float], count: int, name: str) -> Vector:
     """Return a scalar or a sequence as a positive vector of ``count`` values.
 
@@ -936,6 +967,9 @@ def _per_point(value: float | Sequence[float], count: int, name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-SIG-015")
+@_equation("EQ-MEAS-SIG-023")
+@_source("REF-ELSTER-LINK-2008", where=None, relation="background")
 def calibrate_second_order_frequency(
     frequencies_hz: Sequence[float],
     gain_ratio: Sequence[float],
@@ -1046,6 +1080,8 @@ def calibrate_second_order_frequency(
     )
 
 
+@_equation("EQ-MEAS-SIG-004")
+@_equation("EQ-MEAS-SIG-025")
 def first_order_exact_inverse(
     outputs: Sequence[float], tau: float, dt: float, *, sigma: float | None = None
 ) -> tuple[Vector, Vector | None]:
@@ -1086,6 +1122,17 @@ def first_order_exact_inverse(
     return x, u
 
 
+@_equation("EQ-MEAS-SIG-024")
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.2 and 2.7.1, Eqs. (2.6), (2.39)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the general penalty operator and its role in Tikhonov "
+        "regularization. The named sensor-specific penalty options are local."
+    ),
+)
 def deconvolution_penalty(kind: str, size: int) -> Matrix | None:
     """Return the penalty matrix ``L`` of a named smoothness norm.
 
@@ -1172,6 +1219,7 @@ class Deconvolution:
     flags: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-024")
     def standard_uncertainties(self) -> Vector:
         """Return the sampling standard uncertainties of the estimate.
 
@@ -1187,6 +1235,7 @@ class Deconvolution:
             for i in range(len(self.estimate))
         )
 
+    @_equation("EQ-MEAS-SIG-024")
     def bias_at(self, reference: Sequence[float]) -> Vector:
         """Return the regularization bias ``(R - I) x`` for a reference input.
 
@@ -1213,6 +1262,21 @@ class Deconvolution:
         return tuple(r - v for r, v in zip(rx, x, strict=True))
 
 
+@_equation("EQ-INV-REG-001")
+@_equation("EQ-INV-REG-003")
+@_equation("EQ-INV-REG-005")
+@_equation("EQ-MEAS-SIG-024")
+@_source("REF-EICHSTAEDT-2010", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7.1, Eq. (2.39)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the stacked inverse problem objective. The sensor dynamics and "
+        "deconvolution input assembly are outside the manual."
+    ),
+)
 def tikhonov_deconvolution(
     operator: Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1373,6 +1437,7 @@ def tikhonov_deconvolution(
     )
 
 
+@_equation("EQ-MEAS-SIG-024")
 def _penalty_gram(penalty: Matrix | None, i: int, j: int) -> float:
     """Return entry ``(i, j)`` of ``L' L`` (the identity when ``penalty`` is None).
 

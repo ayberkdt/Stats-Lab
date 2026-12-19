@@ -13,6 +13,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.causal import BalanceTable, EValue
 from uncertis.visualization._layout import halo
 from uncertis.visualization.theme import (
@@ -32,6 +34,11 @@ from uncertis.visualization.uq import plot_method_comparison
 
 
 @themed
+@_equation("EQ-CAUSAL-AIPW-001")
+@_equation("EQ-CAUSAL-IPW-001")
+@_equation("EQ-CAUSAL-REG-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapters 12 and 13", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_effect_estimates(
     estimates: Mapping[str, tuple[float, float | None, float | None]],
     *,
@@ -104,6 +111,9 @@ def plot_effect_estimates(
 
 
 @themed
+@_equation("EQ-CAUSAL-SMD-001")
+@_source("REF-IMBENS-RUBIN-2015", where="Chapter 14", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_covariate_balance(
     before: BalanceTable,
     after: BalanceTable,
@@ -210,6 +220,8 @@ def plot_covariate_balance(
     return axes
 
 
+@_equation("EQ-CAUSAL-BIAS-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def explain_away_curve(
     risk_ratio: float, strengths: Sequence[float]
 ) -> tuple[float, ...]:
@@ -245,6 +257,10 @@ def explain_away_curve(
 
 
 @themed
+@_equation("EQ-CAUSAL-BIAS-001")
+@_equation("EQ-CAUSAL-EVALUE-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def plot_e_value_contour(
     evalue: EValue,
     *,

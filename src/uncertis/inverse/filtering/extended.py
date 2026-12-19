@@ -16,6 +16,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.filtering.kalman import (
     GaussianState,
     KalmanFilterResult,
@@ -42,6 +44,21 @@ from uncertis.numerics.linalg import (
 )
 
 
+@_equation("EQ-FILT-EKF-001")
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-003")
+@_equation("EQ-FILT-KF-004")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 5.2, Algorithm 5.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives first-order additive extended Kalman updates with Jacobians and "
+        "additive process and observation covariances."
+    ),
+)
+@_source("REF-SIMON-2006", where="Chapter 13", relation="background")
 def extended_kalman_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -146,6 +163,7 @@ class UnscentedWeights:
     beta: float = 2.0
     kappa: float = 0.0
 
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate the scaling parameters.
 
@@ -166,6 +184,8 @@ class UnscentedWeights:
         if self.alpha <= 0.0:
             raise ValueError("alpha must be positive")
 
+    @_equation("EQ-FILT-UKF-001")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def scaling(self, dimension: int) -> float:
         """Return ``lambda = alpha^2 (n + kappa) - n``.
 
@@ -190,6 +210,9 @@ class UnscentedWeights:
             raise ValueError("n + lambda must be positive; increase alpha or kappa")
         return value
 
+    @_equation("EQ-FILT-UKF-001")
+    @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def weights(self, dimension: int) -> tuple[Vector, Vector]:
         """Return mean weights ``W^m`` and covariance weights ``W^c``.
 
@@ -241,6 +264,18 @@ class UnscentedTransformResult:
     sigma_points: tuple[Vector, ...]
 
 
+@_equation("EQ-FILT-UKF-001")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 5.5, Algorithm 5.12",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives scaled sigma points, mean and covariance weights and propagated "
+        "additive moments."
+    ),
+)
 def unscented_transform(
     function: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -315,6 +350,20 @@ def unscented_transform(
     return UnscentedTransformResult(out_mean, symmetric, cross, tuple(points))
 
 
+@_equation("EQ-FILT-KF-004")
+@_equation("EQ-FILT-UKF-001")
+@_equation("EQ-FILT-UKF-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 5.6, Algorithm 5.14, Eqs. (5.84)-(5.90)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the additive, non-augmented unscented Kalman filter. Chapter 9 "
+        "is for smoothing."
+    ),
+)
 def unscented_kalman_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -411,6 +460,19 @@ def unscented_kalman_filter(
     )
 
 
+@_equation("EQ-FILT-UKF-001")
+@_equation("EQ-FILT-UKF-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 5.6, Algorithm 5.14, Eqs. (5.87)-(5.90)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives observation sigma points, cross-covariance, Kalman gain and the "
+        "conditioning update."
+    ),
+)
 def unscented_update(
     model: StateSpaceModel,
     predicted: GaussianState,

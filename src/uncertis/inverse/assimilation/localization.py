@@ -32,6 +32,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse.assimilation.enkf import (
     Ensemble,
@@ -47,6 +49,8 @@ from uncertis.inverse.assimilation.square_root import (
 from uncertis.numerics.linalg import Matrix, Vector
 
 
+@_equation("EQ-DA-LOC-001")
+@_source("REF-GASPARI-COHN-1999", where="Equation 4.10", relation="background")
 def gaspari_cohn(distance: float, half_width: float) -> float:
     """Return the Gaspari-Cohn fifth-order compactly supported correlation.
 
@@ -96,6 +100,7 @@ def gaspari_cohn(distance: float, half_width: float) -> float:
     return 0.0
 
 
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
 def _points(values: Sequence[float | Sequence[float]], name: str) -> tuple[Vector, ...]:
     """Normalize coordinates to a tuple of equally long finite points.
 
@@ -130,6 +135,7 @@ def _points(values: Sequence[float | Sequence[float]], name: str) -> tuple[Vecto
     return tuple(points)
 
 
+@_equation("EQ-DA-LOC-001")
 def _distance(left: Vector, right: Vector, period: float | None) -> float:
     """Return the Euclidean distance, periodic per axis when ``period`` is set.
 
@@ -147,6 +153,8 @@ def _distance(left: Vector, right: Vector, period: float | None) -> float:
     return math.sqrt(total)
 
 
+@_equation("EQ-DA-LOC-001")
+@_source("REF-GASPARI-COHN-1999", where="Equation 4.10", relation="background")
 def localization_matrix(
     left_coordinates: Sequence[float | Sequence[float]],
     right_coordinates: Sequence[float | Sequence[float]],
@@ -192,6 +200,7 @@ def localization_matrix(
     )
 
 
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
 def _period(period: float | None) -> float | None:
     """Validate an optional periodic domain length.
 
@@ -236,6 +245,7 @@ class Localization:
     half_width: float
     period: float | None = None
 
+    @_source("REF-GASPARI-COHN-1999", where=None, relation="background")
     def __post_init__(self) -> None:
         """Normalize and validate the coordinates.
 
@@ -258,6 +268,8 @@ class Localization:
         object.__setattr__(self, "half_width", width)
         object.__setattr__(self, "period", _period(self.period))
 
+    @_equation("EQ-DA-LOC-001")
+    @_equation("EQ-DA-LOC-002")
     def state_observation_weights(self) -> Matrix:
         """Return ``rho_xy``, the ``n`` by ``m`` state-observation weights.
 
@@ -272,6 +284,8 @@ class Localization:
             period=self.period,
         )
 
+    @_equation("EQ-DA-LOC-001")
+    @_equation("EQ-DA-LOC-002")
     def observation_weights(self) -> Matrix:
         """Return ``rho_yy``, the ``m`` by ``m`` observation-observation weights.
 
@@ -286,6 +300,7 @@ class Localization:
             period=self.period,
         )
 
+    @_source("REF-HUNT-KOSTELICH-SZUNYOGH-2007", where=None, relation="background")
     def check(self, state_dimension: int, observation_dimension: int) -> None:
         """Require one coordinate per state and observation component.
 
@@ -308,6 +323,10 @@ class Localization:
             )
 
 
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-DA-LOC-002")
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
+@_source("REF-HOUTEKAMER-MITCHELL-2001", where=None, relation="background")
 def localized_ensemble_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -360,6 +379,7 @@ def localized_ensemble_analysis(
     )[0]
 
 
+@_equation("EQ-DA-LETKF-001")
 def _local_sets(
     weights: Matrix,
 ) -> tuple[tuple[tuple[int, ...], tuple[float, ...]], ...]:
@@ -385,6 +405,13 @@ def _local_sets(
     )
 
 
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-DA-LETKF-001")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
 def _letkf(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -433,6 +460,14 @@ def _letkf(
     )
 
 
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-DA-LETKF-001")
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
 def letkf_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],

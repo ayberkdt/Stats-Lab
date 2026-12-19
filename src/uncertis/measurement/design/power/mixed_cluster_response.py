@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._scalar import logistic as _expit
@@ -156,6 +157,7 @@ class ClusterResponsePowerRun:
     variance_mcse: tuple[float, float]
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def _kind(value: str) -> str:
     """Validate the response kind.
 
@@ -177,6 +179,7 @@ def _kind(value: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-101")
 def _test(value: str) -> str:
     """Validate the name of the cluster-level test.
 
@@ -198,6 +201,7 @@ def _test(value: str) -> str:
     return value
 
 
+@_equation("EQ-MOD-GH-001")
 def _order(value: int) -> int:
     """Validate the number of quadrature nodes.
 
@@ -220,6 +224,7 @@ def _order(value: int) -> int:
     return n
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def _inverse_link(kind: str, z: float) -> float:
     """Return the cluster value for a link-scale value.
 
@@ -239,6 +244,7 @@ def _inverse_link(kind: str, z: float) -> float:
     return math.exp(min(z, 700.0))
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def _reading_variance(kind: str, value: float) -> float:
     """Return the variance of one reading given the cluster value.
 
@@ -259,6 +265,7 @@ def _reading_variance(kind: str, value: float) -> float:
 
 
 @lru_cache(maxsize=16)
+@_equation("EQ-MOD-GH-001")
 def _rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the cached probabilists' Gauss-Hermite rule.
 
@@ -276,6 +283,7 @@ def _rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(z), tuple(w)
 
 
+@_equation("EQ-MOD-GH-001")
 def _nodes(sigma: float, order: int) -> list[tuple[float, float]]:
     """Return the quadrature nodes ``(tau z, w)`` of the cluster effect.
 
@@ -297,6 +305,7 @@ def _nodes(sigma: float, order: int) -> list[tuple[float, float]]:
     return [(sigma * zi, wi) for zi, wi in zip(z, w, strict=True)]
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def cluster_summary_moments(
     kind: str,
     linear_predictor: float,
@@ -369,6 +378,7 @@ def cluster_summary_moments(
     )
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def cluster_summary_distribution(
     kind: str,
     linear_predictor: float,
@@ -432,6 +442,7 @@ def cluster_summary_distribution(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-100")
 def _arm_moments(
     kind: str,
     baseline: float,
@@ -463,6 +474,7 @@ def _arm_moments(
     )
 
 
+@_equation("EQ-MEAS-PLAN-101")
 def cluster_summary_power(
     kind: str,
     baseline: float,
@@ -535,6 +547,8 @@ def cluster_summary_power(
     return normal.cdf(delta / se - z) + normal.cdf(-delta / se - z)
 
 
+@_equation("EQ-MEAS-PLAN-009")
+@_equation("EQ-MEAS-PLAN-103")
 def gaussian_limit_power(
     kind: str,
     baseline: float,
@@ -598,6 +612,7 @@ def gaussian_limit_power(
     )
 
 
+@_equation("EQ-MEAS-PLAN-102")
 def _inversion(
     rng: random.Random,
     mode: int,
@@ -657,6 +672,7 @@ def _inversion(
             return last
 
 
+@_equation("EQ-MEAS-PLAN-102")
 def _draw_binomial(rng: random.Random, n: int, p: float) -> int:
     """Draw a binomial ``(n, p)`` total by inversion.
 
@@ -721,6 +737,7 @@ def _draw_binomial(rng: random.Random, n: int, p: float) -> int:
     return _inversion(rng, mode, math.exp(logp), up, down, 0, n)
 
 
+@_equation("EQ-MEAS-PLAN-102")
 def _draw_poisson(rng: random.Random, mean: float) -> int:
     """Draw a Poisson total by inversion.
 
@@ -774,6 +791,7 @@ def _draw_poisson(rng: random.Random, mean: float) -> int:
     return _inversion(rng, mode, math.exp(logp), up, down, 0, None)
 
 
+@_equation("EQ-MEAS-PLAN-102")
 def _draw_summary(
     rng: random.Random, kind: str, eta: float, tau: float, m: int
 ) -> float:
@@ -800,6 +818,7 @@ def _draw_summary(
     return _draw_poisson(rng, m * g) / m
 
 
+@_equation("EQ-MEAS-PLAN-101")
 def _mean_var(values: list[float]) -> tuple[float, float]:
     """Return the sample mean and unbiased variance.
 
@@ -819,6 +838,7 @@ def _mean_var(values: list[float]) -> tuple[float, float]:
     return mean, var
 
 
+@_equation("EQ-MEAS-PLAN-101")
 def _statistic(
     test: str, control: list[float], treated: list[float]
 ) -> tuple[float, float] | None:
@@ -850,6 +870,7 @@ def _statistic(
     return m1 - m0, math.sqrt(se2)
 
 
+@_equation("EQ-MEAS-PLAN-102")
 def _fourth_se(values: list[float]) -> tuple[float, float]:
     """Return the sample variance and its standard error.
 
@@ -870,6 +891,8 @@ def _fourth_se(values: list[float]) -> tuple[float, float]:
     return var, math.sqrt(max(inner, 0.0) / n)
 
 
+@_equation("EQ-MEAS-PLAN-010")
+@_equation("EQ-MEAS-PLAN-102")
 def simulate_cluster_response_power(
     kind: str,
     baseline: float,

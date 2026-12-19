@@ -28,6 +28,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -71,6 +73,7 @@ class AmortizedGaussianPosterior:
     simulations: int
 
     @property
+    @_equation("EQ-INF-NPE-001")
     def dimension(self) -> int:
         """Return the number ``p`` of parameters.
 
@@ -80,6 +83,8 @@ class AmortizedGaussianPosterior:
         """
         return len(self.parameter_location)
 
+    @_equation("EQ-INF-NPE-001")
+    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.3", relation="background")
     def moments(
         self, summary: Sequence[object]
     ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -118,6 +123,8 @@ class AmortizedGaussianPosterior:
         )
         return means, sds
 
+    @_equation("EQ-INF-NPE-001")
+    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.3", relation="background")
     def log_density(
         self, theta: Sequence[object], summary: Sequence[object]
     ) -> float:
@@ -149,6 +156,8 @@ class AmortizedGaussianPosterior:
             for t, m, s in zip(values, means, sds, strict=True)
         )
 
+    @_equation("EQ-INF-NPE-001")
+    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.2", relation="background")
     def sample(
         self,
         summary: Sequence[object],
@@ -184,6 +193,8 @@ class AmortizedGaussianPosterior:
             for _ in range(count)
         )
 
+    @_equation("EQ-INF-NPE-001")
+    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.2", relation="background")
     def credible_intervals(
         self, summary: Sequence[object], level: float = 0.9
     ) -> tuple[tuple[float, float], ...]:
@@ -214,6 +225,7 @@ class AmortizedGaussianPosterior:
         return tuple((m - z * s, m + z * s) for m, s in zip(means, sds, strict=True))
 
 
+@_equation("EQ-INF-NPE-001")
 def _standardize(
     values: Sequence[float], location: Sequence[float], scale: Sequence[float]
 ) -> list[float]:
@@ -228,6 +240,7 @@ def _standardize(
     return [(v - c) / s for v, c, s in zip(values, location, scale, strict=True)]
 
 
+@_equation("EQ-INF-NPE-001")
 def _location_scale(
     rows: Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -243,6 +256,7 @@ def _location_scale(
     return location, scale
 
 
+@_equation("EQ-INF-NPE-001")
 def _finite_vector(
     values: Sequence[object], name: str, width: int | None
 ) -> list[float]:
@@ -258,6 +272,15 @@ def _finite_vector(
     return vector
 
 
+@_equation("EQ-INF-NPE-001")
+@_equation("EQ-NN-MLP-001")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-PAPAMAKARIOS-MURRAY-2016",
+    where="Proposition 1 and Algorithm 2",
+    relation="background",
+)
 def fit_amortized_gaussian_posterior(
     prior_sampler: PriorSampler,
     simulator: Simulator,

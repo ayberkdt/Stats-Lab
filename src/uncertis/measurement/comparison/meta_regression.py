@@ -34,6 +34,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.numerics.linalg import inverse_spd
 from uncertis.stats.distributions import ChiSquare, FisherF, Normal, StudentT
@@ -53,6 +55,7 @@ _METHODS = ("FE", "DL", "ML", "REML")
 # --------------------------------------------------------------- helpers
 
 
+@_source("REF-VIECHTBAUER-2010", where=None, relation="background")
 def _finite(values: Sequence[float], name: str) -> list[float]:
     """Return a list of finite floats.
 
@@ -81,6 +84,8 @@ def _finite(values: Sequence[float], name: str) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-VIECHTBAUER-2010", where="Section 2.4", relation="background")
 def _gram(
     rows: list[list[float]], weights: list[float]
 ) -> tuple[tuple[tuple[float, ...], ...], list[list[float]]]:
@@ -118,6 +123,8 @@ def _gram(
     return inverse, wx
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-VIECHTBAUER-2010", where="Section 2.4", relation="background")
 def _wls(
     rows: list[list[float]], y: list[float], weights: list[float]
 ) -> tuple[list[float], tuple[tuple[float, ...], ...], list[float]]:
@@ -143,6 +150,8 @@ def _wls(
     return beta, inverse, resid
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-VIECHTBAUER-2010", where="Section 2.4", relation="background")
 def _trace_p(
     rows: list[list[float]],
     weights: list[float],
@@ -219,6 +228,9 @@ def _trace_p(
     return sum(w * w for w in weights) - 2.0 * tr_prod(cross(3)) + trace_sq
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source("REF-VIECHTBAUER-2010", where="Section 2.4", relation="background")
 def _estimate_tau2(
     rows: list[list[float]],
     y: list[float],
@@ -373,6 +385,12 @@ class MetaRegression:
     converged: bool
     notes: tuple[str, ...]
 
+    @_equation("EQ-MEAS-INT-021")
+    @_source(
+        "REF-VIECHTBAUER-2010",
+        where="Sections 2.4, 3.1, 3.3 and 3.4",
+        relation="background",
+    )
     def predict(
         self, new_row: Sequence[float], *, level: float | None = None
     ) -> MetaPrediction:
@@ -420,6 +438,8 @@ class MetaRegression:
         )
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-VIECHTBAUER-2010", where="Section 3.3", relation="background")
 def _critical(knha: bool, dof: int, level: float) -> float:
     """Return the two-sided critical value of the reference law.
 
@@ -441,6 +461,20 @@ def _critical(knha: bool, dof: int, level: float) -> float:
     return float(_NORMAL.quantile(q))
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source("REF-KNAPP-HARTUNG-2003", where=None, relation="background")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.3-2.4 and 3.3-3.4, mixed-effects model",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the mixed-effects model, inverse-total-variance weights, "
+        "estimator choices and a fitted example. Numerical and fallback details "
+        "are local."
+    ),
+)
 def meta_regression(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -610,6 +644,17 @@ def meta_regression(
     )
 
 
+@_equation("EQ-MEAS-INT-021")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 3.1, Dichotomous data, p. 7; Section 3.2, BCG example",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the log risk ratio and shows its calculation from counts. The "
+        "sampling-variance expression and edge-case policy are additional."
+    ),
+)
 def log_risk_ratio_effects(
     events_treated: Sequence[int],
     nonevents_treated: Sequence[int],

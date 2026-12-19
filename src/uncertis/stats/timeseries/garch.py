@@ -31,6 +31,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -48,6 +50,11 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 _DISTRIBUTIONS = ("normal", "t")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _orders(p: int, q: int) -> tuple[int, int]:
     """Validate the GARCH orders.
 
@@ -74,6 +81,11 @@ def _orders(p: int, q: int) -> tuple[int, int]:
     return p_value, q_value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _distribution(name: str) -> str:
     """Validate the innovation distribution name.
 
@@ -96,6 +108,8 @@ def _distribution(name: str) -> str:
     return name
 
 
+@_equation("EQ-TS-GARCH-001")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
 def garch_variances(
     residuals: Sequence[float],
     omega: float,
@@ -148,6 +162,8 @@ def garch_variances(
     return tuple(variances)
 
 
+@_equation("EQ-TS-GARCH-002")
+@_source("REF-BOLLERSLEV-1987", where=None, relation="background")
 def _t_constant(shape: float) -> float:
     """Return the log normalizing constant of the standardized Student-t law.
 
@@ -171,6 +187,10 @@ def _t_constant(shape: float) -> float:
     )
 
 
+@_equation("EQ-TS-GARCH-001")
+@_equation("EQ-TS-GARCH-002")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
+@_source("REF-BOLLERSLEV-1987", where=None, relation="background")
 def garch_log_likelihood(
     series: Iterable[float],
     mean: float,
@@ -238,6 +258,9 @@ def garch_log_likelihood(
     return _log_likelihood(data, mu, w, a, b, nu)
 
 
+@_equation("EQ-TS-GARCH-002")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
+@_source("REF-BOLLERSLEV-1987", where=None, relation="background")
 def _log_likelihood(
     data: Sequence[float],
     mu: float,
@@ -356,6 +379,9 @@ class GARCHDiagnostics:
     arch_test: ARCHTestResult
 
 
+@_equation("EQ-INF-DIST-CHI2-001")
+@_equation("EQ-TS-ARCHLM-001")
+@_source("REF-ENGLE-1982", where=None, relation="background")
 def arch_lm_test(series: Iterable[float], lags: int = 5) -> ARCHTestResult:
     """Return Engle's LM test for autoregressive conditional heteroskedasticity.
 
@@ -470,6 +496,8 @@ class GARCHFit:
     conditional_variances: Vector
 
     @property
+    @_equation("EQ-TS-GARCH-001")
+    @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
     def persistence(self) -> float:
         """Return ``sum alpha_i + sum beta_j`` (below one by construction).
 
@@ -483,6 +511,8 @@ class GARCHFit:
         return math.fsum(self.alpha + self.beta)
 
     @property
+    @_equation("EQ-TS-GARCH-001")
+    @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
     def unconditional_variance(self) -> float:
         """Return ``omega / (1 - sum alpha_i - sum beta_j)``.
 
@@ -496,6 +526,8 @@ class GARCHFit:
         return self.omega / (1.0 - self.persistence)
 
     @property
+    @_equation("EQ-TS-GARCH-001")
+    @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
     def standardized_residuals(self) -> Vector:
         """Return ``z_t = e_t / sigma_t``.
 
@@ -511,6 +543,10 @@ class GARCHFit:
             for e, v in zip(self.residuals, self.conditional_variances, strict=True)
         )
 
+    @_equation("EQ-TS-ARCHLM-001")
+    @_equation("EQ-TS-LB-001")
+    @_source("REF-ENGLE-1982", where=None, relation="background")
+    @_source("REF-LJUNG-BOX-1978", where=None, relation="background")
     def diagnostics(self, lags: int = 10, arch_lags: int = 5) -> GARCHDiagnostics:
         """Return moment, Ljung-Box, and ARCH-LM checks on ``z_t``.
 
@@ -550,6 +586,8 @@ class GARCHFit:
             arch_test=arch_lm_test(z, arch_lags),
         )
 
+    @_equation("EQ-TS-GARCH-003")
+    @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
     def forecast(self, steps: int) -> GARCHForecast:
         """Forecast the conditional variance ``steps`` periods ahead.
 
@@ -611,6 +649,8 @@ class GARCHFit:
         )
 
 
+@_equation("EQ-TS-GARCH-001")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
 def _unpack(
     u: Sequence[float],
     p: int,
@@ -665,6 +705,15 @@ def _unpack(
     return mu, omega, alpha, beta, nu
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-FD-002")
+@_equation("EQ-TS-GARCH-001")
+@_equation("EQ-TS-GARCH-002")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
+@_source("REF-BOLLERSLEV-1987", where=None, relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 21", relation="background")
 def fit_garch(
     series: Iterable[float],
     p: int = 1,
@@ -850,6 +899,9 @@ class GARCHSimulation:
     conditional_variances: Vector
 
 
+@_equation("EQ-TS-GARCH-001")
+@_source("REF-BOLLERSLEV-1986", where=None, relation="background")
+@_source("REF-BOLLERSLEV-1987", where=None, relation="background")
 def simulate_garch(
     omega: float,
     alpha: Sequence[float],

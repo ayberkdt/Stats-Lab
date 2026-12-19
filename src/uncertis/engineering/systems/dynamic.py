@@ -61,6 +61,8 @@ from collections import deque
 from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_finite_real,
@@ -93,6 +95,11 @@ _MINIMUM_INPUTS = {
 }
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_name(value: object, *, what: str) -> str:
     """Validate an element name.
 
@@ -143,6 +150,11 @@ class DynamicBasicEvent:
     rate: float
     dormancy: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -191,6 +203,11 @@ class DynamicGate:
     inputs: tuple[str, ...]
     k: int | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the gate.
 
@@ -225,6 +242,7 @@ class DynamicGate:
         object.__setattr__(self, "inputs", inputs)
 
 
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def and_gate(name: str, *inputs: str) -> DynamicGate:
     """Return an AND gate: fails when every input has failed.
 
@@ -242,6 +260,7 @@ def and_gate(name: str, *inputs: str) -> DynamicGate:
     return DynamicGate(name, "and", inputs)
 
 
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def or_gate(name: str, *inputs: str) -> DynamicGate:
     """Return an OR gate: fails when any input has failed.
 
@@ -259,6 +278,7 @@ def or_gate(name: str, *inputs: str) -> DynamicGate:
     return DynamicGate(name, "or", inputs)
 
 
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def vote_gate(name: str, k: int, *inputs: str) -> DynamicGate:
     """Return a voting gate: fails when at least ``k`` inputs have failed.
 
@@ -277,6 +297,8 @@ def vote_gate(name: str, k: int, *inputs: str) -> DynamicGate:
     return DynamicGate(name, "vote", inputs, k)
 
 
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def pand_gate(name: str, *inputs: str) -> DynamicGate:
     """Return a priority-AND gate: all inputs fail, left to right.
 
@@ -295,6 +317,8 @@ def pand_gate(name: str, *inputs: str) -> DynamicGate:
     return DynamicGate(name, "pand", inputs)
 
 
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def spare_gate(name: str, primary: str, *spares: str) -> DynamicGate:
     """Return a spare gate with a primary unit and spares in order of use.
 
@@ -315,6 +339,8 @@ def spare_gate(name: str, primary: str, *spares: str) -> DynamicGate:
     return DynamicGate(name, "spare", (primary, *spares))
 
 
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def fdep_gate(name: str, trigger: str, *dependents: str) -> DynamicGate:
     """Return a functional dependency: the trigger fails the dependents.
 
@@ -334,6 +360,7 @@ def fdep_gate(name: str, trigger: str, *dependents: str) -> DynamicGate:
     return DynamicGate(name, "fdep", (trigger, *dependents))
 
 
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def seq_gate(name: str, *inputs: str) -> DynamicGate:
     """Return a sequence-enforcing gate.
 
@@ -383,6 +410,7 @@ class DFTStateSpace:
     absorbing_up_states: tuple[Hashable, ...]
 
     @property
+    @_equation("EQ-SYS-DFT-001")
     def size(self) -> int:
         """Return the number of states of the generated chain.
 
@@ -419,6 +447,7 @@ class DFTMonteCarloEstimate:
     upper: float
     confidence: float
 
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
     def contains(self, value: float) -> bool:
         """Return whether ``value`` lies in the confidence interval.
 
@@ -480,6 +509,7 @@ class DynamicFaultTree:
 
     """
 
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
     def __init__(
         self,
         events: Iterable[DynamicBasicEvent],
@@ -512,6 +542,7 @@ class DynamicFaultTree:
         self._structure: SystemStructure | None = None
 
     @property
+    @_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
     def top(self) -> str:
         """Return the name of the top event.
 
@@ -522,6 +553,7 @@ class DynamicFaultTree:
         return self._top
 
     @property
+    @_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
     def events(self) -> tuple[DynamicBasicEvent, ...]:
         """Return the basic events that can influence the top event.
 
@@ -532,6 +564,7 @@ class DynamicFaultTree:
         return self._compiled.events
 
     @property
+    @_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
     def is_static(self) -> bool:
         """Return whether every relevant gate is AND, OR or voting.
 
@@ -547,6 +580,9 @@ class DynamicFaultTree:
     # ------------------------------------------------------------------
     # static path
     # ------------------------------------------------------------------
+    @_equation("EQ-SYS-STRUCT-004")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
     def static_structure(self) -> SystemStructure:
         """Return the success structure of a static tree on a BDD.
 
@@ -590,6 +626,14 @@ class DynamicFaultTree:
             self._structure = SystemStructure(expression)
         return self._structure
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def _static_unreliability(self, t: float) -> BoundedValue:
         """Return ``F(t)`` of a static tree from its BDD.
 
@@ -611,6 +655,9 @@ class DynamicFaultTree:
     # ------------------------------------------------------------------
     # Markov path
     # ------------------------------------------------------------------
+    @_equation("EQ-SYS-DFT-001")
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+    @_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
     def state_space(self) -> DFTStateSpace:
         """Generate (once) and return the Markov chain of the tree.
 
@@ -631,6 +678,10 @@ class DynamicFaultTree:
             self._space = _generate(self._compiled, self._max_states)
         return self._space
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-DFT-001")
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def unreliability_curve(
         self,
         times: Iterable[float],
@@ -671,6 +722,8 @@ class DynamicFaultTree:
         solutions = space.chain.transient_many(space.initial, checked, tolerance)
         return tuple(solution.total((space.failure_state,)) for solution in solutions)
 
+    @_equation("EQ-SYS-DFT-001")
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
     def unreliability(
         self, t: float, *, method: str = "auto", tolerance: float = 1e-13
     ) -> BoundedValue:
@@ -693,6 +746,8 @@ class DynamicFaultTree:
         """
         return self.unreliability_curve((t,), method=method, tolerance=tolerance)[0]
 
+    @_equation("EQ-SYS-DFT-001")
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
     def reliability(
         self, t: float, *, method: str = "auto", tolerance: float = 1e-13
     ) -> BoundedValue:
@@ -732,6 +787,9 @@ class DynamicFaultTree:
         up = tuple(state for state in space.chain.states if state != FAILED_STATE)
         return solution.total(up)
 
+    @_equation("EQ-SYS-DFT-002")
+    @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+    @_source("REF-NORRIS-1997", where="Section 3.3", relation="background")
     def mttf(self) -> float:
         """Return the mean time to the top event from the generated chain.
 
@@ -758,6 +816,8 @@ class DynamicFaultTree:
 # ----------------------------------------------------------------------
 # validation and indexing
 # ----------------------------------------------------------------------
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def _compile(
     events: Sequence[DynamicBasicEvent], gates: Sequence[DynamicGate], top: str
 ) -> _Compiled:
@@ -933,6 +993,8 @@ def _compile(
 _Key = tuple[int, tuple[int, ...], int]
 
 
+@_equation("EQ-SYS-DFT-001")
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def _status(
     compiled: _Compiled, failed: int, use: Sequence[int], violated: int
 ) -> list[bool]:
@@ -962,6 +1024,8 @@ def _status(
     return status
 
 
+@_equation("EQ-SYS-DFT-001")
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def _settle(
     compiled: _Compiled, failed: int, use: Sequence[int], violated: int
 ) -> tuple[_Key, list[bool]]:
@@ -1017,6 +1081,8 @@ def _settle(
     return (failed, tuple(current), violated), status
 
 
+@_equation("EQ-SYS-DFT-001")
+@_source("REF-NASA-FTH-2002", where="Chapter 8", relation="background")
 def _event_rate(
     compiled: _Compiled, index: int, key: _Key, status: Sequence[bool]
 ) -> float:
@@ -1039,6 +1105,7 @@ def _event_rate(
     return event.rate
 
 
+@_equation("EQ-SYS-DFT-001")
 def _label(compiled: _Compiled, key: _Key) -> Hashable:
     """Return the readable chain label of a working state.
 
@@ -1062,6 +1129,8 @@ def _label(compiled: _Compiled, key: _Key) -> Hashable:
     return (names, units, pands)
 
 
+@_equation("EQ-SYS-DFT-001")
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def _generate(compiled: _Compiled, max_states: int) -> DFTStateSpace:
     """Generate the reachable chain breadth-first from the working state.
 
@@ -1143,6 +1212,8 @@ def _generate(compiled: _Compiled, max_states: int) -> DFTStateSpace:
 # ----------------------------------------------------------------------
 # Monte Carlo cross-check
 # ----------------------------------------------------------------------
+@_equation("EQ-SYS-DFT-003")
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def _gate_times(
     compiled: _Compiled,
     times: Sequence[float],
@@ -1180,6 +1251,8 @@ def _gate_times(
     return values
 
 
+@_equation("EQ-SYS-DFT-003")
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def _simulate_once(
     compiled: _Compiled, horizon: float, generator: _Exponentials
 ) -> float:
@@ -1272,6 +1345,7 @@ class _Exponentials:
 
     """
 
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def __init__(self, stream: RandomStream) -> None:
         """Bind a reproducible generator.
 
@@ -1281,6 +1355,7 @@ class _Exponentials:
         """
         self._generator = stream.generator()
 
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def exponential(self, rate: float) -> float:
         """Return an ``Exp(rate)`` variate, ``inf`` for a zero rate.
 
@@ -1293,6 +1368,19 @@ class _Exponentials:
         return self._generator.expovariate(rate)
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-SYS-DFT-003")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports exact binomial intervals on simulation event counts. "
+        "Simulated gate semantics and event-time generation are separate."
+    ),
+)
+@_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
 def monte_carlo_unreliability(
     tree: DynamicFaultTree,
     times: Iterable[float],

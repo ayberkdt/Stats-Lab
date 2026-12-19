@@ -24,6 +24,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -55,6 +57,11 @@ class Empirical(ContinuousDistribution):
     method: str = "linear"
     _sum: float = field(default=0.0, repr=False, compare=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, sample: Iterable[float], method: str = "linear") -> None:
         """Sort and validate the sample.
 
@@ -80,6 +87,11 @@ class Empirical(ContinuousDistribution):
         object.__setattr__(self, "_sum", math.fsum(values))
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def size(self) -> int:
         """Return the sample size ``n``.
 
@@ -90,6 +102,8 @@ class Empirical(ContinuousDistribution):
         """
         return len(self.values)
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return ``1/((n-1)(x_(i+1) - x_(i)))`` on the gap containing ``x``.
 
@@ -117,6 +131,8 @@ class Empirical(ContinuousDistribution):
             gap = values[index + 1] - values[index]
         return 1.0 / ((len(values) - 1) * gap) if gap > 0.0 else 0.0
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log pdf(x)`` (``-inf`` outside the support).
 
@@ -133,6 +149,14 @@ class Empirical(ContinuousDistribution):
         value = self.pdf(x)
         return math.log(value) if value > 0.0 else -math.inf
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 2, Definition 1; Section 3, Definition 7",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source("REF-VAN-DER-VAART-1998", where="Chapter 19", relation="background")
     def cdf(self, x: float) -> float:
         """Return the interpolated CDF (linear) or ``#{x_i <= x}/n`` (step).
 
@@ -155,6 +179,8 @@ class Empirical(ContinuousDistribution):
         low, high = values[count - 1], values[count]
         return ((count - 1) + (point - low) / (high - low)) / (len(values) - 1)
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def sf(self, x: float) -> float:
         """Return ``1 - cdf(x)`` formed from the complementary count.
 
@@ -178,6 +204,13 @@ class Empirical(ContinuousDistribution):
         above = (len(values) - 1 - count) + (high - point) / (high - low)
         return above / (len(values) - 1)
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 2, Definition 1; Section 3, Definition 7",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return the type-7 (linear) or type-1 (step) sample quantile.
 
@@ -200,6 +233,8 @@ class Empirical(ContinuousDistribution):
         return values[j] + (h - j) * (values[j + 1] - values[j])
 
     @property
+    @_equation("EQ-DIST-EMPIRICAL-002")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def mean(self) -> float:
         """Return the mean of the interpolated (or step) law.
 
@@ -220,6 +255,8 @@ class Empirical(ContinuousDistribution):
         return (self._sum - 0.5 * (values[0] + values[-1])) / (n - 1)
 
     @property
+    @_equation("EQ-DIST-EMPIRICAL-002")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def variance(self) -> float:
         """Return the variance of the interpolated (or step) law.
 
@@ -245,6 +282,9 @@ class Empirical(ContinuousDistribution):
         return total / (n - 1)
 
     @property
+    @_equation("EQ-DIST-EMPIRICAL-003")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+    @_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
     def entropy(self) -> float:
         """Return the differential entropy of the interpolated law in closed form.
 
@@ -274,6 +314,8 @@ class Empirical(ContinuousDistribution):
             terms.append(log_count + math.log(gap))
         return math.fsum(terms) / intervals
 
+    @_equation("EQ-DIST-EMPIRICAL-001")
+    @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

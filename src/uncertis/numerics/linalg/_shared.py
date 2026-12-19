@@ -5,7 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-LINALG-SPCHOL-002")
 def check_rhs(rhs: Sequence[float], size: int) -> list[float]:
     """Return ``rhs`` as a list of finite floats of length ``size``.
 

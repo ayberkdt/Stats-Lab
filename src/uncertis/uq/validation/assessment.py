@@ -19,6 +19,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -51,6 +53,8 @@ from uncertis.uq.validation.records import (
 from uncertis.uq.validation.scoring import crps_ensemble
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
 def predict_at_conditions(
     model: ProbabilisticModel,
     quantity: str,
@@ -131,6 +135,7 @@ class ExperimentAssessment:
     within_tolerance: bool
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def predictive_mean(self) -> float:
         """Return the mean of the latent predictive samples.
 
@@ -141,6 +146,9 @@ class ExperimentAssessment:
         return math.fsum(self.latent_predictions) / len(self.latent_predictions)
 
     @property
+    @_equation("EQ-VAL-SCORE-CRPS-002")
+    @_source("REF-GNEITING-RAFTERY-2007", where=None, relation="background")
+    @_source("REF-HERSBACH-2000", where=None, relation="background")
     def crps(self) -> float:
         """Return the mean ensemble CRPS of the observations.
 
@@ -229,6 +237,7 @@ class ValidationAssessment:
     include_measurement_noise: bool
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
     def consistent(self) -> bool:
         """Return whether every criterion passed.
 
@@ -239,6 +248,8 @@ class ValidationAssessment:
         return all(criterion.passed for criterion in self.criteria)
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def verdict(self) -> str:
         """Return the narrow, scoped verdict sentence.
 
@@ -258,6 +269,7 @@ class ValidationAssessment:
             "general claim about the model."
         )
 
+    @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
     def summary(self) -> str:
         """Return a multi-line human-readable report.
 
@@ -314,6 +326,19 @@ class ValidationAssessment:
         return "\n".join(lines)
 
 
+@_equation("EQ-VAL-AREA-001")
+@_equation("EQ-VAL-ASME-001")
+@_equation("EQ-VAL-BF-001")
+@_equation("EQ-VAL-DOM-001")
+@_equation("EQ-VAL-MAHAL-001")
+@_equation("EQ-VAL-REL-001")
+@_equation("EQ-VAL-UPOOL-001")
+@_equation("EQ-VAL-UPOOL-002")
+@_source("REF-ASME-VV20-2009", where=None, relation="background")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
+@_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
 def assess_predictions(
     quantity: str,
     experiments: Sequence[ValidationExperiment],
@@ -517,6 +542,13 @@ def assess_predictions(
     )
 
 
+@_equation("EQ-UQ-001")
+@_equation("EQ-VAL-AREA-001")
+@_equation("EQ-VAL-ASME-001")
+@_equation("EQ-VAL-UPOOL-002")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
+@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
 def assess_validation(
     model: ProbabilisticModel,
     quantity: str,

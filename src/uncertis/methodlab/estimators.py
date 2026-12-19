@@ -27,6 +27,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -52,6 +54,11 @@ class Draw:
     value: float
     cost: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the realized value and its cost.
 
@@ -93,6 +100,11 @@ class Estimator:
     sampler: Sampler
     lineage: tuple[str, ...] = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the label, the sampler, and the lineage.
 
@@ -115,6 +127,7 @@ class Estimator:
             raise TypeError("lineage entries must be strings")
         object.__setattr__(self, "lineage", lineage)
 
+    @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
     def draw(self, stream: int | RandomStream) -> Draw:
         """Return one replicate of the estimator.
 
@@ -136,6 +149,8 @@ class Estimator:
             raise TypeError(f"sampler of {self.name!r} must return a Draw")
         return result
 
+    @_equation("EQ-RNG-SPLITMIX-001")
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def replicates(self, count: int, seed: int | RandomStream) -> tuple[Draw, ...]:
         """Return independent replicates on numbered child streams.
 
@@ -163,6 +178,11 @@ class Estimator:
         root = resolve_stream(seed)
         return tuple(self.draw(root.child("replicate", i)) for i in range(size))
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def derived(self, name: str, sampler: Sampler, step: str) -> Estimator:
         """Return a new estimator whose lineage extends this one.
 
@@ -209,6 +229,7 @@ class ReplicateSummary:
     fourth_central_moment: float
 
     @property
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def standard_deviation(self) -> float:
         """Return the empirical standard deviation of the estimator.
 
@@ -220,6 +241,8 @@ class ReplicateSummary:
         return math.sqrt(self.variance)
 
     @property
+    @_equation("EQ-MLAB-MCSE-001")
+    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
     def mean_standard_error(self) -> float:
         """Return the Monte Carlo standard error of the replicate mean.
 
@@ -233,6 +256,8 @@ class ReplicateSummary:
         return math.sqrt(self.variance / self.count)
 
     @property
+    @_equation("EQ-MLAB-MCSE-002")
+    @_source("REF-CASELLA-BERGER-2002", where="Exercise 5.8", relation="background")
     def variance_standard_error(self) -> float:
         """Return the Monte Carlo standard error of the sample variance.
 
@@ -253,6 +278,8 @@ class ReplicateSummary:
         return math.sqrt(max(bracket, 0.0) / size)
 
     @property
+    @_equation("EQ-MLAB-WNV-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
     def work_normalized_variance(self) -> float:
         """Return variance times mean cost.
 
@@ -269,6 +296,8 @@ class ReplicateSummary:
         return self.variance * self.mean_cost
 
 
+@_equation("EQ-MLAB-MCSE-001")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def summarize_draws(name: str, draws: Sequence[Draw]) -> ReplicateSummary:
     """Summarize replicate draws by their sample moments.
 
@@ -298,6 +327,9 @@ def summarize_draws(name: str, draws: Sequence[Draw]) -> ReplicateSummary:
     return ReplicateSummary(name, size, mean, variance, mean_cost, fourth)
 
 
+@_equation("EQ-MLAB-MCSE-002")
+@_equation("EQ-MLAB-WNV-001")
+@_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
 def _log_work_normalized_variance_error(draws: Sequence[Draw]) -> float:
     """Return the standard error of ``log(s^2 * mean cost)`` of replicates.
 
@@ -337,6 +369,8 @@ def _log_work_normalized_variance_error(draws: Sequence[Draw]) -> float:
     return math.sqrt(max(total, 0.0))
 
 
+@_equation("EQ-MLAB-MCSE-001")
+@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 def summarize(
     estimator: Estimator, replicates: int, seed: int | RandomStream
 ) -> ReplicateSummary:
@@ -361,6 +395,8 @@ def summarize(
     return summarize_draws(estimator.name, estimator.replicates(replicates, seed))
 
 
+@_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
+@_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
 def estimator_from_function(
     name: str,
     function: Callable[[random.Random], float],
@@ -402,6 +438,9 @@ def estimator_from_function(
     return Estimator(name, sampler)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MLAB-WNV-001")
+@_source("REF-GLASSERMAN-2003", where="Section 1.1.3", relation="background")
 def sample_mean(estimator: Estimator, size: int) -> Estimator:
     """Derive the mean of ``size`` independent draws of an estimator.
 

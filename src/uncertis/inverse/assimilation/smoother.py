@@ -31,6 +31,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.assimilation.enkf import (
     AdditiveGaussianModel,
@@ -71,6 +73,8 @@ class EnsembleSmootherResult:
     filter: EnsembleKalmanResult
 
 
+@_equation("EQ-DA-ENKS-001")
+@_source("REF-EVENSEN-2003", where="Appendix D", relation="background")
 def _transform(ensemble: Ensemble, transforms: tuple[Matrix, ...]) -> Ensemble:
     """Return ``E T`` componentwise for one shared or per-component transforms.
 
@@ -94,6 +98,9 @@ def _transform(ensemble: Ensemble, transforms: tuple[Matrix, ...]) -> Ensemble:
     )
 
 
+@_equation("EQ-DA-ENKS-001")
+@_equation("EQ-DA-RELAX-001")
+@_equation("EQ-DA-RELAX-002")
 def _relax(
     relaxation: Relaxation | None, before: Ensemble, after: Ensemble
 ) -> Ensemble:
@@ -110,6 +117,9 @@ def _relax(
     return after if relaxation is None else relaxation.apply(before, after)
 
 
+@_equation("EQ-DA-ENKS-001")
+@_source("REF-EVENSEN-2003", where="Appendix D", relation="background")
+@_source("REF-EVENSEN-VANLEEUWEN-2000", where=None, relation="background")
 def ensemble_kalman_smoother(
     model: AdditiveGaussianModel,
     observations: Sequence[Sequence[float] | None],

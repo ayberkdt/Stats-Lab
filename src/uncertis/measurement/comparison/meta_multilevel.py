@@ -43,6 +43,8 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import (
     cholesky,
@@ -99,6 +101,7 @@ class _Stats:
     resid: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-INT-050")
 def _clusters(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -151,6 +154,7 @@ def _clusters(
     return out
 
 
+@_equation("EQ-MEAS-INT-050")
 def _stats(clusters: list[tuple[list[float], list[float]]], tw: float) -> _Stats:
     """Return the study summaries at the within-study component ``tw``.
 
@@ -180,6 +184,7 @@ def _stats(clusters: list[tuple[list[float], list[float]]], tw: float) -> _Stats
     return _Stats(tuple(logs), tuple(info), tuple(mean), tuple(resid))
 
 
+@_equation("EQ-MEAS-INT-050")
 def _profile(st: _Stats, tb: float) -> tuple[float, float, float]:
     """Return the generalized least squares mean and the criterion at ``tb``.
 
@@ -205,6 +210,7 @@ def _profile(st: _Stats, tb: float) -> tuple[float, float, float]:
     return mu, total, q
 
 
+@_equation("EQ-MEAS-INT-050")
 def _criterion(st: _Stats, tb: float, restricted: bool) -> float:
     """Return the log-likelihood without its constants.
 
@@ -227,6 +233,7 @@ def _criterion(st: _Stats, tb: float, restricted: bool) -> float:
     return -0.5 * value
 
 
+@_equation("EQ-MEAS-INT-050")
 def _between_score(st: _Stats, tb: float, restricted: bool) -> float:
     """Return minus twice the derivative of the log-likelihood in ``tb``.
 
@@ -255,6 +262,7 @@ def _between_score(st: _Stats, tb: float, restricted: bool) -> float:
     return value
 
 
+@_equation("EQ-MEAS-INT-050")
 def _best_between(st: _Stats, restricted: bool) -> float:
     """Return the maximizer of the likelihood in ``tb >= 0`` for fixed ``tw``.
 
@@ -309,6 +317,7 @@ def _best_between(st: _Stats, restricted: bool) -> float:
     return max(cands, key=lambda t: _criterion(st, t, restricted))
 
 
+@_equation("EQ-MEAS-INT-050")
 def _within_score(
     clusters: list[tuple[list[float], list[float]]],
     tw: float,
@@ -352,6 +361,7 @@ def _within_score(
     return value
 
 
+@_equation("EQ-MEAS-INT-050")
 def _level(level: float) -> float:
     """Validate a confidence level.
 
@@ -374,6 +384,7 @@ def _level(level: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-INT-050")
 def _check_components(tau_within2: float, tau_between2: float) -> tuple[float, float]:
     """Validate the two variance components.
 
@@ -398,6 +409,18 @@ def _check_components(tau_within2: float, tau_between2: float) -> tuple[float, f
     return tw, tb
 
 
+@_equation("EQ-MEAS-INT-050")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "The published independent random-effects likelihood does not cover "
+        "within-cluster correlations or the two variance components profiled "
+        "by this function."
+    ),
+)
 def three_level_log_likelihood(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -448,6 +471,7 @@ def three_level_log_likelihood(
     return value - 0.5 * len(effects) * math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-INT-050")
 def three_level_gls(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -485,6 +509,7 @@ def three_level_gls(
     return mu, 1.0 / math.sqrt(total)
 
 
+@_equation("EQ-MEAS-INT-050")
 def three_level_score(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -565,6 +590,18 @@ class ThreeLevelFit:
     within_share: float
 
 
+@_equation("EQ-MEAS-INT-050")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 2.4 fits a single between-study heterogeneity variance and "
+        "Section 6 states the independence restriction. It does not fit the "
+        "nested three-level covariance model."
+    ),
+)
 def three_level_fit(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -710,6 +747,7 @@ def three_level_fit(
 # ============================================================== several outcomes
 
 
+@_equation("EQ-MEAS-INT-051")
 def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a square matrix of finite floats.
 
@@ -744,6 +782,7 @@ def _matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-INT-051")
 def _mm(a: Matrix, b: Matrix) -> Matrix:
     """Return the matrix product ``a b``.
 
@@ -765,6 +804,7 @@ def _mm(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-INT-051")
 def _tr(a: Matrix) -> Matrix:
     """Return the transpose.
 
@@ -781,6 +821,7 @@ def _tr(a: Matrix) -> Matrix:
     return tuple(zip(*a, strict=True))
 
 
+@_equation("EQ-MEAS-INT-051")
 def _add(a: Matrix, b: Matrix, scale: float = 1.0) -> Matrix:
     """Return ``a + scale * b``.
 
@@ -802,6 +843,7 @@ def _add(a: Matrix, b: Matrix, scale: float = 1.0) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-INT-051")
 def _data(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -839,6 +881,7 @@ def _data(
     return y, s
 
 
+@_equation("EQ-MEAS-INT-051")
 def _between(between: Sequence[Sequence[float]], p: int) -> Matrix:
     """Validate a between-study covariance matrix.
 
@@ -867,6 +910,7 @@ def _between(between: Sequence[Sequence[float]], p: int) -> Matrix:
     return t
 
 
+@_equation("EQ-MEAS-INT-051")
 def _blocks(
     y: list[tuple[float, ...]], s: list[Matrix], t: Matrix
 ) -> tuple[tuple[float, ...], Matrix, list[Matrix], float]:
@@ -904,6 +948,7 @@ def _blocks(
     return mu, info_m, invs, logdet
 
 
+@_equation("EQ-MEAS-INT-051")
 def _criterion_mv(
     y: list[tuple[float, ...]], s: list[Matrix], t: Matrix, restricted: bool
 ) -> float:
@@ -934,6 +979,7 @@ def _criterion_mv(
     return -0.5 * value
 
 
+@_equation("EQ-MEAS-INT-051")
 def multivariate_gls(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -969,6 +1015,18 @@ def multivariate_gls(
     return mu, cov
 
 
+@_equation("EQ-MEAS-INT-051")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6 explicitly says the model fitting functions assume "
+        "independent outcomes and identifies correlated multivariate analysis "
+        "as future work."
+    ),
+)
 def multivariate_log_likelihood(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -1008,6 +1066,7 @@ def multivariate_log_likelihood(
     return value - 0.5 * len(y) * len(y[0]) * math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-INT-052")
 def _moment_system(
     s: list[Matrix], p: int
 ) -> tuple[list[list[float]], list[Matrix], Matrix]:
@@ -1056,6 +1115,7 @@ def _moment_system(
     return big, w, tuple(tuple(r) for r in e0)
 
 
+@_equation("EQ-MEAS-INT-052")
 def _moment_raw(y: list[tuple[float, ...]], s: list[Matrix]) -> Matrix:
     """Return the untruncated unweighted moment estimate of ``T``.
 
@@ -1094,6 +1154,7 @@ def _moment_raw(y: list[tuple[float, ...]], s: list[Matrix]) -> Matrix:
     return tuple(tuple(0.5 * (t[r][c] + t[c][r]) for c in range(p)) for r in range(p))
 
 
+@_equation("EQ-MEAS-INT-052")
 def _project(t: Matrix) -> Matrix:
     """Return the nearest positive-semidefinite matrix by clipping eigenvalues.
 
@@ -1118,6 +1179,7 @@ def _project(t: Matrix) -> Matrix:
     return tuple(tuple(r) for r in out)
 
 
+@_equation("EQ-MEAS-INT-052")
 def multivariate_between_moment(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],
@@ -1195,6 +1257,7 @@ class MultivariateMeta:
     n_effects: int
 
 
+@_equation("EQ-MEAS-INT-052")
 def _factor_to_matrix(x: Sequence[float], p: int, structure: Structure) -> Matrix:
     """Return ``T = L L'`` from the free parameters.
 
@@ -1227,6 +1290,7 @@ def _factor_to_matrix(x: Sequence[float], p: int, structure: Structure) -> Matri
     )
 
 
+@_equation("EQ-MEAS-INT-052")
 def _matrix_to_factor(t: Matrix, structure: Structure) -> list[float]:
     """Return free parameters whose factor reproduces ``t``.
 
@@ -1248,6 +1312,19 @@ def _matrix_to_factor(t: Matrix, structure: Structure) -> list[float]:
     return [low[r][c] for r in range(p) for c in range(r + 1)]
 
 
+@_equation("EQ-MEAS-INT-051")
+@_equation("EQ-MEAS-INT-052")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "The methods surveyed operate on independent outcomes. Section 6 "
+        "places fitting correlated multivariate effects outside the package "
+        "version documented in the paper."
+    ),
+)
 def multivariate_meta(
     effects: Sequence[Sequence[float]],
     within: Sequence[Sequence[Sequence[float]]],

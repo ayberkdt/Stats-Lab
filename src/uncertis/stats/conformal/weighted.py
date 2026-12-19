@@ -42,6 +42,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -62,6 +64,8 @@ from uncertis.stats.conformal.regression import (
 WeightFunction = Callable[[Sequence[float]], float]
 
 
+@_equation("EQ-CONF-001")
+@_equation("EQ-CONF-006")
 def _prefix_sums(weights: Sequence[float]) -> tuple[Fraction, ...]:
     """Return exact cumulative sums of float weights.
 
@@ -77,6 +81,8 @@ def _prefix_sums(weights: Sequence[float]) -> tuple[Fraction, ...]:
     return tuple(sums)
 
 
+@_equation("EQ-CONF-006")
+@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
 def _quantile_from_prefix(
     scores: Sequence[float],
     prefix: Sequence[Fraction],
@@ -103,6 +109,8 @@ def _quantile_from_prefix(
     return math.inf if index >= len(prefix) else scores[index]
 
 
+@_equation("EQ-CONF-006")
+@_equation("EQ-CONF-007")
 def _sorted_pairs(
     scores: Iterable[object], weights: Iterable[object], *, unit: bool
 ) -> tuple[Vector, Vector]:
@@ -135,6 +143,9 @@ def _sorted_pairs(
     return tuple(values[i] for i in order), tuple(masses[i] for i in order)
 
 
+@_equation("EQ-CONF-006")
+@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
 def weighted_conformal_quantile(
     scores: Iterable[float],
     weights: Iterable[float],
@@ -178,6 +189,8 @@ def weighted_conformal_quantile(
     return _quantile_from_prefix(ordered, _prefix_sums(masses), mass, level)
 
 
+@_equation("EQ-CONF-007")
+@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
 def nonexchangeable_conformal_quantile(
     scores: Iterable[float], weights: Iterable[float], alpha: float
 ) -> float:
@@ -215,6 +228,8 @@ def nonexchangeable_conformal_quantile(
     return _quantile_from_prefix(ordered, _prefix_sums(masses), 1.0, level)
 
 
+@_equation("EQ-CONF-007")
+@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
 def nonexchangeable_coverage_gap(
     weights: Iterable[float], total_variation_bounds: Iterable[float]
 ) -> float:
@@ -261,6 +276,8 @@ def nonexchangeable_coverage_gap(
     )
 
 
+@_equation("EQ-CONF-006")
+@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
 def _weight_at(function: WeightFunction, x: Sequence[float]) -> float:
     """Evaluate a weight function and require a finite non-negative value.
 
@@ -303,6 +320,7 @@ class WeightedConformalRegressor:
     cumulative_weights: tuple[Fraction, ...] = field(repr=False, compare=False)
 
     @property
+    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
     def calibration_size(self) -> int:
         """Return the number ``n`` of calibration points.
 
@@ -313,6 +331,8 @@ class WeightedConformalRegressor:
         return len(self.scores)
 
     @property
+    @_equation("EQ-CONF-006")
+    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
     def effective_sample_size(self) -> float:
         """Return the Kish heuristic ``(sum w)^2 / sum w^2`` of the weights.
 
@@ -328,6 +348,9 @@ class WeightedConformalRegressor:
         squares = math.fsum(w * w for w in self.weights)
         return 0.0 if squares == 0.0 else math.fsum(self.weights) ** 2 / squares
 
+    @_equation("EQ-CONF-006")
+    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
     def quantile(self, test_weight: float) -> float:
         """Return the weighted conformal quantile for one test-point weight.
 
@@ -352,6 +375,10 @@ class WeightedConformalRegressor:
             self.scores, self.cumulative_weights, mass, _alpha_fraction(self.alpha)
         )
 
+    @_equation("EQ-CONF-006")
+    @_equation("EQ-CONF-007")
+    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
     def interval(
         self, x: Sequence[float], *, weight: float | None = None
     ) -> PredictionInterval:
@@ -395,6 +422,10 @@ class WeightedConformalRegressor:
         half = radius * spread
         return PredictionInterval(center - half, center + half, center)
 
+    @_equation("EQ-CONF-006")
+    @_equation("EQ-CONF-007")
+    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
     def intervals(
         self,
         xs: Sequence[Sequence[float]],
@@ -429,6 +460,9 @@ class WeightedConformalRegressor:
         )
 
 
+@_equation("EQ-CONF-002")
+@_equation("EQ-CONF-006")
+@_equation("EQ-CONF-007")
 def _build(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -472,6 +506,8 @@ def _build(
     )
 
 
+@_equation("EQ-CONF-006")
+@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
 def weighted_split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -537,6 +573,8 @@ def weighted_split_conformal_regression(
     )
 
 
+@_equation("EQ-CONF-007")
+@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
 def nonexchangeable_split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],

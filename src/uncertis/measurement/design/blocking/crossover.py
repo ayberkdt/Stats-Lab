@@ -54,6 +54,7 @@ from collections.abc import Hashable, Iterator, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.design.blocking._shared import checked_int as _int
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.measurement.design.blocking.incomplete_blocks import (
@@ -110,6 +111,7 @@ class CrossoverDesign:
     sequences: tuple[tuple[int, ...], ...]
     name: str = ""
 
+    @_equation("EQ-MEAS-DOE-030")
     def __post_init__(self) -> None:
         """Validate the sequences.
 
@@ -144,6 +146,7 @@ class CrossoverDesign:
         object.__setattr__(self, "sequences", sequences)
 
     @property
+    @_equation("EQ-MEAS-DOE-030")
     def periods(self) -> int:
         """Return the number of periods.
 
@@ -157,6 +160,7 @@ class CrossoverDesign:
         return len(self.sequences[0])
 
     @property
+    @_equation("EQ-MEAS-DOE-030")
     def subjects(self) -> int:
         """Return the number of subjects (sequences).
 
@@ -170,6 +174,7 @@ class CrossoverDesign:
         return len(self.sequences)
 
 
+@_equation("EQ-MEAS-DOE-030")
 def williams_design(treatments: int, *, replicates: int = 1) -> CrossoverDesign:
     """Return a Williams design for ``t`` treatments in ``t`` periods.
 
@@ -247,6 +252,7 @@ class CarryoverBalance:
     balanced: bool
 
 
+@_equation("EQ-MEAS-DOE-030")
 def carryover_balance(design: CrossoverDesign) -> CarryoverBalance:
     """Count the successive treatment pairs of a crossover design.
 
@@ -284,6 +290,7 @@ def carryover_balance(design: CrossoverDesign) -> CarryoverBalance:
 # ----------------------------------------------------------- estimation
 
 
+@_equation("EQ-MEAS-DOE-031")
 def _effect_row(label: int | None, levels: int) -> list[int]:
     """Return the sum-to-zero coding of a level.
 
@@ -306,6 +313,7 @@ def _effect_row(label: int | None, levels: int) -> list[int]:
     return [1 if label == k else 0 for k in range(levels - 1)]
 
 
+@_equation("EQ-MEAS-DOE-031")
 def _invert(matrix: list[list[Fraction]]) -> list[list[Fraction]] | None:
     """Invert a square rational matrix by Gauss-Jordan elimination.
 
@@ -378,6 +386,7 @@ class CrossoverFit:
     carryover_factor: tuple[tuple[Fraction, ...], ...]
     residuals: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-MEAS-DOE-031")
     def direct_difference(self, a: int, b: int) -> tuple[float, Fraction]:
         """Return the estimate of ``tau_a - tau_b`` and its variance factor.
 
@@ -394,6 +403,7 @@ class CrossoverFit:
         """
         return _difference(self.direct, self.direct_factor, a, b)
 
+    @_equation("EQ-MEAS-DOE-031")
     def carryover_difference(self, a: int, b: int) -> tuple[float, Fraction]:
         """Return the estimate of ``lambda_a - lambda_b`` and its factor.
 
@@ -411,6 +421,7 @@ class CrossoverFit:
         return _difference(self.carryover, self.carryover_factor, a, b)
 
 
+@_equation("EQ-MEAS-DOE-031")
 def _difference(
     values: tuple[float, ...],
     factor: tuple[tuple[Fraction, ...], ...],
@@ -442,6 +453,7 @@ def _difference(
     return values[a] - values[b], var
 
 
+@_equation("EQ-MEAS-DOE-031")
 def analyze_crossover(
     design: CrossoverDesign, responses: Sequence[Sequence[float]]
 ) -> CrossoverFit:
@@ -619,6 +631,7 @@ class FiniteField:
     add_table: tuple[tuple[int, ...], ...]
     mul_table: tuple[tuple[int, ...], ...]
 
+    @_equation("EQ-MEAS-DOE-032")
     def add(self, a: int, b: int) -> int:
         """Add two elements.
 
@@ -635,6 +648,7 @@ class FiniteField:
         """
         return self.add_table[a][b]
 
+    @_equation("EQ-MEAS-DOE-032")
     def multiply(self, a: int, b: int) -> int:
         """Multiply two elements.
 
@@ -651,6 +665,7 @@ class FiniteField:
         """
         return self.mul_table[a][b]
 
+    @_equation("EQ-MEAS-DOE-032")
     def inverse(self, a: int) -> int:
         """Return the multiplicative inverse of a nonzero element.
 
@@ -672,6 +687,7 @@ class FiniteField:
         return self.mul_table[a].index(1)
 
 
+@_equation("EQ-MEAS-DOE-032")
 def _digits(value: int, p: int, k: int) -> list[int]:
     """Return the ``k`` base-``p`` digits of ``value``, lowest first.
 
@@ -694,6 +710,7 @@ def _digits(value: int, p: int, k: int) -> list[int]:
     return out
 
 
+@_equation("EQ-MEAS-DOE-032")
 def _from_digits(digits: Sequence[int], p: int) -> int:
     """Return the element index with the given base-``p`` digits.
 
@@ -714,6 +731,7 @@ def _from_digits(digits: Sequence[int], p: int) -> int:
     return value
 
 
+@_equation("EQ-MEAS-DOE-032")
 def finite_field(order: int) -> FiniteField:
     """Build the finite field of a prime-power order ``q``.
 
@@ -786,6 +804,7 @@ def finite_field(order: int) -> FiniteField:
     return field
 
 
+@_equation("EQ-MEAS-DOE-032")
 def _check_field(field: FiniteField) -> None:
     """Verify the field axioms on the tables.
 
@@ -825,6 +844,8 @@ def _check_field(field: FiniteField) -> None:
                     raise RuntimeError("multiplication is not associative")
 
 
+@_equation("EQ-MEAS-DOE-018")
+@_equation("EQ-MEAS-DOE-032")
 def mols(order: int) -> tuple[Square, ...]:
     """Return a complete set of ``n - 1`` mutually orthogonal Latin squares.
 
@@ -890,6 +911,7 @@ def mols(order: int) -> tuple[Square, ...]:
     return squares
 
 
+@_equation("EQ-MEAS-DOE-032")
 def graeco_latin_pair(order: int) -> tuple[Square, Square]:
     """Return two orthogonal Latin squares of a prime-power order ``n >= 3``.
 
@@ -937,6 +959,8 @@ class MolsCheck:
     complete: bool
 
 
+@_equation("EQ-MEAS-DOE-018")
+@_equation("EQ-MEAS-DOE-032")
 def check_mols(squares: Sequence[Sequence[Sequence[Hashable]]]) -> MolsCheck:
     """Count the distinct symbol pairs of every pair of squares.
 
@@ -985,6 +1009,8 @@ def check_mols(squares: Sequence[Sequence[Sequence[Hashable]]]) -> MolsCheck:
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-032")
+@_equation("EQ-MEAS-DOE-033")
 def affine_plane_from_mols(order: int) -> BalancedIncompleteBlockDesign:
     """Return the affine plane of order ``n`` built from ``n - 1`` MOLS.
 
@@ -1056,6 +1082,7 @@ class Resolvability:
     reason: str
 
 
+@_equation("EQ-MEAS-DOE-034")
 def check_resolution(
     blocks: Sequence[Sequence[int]],
     points: int,
@@ -1086,6 +1113,7 @@ def check_resolution(
     return True
 
 
+@_equation("EQ-MEAS-DOE-034")
 def _parallel_classes(
     sets: list[frozenset[int]], points: int, limit: int
 ) -> Iterator[tuple[int, ...]]:
@@ -1146,6 +1174,7 @@ def _parallel_classes(
         yield cls
 
 
+@_equation("EQ-MEAS-DOE-034")
 def resolvability(
     blocks: Sequence[Sequence[int]],
     points: int,

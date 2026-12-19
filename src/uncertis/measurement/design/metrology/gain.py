@@ -79,6 +79,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
 )
@@ -122,6 +124,11 @@ __all__ = [
 ]
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a strictly positive finite real.
 
@@ -140,6 +147,18 @@ def _positive(value: float, name: str) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-001")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, scalar Gaussian example, pp. 99-100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the scalar normal prior/noise log-ratio. The effective variance "
+        "of the sample mean with a shared offset is derived in the library."
+    ),
+)
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def shared_offset_information_gain(
     prior_variance: float,
     noise_variance: float,
@@ -184,6 +203,17 @@ def shared_offset_information_gain(
     return 0.5 * math.log1p(v / (r / n + s))
 
 
+@_equation("EQ-MEAS-DES-001")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The independent Gaussian repeated-reading example grows without bound. "
+        "It does not derive the finite saturation limit for a shared offset."
+    ),
+)
 def shared_offset_information_limit(
     prior_variance: float, offset_variance: float
 ) -> float:
@@ -214,6 +244,18 @@ def shared_offset_information_limit(
     return 0.5 * math.log1p(v / s)
 
 
+@_equation("EQ-MEAS-DES-001")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 6 derives a stopping count for independent Gaussian readings. "
+        "It does not derive the specified fraction of a shared-offset "
+        "saturation bound or its stopping count."
+    ),
+)
 def readings_for_information_fraction(
     prior_variance: float,
     noise_variance: float,
@@ -268,6 +310,18 @@ def readings_for_information_fraction(
     return n
 
 
+@_equation("EQ-MEAS-DES-001")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper treats known multivariate normal noise covariance but does "
+        "not specify the rank-one random shared offset and independent reading "
+        "noise used here."
+    ),
+)
 def shared_offset_covariance(
     readings: int, noise_variance: float, offset_variance: float
 ) -> Matrix:
@@ -329,6 +383,9 @@ class GaussianFisherInformation:
     total: Matrix
 
 
+@_equation("EQ-MEAS-DES-002")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def gaussian_fisher_information(
     mean_derivatives: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]],
@@ -446,6 +503,7 @@ class MeasurementAwareDesignProblem:
     basis: Basis
     noise_variance: NoiseVariance | None = None
 
+    @_equation("EQ-MEAS-DES-003")
     def __post_init__(self) -> None:
         """Normalize candidates and check the noise variance on them.
 
@@ -460,6 +518,7 @@ class MeasurementAwareDesignProblem:
         for point in points:
             self.variance_at(point)
 
+    @_equation("EQ-MEAS-DES-003")
     def variance_at(self, point: object) -> float:
         """Return the noise variance ``s(x)`` at a point.
 
@@ -480,6 +539,7 @@ class MeasurementAwareDesignProblem:
             return 1.0
         return _positive(self.noise_variance(_point(point)), "noise variance")
 
+    @_equation("EQ-MEAS-DES-003")
     def weighted_basis(self) -> Basis:
         """Return the scaled basis ``f(x) / sqrt(s(x))``.
 
@@ -505,6 +565,8 @@ class MeasurementAwareDesignProblem:
 
         return scaled
 
+    @_equation("EQ-MEAS-DES-003")
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
     def information(self, design: ApproximateDesign) -> Matrix:
         """Return ``M(xi) = sum_i w_i f f' / s`` of a design.
 
@@ -523,6 +585,9 @@ class MeasurementAwareDesignProblem:
         """
         return information_matrix(design, self.weighted_basis())
 
+    @_equation("EQ-MEAS-DES-003")
+    @_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+    @_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
     def d_optimal(
         self,
         *,
@@ -556,6 +621,9 @@ class MeasurementAwareDesignProblem:
             max_iterations=max_iterations,
         )
 
+    @_equation("EQ-MEAS-DES-003")
+    @_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+    @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
     def certificate(
         self, design: ApproximateDesign, *, tolerance: float = 1e-3
     ) -> EquivalenceCheck:
@@ -582,6 +650,9 @@ class MeasurementAwareDesignProblem:
             design, self.weighted_basis(), self.candidates, tolerance=tolerance
         )
 
+    @_equation("EQ-MEAS-DES-004")
+    @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+    @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
     def c_optimal(
         self,
         contrast: Sequence[float],
@@ -646,6 +717,9 @@ class COptimalResult:
     converged: bool
 
 
+@_equation("EQ-MEAS-DES-004")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
 def c_optimal_design(
     candidates: Sequence[object],
     basis: Basis,
@@ -776,6 +850,8 @@ def c_optimal_design(
     )
 
 
+@_equation("EQ-MEAS-DES-005")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def line_prediction_variance(mass_plus: float, x0: float) -> float:
     """Return the prediction variance factor of an end-point line design.
 
@@ -809,6 +885,8 @@ def line_prediction_variance(mass_plus: float, x0: float) -> float:
     return (1.0 - 2.0 * m1 * x + x * x) / (1.0 - m1 * m1)
 
 
+@_equation("EQ-MEAS-DES-005")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def line_c_optimal_masses(x0: float) -> tuple[float, float]:
     """Return the c-optimal end-point masses for predicting at ``x0``.
 
@@ -867,6 +945,9 @@ class RoundingReport:
     max_weight_change: float
 
 
+@_equation("EQ-OED-ROUND-001")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-PUKELSHEIM-RIEDER-1992", where=None, relation="background")
 def round_design_with_report(
     problem: MeasurementAwareDesignProblem,
     design: ApproximateDesign,
@@ -924,6 +1005,19 @@ def round_design_with_report(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-006")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Sections 3-4, Definition 2 and Theorem 2 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines expected posterior information and its composition for "
+        "sequential experiments. The shared-offset calibration covariance and "
+        "the physics-only gain are local."
+    ),
+)
+@_source("REF-NEMHAUSER-WOLSEY-FISHER-1978", where=None, relation="background")
 def calibration_information_gain(
     prior_variance: float,
     offset_variance: float,
@@ -1031,6 +1125,22 @@ class AllocationSearch:
     unit: str
 
 
+@_equation("EQ-MEAS-DES-006")
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 6, expected-information experiment selection, p. 99 (1959 "
+        "Russian translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports choosing the candidate with the highest expected information. "
+        "The constrained integer allocation and scoring of this calibration "
+        "model are local."
+    ),
+)
+@_source("REF-NEMHAUSER-WOLSEY-FISHER-1978", where=None, relation="background")
 def search_calibration_allocation(
     budget: float,
     reading_cost: float,

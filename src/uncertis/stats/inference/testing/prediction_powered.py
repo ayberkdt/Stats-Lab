@@ -21,6 +21,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import positive_integer as _positive_size
 from uncertis.core.validation import (
@@ -31,6 +33,9 @@ from uncertis.stats.inference.testing._hypothesis import check_level
 from uncertis.stats.inference.testing.confidence import ConfidenceInterval
 
 
+@_equation("EQ-INF-PPI-002")
+@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
+@_source("REF-ANGELOPOULOS-ETAL-2023", where=None, relation="background")
 def prediction_powered_variance(
     *,
     label_variance: float,
@@ -90,6 +95,9 @@ def prediction_powered_variance(
     return residual / n + w * w * var_f / big_n
 
 
+@_equation("EQ-INF-PPI-002")
+@_equation("EQ-INF-PPI-003")
+@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
 def prediction_powered_weight(
     *,
     prediction_variance: float,
@@ -181,6 +189,7 @@ class PredictionPoweredMean:
     unlabelled_size: int
 
 
+@_equation("EQ-INF-PPI-002")
 def _mean_and_centered(sample: tuple[float, ...]) -> tuple[float, tuple[float, ...]]:
     """Return the mean of a sample and its deviations from the mean.
 
@@ -198,6 +207,11 @@ def _mean_and_centered(sample: tuple[float, ...]) -> tuple[float, tuple[float, .
     return mean, tuple(value - mean for value in sample)
 
 
+@_equation("EQ-INF-PPI-001")
+@_equation("EQ-INF-PPI-002")
+@_equation("EQ-INF-PPI-003")
+@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
+@_source("REF-ANGELOPOULOS-ETAL-2023", where=None, relation="background")
 def prediction_powered_mean(
     labels: Iterable[object],
     labelled_predictions: Iterable[object],

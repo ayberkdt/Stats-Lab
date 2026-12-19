@@ -39,6 +39,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -88,6 +90,11 @@ _KPSS_CRITICAL: dict[str, dict[float, float]] = {
 }
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _regression_name(value: str, allowed: tuple[str, ...]) -> str:
     """Validate a deterministic-term specification.
 
@@ -111,6 +118,7 @@ def _regression_name(value: str, allowed: tuple[str, ...]) -> str:
     return value
 
 
+@_source("REF-MACKINNON-2010", where=None, relation="background")
 def _deterministic(regression: str, t: int) -> list[float]:
     """Return the deterministic regressors at time index ``t``.
 
@@ -134,6 +142,8 @@ def _deterministic(regression: str, t: int) -> list[float]:
     return [1.0, float(t), float(t) * t]
 
 
+@_equation("EQ-TS-ADF-002")
+@_source("REF-MACKINNON-2010", where="Tables 2-4", relation="background")
 def adf_critical_values(nobs: int, regression: str = "c") -> dict[float, float]:
     """Return MacKinnon (2010) Dickey-Fuller critical values for ``T`` observations.
 
@@ -171,6 +181,10 @@ def adf_critical_values(nobs: int, regression: str = "c") -> dict[float, float]:
 
 
 @functools.lru_cache(maxsize=32)
+@_equation("EQ-TS-ADF-001")
+@_equation("EQ-TS-ADF-003")
+@_source("REF-DICKEY-FULLER-1979", where=None, relation="background")
+@_source("REF-MACKINNON-2010", where=None, relation="background")
 def _simulated_statistics(
     nobs: int, regression: str, simulations: int, seed: int
 ) -> tuple[float, ...]:
@@ -246,6 +260,10 @@ def _simulated_statistics(
     return tuple(values)
 
 
+@_equation("EQ-TS-ADF-003")
+@_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
+@_source("REF-DICKEY-FULLER-1979", where=None, relation="background")
+@_source("REF-SAID-DICKEY-1984", where=None, relation="background")
 def adf_simulated_p_value(
     statistic: float,
     nobs: int,
@@ -300,6 +318,7 @@ def adf_simulated_p_value(
     return p_value, math.sqrt(p_value * (1.0 - p_value) / count)
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _count_at_most(values: Sequence[float], target: float) -> int:
     """Return how many sorted values are at most ``target`` (binary search).
 
@@ -324,6 +343,8 @@ def _count_at_most(values: Sequence[float], target: float) -> int:
     return low
 
 
+@_equation("EQ-TS-ADF-001")
+@_source("REF-HAMILTON-1994", where="Chapter 8", relation="background")
 def _ols(
     rows: Sequence[Sequence[float]], target: Sequence[float]
 ) -> tuple[list[float], list[float], float]:
@@ -365,6 +386,8 @@ def _ols(
     return beta, errors, rss
 
 
+@_equation("EQ-TS-ADF-001")
+@_source("REF-SAID-DICKEY-1984", where=None, relation="background")
 def _adf_design(
     data: Sequence[float], lags: int, start: int, regression: str
 ) -> tuple[list[list[float]], list[float]]:
@@ -432,6 +455,13 @@ class ADFResult:
     simulations: int
 
 
+@_equation("EQ-TS-ADF-001")
+@_equation("EQ-TS-ADF-002")
+@_equation("EQ-TS-ADF-003")
+@_source("REF-DICKEY-FULLER-1979", where=None, relation="background")
+@_source("REF-MACKINNON-2010", where="Tables 2-4", relation="background")
+@_source("REF-SAID-DICKEY-1984", where=None, relation="background")
+@_source("REF-SCHWERT-1989", where=None, relation="background")
 def adf_test(
     series: Iterable[float],
     *,
@@ -533,6 +563,8 @@ def adf_test(
     )
 
 
+@_equation("EQ-TS-KPSS-002")
+@_source("REF-KPSS-1992", where=None, relation="background")
 def _tan_fixed_points(count: int) -> list[float]:
     """Return the first ``count`` positive roots of ``tan x = x``.
 
@@ -570,6 +602,9 @@ _TAIL_TERMS = 20000
 
 
 @functools.lru_cache(maxsize=2)
+@_equation("EQ-TS-KPSS-002")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_source("REF-KPSS-1992", where=None, relation="background")
 def _kpss_eigenvalues(regression: str) -> tuple[Vector, float, float, float]:
     """Return leading eigenvalues and tail moments of the KPSS limit law.
 
@@ -607,6 +642,10 @@ def _kpss_eigenvalues(regression: str) -> tuple[Vector, float, float, float]:
     )
 
 
+@_equation("EQ-TS-KPSS-002")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_source("REF-IMHOF-1961", where=None, relation="background")
+@_source("REF-KPSS-1992", where=None, relation="background")
 def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
     """Return ``P(eta > x)`` under the limiting null law of the KPSS statistic.
 
@@ -671,6 +710,9 @@ def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
     return min(1.0, max(0.0, 0.5 + integral / math.pi))
 
 
+@_equation("EQ-TS-KPSS-002")
+@_source("REF-IMHOF-1961", where=None, relation="background")
+@_source("REF-KPSS-1992", where=None, relation="background")
 def kpss_critical_values(regression: str = "c") -> dict[float, float]:
     """Return upper-tail critical values of the KPSS limiting null law.
 
@@ -696,6 +738,8 @@ def kpss_critical_values(regression: str = "c") -> dict[float, float]:
     return dict(_KPSS_CRITICAL[_regression_name(regression, _KPSS_REGRESSIONS)])
 
 
+@_equation("EQ-TS-KPSS-001")
+@_source("REF-NEWEY-WEST-1987", where=None, relation="background")
 def newey_west_variance(residuals: Sequence[float], lags: int) -> float:
     """Return the Bartlett-kernel (Newey-West) long-run variance.
 
@@ -758,6 +802,10 @@ class KPSSResult:
     regression: str
 
 
+@_equation("EQ-TS-KPSS-001")
+@_equation("EQ-TS-KPSS-002")
+@_source("REF-KPSS-1992", where=None, relation="background")
+@_source("REF-NEWEY-WEST-1987", where=None, relation="background")
 def kpss_test(
     series: Iterable[float],
     *,

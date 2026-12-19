@@ -62,6 +62,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -114,6 +116,18 @@ class ConstrainedResult:
     message: str
 
 
+@_equation("EQ-REL-AUGLAG-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 17.3-17.4, pp. 513-524",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives augmented Lagrangians and multiplier adjustments. The signs and "
+        "update in this inequality-only implementation have their own "
+        "convention."
+    ),
+)
 def minimize_constrained(
     objective: Callable[[Vector], float],
     constraints: Callable[[Vector], Sequence[float]],
@@ -349,6 +363,11 @@ class RBDOResult:
     message: str
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _targets(value: float | Sequence[float], count: int) -> Vector:
     """Broadcast one target index or validate a list of ``count`` targets.
 
@@ -366,6 +385,11 @@ def _targets(value: float | Sequence[float], count: int) -> Vector:
     return items
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _factories(value: Sequence[LimitStateFactory]) -> tuple[LimitStateFactory, ...]:
     """Validate the sequence of limit-state factories.
 
@@ -390,6 +414,11 @@ class _Ledger:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, cost: Callable[[Vector], float]) -> None:
         """Store the cost function and zero the counters.
 
@@ -401,6 +430,11 @@ class _Ledger:
         self.model_evaluations = 0
         self.cost_evaluations = 0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def cost(self, design: Vector) -> float:
         """Evaluate the cost and count the call.
 
@@ -411,6 +445,11 @@ class _Ledger:
         self.cost_evaluations += 1
         return float(self._cost(design))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def run(self, state: ModelLimitState, action: Callable[[], float]) -> float:
         """Run ``action`` and charge the model evaluations it caused.
 
@@ -425,6 +464,7 @@ class _Ledger:
             self.model_evaluations += state.model.evaluations - before
 
 
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 def _final_betas(
     design: Vector, factories: Sequence[LimitStateFactory], ledger: _Ledger
 ) -> Vector:
@@ -457,6 +497,11 @@ def _final_betas(
     return tuple(betas)
 
 
+@_equation("EQ-REL-INV-001")
+@_equation("EQ-REL-SORA-001")
+@_source("REF-DERKIUREGHIAN-ZHANG-LI-1994", where=None, relation="background")
+@_source("REF-DU-CHEN-2004", where=None, relation="background")
+@_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
 def rbdo_sora(
     cost: Callable[[Vector], float],
     limit_states: Sequence[LimitStateFactory],
@@ -627,6 +672,10 @@ def rbdo_sora(
     )
 
 
+@_equation("EQ-REL-RBDO-002")
+@_source("REF-AOUES-CHATEAUNEUF-2010", where=None, relation="background")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
 def rbdo_double_loop(
     cost: Callable[[Vector], float],
     limit_states: Sequence[LimitStateFactory],
@@ -767,6 +816,9 @@ class DesignVerification:
     meets_target: bool
 
 
+@_equation("EQ-REL-BETA-001")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
 def verify_design_reliability(
     design: Sequence[float],
     limit_states: Sequence[LimitStateFactory],

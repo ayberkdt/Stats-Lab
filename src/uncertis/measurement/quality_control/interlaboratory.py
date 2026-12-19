@@ -42,6 +42,8 @@ from dataclasses import dataclass
 from statistics import NormalDist, median
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -86,6 +88,7 @@ Matrix = tuple[tuple[float, ...], ...]
 # ------------------------------------------------------------ validation
 
 
+@_equation("EQ-MEAS-ILC-001")
 def _checked(x: Sequence[float], u: Sequence[float]) -> tuple[list[float], list[float]]:
     """Validate the results and their stated standard uncertainties.
 
@@ -115,6 +118,7 @@ def _checked(x: Sequence[float], u: Sequence[float]) -> tuple[list[float], list[
     return xs, us
 
 
+@_equation("EQ-MEAS-ILC-001")
 def _correlation_matrix(
     size: int, correlations: Mapping[tuple[int, int], float] | None
 ) -> Matrix | None:
@@ -173,6 +177,7 @@ class _Gls:
     log_det: float
 
 
+@_equation("EQ-MEAS-ILC-001")
 def _covariance(u2: Sequence[float], tau2: float, corr: Matrix | None) -> Matrix:
     """Return ``Sigma = tau^2 C + diag(u^2)``.
 
@@ -199,6 +204,7 @@ def _covariance(u2: Sequence[float], tau2: float, corr: Matrix | None) -> Matrix
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-ILC-001")
 def _gls(
     x: Sequence[float], u2: Sequence[float], tau2: float, corr: Matrix | None
 ) -> _Gls:
@@ -237,6 +243,7 @@ def _gls(
     return _Gls(mu, precision, q, float(log_det_spd(sigma)))
 
 
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
 def _golden_maximum(
     objective: Callable[[float], float], lower: float, upper: float
 ) -> float:
@@ -267,6 +274,7 @@ def _golden_maximum(
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-MEAS-ILC-001")
 def _maximize_tau(objective: Callable[[float], float], upper: float) -> float:
     """Maximize an objective of ``tau >= 0`` including the boundary.
 
@@ -384,6 +392,7 @@ class ConsensusFit:
     notes: tuple[str, ...] = ()
 
     @property
+    @_equation("EQ-MEAS-ILC-001")
     def size(self) -> int:
         """Return the number of results.
 
@@ -396,6 +405,8 @@ class ConsensusFit:
         """
         return len(self.x)
 
+    @_equation("EQ-MEAS-ILC-002")
+    @_source("REF-KNAPP-HARTUNG-2003", where=None, relation="background")
     def interval(
         self,
         level: float = 0.95,
@@ -433,6 +444,8 @@ class ConsensusFit:
         )
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
 def _dl_moment(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> float:
     """Return the unconstrained DerSimonian-Laird moment estimate.
 
@@ -471,6 +484,8 @@ def _dl_moment(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> 
     return (q - (n - 1)) / trace
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
 def _pm_root(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> float:
     """Solve the generalized Q equation ``Q(tau^2) = n - 1``.
 
@@ -513,6 +528,7 @@ def _pm_root(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> fl
     return float(brent_root(gap, 0.0, upper, tolerance=1e-15 * upper).root)
 
 
+@_equation("EQ-MEAS-ILC-003")
 def _observed_information_u(
     x: Sequence[float], u2: Sequence[float], tau2: float, corr: Matrix | None
 ) -> float:
@@ -580,6 +596,21 @@ def _observed_information_u(
     return math.sqrt(i_tt / determinant)
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-ILC-002")
+@_equation("EQ-MEAS-ILC-003")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E10, pp. 42-44; Example E21, pp. 68-69",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the normal random-effects measurement model and illustrates "
+        "multiple choices of estimator."
+    ),
+)
 def consensus_value(
     x: Sequence[float],
     u: Sequence[float],
@@ -719,6 +750,8 @@ def consensus_value(
     )
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_source("REF-COX-2002", where=None, relation="background")
 def leave_one_out(fit: ConsensusFit) -> tuple[ConsensusFit, ...]:
     """Refit the consensus with each laboratory left out in turn.
 
@@ -774,6 +807,8 @@ class DegreeOfEquivalence:
     ratio: float
 
 
+@_equation("EQ-MEAS-ILC-004")
+@_source("REF-COX-2002", where=None, relation="background")
 def degrees_of_equivalence(fit: ConsensusFit) -> tuple[DegreeOfEquivalence, ...]:
     """Return each laboratory's deviation from its own consensus.
 
@@ -823,6 +858,8 @@ def degrees_of_equivalence(fit: ConsensusFit) -> tuple[DegreeOfEquivalence, ...]
     return tuple(out)
 
 
+@_equation("EQ-MEAS-ILC-004")
+@_source("REF-COX-2002", where=None, relation="background")
 def participant_covariance(fit: ConsensusFit, index: int) -> float:
     """Return ``cov(x_i, mu)`` of a participant with a consensus it helped form.
 
@@ -878,6 +915,7 @@ class ProficiencyScores:
     coverage_factor: float
     covariance: float
 
+    @_equation("EQ-MEAS-ILC-004")
     def z_within(self, limit: float = 2.0) -> bool:
         """Return whether ``|z|`` is within ``limit``.
 
@@ -893,6 +931,7 @@ class ProficiencyScores:
         """
         return abs(self.z) <= limit
 
+    @_equation("EQ-MEAS-ILC-004")
     def uncertainty_covers(self, limit: float = 2.0) -> bool:
         """Return whether ``|zeta|`` is within ``limit``.
 
@@ -910,6 +949,9 @@ class ProficiencyScores:
         return abs(self.zeta) <= limit
 
 
+@_equation("EQ-MEAS-ILC-004")
+@_source("REF-COX-2002", where=None, relation="background")
+@_source("REF-ISO-13528-2022", where=None, relation="background")
 def proficiency_scores(
     x: float,
     u_x: float,
@@ -967,6 +1009,17 @@ def proficiency_scores(
 # ----------------------------------------------------- degrees of freedom
 
 
+@_equation("EQ-MEAS-ILC-005")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E23, p. 72",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Estimates degrees of freedom from the chi-square variance of "
+        "normalized reported variances, with a robust scaled-MAD option."
+    ),
+)
 def uncertainty_degrees_of_freedom(
     u: Sequence[float], *, robust: bool = False
 ) -> float:
@@ -1042,6 +1095,8 @@ class ConsensusMonteCarlo:
     upper: float
 
 
+@_equation("EQ-MEAS-ILC-005")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def _searle_eigenvalues(u2: Sequence[float], tau2: float) -> list[float]:
     """Return the weights of the chi-square representation of ``Q``.
 
@@ -1077,6 +1132,18 @@ def _searle_eigenvalues(u2: Sequence[float], tau2: float) -> list[float]:
     return [max(0.0, v) for v in values]
 
 
+@_equation("EQ-MEAS-ILC-005")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E23, pp. 72-73",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Perturbs reported uncertainties and between-study variance and repeats "
+        "the consensus analysis in a simulation."
+    ),
+)
 def consensus_monte_carlo(
     fit: ConsensusFit,
     *,
@@ -1182,6 +1249,8 @@ def consensus_monte_carlo(
     )
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
 def _dl_mean(x: Sequence[float], u2: Sequence[float]) -> float:
     """Return the DerSimonian-Laird consensus of independent results.
 
@@ -1238,6 +1307,27 @@ class ResultCombination:
     upper: float
 
 
+@_equation("EQ-MEAS-ILC-006")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex G.4.1, Eqs. (G.2a)-(G.2b)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies effective degrees of freedom for the GUM route; additional "
+        "comparisons in the routine are local."
+    ),
+)
+@_source(
+    "REF-POSSOLO-2015",
+    where="Example E11, pp. 46-47",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Compares the average and inverse-variance weighted average and gives a "
+        "Welch-Satterthwaite coverage factor."
+    ),
+)
 def combine_results(
     x: Sequence[float],
     u: Sequence[float],

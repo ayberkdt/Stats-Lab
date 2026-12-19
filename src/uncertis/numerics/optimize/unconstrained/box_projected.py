@@ -41,6 +41,8 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
 from uncertis.numerics.optimize._common import ScalarFunction
@@ -154,6 +156,7 @@ class _BudgetExhausted(Exception):
     """
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.7", relation="background")
 def _bound_vector(
     bound: float | Sequence[float] | None, size: int, name: str, default: float
 ) -> Vector:
@@ -187,6 +190,7 @@ def _bound_vector(
     return tuple(out)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.7", relation="background")
 def _box(
     lower: float | Sequence[float] | None,
     upper: float | Sequence[float] | None,
@@ -205,6 +209,7 @@ def _box(
     return lo, hi
 
 
+@_equation("EQ-OPT-PROX-002")
 def _project(x: Sequence[float], lo: Vector, hi: Vector) -> Vector:
     """Return the Euclidean projection ``min(max(x, lo), hi)``.
 
@@ -218,6 +223,9 @@ def _project(x: Sequence[float], lo: Vector, hi: Vector) -> Vector:
     return tuple(min(max(xi, a), b) for xi, a, b in zip(x, lo, hi, strict=True))
 
 
+@_equation("EQ-OPT-BOX-002")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.7", relation="background")
 def _residual(point: Vector, g: Vector, lo: Vector, hi: Vector, step: float) -> Vector:
     """Return ``G_t`` componentwise without cancellation.
 
@@ -246,6 +254,7 @@ def _residual(point: Vector, g: Vector, lo: Vector, hi: Vector, step: float) -> 
     return tuple(out)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 16.7", relation="background")
 def _free_mask(point: Vector, g: Vector, lo: Vector, hi: Vector) -> list[bool]:
     """Return the free coordinates (descent direction not pointing out).
 
@@ -259,6 +268,7 @@ def _free_mask(point: Vector, g: Vector, lo: Vector, hi: Vector) -> list[bool]:
     ]
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 7.2", relation="background")
 def _restricted_records(
     pairs: Sequence[tuple[Vector, Vector]], free_index: Sequence[int]
 ) -> list[tuple[Vector, Vector, float]]:
@@ -278,6 +288,19 @@ def _restricted_records(
     return records
 
 
+@_equation("EQ-OPT-BOX-002")
+@_equation("EQ-OPT-PROX-007")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.7, Eqs. (16.69)-(16.70)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives box projection and the projected negative-gradient path. The "
+        "function presents its displacement divided by the chosen step."
+    ),
+)
 def projected_gradient_residual(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -327,6 +350,17 @@ def projected_gradient_residual(
     return _residual(point, g, lo, hi, t)
 
 
+@_equation("EQ-OPT-BOX-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.3, Theorem 12.1, Eqs. (12.34a)-(12.34e)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the stationarity and complementarity conditions specialized to "
+        "coordinates at box bounds."
+    ),
+)
 def box_kkt_report(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -430,6 +464,21 @@ def box_kkt_report(
     )
 
 
+@_equation("EQ-OPT-ARMIJO-001")
+@_equation("EQ-OPT-BOX-002")
+@_equation("EQ-OPT-LBFGS-001")
+@_source("REF-BERTSEKAS-1982", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.7, Eq. (16.69), Algorithm 16.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives componentwise box projection and projected descent for a "
+        "quadratic objective. The implementation applies the idea to a smooth "
+        "objective."
+    ),
+)
 def minimize_box_projected(
     function: ScalarFunction,
     gradient: Callable[[Vector], Sequence[float]],

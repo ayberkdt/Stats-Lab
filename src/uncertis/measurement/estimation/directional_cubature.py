@@ -47,6 +47,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method, source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import _checked
 from uncertis.measurement.estimation.positive_cubature import (
@@ -92,6 +94,8 @@ class DirectionalRule:
 
 
 @cache
+@_equation("EQ-MEAS-FUS-156")
+@source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _gauss_hermite(order: int) -> tuple[Vector, Vector]:
     """Return probabilists' Gauss-Hermite nodes and weights by Newton's method.
 
@@ -169,6 +173,7 @@ def _gauss_hermite(order: int) -> tuple[Vector, Vector]:
     )
 
 
+@_equation("EQ-MEAS-FUS-156")
 def _complement_basis(u: Vector) -> list[Vector]:
     """Return an orthonormal basis of the orthogonal complement of ``u``.
 
@@ -201,6 +206,7 @@ def _complement_basis(u: Vector) -> list[Vector]:
     return basis
 
 
+@_equation("EQ-MEAS-FUS-156")
 def _unit(direction: Sequence[float]) -> Vector:
     """Return a validated unit direction of dimension at least two.
 
@@ -229,6 +235,7 @@ def _unit(direction: Sequence[float]) -> Vector:
     return tuple(c / norm for c in scaled)
 
 
+@_equation("EQ-MEAS-FUS-156")
 def _check_orders(line_points: int, complement_degree: int) -> None:
     """Validate the line-point count and the complement degree.
 
@@ -256,6 +263,15 @@ def _check_orders(line_points: int, complement_degree: int) -> None:
         raise ValueError("complement_degree must be 3, 5 or 7")
 
 
+@_equation("EQ-MEAS-FUS-156")
+@scientific_method("uncertis.directional_gaussian_rule", operation="uq.gaussian.rule")
+@source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.5)-(2.6)",
+    review="locator_checked",
+    relation="background",
+    note="Gaussian quadrature node and weight relations for the line component.",
+)
 def directional_gaussian_rule(
     direction: Sequence[float], line_points: int = 15, complement_degree: int = 3
 ) -> DirectionalRule:
@@ -317,6 +333,8 @@ def directional_gaussian_rule(
     )
 
 
+@_equation("EQ-MEAS-FUS-155")
+@_equation("EQ-MEAS-FUS-156")
 def _place(mean: Vector, factor: Matrix, rule: DirectionalRule) -> list[Vector]:
     """Return the points ``m + L xi`` of a directional rule.
 
@@ -342,6 +360,11 @@ def _place(mean: Vector, factor: Matrix, rule: DirectionalRule) -> list[Vector]:
     ]
 
 
+@_equation("EQ-MEAS-FUS-155")
+@_equation("EQ-MEAS-FUS-156")
+@scientific_method(
+    "uncertis.directional_cubature_transform", operation="uq.gaussian.moments"
+)
 def directional_cubature_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

@@ -20,6 +20,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -90,6 +92,7 @@ class PenalizedProblem:
     blocks: tuple[tuple[int, ...], ...]
 
     @property
+    @_equation("EQ-SMOOTH-002")
     def gram(self) -> Matrix:
         """Return ``X'WX``.
 
@@ -109,6 +112,9 @@ class PenalizedProblem:
             for i in range(columns)
         )
 
+    @_equation("EQ-SMOOTH-002")
+    @_equation("EQ-SMOOTH-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def solve(
         self, smoothing: Sequence[float], gram: Matrix | None = None
     ) -> PenalizedSolution:
@@ -176,6 +182,10 @@ class PenalizedProblem:
             log_det=log_det,
         )
 
+    @_equation("EQ-SMOOTH-004")
+    @_equation("EQ-SMOOTH-005")
+    @_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
+    @_source("REF-WOOD-2011", where=None, relation="background")
     def criterion(
         self, method: str, smoothing: Sequence[float], solution: PenalizedSolution
     ) -> float:
@@ -222,6 +232,8 @@ class PenalizedProblem:
         )
 
 
+@_equation("EQ-SMOOTH-004")
+@_equation("EQ-SMOOTH-005")
 def check_method(method: object) -> str:
     """Validate a smoothing-parameter selection method.
 
@@ -243,6 +255,7 @@ def check_method(method: object) -> str:
     return str(method)
 
 
+@_source("REF-WOOD-2017", where="Chapter 6", relation="background")
 def penalty_scale(gram: Matrix, penalty: Matrix) -> float:
     """Return ``tr(X'WX)/tr(S)``, the scale that makes ``lambda`` unit-free.
 
@@ -264,6 +277,8 @@ def penalty_scale(gram: Matrix, penalty: Matrix) -> float:
     return numerator / denominator
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 3", relation="background")
+@_source("REF-WOOD-2017", where="Chapter 6", relation="background")
 def minimize_log_scalar(
     objective: Callable[[float], float],
     centre: float,
@@ -322,6 +337,10 @@ def minimize_log_scalar(
     return rho, value, profile
 
 
+@_equation("EQ-SMOOTH-004")
+@_equation("EQ-SMOOTH-005")
+@_source("REF-NELDER-MEAD-1965", where=None, relation="background")
+@_source("REF-WOOD-2017", where="Chapter 6", relation="background")
 def select_smoothing(
     problem: PenalizedProblem,
     method: str,

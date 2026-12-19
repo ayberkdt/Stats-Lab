@@ -26,6 +26,8 @@ from __future__ import annotations
 import math
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import gauss_kronrod
 from uncertis.numerics.optimize import brent_root
@@ -40,6 +42,8 @@ _SQRT_HALF = math.sqrt(0.5)
 _INV_SQRT_2PI = 1.0 / math.sqrt(2.0 * math.pi)
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _inner_grid() -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
     """Return the inner nodes ``z``, weights ``w phi(z)``, and ``Phi(z)``.
 
@@ -66,6 +70,8 @@ def _inner_grid() -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ..
 _NODES, _WEIGHTS, _CDF = _inner_grid()
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
 def _range_cdf(width: float, groups: int) -> float:
     """Return ``P(W <= w)`` for the range ``W`` of ``k`` standard normals.
 
@@ -83,6 +89,7 @@ def _range_cdf(width: float, groups: int) -> float:
     return min(1.0, groups * total)
 
 
+@_equation("EQ-INF-SRANGE-001")
 def _check_groups(groups: object) -> int:
     """Validate the number of means ``k >= 2``.
 
@@ -97,6 +104,7 @@ def _check_groups(groups: object) -> int:
     return groups
 
 
+@_equation("EQ-INF-SRANGE-001")
 def _check_df(df: object) -> float:
     """Validate the degrees of freedom ``nu >= 1`` (``math.inf`` allowed).
 
@@ -113,6 +121,8 @@ def _check_df(df: object) -> float:
 
 
 @lru_cache(maxsize=4096)
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
 def _cdf(q: float, groups: int, df: float) -> float:
     """Evaluate the studentized range distribution function (validated input).
 
@@ -152,6 +162,10 @@ def _cdf(q: float, groups: int, df: float) -> float:
     return max(0.0, min(1.0, total))
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
+@_source("REF-HOCHBERG-TAMHANE-1987", where=None, relation="background")
+@_source("REF-LUND-LUND-1983", where=None, relation="background")
 def studentized_range_cdf(value: float, groups: int, df: float) -> float:
     """Return ``P(Q <= q)`` for the studentized range of ``k`` means.
 
@@ -180,6 +194,9 @@ def studentized_range_cdf(value: float, groups: int, df: float) -> float:
     return _cdf(q, _check_groups(groups), _check_df(df))
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
+@_source("REF-LUND-LUND-1983", where=None, relation="background")
 def studentized_range_sf(value: float, groups: int, df: float) -> float:
     """Return the upper tail ``P(Q > q)`` (the Tukey HSD p-value).
 
@@ -205,6 +222,9 @@ def studentized_range_sf(value: float, groups: int, df: float) -> float:
     return max(0.0, 1.0 - studentized_range_cdf(value, groups, df))
 
 
+@_equation("EQ-INF-SRANGE-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-COPENHAVER-HOLLAND-1988", where=None, relation="background")
 def studentized_range_quantile(probability: float, groups: int, df: float) -> float:
     """Return the ``p``-quantile of the studentized range by Brent's method.
 

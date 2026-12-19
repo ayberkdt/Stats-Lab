@@ -34,6 +34,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import Executor
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_level as _check_confidence
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -100,6 +102,8 @@ class QuantileInterval:
     coverage: float
 
 
+@_equation("EQ-PROP-QCI-001")
+@_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
 def _binomial_cdf_table(size: int, probability: float) -> list[float]:
     """Return ``B(k) = P(Bin(size, probability) <= k)`` for ``k = 0..size``.
 
@@ -131,6 +135,20 @@ def _binomial_cdf_table(size: int, probability: float) -> list[float]:
     return table
 
 
+@_equation("EQ-PROP-QCI-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Sections 1 and 3, Eq. (1) and Definition 7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the interpolated point estimate of the quantile. The "
+        "distribution-free confidence limits use a separate binomial rank "
+        "calculation."
+    ),
+)
 def order_statistic_interval(
     values: Sequence[float], probability: float, *, confidence: float = 0.95
 ) -> QuantileInterval:
@@ -206,6 +224,19 @@ def order_statistic_interval(
     )
 
 
+@_equation("EQ-PROP-RQMC-CI-001")
+@_equation("EQ-SAMP-RQMC-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 17.1, pp. 91-92",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the approximate Student-t interval from independent replicate "
+        "estimates."
+    ),
+)
 def replicate_interval(
     estimates: Sequence[float], *, confidence: float = 0.95, label: str = "mean"
 ) -> ConfidenceInterval:
@@ -278,6 +309,8 @@ class OutputDistribution:
     replicate_sizes: tuple[int, ...] = field(default=(), repr=False)
 
     @property
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def mean(self) -> float:
         """Return the sample mean.
 
@@ -291,6 +324,8 @@ class OutputDistribution:
         return self.mean_estimate.estimate
 
     @property
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def standard_deviation(self) -> float:
         """Return the unbiased sample standard deviation.
 
@@ -304,6 +339,8 @@ class OutputDistribution:
         return math.sqrt(self.mean_estimate.sample_variance)
 
     @property
+    @_equation("EQ-STAT-SHAPE-001")
+    @_source("REF-JOANES-GILL-1998", where=None, relation="background")
     def skewness(self) -> float:
         """Return the moment skewness of the outputs.
 
@@ -317,6 +354,8 @@ class OutputDistribution:
         return skewness(self.values)
 
     @property
+    @_equation("EQ-STAT-SHAPE-001")
+    @_source("REF-JOANES-GILL-1998", where=None, relation="background")
     def excess_kurtosis(self) -> float:
         """Return the moment excess kurtosis of the outputs.
 
@@ -329,6 +368,13 @@ class OutputDistribution:
         """
         return excess_kurtosis(self.values)
 
+    @_equation("EQ-STAT-QUANT-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 3, Definition 7, p. 363",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return the type-7 sample quantile of the outputs.
 
@@ -347,6 +393,15 @@ class OutputDistribution:
         """
         return quantile(self.values, probability)
 
+    @_equation("EQ-MC-PROB-001")
+    @_equation("EQ-PROP-THRESH-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
+    @_source(
+        "REF-WILSON-1927",
+        where="pp. 209–210 (improved probable inference)",
+        review="locator_checked",
+        relation="background",
+    )
     def exceedance(
         self, threshold: float, *, confidence: float = 0.95
     ) -> ProbabilityEstimate:
@@ -372,6 +427,7 @@ class OutputDistribution:
         )
 
     @property
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
     def replicates(self) -> int:
         """Return the number of randomized replicates (0 without them).
 
@@ -381,6 +437,7 @@ class OutputDistribution:
         """
         return len(self.replicate_sizes)
 
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
     def _replicate_blocks(self) -> list[tuple[float, ...]]:
         """Return the non-empty replicate blocks of ``values``.
 
@@ -396,6 +453,8 @@ class OutputDistribution:
             start += size
         return blocks
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
     def replicate_means(self) -> tuple[float, ...]:
         """Return the mean of each non-empty randomized replicate.
 
@@ -409,6 +468,10 @@ class OutputDistribution:
         blocks = self._replicate_blocks()
         return tuple(math.fsum(block) / len(block) for block in blocks)
 
+    @_equation("EQ-INF-CI-NMEAN-001")
+    @_equation("EQ-PROP-RQMC-CI-001")
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
+    @_source("REF-OWEN-2013", where="Chapter 17", relation="background")
     def mean_interval(self, confidence: float = 0.95) -> ConfidenceInterval:
         """Return the honest confidence interval of the mean.
 
@@ -439,6 +502,16 @@ class OutputDistribution:
             )
         return estimate_mean(self.values, confidence=confidence).confidence_interval
 
+    @_equation("EQ-INF-CI-WILSON-001")
+    @_equation("EQ-PROP-RQMC-CI-001")
+    @_equation("EQ-PROP-THRESH-001")
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
+    @_source(
+        "REF-WILSON-1927",
+        where="pp. 209–210 (improved probable inference)",
+        review="locator_checked",
+        relation="background",
+    )
     def exceedance_interval(
         self, threshold: float, *, confidence: float = 0.95
     ) -> ConfidenceInterval:
@@ -491,6 +564,8 @@ class OutputDistribution:
             )
         return self.exceedance(level, confidence=confidence).confidence_interval
 
+    @_equation("EQ-PROP-QCI-001")
+    @_source("REF-DAVID-NAGARAJA-2003", where="Section 7.1", relation="background")
     def quantile_interval(
         self, probability: float, *, confidence: float = 0.95
     ) -> QuantileInterval:
@@ -517,6 +592,10 @@ class OutputDistribution:
             self.values, probability, confidence=confidence
         )
 
+    @_equation("EQ-INF-BOOT-002")
+    @_equation("EQ-PROP-VARCI-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
+    @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 13", relation="background")
     def variance_interval(
         self,
         confidence: float = 0.95,
@@ -586,6 +665,9 @@ class OutputDistribution:
             f"percentile bootstrap of the variance ({resamples} resamples)",
         )
 
+    @_equation("EQ-PROP-THRESH-001")
+    @_equation("EQ-STAT-005")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
     def exceedance_curve(self, points: int = 50) -> tuple[tuple[float, float], ...]:
         """Return the empirical exceedance curve ``(y, P(Y > y))``.
 
@@ -661,6 +743,7 @@ class PropagationStudy:
     replicates: int = 0
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def requested(self) -> int:
         """Return the number of input points requested.
 
@@ -671,6 +754,7 @@ class PropagationStudy:
         return len(self.inputs) + len(self.failures)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def failure_fraction(self) -> float:
         """Return the fraction of requested points without an output.
 
@@ -681,6 +765,7 @@ class PropagationStudy:
         total = self.requested
         return len(self.failures) / total if total else 0.0
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __getitem__(self, name: str) -> OutputDistribution:
         """Return the output distribution of one QoI.
 
@@ -696,6 +781,7 @@ class PropagationStudy:
         """
         return self.outputs[name]
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def input_column(self, name: str) -> tuple[float, ...]:
         """Return the sampled values of one input.
 
@@ -715,6 +801,13 @@ class PropagationStudy:
         index = self.input_names.index(name)
         return tuple(point[index] for point in self.inputs)
 
+    @_equation("EQ-STAT-RANK-001")
+    @_source(
+        "REF-HOLLANDER-WOLFE-CHICKEN-2014",
+        where="Chapter 8",
+        relation="background",
+    )
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def rank_correlations(self, quantity: str) -> Mapping[str, float]:
         """Return Spearman correlations between each input and one QoI.
 
@@ -745,6 +838,19 @@ class PropagationStudy:
         return FrozenMapping(result)
 
 
+@_equation("EQ-SAMP-HALTON-001")
+@_equation("EQ-SAMP-LHS-001")
+@_equation("EQ-SAMP-SOBOL-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Sections 15.5 and 15.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Halton and digital-net constructions among the available "
+        "designs. The API chooses and dispatches them locally."
+    ),
+)
 def make_design(
     method: str,
     size: int,
@@ -786,6 +892,22 @@ def make_design(
     raise ValueError(f"design must be one of {DESIGNS}")
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SAMP-RQMC-001")
+@_equation("EQ-UQ-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 10.3, pp. 8-12",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the Latin-hypercube option for sampling. Joint-input mapping "
+        "and propagation of all QoIs are separate choices."
+    ),
+)
+@_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
 def propagate(
     model: ProbabilisticModel,
     size: int,
@@ -919,6 +1041,19 @@ def propagate(
     )
 
 
+@_equation("EQ-MC-VAR-001")
+@_equation("EQ-SAMP-RQMC-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 17.1, pp. 90-92",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes estimating variability from independent randomizations. It "
+        "does not specify the library's multi-design comparison wrapper."
+    ),
+)
 def compare_designs(
     model: ProbabilisticModel,
     quantity: str,
@@ -976,6 +1111,20 @@ def compare_designs(
     return FrozenMapping(summary)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-VAR-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the type-7 quantile fields in the output sample summary. The "
+        "accompanying mean and variance fields are independent."
+    ),
+)
+@_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
 def summarize(
     values: Iterable[float], probabilities: Sequence[float] = (0.05, 0.5, 0.95)
 ) -> Mapping[str, float]:

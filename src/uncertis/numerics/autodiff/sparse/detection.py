@@ -47,6 +47,8 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import (
     AutodiffUnsupportedError,
     Dual,
@@ -66,6 +68,7 @@ __all__ = [
 _LINEAR_FUNCTIONS = frozenset({"fsum"})
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _bits(mask: int) -> Iterator[int]:
     """Yield the positions of the set bits of ``mask`` in increasing order.
 
@@ -96,6 +99,7 @@ class _Trace:
         "value_reads",
     )
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __init__(self, *, reverse: bool, second_order: bool) -> None:
         """Start an empty record.
 
@@ -110,6 +114,8 @@ class _Trace:
         self.interactions: dict[int, int] = {}
         self.parents: list[tuple[int, ...]] | None = [] if reverse else None
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def couple(self, first: int, second: int) -> None:
         """Record that the inputs of ``first`` may interact with ``second``.
 
@@ -132,6 +138,7 @@ class _Trace:
                 interactions[i] = interactions.get(i, 0) | first
 
 
+@_equation("EQ-AD-SPARSITY-002")
 def _refuse(what: str) -> AutodiffUnsupportedError:
     """Return the error for an operation that would hide a dependency.
 
@@ -162,6 +169,7 @@ class DependencyTracer(_TapeOperand):
 
     __slots__ = ("_deps", "_node", "_primal_value", "_trace")
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __init__(
         self, value: float, deps: int, trace: _Trace, parents: tuple[int, ...]
     ) -> None:
@@ -182,6 +190,7 @@ class DependencyTracer(_TapeOperand):
             trace.parents.append(parents)
 
     @property
+    @_equation("EQ-AD-SPARSITY-002")
     def value(self) -> float:
         """The ordinary value; reading it marks the pattern value dependent.
 
@@ -193,6 +202,12 @@ class DependencyTracer(_TapeOperand):
         return self._primal_value
 
     @value.setter
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 Data Model, Section 3.3.2.2",
+        review="locator_checked",
+        relation="background",
+    )
     def value(self, value: float) -> None:
         """Refuse assignment; an operand is immutable.
 
@@ -204,6 +219,7 @@ class DependencyTracer(_TapeOperand):
 
     # -- construction of results ----------------------------------------
 
+    @_equation("EQ-AD-SPARSITY-002")
     def _operand(self, other: object) -> tuple[float, int, tuple[int, ...]] | None:
         """Return value, dependency set and parents of the other operand.
 
@@ -226,6 +242,7 @@ class DependencyTracer(_TapeOperand):
             return None
         return float(other), 0, ()
 
+    @_equation("EQ-AD-SPARSITY-002")
     def _result(
         self, value: float, deps: int, parents: tuple[int, ...]
     ) -> DependencyTracer:
@@ -237,6 +254,7 @@ class DependencyTracer(_TapeOperand):
         """
         return DependencyTracer(value, deps, self._trace, parents)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def _own(self) -> tuple[int, ...]:
         """Return this operand as a parent list.
 
@@ -248,6 +266,7 @@ class DependencyTracer(_TapeOperand):
 
     # -- conversions that would lose the dependency ----------------------
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __float__(self) -> float:
         """Refuse the conversion.
 
@@ -257,6 +276,7 @@ class DependencyTracer(_TapeOperand):
         """
         raise _refuse("float()")
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __int__(self) -> int:
         """Refuse the conversion.
 
@@ -266,6 +286,7 @@ class DependencyTracer(_TapeOperand):
         """
         raise _refuse("int()")
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __index__(self) -> int:
         """Refuse the conversion.
 
@@ -277,6 +298,7 @@ class DependencyTracer(_TapeOperand):
 
     # -- comparisons: follow the evaluation point and record it -----------
 
+    @_equation("EQ-AD-SPARSITY-002")
     def _compared(self, other: object) -> float:
         """Record a comparison and return the other value.
 
@@ -289,6 +311,7 @@ class DependencyTracer(_TapeOperand):
             return other._primal_value
         return cast(float, other)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __bool__(self) -> bool:
         """Truth of the value; recorded as a comparison.
 
@@ -299,6 +322,7 @@ class DependencyTracer(_TapeOperand):
         self._trace.comparisons += 1
         return bool(self._primal_value)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __eq__(self, other: object) -> bool:
         """Compare values; recorded as a comparison.
 
@@ -310,6 +334,13 @@ class DependencyTracer(_TapeOperand):
             return NotImplemented
         return self._primal_value == self._compared(other)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash by identity; an operand is not interchangeable with its value.
 
@@ -319,6 +350,7 @@ class DependencyTracer(_TapeOperand):
         """
         return id(self)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __lt__(self, other: float | DependencyTracer) -> bool:
         """Compare values; recorded as a comparison.
 
@@ -328,6 +360,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._primal_value < self._compared(other)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __le__(self, other: float | DependencyTracer) -> bool:
         """Compare values; recorded as a comparison.
 
@@ -337,6 +370,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._primal_value <= self._compared(other)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __gt__(self, other: float | DependencyTracer) -> bool:
         """Compare values; recorded as a comparison.
 
@@ -346,6 +380,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._primal_value > self._compared(other)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __ge__(self, other: float | DependencyTracer) -> bool:
         """Compare values; recorded as a comparison.
 
@@ -357,6 +392,7 @@ class DependencyTracer(_TapeOperand):
 
     # -- linear operations ----------------------------------------------
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __neg__(self) -> DependencyTracer:
         """Negation depends on the same inputs.
 
@@ -366,6 +402,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._result(-self._primal_value, self._deps, self._own())
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __pos__(self) -> DependencyTracer:
         """Identity.
 
@@ -375,6 +412,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __abs__(self) -> DependencyTracer:
         """Absolute value: piecewise linear, so no pair is coupled.
 
@@ -384,6 +422,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._result(abs(self._primal_value), self._deps, self._own())
 
+    @_equation("EQ-AD-SPARSITY-002")
     def _sum(self, other: object, sign: float, reflected: bool) -> DependencyTracer:
         """Return ``self + sign * other`` or its reflection.
 
@@ -401,6 +440,7 @@ class DependencyTracer(_TapeOperand):
             total = self._primal_value + sign * value
         return self._result(total, self._deps | deps, self._own() + parents)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __add__(self, other: object) -> DependencyTracer:
         """Sum: union of the dependency sets.
 
@@ -410,6 +450,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._sum(other, 1.0, False)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __radd__(self, other: object) -> DependencyTracer:
         """Reflected sum.
 
@@ -419,6 +460,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._sum(other, 1.0, True)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __sub__(self, other: object) -> DependencyTracer:
         """Difference: union of the dependency sets.
 
@@ -428,6 +470,7 @@ class DependencyTracer(_TapeOperand):
         """
         return self._sum(other, -1.0, False)
 
+    @_equation("EQ-AD-SPARSITY-002")
     def __rsub__(self, other: object) -> DependencyTracer:
         """Reflected difference.
 
@@ -439,6 +482,8 @@ class DependencyTracer(_TapeOperand):
 
     # -- nonlinear operations -------------------------------------------
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __mul__(self, other: object) -> DependencyTracer:
         """Product: union of the sets; the two factors are coupled.
 
@@ -460,6 +505,8 @@ class DependencyTracer(_TapeOperand):
 
     __rmul__ = __mul__
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __truediv__(self, other: object) -> DependencyTracer:
         """Quotient: the denominator is coupled with both operands.
 
@@ -480,6 +527,8 @@ class DependencyTracer(_TapeOperand):
             self._primal_value / value, self._deps | deps, self._own() + parents
         )
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __rtruediv__(self, other: object) -> DependencyTracer:
         """Reflected quotient ``other / self``.
 
@@ -500,6 +549,8 @@ class DependencyTracer(_TapeOperand):
             value / self._primal_value, self._deps | deps, parents + self._own()
         )
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __pow__(self, other: object) -> DependencyTracer:
         """Power: every input of base and exponent may couple with every other.
 
@@ -521,6 +572,8 @@ class DependencyTracer(_TapeOperand):
             self._trace.couple(union, union)
         return self._result(self._primal_value**value, union, self._own() + parents)
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __rpow__(self, other: object) -> DependencyTracer:
         """Reflected power ``other ** self``.
 
@@ -539,6 +592,8 @@ class DependencyTracer(_TapeOperand):
         self._trace.couple(union, union)
         return self._result(value**self._primal_value, union, parents + self._own())
 
+    @_equation("EQ-AD-SPARSITY-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def _admath(self, name: str, arguments: tuple[object, ...]) -> float:
         """Evaluate ``admath.<name>`` on the values and merge the dependencies.
 
@@ -605,6 +660,11 @@ class DetectedSparsity:
     operations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _outputs(result: object, name: str) -> tuple[object, ...]:
     """Return the outputs of a vector function as a tuple.
 
@@ -621,6 +681,7 @@ def _outputs(result: object, name: str) -> tuple[object, ...]:
     return tuple(result)
 
 
+@_equation("EQ-AD-SPARSITY-002")
 def _output_tracer(item: object, trace: _Trace) -> DependencyTracer | None:
     """Return an output as a tracer of this evaluation, or ``None`` if constant.
 
@@ -643,6 +704,18 @@ def _output_tracer(item: object, trace: _Trace) -> DependencyTracer | None:
     return None
 
 
+@_equation("EQ-AD-SPARSITY-002")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 7.1-7.2, pp. 147-153",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives structural dependency propagation for sparse first derivatives. "
+        "The code's chosen pattern representation and cancellation policy are "
+        "local."
+    ),
+)
 def jacobian_sparsity(
     function: Callable[[tuple[DependencyTracer, ...]], Sequence[object]],
     x: Sequence[float],
@@ -711,6 +784,8 @@ def jacobian_sparsity(
     )
 
 
+@_equation("EQ-AD-SPARSITY-002")
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
 def _reverse_rows(
     trace: _Trace, outputs: Sequence[DependencyTracer | None], size: int
 ) -> list[tuple[int, ...]]:
@@ -743,6 +818,17 @@ def _reverse_rows(
     return [tuple(row) for row in rows]
 
 
+@_equation("EQ-AD-SPARSITY-003")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 7.3, Eqs. (7.17)-(7.19)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives conservative Hessian pattern propagation through prior patterns "
+        "and products of first-order supports."
+    ),
+)
 def hessian_sparsity(
     function: Callable[[tuple[DependencyTracer, ...]], object],
     x: Sequence[float],

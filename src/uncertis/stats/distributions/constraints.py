@@ -7,6 +7,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -35,6 +37,7 @@ class RealIntervalConstraint:
     lower_closed: bool = True
     upper_closed: bool = True
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate that the configured interval is non-empty.
 
@@ -65,6 +68,7 @@ class RealIntervalConstraint:
         object.__setattr__(self, "lower", lower)
         object.__setattr__(self, "upper", upper)
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def contains(self, value: object) -> bool:
         """Return whether ``value`` satisfies the interval constraint.
 
@@ -94,6 +98,7 @@ class RealIntervalConstraint:
                 return False
         return True
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def validate(self, value: object, *, name: str) -> float:
         """Return a valid scalar or raise a parameter-specific error.
 
@@ -117,6 +122,8 @@ class RealIntervalConstraint:
             raise ValueError(f"{name} lies outside {self!r}")
         return numeric
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def validate_parameter(self, value: object, *, name: str) -> float:
         """Validate a distribution parameter that may carry derivatives.
 
@@ -164,6 +171,7 @@ class IntegerIntervalConstraint:
     lower: int | None = None
     upper: int | None = None
 
+    @_source("REF-ROSS-2019", where="Chapters 1 and 4", relation="background")
     def __post_init__(self) -> None:
         """Validate integer bounds and their ordering.
 
@@ -184,6 +192,7 @@ class IntegerIntervalConstraint:
             if self.lower > self.upper:
                 raise ValueError("lower must not exceed upper")
 
+    @_source("REF-ROSS-2019", where="Chapters 1 and 4", relation="background")
     def contains(self, value: object) -> bool:
         """Return whether ``value`` is an integer inside the interval.
 
@@ -203,6 +212,7 @@ class IntegerIntervalConstraint:
             return False
         return self.upper is None or value <= self.upper
 
+    @_source("REF-ROSS-2019", where="Chapters 1 and 4", relation="background")
     def validate(self, value: object, *, name: str) -> int:
         """Return a valid integer or raise a parameter-specific error.
 
@@ -242,6 +252,7 @@ class ProbabilitySimplexConstraint:
 
     tolerance: float = 1e-12
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the configured comparison tolerance.
 
@@ -259,6 +270,8 @@ class ProbabilitySimplexConstraint:
         )
         object.__setattr__(self, "tolerance", checked)
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def validate(self, values: Iterable[object], *, name: str) -> tuple[float, ...]:
         """Validate and return a normalized non-empty probability vector.
 
@@ -292,6 +305,9 @@ class ProbabilitySimplexConstraint:
             raise ValueError(f"{name} must sum to one; received {total!r}")
         return tuple(value / total for value in checked)
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def validate_parameter(
         self, values: Iterable[object], *, name: str
     ) -> tuple[float, ...]:

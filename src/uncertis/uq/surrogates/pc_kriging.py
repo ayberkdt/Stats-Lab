@@ -42,6 +42,8 @@ import warnings
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -90,6 +92,8 @@ _SQRT5 = math.sqrt(5.0)
 Regressors = Callable[[Vector], Sequence[float]] | Sequence[Callable[[Vector], float]]
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list[float]:
     """Solve ``L w = b`` for the ragged lower factor rows ``L[i][:i+1]``.
 
@@ -106,6 +110,8 @@ def _forward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list[
     return result
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _backward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list[float]:
     """Solve ``L' x = b`` for the ragged lower factor rows ``L[i][:i+1]``.
 
@@ -126,6 +132,7 @@ def _backward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list
     return result
 
 
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vector]:
     """Return ``x -> f(x)`` as a tuple-valued function.
 
@@ -172,6 +179,7 @@ def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vec
     return stacked
 
 
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def _constant_regressor(x: Vector) -> Vector:
     """Return ``(1,)``, the ordinary-kriging regressor.
 
@@ -201,6 +209,8 @@ class ChaosTrend:
     basis: str
     indices: tuple[MultiIndex, ...]
 
+    @_equation("EQ-SUR-PCE-001")
+    @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def __call__(self, xi: Vector) -> Vector:
         """Evaluate every trend polynomial at a standardized point.
 
@@ -281,6 +291,7 @@ class _PairData:
     axes: tuple[Vector, ...]
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
 def _pair_data(points: Sequence[Vector]) -> _PairData:
     """Return the squared coordinate differences of the training pairs.
 
@@ -298,6 +309,15 @@ def _pair_data(points: Sequence[Vector]) -> _PairData:
     return _PairData(len(points), tuple(pairs), axes)
 
 
+@_equation("EQ-SUR-GP-001")
+@_equation("EQ-SUR-GP-002")
+@_equation("EQ-SUR-GP-008")
+@_equation("EQ-SUR-UK-002")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Sections 4.2 and 5.4",
+    relation="background",
+)
 def _correlation_rows(
     data: _PairData, scales: Sequence[float], nugget: float, kernel: str
 ) -> tuple[list[list[float]], list[float]]:
@@ -344,6 +364,8 @@ def _correlation_rows(
     return rows, factors
 
 
+@_equation("EQ-SUR-UK-001")
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def _evaluate_state(
     data: _PairData,
     values: Vector,
@@ -427,6 +449,10 @@ def _evaluate_state(
     return state, rows, factors
 
 
+@_equation("EQ-SUR-GP-007")
+@_equation("EQ-SUR-UK-002")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def _objective(
     data: _PairData,
     values: Vector,
@@ -542,6 +568,10 @@ class UniversalKriging:
     condition_number: float = field(init=False, compare=False, default=math.nan)
     loo_error: float = field(init=False, compare=False, default=math.nan)
 
+    @_equation("EQ-SUR-GP-007")
+    @_equation("EQ-SUR-UK-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def __post_init__(self) -> None:
         """Factorize the correlation matrix once for predictions and LOO.
 
@@ -572,6 +602,7 @@ class UniversalKriging:
         object.__setattr__(self, "loo_error", self.leave_one_out().relative_error)
 
     @property
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def size(self) -> int:
         """Return the number of trend regressors ``P``.
 
@@ -581,6 +612,8 @@ class UniversalKriging:
         """
         return len(self.trend_coefficients)
 
+    @_equation("EQ-SUR-UK-003")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def trend(self, x: Sequence[float]) -> float:
         """Return the regression part ``f(x)' beta``.
 
@@ -600,6 +633,9 @@ class UniversalKriging:
         point = as_vector(x, name="x")
         return _sumprod(self.regressor(point), self.trend_coefficients)
 
+    @_equation("EQ-SUR-UK-003")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -659,6 +695,8 @@ class UniversalKriging:
             variance += state.process_variance * self.nugget
         return mean, variance
 
+    @_equation("EQ-SUR-UK-003")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the kriging mean at one input.
 
@@ -677,6 +715,8 @@ class UniversalKriging:
         """
         return self.predict_with_variance(x)[0]
 
+    @_equation("EQ-SUR-UK-004")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def leave_one_out(self) -> KrigingLOO:
         """Return closed-form LOO predictions at fixed hyperparameters.
 
@@ -725,6 +765,7 @@ class UniversalKriging:
         )
 
 
+@_equation("EQ-SUR-UK-002")
 def _extents(points: Sequence[Vector]) -> list[float]:
     """Return the extent of every input over the training points.
 
@@ -745,6 +786,7 @@ def _extents(points: Sequence[Vector]) -> list[float]:
     return extents
 
 
+@_equation("EQ-SUR-UK-002")
 def _kriging_bounds(
     extents: Sequence[float], nugget: float, estimate_nugget: bool
 ) -> tuple[tuple[float, float], ...]:
@@ -763,6 +805,7 @@ def _kriging_bounds(
     return tuple(bounds)
 
 
+@_equation("EQ-SUR-UK-002")
 def _kriging_starts(
     extents: Sequence[float],
     bounds: Sequence[tuple[float, float]],
@@ -802,6 +845,7 @@ def _kriging_starts(
     return tuple(starts)
 
 
+@_equation("EQ-SUR-UK-002")
 def _bound_hits(
     theta: Sequence[float], bounds: Sequence[tuple[float, float]], dimension: int
 ) -> tuple[str, ...]:
@@ -821,6 +865,10 @@ def _bound_hits(
     return tuple(hits)
 
 
+@_equation("EQ-SUR-UK-001")
+@_equation("EQ-SUR-UK-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 6.1", relation="background")
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def _fit(
     points: tuple[Vector, ...],
     values: Vector,
@@ -972,6 +1020,11 @@ def _fit(
     return fitted
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_common(kernel: str, nugget: float, restarts: int) -> float:
     """Validate kernel, nugget, and restarts; return the nugget.
 
@@ -993,6 +1046,31 @@ def _validate_common(kernel: str, nugget: float, restarts: int) -> float:
     return jitter
 
 
+@_equation("EQ-SUR-UK-001")
+@_equation("EQ-SUR-UK-002")
+@_equation("EQ-SUR-UK-003")
+@_equation("EQ-SUR-UK-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives quasi-Newton optimization of the concentrated objective. The "
+        "kriging likelihood and predictive model are separate."
+    ),
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.7, Eqs. (2.38)-(2.40)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives GP regression with explicit basis functions and the "
+        "diffuse-prior predictive limit. The concentrated optimizer is local."
+    ),
+)
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def fit_universal_kriging(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1139,6 +1217,8 @@ class PCKriging:
     candidate_loo_errors: Vector
 
     @property
+    @_equation("EQ-SUR-UK-004")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def loo_error(self) -> float:
         """Return the relative closed-form leave-one-out error.
 
@@ -1152,6 +1232,7 @@ class PCKriging:
         return self.kriging.loo_error
 
     @property
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def length_scales(self) -> Vector:
         """Return the fitted length scales in standardized coordinates.
 
@@ -1162,6 +1243,8 @@ class PCKriging:
         return self.kriging.length_scales
 
     @property
+    @_equation("EQ-SUR-UK-001")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def process_variance(self) -> float:
         """Return the profiled process variance ``sigma^2``.
 
@@ -1174,6 +1257,10 @@ class PCKriging:
         """
         return self.kriging.process_variance
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-SUR-PCE-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def standardize(self, x: Sequence[float]) -> Vector:
         """Map a physical input to the standardized PCE variables.
 
@@ -1192,6 +1279,9 @@ class PCKriging:
         """
         return self.expansion.standardize(x)
 
+    @_equation("EQ-SUR-PCK-001")
+    @_equation("EQ-SUR-UK-003")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1215,6 +1305,9 @@ class PCKriging:
             self.standardize(x), include_noise=include_noise
         )
 
+    @_equation("EQ-SUR-PCK-001")
+    @_equation("EQ-SUR-UK-003")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def predict(self, x: Sequence[float]) -> float:
         """Return the PC-Kriging mean at a physical input.
 
@@ -1233,6 +1326,8 @@ class PCKriging:
         """
         return self.kriging.predict(self.standardize(x))
 
+    @_equation("EQ-SUR-UK-004")
+    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
     def leave_one_out(self) -> KrigingLOO:
         """Return the closed-form LOO diagnostics of the kriging model.
 
@@ -1249,6 +1344,7 @@ class PCKriging:
         return self.kriging.leave_one_out()
 
 
+@_equation("EQ-SUR-PCK-001")
 def _warm_start(
     fitted: UniversalKriging,
     nugget: float,
@@ -1271,6 +1367,12 @@ def _warm_start(
     return tuple(clipped)
 
 
+@_equation("EQ-SUR-PCK-001")
+@_equation("EQ-SUR-SPCE-004")
+@_equation("EQ-SUR-UK-001")
+@_equation("EQ-SUR-UK-002")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def pc_kriging_from_samples(
     inputs: JointInput,
     points: Sequence[Sequence[float]],
@@ -1404,6 +1506,10 @@ def pc_kriging_from_samples(
     )
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SUR-PCK-001")
+@_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
 def fit_pc_kriging(
     model: ProbabilisticModel
     | tuple[JointInput, Sequence[Sequence[float]], Sequence[float]],

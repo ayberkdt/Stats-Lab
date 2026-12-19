@@ -57,6 +57,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core.solver_status import (
     BREAKDOWN,
@@ -171,6 +172,7 @@ class WassersteinWorstCase:
     message: str
 
     @property
+    @_equation("EQ-RISK-DRO-003")
     def converged(self) -> bool:
         """Return ``True`` when the optimum is proved by the exact dual bound.
 
@@ -184,6 +186,7 @@ class WassersteinWorstCase:
         return self.status == CONVERGED
 
 
+@_equation("EQ-RISK-DRO-003")
 def _power(base: Fraction, order: float) -> Fraction:
     """Raise a non-negative fraction to the order ``p``.
 
@@ -213,6 +216,7 @@ def _power(base: Fraction, order: float) -> Fraction:
     return result
 
 
+@_equation("EQ-RISK-DRO-003")
 def _order(order: float) -> float:
     """Validate the order ``p`` of the Wasserstein distance.
 
@@ -260,6 +264,7 @@ class _Problem:
     radius: float
 
 
+@_equation("EQ-RISK-DRO-003")
 def _prepare(
     losses: Iterable[float],
     distances: Sequence[Sequence[float]],
@@ -332,6 +337,7 @@ def _prepare(
     )
 
 
+@_equation("EQ-RISK-DRO-003")
 def _dual_exact(problem: _Problem, multiplier: Fraction) -> Fraction:
     """Evaluate the weak-duality bound at one multiplier, exactly.
 
@@ -379,6 +385,7 @@ class _Basis:
     unbounded: bool
 
 
+@_equation("EQ-RISK-DRO-003")
 def _simplex(problem: _Problem, max_pivots: int) -> _Basis:
     """Maximize the loss over plans by a dense exact simplex with Bland's rule.
 
@@ -488,6 +495,7 @@ def _simplex(problem: _Problem, max_pivots: int) -> _Basis:
     )
 
 
+@_equation("EQ-RISK-DRO-003")
 def _roots(problem: _Problem) -> tuple[Fraction, Fraction]:
     """Return the minimal feasible and the saturation budgets.
 
@@ -513,6 +521,7 @@ def _roots(problem: _Problem) -> tuple[Fraction, Fraction]:
     return low, high
 
 
+@_equation("EQ-RISK-DRO-003")
 def _root(budget: Fraction, order: float) -> float:
     """Return the smallest float ``r`` whose power reaches the budget.
 
@@ -553,6 +562,7 @@ def _root(budget: Fraction, order: float) -> float:
     return root
 
 
+@_equation("EQ-RISK-DRO-003")
 def worst_case_expectation_wasserstein(
     losses: Iterable[float],
     distances: Sequence[Sequence[float]],
@@ -706,6 +716,7 @@ def worst_case_expectation_wasserstein(
     )
 
 
+@_equation("EQ-RISK-DRO-003")
 def wasserstein_dual_bound(
     losses: Iterable[float],
     distances: Sequence[Sequence[float]],
@@ -751,6 +762,7 @@ def wasserstein_dual_bound(
     return float(_dual_exact(problem, lam))
 
 
+@_equation("EQ-RISK-DRO-003")
 def _as_point(value: object, *, name: str) -> tuple[float, ...]:
     """Convert a scalar or a sequence to a tuple of finite floats.
 
@@ -778,6 +790,7 @@ def _as_point(value: object, *, name: str) -> tuple[float, ...]:
     return coordinates
 
 
+@_equation("EQ-RISK-DRO-003")
 def ground_distance_matrix(
     atoms: Iterable[object],
     support: Iterable[object],
@@ -877,6 +890,7 @@ def ground_distance_matrix(
     return tuple(rows)
 
 
+@_equation("EQ-RISK-DRO-003")
 def worst_case_expectation_wasserstein_points(
     atoms: Iterable[object],
     weights: Iterable[float] | None,
@@ -988,6 +1002,7 @@ class LipschitzWorstCase:
     method: str
 
     @property
+    @_equation("EQ-RISK-DRO-005")
     def converged(self) -> bool:
         """Return ``True`` when the closed form was evaluated.
 
@@ -1001,6 +1016,7 @@ class LipschitzWorstCase:
         return self.status == CONVERGED
 
 
+@_equation("EQ-RISK-DRO-005")
 def _check_lipschitz_on_atoms(
     losses: list[Fraction],
     atoms: Iterable[object],
@@ -1050,6 +1066,7 @@ def _check_lipschitz_on_atoms(
                 )
 
 
+@_equation("EQ-RISK-DRO-005")
 def worst_case_expectation_wasserstein_lipschitz(
     losses: Iterable[float],
     weights: Iterable[float] | None,

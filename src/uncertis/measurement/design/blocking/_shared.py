@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-DOE-030")
 def checked_int(value: int, name: str) -> int:
     """Check that ``value`` is an integer and not a boolean.
 
@@ -27,6 +30,7 @@ def checked_int(value: int, name: str) -> int:
     return value
 
 
+@_equation("EQ-MEAS-DOE-032")
 def is_prime(n: int) -> bool:
     """Return whether ``n`` is prime.
 

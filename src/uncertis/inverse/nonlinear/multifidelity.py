@@ -104,6 +104,8 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Literal, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import hypot_norm as _norm2
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -184,6 +186,7 @@ class CostModel:
     source: str
     method: str
 
+    @_equation("EQ-INV-MFX-001")
     def __post_init__(self) -> None:
         """Validate the cost pair.
 
@@ -207,6 +210,7 @@ class CostModel:
             raise ValueError("source must be 'declared' or 'measured'")
 
     @property
+    @_equation("EQ-INV-MFX-001")
     def ratio(self) -> float:
         """Return ``c_coarse / c_fine`` in ``(0, 1]``.
 
@@ -220,6 +224,7 @@ class CostModel:
         return self.coarse_cost / self.fine_cost
 
 
+@_equation("EQ-INV-MFX-001")
 def declare_cost_model(
     coarse_cost: float, fine_cost: float, *, note: str = "declared by the caller"
 ) -> CostModel:
@@ -251,6 +256,7 @@ def declare_cost_model(
     )
 
 
+@_equation("EQ-INV-MFX-001")
 def measure_cost_model(
     fine: Callable[[Sequence[float]], object],
     coarse: Callable[[Sequence[float]], object],
@@ -328,6 +334,7 @@ def measure_cost_model(
     )
 
 
+@_equation("EQ-INV-MFX-001")
 def fine_equivalent_cost(
     fine_evaluations: int, coarse_evaluations: int, model: CostModel
 ) -> float:
@@ -363,6 +370,7 @@ def fine_equivalent_cost(
     return fine_evaluations + coarse_evaluations * model.ratio
 
 
+@_equation("EQ-INV-MFX-002")
 def cost_normalised_ess(effective_samples: float, cost: float) -> float:
     """Return the effective sample size per cost unit.
 
@@ -421,6 +429,9 @@ class CostReport:
     cost_source: str
 
 
+@_equation("EQ-INV-MFX-001")
+@_equation("EQ-INV-MFX-002")
+@_source("REF-CHRISTEN-FOX-2005", where=None, relation="background")
 def delayed_acceptance_cost(
     result: DelayedAcceptanceResult,
     model: CostModel,
@@ -514,6 +525,8 @@ class ApproximationErrorCostReport:
     cost_source: str
 
 
+@_equation("EQ-INV-MFX-003")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def approximation_error_cost(
     error_model: ApproximationErrorModel,
     model: CostModel,
@@ -581,6 +594,7 @@ class PredictiveSurrogate(Protocol):
 
     """
 
+    @_equation("EQ-INV-MFX-004")
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the predictive mean and variance at ``x``.
 
@@ -676,6 +690,7 @@ class ActiveSurrogateResult:
     converged: bool
     validation_points: tuple[Vector, ...]
 
+    @_equation("EQ-INV-MFX-004")
     def log_density(self, x: Sequence[float]) -> float:
         """Return the surrogate mean of the log-target at ``x``.
 
@@ -692,6 +707,7 @@ class ActiveSurrogateResult:
         """
         return self.surrogate.predict_with_variance(x)[0]
 
+    @_equation("EQ-INV-MFX-006")
     def extrapolation(
         self,
         points: Sequence[Sequence[float]],
@@ -719,6 +735,7 @@ class ActiveSurrogateResult:
         )
 
 
+@_equation("EQ-INV-MFX-006")
 def _distance(a: Vector, b: Vector) -> float:
     """Return the Euclidean distance.
 
@@ -729,6 +746,7 @@ def _distance(a: Vector, b: Vector) -> float:
     return math.sqrt(math.fsum((p - q) ** 2 for p, q in zip(a, b, strict=True)))
 
 
+@_equation("EQ-INV-MFX-006")
 def extrapolation_report(
     design: Sequence[Sequence[float]],
     points: Sequence[Sequence[float]],
@@ -800,6 +818,7 @@ def extrapolation_report(
     return ExtrapolationReport(outside, nearest, spacing, flags, fraction)
 
 
+@_equation("EQ-INV-MFX-004")
 def _checked_log_target(function: object) -> LogFunction:
     """Wrap the fine log-target so that NaN, ``inf`` values raise.
 
@@ -828,6 +847,20 @@ def _checked_log_target(function: object) -> LogFunction:
     return call
 
 
+@_equation("EQ-INV-MFX-004")
+@_equation("EQ-INV-MFX-005")
+@_source("REF-LI-MARZOUK-2014", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the Gaussian process surrogate predictions. The "
+        "tail-sensitive fine-model acquisition procedure is outside this "
+        "attribution."
+    ),
+)
 def active_surrogate_posterior(
     log_target: LogFunction,
     fit: SurrogateFit,
@@ -1019,6 +1052,7 @@ class GridPosteriorError:
     grid_points: int
 
 
+@_equation("EQ-INV-MFX-007")
 def _trapezoid_weights(axis: Sequence[float]) -> list[float]:
     """Return trapezoid quadrature weights of a strictly increasing axis.
 
@@ -1036,6 +1070,7 @@ def _trapezoid_weights(axis: Sequence[float]) -> list[float]:
     return weights
 
 
+@_equation("EQ-INV-MFX-007")
 def grid_posterior_error(
     log_exact: LogFunction,
     log_surrogate: LogFunction,
@@ -1219,6 +1254,7 @@ class _Chain:
 
     """
 
+    @_equation("EQ-INV-MFX-009")
     def __init__(
         self,
         level: int,
@@ -1260,6 +1296,7 @@ class _Chain:
         self.accepted = 0
         self.steps = 0
 
+    @_equation("EQ-INV-MFX-009")
     def _evaluate(self, level: int, point: Vector) -> float:
         """Evaluate and count ``log pi_level``.
 
@@ -1273,6 +1310,7 @@ class _Chain:
         self._counts[level] += 1
         return value
 
+    @_equation("EQ-INV-MFX-009")
     def step(self) -> bool:
         """Advance one step; return whether the proposal was accepted.
 
@@ -1315,6 +1353,7 @@ class _Chain:
         return False
 
 
+@_equation("EQ-INV-MFX-008")
 def _positive_int(value: object, name: str, *, minimum: int) -> int:
     """Return an integer at least ``minimum``.
 
@@ -1329,6 +1368,7 @@ def _positive_int(value: object, name: str, *, minimum: int) -> int:
     return value
 
 
+@_equation("EQ-INV-MFX-008")
 def _expand(
     value: int | Sequence[int], length: int, name: str, *, minimum: int
 ) -> tuple[int, ...]:
@@ -1346,6 +1386,11 @@ def _expand(
     return items
 
 
+@_equation("EQ-INV-MFX-008")
+@_equation("EQ-INV-MFX-009")
+@_equation("EQ-INV-MFX-010")
+@_source("REF-DODWELL-ETAL-2015", where=None, relation="background")
+@_source("REF-GILES-2015", where=None, relation="background")
 def multilevel_mcmc(
     log_densities: Sequence[LogFunction],
     quantity: Quantity | Sequence[Quantity],
@@ -1507,6 +1552,13 @@ def multilevel_mcmc(
     )
 
 
+@_equation("EQ-INV-MFX-010")
+@_source(
+    "REF-GILES-2015",
+    where="Section 1.3 (allocation across levels)",
+    review="locator_checked",
+    relation="background",
+)
 def multilevel_sample_allocation(
     result: MultilevelMCMCResult, target_variance: float
 ) -> tuple[int, ...]:
@@ -1635,6 +1687,7 @@ class WarmStartResult:
     cost_source: str
 
 
+@_equation("EQ-INV-MFX-011")
 def _per_level(value: object, count: int, name: str) -> list[object]:
     """Broadcast a scalar or validate a per-level list.
 
@@ -1649,6 +1702,7 @@ def _per_level(value: object, count: int, name: str) -> list[object]:
     return [value] * count
 
 
+@_equation("EQ-INV-MFX-011")
 def _warm_evaluations(result: GaussNewtonResult, derivative_cost: float) -> float:
     """Return value-equivalent model calls of a solve.
 
@@ -1664,6 +1718,17 @@ def _warm_evaluations(result: GaussNewtonResult, derivative_cost: float) -> floa
     )
 
 
+@_equation("EQ-INV-MFX-011")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23)-(10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives least-squares optimization background at each fidelity. The "
+        "coarse-to-fine schedule and transfer are separate."
+    ),
+)
 def coarse_to_fine_warm_start(
     models: Sequence[DifferentiableForward],
     prolongations: Sequence[Prolongation],
@@ -1957,6 +2022,7 @@ class SensitivityErrorReport:
     failures: tuple[str, ...]
 
 
+@_equation("EQ-INV-MFX-012")
 def _relative_error(approx: Sequence[float], exact: Sequence[float]) -> float:
     """Return ``||approx - exact|| / ||exact||`` (``inf`` for a zero exact).
 
@@ -1973,6 +2039,7 @@ def _relative_error(approx: Sequence[float], exact: Sequence[float]) -> float:
     return numerator / denominator
 
 
+@_equation("EQ-INV-MFX-013")
 def _angle(approx: Sequence[float], exact: Sequence[float]) -> float | None:
     """Return the angle between two vectors via ``atan2`` (``None`` if undefined).
 
@@ -1992,6 +2059,7 @@ def _angle(approx: Sequence[float], exact: Sequence[float]) -> float | None:
     return math.atan2(across, along)
 
 
+@_equation("EQ-INV-MFX-012")
 def _summary(values: Sequence[float]) -> tuple[float, float, float]:
     """Return ``(max, mean, median)`` (``nan`` triple for no values).
 
@@ -2010,6 +2078,18 @@ def _summary(values: Sequence[float]) -> tuple[float, float, float]:
     return (ordered[-1], mean, median)
 
 
+@_equation("EQ-INV-MFX-012")
+@_equation("EQ-INV-MFX-013")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 8.1 analyzes finite-difference error. It does not establish "
+        "the held-out cross-fidelity derivative error procedure."
+    ),
+)
 def validate_sensitivities(
     fine: DifferentiableForward,
     approximate: DifferentiableForward,
@@ -2228,6 +2308,8 @@ def validate_sensitivities(
     )
 
 
+@_equation("EQ-INV-GN-002")
+@_equation("EQ-INV-MFX-012")
 def surrogate_mean_forward(
     surrogate: PredictiveSurrogate,
     input_dimension: int,

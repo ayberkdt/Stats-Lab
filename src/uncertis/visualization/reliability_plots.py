@@ -20,6 +20,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.reliability import (
     AKMCSResult,
     FORMResult,
@@ -51,6 +53,7 @@ from uncertis.visualization.theme import (
 LimitStateGrid = tuple[Sequence[float], Sequence[float], Sequence[Sequence[float]]]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _check_grid(
     grid: LimitStateGrid,
 ) -> tuple[list[float], list[float], list[list[float]]]:
@@ -88,6 +91,9 @@ def _check_grid(
     return xs, ys, values
 
 
+@_equation("EQ-REL-FORM-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
 def _draw_limit_state(axes: Any, grid: LimitStateGrid) -> None:
     """Fill the failure domain and draw ``G = 0`` as the accent reference.
 
@@ -113,6 +119,7 @@ def _draw_limit_state(axes: Any, grid: LimitStateGrid) -> None:
     )  # fmt: skip
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _square_map(axes: Any, extent: float, names: tuple[str, str]) -> None:
     """Make a square standard-normal map with a hairline grid on both axes.
 
@@ -135,6 +142,8 @@ def _square_map(axes: Any, extent: float, names: tuple[str, str]) -> None:
     axis_labels(axes, f"Standard normal {names[0]}", f"Standard normal {names[1]}")
 
 
+@_equation("EQ-REL-FORM-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _tangent_in_square(
     point: tuple[float, float], direction: tuple[float, float], extent: float
 ) -> tuple[tuple[float, float], tuple[float, float]] | None:
@@ -174,6 +183,7 @@ def _tangent_in_square(
     )
 
 
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
 def _forms(
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],
 ) -> tuple[FORMResult, ...]:
@@ -204,6 +214,7 @@ def _forms(
     return forms
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _free_angle(angles: Sequence[float]) -> float:
     """Return the angle on the circle farthest from every given angle.
 
@@ -237,6 +248,14 @@ def _free_angle(angles: Sequence[float]) -> float:
 
 
 @themed
+@_equation("EQ-REL-FORM-001")
+@_equation("EQ-REL-MDP-001")
+@_equation("EQ-REL-MDP-002")
+@_equation("EQ-REL-MDP-003")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def plot_design_points(
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],
     *,
@@ -400,6 +419,7 @@ def plot_design_points(
     return axes
 
 
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 def _population_points(
     population: Sequence[Sequence[float]], expected: int
 ) -> list[tuple[float, float]]:
@@ -429,6 +449,12 @@ def _population_points(
 
 
 @themed
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKMCS-002")
+@_equation("EQ-SUR-GP-003")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
 def plot_ak_mcs_classification(
     result: AKMCSResult,
     population: Sequence[Sequence[float]],
@@ -584,6 +610,10 @@ def plot_ak_mcs_classification(
     return axes
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKMCS-002")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def learning_panels(
     top: Any, bottom: Any, result: AKMCSResult, learning_threshold: float
 ) -> None:
@@ -659,6 +689,10 @@ def learning_panels(
 
 
 @themed
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKMCS-002")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_ak_mcs_convergence(
     result: AKMCSResult, *, learning_threshold: float = 2.0
 ) -> Any:

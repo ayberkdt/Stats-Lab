@@ -65,6 +65,8 @@ from __future__ import annotations
 from bisect import bisect_right
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.attitude_interpolation import (
     _ZERO,
@@ -102,6 +104,7 @@ _Node = tuple[Quaternion, Matrix]
 # ----------------------------------------------------------- pure curve values
 
 
+@_equation("EQ-MEAS-TIME-090")
 def squad_control_point(
     previous: Quaternion, current: Quaternion, following: Quaternion
 ) -> Quaternion:
@@ -132,6 +135,7 @@ def squad_control_point(
     return Quaternion.from_rotation_vector(shift) * current
 
 
+@_equation("EQ-MEAS-TIME-090")
 def squad(
     first: Quaternion,
     second: Quaternion,
@@ -170,6 +174,7 @@ def squad(
     return slerp(outer, inner, 2.0 * s * (1.0 - s))
 
 
+@_equation("EQ-MEAS-TIME-090")
 def squad_control_points(samples: SampledAttitude) -> tuple[Quaternion, ...]:
     """Return the control point of every sample of a sampled attitude.
 
@@ -198,6 +203,7 @@ def squad_control_points(samples: SampledAttitude) -> tuple[Quaternion, ...]:
 # -------------------------------------------- attitude with its error Jacobian
 
 
+@_equation("EQ-MEAS-TIME-092")
 def _ratio(x: _Node, y: _Node) -> _Node:
     """Return the node of ``X Y^-1`` from the nodes of ``X`` and ``Y``.
 
@@ -216,6 +222,7 @@ def _ratio(x: _Node, y: _Node) -> _Node:
     return quat, _madd(x[1], matmul(quat.to_matrix(), y[1]), -1.0)
 
 
+@_equation("EQ-MEAS-TIME-092")
 def _log(z: _Node) -> tuple[Vector, Matrix]:
     """Return the rotation vector of a node and the Jacobian of its error.
 
@@ -233,6 +240,7 @@ def _log(z: _Node) -> tuple[Vector, Matrix]:
     return delta, matmul(_left_jacobian_inverse(delta), z[1])
 
 
+@_equation("EQ-MEAS-TIME-092")
 def _exp_times(vector: Vector, jac: Matrix, base: _Node) -> _Node:
     """Return the node of ``exp(v) X`` for an uncertain ``v`` and node ``X``.
 
@@ -255,6 +263,8 @@ def _exp_times(vector: Vector, jac: Matrix, base: _Node) -> _Node:
     return quat, total
 
 
+@_equation("EQ-MEAS-TIME-081")
+@_equation("EQ-MEAS-TIME-092")
 def _slerp_node(x: _Node, y: _Node, fraction: float) -> _Node:
     """Return the node of the spherical linear interpolation of two nodes.
 
@@ -275,6 +285,8 @@ def _slerp_node(x: _Node, y: _Node, fraction: float) -> _Node:
     return _exp_times(scaled, _mscale(jac, fraction), x)
 
 
+@_equation("EQ-MEAS-TIME-090")
+@_equation("EQ-MEAS-TIME-092")
 def _control_node(
     previous: _Node | None, current: _Node, following: _Node | None
 ) -> _Node:
@@ -336,6 +348,7 @@ class SquadAttitude:
     error_in: str
 
     @property
+    @_equation("EQ-MEAS-TIME-092")
     def target_covariance(self) -> Matrix:
         """Return the error covariance in the target frame.
 
@@ -352,6 +365,7 @@ class SquadAttitude:
         return _sandwich(self.quaternion.to_matrix(), self.covariance)
 
     @property
+    @_equation("EQ-MEAS-TIME-092")
     def source_covariance(self) -> Matrix:
         """Return the error covariance in the source frame.
 
@@ -368,6 +382,18 @@ class SquadAttitude:
         return _sandwich(transpose(self.quaternion.to_matrix()), self.covariance)
 
 
+@_equation("EQ-MEAS-TIME-090")
+@_equation("EQ-MEAS-TIME-092")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the covariance law applied to the sampled errors; quaternion "
+        "SQUAD is the local model."
+    ),
+)
 def squad_attitude(samples: SampledAttitude, time: float) -> SquadAttitude:
     """Interpolate the attitude by squad and propagate the sample errors.
 
@@ -455,6 +481,8 @@ def squad_attitude(samples: SampledAttitude, time: float) -> SquadAttitude:
     return SquadAttitude(t, idx, s, quat, lo, jac, cov, samples.error_in)
 
 
+@_equation("EQ-MEAS-TIME-016")
+@_equation("EQ-MEAS-TIME-092")
 def rotate_squad(
     samples: SampledAttitude,
     vector: FramedVector,

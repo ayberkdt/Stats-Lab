@@ -60,8 +60,8 @@ The rules (derived here, [EQ-MEAS-FUS-152], [EQ-MEAS-FUS-153]).
   ``n = 3, 4, 5`` the array is the whole cube (Stroud's rule). The point
   counts are 14, 24, 42, 44, 78, 144, 146, 276, 278 and 280 for ``n = 3 ..
   12``, and ``2^(r + 1) + 2 n`` in general (1064 at ``n = 20``). The method
-  (an orthogonal array in place of a sign orbit) is Victoir's (2004, not
-  read) and Kuperberg's (2006, Theorem III.1, read through an HTML summary;
+  (an orthogonal array in place of a sign orbit) is Victoir's (2004, §5.1)
+  and Kuperberg's (Theorem 3.1 in arXiv:math/0402047v2;
   ``2^k + 2 n`` points with ``k`` from extended BCH codes, which gives 76,
   274, 280 and 1064 at ``n = 6, 9, 12, 20``); the counts above use the
   largest Sidon sets the search found instead of BCH codes, which is fewer
@@ -118,6 +118,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method, source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import _checked
 from uncertis.measurement.estimation.unscented_smoother import _moments
@@ -849,6 +851,7 @@ class PositiveCubatureMoments:
     points: int
 
 
+@_equation("EQ-MEAS-FUS-154")
 def _double_factorial(k: int) -> int:
     """Return ``k!!`` for ``k >= -1``.
 
@@ -865,6 +868,7 @@ def _double_factorial(k: int) -> int:
     return math.prod(range(k, 0, -2)) if k > 0 else 1
 
 
+@_equation("EQ-MEAS-FUS-154")
 def positive_rule_min_support(dimension: int, degree: int) -> int:
     """Return the fewest non-zero coordinates the densest node must have.
 
@@ -907,6 +911,7 @@ def positive_rule_min_support(dimension: int, degree: int) -> int:
     return s
 
 
+@_equation("EQ-MEAS-FUS-152")
 def _code_rows(
     dimension: int, code: tuple[int, tuple[int, ...]] | None
 ) -> list[Vector]:
@@ -937,6 +942,7 @@ def _code_rows(
     return sorted(rows)
 
 
+@_equation("EQ-MEAS-FUS-152")
 def _no_even_zero_sum(cols: Sequence[int], strength: int) -> bool:
     """Check that no even number ``<= strength`` of the columns sums to zero.
 
@@ -962,6 +968,7 @@ def _no_even_zero_sum(cols: Sequence[int], strength: int) -> bool:
     return True
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _paley_blocks(dimension: int) -> list[tuple[int, ...]]:
     """Return the Hadamard 3-design of the Paley matrix of order ``n``.
 
@@ -1011,6 +1018,7 @@ def _paley_blocks(dimension: int) -> list[tuple[int, ...]]:
     return blocks
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _one_factorization(v: int) -> list[list[tuple[int, int]]]:
     """Return the round-robin one-factorization of the complete graph ``K_v``.
 
@@ -1033,6 +1041,7 @@ def _one_factorization(v: int) -> list[list[tuple[int, int]]]:
     return factors
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _double(blocks: Sequence[Sequence[int]], v: int) -> list[tuple[int, ...]]:
     """Return the doubled Steiner quadruple system on ``2 v`` points.
 
@@ -1058,6 +1067,7 @@ def _double(blocks: Sequence[Sequence[int]], v: int) -> list[tuple[int, ...]]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _sqs8() -> list[tuple[int, ...]]:
     """Return the Steiner quadruple system on eight points (planes of AG(3, 2)).
 
@@ -1073,6 +1083,7 @@ def _sqs8() -> list[tuple[int, ...]]:
     ]
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _design(name: str, dimension: int) -> list[tuple[int, ...]]:
     """Return the blocks of a stored 3-design.
 
@@ -1104,6 +1115,7 @@ def _design(name: str, dimension: int) -> list[tuple[int, ...]]:
     raise ValueError(f"no stored {name} design in dimension {dimension}")
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _block_points(
     dimension: int, blocks: Sequence[Sequence[int]], signs: Sequence[Vector]
 ) -> list[Vector]:
@@ -1134,6 +1146,7 @@ def _block_points(
     return points
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _class_residual(
     dimension: int, orbits: Sequence[tuple[str, float, float, int]]
 ) -> float:
@@ -1174,6 +1187,7 @@ def _class_residual(
     return worst
 
 
+@_equation("EQ-MEAS-FUS-152")
 def _tensor_gauss_hermite(
     dimension: int, nodes: int
 ) -> tuple[list[Vector], list[float]]:
@@ -1209,6 +1223,7 @@ def _tensor_gauss_hermite(
     return points, weights
 
 
+@_equation("EQ-MEAS-FUS-152")
 def _finish(
     points: list[Vector],
     weights: list[float],
@@ -1247,6 +1262,7 @@ def _finish(
     )
 
 
+@_equation("EQ-MEAS-FUS-152")
 def _rule5(n: int) -> PositiveRule:
     """Build the degree-five rule (module docstring).
 
@@ -1282,6 +1298,7 @@ def _rule5(n: int) -> PositiveRule:
     return _finish(points, weights, 5, f"Stroud 5-3 axis orbit + {kind}", 0.0)
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _rule7_stored(n: int) -> PositiveRule:
     """Build the stored degree-seven rule of dimension ``n``.
 
@@ -1326,6 +1343,7 @@ def _rule7_stored(n: int) -> PositiveRule:
     return _finish(points, weights, 7, text, residual)
 
 
+@_equation("EQ-MEAS-FUS-153")
 def _rule7(n: int) -> PositiveRule:
     """Build the degree-seven rule (stored, projected or tensor).
 
@@ -1356,6 +1374,8 @@ def _rule7(n: int) -> PositiveRule:
 
 
 @cache
+@_equation("EQ-MEAS-FUS-152")
+@_equation("EQ-MEAS-FUS-153")
 def _rule(dimension: int, degree: int) -> PositiveRule:
     """Return the rule (cached).
 
@@ -1383,6 +1403,23 @@ def _rule(dimension: int, degree: int) -> PositiveRule:
     return _rule7(dimension)
 
 
+@_equation("EQ-MEAS-FUS-152")
+@_equation("EQ-MEAS-FUS-153")
+@source(
+    "REF-KUPERBERG-2006",
+    where="arXiv:math/0402047v2, Theorem 3.1",
+    review="equation_read",
+    relation="background",
+    note="Degree-five Gaussian rule obtained by thinning a Stroud sign orbit.",
+)
+@source(
+    "REF-VICTOIR-2004",
+    where="Section 5.1 (Gaussian measure), with Section 2.3",
+    review="equation_read",
+    relation="background",
+    note="Orthogonal arrays for a degree-five Gaussian sign orbit.",
+)
+@scientific_method("uncertis.positive_gaussian_rule", operation="uq.gaussian.rule")
 def positive_gaussian_rule(dimension: int, degree: int = 5) -> PositiveRule:
     """Return a positive-weight rule for ``N(0, I_n)`` exact to a degree.
 
@@ -1418,6 +1455,7 @@ def positive_gaussian_rule(dimension: int, degree: int = 5) -> PositiveRule:
     return _rule(dimension, degree)
 
 
+@_equation("EQ-MEAS-FUS-155")
 def _place(mean: Vector, covariance: Matrix, rule: PositiveRule) -> list[Vector]:
     """Return the points ``m + L xi`` with ``P = L L'``.
 
@@ -1447,6 +1485,10 @@ def _place(mean: Vector, covariance: Matrix, rule: PositiveRule) -> list[Vector]
     ]
 
 
+@_equation("EQ-MEAS-FUS-155")
+@scientific_method(
+    "uncertis.positive_cubature_expectation", operation="uq.gaussian.expectation"
+)
 def positive_cubature_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -1489,6 +1531,11 @@ def positive_cubature_expectation(
     )
 
 
+@_equation("EQ-MEAS-FUS-091")
+@_equation("EQ-MEAS-FUS-155")
+@scientific_method(
+    "uncertis.positive_cubature_transform", operation="uq.gaussian.moments"
+)
 def positive_cubature_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

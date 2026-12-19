@@ -72,6 +72,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.design.information.covariance import DesignScore, _score
 from uncertis.numerics.linalg import (
     Matrix,
@@ -98,6 +100,7 @@ _MAX_SERIES = 200000
 _MAX_SETS = 20000
 
 
+@_equation("EQ-MEAS-DES-070")
 def _check_stable(coefficients: Sequence[float], name: str) -> None:
     """Raise unless ``1 + c_1 z^-1 + ...`` has all its roots inside the circle.
 
@@ -129,6 +132,7 @@ def _check_stable(coefficients: Sequence[float], name: str) -> None:
         ]
 
 
+@_equation("EQ-MEAS-DES-071")
 def _series_div(
     numerator: Sequence[float], denominator: Sequence[float], length: int
 ) -> list[float]:
@@ -155,6 +159,7 @@ def _series_div(
     return out
 
 
+@_equation("EQ-MEAS-DES-071")
 def _series_mul(
     left: Sequence[float], right: Sequence[float], length: int
 ) -> list[float]:
@@ -181,6 +186,7 @@ def _series_mul(
     return out
 
 
+@_equation("EQ-MEAS-DES-071")
 def _shift(series: Sequence[float], lag: int, length: int) -> list[float]:
     """Return ``q^-lag`` times a series, truncated to ``length``.
 
@@ -203,6 +209,7 @@ def _shift(series: Sequence[float], lag: int, length: int) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-DES-071")
 def _toeplitz_lower(series: Sequence[float], size: int) -> Matrix:
     """Return the lower-triangular Toeplitz matrix of an impulse response.
 
@@ -226,6 +233,7 @@ def _toeplitz_lower(series: Sequence[float], size: int) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-070")
 def _toeplitz_symmetric(covariance: Sequence[float], size: int) -> Matrix:
     """Return the symmetric Toeplitz matrix of an autocovariance.
 
@@ -245,6 +253,7 @@ def _toeplitz_symmetric(covariance: Sequence[float], size: int) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-072")
 def _poly_at(coefficients: Sequence[float], omega: float) -> complex:
     """Evaluate ``sum_k c_k exp(-i k omega)``.
 
@@ -266,6 +275,7 @@ def _poly_at(coefficients: Sequence[float], omega: float) -> complex:
     )
 
 
+@_equation("EQ-MEAS-DES-074")
 def _lfilter(
     numerator: Sequence[float], denominator: Sequence[float], signal: Sequence[float]
 ) -> list[float]:
@@ -319,6 +329,7 @@ class ArmaNoise:
     ma: tuple[float, ...] = ()
     variance: float = 1.0
 
+    @_equation("EQ-MEAS-DES-070")
     def __post_init__(self) -> None:
         """Validate the coefficients.
 
@@ -334,6 +345,8 @@ class ArmaNoise:
         _check_stable(self.ar, "the autoregressive polynomial")
         _check_stable(self.ma, "the moving-average polynomial")
 
+    @_equation("EQ-MEAS-DES-070")
+    @_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
     def autocovariance(self, lags: int) -> tuple[float, ...]:
         """Return the autocovariances at lags ``0, ..., lags - 1``.
 
@@ -383,6 +396,7 @@ class ArmaNoise:
             )
         return tuple(out)
 
+    @_equation("EQ-MEAS-DES-070")
     def spectrum(self, omega: float) -> float:
         """Return the spectral density ``Phi(omega) = sum_k gamma_k e^(-i k omega)``.
 
@@ -427,6 +441,7 @@ class InputSpectrum:
     noise: ArmaNoise | None = None
     frequencies: tuple[float, ...] = ()
 
+    @_equation("EQ-MEAS-DES-070")
     def autocovariance(self, lags: int) -> tuple[float, ...]:
         """Return the autocovariance of the input at lags ``0, ..., lags - 1``.
 
@@ -451,6 +466,7 @@ class InputSpectrum:
             for k in range(lags)
         )
 
+    @_equation("EQ-MEAS-DES-072")
     def spectral_average(
         self, function: Callable[[float], float], grid: int = 2048
     ) -> float:
@@ -480,6 +496,7 @@ class InputSpectrum:
         points = (_TWO_PI * m / grid for m in range(grid))
         return math.fsum(function(w) * noise.spectrum(w) for w in points) / grid
 
+    @_equation("EQ-MEAS-DES-074")
     def sample(self, horizon: int, rng: random.Random) -> list[float]:
         """Draw one input record of the given length.
 
@@ -517,6 +534,7 @@ class InputSpectrum:
         ]
 
 
+@_equation("EQ-MEAS-DES-070")
 def arma_input(
     name: str,
     power: float,
@@ -552,6 +570,7 @@ def arma_input(
     return InputSpectrum(name, float(power), ArmaNoise(tuple(ar), tuple(ma), scale), ())
 
 
+@_equation("EQ-MEAS-DES-070")
 def multisine_input(
     name: str, power: float, frequencies: Sequence[float]
 ) -> InputSpectrum:
@@ -627,6 +646,7 @@ class TransferFunctionModel:
     nb: int
     nk: int = 1
 
+    @_equation("EQ-MEAS-DES-071")
     def __post_init__(self) -> None:
         """Validate the orders.
 
@@ -643,6 +663,7 @@ class TransferFunctionModel:
             raise ValueError("need na >= 0, nb >= 1 and nk >= 0")
 
     @property
+    @_equation("EQ-MEAS-DES-071")
     def n_parameters(self) -> int:
         """Return the number of parameters ``na + nb``.
 
@@ -655,6 +676,7 @@ class TransferFunctionModel:
         """
         return self.na + self.nb
 
+    @_equation("EQ-MEAS-DES-071")
     def _split(self, theta: Sequence[float]) -> tuple[list[float], list[float]]:
         """Return the denominator and numerator coefficient lists.
 
@@ -681,6 +703,7 @@ class TransferFunctionModel:
         numerator = [0.0] * self.nk + values[self.na :]
         return denominator, numerator
 
+    @_equation("EQ-MEAS-DES-071")
     def _series(
         self, theta: Sequence[float], length: int
     ) -> tuple[list[list[float]], list[list[float]]]:
@@ -730,6 +753,7 @@ class TransferFunctionModel:
             n.append(list(zero))
         return m, n
 
+    @_equation("EQ-MEAS-DES-072")
     def _responses(
         self, theta: Sequence[float], omega: float
     ) -> tuple[list[complex], list[complex]]:
@@ -773,6 +797,7 @@ class TransferFunctionModel:
             n.append(0j)
         return m, n
 
+    @_equation("EQ-MEAS-DES-071")
     def information(
         self,
         theta: Sequence[float],
@@ -839,6 +864,7 @@ class TransferFunctionModel:
             for i in range(p)
         )
 
+    @_equation("EQ-MEAS-DES-072")
     def asymptotic_information(
         self,
         theta: Sequence[float],
@@ -914,6 +940,7 @@ class TransferFunctionModel:
                 out[j][i] = value
         return tuple(tuple(row) for row in out)
 
+    @_equation("EQ-MEAS-DES-074")
     def _residual_regressors(
         self, theta: Sequence[float], u: Sequence[float], y: Sequence[float]
     ) -> tuple[list[float], list[list[float]]]:
@@ -979,6 +1006,7 @@ class TransferFunctionModel:
         ]
         return eps, derivatives
 
+    @_equation("EQ-MEAS-DES-074")
     def log_likelihood(
         self,
         theta: Sequence[float],
@@ -1015,6 +1043,8 @@ class TransferFunctionModel:
         log_det = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(horizon))
         return -0.5 * (horizon * _LOG_TWO_PI + log_det + quad)
 
+    @_equation("EQ-MEAS-DES-071")
+    @_equation("EQ-MEAS-DES-074")
     def score(
         self,
         theta: Sequence[float],
@@ -1053,6 +1083,7 @@ class TransferFunctionModel:
             -math.fsum(d[t] * w_eps[t] for t in range(horizon)) for d in derivatives
         )
 
+    @_equation("EQ-MEAS-DES-074")
     def simulate(
         self,
         theta: Sequence[float],
@@ -1093,6 +1124,9 @@ class TransferFunctionModel:
         return u, [p + q for p, q in zip(clean, w, strict=True)]
 
 
+@_equation("EQ-MEAS-DES-071")
+@_equation("EQ-MEAS-DES-072")
+@_equation("EQ-MEAS-DES-073")
 def convergence_gaps(
     model: TransferFunctionModel,
     theta: Sequence[float],
@@ -1141,6 +1175,7 @@ def convergence_gaps(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-075")
 def multisine_frequency_sets(
     grid: Sequence[float], lines: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -1169,6 +1204,11 @@ def multisine_frequency_sets(
     return tuple(itertools.combinations(sorted(grid), lines))
 
 
+@_equation("EQ-MEAS-DES-071")
+@_equation("EQ-MEAS-DES-072")
+@_equation("EQ-MEAS-DES-075")
+@_equation("EQ-MEAS-SRC-021")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def rank_input_spectra(
     model: TransferFunctionModel,
     theta: Sequence[float],

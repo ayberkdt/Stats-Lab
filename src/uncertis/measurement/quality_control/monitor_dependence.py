@@ -27,6 +27,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitors import CusumMonitor, EwmaMonitor
@@ -70,6 +71,7 @@ class FalseAlarmStudy:
     independent_arl: float | None = None
 
     @property
+    @_equation("EQ-MEAS-QC-018")
     def arl_ratio(self) -> float | None:
         """Return restricted mean run length over the independent ARL.
 
@@ -85,6 +87,7 @@ class FalseAlarmStudy:
         return self.restricted_mean_run_length / self.independent_arl
 
 
+@_equation("EQ-MEAS-QC-018")
 def false_alarm_study(
     monitor_factory: Callable[[], CusumMonitor | EwmaMonitor],
     *,

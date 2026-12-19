@@ -18,12 +18,19 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.validation import require_non_negative_integer
 
 COMPOUNDING = ("discrete", "continuous")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _rate(value: object, *, name: str, compounding: str) -> float:
     """Validate a per-period rate for a compounding convention.
 
@@ -51,6 +58,8 @@ def _rate(value: object, *, name: str, compounding: str) -> float:
     return rate
 
 
+@_equation("EQ-COST-DISC-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def discount_factor(
     rate: float, time: float, *, compounding: str = "discrete"
 ) -> float:
@@ -81,6 +90,8 @@ def discount_factor(
     return math.exp(-t * math.log1p(checked))
 
 
+@_equation("EQ-COST-DISC-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def present_value(
     amount: float, rate: float, time: float, *, compounding: str = "discrete"
 ) -> float:
@@ -106,6 +117,8 @@ def present_value(
     return value * discount_factor(rate, time, compounding=compounding)
 
 
+@_equation("EQ-COST-DISC-002")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def net_present_value(
     cash_flows: Iterable[float],
     rate: float,
@@ -152,6 +165,8 @@ def net_present_value(
     )
 
 
+@_equation("EQ-COST-ANN-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def annuity_factor(rate: float, periods: int) -> float:
     """Return the present-worth factor of a uniform end-of-period series.
 
@@ -177,6 +192,8 @@ def annuity_factor(rate: float, periods: int) -> float:
     return -math.expm1(-n * math.log1p(r)) / r
 
 
+@_equation("EQ-COST-ANN-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def capital_recovery_factor(rate: float, periods: int) -> float:
     """Return the factor converting a present amount to an equal annual series.
 
@@ -202,6 +219,9 @@ def capital_recovery_factor(rate: float, periods: int) -> float:
     return 1.0 / annuity_factor(rate, periods)
 
 
+@_equation("EQ-COST-ANN-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 def equivalent_annual_cost(present_cost: float, rate: float, periods: int) -> float:
     """Return the equivalent uniform annual cost of a present cost.
 
@@ -227,6 +247,9 @@ def equivalent_annual_cost(present_cost: float, rate: float, periods: int) -> fl
     return value * capital_recovery_factor(rate, periods)
 
 
+@_equation("EQ-COST-FISHER-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-FISHER-1930", where=None, relation="background")
 def real_rate(nominal: float, inflation: float) -> float:
     """Return the real rate from a nominal rate and inflation (Fisher).
 
@@ -250,6 +273,9 @@ def real_rate(nominal: float, inflation: float) -> float:
     return (n - i) / (1.0 + i)
 
 
+@_equation("EQ-COST-FISHER-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-FISHER-1930", where=None, relation="background")
 def nominal_rate(real: float, inflation: float) -> float:
     """Return the nominal rate from a real rate and inflation (Fisher).
 
@@ -272,6 +298,8 @@ def nominal_rate(real: float, inflation: float) -> float:
     return r + i + r * i
 
 
+@_equation("EQ-COST-DISC-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 def continuous_rate(discrete: float) -> float:
     """Return the continuous rate equivalent to a discrete rate.
 
@@ -291,6 +319,9 @@ def continuous_rate(discrete: float) -> float:
     return math.log1p(_rate(discrete, name="discrete", compounding="discrete"))
 
 
+@_equation("EQ-COST-ESC-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-NASA-CEH-2015", where=None, relation="background")
 def escalate(amount: float, escalation_rate: float, time: float) -> float:
     """Return a base-year amount escalated to a later time.
 

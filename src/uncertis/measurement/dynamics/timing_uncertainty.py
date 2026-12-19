@@ -62,6 +62,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft, idft
 from uncertis.numerics.linalg import Matrix, Vector, as_vector
@@ -127,6 +129,7 @@ class TimingMoments:
     order: int
 
     @property
+    @_equation("EQ-MEAS-SIG-082")
     def variance(self) -> Vector:
         """Return the diagonal of the covariance.
 
@@ -140,6 +143,7 @@ class TimingMoments:
         return tuple(row[i] for i, row in enumerate(self.covariance))
 
 
+@_equation("EQ-MEAS-SIG-082")
 def _check_correlation(correlation: str) -> None:
     """Refuse an unknown correlation structure.
 
@@ -157,6 +161,7 @@ def _check_correlation(correlation: str) -> None:
         raise ValueError("correlation must be 'independent' or 'common'")
 
 
+@_equation("EQ-MEAS-SIG-082")
 def _check_sd(sd: float) -> float:
     """Return a validated non-negative standard deviation.
 
@@ -179,6 +184,7 @@ def _check_sd(sd: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-SIG-083")
 def sinusoid_samples(
     components: Sequence[Sinusoid], times: Sequence[float], order: int = 0
 ) -> Vector:
@@ -222,6 +228,17 @@ def sinusoid_samples(
     )
 
 
+@_equation("EQ-MEAS-SIG-082")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10) and Note",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Addresses Taylor propagation and neglected nonlinear terms; the "
+        "timing-specific bias calculation is local."
+    ),
+)
 def timing_error_moments(
     derivatives: Sequence[Sequence[float]],
     sd: float,
@@ -311,6 +328,17 @@ def timing_error_moments(
     )
 
 
+@_equation("EQ-MEAS-SIG-083")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 5.1.2 is a Taylor-based uncertainty law and does not establish "
+        "this exact Gaussian timing-moment formula."
+    ),
+)
 def sinusoid_timing_moments(
     components: Sequence[Sinusoid],
     times: Sequence[float],
@@ -432,6 +460,7 @@ def sinusoid_timing_moments(
     )
 
 
+@_equation("EQ-MEAS-SIG-083")
 def jitter_amplitude_factor(omega: float, sd: float) -> float:
     """Return the factor ``exp(-omega^2 s^2 / 2)`` on the mean of a sinusoid.
 
@@ -461,6 +490,7 @@ def jitter_amplitude_factor(omega: float, sd: float) -> float:
     return math.exp(-0.5 * w * w * s * s)
 
 
+@_equation("EQ-MEAS-SIG-082")
 def delay_phase_uncertainty(omega: float, sd: float) -> float:
     """Return the first-order phase uncertainty ``omega s`` of a delay error.
 
@@ -487,6 +517,7 @@ def delay_phase_uncertainty(omega: float, sd: float) -> float:
     return abs(require_finite_real(omega, name="omega")) * _check_sd(sd)
 
 
+@_equation("EQ-MEAS-SIG-084")
 def _signed_bins(n: int) -> list[int]:
     """Return the signed frequency index of every discrete Fourier bin.
 
@@ -504,6 +535,7 @@ def _signed_bins(n: int) -> list[int]:
     return [k if k <= n // 2 else k - n for k in range(n)]
 
 
+@_equation("EQ-MEAS-SIG-084")
 def _spectrum(samples: Sequence[float]) -> tuple[list[complex], int]:
     """Return the transform of a real record and refuse Nyquist content.
 
@@ -536,6 +568,8 @@ def _spectrum(samples: Sequence[float]) -> tuple[list[complex], int]:
     return spec, n
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-MEAS-SIG-084")
 def spectral_derivative(samples: Sequence[float], dt: float, order: int = 1) -> Vector:
     """Return the derivative of a periodic band-limited record.
 
@@ -577,6 +611,8 @@ def spectral_derivative(samples: Sequence[float], dt: float, order: int = 1) -> 
     return tuple(v.real for v in idft(scaled))
 
 
+@_equation("EQ-MEAS-SIG-001")
+@_equation("EQ-MEAS-SIG-084")
 def periodic_shift(samples: Sequence[float], shift: float) -> Vector:
     """Return ``x(t_n + shift)`` of a periodic band-limited record, exactly.
 

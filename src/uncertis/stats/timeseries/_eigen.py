@@ -14,7 +14,11 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 
+
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
 def _sign(magnitude: float, sign_source: float) -> float:
     """Return ``|magnitude|`` with the sign of ``sign_source``.
 
@@ -32,6 +36,8 @@ def _sign(magnitude: float, sign_source: float) -> float:
     return abs(magnitude) if sign_source >= 0.0 else -abs(magnitude)
 
 
+@_equation("EQ-TS-VAR-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.4", relation="background")
 def _hessenberg(a: list[list[float]], n: int) -> None:
     """Reduce a 1-based square array to upper Hessenberg form in place.
 
@@ -73,6 +79,8 @@ def _hessenberg(a: list[list[float]], n: int) -> None:
             a[i][j] = 0.0
 
 
+@_equation("EQ-TS-VAR-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 7.4 and 7.5", relation="background")
 def eigenvalues(matrix: Sequence[Sequence[float]]) -> tuple[complex, ...]:
     """Return the eigenvalues of a real square matrix.
 

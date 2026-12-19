@@ -46,6 +46,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse._shared import matvec as _matvec
@@ -81,6 +83,11 @@ _DENSE_LIMIT = 4_000_000
 _RANK_TOLERANCE = 1e-12
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Validate a finite vector of a given length.
 
@@ -99,6 +106,11 @@ def _finite_vector(values: Sequence[float], size: int, name: str) -> Vector:
     return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_lambda(value: object) -> float:
     """Validate ``lambda >= 0``.
 
@@ -114,6 +126,7 @@ def _require_lambda(value: object) -> float:
     return result
 
 
+@_equation("EQ-LINALG-COV-001")
 def _whitening(noise: CovarianceFactor | None, size: int) -> LinearOperator:
     """Return ``W`` as an operator (identity when ``noise`` is ``None``).
 
@@ -154,6 +167,7 @@ class LinearInverseProblem:
     reference: Vector
 
     @classmethod
+    @_equation("EQ-INV-LIN-001")
     def create(
         cls,
         operator: LinearOperator | Sequence[Sequence[float]],
@@ -213,6 +227,7 @@ class LinearInverseProblem:
         return cls(a, y, noise, l_operator, x_ref)
 
     @property
+    @_equation("EQ-INV-LIN-001")
     def shape(self) -> tuple[int, int]:
         """Return ``(m, n)``.
 
@@ -222,6 +237,7 @@ class LinearInverseProblem:
         """
         return self.operator.shape
 
+    @_equation("EQ-LINALG-COV-001")
     def whiten(self, residual: Sequence[float]) -> Vector:
         """Return ``W r``.
 
@@ -233,6 +249,8 @@ class LinearInverseProblem:
             return _finite_vector(residual, self.shape[0], "residual")
         return self.noise.whiten(residual)
 
+    @_equation("EQ-INV-LIN-001")
+    @_equation("EQ-LINALG-OP-002")
     def whitened_operator(self) -> LinearOperator:
         """Return ``W A`` as an operator (``A`` itself when ``Gamma = I``).
 
@@ -244,6 +262,8 @@ class LinearInverseProblem:
             return self.operator
         return ComposedOperator([_whitening(self.noise, self.shape[0]), self.operator])
 
+    @_equation("EQ-INV-LIN-001")
+    @_equation("EQ-LINALG-OP-002")
     def stacked_operator(self, regularization: float) -> LinearOperator:
         """Return ``B = [W A; lambda L]`` (``W A`` alone for ``lambda = 0``).
 
@@ -257,6 +277,7 @@ class LinearInverseProblem:
             return top
         return VStackOperator([top, ScaledOperator(self.penalty, lam)])
 
+    @_equation("EQ-INV-LIN-001")
     def stacked_data(self, regularization: float) -> Vector:
         """Return ``b = [W (y - A x_ref); 0]`` matching :meth:`stacked_operator`.
 
@@ -276,6 +297,7 @@ class LinearInverseProblem:
             return top
         return top + (0.0,) * self.penalty.shape[0]
 
+    @_equation("EQ-INV-LIN-001")
     def misfit(self, estimate: Sequence[float]) -> float:
         """Return the whitened data misfit ``||W (A x - y)||``.
 
@@ -289,6 +311,7 @@ class LinearInverseProblem:
         ]
         return _norm(self.whiten(residual))
 
+    @_equation("EQ-INV-LIN-001")
     def penalty_norm(self, estimate: Sequence[float]) -> float:
         """Return ``||L (x - x_ref)||``.
 
@@ -301,6 +324,7 @@ class LinearInverseProblem:
             self.penalty.matvec([a - b for a, b in zip(x, self.reference, strict=True)])
         )
 
+    @_equation("EQ-INV-LIN-001")
     def objective(self, estimate: Sequence[float], regularization: float) -> float:
         """Return ``Phi(x) = 1/2 ||W (A x - y)||^2 + lambda^2/2 ||L (x - x_ref)||^2``.
 
@@ -313,6 +337,7 @@ class LinearInverseProblem:
         penalty = self.penalty_norm(estimate)
         return 0.5 * misfit * misfit + 0.5 * lam * lam * penalty * penalty
 
+    @_equation("EQ-INV-LIN-001")
     def gradient(self, estimate: Sequence[float], regularization: float) -> Vector:
         """Return ``A'W'W (A x - y) + lambda^2 L'L (x - x_ref)``.
 
@@ -383,6 +408,19 @@ class LinearInverseSolution:
 _METHODS = ("qr", "svd", "lsqr", "lsmr", "cgls")
 
 
+@_equation("EQ-INV-LIN-001")
+@_equation("EQ-INV-REG-001")
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.2 and 2.7.1, Eqs. (2.6)-(2.7), (2.39)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the shifted Tikhonov problem and relates data covariance to "
+        "weighting. The library combines them in one affine solve."
+    ),
+)
+@_source("REF-PAIGE-SAUNDERS-1982", where=None, relation="background")
 def solve_regularized(
     problem: LinearInverseProblem,
     regularization: float,
@@ -572,6 +610,7 @@ class RegularizedFactorization:
     factor_counts: OperatorCounts
     factor: HouseholderQR
 
+    @_equation("EQ-INV-LIN-007")
     def solve(
         self, data: Sequence[float], reference: Sequence[float] | None = None
     ) -> Vector:
@@ -610,6 +649,7 @@ class RegularizedFactorization:
         increment = self.factor.solve(rhs)
         return tuple(a + b for a, b in zip(increment, x_ref, strict=True))
 
+    @_equation("EQ-INV-LIN-007")
     def solve_many(
         self,
         datasets: Sequence[Sequence[float]],
@@ -634,6 +674,18 @@ class RegularizedFactorization:
         return tuple(self.solve(y, reference) for y in datasets)
 
 
+@_equation("EQ-INV-LIN-001")
+@_equation("EQ-INV-LIN-007")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.1.5, Eq. (6.1.20); Section 5.2, Algorithm 5.2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Tikhonov least-squares objective and QR of the combined "
+        "operator. Reusing the stored factor is an implementation choice."
+    ),
+)
 def regularized_factorization(
     problem: LinearInverseProblem,
     regularization: float,
@@ -735,6 +787,7 @@ class LinearEstimatorAnalysis:
     bayesian_covariance: Matrix
     regularization: float
 
+    @_equation("EQ-INV-LIN-002")
     def bias(self, truth: Sequence[float], reference: Sequence[float]) -> Vector:
         """Return the expected error ``E[x] - x_true = (R - I)(x_true - x_ref)``.
 
@@ -760,6 +813,7 @@ class LinearEstimatorAnalysis:
             for i in range(n)
         )
 
+    @_equation("EQ-INV-LIN-002")
     def risk(self, truth: Sequence[float], reference: Sequence[float]) -> float:
         """Return the mean squared error ``tr(M Gamma M') + ||bias||^2``.
 
@@ -772,6 +826,7 @@ class LinearEstimatorAnalysis:
         return math.fsum(self.estimator_covariance[i][i] for i in range(n)) + _dot(b, b)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _upper_inverse(upper: Matrix) -> list[list[float]]:
     """Return ``R^-1`` of an upper-triangular matrix by back substitution.
 
@@ -790,6 +845,27 @@ def _upper_inverse(upper: Matrix) -> list[list[float]]:
     return inverse
 
 
+@_equation("EQ-INV-LIN-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.1.5, Eq. (6.1.20); Section 5.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the regularized least-squares operator. The statistical "
+        "resolution and covariance interpretations need separate support."
+    ),
+)
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7.1, Eq. (2.39); Section 2.9, Eq. (2.62) and following text",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Tikhonov objective and the linear inverse and influence "
+        "operators in GCV. The covariance analysis needs its own support."
+    ),
+)
 def linear_estimator_analysis(
     problem: LinearInverseProblem,
     regularization: float,
@@ -928,6 +1004,7 @@ class ConstrainedSolution:
     constraint_residual: float
 
 
+@_equation("EQ-LINALG-COV-001")
 def _dense_whitened(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -953,6 +1030,7 @@ def _dense_whitened(
     return wa, list(noise.whiten(y)), m, n
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
     """Return a dense transpose-vector product.
 
@@ -967,6 +1045,18 @@ def _rmatvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list
     ]
 
 
+@_equation("EQ-INV-LIN-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.2, Algorithm 6.2.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the null-space solution of equality-constrained least squares "
+        "after orthogonal factorization."
+    ),
+)
+@_source("REF-LAWSON-HANSON-1995", where=None, relation="background")
 def equality_constrained_least_squares(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1093,6 +1183,8 @@ def equality_constrained_least_squares(
     )
 
 
+@_equation("EQ-INV-LIN-004")
+@_source("REF-LAWSON-HANSON-1995", where="Chapter 23", relation="background")
 def nonnegative_least_squares(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1233,6 +1325,19 @@ def nonnegative_least_squares(
     )
 
 
+@_equation("EQ-INV-LIN-001")
+@_equation("EQ-INV-LIN-005")
+@_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 16.7, Eqs. (16.68)-(16.69), Algorithm 16.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives projection and descent for bound-constrained quadratic programs, "
+        "which cover the linear least-squares box objective."
+    ),
+)
 def bounded_least_squares(
     problem: LinearInverseProblem,
     lower: Sequence[float],
@@ -1386,6 +1491,9 @@ class TotalLeastSquaresSolution:
     correction_norm: float
 
 
+@_equation("EQ-INV-LIN-006")
+@_source("REF-GOLUB-VANLOAN-1980", where=None, relation="background")
+@_source("REF-VAN-HUFFEL-VANDEWALLE-1991", where=None, relation="background")
 def total_least_squares(
     matrix: Sequence[Sequence[float]],
     data: Sequence[float],

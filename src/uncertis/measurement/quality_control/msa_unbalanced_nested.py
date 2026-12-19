@@ -31,6 +31,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
 from uncertis.numerics.linalg import inverse_spd
@@ -53,6 +55,7 @@ _TOL = 1e-11
 Layout = list[list[list[float]]]
 
 
+@_equation("EQ-MEAS-MSA-042")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -75,6 +78,7 @@ def _level(level: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-MSA-040")
 def _layout(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
 ) -> tuple[Layout, int]:
@@ -126,6 +130,7 @@ def _layout(
     return groups, (3 if three else 2)
 
 
+@_equation("EQ-MEAS-MSA-040")
 def _names(stages: int) -> tuple[str, ...]:
     """Return the component names from the top stage down.
 
@@ -151,6 +156,7 @@ def _names(stages: int) -> tuple[str, ...]:
     )
 
 
+@_equation("EQ-MEAS-MSA-040")
 def _abc(variances: Sequence[float], stages: int) -> tuple[float, float, float]:
     """Map the ordered variances to ``(a, b, g)`` of the closed form.
 
@@ -175,6 +181,8 @@ def _abc(variances: Sequence[float], stages: int) -> tuple[float, float, float]:
     return variances[2], variances[1], variances[0]
 
 
+@_equation("EQ-MEAS-MSA-040")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_restricted_loglik(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -212,6 +220,7 @@ def nested_restricted_loglik(
     return _loglik(groups, _check_variances(variances, stages), stages)
 
 
+@_equation("EQ-MEAS-MSA-040")
 def _check_variances(variances: Sequence[float], stages: int) -> list[float]:
     """Validate the variance vector of a layout.
 
@@ -238,6 +247,8 @@ def _check_variances(variances: Sequence[float], stages: int) -> list[float]:
     return v
 
 
+@_equation("EQ-MEAS-MSA-040")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _loglik(groups: Layout, variances: Sequence[float], stages: int) -> float:
     """Evaluate the closed-form restricted log-likelihood.
 
@@ -288,6 +299,7 @@ def _loglik(groups: Layout, variances: Sequence[float], stages: int) -> float:
     )
 
 
+@_equation("EQ-MEAS-MSA-041")
 def _units(cells: list[list[float]], stages: int) -> list[list[list[int]]]:
     """Return the index sets (units) of every component inside one group.
 
@@ -314,6 +326,7 @@ def _units(cells: list[list[float]], stages: int) -> list[list[list[int]]]:
     return [[list(range(pos))], cell_units, singles]
 
 
+@_equation("EQ-MEAS-MSA-041")
 def _group_blocks(
     cells: list[list[float]], variances: Sequence[float], stages: int
 ) -> tuple[list[list[list[int]]], list[list[float]], list[float]]:
@@ -350,6 +363,8 @@ def _group_blocks(
     return units, [list(row) for row in inv], flat
 
 
+@_equation("EQ-MEAS-MSA-041")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_score_information(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -385,6 +400,8 @@ def nested_score_information(
     return _score_information(groups, _check_variances(variances, stages), stages)
 
 
+@_equation("EQ-MEAS-MSA-041")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _score_information(
     groups: Layout, variances: Sequence[float], stages: int
 ) -> tuple[list[float], list[list[float]]]:
@@ -508,6 +525,7 @@ class NestedRemlFit:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-040")
 def _start(groups: Layout, stages: int) -> list[float]:
     """Return starting variances from the pooled within-cell variance.
 
@@ -540,6 +558,8 @@ def _start(groups: Layout, stages: int) -> list[float]:
     return [rest] * (stages - 1) + [e0]
 
 
+@_equation("EQ-MEAS-MSA-041")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def _solve_free(
     groups: Layout, stages: int, var: list[float], free: list[int], scale: float
 ) -> tuple[list[float], int, bool, bool]:
@@ -611,6 +631,10 @@ def _solve_free(
     return var, _MAX_ITER, False, hit
 
 
+@_equation("EQ-MEAS-MSA-040")
+@_equation("EQ-MEAS-MSA-041")
+@_equation("EQ-MEAS-MSA-042")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def fit_nested_reml(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     *,
@@ -780,6 +804,8 @@ class NestedRemlStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-042")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def nested_reml_study(
     sizes: Sequence[Sequence[int]] | Sequence[int],
     variances: Sequence[float],

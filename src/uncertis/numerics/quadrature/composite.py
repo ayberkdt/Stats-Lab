@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -36,6 +38,7 @@ class QuadratureResult:
     upper: float
     intervals: int
 
+    @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate numerical result metadata.
 
@@ -71,6 +74,8 @@ class QuadratureResult:
         object.__setattr__(self, "intervals", intervals)
 
 
+@_equation("EQ-NUM-TRAP-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 def composite_trapezoid(
     function: Callable[[float], float],
     lower: float,
@@ -122,6 +127,8 @@ def composite_trapezoid(
     )
 
 
+@_equation("EQ-NUM-SIMP-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
 def composite_simpson(
     function: Callable[[float], float],
     lower: float,
@@ -177,6 +184,7 @@ def composite_simpson(
     )
 
 
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _quadrature_inputs(
     function: Callable[[float], float],
     lower: float,
@@ -214,6 +222,7 @@ def _quadrature_inputs(
     return checked_lower, checked_upper, checked_intervals
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _evaluate(
     function: Callable[[float], float], point: float, *, index: int
 ) -> float:

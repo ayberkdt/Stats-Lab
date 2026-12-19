@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.numerics.linalg import Matrix, as_matrix
 from uncertis.stats.processes.ctmc import BoundedValue, ContinuousTimeMarkovChain
@@ -72,6 +74,11 @@ class MissionPhase:
     continuous: bool = True
     failure_states: tuple[State, ...] = field(init=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the phase definition.
 
@@ -140,6 +147,7 @@ class MarkovPhasedMissionResult:
     final_distribution: tuple[float, ...]
 
     @property
+    @_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
     def mission_failure(self) -> float:
         """Return ``1 - mission_success``.
 
@@ -150,6 +158,8 @@ class MarkovPhasedMissionResult:
         return 1.0 - self.mission_success
 
 
+@_equation("EQ-SYS-MKPM-001")
+@_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
 def _mapping_matrix(
     mapping: object,
     previous: ContinuousTimeMarkovChain,
@@ -241,6 +251,11 @@ class MarkovPhasedMission:
     initial: object
     _mappings: tuple[Matrix | None, ...] = field(init=False, repr=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the phases and precompute the phase-change matrices.
 
@@ -275,6 +290,9 @@ class MarkovPhasedMission:
         object.__setattr__(self, "initial", start)
         object.__setattr__(self, "_mappings", tuple(mappings))
 
+    @_equation("EQ-SYS-MKPM-001")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
     def solve(self, tolerance: float = 1e-12) -> MarkovPhasedMissionResult:
         """Return the mission success probability and per-phase reliabilities.
 
@@ -342,6 +360,8 @@ class MarkovPhasedMission:
             tuple(vector),
         )
 
+    @_equation("EQ-SYS-MKPM-001")
+    @_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
     def success_probability(self, tolerance: float = 1e-12) -> BoundedValue:
         """Return the mission success probability with its error bound.
 
@@ -386,6 +406,10 @@ class DiscreteMissionOutcome:
     expected_steps: float
 
 
+@_equation("EQ-PROC-MC-005")
+@_equation("EQ-SYS-MKPM-002")
+@_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
+@_source("REF-NORRIS-1997", where="Section 1.3", relation="background")
 def discrete_mission_outcome(
     markov_chain: MarkovChain,
     start: int | str,
@@ -478,6 +502,11 @@ class MissionStage:
     abort: float = 0.0
     failure: float | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the stage probabilities.
 
@@ -541,6 +570,11 @@ class MissionStageModel:
 
     stages: tuple[MissionStage, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the stages.
 
@@ -563,6 +597,8 @@ class MissionStageModel:
             raise ValueError("stage names must be distinct")
         object.__setattr__(self, "stages", stages)
 
+    @_equation("EQ-SYS-MKPM-002")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     def chain(self) -> MarkovChain:
         """Return the discrete-time chain of the mission.
 
@@ -590,6 +626,8 @@ class MissionStageModel:
         labels = (*(stage.name for stage in self.stages), *self.OUTCOMES)
         return MarkovChain(tuple(tuple(row) for row in rows), labels)
 
+    @_equation("EQ-SYS-MKPM-002")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     def outcome(self) -> DiscreteMissionOutcome:
         """Return the mission outcome starting at the first stage.
 

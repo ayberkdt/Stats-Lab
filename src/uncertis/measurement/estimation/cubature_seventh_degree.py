@@ -73,6 +73,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.unscented_smoother import _matrix, _moments
 from uncertis.numerics.linalg import cholesky_semidefinite
@@ -127,6 +128,7 @@ class Cubature7Moments:
     cross_covariance: Matrix
 
 
+@_equation("EQ-MEAS-FUS-090")
 def _axis_orbits(
     n: int, wb: Fraction, wc: Fraction, b: Fraction, c: Fraction
 ) -> tuple[float, float, float, float]:
@@ -171,6 +173,7 @@ def _axis_orbits(
     return math.sqrt(big), float(u_big) / 2.0, math.sqrt(small), float(u_small) / 2.0
 
 
+@_equation("EQ-MEAS-FUS-090")
 @cache
 def seventh_degree_rule(dimension: int) -> SeventhDegreeRule:
     """Return the degree-seven rule for the standard normal in ``n`` dimensions.
@@ -234,6 +237,7 @@ def seventh_degree_rule(dimension: int) -> SeventhDegreeRule:
     return SeventhDegreeRule(tuple(points), tuple(weights))
 
 
+@_equation("EQ-MEAS-FUS-090")
 def _place(mean: Vector, covariance: Matrix, rule: SeventhDegreeRule) -> list[Vector]:
     """Return the points ``m + sqrt(P) xi`` of the rule.
 
@@ -263,6 +267,7 @@ def _place(mean: Vector, covariance: Matrix, rule: SeventhDegreeRule) -> list[Ve
     ]
 
 
+@_equation("EQ-MEAS-FUS-091")
 def _checked(
     mean: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> tuple[Vector, Matrix]:
@@ -289,6 +294,7 @@ def _checked(
     return m, p
 
 
+@_equation("EQ-MEAS-FUS-090")
 def cubature7_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -328,6 +334,9 @@ def cubature7_expectation(
     )
 
 
+@_equation("EQ-MEAS-FUS-053")
+@_equation("EQ-MEAS-FUS-090")
+@_equation("EQ-MEAS-FUS-091")
 def cubature7_transform(
     f: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

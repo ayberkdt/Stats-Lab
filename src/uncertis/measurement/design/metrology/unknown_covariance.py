@@ -81,6 +81,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -122,6 +124,7 @@ _LOG_2PI = math.log(2.0 * math.pi)
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-110")
 def _run_points(design: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:
     """Return the run points of a design as tuples of floats.
 
@@ -140,6 +143,7 @@ def _run_points(design: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:
     return tuple(points)
 
 
+@_equation("EQ-MEAS-DES-110")
 def _spd(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Return a symmetric positive-definite square matrix.
 
@@ -176,6 +180,7 @@ class _Setup:
     dof: float
 
 
+@_equation("EQ-MEAS-DES-110")
 def _setup(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -209,6 +214,7 @@ def _setup(
     return _Setup(rows, variances, prior, psi, nu)
 
 
+@_equation("EQ-MEAS-DES-110")
 def _lgamma_d(value: float, responses: int) -> float:
     """Return the multivariate log-gamma function ``ln Gamma_d(value)``.
 
@@ -219,6 +225,7 @@ def _lgamma_d(value: float, responses: int) -> float:
     return multivariate_log_gamma(value, responses)
 
 
+@_equation("EQ-MEAS-DES-111")
 def _digamma_sum(dof: float, responses: int, extra: float) -> float:
     """Return ``D(nu; m) = sum_i [psi((nu - i + m) / 2) - psi((nu - i) / 2)]``.
 
@@ -236,6 +243,7 @@ def _digamma_sum(dof: float, responses: int, extra: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-DES-111")
 def _matrix_t_entropy_core(dof: float, runs: int, responses: int) -> float:
     """Return the entropy of ``MT(0, I, I, nu)`` without its scale terms.
 
@@ -260,6 +268,9 @@ def _matrix_t_entropy_core(dof: float, runs: int, responses: int) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-110")
+@_source("REF-ANDERSON-2003", where=None, relation="background")
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def matrix_t_log_density(
     value: Sequence[Sequence[float]],
     mean: Sequence[Sequence[float]],
@@ -330,6 +341,7 @@ def matrix_t_log_density(
     )
 
 
+@_equation("EQ-MEAS-DES-110")
 def _forward_columns(lower: Matrix, rhs: Matrix) -> Matrix:
     """Return ``L^-1 Z`` for a lower-triangular ``L`` by forward substitution.
 
@@ -385,6 +397,33 @@ class WishartNoiseGain:
     dof: float
 
 
+@_equation("EQ-MEAS-DES-111")
+@_source("REF-ANDERSON-2003", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information objective. The log determinant and digamma "
+        "identities for an unknown noise covariance are not established by this "
+        "passage."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 3, Definition 2 and Eq. (11); Section 6, p. 100 (1959 Russian "
+        "translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the entropy identity and the known-covariance Gaussian "
+        "comparison. Unknown Wishart covariance, its integrated gains and "
+        "excess are derived separately."
+    ),
+)
 def wishart_noise_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -458,6 +497,18 @@ def wishart_noise_information_gain(
     )
 
 
+@_equation("EQ-MEAS-DES-112")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The Gaussian example assumes known noise covariance and supplies no "
+        "Wishart mixing, large-degrees-of-freedom expansion, or leading "
+        "coefficient."
+    ),
+)
 def wishart_excess_leading_term(
     runs: int, parameters: int, responses: int, dof: float
 ) -> float:
@@ -533,6 +584,7 @@ class WishartGainEstimate:
     conditional_standard_error: float
 
 
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def _bartlett(generator: random.Random, size: int, dof: float) -> Matrix:
     """Return the lower Bartlett factor ``A`` of ``Wishart_size(I, dof)``.
 
@@ -549,6 +601,7 @@ def _bartlett(generator: random.Random, size: int, dof: float) -> Matrix:
     return tuple(rows)
 
 
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def _lower_product(left: Matrix, right: Matrix) -> Matrix:
     """Return the product of two lower-triangular matrices.
 
@@ -568,6 +621,7 @@ def _lower_product(left: Matrix, right: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-113")
 def _precision_factor(generator: random.Random, base: Matrix, dof: float) -> Matrix:
     """Return the lower factor ``G`` of a precision ``G G' = Sigma^-1``.
 
@@ -582,6 +636,7 @@ def _precision_factor(generator: random.Random, base: Matrix, dof: float) -> Mat
     return _lower_product(base, _bartlett(generator, len(base), dof))
 
 
+@_equation("EQ-MEAS-DES-113")
 def _row_solve(gm: Matrix, row: Sequence[float]) -> Vector:
     """Return ``x`` with ``x G = row`` for a lower-triangular ``G``.
 
@@ -597,6 +652,7 @@ def _row_solve(gm: Matrix, row: Sequence[float]) -> Vector:
     return tuple(x)
 
 
+@_equation("EQ-MEAS-DES-113")
 def _gaussian_log_density(
     white: Matrix, gm: Matrix, half_log_r: float, runs: int
 ) -> float:
@@ -623,6 +679,7 @@ def _gaussian_log_density(
     )
 
 
+@_equation("EQ-MEAS-DES-113")
 def _sizes(outer: int, inner: int) -> tuple[int, int]:
     """Validate the numbers of outer and inner draws.
 
@@ -637,6 +694,7 @@ def _sizes(outer: int, inner: int) -> tuple[int, int]:
     return n_out, n_in
 
 
+@_equation("EQ-MEAS-DES-113")
 def _summary(
     terms: Sequence[float], conditional: Sequence[float], n_in: int
 ) -> WishartGainEstimate:
@@ -661,6 +719,7 @@ def _summary(
     )
 
 
+@_equation("EQ-MEAS-DES-113")
 def _mean_rows(factors: Matrix, x: Matrix) -> Matrix:
     """Return ``F L X`` for the rows ``F L`` and the ``p`` by ``d`` matrix ``X``.
 
@@ -676,6 +735,20 @@ def _mean_rows(factors: Matrix, x: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-113")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying expected posterior-to-prior relative entropy. "
+        "Wishart conditioning and the nested estimator are outside this "
+        "equation."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
+@_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
 def nested_wishart_noise_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -779,6 +852,7 @@ def nested_wishart_noise_gain(
     return _summary(terms, conditional_terms, n_in)
 
 
+@_equation("EQ-MEAS-DES-110")
 def _conditional_log_density(white: Matrix, s: _Setup, post: Matrix) -> float:
     """Return ``ln p(Y | B)``, the matrix-t log density of the data given ``B``.
 
@@ -813,6 +887,19 @@ def _conditional_log_density(white: Matrix, s: _Setup, post: Matrix) -> float:
     )
 
 
+@_equation("EQ-MEAS-DES-114")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying expected information objective. The independent "
+        "prior for regression coefficients and noise covariance needs a "
+        "separate source."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def independent_prior_noise_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,

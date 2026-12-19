@@ -18,6 +18,8 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import AutodiffUnsupportedError, Dual
@@ -79,6 +81,8 @@ class ModelLimitState:
     failure: FailureSide = "above"
     name: str = ""
 
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the model, quantity, threshold, and failure side.
 
@@ -104,6 +108,7 @@ class ModelLimitState:
         object.__setattr__(self, "threshold", threshold)
 
     @property
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def label(self) -> str:
         """Return the explicit name or a generated description of failure.
 
@@ -117,6 +122,7 @@ class ModelLimitState:
         return f"{self.quantity} {relation} {self.threshold:g}"
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def dimension(self) -> int:
         """Return the number of random inputs of the underlying model.
 
@@ -127,6 +133,7 @@ class ModelLimitState:
         return self.model.dimension
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def input_names(self) -> tuple[str, ...]:
         """Return input names in model order.
 
@@ -136,6 +143,8 @@ class ModelLimitState:
         """
         return self.model.inputs.names
 
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def margin(self, output: float) -> float:
         """Convert a quantity value ``y`` into the limit-state value ``g``.
 
@@ -160,6 +169,8 @@ class ModelLimitState:
             return self.threshold - value
         return value - self.threshold
 
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def output_from_margin(self, margin: float) -> float:
         """Invert :meth:`margin`: recover ``y`` from a limit-state value ``g``.
 
@@ -180,6 +191,8 @@ class ModelLimitState:
             return self.threshold - margin
         return margin + self.threshold
 
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def margin_from_outputs(self, outputs: Mapping[str, float]) -> float:
         """Return ``g`` from an already evaluated model output mapping.
 
@@ -198,6 +211,9 @@ class ModelLimitState:
         """
         return self.margin(outputs[self.quantity])
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def physical(self, x: Sequence[float]) -> float:
         """Evaluate ``g(x)`` at one physical input vector (one model call).
 
@@ -216,6 +232,10 @@ class ModelLimitState:
         """
         return self.margin_from_outputs(self.model.evaluate(x))
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-REL-MLS-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def standard(self, u: Sequence[float]) -> float:
         """Evaluate ``G(u) = g(T^-1(u))`` in standard-normal space.
 
@@ -234,6 +254,8 @@ class ModelLimitState:
         """
         return self.physical(self.model.inputs.from_standard_normal(u))
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def failed(self, x: Sequence[float]) -> bool:
         """Return whether a physical input lies in the closed failure domain.
 
@@ -252,6 +274,7 @@ class ModelLimitState:
         """
         return self.physical(x) <= 0.0
 
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def with_threshold(self, threshold: float) -> ModelLimitState:
         """Return the same limit state with a different threshold.
 
@@ -333,6 +356,11 @@ class FORMResult:
     minimum_check: str = "not_checked"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_limit_state(limit_state: object) -> ModelLimitState:
     """Return the argument when it is a :class:`ModelLimitState`.
 
@@ -345,6 +373,11 @@ def _require_limit_state(limit_state: object) -> ModelLimitState:
     return limit_state
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive_int(value: object, name: str) -> int:
     """Validate a strictly positive integer option.
 
@@ -357,6 +390,8 @@ def _require_positive_int(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-OPT-FD-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _gradient_at(
     limit_state: ModelLimitState,
     point: Vector,
@@ -380,6 +415,9 @@ def _gradient_at(
     return values
 
 
+@_equation("EQ-REL-FORM-AD-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def _dual_standard_gradient(
     limit_state: ModelLimitState, point: Vector
 ) -> tuple[float, Vector]:
@@ -482,6 +520,11 @@ class _LimitStateGradient:
         "state",
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self, state: ModelLimitState, option: GradientOption, relative_step: float
     ) -> None:
@@ -516,6 +559,8 @@ class _LimitStateGradient:
             "finite-difference" if option == "finite-difference" else "autodiff"
         )
 
+    @_equation("EQ-OPT-FD-001")
+    @_equation("EQ-REL-FORM-AD-001")
     def __call__(self, point: Vector) -> Vector:
         """Return ``grad G(point)``.
 
@@ -550,6 +595,8 @@ class _LimitStateGradient:
         return values
 
 
+@_equation("EQ-REL-FORM-002")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 def correlated_importance(limit_state: ModelLimitState, alpha: Vector) -> Vector:
     """Return Der Kiureghian's importance vector for correlated Nataf inputs.
 
@@ -589,6 +636,10 @@ def correlated_importance(limit_state: ModelLimitState, alpha: Vector) -> Vector
 HLRFState = tuple[Vector, float, Vector, int, bool, str]
 
 
+@_equation("EQ-REL-HLRF-001")
+@_equation("EQ-REL-HLRF-002")
+@_source("REF-RACKWITZ-FIESSLER-1978", where=None, relation="background")
+@_source("REF-ZHANG-DERKIUREGHIAN-1995", where=None, relation="background")
 def _hlrf_iterate(
     function: Callable[[Vector], float],
     start: Vector,
@@ -677,6 +728,25 @@ def _hlrf_iterate(
     return u, value, grad, iterations, converged, message
 
 
+@_equation("EQ-REL-FORM-002")
+@_equation("EQ-REL-FORM-AD-001")
+@_equation("EQ-REL-HLRF-001")
+@_equation("EQ-REL-HLRF-002")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4, pp. 34-36",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the optional forward differentiation used for the limit-state "
+        "gradient. The reliability design-point iteration and line search are "
+        "separately sourced."
+    ),
+)
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-RACKWITZ-FIESSLER-1978", where=None, relation="background")
+@_source("REF-ZHANG-DERKIUREGHIAN-1995", where=None, relation="background")
 def form_hlrf(
     limit_state: ModelLimitState,
     *,
@@ -806,6 +876,8 @@ def form_hlrf(
     )
 
 
+@_source("REF-BREITUNG-1984", where=None, relation="background")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 def _distance_minimum_refuted(
     state: ModelLimitState, u: Vector, value: float, grad: Vector
 ) -> bool:
@@ -837,6 +909,8 @@ def _distance_minimum_refuted(
     return False
 
 
+@_equation("EQ-REL-FORM-002")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 def _form_result(
     state: ModelLimitState,
     search: HLRFState,
@@ -903,6 +977,8 @@ class SORMResult:
     evaluations: int
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def breitung_beta(self) -> float:
         """Return the generalized index ``-Phi^-1`` of Breitung's estimate.
 
@@ -916,6 +992,8 @@ class SORMResult:
         return generalized_reliability_index(self.breitung_probability)
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def hohenbichler_rackwitz_beta(self) -> float:
         """Return the generalized index of the Hohenbichler-Rackwitz estimate.
 
@@ -929,6 +1007,8 @@ class SORMResult:
         return generalized_reliability_index(self.hohenbichler_rackwitz_probability)
 
 
+@_equation("EQ-REL-BETA-001")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def generalized_reliability_index(probability: float) -> float:
     """Return the equivalent index ``beta = -Phi^-1(p)`` of a probability.
 
@@ -958,6 +1038,10 @@ def generalized_reliability_index(probability: float) -> float:
     return -standard_normal_quantile(value)
 
 
+@_equation("EQ-REL-SORM-002")
+@_equation("EQ-REL-SORM-003")
+@_source("REF-BREITUNG-1984", where=None, relation="background")
+@_source("REF-HOHENBICHLER-RACKWITZ-1988", where=None, relation="background")
 def second_order_probabilities(
     beta: float, curvatures: Sequence[float]
 ) -> tuple[float, float]:
@@ -1014,6 +1098,7 @@ def second_order_probabilities(
     return breitung, improved
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _rotation_with_last_row(alpha: Vector) -> Matrix:
     """Return an orthonormal matrix whose last row is ``alpha``.
 
@@ -1040,6 +1125,9 @@ def _rotation_with_last_row(alpha: Vector) -> Matrix:
     return tuple(basis[1:]) + (basis[0],)
 
 
+@_equation("EQ-REL-SORM-001")
+@_source("REF-BREITUNG-1984", where=None, relation="background")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 def principal_curvatures(gradient: Vector, hessian: Matrix) -> Vector:
     """Return principal curvatures of ``G = 0`` from its gradient and Hessian.
 
@@ -1084,6 +1172,12 @@ def principal_curvatures(gradient: Vector, hessian: Matrix) -> Vector:
     return values
 
 
+@_equation("EQ-REL-SORM-001")
+@_equation("EQ-REL-SORM-002")
+@_equation("EQ-REL-SORM-003")
+@_source("REF-BREITUNG-1984", where=None, relation="background")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_source("REF-HOHENBICHLER-RACKWITZ-1988", where=None, relation="background")
 def sorm(
     limit_state: ModelLimitState,
     *,
@@ -1174,6 +1268,9 @@ class InverseFORMResult:
     converged: bool
 
 
+@_equation("EQ-REL-INV-001")
+@_source("REF-DERKIUREGHIAN-ZHANG-LI-1994", where=None, relation="background")
+@_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
 def inverse_form(
     limit_state: ModelLimitState,
     target_beta: float,
@@ -1277,6 +1374,10 @@ class DesignParameterResult:
     converged: bool
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-REL-RBDO-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-TU-CHOI-PARK-1999", where=None, relation="background")
 def design_for_target_beta(
     limit_state: ModelLimitState,
     parameter: str,

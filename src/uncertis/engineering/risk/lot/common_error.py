@@ -105,6 +105,8 @@ from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
 from uncertis.engineering.risk.conformity.nonnormal import MeasurementErrorLaw
@@ -168,6 +170,8 @@ class CommonErrorLotRisks:
     halving_difference: float
 
 
+@_equation("EQ-MEAS-CONF-020")
+@_equation("EQ-MEAS-CONF-122")
 def _scale(law: MeasurementErrorLaw) -> float:
     """Return the smallest length on which the law's distribution varies.
 
@@ -196,6 +200,7 @@ def _scale(law: MeasurementErrorLaw) -> float:
     return law.sd
 
 
+@_equation("EQ-MEAS-CONF-122")
 def _tail_radius(law: MeasurementErrorLaw) -> float:
     """Return a radius outside which the law has at most ``_TAIL`` of its mass.
 
@@ -229,6 +234,7 @@ def _tail_radius(law: MeasurementErrorLaw) -> float:
     return hi
 
 
+@_equation("EQ-MEAS-CONF-122")
 def _common_grid(
     law: MeasurementErrorLaw,
     cuts: list[float],
@@ -276,6 +282,9 @@ def _common_grid(
     return nodes, [w * law.pdf(v) for v, w in zip(nodes, weights, strict=True)], mass
 
 
+@_equation("EQ-MEAS-CONF-120")
+@_equation("EQ-MEAS-CONF-121")
+@_equation("EQ-MEAS-CONF-122")
 def _lot_sums(
     items: int,
     mu: float,
@@ -421,6 +430,19 @@ def _lot_sums(
     return p_acc, p_conf, p_joint, len(commons), len(factors), item_nodes, tail_mass
 
 
+@_equation("EQ-MEAS-CONF-120")
+@_equation("EQ-MEAS-CONF-121")
+@_equation("EQ-MEAS-CONF-122")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The false-accept and false-reject event integrals are generalized to a "
+        "lot with shared error."
+    ),
+)
 def lot_risks_common_error(
     items: int,
     process_mean: float,

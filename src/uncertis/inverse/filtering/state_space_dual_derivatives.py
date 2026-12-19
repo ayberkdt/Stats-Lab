@@ -39,6 +39,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics import Dual
 from uncertis.numerics.linalg import as_vector
 
@@ -51,6 +53,7 @@ MatrixFunction = Callable[[Sequence[float]], Sequence[Sequence[float]]]
 VectorFunction = Callable[[Sequence[float]], Sequence[float]]
 
 
+@_equation("EQ-FILT-KF-006")
 def _seeds(theta: Sequence[float], count: int) -> list[Dual]:
     """Return the parameters as duals with one unit direction each.
 
@@ -77,6 +80,7 @@ def _seeds(theta: Sequence[float], count: int) -> list[Dual]:
     ]
 
 
+@_equation("EQ-FILT-KF-006")
 def _tangent(entry: object, count: int, name: str) -> tuple[float, ...]:
     """Return the ``p`` partial derivatives of one entry.
 
@@ -118,6 +122,17 @@ def _tangent(entry: object, count: int, name: str) -> tuple[float, ...]:
     return (0.0,) * count
 
 
+@_equation("EQ-FILT-KF-006")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and pp. 35-37",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives forward tangent propagation for vector-valued output, applied to "
+        "the individual matrix entries."
+    ),
+)
 def dual_matrix_derivatives(
     function: MatrixFunction, n_parameters: int
 ) -> Callable[[Sequence[float]], tuple[tuple[tuple[float, ...], ...], ...]]:
@@ -193,6 +208,17 @@ def dual_matrix_derivatives(
     return derivatives
 
 
+@_equation("EQ-FILT-KF-006")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and pp. 35-37",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives forward propagation of a seed through a vector-valued output to "
+        "compute its derivative."
+    ),
+)
 def dual_vector_derivatives(
     function: VectorFunction, n_parameters: int
 ) -> Callable[[Sequence[float]], tuple[tuple[float, ...], ...]]:

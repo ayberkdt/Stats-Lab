@@ -37,6 +37,8 @@ import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
@@ -75,6 +77,8 @@ class KernelSobolResult:
     sample_size: int
     evaluations: int
 
+    @_equation("EQ-SENS-KERNEL-001")
+    @_source("REF-DA-VEIGA-2021", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> kernel index``.
 
@@ -84,6 +88,8 @@ class KernelSobolResult:
         """
         return dict(zip(self.input_names, self.indices, strict=True))
 
+    @_equation("EQ-SENS-KERNEL-001")
+    @_source("REF-DA-VEIGA-2021", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names by decreasing kernel index.
 
@@ -95,6 +101,8 @@ class KernelSobolResult:
         return tuple(self.input_names[i] for i in order)
 
 
+@_equation("EQ-SENS-KERNEL-001")
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
 def _gaussian_kernel(bandwidth: float) -> Kernel:
     """Return ``k(y, y') = exp(-(y - y')^2 / (2 h^2))``.
 
@@ -116,6 +124,8 @@ def _gaussian_kernel(bandwidth: float) -> Kernel:
     return kernel
 
 
+@_equation("EQ-SENS-KERNEL-001")
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
 def _linear_kernel(first: float, second: float) -> float:
     """Return the linear kernel ``k(y, y') = y y'``.
 
@@ -126,6 +136,9 @@ def _linear_kernel(first: float, second: float) -> float:
     return first * second
 
 
+@_equation("EQ-SENS-KERNEL-002")
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def _pair_index(
     kernel: Kernel, base: Sequence[float], frozen: Sequence[float]
 ) -> float:
@@ -161,6 +174,8 @@ def _pair_index(
     return (paired - independent) / denominator
 
 
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 def _resolve_kernel(
     kernel: str | Kernel, bandwidth: str | float, reference: Sequence[float]
 ) -> tuple[Kernel, str, float]:
@@ -195,6 +210,10 @@ def _resolve_kernel(
     return _gaussian_kernel(h), "gaussian", h
 
 
+@_equation("EQ-SENS-KERNEL-001")
+@_equation("EQ-SENS-KERNEL-002")
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def kernel_sobol_indices(
     model: Callable[[tuple[float, ...]], float],
     sample_a: Iterable[Sequence[object]],
@@ -272,6 +291,21 @@ def kernel_sobol_indices(
     return KernelSobolResult(labels, tuple(indices), label, h, n, n * (dimension + 1))
 
 
+@_equation("EQ-SAMP-INV-001")
+@_equation("EQ-SENS-KERNEL-001")
+@_equation("EQ-SENS-KERNEL-002")
+@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, matrices A, B and AB, pp. 260-262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies the product-input pick-freeze sampling construction reused by "
+        "the kernel routine. The kernel dependence statistic is from another "
+        "source."
+    ),
+)
 def model_kernel_sobol_indices(
     model: ProbabilisticModel,
     quantity: str,

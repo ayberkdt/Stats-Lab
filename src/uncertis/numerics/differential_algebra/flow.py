@@ -63,6 +63,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.differential_algebra.maps import TaylorMap, taylor_expand
 from uncertis.numerics.differential_algebra.monomials import (
     DEFAULT_MAX_COEFFICIENTS,
@@ -123,6 +125,7 @@ class FlowExpansion:
     rhs_evaluations: int
 
     @property
+    @_equation("EQ-DA-FLOW-001")
     def steps(self) -> int:
         """Return the number of steps of the mesh.
 
@@ -133,6 +136,7 @@ class FlowExpansion:
         return len(self.times) - 1
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def order(self) -> int:
         """Return the truncation order of the expansion.
 
@@ -143,6 +147,7 @@ class FlowExpansion:
         return self.map.order
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def coefficient_count(self) -> int:
         """Return the number of coefficients each component can hold.
 
@@ -153,6 +158,7 @@ class FlowExpansion:
         return self.map.basis.size
 
     @property
+    @_equation("EQ-DA-FLOW-001")
     def final_state(self) -> tuple[Coefficient, ...]:
         """Return the final state of the reference trajectory.
 
@@ -162,6 +168,8 @@ class FlowExpansion:
         """
         return self.map.image
 
+    @_equation("EQ-DA-STT-001")
+    @_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
     def state_transition_matrix(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return ``d y_i(t_N) / d y_j(t_0)`` of the discrete flow.
 
@@ -181,6 +189,8 @@ class FlowExpansion:
         n = self.state_dimension
         return tuple(tuple(row[:n]) for row in self.map.jacobian())
 
+    @_equation("EQ-DA-STT-001")
+    @_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
     def parameter_sensitivity(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return ``d y_i(t_N) / d theta_j`` of the discrete flow.
 
@@ -201,6 +211,8 @@ class FlowExpansion:
         n = self.state_dimension
         return tuple(tuple(row[n:]) for row in self.map.jacobian())
 
+    @_equation("EQ-DA-STT-001")
+    @_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
     def state_transition_tensor(
         self, order: int
     ) -> tuple[dict[tuple[int, ...], Coefficient], ...]:
@@ -246,6 +258,8 @@ class FlowExpansion:
             for part in self.map.derivative_tensor(order)
         )
 
+    @_equation("EQ-DA-FLOW-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def propagate(
         self,
         state_displacement: Sequence[float | Fraction],
@@ -331,6 +345,12 @@ class FlowRefinement:
     method_order: int
 
 
+@_equation("EQ-DA-FLOW-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _mesh(
     times: Sequence[float | Fraction] | None,
     t0: float | Fraction,
@@ -388,6 +408,7 @@ def _mesh(
     return mesh
 
 
+@_equation("EQ-DA-FLOW-002")
 def _halved(mesh: tuple[Coefficient, ...], exact: bool) -> tuple[Coefficient, ...]:
     """Return the mesh with the midpoint of every interval inserted.
 
@@ -417,6 +438,11 @@ def _halved(mesh: tuple[Coefficient, ...], exact: bool) -> tuple[Coefficient, ..
     return tuple(refined)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _named_step(
     error: ArithmeticError, index: int, begin: object, end: object
 ) -> ArithmeticError:
@@ -439,6 +465,9 @@ def _named_step(
     return kind(f"step {index} (from t = {begin} to t = {end}): {error}")
 
 
+@_equation("EQ-DA-FLOW-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
 def flow_expansion(
     rhs: Callable[..., Sequence[Any]],
     y0: Sequence[float | Fraction],
@@ -612,6 +641,8 @@ def flow_expansion(
     )
 
 
+@_equation("EQ-DA-FLOW-002")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
 def flow_step_halving(
     rhs: Callable[..., Sequence[Any]],
     y0: Sequence[float | Fraction],

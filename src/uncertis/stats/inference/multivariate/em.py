@@ -35,6 +35,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Generic, Literal, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -91,6 +93,10 @@ class EMResult(Generic[ParameterT]):
     max_decrease: float
 
 
+@_equation("EQ-EM-001")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-MCLACHLAN-KRISHNAN-2008", where=None, relation="background")
+@_source("REF-WU-1983", where=None, relation="background")
 def expectation_maximization(
     initial: ParameterT,
     e_step: Callable[[ParameterT], tuple[StatisticsT, float]],
@@ -190,6 +196,11 @@ def expectation_maximization(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_objective(value: float) -> float:
     """Validate the E-step objective.
 
@@ -233,6 +244,18 @@ class CensoredNormalFit:
     em: EMResult[tuple[float, float]]
 
 
+@_equation("EQ-EM-CENS-001")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eq. (7.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the erfc relation used to compute normal interval probabilities. "
+        "Likelihood assembly and handling of censoring are statistical steps."
+    ),
+)
 def censored_normal_log_likelihood(
     intervals: Sequence[tuple[float, float]], mean: float, standard_deviation: float
 ) -> float:
@@ -267,6 +290,8 @@ def censored_normal_log_likelihood(
     return _censored_log_likelihood(checked, mu, sigma)
 
 
+@_equation("EQ-EM-CENS-001")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 def _censored_log_likelihood(
     intervals: Sequence[tuple[float, float]], mu: float, sigma: float
 ) -> float:
@@ -289,6 +314,11 @@ def _censored_log_likelihood(
     return math.fsum(terms)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_intervals(
     intervals: Iterable[tuple[float, float]],
 ) -> tuple[tuple[float, float], ...]:
@@ -317,6 +347,13 @@ def _checked_intervals(
     return tuple(checked)
 
 
+@_equation("EQ-DIST-TN-003")
+@_equation("EQ-EM-001")
+@_equation("EQ-EM-CENS-001")
+@_equation("EQ-EM-CENS-002")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-JKB-1994", where="Chapter 13", relation="background")
+@_source("REF-MCLACHLAN-KRISHNAN-2008", where=None, relation="background")
 def fit_censored_normal(
     intervals: Iterable[tuple[float, float]],
     *,

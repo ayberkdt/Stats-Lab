@@ -35,6 +35,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg import cholesky
 from uncertis.numerics.linalg.dense import Matrix
 
@@ -46,6 +47,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-FUS-062")
 def _point(value: float | Sequence[float]) -> tuple[float, ...]:
     """Return a position as a finite tuple of coordinates.
 
@@ -72,6 +74,7 @@ def _point(value: float | Sequence[float]) -> tuple[float, ...]:
     return coords
 
 
+@_equation("EQ-MEAS-FUS-062")
 def exponential_correlation(
     positions: Sequence[float | Sequence[float]], length_scale: float
 ) -> Matrix:
@@ -116,6 +119,7 @@ def exponential_correlation(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-FUS-063")
 def ar1_correlation(
     size: int, phi: float, *, indices: Sequence[int] | None = None
 ) -> Matrix:
@@ -156,6 +160,8 @@ def ar1_correlation(
     )
 
 
+@_equation("EQ-MEAS-FUS-062")
+@_equation("EQ-MEAS-FUS-063")
 def _scale(
     correlation: Matrix,
     standard_deviations: Sequence[float],
@@ -212,6 +218,7 @@ def _scale(
     return joint
 
 
+@_equation("EQ-MEAS-FUS-062")
 def exponential_decay_covariance(
     standard_deviations: Sequence[float],
     positions: Sequence[float | Sequence[float]],
@@ -248,6 +255,7 @@ def exponential_decay_covariance(
     return _scale(corr, standard_deviations, independent_variances)
 
 
+@_equation("EQ-MEAS-FUS-063")
 def ar1_index_covariance(
     standard_deviations: Sequence[float],
     phi: float,

@@ -35,6 +35,8 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method, source
 from uncertis.measurement.estimation.directional_cubature import (
     directional_cubature_transform,
 )
@@ -46,6 +48,10 @@ __all__ = ["orbital_cubature_transform", "semi_major_axis_gradient"]
 _MU_EARTH = 398600.4418
 
 
+@_equation("EQ-AERO-ORBUQ-001")
+@scientific_method(
+    "uncertis.semi_major_axis_gradient", operation="orbit.state.sma_gradient"
+)
 def semi_major_axis_gradient(
     position: Sequence[float], velocity: Sequence[float], mu: float = _MU_EARTH
 ) -> Vector:
@@ -100,6 +106,18 @@ def semi_major_axis_gradient(
     )
 
 
+@_equation("EQ-AERO-ORBUQ-001")
+@_equation("EQ-MEAS-FUS-156")
+@scientific_method(
+    "uncertis.orbital_cubature_transform", operation="orbit.state.moments"
+)
+@source(
+    "REF-ADURTHI-2018",
+    where="Introduction",
+    review="locator_checked",
+    relation="background",
+    note="Positive-weight nonproduct cubature prior work.",
+)
 def orbital_cubature_transform(
     propagate: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],

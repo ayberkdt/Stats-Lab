@@ -12,9 +12,12 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 
+@_source("REF-ROSS-2019", where="Chapter 7", relation="background")
 def _correlation(
     values: Sequence[Sequence[float]] | None, size: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -77,6 +80,8 @@ class MomentTotal:
     independent_standard_deviation: float
 
     @property
+    @_equation("EQ-COST-MOM-001")
+    @_source("REF-GARVEY-2000", where=None, relation="background")
     def spread_understatement(self) -> float:
         """Return ``1 - sd_independent / sd``: the fraction of the spread lost.
 
@@ -95,6 +100,9 @@ class MomentTotal:
         return 1.0 - self.independent_standard_deviation / self.standard_deviation
 
 
+@_equation("EQ-COST-MOM-001")
+@_source("REF-GARVEY-2000", where=None, relation="background")
+@_source("REF-NASA-CEH-2015", where=None, relation="background")
 def method_of_moments_total(
     means: Sequence[float],
     standard_deviations: Sequence[float],

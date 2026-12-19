@@ -74,6 +74,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._dense import dot as _dot
@@ -117,6 +119,11 @@ class _InconsistentError(Exception):
     """Internal signal: the dot test of ``jvp`` against ``vjp`` failed."""
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, size: int | None, name: str) -> Vector:
     """Validate a real vector (finite) of an optional required length.
 
@@ -269,6 +276,8 @@ class OperatorLeastSquaresResult:
     max_adjoint_mismatch: float = 0.0
 
 
+@_equation("EQ-LINALG-OP-001")
+@_equation("EQ-OPT-OLM-001")
 def jacobian_operator(
     jvp: JacobianVectorProduct,
     vjp: JacobianTransposeProduct,
@@ -309,6 +318,18 @@ def jacobian_operator(
     )
 
 
+@_equation("EQ-AD-PROD-001")
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the forward Jacobian product and reverse transposed-Jacobian "
+        "product exposed by these callbacks."
+    ),
+)
 def derivative_product_callbacks(
     function: Callable[..., Sequence[object]],
 ) -> tuple[ResidualFunction, JacobianVectorProduct, JacobianTransposeProduct]:
@@ -367,6 +388,8 @@ def derivative_product_callbacks(
     return residual, jvp, vjp
 
 
+@_equation("EQ-LINALG-OP-001")
+@_equation("EQ-OPT-OLM-002")
 def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> float:
     """Return the relative dot-test mismatch ``|r'(J v) - g'v|``.
 
@@ -392,6 +415,22 @@ def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> flo
     return abs(_dot(res, jv) - _dot(grad, vec)) / scale
 
 
+@_equation("EQ-OPT-OLM-001")
+@_equation("EQ-OPT-OLM-002")
+@_equation("EQ-OPT-TR-003")
+@_source("REF-FONG-SAUNDERS-2011", where=None, relation="background")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.31)-(10.35)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the damped normal equations implemented through products with "
+        "the Jacobian and its transpose."
+    ),
+)
+@_source("REF-PAIGE-SAUNDERS-1982", where=None, relation="background")
 def operator_least_squares(
     residual: ResidualFunction,
     jvp: JacobianVectorProduct,

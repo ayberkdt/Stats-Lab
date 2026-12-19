@@ -15,6 +15,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.model_based import (
@@ -41,6 +43,18 @@ _TAIL_TOLERANCE = 1e-14
 _TAIL_DEPTH = 48
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-REL-BVN-002")
+@_source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.2)-(2.6), p. 223",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives Gauss nodes from the Jacobi eigenvalues and weights from squared "
+        "first components multiplied by the zeroth moment, which is two here."
+    ),
+)
 def gauss_legendre(order: int) -> tuple[Vector, Vector]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` by Golub-Welsch.
 
@@ -98,6 +112,8 @@ _TAIL_ERFC_LIMIT = 8.0
 _INV_SQRT_TWO = 0.7071067811865476
 
 
+@_equation("EQ-REL-BVN-001")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def _tail_log_integrand(x: float, k: float, rho: float, root: float) -> float:
     """Return ``log[phi(x) Q((k - rho x) / sqrt(1 - rho^2))]``.
 
@@ -113,6 +129,8 @@ def _tail_log_integrand(x: float, k: float, rho: float, root: float) -> float:
     return -0.5 * x * x - 0.5 * math.log(_TWO_PI) + log_tail
 
 
+@_equation("EQ-REL-BVN-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _tail_peak(h: float, k: float, rho: float, root: float) -> float:
     """Return the maximizer of the concave tail integrand on ``[h, infinity)``.
 
@@ -136,6 +154,9 @@ def _tail_peak(h: float, k: float, rho: float, root: float) -> float:
     return 0.5 * (low + high)
 
 
+@_equation("EQ-REL-BVN-001")
+@_source("REF-DREZNER-WESOLOWSKY-1990", where=None, relation="background")
+@_source("REF-GENZ-2004", where=None, relation="background")
 def _bivariate_upper_tail(h: float, k: float, rho: float) -> float:
     """Return ``P(X > h, Y > k)`` as a sum of positive terms.
 
@@ -250,6 +271,9 @@ def _bivariate_upper_tail(h: float, k: float, rho: float) -> float:
     return min(1.0, math.exp(top + math.log(total)))
 
 
+@_equation("EQ-REL-BVN-001")
+@_source("REF-DREZNER-WESOLOWSKY-1990", where=None, relation="background")
+@_source("REF-GENZ-2004", where=None, relation="background")
 def _bivariate_upper(h: float, k: float, rho: float) -> float:
     """Return ``P(X > h, Y > k)`` for a standard bivariate normal pair.
 
@@ -273,6 +297,9 @@ def _bivariate_upper(h: float, k: float, rho: float) -> float:
     return _bivariate_upper_tail(h, k, rho)
 
 
+@_equation("EQ-REL-BVN-001")
+@_source("REF-DREZNER-WESOLOWSKY-1990", where=None, relation="background")
+@_source("REF-GENZ-2004", where=None, relation="background")
 def _bivariate_upper_scheme(h: float, k: float, rho: float) -> float:
     """Return ``P(X > h, Y > k)`` by the Drezner-Wesolowsky/Genz scheme.
 
@@ -355,6 +382,10 @@ def _bivariate_upper_scheme(h: float, k: float, rho: float) -> float:
     return min(1.0, max(0.0, value))
 
 
+@_equation("EQ-REL-BVN-001")
+@_equation("EQ-REL-BVN-002")
+@_source("REF-DREZNER-WESOLOWSKY-1990", where=None, relation="background")
+@_source("REF-GENZ-2004", where=None, relation="background")
 def bivariate_normal_cdf(
     h: float, k: float, rho: float, *, relative_tail: bool = True
 ) -> float:
@@ -450,6 +481,12 @@ class SeriesSystemBounds:
     positively_correlated: bool
 
 
+@_equation("EQ-REL-BVN-001")
+@_equation("EQ-REL-SYS-002")
+@_equation("EQ-REL-SYS-003")
+@_source("REF-CORNELL-1967", where=None, relation="background")
+@_source("REF-DITLEVSEN-1979", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def series_system_bounds(forms: Sequence[FORMResult]) -> SeriesSystemBounds:
     """Bound a series-system failure probability from component FORM results.
 
@@ -581,6 +618,7 @@ class SystemReliabilityResult:
     form_evaluations: int
 
 
+@_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
 def _distinct_counters(
     components: Sequence[ModelLimitState],
 ) -> list[EvaluationCounter]:
@@ -596,6 +634,20 @@ def _distinct_counters(
     return list(counters.values())
 
 
+@_equation("EQ-MOD-NATAF-001")
+@_equation("EQ-REL-ISDP-001")
+@_equation("EQ-REL-SYS-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapters 5 and 6", relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eq. (9.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives proposal reweighting for the system event indicator. The series "
+        "or parallel event construction is separate."
+    ),
+)
 def system_failure_probability(
     components: Sequence[ModelLimitState],
     *,

@@ -16,6 +16,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.filtering.particle import ParticleFilterResult, _weighted_moments
 from uncertis.inverse.filtering.particle_proposals import _whitened_square
@@ -46,6 +48,7 @@ class ParticleSmootherResult:
     trajectory_count: int
 
     @property
+    @_source("REF-GODSILL-DOUCET-WEST-2004", where=None, relation="background")
     def variances(self) -> tuple[Vector, ...]:
         """Return the marginal smoothed variances (covariance diagonals).
 
@@ -59,6 +62,7 @@ class ParticleSmootherResult:
         )
 
 
+@_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
 def _categorical(weights: Sequence[float], uniform: float) -> int:
     """Return the index selected by inverse-CDF lookup of one uniform.
 
@@ -86,6 +90,9 @@ def _categorical(weights: Sequence[float], uniform: float) -> int:
     return last
 
 
+@_equation("EQ-FILT-FFBS-001")
+@_source("REF-DOUCET-JOHANSEN-2011", where="Section 5.2", relation="background")
+@_source("REF-GODSILL-DOUCET-WEST-2004", where=None, relation="background")
 def ffbs_particle_smoother(
     model: StateSpaceModel,
     result: ParticleFilterResult,

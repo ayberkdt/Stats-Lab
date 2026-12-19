@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import (
     QuadratureResult,
@@ -49,6 +51,8 @@ class OutputSummary:
     threshold: float | None = None
     exceedance: ProbabilityEstimate | None = None
 
+    @_equation("EQ-PROP-THRESH-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate summary objects and threshold/exceedance pairing.
 
@@ -71,6 +75,8 @@ class OutputSummary:
             object.__setattr__(self, "threshold", threshold)
 
     @property
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def mean(self) -> float:
         """Return the propagated sample mean.
 
@@ -84,6 +90,8 @@ class OutputSummary:
         return self.mean_estimate.estimate
 
     @property
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def variance(self) -> float:
         """Return the unbiased propagated sample variance.
 
@@ -97,6 +105,8 @@ class OutputSummary:
         return self.mean_estimate.sample_variance
 
     @property
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def standard_deviation(self) -> float:
         """Return square root of the propagated sample variance.
 
@@ -133,6 +143,12 @@ class PropagationResult:
     failures: tuple[FailedEvaluation, ...] = field(default=(), repr=False)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-VAR-001")
+@_equation("EQ-PROP-THRESH-001")
+@_equation("EQ-UQ-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
 def propagate_samples(
     model: ForwardModel,
     parameter_samples: Iterable[Mapping[str, float]],
@@ -249,6 +265,11 @@ def propagate_samples(
     )
 
 
+@_equation("EQ-NUM-SIMP-001")
+@_equation("EQ-NUM-TRAP-001")
+@_equation("EQ-PROP-EXP-001")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
 def expectation_by_quadrature(
     transform: Callable[[float], float],
     density: Callable[[float], float],

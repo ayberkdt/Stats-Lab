@@ -156,6 +156,8 @@ from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.implicit.scaling import ConstraintScaling, VariableScaling
@@ -214,6 +216,7 @@ class _Breakdown(Exception):
     """
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _matvec(rows: Matrix, v: Sequence[float]) -> Vector:
     """Return ``J v``.
 
@@ -224,6 +227,7 @@ def _matvec(rows: Matrix, v: Sequence[float]) -> Vector:
     return tuple(_dot(r, v) for r in rows)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _rmatvec(rows: Matrix, w: Sequence[float], n: int) -> Vector:
     """Return ``J' w`` for ``J`` with ``n`` columns.
 
@@ -236,6 +240,7 @@ def _rmatvec(rows: Matrix, w: Sequence[float], n: int) -> Vector:
     )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _norm1(values: Sequence[float]) -> float:
     """Return the one-norm with compensated sums.
 
@@ -246,6 +251,7 @@ def _norm1(values: Sequence[float]) -> float:
     return math.fsum(abs(v) for v in values)
 
 
+@_equation("EQ-OPT-NLP-001")
 def _scale_rows(rows: Matrix, scales: Sequence[float]) -> Matrix:
     """Return the rows multiplied by their scales.
 
@@ -256,6 +262,7 @@ def _scale_rows(rows: Matrix, scales: Sequence[float]) -> Matrix:
     return tuple(tuple(t * v for v in r) for t, r in zip(scales, rows, strict=True))
 
 
+@_equation("EQ-OPT-NLP-002")
 def _bound_step(values: Sequence[float], steps: Sequence[float], tau: float) -> float:
     """Return the largest ``a`` in ``(0, 1]`` with ``v + a d >= (1 - tau) v``.
 
@@ -278,6 +285,7 @@ class _State:
 
     """
 
+    @_equation("EQ-OPT-NLP-002")
     def __init__(
         self,
         x: Vector,
@@ -298,6 +306,7 @@ class _State:
         self.c, self.jc, self.g, self.jg = c, jc, g, jg
 
 
+@_equation("EQ-OPT-NLP-002")
 def _evaluate_values(
     counted: CountedProblem, x: Vector
 ) -> tuple[float, Vector, Vector]:
@@ -317,6 +326,7 @@ def _evaluate_values(
     )
 
 
+@_equation("EQ-OPT-NLP-002")
 def _evaluate_all(
     counted: CountedProblem,
     x: Vector,
@@ -338,6 +348,7 @@ def _evaluate_all(
     return _State(x, f, grad, c, jc, g, jg)
 
 
+@_equation("EQ-OPT-NLP-002")
 def _factor_step(
     h_tilde: Matrix,
     jc: Matrix,
@@ -411,6 +422,7 @@ def _factor_step(
     raise _Breakdown("no diagonal shift gave the required inertia")
 
 
+@_equation("EQ-OPT-NLP-002")
 def _solve_refined(
     fact: SymmetricIndefiniteFactorization, matrix: Matrix, rhs: Vector
 ) -> Vector:
@@ -440,6 +452,7 @@ def _solve_refined(
     return z
 
 
+@_equation("EQ-OPT-NLP-002")
 def _finite_residual(rhs: Vector, matrix: Matrix, z: Vector) -> Vector | None:
     """Return ``rhs - K z``, or ``None`` if a product or the sum is not finite.
 
@@ -460,6 +473,7 @@ def _finite_residual(rhs: Vector, matrix: Matrix, z: Vector) -> Vector | None:
     return tuple(out)
 
 
+@_equation("EQ-OPT-NLP-002")
 def _barrier_error(
     kkt: NLPKKTResidual,
     c_hat: Vector,
@@ -484,6 +498,7 @@ def _barrier_error(
     )
 
 
+@_equation("EQ-OPT-NLP-001")
 def _active_diagnostics(
     state: _State,
     nu_hat: Vector,
@@ -554,6 +569,7 @@ def _active_diagnostics(
     )
 
 
+@_equation("EQ-OPT-NLP-004")
 def _linear_certificate(
     counted: CountedProblem, start: Vector
 ) -> InfeasibilityCertificate | None:
@@ -676,6 +692,7 @@ def _linear_certificate(
     return _verify_certificate(a_eq, b_eq, a_in, b_in_all, y_eq, y_in, n)
 
 
+@_equation("EQ-OPT-NLP-004")
 def _violation_stationary_point(
     counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
 ) -> Vector | None:
@@ -758,6 +775,7 @@ def _violation_stationary_point(
     return None
 
 
+@_equation("EQ-OPT-NLP-004")
 def _rational_nullspace(
     columns: list[list[Fraction]], rows: int
 ) -> list[list[Fraction]]:
@@ -803,6 +821,7 @@ def _rational_nullspace(
     return basis
 
 
+@_equation("EQ-OPT-NLP-004")
 def _solve_rational(
     gram: list[list[Fraction]], rhs: list[Fraction]
 ) -> list[Fraction] | None:
@@ -828,6 +847,7 @@ def _solve_rational(
     return [aug[i][size] for i in range(size)]
 
 
+@_equation("EQ-OPT-NLP-004")
 def _exact_farkas_vector(
     rows: list[Vector],
     offsets: Sequence[float],
@@ -890,6 +910,7 @@ def _exact_farkas_vector(
     return None
 
 
+@_equation("EQ-OPT-NLP-004")
 def _verify_certificate(
     a_eq: Matrix,
     b_eq: Vector,
@@ -994,6 +1015,7 @@ def _verify_certificate(
     )
 
 
+@_equation("EQ-OPT-SQP-001")
 def _no_probe_decreases(
     counted: CountedProblem, x: Vector, te: Vector, ti: Vector
 ) -> bool:
@@ -1042,6 +1064,7 @@ def _no_probe_decreases(
     return True
 
 
+@_equation("EQ-OPT-NLP-004")
 def _violation_evidence(
     counted: CountedProblem, start: Vector, te: Vector, ti: Vector, reference: float
 ) -> tuple[Vector | None, bool]:
@@ -1066,6 +1089,7 @@ def _violation_evidence(
     return point, _no_probe_decreases(counted, point, te, ti)
 
 
+@_equation("EQ-OPT-FILTER-002")
 def _restore_from(
     counted: CountedProblem,
     x: Vector,
@@ -1162,6 +1186,7 @@ def _restore_from(
     return outcome, slack
 
 
+@_equation("EQ-OPT-FILTER-002")
 def _least_squares_multipliers(
     state: _State, te: Vector, ti: Vector, omega: float, nu: Vector, lam: Vector
 ) -> Vector:
@@ -1196,6 +1221,7 @@ def _least_squares_multipliers(
         return lam
 
 
+@_equation("EQ-OPT-NLP-003")
 def _merit_model(q: float, rho: float, theta_dec: float) -> float:
     """Return the upper model ``q - rho theta_dec`` of the merit slope.
 
@@ -1225,6 +1251,7 @@ _STOP_LABELS = {
 }
 
 
+@_equation("EQ-OPT-NLP-001")
 def _empty_result(
     problem: NonlinearProblem,
     counted: CountedProblem,
@@ -1326,6 +1353,7 @@ class InteriorPointResult(NLPResult):
     second_order: SecondOrderStatistics | None = None
 
     @classmethod
+    @_equation("EQ-OPT-NLP-002")
     def from_result(
         cls,
         result: NLPResult,
@@ -1346,6 +1374,8 @@ class InteriorPointResult(NLPResult):
         return cls(**data, variable_scaling=variable_scaling, second_order=second_order)
 
 
+@_equation("EQ-OPT-NLP-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _corrected_step(
     counted: CountedProblem,
     fact: SymmetricIndefiniteFactorization,
@@ -1425,6 +1455,7 @@ def _corrected_step(
     return x2, s2, alpha_p, alpha_d, dlam2, dnu2, values
 
 
+@_equation("EQ-NUM-SCALE-001")
 def _scaled_block(block: ConstraintBlock, scaling: VariableScaling) -> ConstraintBlock:
     """Return ``block`` as a function of ``z`` with ``x = S z``.
 
@@ -1457,6 +1488,7 @@ def _scaled_block(block: ConstraintBlock, scaling: VariableScaling) -> Constrain
     )
 
 
+@_equation("EQ-NUM-SCALE-001")
 def _scaled_problem(
     problem: NonlinearProblem, scaling: VariableScaling
 ) -> NonlinearProblem:
@@ -1499,6 +1531,8 @@ def _scaled_problem(
     )
 
 
+@_equation("EQ-NUM-SCALE-001")
+@_equation("EQ-OPT-NLP-002")
 def _solve_scaled(
     problem: NonlinearProblem,
     start: Vector,
@@ -1656,6 +1690,19 @@ def _solve_scaled(
     return InteriorPointResult.from_result(result, variable_scaling=report)
 
 
+@_equation("EQ-OPT-NLP-002")
+@_equation("EQ-OPT-NLP-003")
+@_equation("EQ-OPT-NLP-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 19.2, Algorithm 19.1; Section 19.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives primal-dual barrier Newton iterations for nonlinear programs. "
+        "The implementation's safeguarding and line search are local."
+    ),
+)
 def minimize_interior_point(  # noqa: C901 - one auditable loop
     problem: NonlinearProblem,
     x0: Sequence[float],

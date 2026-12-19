@@ -23,6 +23,8 @@ import math
 from dataclasses import dataclass
 from operator import mul, truediv
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot_unchecked as _dot
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg.dense import (
@@ -60,6 +62,7 @@ class SingularValueDecomposition:
     sweeps: int
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
     def shape(self) -> tuple[int, int]:
         """Return the shape ``(m, n)`` of the decomposed matrix.
 
@@ -72,6 +75,8 @@ class SingularValueDecomposition:
         """
         return len(self.u), len(self.v)
 
+    @_equation("EQ-LINALG-SVD-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
     def default_tolerance(self) -> float:
         """Return the default relative rank tolerance ``max(m, n) eps``.
 
@@ -87,6 +92,8 @@ class SingularValueDecomposition:
         """
         return max(self.shape) * _MACHINE_EPSILON
 
+    @_equation("EQ-LINALG-SVD-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
     def rank(self, *, tolerance: float | None = None) -> int:
         """Return the number of singular values above ``tolerance * sigma_1``.
 
@@ -112,6 +119,8 @@ class SingularValueDecomposition:
         return sum(1 for value in self.singular_values if value > threshold)
 
     @property
+    @_equation("EQ-LINALG-SVD-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 2.6", relation="background")
     def condition_number(self) -> float:
         """Return the 2-norm condition number ``sigma_1 / sigma_k``.
 
@@ -131,6 +140,9 @@ class SingularValueDecomposition:
             return math.inf
         return self.singular_values[0] / smallest
 
+    @_equation("EQ-LINALG-SVD-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
+    @_source("REF-PENROSE-1955", where=None, relation="background")
     def pseudo_inverse(self, *, rcond: float | None = None) -> Matrix:
         """Return the truncated Moore-Penrose pseudo-inverse ``V S^+ U'``.
 
@@ -175,6 +187,8 @@ class SingularValueDecomposition:
             raise ValueError("pseudo-inverse entry exceeds the floating-point range")
         return tuple(result)
 
+    @_equation("EQ-LINALG-SVD-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
     def reconstruct(self) -> Matrix:
         """Return ``U diag(sigma) V'``.
 
@@ -211,6 +225,7 @@ class SingularValueDecomposition:
             for scaled in (list(map(mul, u_row, values)) for u_row in u_rows)
         )
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
     def _threshold(self, tolerance: float | None) -> float:
         """Return the absolute singular-value threshold for a relative tolerance.
 
@@ -236,6 +251,7 @@ class SingularValueDecomposition:
         return relative * self.singular_values[0]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _complete_orthonormal(
     columns: list[list[float]], missing: list[int], size: int
 ) -> None:
@@ -276,6 +292,9 @@ def _complete_orthonormal(
         basis.append(normalized)
 
 
+@_equation("EQ-LINALG-SVD-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 8.5-8.6", relation="background")
+@_source("REF-HESTENES-1958", where=None, relation="background")
 def _one_sided_jacobi(
     columns: list[list[float]], tolerance: float, max_sweeps: int
 ) -> tuple[list[list[float]], int]:
@@ -335,6 +354,9 @@ def _one_sided_jacobi(
     raise ValueError("one-sided Jacobi SVD did not converge")
 
 
+@_equation("EQ-LINALG-SVD-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 5.2 and 8.6", relation="background")
+@_source("REF-HESTENES-1958", where=None, relation="background")
 def _tall_svd(
     matrix: Matrix, tolerance: float, max_sweeps: int
 ) -> SingularValueDecomposition:
@@ -386,6 +408,19 @@ def _tall_svd(
     )
 
 
+@_equation("EQ-LINALG-SVD-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.6, pp. 486-496",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the SVD and Jacobi-family algorithms. The specific "
+        "convergence and fallback choices in this implementation require "
+        "separate evidence."
+    ),
+)
+@_source("REF-HESTENES-1958", where=None, relation="background")
 def singular_value_decomposition(
     matrix: Matrix,
     *,
@@ -467,6 +502,18 @@ def singular_value_decomposition(
     )
 
 
+@_equation("EQ-LINALG-SVD-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.5, pp. 288-297",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the SVD pseudoinverse and treatment of a numerically deficient "
+        "rank."
+    ),
+)
+@_source("REF-PENROSE-1955", where=None, relation="background")
 def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
     """Return the Moore-Penrose pseudo-inverse with a relative cut-off.
 
@@ -494,6 +541,17 @@ def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
     return singular_value_decomposition(matrix).pseudo_inverse(rcond=rcond)
 
 
+@_equation("EQ-LINALG-SVD-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.5, pp. 288-297",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports effective rank from separating significant singular values. "
+        "The relative cutoff and tolerance are library choices."
+    ),
+)
 def numerical_rank(matrix: Matrix, *, tolerance: float | None = None) -> int:
     """Return the number of singular values above ``tolerance * sigma_1``.
 

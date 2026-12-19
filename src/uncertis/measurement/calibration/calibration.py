@@ -34,10 +34,13 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.uq import BudgetEntry, UncertaintyBudget
 
 
+@_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
 def _vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a tuple of finite reals.
 
@@ -56,6 +59,7 @@ def _vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
 def _pairs(
     x: Sequence[float], z: Sequence[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -103,6 +107,7 @@ class _CoefficientCancellation(ValueError):
     """
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _power_of_two_exponent(values: Sequence[float]) -> int:
     """Return the binary exponent that brings the peak magnitude to ``[0.5, 1)``.
 
@@ -128,6 +133,7 @@ def _power_of_two_exponent(values: Sequence[float]) -> int:
     return math.frexp(peak)[1]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _scale_values(values: Sequence[float], exponent: int) -> tuple[float, ...]:
     """Multiply by ``2**-exponent``; the rescaling is exact.
 
@@ -147,6 +153,7 @@ def _scale_values(values: Sequence[float], exponent: int) -> tuple[float, ...]:
     return tuple(math.ldexp(v, -exponent) for v in values)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _unscale(
     value: float, exponent: int, name: str, *, location: bool = False
 ) -> float:
@@ -183,6 +190,7 @@ def _unscale(
     return out
 
 
+@_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
 def _representable(value: float, name: str, *, positive: bool = False) -> float:
     """Return ``value`` if it is finite (and a normal positive number if asked).
 
@@ -208,6 +216,7 @@ def _representable(value: float, name: str, *, positive: bool = False) -> float:
     return value
 
 
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def _offset_split(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     """Split values into a correctly rounded mean and the differences from it.
 
@@ -230,6 +239,7 @@ def _offset_split(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     return c, tuple(v - c for v in values)
 
 
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def _centred(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     """Return the correctly rounded mean and the deviations from the exact mean.
 
@@ -254,6 +264,7 @@ def _centred(values: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     return c, tuple(v - m for v in d)
 
 
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def _mean_residue(values: Sequence[float], c: float) -> float:
     """Return the exact mean of ``values`` minus the rounded mean ``c``.
 
@@ -271,6 +282,7 @@ def _mean_residue(values: Sequence[float], c: float) -> float:
     return math.fsum((*values, *([-c] * len(values)))) / len(values)
 
 
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def _moments(
     xs: Sequence[float], zs: Sequence[float]
 ) -> tuple[float, float, float, float, float]:
@@ -291,6 +303,7 @@ def _moments(
     return mx, mz, sxx, szz, sxz
 
 
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def _centred_moments(
     xs: Sequence[float], zs: Sequence[float]
 ) -> tuple[float, float, float, float, float, tuple[float, ...], tuple[float, ...]]:
@@ -372,6 +385,7 @@ class StraightLineFit:
     centred_covariance: tuple[tuple[float, float], tuple[float, float]] | None = None
 
     @property
+    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
     def u_slope(self) -> float | None:
         """Return the standard uncertainty of the slope, if available.
 
@@ -383,6 +397,7 @@ class StraightLineFit:
         return None if self.covariance is None else math.sqrt(self.covariance[0][0])
 
     @property
+    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
     def u_intercept(self) -> float | None:
         """Return the standard uncertainty of the intercept, if available.
 
@@ -394,6 +409,9 @@ class StraightLineFit:
         return None if self.covariance is None else math.sqrt(self.covariance[1][1])
 
     @property
+    @_source(
+        "REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background"
+    )
     def reduced_chi_square(self) -> float:
         """Return ``objective / (n - 2)``.
 
@@ -404,6 +422,8 @@ class StraightLineFit:
         """
         return self.objective / self.dof
 
+    @_equation("EQ-MEAS-CAL-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
     def inverse_prediction(
         self,
         z: float,
@@ -470,6 +490,8 @@ class StraightLineFit:
             seed=seed,
         )
 
+    @_equation("EQ-MEAS-CAL-001")
+    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
     def predict(self, x: float) -> float:
         """Return the fitted indication at a reference value.
 
@@ -486,6 +508,17 @@ class StraightLineFit:
         return self.slope * require_finite_real(x, name="x") + self.intercept
 
 
+@_equation("EQ-MEAS-CAL-001")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex H.3.2, Eqs. (H.13a)-(H.13g)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Least-squares line, residual variance and coefficient uncertainties "
+        "are treated in this subsection."
+    ),
+)
 def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     """Fit ``z = a x + b`` by ordinary least squares with exact references.
 
@@ -540,6 +573,8 @@ def ols_line(x: Sequence[float], z: Sequence[float]) -> StraightLineFit:
     )
 
 
+@_equation("EQ-MEAS-CAL-002")
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> float:
     """Return the Deming slope from centred sums.
 
@@ -580,6 +615,8 @@ def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> f
     return 2.0 * lam * sxz / (root - d)
 
 
+@_equation("EQ-MEAS-CAL-002")
+@_source("REF-CANTRELL-2008", where=None, relation="background")
 def deming_line(
     x: Sequence[float], z: Sequence[float], variance_ratio: float
 ) -> StraightLineFit:
@@ -626,6 +663,15 @@ def deming_line(
     )
 
 
+@_equation("EQ-MEAS-CAL-003")
+@_source(
+    "REF-CANTRELL-2008",
+    where="Equations (5)–(9), Tables 2 and 3",
+    relation="background",
+)
+@_source("REF-WILLIAMSON-1968", where=None, relation="background")
+@_source("REF-YORK-1966", where=None, relation="background")
+@_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
 def york_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -877,6 +923,28 @@ class InversePrediction:
     draws: int = 0
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-UQ-BUDGET-001")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.1.2 and 5.2.2, Eqs. (10), (16)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "First-order inverse-calibration sensitivities enter the independent or "
+        "correlated uncertainty sum."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching linear calibration inversion passage was established in "
+        "this Monte Carlo supplement."
+    ),
+)
 def inverse_prediction(
     slope: float,
     intercept: float,

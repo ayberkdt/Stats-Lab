@@ -16,9 +16,16 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a finite, strictly positive ratio.
 
@@ -43,6 +50,8 @@ def _positive(value: object, *, name: str) -> float:
     return checked
 
 
+@_equation("EQ-CAUSAL-EVALUE-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def _e_value_of(ratio: float) -> float:
     """Return ``RR + sqrt(RR (RR - 1))`` after inverting protective ratios.
 
@@ -86,6 +95,8 @@ class EValue:
     confidence_limit: float | None
 
 
+@_equation("EQ-CAUSAL-EVALUE-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def e_value(
     risk_ratio: float, *, lower: float | None = None, upper: float | None = None
 ) -> EValue:
@@ -136,6 +147,8 @@ def e_value(
     return EValue(rr, _e_value_of(rr), limit_value)
 
 
+@_equation("EQ-CAUSAL-BIAS-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def confounding_bias_factor(
     exposure_confounder_rr: float, confounder_outcome_rr: float
 ) -> float:
@@ -172,6 +185,8 @@ def confounding_bias_factor(
     return eu / ((eu + ud - 1.0) / ud)
 
 
+@_equation("EQ-CAUSAL-RRAPPROX-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> float:
     """Approximate a risk ratio from an odds ratio for E-value purposes.
 
@@ -200,6 +215,8 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
     return math.sqrt(checked) if common_outcome else checked
 
 
+@_equation("EQ-CAUSAL-RRAPPROX-001")
+@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
 def risk_ratio_from_standardized_difference(difference: float) -> float:
     """Approximate a risk ratio from a standardized mean difference ``d``.
 

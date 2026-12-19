@@ -100,6 +100,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root, least_squares
@@ -179,6 +181,11 @@ _PENALTY = 1.0e12
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _reals(values: Sequence[float], *, name: str) -> tuple[float, ...]:
     """Return ``values`` as a tuple of finite floats.
 
@@ -196,6 +203,11 @@ def _reals(values: Sequence[float], *, name: str) -> tuple[float, ...]:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _increasing(values: tuple[float, ...], *, name: str) -> None:
     """Require strictly increasing entries.
 
@@ -211,6 +223,11 @@ def _increasing(values: tuple[float, ...], *, name: str) -> None:
         raise ValueError(f"{name} must be strictly increasing")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _probability_grid(
     probabilities: Sequence[float], *, name: str = "probabilities", minimum: int = 1
 ) -> tuple[float, ...]:
@@ -235,6 +252,11 @@ def _probability_grid(
     return grid
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_weights(
     weights: Sequence[float] | None, count: int, *, name: str = "weights"
 ) -> tuple[float, ...]:
@@ -259,6 +281,11 @@ def _positive_weights(
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _normalised(weights: tuple[float, ...]) -> tuple[float, ...]:
     """Return ``weights`` scaled to sum to one.
 
@@ -278,6 +305,11 @@ def _normalised(weights: tuple[float, ...]) -> tuple[float, ...]:
     return tuple(w / total for w in scaled)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _has_attribute(law: Any, attribute: str) -> bool:
     """Return whether ``law`` has ``attribute``, even if evaluating it overflows.
 
@@ -296,6 +328,11 @@ def _has_attribute(law: Any, attribute: str) -> bool:
         return True
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_laws(laws: Sequence[Any]) -> tuple[Any, ...]:
     """Require at least one law with the structural marginal interface.
 
@@ -319,6 +356,11 @@ def _check_laws(laws: Sequence[Any]) -> tuple[Any, ...]:
     return result
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _bounds_pair(bounds: tuple[float, float] | None) -> tuple[float, float] | None:
     """Validate an interval ``(low, high)`` with ``low < high``.
 
@@ -388,6 +430,11 @@ class QuantileFit:
     method: str
     converged: bool
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def parameter(self, name: str) -> float:
         """Return the parameter called ``name``.
 
@@ -427,6 +474,11 @@ class ElicitedFitComparison:
     values: tuple[float, ...]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def ranking(self) -> tuple[str, ...]:
         """Return the family labels from smallest to largest misfit.
 
@@ -438,6 +490,11 @@ class ElicitedFitComparison:
         return tuple(fit.family for fit in self.fits)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def lowest_misfit(self) -> QuantileFit:
         """Return the fit with the smallest misfit (not a recommendation).
 
@@ -453,6 +510,9 @@ class ElicitedFitComparison:
         return self.fits[0]
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def _linear_fit(
     z: tuple[float, ...], values: tuple[float, ...], weights: tuple[float, ...]
 ) -> tuple[float, float]:
@@ -479,6 +539,9 @@ def _linear_fit(
     return (v_bar - slope * z_bar) * unit, slope * unit
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 10.3", relation="background")
 def _refine(
     build: Callable[[tuple[float, ...]], Any],
     starts: Sequence[tuple[float, ...]],
@@ -537,6 +600,9 @@ def _refine(
     return best[1], best[2]
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def _fit_linear_family(
     name: str,
     probabilities: tuple[float, ...],
@@ -591,6 +657,8 @@ def _fit_linear_family(
     return Uniform(a, upper), (("lower", a), ("upper", upper)), "closed-form", True, 2
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
 def _positive_starts(
     probabilities: tuple[float, ...],
     values: tuple[float, ...],
@@ -618,6 +686,9 @@ def _positive_starts(
     return mu, sigma
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def _fit_positive_family(
     name: str,
     probabilities: tuple[float, ...],
@@ -685,6 +756,9 @@ def _fit_positive_family(
     return law, tuple(fitted.items()), method, ok, n_free
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def _fit_positive_scaled(
     name: str,
     probabilities: tuple[float, ...],
@@ -788,6 +862,10 @@ def _fit_positive_scaled(
     )
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
+@_source("REF-VOSE-2008", where=None, relation="background")
 def _fit_bounded_family(
     name: str,
     probabilities: tuple[float, ...],
@@ -923,6 +1001,7 @@ def _fit_bounded_family(
     return law, _tag_pert(name, parameters, shape), "least-squares", ok, 3
 
 
+@_source("REF-VOSE-2008", where=None, relation="background")
 def _tag_pert(
     name: str, parameters: tuple[tuple[str, float], ...], shape: float
 ) -> tuple[tuple[str, float], ...]:
@@ -935,6 +1014,11 @@ def _tag_pert(
     return parameters + (("lam", shape),) if name == "pert" else parameters
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _canonical_family(family: str) -> str:
     """Return the canonical family label.
 
@@ -957,6 +1041,21 @@ def _canonical_family(family: str) -> str:
     return key
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide describes assessing uncertain input distributions, but no "
+        "matching method for fitting the supported families to elicited "
+        "quantiles was located."
+    ),
+)
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def fit_from_quantiles(
     family: str,
     probabilities: Sequence[float],
@@ -1080,6 +1179,9 @@ def fit_from_quantiles(
     )
 
 
+@_equation("EQ-INF-ELICIT-001")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-SHELF-OAKLEY-OHAGAN", where=None, relation="background")
 def compare_elicited_fits(
     probabilities: Sequence[float],
     values: Sequence[float],
@@ -1199,6 +1301,8 @@ class ThreePointFit:
     quantile_high: float
 
 
+@_source("REF-MALCOLM-1959", where=None, relation="background")
+@_source("REF-VOSE-2008", where=None, relation="background")
 def _three_point_values(low: float, mode: float, high: float) -> tuple[float, ...]:
     """Validate ``low < high`` and ``low <= mode <= high``.
 
@@ -1221,6 +1325,9 @@ def _three_point_values(low: float, mode: float, high: float) -> tuple[float, ..
     return a, m, b
 
 
+@_equation("EQ-DIST-PERT-001")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
+@_source("REF-VOSE-2008", where=None, relation="background")
 def pert_from_three_points(
     low: float, mode: float, high: float, *, shape: float = 4.0
 ) -> PERT:
@@ -1252,6 +1359,8 @@ def pert_from_three_points(
     return PERT(a, m, b, require_finite_real(shape, name="shape"))
 
 
+@_equation("EQ-DIST-TRI-001")
+@_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
 def triangular_from_three_points(low: float, mode: float, high: float) -> Triangular:
     """Return the triangular law of a (low, most likely, high) judgement.
 
@@ -1278,6 +1387,10 @@ def triangular_from_three_points(low: float, mode: float, high: float) -> Triang
     return Triangular(a, m, b)
 
 
+@_equation("EQ-INF-ELICIT-002")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-VOSE-2008", where=None, relation="background")
 def _solve_three_point(
     family: str,
     unit_quantile: Callable[[float, float], float],
@@ -1351,6 +1464,11 @@ def _solve_three_point(
     return ThreePointFit(family, build(low, md, high), low, md, high, pl, ph, ql, qh)
 
 
+@_equation("EQ-DIST-PERT-001")
+@_equation("EQ-INF-ELICIT-002")
+@_source("REF-MALCOLM-1959", where=None, relation="background")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
+@_source("REF-VOSE-2008", where=None, relation="background")
 def pert_from_quantiles(
     q_low: float,
     mode: float,
@@ -1406,6 +1524,10 @@ def pert_from_quantiles(
     )
 
 
+@_equation("EQ-DIST-TRI-001")
+@_equation("EQ-INF-ELICIT-002")
+@_source("REF-KOTZ-VANDORP-2004", where="Chapter 1", relation="background")
+@_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
 def triangular_from_quantiles(
     q_low: float,
     mode: float,
@@ -1458,6 +1580,19 @@ def triangular_from_quantiles(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INF-ELICIT-003")
+@_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
+@_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No weighted linear combination of expert densities with this "
+        "normalization was located in the guide."
+    ),
+)
 def linear_opinion_pool(
     laws: Sequence[Any], weights: Sequence[float] | None = None
 ) -> Mixture:
@@ -1500,6 +1635,7 @@ def linear_opinion_pool(
     return Mixture(components, w)
 
 
+@_equation("EQ-INF-ELICIT-003")
 def _log_density(law: Any, x: float) -> float:
     """Return ``log f(x)`` of a law (``-inf`` where the density is zero).
 
@@ -1554,6 +1690,8 @@ class LogarithmicPool:
     edges: tuple[float, ...]
     cumulative: tuple[float, ...]
 
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``sum_i w_i log f_i(x) - log_normaliser``.
 
@@ -1573,6 +1711,8 @@ class LogarithmicPool:
             total += w * value
         return total - self.log_normaliser
 
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return the pooled density ``exp(log_pdf(x))``.
 
@@ -1586,6 +1726,7 @@ class LogarithmicPool:
         value = self.log_pdf(x)
         return math.exp(value) if value > -math.inf else 0.0
 
+    @_equation("EQ-INF-ELICIT-003")
     def _panel_mass(self, a: float, b: float) -> float:
         """Return the integral of the pooled density over ``[a, b]``.
 
@@ -1597,6 +1738,8 @@ class LogarithmicPool:
             return 0.0
         return kronrod_panel(self.pdf, a, b)[0]
 
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(X <= x)`` from the panel table and one partial panel.
 
@@ -1616,6 +1759,8 @@ class LogarithmicPool:
         mass = self.cumulative[index] + self._panel_mass(self.edges[index], point)
         return min(1.0, max(0.0, mass))
 
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def sf(self, x: float) -> float:
         """Return ``1 - cdf(x)``.
 
@@ -1628,6 +1773,8 @@ class LogarithmicPool:
         """
         return 1.0 - self.cdf(x)
 
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return the ``p``-quantile by bisection on the panel table and Brent.
 
@@ -1660,6 +1807,7 @@ class LogarithmicPool:
             tolerance=1e-14,
         ).root
 
+    @_equation("EQ-INF-ELICIT-003")
     def _moment(self, centre: float, order: int) -> float:
         """Return ``E[(X - centre)^order]`` by panel quadrature.
 
@@ -1673,6 +1821,8 @@ class LogarithmicPool:
         )
 
     @property
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def mean(self) -> float:
         """Return ``E[X]`` by panel quadrature.
 
@@ -1686,6 +1836,8 @@ class LogarithmicPool:
         return self._moment(0.0, 1)
 
     @property
+    @_equation("EQ-INF-ELICIT-003")
+    @_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
     def variance(self) -> float:
         """Return ``Var X`` by panel quadrature about the mean.
 
@@ -1699,6 +1851,19 @@ class LogarithmicPool:
         return self._moment(self.mean, 2)
 
 
+@_equation("EQ-INF-ELICIT-003")
+@_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
+@_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No normalized weighted geometric aggregation of expert densities was "
+        "located in the guide."
+    ),
+)
 def logarithmic_opinion_pool(
     laws: Sequence[Any],
     weights: Sequence[float] | None = None,
@@ -1844,6 +2009,8 @@ class VincentizedLaw:
     laws: tuple[Any, ...]
     weights: tuple[float, ...]
 
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``sum_i w_i Q_i(p)``.
 
@@ -1865,6 +2032,8 @@ class VincentizedLaw:
             for w, law in zip(self.weights, self.laws, strict=True)
         )
 
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F(x)``, the inverse of the averaged quantile function.
 
@@ -1896,6 +2065,8 @@ class VincentizedLaw:
             return 1.0
         return _sigmoid(brent_root(gap, -36.0, 36.0, tolerance=1e-14).root)
 
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def sf(self, x: float) -> float:
         """Return ``1 - cdf(x)``.
 
@@ -1908,6 +2079,8 @@ class VincentizedLaw:
         """
         return 1.0 - self.cdf(x)
 
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def pdf(self, x: float) -> float:
         """Return ``1 / sum_i (w_i / f_i(Q_i(F(x))))``.
 
@@ -1930,6 +2103,8 @@ class VincentizedLaw:
         return 1.0 / total
 
     @property
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def mean(self) -> float:
         """Return ``sum_i w_i E[X_i]``.
 
@@ -1945,6 +2120,8 @@ class VincentizedLaw:
         )
 
     @property
+    @_equation("EQ-INF-ELICIT-004")
+    @_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
     def variance(self) -> float:
         """Return ``int_0^1 (Q(p) - mu)^2 dp`` by double-exponential quadrature.
 
@@ -1968,6 +2145,9 @@ class VincentizedLaw:
         return float(result.value)
 
 
+@_equation("EQ-INF-ELICIT-004")
+@_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
+@_source("REF-GENEST-ZIDEK-1986", where=None, relation="background")
 def quantile_average(
     laws: Sequence[Any], weights: Sequence[float] | None = None
 ) -> Normal | VincentizedLaw:
@@ -2163,6 +2343,9 @@ class CookeResult:
     cutoff_scan: tuple[CutoffCandidate, ...]
 
 
+@_equation("EQ-INF-ELICIT-005")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.2.1, Eq. 1", relation="background")
 def cooke_bin_probabilities(
     probabilities: Sequence[float] = COOKE_PROBABILITIES,
 ) -> tuple[float, ...]:
@@ -2192,6 +2375,11 @@ def cooke_bin_probabilities(
     return tuple(b - a for a, b in zip(edges, edges[1:], strict=False))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_rows(
     rows: Sequence[Sequence[float]], width: int, *, name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -2216,6 +2404,19 @@ def _check_rows(
     return result
 
 
+@_equation("EQ-INF-ELICIT-005")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 10.3",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 10.3 concerns asymptotic testing. No Cooke seed-question"
+        " chi-square calibration score was located in the cited chapter."
+    ),
+)
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.2.1", relation="background")
 def cooke_calibration(
     quantiles: Sequence[Sequence[float]],
     realizations: Sequence[float],
@@ -2273,6 +2474,7 @@ def cooke_calibration(
     )
 
 
+@_source("REF-COOKE-1991", where=None, relation="background")
 def _background(background: str) -> Background:
     """Validate the background label.
 
@@ -2288,6 +2490,9 @@ def _background(background: str) -> Background:
     return background  # type: ignore[return-value]
 
 
+@_equation("EQ-INF-ELICIT-006")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
 def _fraction(
     background: Background, a: float, b: float, lower: float, upper: float
 ) -> float:
@@ -2305,6 +2510,9 @@ def _fraction(
     return math.log(b / a) / math.log(upper / lower)
 
 
+@_equation("EQ-INF-ELICIT-006")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
 def cooke_intrinsic_ranges(
     expert_quantiles: Sequence[Sequence[Sequence[float]]],
     realizations: Sequence[float] | None = None,
@@ -2393,6 +2601,9 @@ def cooke_intrinsic_ranges(
     return tuple(ranges)
 
 
+@_equation("EQ-INF-ELICIT-006")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
 def _item_information(
     row: tuple[float, ...],
     bounds: tuple[float, float],
@@ -2423,6 +2634,9 @@ def _item_information(
     return total
 
 
+@_equation("EQ-INF-ELICIT-006")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
 def cooke_information(
     quantiles: Sequence[Sequence[float]],
     ranges: Sequence[tuple[float, float]],
@@ -2474,6 +2688,9 @@ def cooke_information(
     return InformationScore(math.fsum(by_item) / len(by_item), by_item)
 
 
+@_equation("EQ-INF-ELICIT-007")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
 def cooke_weights(
     calibration: Sequence[float],
     information: Sequence[float],
@@ -2525,6 +2742,10 @@ def cooke_weights(
     return tuple(x / total for x in raw)
 
 
+@_equation("EQ-INF-ELICIT-006")
+@_equation("EQ-INF-ELICIT-007")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where=None, relation="background")
 def _decision_maker_item(
     weights: Sequence[float],
     rows: Sequence[tuple[float, ...]],
@@ -2587,6 +2808,9 @@ def _decision_maker_item(
     return tuple(quantiles), information
 
 
+@_equation("EQ-INF-ELICIT-007")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
 def _decision_maker_score(
     weights: Sequence[float],
     expert_rows: Sequence[Sequence[tuple[float, ...]]],
@@ -2623,6 +2847,22 @@ def _decision_maker_score(
     )
 
 
+@_equation("EQ-INF-ELICIT-005")
+@_equation("EQ-INF-ELICIT-006")
+@_equation("EQ-INF-ELICIT-007")
+@_source("REF-CLEMEN-WINKLER-1999", where=None, relation="background")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source(
+    "REF-NASA-PRA-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide mentions expert elicitation but supplies no matching "
+        "calibration, information score and global-weight aggregation "
+        "procedure."
+    ),
+)
 def cooke_classical_model(
     expert_quantiles: Sequence[Sequence[Sequence[float]]],
     realizations: Sequence[float],
@@ -2747,6 +2987,7 @@ def cooke_classical_model(
     )
 
 
+@_equation("EQ-INF-ELICIT-006")
 def _log_ratio(lower: float, upper: float) -> float:
     """Return ``ln(upper/lower)`` for ``0 < lower <= upper`` without cancellation.
 
@@ -2768,6 +3009,7 @@ _LOG_UNIFORM_SERIES_SPAN = 1.0
 """Spans ``ln(b/a)`` below this use the series of the variance (see below)."""
 
 
+@_equation("EQ-INF-ELICIT-006")
 def _log_uniform_variance_factor(span: float) -> float:
     """Return ``g(s) = sinh(s)/s - 2 (cosh(s) - 1)/s^2`` as a series in ``s``.
 
@@ -2816,6 +3058,7 @@ class _LogUniformBin:
     lower: float
     upper: float
 
+    @_equation("EQ-INF-ELICIT-006")
     def _span(self) -> float:
         """Return ``ln(upper/lower)`` to full relative accuracy.
 
@@ -2825,6 +3068,7 @@ class _LogUniformBin:
         """
         return _log_ratio(self.lower, self.upper)
 
+    @_equation("EQ-INF-ELICIT-006")
     def pdf(self, x: float) -> float:
         """Return ``1/(x ln(upper/lower))`` on the support, else ``0``.
 
@@ -2836,6 +3080,7 @@ class _LogUniformBin:
             return 0.0
         return 1.0 / (x * self._span())
 
+    @_equation("EQ-INF-ELICIT-006")
     def cdf(self, x: float) -> float:
         """Return ``ln(x/lower)/ln(upper/lower)`` clipped to ``[0, 1]``.
 
@@ -2849,6 +3094,7 @@ class _LogUniformBin:
             return 1.0
         return _log_ratio(self.lower, x) / self._span()
 
+    @_equation("EQ-INF-ELICIT-006")
     def quantile(self, probability: float) -> float:
         """Return ``lower (upper/lower)^p``.
 
@@ -2859,6 +3105,7 @@ class _LogUniformBin:
         return float(self.lower * (self.upper / self.lower) ** probability)
 
     @property
+    @_equation("EQ-INF-ELICIT-006")
     def mean(self) -> float:
         """Return ``(upper - lower)/ln(upper/lower)``.
 
@@ -2869,6 +3116,7 @@ class _LogUniformBin:
         return (self.upper - self.lower) / self._span()
 
     @property
+    @_equation("EQ-INF-ELICIT-006")
     def variance(self) -> float:
         """Return the variance ``(upper^2 - lower^2)/(2 ln(upper/lower)) - mean^2``.
 
@@ -2889,6 +3137,9 @@ class _LogUniformBin:
         return mean * (0.5 * self.upper + 0.5 * self.lower - mean)
 
 
+@_equation("EQ-INF-ELICIT-007")
+@_source("REF-COOKE-1991", where=None, relation="background")
+@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
 def cooke_decision_maker_law(
     weights: Sequence[float],
     expert_rows: Sequence[Sequence[float]],

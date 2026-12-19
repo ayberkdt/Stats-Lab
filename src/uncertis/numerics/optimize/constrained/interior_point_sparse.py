@@ -127,6 +127,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Vector
@@ -257,6 +259,7 @@ class SparseConstraintBlock:
     linear: bool = False
     name: str = ""
 
+    @_equation("EQ-OPT-NLP-001")
     def __post_init__(self) -> None:
         """Validate the declaration.
 
@@ -324,6 +327,7 @@ class SparseNonlinearProblem:
     max_evaluations: int | None = None
     name: str = ""
 
+    @_equation("EQ-OPT-NLP-001")
     def __post_init__(self) -> None:
         """Validate and normalise the declaration.
 
@@ -371,6 +375,7 @@ class SparseNonlinearProblem:
             raise ValueError("max_evaluations must be a positive integer or None")
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def has_exact_hessian(self) -> bool:
         """Return whether every Hessian the solver needs is available.
 
@@ -499,6 +504,7 @@ class _Counted:
 
     """
 
+    @_equation("EQ-OPT-NLP-001")
     def __init__(self, problem: SparseNonlinearProblem) -> None:
         """Wrap ``problem`` with fresh counters.
 
@@ -530,6 +536,7 @@ class _Counted:
         }
 
     @property
+    @_equation("EQ-OPT-NLP-001")
     def counts(self) -> EvaluationCounts:
         """Return the counts so far.
 
@@ -539,6 +546,7 @@ class _Counted:
         """
         return EvaluationCounts(**self._counts)
 
+    @_equation("EQ-OPT-NLP-001")
     def _tick(self, kind: str) -> None:
         """Count one evaluation and enforce the budget.
 
@@ -554,6 +562,7 @@ class _Counted:
             raise BudgetExhaustedError("evaluation budget exhausted")
         self._counts[kind] += 1
 
+    @_equation("EQ-OPT-NLP-001")
     def _guard(self, kind: str, call: Callable[[], object], size: int) -> Vector:
         """Run a value callback, turning domain errors into failures.
 
@@ -579,6 +588,7 @@ class _Counted:
             self._counts["failures"] += 1
             raise NLPEvaluationError(str(error)) from error
 
+    @_equation("EQ-OPT-NLP-001")
     def _matrix(
         self, kind: str, call: Callable[[], MatrixLike], shape: tuple[int, int]
     ) -> MatrixLike:
@@ -604,6 +614,7 @@ class _Counted:
             self._counts["failures"] += 1
             raise NLPEvaluationError(str(error)) from error
 
+    @_equation("EQ-OPT-NLP-001")
     def objective(self, x: Vector) -> float:
         """Return ``f(x)``.
 
@@ -616,6 +627,7 @@ class _Counted:
         """
         return self._guard("objective", lambda: (self.problem.objective(x),), 1)[0]
 
+    @_equation("EQ-OPT-NLP-001")
     def gradient(self, x: Vector) -> Vector:
         """Return ``grad f(x)``.
 
@@ -628,6 +640,7 @@ class _Counted:
         """
         return self._guard("gradient", lambda: self.problem.gradient(x), self.n)
 
+    @_equation("EQ-OPT-NLP-001")
     def equality_values(self, x: Vector) -> Vector:
         """Return ``c(x)`` (empty without an equality block).
 
@@ -643,6 +656,7 @@ class _Counted:
             return ()
         return self._guard("equality", lambda: block.value(x), block.size)
 
+    @_equation("EQ-OPT-NLP-001")
     def inequality_user_values(self, x: Vector) -> Vector:
         """Return ``g(x)`` of the user block (empty without one).
 
@@ -658,6 +672,7 @@ class _Counted:
             return ()
         return self._guard("inequality", lambda: block.value(x), block.size)
 
+    @_equation("EQ-OPT-NLP-001")
     def equality_jacobian(self, x: Vector) -> MatrixLike | None:
         """Return ``Jc(x)`` (``None`` without an equality block).
 
@@ -673,6 +688,7 @@ class _Counted:
             return None
         return self._matrix("jacobian", lambda: block.jacobian(x), (block.size, self.n))
 
+    @_equation("EQ-OPT-NLP-001")
     def inequality_jacobian(self, x: Vector) -> MatrixLike | None:
         """Return the user ``Jg(x)`` (``None`` without an inequality block).
 
@@ -688,6 +704,7 @@ class _Counted:
             return None
         return self._matrix("jacobian", lambda: block.jacobian(x), (block.size, self.n))
 
+    @_equation("EQ-OPT-NLP-001")
     def hessian_parts(
         self, x: Vector, lam: Vector, nu_user: Vector
     ) -> list[MatrixLike]:
@@ -734,6 +751,7 @@ class _Rows:
 
     """
 
+    @_equation("EQ-OPT-NLP-001")
     def __init__(self, counted: _Counted) -> None:
         """Store the layout of the rows.
 
@@ -751,6 +769,7 @@ class _Rows:
         self.lower = problem.lower
         self.p = counted.p
 
+    @_equation("EQ-OPT-NLP-001")
     def values(self, g_user: Vector, x: Vector) -> Vector:
         """Return the stacked ``[g; x_j - u_j; l_j - x_j]``.
 
@@ -764,6 +783,7 @@ class _Rows:
             *(self.lower[j] - x[j] for j in self.lo),
         )
 
+    @_equation("EQ-OPT-NLP-001")
     def matvec(self, jg: MatrixLike | None, v: Sequence[float]) -> Vector:
         """Return ``J v`` for the stacked Jacobian.
 
@@ -774,6 +794,7 @@ class _Rows:
         user: Sequence[float] = () if jg is None else jg.matvec(v)  # type: ignore[attr-defined]
         return (*user, *(v[j] for j in self.up), *(-v[j] for j in self.lo))
 
+    @_equation("EQ-OPT-NLP-001")
     def rmatvec(self, jg: MatrixLike | None, w: Sequence[float]) -> Vector:
         """Return ``J' w`` for the stacked Jacobian.
 
@@ -808,6 +829,7 @@ class _StepData:
 
     """
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def __init__(
         self,
         parts: list[MatrixLike],
@@ -832,6 +854,7 @@ class _StepData:
         self.sigma_bound = sigma_bound
 
 
+@_equation("EQ-OPT-IPSPARSE-001")
 def _as_csr(matrix: MatrixLike, what: str) -> CSRMatrix:
     """Return a CSR view of a sparse matrix, or refuse an operator.
 
@@ -852,6 +875,7 @@ def _as_csr(matrix: MatrixLike, what: str) -> CSRMatrix:
     )
 
 
+@_equation("EQ-OPT-IPSPARSE-001")
 def _rows_of(csr: CSRMatrix) -> list[tuple[Sequence[int], Sequence[float]]]:
     """Return ``(columns, values)`` of every row of a CSR matrix.
 
@@ -874,6 +898,7 @@ class _SparseLDLSystem:
 
     """
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def __init__(
         self,
         n: int,
@@ -904,6 +929,7 @@ class _SparseLDLSystem:
         self.label = ""
         self._info: tuple[int, int, int, tuple[int, int, int]] = (0, 0, 0, (0, 0, 0))
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def prepare(self, data: _StepData) -> None:
         """Assemble the upper triangle of ``W + Jg' Sigma Jg`` and the ``Jc`` rows.
 
@@ -956,6 +982,7 @@ class _SparseLDLSystem:
             else _rows_of(_as_csr(data.jc, "the equality Jacobian"))
         )
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def _assemble(self, delta: float, gamma: float) -> CSRMatrix:
         """Return ``[H + delta I, Jc'; Jc, -gamma I]`` as an exactly symmetric CSR.
 
@@ -992,6 +1019,8 @@ class _SparseLDLSystem:
         del cols
         return CSRMatrix((size, size), indptr, indices, data)
 
+    @_equation("EQ-LINALG-SPCHOL-004")
+    @_equation("EQ-OPT-IPSPARSE-001")
     def factor(self) -> None:
         """Factor with the smallest primal shift tried that gives a proved inertia.
 
@@ -1058,6 +1087,7 @@ class _SparseLDLSystem:
             if delta > 1e20:
                 raise _Breakdown("no primal shift gave the required inertia")
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def solve(self, rhs: Vector) -> tuple[Vector, StepSolveRecord]:
         """Solve ``[H + delta I, Jc'; Jc, 0] z = rhs`` by the factor and refinement.
 
@@ -1127,6 +1157,7 @@ class _SparseLDLSystem:
         )
         return tuple(z), record
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def curvature_violation(self, dx: Vector) -> bool:
         """Return ``False``: the inertia is proved, no declaration is checked.
 
@@ -1137,6 +1168,7 @@ class _SparseLDLSystem:
         return False
 
 
+@_equation("EQ-OPT-IPSPARSE-001")
 def _diagonal_of(matrix: MatrixLike, n: int) -> list[float] | None:
     """Return the diagonal of a sparse matrix or of an operator that has one.
 
@@ -1164,6 +1196,7 @@ class _MatrixFreeSystem:
 
     """
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def __init__(
         self,
         n: int,
@@ -1192,6 +1225,7 @@ class _MatrixFreeSystem:
         self._half_diagonal: list[float] = []
         self._w: SumOperator | None = None
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def prepare(self, data: _StepData) -> None:
         """Build the operator ``K`` and the block diagonal split preconditioner.
 
@@ -1253,6 +1287,7 @@ class _MatrixFreeSystem:
             blocks[0] if len(blocks) == 1 else BlockDiagonalOperator(blocks)  # type: ignore[arg-type]
         )
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def factor(self) -> None:
         """Do nothing: no factorization exists on this route.
 
@@ -1261,6 +1296,8 @@ class _MatrixFreeSystem:
 
         """
 
+    @_equation("EQ-LINALG-KKT-005")
+    @_equation("EQ-OPT-IPSPARSE-001")
     def solve(self, rhs: Vector) -> tuple[Vector, StepSolveRecord]:
         """Solve the reduced system by MINRES with the block preconditioner.
 
@@ -1375,6 +1412,7 @@ class _MatrixFreeSystem:
         )
         return tuple(z), record
 
+    @_equation("EQ-OPT-IPSPARSE-001")
     def curvature_violation(self, dx: Vector) -> bool:
         """Return whether ``dx' W dx`` is negative beyond rounding.
 
@@ -1398,6 +1436,7 @@ class _MatrixFreeSystem:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-OPT-NLP-001")
 def _kkt_record(
     grad: Vector,
     c: Vector,
@@ -1464,6 +1503,7 @@ class _State:
 
     """
 
+    @_equation("EQ-OPT-NLP-002")
     def __init__(
         self,
         x: Vector,
@@ -1484,6 +1524,7 @@ class _State:
         self.c, self.jc, self.g_user, self.jg = c, jc, g_user, jg
 
 
+@_equation("EQ-OPT-NLP-002")
 def _evaluate_values(counted: _Counted, x: Vector) -> tuple[float, Vector, Vector]:
     """Evaluate ``f``, ``c`` and the user ``g`` at ``x``.
 
@@ -1501,6 +1542,7 @@ def _evaluate_values(counted: _Counted, x: Vector) -> tuple[float, Vector, Vecto
     )
 
 
+@_equation("EQ-OPT-NLP-002")
 def _evaluate_all(
     counted: _Counted,
     x: Vector,
@@ -1522,6 +1564,7 @@ def _evaluate_all(
     return _State(x, f, grad, c, jc, g, jg)
 
 
+@_equation("EQ-OPT-NLP-001")
 def _empty_result(
     counted: _Counted,
     x: Vector,
@@ -1565,6 +1608,19 @@ def _empty_result(
     )
 
 
+@_equation("EQ-OPT-IPSPARSE-001")
+@_equation("EQ-OPT-NLP-002")
+@_equation("EQ-OPT-NLP-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 19.2-19.3, Algorithm 19.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the primal-dual barrier iteration. Sparse Jacobian storage and "
+        "the library's reduced linear solver are implementation choices."
+    ),
+)
 def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     problem: SparseNonlinearProblem,
     x0: Sequence[float],

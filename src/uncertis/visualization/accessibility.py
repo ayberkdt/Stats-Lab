@@ -19,12 +19,21 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 if TYPE_CHECKING:
     from .theme import ChartPalette
 
 _COLORBAR_LABEL = "<colorbar>"
 
 
+@_equation("EQ-VIZ-WCAG-001")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where='Definition "relative luminance"',
+    relation="background",
+)
 def _channel(value: int) -> float:
     """Return the linear-light value of one 8-bit sRGB channel.
 
@@ -44,6 +53,7 @@ def _channel(value: int) -> float:
     return float(((scaled + 0.055) / 1.055) ** 2.4)
 
 
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def _rgb(colour: str) -> tuple[int, int, int]:
     """Parse a ``#RRGGBB`` colour token.
 
@@ -71,6 +81,12 @@ def _rgb(colour: str) -> tuple[int, int, int]:
     return int(digits[0:2], 16), int(digits[2:4], 16), int(digits[4:6], 16)
 
 
+@_equation("EQ-VIZ-WCAG-001")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where='Definition "relative luminance"',
+    relation="background",
+)
 def relative_luminance(colour: str) -> float:
     """Return the WCAG 2.1 relative luminance of an sRGB colour.
 
@@ -94,6 +110,9 @@ def relative_luminance(colour: str) -> float:
     return 0.2126 * _channel(red) + 0.7152 * _channel(green) + 0.0722 * _channel(blue)
 
 
+@_equation("EQ-VIZ-WCAG-001")
+@_equation("EQ-VIZ-WCAG-002")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return the WCAG 2.1 contrast ratio of two sRGB colours.
 
@@ -123,6 +142,9 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
+@_equation("EQ-VIZ-WCAG-001")
+@_equation("EQ-VIZ-WCAG-002")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def legible_colour(
     colour: str, background: str, toward: str, minimum: float = 4.5
 ) -> str:
@@ -163,6 +185,12 @@ def legible_colour(
     return toward
 
 
+@_equation("EQ-VIZ-WCAG-002")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where='Definition "contrast ratio"',
+    relation="background",
+)
 def palette_contrast(palette: ChartPalette) -> dict[str, float]:
     """Return the contrast of every text and mark token against the canvas.
 
@@ -187,6 +215,7 @@ def palette_contrast(palette: ChartPalette) -> dict[str, float]:
     return ratios
 
 
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def _clean(text: str) -> str:
     """Collapse whitespace (wrapped titles carry line breaks) in a label.
 
@@ -197,6 +226,7 @@ def _clean(text: str) -> str:
     return " ".join(text.split())
 
 
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def _number(value: float) -> str:
     """Format an axis limit compactly for a text description.
 
@@ -207,6 +237,7 @@ def _number(value: float) -> str:
     return f"{value:.4g}"
 
 
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def _sentence(text: str) -> str:
     """Return ``text`` ending with a full stop.
 
@@ -217,6 +248,7 @@ def _sentence(text: str) -> str:
     return text if text.endswith((".", "!", "?")) else text + "."
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _axes_title(ax: Any) -> str:
     """Return the first non-empty title of an axes (left, centre, right).
 
@@ -231,6 +263,7 @@ def _axes_title(ax: Any) -> str:
     return ""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _axes_subtitle(ax: Any) -> str:
     """Return the subtitle that ``title_block`` anchors at the top-left corner.
 
@@ -249,6 +282,7 @@ def _axes_subtitle(ax: Any) -> str:
     return ""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _axis_phrase(name: str, label: str, limits: tuple[float, float], scale: str) -> str:
     """Describe one axis: its name, range, and non-linear scale.
 
@@ -266,6 +300,13 @@ def _axis_phrase(name: str, label: str, limits: tuple[float, float], scale: str)
     return phrase
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Success Criterion 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def figure_title(figure: Any) -> str:
     """Return the headline of a figure: its suptitle or first axes title.
 
@@ -290,6 +331,13 @@ def figure_title(figure: Any) -> str:
     return ""
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Success Criterion 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def describe_figure(figure: Any) -> str:
     """Return a plain-language text alternative for a themed figure.
 
@@ -360,6 +408,14 @@ def describe_figure(figure: Any) -> str:
     return " ".join(sentences)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PNG-SPEC-2003", where="Section 11.3.4", relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Success Criterion 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def image_metadata(figure: Any, path: str | Path) -> dict[str, str] | None:
     """Return the file metadata that carries a figure's text alternative.
 

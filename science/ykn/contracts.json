@@ -1,0 +1,1276 @@
+{
+  "uncertis.positive_gaussian_rule": {
+    "public_symbol": "uncertis.measurement.positive_gaussian_rule",
+    "dependency_files": [],
+    "spec": {
+      "revision": 1,
+      "summary": "Construct a positive-weight standard Gaussian cubature rule.",
+      "inputs": [
+        {
+          "name": "dimension",
+          "semantic": "numerics.dimension",
+          "shape": []
+        },
+        {
+          "name": "degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "points",
+          "semantic": "uq.gaussian.nodes",
+          "shape": [
+            "p",
+            "n"
+          ]
+        },
+        {
+          "name": "weights",
+          "semantic": "uq.cubature.weights",
+          "shape": [
+            "p"
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "id": "C.degree",
+          "description": "Degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.dimension",
+          "description": "Dimension fits the selected positive rule.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.positive_gaussian_rule#small_moments",
+          "proposition": "The checked small-dimensional rules reproduce standard Gaussian monomials within the test tolerance.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true
+      },
+      "limitations": [],
+      "x_controls": {
+        "C.degree": {
+          "field": "degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "C.dimension": {
+          "field": "dimension",
+          "by": "degree",
+          "integer_ranges": {
+            "3": [
+              1,
+              1000000
+            ],
+            "5": [
+              1,
+              31
+            ],
+            "7": [
+              1,
+              20
+            ]
+          }
+        }
+      },
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "benchmarks/results/positive_cubature.json",
+          "locator": null,
+          "kind": "benchmark"
+        },
+        {
+          "path": "docs/adr/ADR-0394-positive-gaussian-cubature-from-orthogonal-arrays-and-designs.md",
+          "locator": "decision",
+          "kind": "adr"
+        }
+      ]
+    }
+  },
+  "uncertis.positive_cubature_expectation": {
+    "public_symbol": "uncertis.measurement.positive_cubature_expectation",
+    "dependency_files": [
+      "src/uncertis/measurement/estimation/_shared.py",
+      "src/uncertis/measurement/estimation/cubature_seventh_degree.py",
+      "src/uncertis/measurement/estimation/unscented_smoother.py",
+      "src/uncertis/numerics/linalg/dense.py"
+    ],
+    "spec": {
+      "revision": 1,
+      "summary": "Approximate the expectation of a vector map under Gaussian input.",
+      "inputs": [
+        {
+          "name": "g",
+          "semantic": "uq.vector_map",
+          "shape": []
+        },
+        {
+          "name": "mean",
+          "semantic": "uq.state.mean",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.state.covariance",
+          "shape": [
+            "n",
+            "n"
+          ]
+        },
+        {
+          "name": "degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "expectation",
+          "semantic": "uq.image.mean",
+          "shape": [
+            "k"
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.gaussian_law",
+          "description": "The state is represented by a Gaussian law.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.covariance_psd",
+          "description": "Covariance is finite, symmetric, positive semidefinite and has the state dimension.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.degree",
+          "description": "Degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.dimension",
+          "description": "Dimension fits the selected positive rule.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.finite_vector_map",
+          "description": "The map returns finite vectors of consistent size at the nodes.",
+          "kind": "analytic",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.positive_cubature_expectation#isserlis_fixture",
+          "proposition": "The quartic Gaussian fixture agrees with the closed-form Isserlis moment.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true
+      },
+      "limitations": [],
+      "x_controls": {
+        "A.gaussian_law": {
+          "field": "distribution",
+          "one_of": [
+            "gaussian"
+          ]
+        },
+        "C.covariance_psd": {
+          "field": "covariance_psd",
+          "one_of": [
+            true
+          ]
+        },
+        "C.degree": {
+          "field": "degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "C.dimension": {
+          "field": "dimension",
+          "by": "degree",
+          "integer_ranges": {
+            "3": [
+              1,
+              1000000
+            ],
+            "5": [
+              1,
+              31
+            ],
+            "7": [
+              1,
+              20
+            ]
+          }
+        },
+        "A.finite_vector_map": {
+          "field": "finite_vector_map",
+          "one_of": [
+            true
+          ]
+        }
+      },
+      "x_notes": [],
+      "x_research": []
+    }
+  },
+  "uncertis.positive_cubature_transform": {
+    "public_symbol": "uncertis.measurement.positive_cubature_transform",
+    "dependency_files": [
+      "src/uncertis/measurement/estimation/_shared.py",
+      "src/uncertis/measurement/estimation/cubature_seventh_degree.py",
+      "src/uncertis/measurement/estimation/unscented_smoother.py",
+      "src/uncertis/numerics/linalg/dense.py"
+    ],
+    "spec": {
+      "revision": 1,
+      "summary": "Propagate a Gaussian state into image and cross moments with a positive isotropic rule.",
+      "inputs": [
+        {
+          "name": "f",
+          "semantic": "uq.vector_map",
+          "shape": []
+        },
+        {
+          "name": "mean",
+          "semantic": "uq.state.mean",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.state.covariance",
+          "shape": [
+            "n",
+            "n"
+          ]
+        },
+        {
+          "name": "degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mean",
+          "semantic": "uq.image.mean",
+          "shape": [
+            "k"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.image.covariance",
+          "shape": [
+            "k",
+            "k"
+          ]
+        },
+        {
+          "name": "cross_covariance",
+          "semantic": "uq.input_output.covariance",
+          "shape": [
+            "n",
+            "k"
+          ]
+        },
+        {
+          "name": "points",
+          "semantic": "numerics.evaluation_count",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.gaussian_law",
+          "description": "The state is represented by a Gaussian law.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.covariance_psd",
+          "description": "Covariance is finite, symmetric, positive semidefinite and has the state dimension.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.degree",
+          "description": "Degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.dimension",
+          "description": "Dimension fits the selected positive rule.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.finite_vector_map",
+          "description": "The map returns finite vectors of consistent size at the nodes.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.moment_use",
+          "description": "The requested output is an image-moment summary.",
+          "kind": "intended_use",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.positive_cubature_transform#linear_fixture",
+          "proposition": "The existing linear-map fixture reproduces A m, A P Aᵀ and P Aᵀ within the test tolerances.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true
+      },
+      "limitations": [
+        "General nonlinear image moments are quadrature estimates."
+      ],
+      "x_controls": {
+        "A.gaussian_law": {
+          "field": "distribution",
+          "one_of": [
+            "gaussian"
+          ]
+        },
+        "C.covariance_psd": {
+          "field": "covariance_psd",
+          "one_of": [
+            true
+          ]
+        },
+        "C.degree": {
+          "field": "degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "C.dimension": {
+          "field": "dimension",
+          "by": "degree",
+          "integer_ranges": {
+            "3": [
+              1,
+              1000000
+            ],
+            "5": [
+              1,
+              31
+            ],
+            "7": [
+              1,
+              20
+            ]
+          }
+        },
+        "A.finite_vector_map": {
+          "field": "finite_vector_map",
+          "one_of": [
+            true
+          ]
+        },
+        "A.moment_use": {
+          "field": "intended_use",
+          "one_of": [
+            "moments"
+          ]
+        }
+      },
+      "x_notes": [],
+      "x_research": []
+    }
+  },
+  "uncertis.directional_gaussian_rule": {
+    "public_symbol": "uncertis.measurement.directional_gaussian_rule",
+    "dependency_files": [
+      "src/uncertis/measurement/estimation/positive_cubature.py",
+      "src/uncertis/measurement/estimation/_shared.py",
+      "src/uncertis/measurement/estimation/cubature_seventh_degree.py",
+      "src/uncertis/measurement/estimation/unscented_smoother.py",
+      "src/uncertis/numerics/linalg/dense.py"
+    ],
+    "spec": {
+      "revision": 1,
+      "summary": "Construct positive Gaussian cubature nodes with extra resolution along a specified direction.",
+      "inputs": [
+        {
+          "name": "direction",
+          "semantic": "uq.gaussian.direction",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "line_points",
+          "semantic": "numerics.point_count",
+          "shape": []
+        },
+        {
+          "name": "complement_degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "points",
+          "semantic": "uq.gaussian.nodes",
+          "shape": [
+            "p",
+            "n"
+          ]
+        },
+        {
+          "name": "weights",
+          "semantic": "uq.cubature.weights",
+          "shape": [
+            "p"
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "id": "C.direction_nonzero_finite",
+          "description": "The direction is finite and nonzero.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.line_points",
+          "description": "The allowed line-point count is 1 through 100.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.complement_degree",
+          "description": "Complement degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.complement_dimension",
+          "description": "The orthogonal complement dimension n−1 fits the selected degree.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.directional_gaussian_rule#product_moments",
+          "proposition": "The checked product polynomials reproduce Gaussian moments to the case-specific component degrees.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true,
+        "directional": true
+      },
+      "limitations": [],
+      "x_controls": {
+        "C.direction_nonzero_finite": {
+          "field": "direction_nonzero_finite",
+          "one_of": [
+            true
+          ]
+        },
+        "C.line_points": {
+          "field": "line_points",
+          "integer_range": [
+            1,
+            100
+          ]
+        },
+        "C.complement_degree": {
+          "field": "complement_degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "C.complement_dimension": {
+          "field": "dimension",
+          "by": "complement_degree",
+          "integer_ranges": {
+            "3": [
+              2,
+              1000001
+            ],
+            "5": [
+              2,
+              32
+            ],
+            "7": [
+              2,
+              21
+            ]
+          }
+        }
+      },
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "docs/adr/ADR-0395-directional-positive-cubature-for-orbit-uncertainty-propagation.md",
+          "locator": "decision",
+          "kind": "adr"
+        }
+      ]
+    }
+  },
+  "uncertis.directional_cubature_transform": {
+    "public_symbol": "uncertis.measurement.directional_cubature_transform",
+    "dependency_files": [
+      "src/uncertis/measurement/estimation/positive_cubature.py",
+      "src/uncertis/measurement/estimation/_shared.py",
+      "src/uncertis/measurement/estimation/cubature_seventh_degree.py",
+      "src/uncertis/measurement/estimation/unscented_smoother.py",
+      "src/uncertis/numerics/linalg/dense.py"
+    ],
+    "spec": {
+      "revision": 2,
+      "summary": "Approximate Gaussian image moments with extra resolution along a supplied gradient.",
+      "inputs": [
+        {
+          "name": "f",
+          "semantic": "uq.vector_map",
+          "shape": []
+        },
+        {
+          "name": "mean",
+          "semantic": "uq.state.mean",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.state.covariance",
+          "shape": [
+            "n",
+            "n"
+          ]
+        },
+        {
+          "name": "gradient",
+          "semantic": "uq.state.gradient",
+          "shape": [
+            "n"
+          ]
+        },
+        {
+          "name": "line_points",
+          "semantic": "numerics.point_count",
+          "shape": []
+        },
+        {
+          "name": "complement_degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mean",
+          "semantic": "uq.image.mean",
+          "shape": [
+            "k"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.image.covariance",
+          "shape": [
+            "k",
+            "k"
+          ]
+        },
+        {
+          "name": "cross_covariance",
+          "semantic": "uq.input_output.covariance",
+          "shape": [
+            "n",
+            "k"
+          ]
+        },
+        {
+          "name": "points",
+          "semantic": "numerics.evaluation_count",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.gaussian_law",
+          "description": "The state is represented by a Gaussian law.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.finite_state_mean",
+          "description": "Provide a mean vector with at least two finite components.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.covariance_psd",
+          "description": "Covariance is finite, symmetric, positive semidefinite and has the state dimension.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.finite_gradient_matching_mean",
+          "description": "Provide a finite gradient in the input state coordinates with the same length as the mean.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.whitened_gradient_nonzero",
+          "description": "The whitened gradient Lᵀg is nonzero.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.line_points",
+          "description": "The allowed line-point count is 2 through 100.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.complement_degree",
+          "description": "Complement degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.complement_dimension",
+          "description": "The orthogonal complement dimension n−1 fits the selected degree.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.finite_vector_map",
+          "description": "The map returns finite vectors of consistent size at the nodes.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.moment_use",
+          "description": "The requested output is an image-moment summary.",
+          "kind": "intended_use",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.directional_cubature_transform#linear_fixture",
+          "proposition": "The existing directional linear-map fixture reproduces the closed-form image and cross moments.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true,
+        "directional": true
+      },
+      "limitations": [],
+      "x_controls": {
+        "A.gaussian_law": {
+          "field": "distribution",
+          "one_of": [
+            "gaussian"
+          ]
+        },
+        "C.covariance_psd": {
+          "field": "covariance_psd",
+          "one_of": [
+            true
+          ]
+        },
+        "C.whitened_gradient_nonzero": {
+          "field": "whitened_gradient_nonzero",
+          "one_of": [
+            true
+          ]
+        },
+        "C.line_points": {
+          "field": "line_points",
+          "integer_range": [
+            2,
+            100
+          ]
+        },
+        "C.complement_degree": {
+          "field": "complement_degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "C.complement_dimension": {
+          "field": "dimension",
+          "by": "complement_degree",
+          "integer_ranges": {
+            "3": [
+              2,
+              1000001
+            ],
+            "5": [
+              2,
+              32
+            ],
+            "7": [
+              2,
+              21
+            ]
+          }
+        },
+        "A.finite_vector_map": {
+          "field": "finite_vector_map",
+          "one_of": [
+            true
+          ]
+        },
+        "A.moment_use": {
+          "field": "intended_use",
+          "one_of": [
+            "moments"
+          ]
+        },
+        "C.finite_state_mean": {
+          "field": "finite_state_mean",
+          "one_of": [
+            true
+          ]
+        },
+        "C.finite_gradient_matching_mean": {
+          "field": "finite_gradient_matching_mean",
+          "one_of": [
+            true
+          ]
+        }
+      },
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "docs/adr/ADR-0395-directional-positive-cubature-for-orbit-uncertainty-propagation.md",
+          "locator": "decision",
+          "kind": "adr"
+        }
+      ]
+    }
+  },
+  "uncertis.semi_major_axis_gradient": {
+    "public_symbol": "uncertis.engineering.aerospace.semi_major_axis_gradient",
+    "dependency_files": [],
+    "spec": {
+      "revision": 2,
+      "summary": "Evaluate the two-body semi-major-axis gradient in Cartesian state coordinates.",
+      "inputs": [
+        {
+          "name": "position",
+          "semantic": "orbit.cartesian.position",
+          "shape": [
+            3
+          ]
+        },
+        {
+          "name": "velocity",
+          "semantic": "orbit.cartesian.velocity",
+          "shape": [
+            3
+          ]
+        },
+        {
+          "name": "mu",
+          "semantic": "orbit.gravity_parameter",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "gradient",
+          "semantic": "orbit.cartesian.sma_gradient",
+          "shape": [
+            6
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "id": "C.finite_nonzero_position",
+          "description": "Position is a nonzero Cartesian vector with three finite components.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.finite_velocity",
+          "description": "Velocity is a Cartesian vector with three finite components.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.elliptic",
+          "description": "The nominal Cartesian state is a bound elliptic orbit.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.consistent_units_and_frame",
+          "description": "Use a common Cartesian frame and match position, velocity and gravitational parameter units. The default Earth gravitational parameter is in km³/s², so pair it with km and km/s. An explicitly provided gravitational parameter may use another consistent length and time system.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.positive_finite_mu",
+          "description": "The gravitational parameter is positive and finite.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.semi_major_axis_gradient#central_difference_fixture",
+          "proposition": "At the nominal orbit fixture the gradient agrees with componentwise central differences.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.semi_major_axis_gradient#real_cartesian_derivatives",
+          "proposition": "For real arithmetic with nonzero gravitational parameter and positive squared radius or speed respectively, the Cartesian coordinate derivatives of the vis-viva semi-major axis have the documented forms wherever the orbital energy denominator is nonzero, as checked by the two Lean declarations.",
+          "requirement": {
+            "kind": "formal_proof"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {},
+      "limitations": [],
+      "x_controls": {
+        "C.elliptic": {
+          "field": "orbit_regime",
+          "one_of": [
+            "elliptic"
+          ]
+        },
+        "A.consistent_units_and_frame": {
+          "field": "consistent_units_and_frame",
+          "one_of": [
+            true
+          ]
+        },
+        "C.positive_finite_mu": {
+          "field": "positive_finite_mu",
+          "one_of": [
+            true
+          ]
+        },
+        "C.finite_nonzero_position": {
+          "field": "finite_nonzero_position",
+          "one_of": [
+            true
+          ]
+        },
+        "C.finite_velocity": {
+          "field": "finite_velocity",
+          "one_of": [
+            true
+          ]
+        }
+      },
+      "x_notes": [],
+      "x_research": [
+        {
+          "path": "formal/lean-toolchain",
+          "locator": null,
+          "kind": "formal_dependency"
+        },
+        {
+          "path": "formal/lakefile.toml",
+          "locator": null,
+          "kind": "formal_dependency"
+        },
+        {
+          "path": "formal/StatsLabFormal/OrbitMeanMotion.lean",
+          "locator": null,
+          "kind": "formal_dependency"
+        },
+        {
+          "path": "formal/StatsLabFormal/SmaGradient.lean",
+          "locator": "hasDerivAt_sma_position",
+          "kind": "formal_source"
+        },
+        {
+          "path": "formal/StatsLabFormal/SmaGradient.lean",
+          "locator": "hasDerivAt_sma_velocity",
+          "kind": "formal_source"
+        },
+        {
+          "path": "docs/research/formal-verification/proof-to-code-matrix.md",
+          "locator": "smagradientlean",
+          "kind": "proof_mapping"
+        }
+      ]
+    }
+  },
+  "uncertis.orbital_cubature_transform": {
+    "public_symbol": "uncertis.engineering.aerospace.orbital_cubature_transform",
+    "dependency_files": [
+      "src/uncertis/measurement/estimation/positive_cubature.py",
+      "src/uncertis/measurement/estimation/directional_cubature.py",
+      "src/uncertis/measurement/estimation/_shared.py",
+      "src/uncertis/measurement/estimation/cubature_seventh_degree.py",
+      "src/uncertis/measurement/estimation/unscented_smoother.py",
+      "src/uncertis/numerics/linalg/dense.py"
+    ],
+    "spec": {
+      "revision": 2,
+      "summary": "Propagate Gaussian Cartesian orbit moments along the semi-major-axis drift direction.",
+      "inputs": [
+        {
+          "name": "propagate",
+          "semantic": "orbit.state_map",
+          "shape": []
+        },
+        {
+          "name": "mean",
+          "semantic": "orbit.cartesian.mean",
+          "shape": [
+            6
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "orbit.cartesian.covariance",
+          "shape": [
+            6,
+            6
+          ]
+        },
+        {
+          "name": "mu",
+          "semantic": "orbit.gravity_parameter",
+          "shape": []
+        },
+        {
+          "name": "line_points",
+          "semantic": "numerics.point_count",
+          "shape": []
+        },
+        {
+          "name": "complement_degree",
+          "semantic": "numerics.polynomial_degree",
+          "shape": []
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mean",
+          "semantic": "uq.image.mean",
+          "shape": [
+            "k"
+          ]
+        },
+        {
+          "name": "covariance",
+          "semantic": "uq.image.covariance",
+          "shape": [
+            "k",
+            "k"
+          ]
+        },
+        {
+          "name": "cross_covariance",
+          "semantic": "uq.input_output.covariance",
+          "shape": [
+            "n",
+            "k"
+          ]
+        },
+        {
+          "name": "points",
+          "semantic": "numerics.evaluation_count",
+          "shape": []
+        }
+      ],
+      "conditions": [
+        {
+          "id": "A.gaussian_law",
+          "description": "The state is represented by a Gaussian law.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.finite_state_mean",
+          "description": "All six components of the initial mean state must be finite.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.covariance_psd",
+          "description": "Covariance is finite, symmetric, positive semidefinite and has the state dimension.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.elliptic",
+          "description": "The nominal Cartesian state is a bound elliptic orbit.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.consistent_units_and_frame",
+          "description": "Use a common Cartesian frame and match position, velocity and gravitational parameter units. The default Earth gravitational parameter is in km³/s², so pair it with km and km/s. An explicitly provided gravitational parameter may use another consistent length and time system.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "C.positive_finite_mu",
+          "description": "The gravitational parameter is positive and finite.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.cartesian_shape",
+          "description": "The initial state has six components, position followed by velocity.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.whitened_gradient_nonzero",
+          "description": "The whitened gradient Lᵀg is nonzero.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.line_points",
+          "description": "The allowed line-point count is 2 through 100.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "C.complement_degree",
+          "description": "Complement degree is 3, 5 or 7.",
+          "kind": "executable",
+          "checker": "summary.constraint"
+        },
+        {
+          "id": "A.finite_vector_map",
+          "description": "The map returns finite vectors of consistent size at the nodes.",
+          "kind": "analytic",
+          "checker": null
+        },
+        {
+          "id": "A.moment_use",
+          "description": "The requested output is an image-moment summary.",
+          "kind": "intended_use",
+          "checker": null
+        }
+      ],
+      "required_claims": [
+        {
+          "claim_id": "uncertis.orbital_cubature_transform#identity_fixture",
+          "proposition": "The existing six-state identity-map fixture reproduces the checked input moments.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbital_cubature_transform#collision_validation",
+          "proposition": "Long-drift collision-probability use would require separate physical evidence.",
+          "requirement": {
+            "kind": "experimental_validation"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbital_cubature_transform#two_body_mean_error_fixture",
+          "proposition": "For the pre-existing two-body 100-period fixture, the directional rule has lower mean error than the tested positive degree-seven rule.",
+          "requirement": {
+            "kind": "code_test"
+          }
+        },
+        {
+          "claim_id": "uncertis.orbital_cubature_transform#two_body_tensor_reference",
+          "proposition": "For the nominal two-body 100-period fixture, the directional mean error is less than 1% of the positive degree-seven mean error against an unrotated Gaussian product reference.",
+          "requirement": {
+            "kind": "independent_numerical_test"
+          }
+        }
+      ],
+      "lifecycle": "experimental",
+      "capabilities": {
+        "positive_weights": true,
+        "directional": true
+      },
+      "limitations": [
+        "A Gaussian collision-probability calculation from these propagated moments is outside intended use."
+      ],
+      "x_controls": {
+        "A.gaussian_law": {
+          "field": "distribution",
+          "one_of": [
+            "gaussian"
+          ]
+        },
+        "C.covariance_psd": {
+          "field": "covariance_psd",
+          "one_of": [
+            true
+          ]
+        },
+        "C.elliptic": {
+          "field": "orbit_regime",
+          "one_of": [
+            "elliptic"
+          ]
+        },
+        "A.consistent_units_and_frame": {
+          "field": "consistent_units_and_frame",
+          "one_of": [
+            true
+          ]
+        },
+        "C.positive_finite_mu": {
+          "field": "positive_finite_mu",
+          "one_of": [
+            true
+          ]
+        },
+        "C.cartesian_shape": {
+          "field": "dimension",
+          "one_of": [
+            6
+          ]
+        },
+        "C.whitened_gradient_nonzero": {
+          "field": "whitened_gradient_nonzero",
+          "one_of": [
+            true
+          ]
+        },
+        "C.line_points": {
+          "field": "line_points",
+          "integer_range": [
+            2,
+            100
+          ]
+        },
+        "C.complement_degree": {
+          "field": "complement_degree",
+          "one_of": [
+            3,
+            5,
+            7
+          ]
+        },
+        "A.finite_vector_map": {
+          "field": "finite_vector_map",
+          "one_of": [
+            true
+          ]
+        },
+        "A.moment_use": {
+          "field": "intended_use",
+          "one_of": [
+            "moments"
+          ]
+        },
+        "C.finite_state_mean": {
+          "field": "finite_state_mean",
+          "one_of": [
+            true
+          ]
+        }
+      },
+      "x_notes": [
+        "uncertis.orbital_cubature_transform@1",
+        "uncertis.orbit.collision_question@1",
+        "uncertis.orbit.long_horizon_question@1",
+        "uncertis.orbit.drift_dominant@1",
+        "uncertis.orbit.tensor_reference_hypothesis@1"
+      ],
+      "x_research": [
+        {
+          "path": "docs/adr/ADR-0395-directional-positive-cubature-for-orbit-uncertainty-propagation.md",
+          "locator": "verification-evidence",
+          "kind": "adr"
+        },
+        {
+          "path": "docs/research/orbital-directional-cubature/README.md",
+          "locator": "6-failed-experiments-and-negative-results",
+          "kind": "research"
+        },
+        {
+          "path": "benchmarks/results/orbital_directional_cubature.json",
+          "locator": null,
+          "kind": "benchmark"
+        },
+        {
+          "path": "formal/StatsLabFormal/OrbitMeanMotion.lean",
+          "locator": "meanMotion_eq",
+          "kind": "formal_source"
+        }
+      ],
+      "x_claim_notes": {
+        "uncertis.orbital_cubature_transform#two_body_mean_error_fixture": [
+          "uncertis.orbit.drift_dominant@1"
+        ],
+        "uncertis.orbital_cubature_transform#two_body_tensor_reference": [
+          "uncertis.orbit.tensor_reference_hypothesis@1"
+        ]
+      }
+    }
+  }
+}

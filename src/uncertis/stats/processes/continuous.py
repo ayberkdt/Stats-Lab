@@ -14,6 +14,8 @@ import math
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -22,6 +24,11 @@ from uncertis.core.validation import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a strictly positive finite real.
 
@@ -46,6 +53,11 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _non_negative(value: object, *, name: str) -> float:
     """Validate a non-negative finite real.
 
@@ -87,6 +99,7 @@ class SamplePath:
     values: tuple[float, ...]
 
     @property
+    @_source("REF-GLASSERMAN-2003", where="Chapter 3", relation="background")
     def terminal(self) -> float:
         """Return the value at the final time.
 
@@ -97,6 +110,7 @@ class SamplePath:
         return self.values[-1]
 
 
+@_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
 def uniform_grid(horizon: float, steps: int) -> tuple[float, ...]:
     """Return ``steps + 1`` equally spaced times on ``[0, horizon]``.
 
@@ -133,6 +147,7 @@ class PoissonProcess:
 
     rate: float
 
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def __post_init__(self) -> None:
         """Validate the rate.
 
@@ -145,6 +160,8 @@ class PoissonProcess:
         """
         object.__setattr__(self, "rate", _positive(self.rate, name="rate"))
 
+    @_equation("EQ-PROC-POIS-001")
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def mean_count(self, time: float) -> float:
         """Return ``E[N(t)] = lambda t``.
 
@@ -163,6 +180,8 @@ class PoissonProcess:
         """
         return self.rate * _non_negative(time, name="time")
 
+    @_equation("EQ-PROC-POIS-001")
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def variance_count(self, time: float) -> float:
         """Return ``Var[N(t)] = lambda t``.
 
@@ -181,6 +200,8 @@ class PoissonProcess:
         """
         return self.rate * _non_negative(time, name="time")
 
+    @_equation("EQ-PROC-POIS-001")
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def count_pmf(self, count: int, time: float) -> float:
         """Return ``Pr(N(t) = k) = e^(-lambda t) (lambda t)^k / k!``.
 
@@ -204,6 +225,9 @@ class PoissonProcess:
             return 1.0 if k == 0 else 0.0
         return math.exp(k * math.log(mean) - mean - math.lgamma(k + 1.0))
 
+    @_equation("EQ-PROC-POIS-002")
+    @_source("REF-DEVROYE-1986", where="Chapter VI", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def event_times(
         self, horizon: float, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -234,6 +258,8 @@ class PoissonProcess:
             current += generator.expovariate(self.rate)
         return tuple(times)
 
+    @_equation("EQ-PROC-POIS-002")
+    @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
     def sample_counts(
         self,
         horizon: float,
@@ -271,6 +297,7 @@ class JumpLaw(Protocol):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the quantile at ``probability``.
 
@@ -281,6 +308,7 @@ class JumpLaw(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def mean(self) -> float:
         """Return the jump mean.
 
@@ -291,6 +319,7 @@ class JumpLaw(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def variance(self) -> float:
         """Return the jump variance.
 
@@ -318,6 +347,11 @@ class CompoundPoissonProcess:
     rate: float
     jump: JumpLaw
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the rate and the jump-law interface.
 
@@ -335,6 +369,8 @@ class CompoundPoissonProcess:
             if not hasattr(self.jump, attribute):
                 raise TypeError(f"jump law lacks required {attribute!r}")
 
+    @_equation("EQ-PROC-CPOIS-001")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def mean(self, time: float) -> float:
         """Return ``E[S(t)] = lambda t E[J]``.
 
@@ -353,6 +389,8 @@ class CompoundPoissonProcess:
         """
         return self.rate * _non_negative(time, name="time") * float(self.jump.mean)
 
+    @_equation("EQ-PROC-CPOIS-001")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def variance(self, time: float) -> float:
         """Return ``Var[S(t)] = lambda t E[J^2]``.
 
@@ -372,6 +410,10 @@ class CompoundPoissonProcess:
         second_moment = float(self.jump.variance) + float(self.jump.mean) ** 2
         return self.rate * _non_negative(time, name="time") * second_moment
 
+    @_equation("EQ-PROC-CPOIS-001")
+    @_equation("EQ-PROC-POIS-002")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def path(
         self, horizon: float, *, seed: int | RandomStream | None = None
     ) -> SamplePath:
@@ -407,6 +449,8 @@ class CompoundPoissonProcess:
         values.append(total)
         return SamplePath(tuple(times), tuple(values))
 
+    @_equation("EQ-PROC-CPOIS-001")
+    @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
     def sample_values(
         self,
         horizon: float,
@@ -436,6 +480,7 @@ class CompoundPoissonProcess:
         return tuple(self.path(horizon, seed=s).terminal for s in streams)
 
 
+@_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
 def _open_unit(value: float) -> float:
     """Map a draw from ``[0, 1)`` into the open interval ``(0, 1)``.
 
@@ -452,6 +497,7 @@ def _open_unit(value: float) -> float:
     return value if value > 0.0 else 5e-324
 
 
+@_source("REF-DEVROYE-1986", where="Chapter V", relation="background")
 def _normal_draws(stream: RandomStream, count: int) -> tuple[float, ...]:
     """Return ``count`` standard-normal draws from one stream.
 
@@ -486,6 +532,11 @@ class BrownianMotion:
     drift: float = 0.0
     volatility: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the coefficients.
 
@@ -502,6 +553,8 @@ class BrownianMotion:
             self, "volatility", _positive(self.volatility, name="volatility")
         )
 
+    @_equation("EQ-PROC-BM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
     def mean(self, time: float, initial: float = 0.0) -> float:
         """Return ``E[X_t] = x_0 + mu t``.
 
@@ -521,6 +574,8 @@ class BrownianMotion:
         """
         return float(initial) + self.drift * _non_negative(time, name="time")
 
+    @_equation("EQ-PROC-BM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
     def variance(self, time: float) -> float:
         """Return ``Var[X_t] = sigma^2 t``.
 
@@ -539,6 +594,8 @@ class BrownianMotion:
         """
         return self.volatility**2 * _non_negative(time, name="time")
 
+    @_equation("EQ-PROC-BM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
     def path(
         self,
         horizon: float,
@@ -575,6 +632,9 @@ class BrownianMotion:
         return SamplePath(times, tuple(values))
 
 
+@_equation("EQ-PROC-BM-001")
+@_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
+@_source("REF-HIGHAM-2001", where=None, relation="background")
 def brownian_increments(
     horizon: float, steps: int, *, seed: int | RandomStream | None = None
 ) -> tuple[float, ...]:
@@ -618,6 +678,11 @@ class GeometricBrownianMotion:
     drift: float
     volatility: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the coefficients.
 
@@ -634,6 +699,9 @@ class GeometricBrownianMotion:
             self, "volatility", _positive(self.volatility, name="volatility")
         )
 
+    @_equation("EQ-PROC-GBM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
+    @_source("REF-HIGHAM-2001", where=None, relation="background")
     def exact(self, initial: float, time: float, brownian: float) -> float:
         """Return ``S_t = S_0 exp((mu - sigma^2/2) t + sigma W_t)``.
 
@@ -657,6 +725,8 @@ class GeometricBrownianMotion:
             (self.drift - 0.5 * self.volatility**2) * t + self.volatility * brownian
         )
 
+    @_equation("EQ-PROC-GBM-002")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
     def mean(self, initial: float, time: float) -> float:
         """Return ``E[S_t] = S_0 e^(mu t)``.
 
@@ -678,6 +748,8 @@ class GeometricBrownianMotion:
             self.drift * _non_negative(time, name="time")
         )
 
+    @_equation("EQ-PROC-GBM-002")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
     def variance(self, initial: float, time: float) -> float:
         """Return ``Var[S_t] = S_0^2 e^(2 mu t) (e^(sigma^2 t) - 1)``.
 
@@ -704,6 +776,8 @@ class GeometricBrownianMotion:
             * math.expm1(self.volatility**2 * t)
         )
 
+    @_equation("EQ-PROC-GBM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
     def path(
         self,
         horizon: float,
@@ -740,6 +814,8 @@ class GeometricBrownianMotion:
             values.append(values[-1] * math.exp(growth + scale * z))
         return SamplePath(times, tuple(values))
 
+    @_equation("EQ-PROC-GBM-001")
+    @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
     def sample_terminal(
         self,
         initial: float,
@@ -790,6 +866,11 @@ class OrnsteinUhlenbeck:
     level: float
     volatility: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the coefficients.
 
@@ -809,6 +890,8 @@ class OrnsteinUhlenbeck:
             self, "volatility", _positive(self.volatility, name="volatility")
         )
 
+    @_equation("EQ-PROC-OU-001")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
     def mean(self, initial: float, time: float) -> float:
         """Return ``E[X_t | X_0] = mu + (X_0 - mu) e^(-theta t)``.
 
@@ -830,6 +913,8 @@ class OrnsteinUhlenbeck:
         x0 = require_finite_real(initial, name="initial")
         return self.level + (x0 - self.level) * math.exp(-self.reversion * t)
 
+    @_equation("EQ-PROC-OU-001")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
     def variance(self, time: float) -> float:
         """Return ``Var[X_t | X_0] = sigma^2 (1 - e^(-2 theta t)) / (2 theta)``.
 
@@ -854,6 +939,8 @@ class OrnsteinUhlenbeck:
         )
 
     @property
+    @_equation("EQ-PROC-OU-002")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
     def stationary_variance(self) -> float:
         """Return the stationary variance ``sigma^2 / (2 theta)``.
 
@@ -866,6 +953,9 @@ class OrnsteinUhlenbeck:
         """
         return self.volatility**2 / (2.0 * self.reversion)
 
+    @_equation("EQ-PROC-OU-002")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def stationary_covariance(self, lag: float) -> float:
         """Return ``Cov(X_t, X_(t+s)) = sigma^2 e^(-theta |s|) / (2 theta)``.
 
@@ -885,6 +975,9 @@ class OrnsteinUhlenbeck:
         s = abs(require_finite_real(lag, name="lag"))
         return self.stationary_variance * math.exp(-self.reversion * s)
 
+    @_equation("EQ-PROC-OU-001")
+    @_equation("EQ-PROC-OU-002")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
     def path(
         self,
         horizon: float,
@@ -926,6 +1019,8 @@ class OrnsteinUhlenbeck:
             values.append(self.level + (values[-1] - self.level) * decay + scale * z)
         return SamplePath(times, tuple(values))
 
+    @_equation("EQ-PROC-OU-001")
+    @_source("REF-GILLESPIE-1996", where=None, relation="background")
     def sample_terminal(
         self,
         initial: float,

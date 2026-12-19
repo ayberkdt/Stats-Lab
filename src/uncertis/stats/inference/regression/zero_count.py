@@ -24,6 +24,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
 from uncertis.stats.inference.estimation.fitting import information_criteria
@@ -122,6 +124,12 @@ class ZeroCountResult:
     zero_rows: Matrix
     offset: Vector
 
+    @_equation("EQ-CNT-REG-001")
+    @_source(
+        "REF-CAMERON-TRIVEDI-2013",
+        where="chapter \"Generalized Count Regression\"",
+        relation="background",
+    )
     def count_rate_ratios(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float, float], ...]:
@@ -152,6 +160,10 @@ class ZeroCountResult:
             for b, (lo, hi) in zip(self.count_coefficients, intervals, strict=True)
         )
 
+    @_equation("EQ-CNT-HURDLE-001")
+    @_equation("EQ-CNT-ZI-001")
+    @_source("REF-LAMBERT-1992", where=None, relation="background")
+    @_source("REF-MULLAHY-1986", where=None, relation="background")
     def predict(
         self,
         count_rows: Iterable[Iterable[object]],
@@ -195,6 +207,7 @@ class ZeroCountResult:
         return _means_and_zeros(self.model, eta, zeta, self.theta)
 
 
+@_equation("EQ-CNT-REG-003")
 def _log_zero_mass(mu: float, theta: float) -> float:
     """Return ``log f(0)`` of the Poisson (``theta = inf``) or NB2 law.
 
@@ -205,6 +218,8 @@ def _log_zero_mass(mu: float, theta: float) -> float:
     return -mu if math.isinf(theta) else -theta * math.log1p(mu / theta)
 
 
+@_equation("EQ-CNT-HURDLE-001")
+@_equation("EQ-CNT-ZI-001")
 def _means_and_zeros(
     model: str, eta: Vector, zeta: Vector, theta: float
 ) -> tuple[Vector, Vector]:
@@ -229,6 +244,12 @@ def _means_and_zeros(
     return tuple(means), tuple(zeros)
 
 
+@_equation("EQ-CNT-REG-003")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Basic Count Regression\"",
+    relation="background",
+)
 def _count_derivatives(
     y: float, mu: float, theta: float
 ) -> tuple[float, float, float, float, float]:
@@ -256,6 +277,7 @@ def _count_derivatives(
     return log_f, _log_zero_mass(mu, theta), d_eta, zero_eta, d_phi
 
 
+@_equation("EQ-CNT-REG-003")
 def _zero_phi_score(mu: float, theta: float) -> float:
     """Return ``d log f(0) / d log theta = theta [mu/(theta+mu) - log(1 + mu/theta)]``.
 
@@ -266,6 +288,8 @@ def _zero_phi_score(mu: float, theta: float) -> float:
     return theta * (mu / (theta + mu) - math.log1p(mu / theta))
 
 
+@_equation("EQ-CNT-ZI-001")
+@_source("REF-LAMBERT-1992", where=None, relation="background")
 def _zi_terms(
     counts: Matrix,
     zeros: Matrix,
@@ -319,6 +343,7 @@ def _zi_terms(
     return tuple(terms), tuple(gradient)
 
 
+@_source("REF-LAMBERT-1992", where=None, relation="background")
 def _zero_start(zeros: Matrix, intercept_index: int | None, share: float) -> Vector:
     """Return a logit starting vector with intercept ``logit(share)``.
 
@@ -333,6 +358,11 @@ def _zero_start(zeros: Matrix, intercept_index: int | None, share: float) -> Vec
     return tuple(start)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _intercept_index(rows: Matrix) -> int | None:
     """Return the index of an all-ones column, if any.
 
@@ -346,6 +376,11 @@ def _intercept_index(rows: Matrix) -> int | None:
     return None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _zero_design(
     zero_design: DesignMatrix | Iterable[Iterable[object]] | None,
     zero_column_names: Sequence[str] | None,
@@ -366,6 +401,11 @@ def _zero_design(
     return rows, names
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_family(family: str) -> bool:
     """Validate the count family and return whether it is NB2.
 
@@ -378,6 +418,14 @@ def _check_family(family: str) -> bool:
     return family == "negative-binomial"
 
 
+@_equation("EQ-CNT-REG-003")
+@_equation("EQ-CNT-ZI-001")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Generalized Count Regression\"",
+    relation="background",
+)
+@_source("REF-LAMBERT-1992", where=None, relation="background")
 def fit_zero_inflated(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -494,6 +542,8 @@ def fit_zero_inflated(
     )
 
 
+@_equation("EQ-CNT-HURDLE-001")
+@_equation("EQ-CNT-ZI-001")
 def _assemble(
     model: str,
     family: str,
@@ -554,6 +604,8 @@ def _assemble(
     )
 
 
+@_equation("EQ-CNT-HURDLE-001")
+@_source("REF-MULLAHY-1986", where=None, relation="background")
 def _truncated_terms(
     rows: Matrix,
     y: Vector,
@@ -594,6 +646,14 @@ def _truncated_terms(
     return tuple(terms), tuple(gradient)
 
 
+@_equation("EQ-CNT-HURDLE-001")
+@_equation("EQ-CNT-REG-003")
+@_source(
+    "REF-CAMERON-TRIVEDI-2013",
+    where="chapter \"Generalized Count Regression\"",
+    relation="background",
+)
+@_source("REF-MULLAHY-1986", where=None, relation="background")
 def fit_hurdle(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -764,6 +824,9 @@ class VuongTest:
     n_observations: int
 
 
+@_equation("EQ-CNT-VUONG-001")
+@_source("REF-VUONG-1989", where=None, relation="background")
+@_source("REF-WILSON-2015", where=None, relation="background")
 def vuong_test(
     log_likelihood_a: Iterable[object],
     log_likelihood_b: Iterable[object],

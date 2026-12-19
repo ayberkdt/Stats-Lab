@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse import Experiment, NoiseModel
 from uncertis.measurement.design import (
     BayesianDesignProblem,
@@ -31,6 +33,11 @@ class _DesignStages(_StudyBase):
     """
 
     @_stage("design")
+    @_equation("EQ-OED-EIG-001")
+    @_equation("EQ-OED-GREEDY-001")
+    @_equation("EQ-OED-LAP-001")
+    @_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
+    @_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
     def design(
         self,
         candidates: Sequence[Condition],

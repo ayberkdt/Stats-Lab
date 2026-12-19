@@ -69,6 +69,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -158,6 +160,8 @@ class GasProperties:
     recovery_factor: float | None = None
     viscosity_exponent: float = 0.6
 
+    @_equation("EQ-AERO-COOL-001")
+    @_source("REF-BARTZ-1957", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the gas properties.
 
@@ -188,6 +192,7 @@ class GasProperties:
         object.__setattr__(self, "viscosity_exponent", omega)
 
     @property
+    @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
     def specific_heat(self) -> float:
         """Return ``c_p = gamma R / (gamma - 1)`` in J/(kg K).
 
@@ -199,6 +204,8 @@ class GasProperties:
         return self.gamma * gas_constant / (self.gamma - 1.0)
 
     @property
+    @_equation("EQ-AERO-COOL-001")
+    @_source("REF-BARTZ-1957", where=None, relation="background")
     def prandtl_number(self) -> float:
         """Return the Prandtl number (Eucken estimate when not given).
 
@@ -211,6 +218,8 @@ class GasProperties:
         return 4.0 * self.gamma / (9.0 * self.gamma - 5.0)
 
     @property
+    @_equation("EQ-AERO-COOL-003")
+    @_source("REF-BERGMAN-2011", where=None, relation="background")
     def recovery(self) -> float:
         """Return the recovery factor (``Pr^(1/3)`` when not given).
 
@@ -250,6 +259,8 @@ class CoolantProperties:
     max_wall_temperature: float
     heating_exponent: float = 0.4
 
+    @_equation("EQ-AERO-COOL-005")
+    @_source("REF-BERGMAN-2011", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the coolant properties.
 
@@ -274,6 +285,7 @@ class CoolantProperties:
         object.__setattr__(self, "heating_exponent", exponent)
 
     @property
+    @_equation("EQ-AERO-COOL-005")
     def prandtl(self) -> float:
         """Return the coolant Prandtl number ``c_p mu / k``.
 
@@ -309,6 +321,7 @@ class ChannelGeometry:
     height: float
     area_ratio: float = 1.0
 
+    @_equation("EQ-AERO-COOL-005")
     def __post_init__(self) -> None:
         """Validate the channel geometry.
 
@@ -325,6 +338,7 @@ class ChannelGeometry:
             object.__setattr__(self, name, _positive(getattr(self, name), name))
 
     @property
+    @_equation("EQ-AERO-COOL-005")
     def flow_area(self) -> float:
         """Return the total flow cross-section ``N w b`` in m^2.
 
@@ -335,6 +349,7 @@ class ChannelGeometry:
         return self.count * self.width * self.height
 
     @property
+    @_equation("EQ-AERO-COOL-005")
     def hydraulic_diameter(self) -> float:
         """Return the hydraulic diameter ``2 w b / (w + b)`` in m.
 
@@ -380,6 +395,7 @@ class NozzleContour:
     curvature_radius: float
     throat_index: int = field(init=False, repr=False, default=0)
 
+    @_equation("EQ-AERO-COOL-007")
     def __post_init__(self) -> None:
         """Validate the table and locate the throat.
 
@@ -414,6 +430,7 @@ class NozzleContour:
         object.__setattr__(self, "throat_index", index)
 
     @property
+    @_equation("EQ-AERO-COOL-007")
     def throat_radius(self) -> float:
         """Return the throat radius ``r_t`` in m.
 
@@ -424,6 +441,7 @@ class NozzleContour:
         return self.radius[self.throat_index]
 
     @property
+    @_equation("EQ-AERO-COOL-007")
     def x_throat(self) -> float:
         """Return the axial position of the throat in m.
 
@@ -433,6 +451,7 @@ class NozzleContour:
         """
         return self.x[self.throat_index]
 
+    @_equation("EQ-AERO-COOL-007")
     def radius_at(self, position: float) -> float:
         """Return the radius at an axial position by linear interpolation.
 
@@ -456,6 +475,7 @@ class NozzleContour:
         t = (p - self.x[k]) / (self.x[k + 1] - self.x[k])
         return self.radius[k] + t * (self.radius[k + 1] - self.radius[k])
 
+    @_equation("EQ-AERO-COOL-006")
     def stations(self, count: int) -> tuple[float, ...]:
         """Return ``count`` axial stations, uniform on each side of the throat.
 
@@ -487,6 +507,8 @@ class NozzleContour:
         return tuple(left + right)
 
 
+@_equation("EQ-AERO-COOL-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def conical_contour(
     *,
     throat_radius: float,
@@ -601,6 +623,8 @@ def conical_contour(
     return NozzleContour(xs, rs, 0.5 * (ru + rd))
 
 
+@_equation("EQ-AERO-COOL-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def local_mach(gamma: float, area_ratio: float, *, supersonic: bool) -> float:
     """Return the isentropic Mach number at a local area ratio ``A/A_t``.
 
@@ -712,6 +736,8 @@ class StationProfile:
     throat_index: int
 
 
+@_equation("EQ-AERO-COOL-007")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def station_profile(
     contour: NozzleContour, gamma: float, count: int = 81
 ) -> StationProfile:
@@ -757,6 +783,9 @@ def station_profile(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-COOL-003")
+@_source("REF-BARTZ-1957", where=None, relation="background")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def adiabatic_wall_temperature(gas: GasProperties, mach: float) -> float:
     """Return the adiabatic-wall (recovery) temperature ``T_aw``.
 
@@ -791,6 +820,9 @@ def adiabatic_wall_temperature(gas: GasProperties, mach: float) -> float:
     return gas.chamber_temperature * (1.0 + (z - 1.0) * gas.recovery) / z
 
 
+@_equation("EQ-AERO-COOL-001")
+@_source("REF-BARTZ-1957", where=None, relation="background")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 def bartz_base_coefficient(
     *,
     gas: GasProperties,
@@ -853,6 +885,8 @@ def bartz_base_coefficient(
     )
 
 
+@_equation("EQ-AERO-COOL-002")
+@_source("REF-BARTZ-1957", where=None, relation="background")
 def bartz_property_correction(
     gas: GasProperties, mach: float, wall_temperature: float
 ) -> float:
@@ -894,6 +928,9 @@ def bartz_property_correction(
     return float(1.0 / (s ** (0.8 - 0.2 * omega) * z ** (0.2 * omega)))
 
 
+@_equation("EQ-AERO-COOL-001")
+@_equation("EQ-AERO-COOL-002")
+@_source("REF-BARTZ-1957", where=None, relation="background")
 def bartz_heat_transfer_coefficient(
     *,
     gas: GasProperties,
@@ -951,6 +988,8 @@ def bartz_heat_transfer_coefficient(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-COOL-005")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def coolant_side_coefficient(
     channel: ChannelGeometry,
     coolant: CoolantProperties,
@@ -1053,6 +1092,7 @@ class WallNetworkSolution:
     converged: bool
 
 
+@_equation("EQ-AERO-COOL-004")
 def _network_residual(
     t: float,
     taw: float,
@@ -1089,6 +1129,9 @@ def _network_residual(
     return f, df, h
 
 
+@_equation("EQ-AERO-COOL-004")
+@_source("REF-BARTZ-1957", where=None, relation="background")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def solve_wall_network(
     *,
     recovery_temperature: float,
@@ -1164,6 +1207,7 @@ def solve_wall_network(
     return WallNetworkSolution(flux, t, t - flux * r_wall, h, iterations, converged)
 
 
+@_equation("EQ-AERO-COOL-004")
 def _wall_newton(
     taw: float,
     tb: float,
@@ -1294,6 +1338,10 @@ class CoolingSolution:
     stop_reason: str
 
 
+@_equation("EQ-AERO-COOL-004")
+@_equation("EQ-AERO-COOL-006")
+@_source("REF-BARTZ-1957", where=None, relation="background")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def solve_regenerative_cooling(
     profile: StationProfile,
     *,
@@ -1571,6 +1619,8 @@ class _CoolingForward:
     wall_limit: float
     flow: Literal["counter", "co"]
 
+    @_equation("EQ-AERO-COOL-009")
+    @_source("REF-BARTZ-1957", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Evaluate the quantities of interest for one realization.
 
@@ -1621,6 +1671,9 @@ class _CoolingForward:
         }
 
 
+@_equation("EQ-AERO-COOL-009")
+@_source("REF-BARTZ-1957", where=None, relation="background")
+@_source("REF-BERGMAN-2011", where=None, relation="background")
 def nozzle_cooling_model(
     *,
     profile: StationProfile,

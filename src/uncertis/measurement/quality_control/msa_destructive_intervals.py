@@ -28,6 +28,8 @@ import math
 import random
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control.msa_destructive_operators import (
     DestructiveOperatorStudy,
@@ -58,6 +60,7 @@ _QUANTITIES = (
 )
 
 
+@_equation("EQ-MEAS-MSA-052")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -80,6 +83,8 @@ def _level(level: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-MSA-043")
+@_equation("EQ-MEAS-MSA-052")
 def _coefficients(o: int, b: int, n: int) -> dict[str, dict[str, float]]:
     """Return the coefficients of each quantity in the four mean squares.
 
@@ -148,6 +153,19 @@ class DestructiveOperatorIntervals:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-052")
+@_equation("EQ-MEAS-MSA-053")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The independent mean-square "
+        "approximation used in the destructive operator layout could not be "
+        "checked against the original."
+    ),
+)
 def destructive_operator_intervals(
     study: DestructiveOperatorStudy, *, level: float = 0.95
 ) -> DestructiveOperatorIntervals:
@@ -230,6 +248,17 @@ class DestructiveIntervalCoverage:
     seed: int
 
 
+@_equation("EQ-MEAS-MSA-053")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. No original passage was "
+        "verified for the interval method underlying this coverage simulation."
+    ),
+)
 def simulate_destructive_interval_coverage(
     operators: int,
     batches: int,

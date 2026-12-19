@@ -44,6 +44,8 @@ from itertools import combinations
 from types import MappingProxyType
 from typing import Literal, Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
@@ -61,6 +63,7 @@ _SUM_TOLERANCE = 1e-9
 _MAX_GROUP_SIZE = 16
 
 
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def _members(components: Sequence[str]) -> tuple[str, ...]:
     """Validate a CCF group's members.
 
@@ -93,6 +96,7 @@ class CCFGroup(Protocol):
     """
 
     @property
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def components(self) -> tuple[str, ...]:
         """Return the group members.
 
@@ -102,6 +106,7 @@ class CCFGroup(Protocol):
         """
         ...
 
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def order_fractions(self) -> tuple[float, ...]:
         """Return ``c_1..c_m`` with ``Q_k = c_k Q_t``.
 
@@ -112,6 +117,10 @@ class CCFGroup(Protocol):
         ...
 
 
+@_equation("EQ-SYS-CCF-001")
+@_equation("EQ-SYS-CCF-002")
+@_equation("EQ-SYS-CCF-003")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def order_probabilities(group: CCFGroup, total: float) -> tuple[float, ...]:
     """Return ``Q_1^(m), ..., Q_m^(m)`` for a total failure probability.
 
@@ -133,6 +142,8 @@ def order_probabilities(group: CCFGroup, total: float) -> tuple[float, ...]:
     return tuple(min(1.0, c * q_total) for c in group.order_fractions())
 
 
+@_equation("EQ-SYS-CCF-004")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def normalisation(group: CCFGroup) -> float:
     """Return ``sum_k C(m-1, k-1) c_k`` (one for a valid model).
 
@@ -170,6 +181,11 @@ class BetaFactorGroup:
     components: tuple[str, ...]
     beta: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate members and ``beta``.
 
@@ -181,6 +197,8 @@ class BetaFactorGroup:
         object.__setattr__(self, "components", _members(self.components))
         object.__setattr__(self, "beta", require_probability(self.beta, name="beta"))
 
+    @_equation("EQ-SYS-CCF-001")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def order_fractions(self) -> tuple[float, ...]:
         """Return ``(1 - beta, 0, ..., 0, beta)``.
 
@@ -217,6 +235,11 @@ class MultipleGreekLetterGroup:
     components: tuple[str, ...]
     factors: tuple[float, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate members and factors.
 
@@ -235,6 +258,8 @@ class MultipleGreekLetterGroup:
         object.__setattr__(self, "components", members)
         object.__setattr__(self, "factors", factors)
 
+    @_equation("EQ-SYS-CCF-002")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def order_fractions(self) -> tuple[float, ...]:
         """Return ``c_k = (prod_{i<=k} rho_i)(1 - rho_(k+1)) / C(m-1, k-1)``.
 
@@ -277,6 +302,11 @@ class AlphaFactorGroup:
     alphas: tuple[float, ...]
     testing: Literal["non-staggered", "staggered"] = "non-staggered"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate members, alphas, and the testing scheme.
 
@@ -300,6 +330,8 @@ class AlphaFactorGroup:
         object.__setattr__(self, "alphas", alphas)
 
     @property
+    @_equation("EQ-SYS-CCF-003")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def alpha_total(self) -> float:
         """Return ``alpha_t = sum_k k alpha_k``.
 
@@ -312,6 +344,8 @@ class AlphaFactorGroup:
         """
         return math.fsum(k * a for k, a in enumerate(self.alphas, 1))
 
+    @_equation("EQ-SYS-CCF-003")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def order_fractions(self) -> tuple[float, ...]:
         """Return the alpha-factor coefficients ``c_k``.
 
@@ -381,6 +415,9 @@ class CommonCauseExpansion:
     group_of: Mapping[str, int]
 
 
+@_equation("EQ-SYS-CCF-005")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_source("REF-RAUZY-1993", where=None, relation="background")
 def expand_common_cause(
     expression: Expression, groups: Sequence[CCFGroup]
 ) -> CommonCauseExpansion:

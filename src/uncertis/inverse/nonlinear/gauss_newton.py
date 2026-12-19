@@ -61,6 +61,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._dense import dot as _dot
@@ -87,6 +89,11 @@ class _NonFiniteError(Exception):
     """Internal signal: a derivative action returned non-finite values."""
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_vector(values: object, size: int, name: str, *, finite: bool = True) -> Vector:
     """Validate a real vector of a given length.
 
@@ -162,6 +169,7 @@ class DifferentiableForward(Protocol):
     """
 
     @property
+    @_equation("EQ-INV-GN-001")
     def input_dimension(self) -> int:
         """Return the parameter dimension ``n``.
 
@@ -172,6 +180,7 @@ class DifferentiableForward(Protocol):
         ...
 
     @property
+    @_equation("EQ-INV-GN-001")
     def output_dimension(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -181,6 +190,7 @@ class DifferentiableForward(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-GN-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``G(x)``.
 
@@ -190,6 +200,7 @@ class DifferentiableForward(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-GN-001")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v``.
 
@@ -199,6 +210,7 @@ class DifferentiableForward(Protocol):
         """
         ...
 
+    @_equation("EQ-INV-GN-001")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w``.
 
@@ -249,6 +261,8 @@ class CallbackForward:
         "_vjp",
     )
 
+    @_equation("EQ-INV-GN-001")
+    @_equation("EQ-INV-GN-002")
     def __init__(
         self,
         input_dimension: int,
@@ -330,6 +344,7 @@ class CallbackForward:
         self._counts = [0, 0, 0, 0]
 
     @property
+    @_equation("EQ-INV-GN-001")
     def input_dimension(self) -> int:
         """Return ``n``.
 
@@ -340,6 +355,7 @@ class CallbackForward:
         return self._n
 
     @property
+    @_equation("EQ-INV-GN-001")
     def output_dimension(self) -> int:
         """Return ``m``.
 
@@ -350,6 +366,7 @@ class CallbackForward:
         return self._m
 
     @property
+    @_equation("EQ-INV-GN-002")
     def derivative(self) -> str:
         """Return the explicit derivative mode.
 
@@ -360,6 +377,7 @@ class CallbackForward:
         return self._derivative
 
     @property
+    @_equation("EQ-INV-GN-002")
     def step(self) -> float:
         """Return the relative central-difference step (unused if analytic).
 
@@ -370,6 +388,7 @@ class CallbackForward:
         return self._step
 
     @property
+    @_equation("EQ-INV-GN-002")
     def counts(self) -> ModelCounts:
         """Return a snapshot of the evaluation counts.
 
@@ -380,6 +399,7 @@ class CallbackForward:
         value, jvp, vjp, inner = self._counts
         return ModelCounts(value=value, jvp=jvp, vjp=vjp, derivative_value=inner)
 
+    @_equation("EQ-INV-GN-001")
     def _raw_value(self, x: Vector) -> Vector:
         """Call the value callback with a length check (no finiteness check).
 
@@ -389,6 +409,7 @@ class CallbackForward:
         """
         return _as_vector(self._value(x), self._m, "value(x)", finite=False)
 
+    @_equation("EQ-INV-GN-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``G(x)`` (entries may be non-finite for a failed evaluation).
 
@@ -410,6 +431,7 @@ class CallbackForward:
         self._counts[0] += 1
         return self._raw_value(point)
 
+    @_equation("EQ-INV-GN-002")
     def _fd_directional(self, x: Vector, v: Vector) -> Vector:
         """Return the central difference of ``G`` along ``v`` (counted inside).
 
@@ -426,6 +448,8 @@ class CallbackForward:
         self._counts[3] += 2
         return tuple((p - q) / (2.0 * eps) for p, q in zip(plus, minus, strict=True))
 
+    @_equation("EQ-INV-GN-001")
+    @_equation("EQ-INV-GN-002")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v`` in the declared derivative mode.
 
@@ -459,6 +483,8 @@ class CallbackForward:
         assert self._jvp is not None
         return _as_vector(self._jvp(point, direction), self._m, "jvp", finite=False)
 
+    @_equation("EQ-INV-GN-001")
+    @_equation("EQ-INV-GN-002")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w`` in the declared derivative mode.
 
@@ -553,6 +579,17 @@ class DerivativeCheck:
     passed: bool
 
 
+@_equation("EQ-INV-GN-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, Eqs. (8.2), (8.7)-(8.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Taylor and finite-difference approximations to directional "
+        "derivatives. The adjoint dot-product test is separate."
+    ),
+)
 def check_derivatives(
     model: DifferentiableForward,
     x: Sequence[float],
@@ -819,6 +856,7 @@ class _Problem:
 
     """
 
+    @_equation("EQ-INV-GN-003")
     def __init__(
         self,
         model: DifferentiableForward,
@@ -883,6 +921,7 @@ class _Problem:
         self.calls = [0, 0, 0]
         self._start = getattr(model, "counts", None)
 
+    @_equation("EQ-INV-GN-003")
     def whiten(self, vector: Vector) -> Vector:
         """Return ``W v`` (identity if no noise model).
 
@@ -892,6 +931,7 @@ class _Problem:
         """
         return vector if self.noise is None else tuple(self.noise.whiten(vector))
 
+    @_equation("EQ-INV-GN-003")
     def whiten_transpose(self, vector: Vector) -> Vector:
         """Return ``W' v`` (identity if no noise model).
 
@@ -903,6 +943,7 @@ class _Problem:
             return vector
         return tuple(self.noise.whiten_transpose(vector))
 
+    @_equation("EQ-INV-GN-003")
     def residual(self, x: Vector) -> tuple[Vector, bool]:
         """Return ``(G(x) - y, finite)``.
 
@@ -915,6 +956,7 @@ class _Problem:
         r = tuple(a - b for a, b in zip(value, self.data, strict=True))
         return r, _is_finite(r)
 
+    @_equation("EQ-INV-GN-003")
     def offset(self, x: Vector) -> Vector:
         """Return ``L (x - x_ref)``.
 
@@ -925,6 +967,7 @@ class _Problem:
         diff = tuple(a - b for a, b in zip(x, self.reference, strict=True))
         return tuple(self.penalty.matvec(diff))
 
+    @_equation("EQ-INV-GN-004")
     def jvp(self, x: Vector, v: Vector) -> Vector:
         """Return a counted, finite ``J(x) v``.
 
@@ -941,6 +984,7 @@ class _Problem:
             raise _NonFiniteError
         return out
 
+    @_equation("EQ-INV-GN-004")
     def vjp(self, x: Vector, w: Vector) -> Vector:
         """Return a counted, finite ``J(x)' w``.
 
@@ -957,6 +1001,7 @@ class _Problem:
             raise _NonFiniteError
         return out
 
+    @_equation("EQ-INV-GN-003")
     def gradient(self, x: Vector, r: Vector, offset: Vector, lam: float) -> Vector:
         """Return ``J'W'W r + lambda^2 L'L (x - x_ref)`` (one VJP).
 
@@ -969,6 +1014,8 @@ class _Problem:
         lam2 = lam * lam
         return tuple(a + lam2 * b for a, b in zip(data_part, prior_part, strict=True))
 
+    @_equation("EQ-INV-GN-004")
+    @_equation("EQ-INV-GN-008")
     def linear_step(
         self,
         x: Vector,
@@ -1044,6 +1091,7 @@ class _Problem:
             max_iterations=max_iterations,
         )
 
+    @_equation("EQ-INV-GN-002")
     def counts(self) -> ModelCounts:
         """Return the solver's evaluation counts.
 
@@ -1063,6 +1111,7 @@ class _Problem:
         )
 
 
+@_equation("EQ-INV-GN-004")
 def _check_solver(solver: str) -> str:
     """Validate the inner solver name.
 
@@ -1084,6 +1133,11 @@ def _check_solver(solver: str) -> str:
     return solver
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _optional_iterations(value: int | None) -> int | None:
     """Validate an optional iteration cap.
 
@@ -1100,6 +1154,21 @@ def _optional_iterations(value: int | None) -> int | None:
     return None if value is None else _positive_int(value, "inner_max_iterations")
 
 
+@_equation("EQ-INV-GN-003")
+@_equation("EQ-INV-GN-004")
+@_equation("EQ-INV-GN-005")
+@_equation("EQ-INV-GN-006")
+@_equation("EQ-INV-GN-008")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 10.2-10.3, Eqs. (10.14), (10.23), (10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the linearized normal equations and damping representation. The "
+        "matrix-free solver and fixed regularization policy are local."
+    ),
+)
 def gauss_newton_krylov(
     model: DifferentiableForward,
     data: Sequence[float],
@@ -1415,6 +1484,10 @@ def gauss_newton_krylov(
     )
 
 
+@_equation("EQ-INV-GN-004")
+@_equation("EQ-INV-GN-006")
+@_equation("EQ-INV-GN-007")
+@_source("REF-ENGL-HANKE-NEUBAUER-1996", where=None, relation="background")
 def iteratively_regularized_gauss_newton(
     model: DifferentiableForward,
     data: Sequence[float],

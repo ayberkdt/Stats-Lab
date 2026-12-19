@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.stats.distributions._base import (
     ContinuousDistribution,
@@ -34,6 +36,8 @@ class ChiSquare(ContinuousDistribution):
     nu: float
     _gamma: Gamma = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def __post_init__(self) -> None:
         """Validate ``nu`` and cache the equivalent gamma law.
 
@@ -50,6 +54,8 @@ class ChiSquare(ContinuousDistribution):
         object.__setattr__(self, "_gamma", Gamma(0.5 * checked, 0.5))
 
     @property
+    @_equation("EQ-DIST-CHI2-001")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def support(self) -> RealSupport:
         """Return non-negative real support.
 
@@ -59,6 +65,9 @@ class ChiSquare(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=True)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the chi-square log-density.
 
@@ -81,6 +90,9 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.log_pdf(x)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the chi-square density.
 
@@ -103,6 +115,9 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.pdf(x)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_equation("EQ-DIST-GAM-002")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the chi-square CDF ``P(nu/2, x/2)``.
 
@@ -125,6 +140,9 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.cdf(x)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_equation("EQ-DIST-GAM-002")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct chi-square survival function ``Q(nu/2, x/2)``.
 
@@ -147,6 +165,8 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.sf(x)
 
+    @_equation("EQ-NUM-LOGTAIL-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` through the gamma law with shape ``nu/2``.
 
@@ -169,6 +189,8 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma._log_cdf_deep(x, value)
 
+    @_equation("EQ-NUM-LOGTAIL-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` through the gamma law with shape ``nu/2``.
 
@@ -191,6 +213,10 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma._log_sf_deep(x, value)
 
+    @_equation("EQ-DIST-GAM-003")
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the chi-square quantile.
 
@@ -213,6 +239,10 @@ class ChiSquare(ContinuousDistribution):
         """
         return self._gamma.quantile(probability)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
     def isf(self, probability: float) -> float:
         """Return the chi-square inverse survival function.
 
@@ -236,6 +266,8 @@ class ChiSquare(ContinuousDistribution):
         return self._gamma.isf(probability)
 
     @property
+    @_equation("EQ-DIST-CHI2-002")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = nu``.
 
@@ -249,6 +281,8 @@ class ChiSquare(ContinuousDistribution):
         return self.nu
 
     @property
+    @_equation("EQ-DIST-CHI2-002")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def variance(self) -> float:
         """Return ``Var(X) = 2 nu``.
 
@@ -267,6 +301,8 @@ class ChiSquare(ContinuousDistribution):
         return finite_or_overflow(2.0 * self.nu, "ChiSquare", "variance")
 
     @property
+    @_equation("EQ-DIST-CHI2-002")
+    @_source("REF-JKB-1994", where="Chapter 18", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sqrt(2) sqrt(nu)``.
 
@@ -279,6 +315,9 @@ class ChiSquare(ContinuousDistribution):
         """
         return math.sqrt(2.0) * math.sqrt(self.nu)
 
+    @_equation("EQ-DIST-CHI2-001")
+    @_equation("EQ-DIST-GAM-005")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

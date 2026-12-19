@@ -46,6 +46,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -78,6 +80,7 @@ _JACOBI_SWEEPS = 60
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _require_symmetric(matrix: Matrix, *, name: str) -> None:
     """Raise if a square matrix is not symmetric relative to its scale.
 
@@ -95,6 +98,7 @@ def _require_symmetric(matrix: Matrix, *, name: str) -> None:
                 raise ValueError(f"{name} must be symmetric")
 
 
+@_equation("EQ-DES-LIN-001")
 def _check_prior(prior: Sequence[Sequence[float]], dimension: int) -> Matrix:
     """Validate a prior covariance for ``dimension`` unknowns.
 
@@ -112,6 +116,7 @@ def _check_prior(prior: Sequence[Sequence[float]], dimension: int) -> Matrix:
     return sigma
 
 
+@_equation("EQ-DES-LIN-001")
 def _check_candidates(
     candidate_rows: Sequence[Sequence[float]], noise_variances: Sequence[float] | None
 ) -> tuple[Matrix, Vector | None]:
@@ -137,6 +142,7 @@ def _check_candidates(
     return rows, variances
 
 
+@_equation("EQ-DES-LIN-001")
 def _check_indices(selected: Sequence[int], count: int) -> tuple[int, ...]:
     """Validate a sequence of candidate indices (repetitions allowed).
 
@@ -157,6 +163,7 @@ def _check_indices(selected: Sequence[int], count: int) -> tuple[int, ...]:
     return indices
 
 
+@_equation("EQ-DES-LIN-004")
 def _goal_matrix(goal: Iterable[object] | None, dimension: int) -> Matrix | None:
     """Normalize a goal (vector ``c`` or matrix ``Q``) to a matrix ``Q``.
 
@@ -182,6 +189,7 @@ def _goal_matrix(goal: Iterable[object] | None, dimension: int) -> Matrix | None
     return q
 
 
+@_equation("EQ-DES-LIN-004")
 def _trace_sandwich(q: Matrix, c: Matrix) -> float:
     """Return ``trace(Q C Q')``.
 
@@ -252,6 +260,8 @@ class LinearDesignCriteria:
     goal_variance: float | None
 
 
+@_equation("EQ-DES-LIN-007")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _whiten_rows(
     rows: Matrix, variances: Vector | None, covariance: Matrix | None
 ) -> Matrix:
@@ -277,6 +287,8 @@ def _whiten_rows(
     return transpose(columns)
 
 
+@_equation("EQ-DES-LIN-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
 def _column_jacobi(columns: Sequence[Sequence[float]]) -> tuple[Vector, Matrix]:
     """Return ``eig(A'A)`` and its eigenvectors by one-sided Jacobi rotations on ``A``.
 
@@ -338,6 +350,8 @@ def _column_jacobi(columns: Sequence[Sequence[float]]) -> tuple[Vector, Matrix]:
     return tuple(values[j] for j in order), vectors
 
 
+@_equation("EQ-DES-LIN-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
 def _unit_free_rank(columns: Sequence[Sequence[float]]) -> int:
     """Return the numerical rank of ``A'A`` after scaling its diagonal to one.
 
@@ -367,6 +381,7 @@ def _unit_free_rank(columns: Sequence[Sequence[float]]) -> int:
     return sum(1 for value in eigenvalues if value > threshold)
 
 
+@_equation("EQ-DES-LIN-005")
 def _scale_back(value: float, exponent: int, name: str, *, strict: bool) -> float:
     """Return ``value * 2^exponent`` or refuse an unrepresentable result.
 
@@ -395,6 +410,7 @@ def _scale_back(value: float, exponent: int, name: str, *, strict: bool) -> floa
     return result
 
 
+@_equation("EQ-DES-LIN-007")
 def _noise_of_selection(
     variances: Sequence[float] | None,
     covariance: Sequence[Sequence[float]] | None,
@@ -426,6 +442,24 @@ def _noise_of_selection(
     return None, full
 
 
+@_equation("EQ-DES-LIN-001")
+@_equation("EQ-DES-LIN-002")
+@_equation("EQ-DES-LIN-003")
+@_equation("EQ-DES-LIN-004")
+@_equation("EQ-DES-LIN-005")
+@_equation("EQ-DES-LIN-007")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.3, pp. 277-279",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Bayesian alphabetical and linear-target design criteria. The "
+        "function computes specific summaries of the posterior precision or "
+        "covariance."
+    ),
+)
 def linear_design_criteria(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float] | None,
@@ -559,6 +593,8 @@ def linear_design_criteria(
     )
 
 
+@_equation("EQ-DES-LIN-005")
+@_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
 def _classical(
     fisher: Matrix,
     eigenvalues: Vector,
@@ -638,6 +674,8 @@ def _classical(
     )
 
 
+@_equation("EQ-DES-LIN-004")
+@_equation("EQ-DES-LIN-005")
 def _classical_goal(
     q: Matrix,
     eigenvalues: Vector,
@@ -715,6 +753,7 @@ class LinearGreedyResult:
     posterior_covariance: Matrix
 
 
+@_equation("EQ-DES-LIN-006")
 def _greedy_inputs(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -745,6 +784,20 @@ def _greedy_inputs(
     return rows, variances, sigma, q
 
 
+@_equation("EQ-DES-LIN-002")
+@_equation("EQ-DES-LIN-004")
+@_equation("EQ-DES-LIN-006")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.3, pp. 277-279",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the linear design objectives. The greedy rank-one update "
+        "sequence is an implementation choice."
+    ),
+)
 def greedy_linear_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -931,6 +984,20 @@ class LinearExhaustiveResult:
     combinations: int
 
 
+@_equation("EQ-DES-LIN-002")
+@_equation("EQ-DES-LIN-003")
+@_equation("EQ-DES-LIN-008")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.3, pp. 277-279",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives linear Gaussian design criteria. Exhaustive evaluation of finite "
+        "subsets and tie handling are library choices."
+    ),
+)
 def exhaustive_linear_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],

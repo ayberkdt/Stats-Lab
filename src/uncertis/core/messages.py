@@ -30,6 +30,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import source as _source
 from uncertis.core._messages_en import MESSAGES as _ENGLISH
 from uncertis.core._messages_tr import MESSAGES as _TURKISH
 
@@ -67,6 +68,7 @@ _CATALOGUES: Mapping[str, Mapping[str, Entry]] = {"en": _ENGLISH, "tr": _TURKISH
 SUPPORTED_LOCALES: tuple[str, ...] = tuple(_CATALOGUES)
 
 
+@_source("REF-UNICODE-TR35", where=None, relation="background")
 def check_locale(locale: object) -> str:
     """Return a supported locale code or raise.
 
@@ -92,6 +94,7 @@ def check_locale(locale: object) -> str:
     return locale
 
 
+@_source("REF-UNICODE-TR35", where=None, relation="background")
 def catalogue(locale: str = DEFAULT_LOCALE) -> Mapping[str, Entry]:
     """Return the message catalogue of a locale.
 
@@ -111,6 +114,8 @@ def catalogue(locale: str = DEFAULT_LOCALE) -> Mapping[str, Entry]:
     return _CATALOGUES[check_locale(locale)]
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-UNICODE-TR35", where=None, relation="background")
 def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     """Return the CLDR plural category of a count.
 
@@ -135,6 +140,8 @@ def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     return "one" if count == 1 else "other"
 
 
+@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def format_number(value: float, spec: str = "", locale: str = DEFAULT_LOCALE) -> str:
     """Format a number with a format specification and localized separators.
 
@@ -176,6 +183,7 @@ class _LocaleFormatter(string.Formatter):
 
     """
 
+    @_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
     def __init__(self, locale: str, escape: bool) -> None:
         """Bind the locale and whether field values are HTML-escaped.
 
@@ -187,6 +195,8 @@ class _LocaleFormatter(string.Formatter):
         self._locale = locale
         self._escape = escape
 
+    @_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+    @_source("REF-UNICODE-CLDR", where=None, relation="background")
     def format_field(self, value: Any, format_spec: str) -> str:
         """Format one field, localizing numbers and escaping text if asked.
 
@@ -201,6 +211,8 @@ class _LocaleFormatter(string.Formatter):
         return html.escape(text) if self._escape else text
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-UNICODE-TR35", where=None, relation="background")
 def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
     """Return the format string of a key, choosing a plural form if needed.
 
@@ -223,6 +235,8 @@ def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
     return entry[plural_category(count, locale)]
 
 
+@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     """Return one catalogue sentence with its fields filled in.
 
@@ -247,6 +261,7 @@ def message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     )
 
 
+@_source("REF-UNICODE-TR35", where=None, relation="background")
 def message_or(key: str, default: str, locale: str = DEFAULT_LOCALE) -> str:
     """Return a field-free catalogue entry, or ``default`` when it is absent.
 
@@ -268,6 +283,8 @@ def message_or(key: str, default: str, locale: str = DEFAULT_LOCALE) -> str:
     return message(key, locale) if key in catalogue(locale) else default
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def html_message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     """Return a catalogue sentence as HTML text: literal parts and fields escaped.
 
@@ -299,6 +316,7 @@ def html_message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) ->
     return "".join(parts)
 
 
+@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
 def placeholders(template: str) -> frozenset[str]:
     """Return the placeholder names of a format string with their specs.
 

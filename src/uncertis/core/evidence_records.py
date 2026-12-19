@@ -38,6 +38,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.observation_protocols import CovarianceLike
 from uncertis.core.units import unit as lookup_unit
@@ -107,6 +109,7 @@ _RECORD_FIELDS: dict[str, tuple[str, ...]] = {
 _SYMMETRY_TOLERANCE = 1e-12
 
 
+@_equation("EQ-MEAS-OBS-005")
 def canonical_json(value: Any) -> str:
     """Return the canonical JSON text of plain data.
 
@@ -137,6 +140,13 @@ def canonical_json(value: Any) -> str:
     )
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def sha256_digest(text: str) -> str:
     """Return ``"sha256:<hex>"`` of UTF-8 text.
 
@@ -154,6 +164,7 @@ def sha256_digest(text: str) -> str:
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:
     """Return a tuple of text items, refusing a bare string.
 
@@ -179,6 +190,7 @@ def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:
     return items
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _plain(value: Mapping[str, Any], name: str) -> dict[str, Any]:
     """Copy a mapping after checking that it is canonical-JSON data.
 
@@ -206,6 +218,7 @@ def _plain(value: Mapping[str, Any], name: str) -> dict[str, Any]:
     return result
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_version(document: Mapping[str, Any], kind: str) -> None:
     """Refuse a document of another kind or schema version.
 
@@ -229,6 +242,7 @@ def _check_version(document: Mapping[str, Any], kind: str) -> None:
         )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _check_fields(document: Mapping[str, Any], kind: str) -> None:
     """Refuse a document with unknown or missing fields.
 
@@ -257,6 +271,7 @@ def _check_fields(document: Mapping[str, Any], kind: str) -> None:
         raise ValueError(f"missing field(s) {missing} in {kind} record")
 
 
+@_equation("EQ-MEAS-OBS-004")
 def _exact_value(value: Any, ids: Sequence[str], index: int) -> float:
     """Return a finite real value as a float, refusing a rounded integer.
 
@@ -290,6 +305,7 @@ def _exact_value(value: Any, ids: Sequence[str], index: int) -> float:
     return require_finite_real(value, name="value")
 
 
+@_equation("EQ-MEAS-OBS-001")
 def dense_covariance(
     covariance: CovarianceLike | Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], ...]:
@@ -342,6 +358,7 @@ class ObservationBatch:
     covariance: tuple[tuple[float, ...], ...] | None = None
     provenance_ids: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-OBS-004")
     def __post_init__(self) -> None:
         """Validate lengths, identifiers, units, values and covariance.
 
@@ -399,6 +416,7 @@ class ObservationBatch:
             object.__setattr__(self, "covariance", rows)
             self._check_covariance(rows)
 
+    @_equation("EQ-MEAS-OBS-004")
     def _check_covariance(self, rows: tuple[tuple[float, ...], ...]) -> None:
         """Check the covariance shape, finiteness, symmetry and diagonal.
 
@@ -427,6 +445,7 @@ class ObservationBatch:
                     raise ValueError("covariance must be symmetric")
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-001")
     def from_covariance_like(
         cls,
         batch_id: str,
@@ -463,6 +482,7 @@ class ObservationBatch:
             **fields,
         )
 
+    @_equation("EQ-MEAS-OBS-004")
     def restrict(self, ids: Sequence[str]) -> ObservationBatch:
         """Return the batch restricted and ordered to the listed identifiers.
 
@@ -507,6 +527,7 @@ class ObservationBatch:
             self.provenance_ids,
         )
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
 
@@ -529,6 +550,7 @@ class ObservationBatch:
             "provenance_ids": list(self.provenance_ids),
         }
 
+    @_equation("EQ-MEAS-OBS-005")
     def canonical_json(self) -> str:
         """Return the canonical JSON text.
 
@@ -538,6 +560,7 @@ class ObservationBatch:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -548,6 +571,7 @@ class ObservationBatch:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_json(cls, text: str) -> ObservationBatch:
         """Rebuild a batch from canonical JSON.
 
@@ -614,6 +638,7 @@ class DesignCandidate:
     cost: float = 0.0
     executed: Mapping[str, Any] | None = None
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate and normalize every field.
 
@@ -659,6 +684,7 @@ class DesignCandidate:
         if self.executed is not None:
             object.__setattr__(self, "executed", _plain(self.executed, "executed"))
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
 
@@ -681,6 +707,7 @@ class DesignCandidate:
             "executed": None if self.executed is None else dict(self.executed),
         }
 
+    @_equation("EQ-MEAS-OBS-005")
     def canonical_json(self) -> str:
         """Return the canonical JSON text.
 
@@ -690,6 +717,7 @@ class DesignCandidate:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -700,6 +728,7 @@ class DesignCandidate:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_json(cls, text: str) -> DesignCandidate:
         """Rebuild a candidate from canonical JSON.
 
@@ -783,6 +812,7 @@ class ResultEvidence:
 
     STATUSES = ("converged", "not-converged", "approximate", "failed")
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate and normalize every field.
 
@@ -820,6 +850,7 @@ class ResultEvidence:
         object.__setattr__(self, "references", _texts(self.references, "references"))
         object.__setattr__(self, "warnings", _texts(self.warnings, "warnings"))
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
 
@@ -848,6 +879,7 @@ class ResultEvidence:
             "warnings": list(self.warnings),
         }
 
+    @_equation("EQ-MEAS-OBS-005")
     def canonical_json(self) -> str:
         """Return the canonical JSON text.
 
@@ -857,6 +889,7 @@ class ResultEvidence:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -867,6 +900,7 @@ class ResultEvidence:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_json(cls, text: str) -> ResultEvidence:
         """Rebuild the evidence from canonical JSON.
 

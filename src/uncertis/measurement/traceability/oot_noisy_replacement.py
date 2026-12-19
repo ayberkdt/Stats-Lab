@@ -80,6 +80,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_interval_brownian import (
@@ -104,6 +105,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-TRC-040")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -127,6 +129,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-040")
 def _non_negative(value: float, name: str) -> float:
     """Validate a finite non-negative number.
 
@@ -174,6 +177,7 @@ class FilteredState:
     label: str = ""
 
 
+@_equation("EQ-MEAS-TRC-040")
 def _scaled_run(
     times: Sequence[float],
     readings: Sequence[float],
@@ -222,6 +226,7 @@ def _scaled_run(
     return innov, scaled, var, mean
 
 
+@_equation("EQ-MEAS-TRC-040")
 def _validated(histories: Sequence[DriftHistory]) -> None:
     """Check that histories exist, each with two readings.
 
@@ -243,6 +248,7 @@ def _validated(histories: Sequence[DriftHistory]) -> None:
             raise ValueError("every history needs at least two readings")
 
 
+@_equation("EQ-MEAS-TRC-040")
 def noisy_brownian_loglikelihood(
     histories: Sequence[DriftHistory],
     drift: float,
@@ -288,6 +294,7 @@ def noisy_brownian_loglikelihood(
     return total
 
 
+@_equation("EQ-MEAS-TRC-040")
 def noisy_brownian_filter(
     histories: Sequence[DriftHistory],
     drift: float,
@@ -327,6 +334,7 @@ def noisy_brownian_filter(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-TRC-041")
 def _profile(
     histories: Sequence[DriftHistory], ratio: float
 ) -> tuple[float, float, float, float]:
@@ -420,6 +428,7 @@ _GRID_LOG_MAX = 6.0
 _GRID_STEP = 0.25
 
 
+@_equation("EQ-MEAS-TRC-041")
 def fit_noisy_brownian(
     histories: Sequence[DriftHistory], *, noise_variance: float | None = None
 ) -> NoisyBrownianFit:
@@ -476,6 +485,7 @@ def fit_noisy_brownian(
     )
 
 
+@_equation("EQ-MEAS-TRC-041")
 def _fit_fixed_noise(
     histories: Sequence[DriftHistory], noise: float
 ) -> tuple[float, float, float, float]:
@@ -540,6 +550,7 @@ def _fit_fixed_noise(
     return mu, s2, noisy_brownian_loglikelihood(histories, mu, s2, noise), prec
 
 
+@_equation("EQ-MEAS-TRC-041")
 def _search_ratio(histories: Sequence[DriftHistory]) -> tuple[float, str]:
     """Maximize the profile log-likelihood over the variance ratio.
 
@@ -599,6 +610,7 @@ def _search_ratio(histories: Sequence[DriftHistory]) -> tuple[float, str]:
 
 
 @lru_cache(maxsize=8)
+@_equation("EQ-MEAS-TRC-042")
 def _legendre(n: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Legendre nodes and weights on ``(-1, 1)``.
 
@@ -634,6 +646,7 @@ def _legendre(n: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(nodes), tuple(weights)
 
 
+@_equation("EQ-MEAS-TRC-042")
 def filtered_stay_probability(
     horizon: float,
     drift: float,
@@ -760,6 +773,7 @@ class AgeReplacementCosts:
     downtime_failure: float = 0.0
     downtime_cost_rate: float = 0.0
 
+    @_equation("EQ-MEAS-TRC-043")
     def __post_init__(self) -> None:
         """Validate the costs.
 
@@ -784,6 +798,7 @@ class AgeReplacementCosts:
             object.__setattr__(self, name, _non_negative(getattr(self, name), name))
 
 
+@_equation("EQ-MEAS-TRC-043")
 def _cycle(
     age: float, eta: float, beta: float, costs: AgeReplacementCosts
 ) -> tuple[float, float, float]:
@@ -817,6 +832,7 @@ def _cycle(
     return cost, length, fail
 
 
+@_equation("EQ-MEAS-TRC-043")
 def age_replacement_cost_rate(
     age: float, eta: float, beta: float, costs: AgeReplacementCosts
 ) -> float:
@@ -884,6 +900,7 @@ class OptimalReplacementAge:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-044")
 def _stationary(
     age: float, eta: float, beta: float, costs: AgeReplacementCosts
 ) -> float:
@@ -912,6 +929,7 @@ def _stationary(
     return dens * (a * length - cost * delta) - cost * surv
 
 
+@_equation("EQ-MEAS-TRC-044")
 def optimal_replacement_age(
     eta: float,
     beta: float,
@@ -1008,6 +1026,7 @@ class ReplacementSimulation:
     n_cycles: int
 
 
+@_equation("EQ-MEAS-TRC-043")
 def simulate_age_replacement(
     age: float,
     eta: float,

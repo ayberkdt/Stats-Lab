@@ -18,6 +18,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.reliability.adaptive import (
@@ -46,6 +48,11 @@ OPTIONAL_METHODS = ("ce", "line", "acs", "hmc-ss")
 AVAILABLE_METHODS = METHODS + OPTIONAL_METHODS
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_limit_state(limit_state: object) -> ModelLimitState:
     """Return the argument when it is a :class:`ModelLimitState`.
 
@@ -58,6 +65,11 @@ def _require_limit_state(limit_state: object) -> ModelLimitState:
     return limit_state
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_samples(value: object, name: str, minimum: int = 2) -> int:
     """Validate an integer sample count with a lower limit.
 
@@ -70,6 +82,7 @@ def _require_samples(value: object, name: str, minimum: int = 2) -> int:
     return value
 
 
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
 def _cov(probability: float, standard_error: float) -> float:
     """Return ``standard_error / probability`` or ``inf`` for zero probability.
 
@@ -107,6 +120,8 @@ class ModelMonteCarloResult:
     evaluations: int
 
     @property
+    @_equation("EQ-REL-PF-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def probability(self) -> float:
         """Return the empirical failure probability.
 
@@ -120,6 +135,8 @@ class ModelMonteCarloResult:
         return self.failure.probability
 
     @property
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-WILSON-1927", where=None, relation="background")
     def standard_error(self) -> float:
         """Return the Bernoulli plug-in standard error.
 
@@ -136,6 +153,15 @@ class ModelMonteCarloResult:
         return self.failure.standard_error
 
 
+@_equation("EQ-MC-PROB-001")
+@_equation("EQ-REL-PF-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def model_monte_carlo(
     limit_state: ModelLimitState,
     samples: int,
@@ -193,6 +219,7 @@ class _NoFailureEstimate(MonteCarloEstimate):
 
     """
 
+    @_equation("EQ-MC-SE-001")
     def __post_init__(self) -> None:
         """Skip the finite standard-error check of the parent class.
 
@@ -202,6 +229,8 @@ class _NoFailureEstimate(MonteCarloEstimate):
         """
 
 
+@_equation("EQ-MC-SE-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
 def _no_failure_estimate(observed: MonteCarloEstimate) -> MonteCarloEstimate:
     """Return the zero-failure form of an importance-sampling estimate.
 
@@ -260,6 +289,8 @@ class DesignPointImportanceResult:
     form_evaluations: int
 
     @property
+    @_equation("EQ-REL-ISDP-001")
+    @_source("REF-OWEN-2013", where="Chapter 9", relation="background")
     def probability(self) -> float:
         """Return the importance-sampling failure probability estimate.
 
@@ -273,6 +304,8 @@ class DesignPointImportanceResult:
         return self.estimate.estimate
 
     @property
+    @_equation("EQ-MC-SE-001")
+    @_source("REF-OWEN-2013", where="Chapter 9", relation="background")
     def standard_error(self) -> float:
         """Return the standard error of the weighted mean.
 
@@ -286,6 +319,20 @@ class DesignPointImportanceResult:
         return self.estimate.standard_error
 
 
+@_equation("EQ-MC-ESS-001")
+@_equation("EQ-REL-IS-001")
+@_equation("EQ-REL-ISDP-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eq. (9.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the ordinary likelihood-ratio estimator. The normal shift to the "
+        "supplied design point is application-specific."
+    ),
+)
 def design_point_importance_sampling(
     limit_state: ModelLimitState,
     samples: int,
@@ -430,6 +477,8 @@ class SubsetSimulationResult:
     level_scales: Vector = ()
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def beta(self) -> float:
         """Return the generalized reliability index of the estimate.
 
@@ -447,6 +496,9 @@ SUBSET_SAMPLERS = ("mma", "cs", "acs", "hmc")
 _SCALE_REFERENCES = ("unit", "seeds")
 
 
+@_equation("EQ-REL-SUBSET-003")
+@_equation("EQ-REL-SUBSET-006")
+@_source("REF-AU-BECK-2001", where=None, relation="background")
 def _level_cov(
     indicators: Sequence[bool],
     chains: int,
@@ -540,6 +592,7 @@ class _LevelSample:
         "values",
     )
 
+    @_source("REF-AU-BECK-2001", where=None, relation="background")
     def __init__(
         self,
         points: list[Vector],
@@ -565,6 +618,8 @@ class _LevelSample:
         self.carry = carry
 
 
+@_equation("EQ-REL-SUBSET-002")
+@_source("REF-AU-BECK-2001", where=None, relation="background")
 def _modified_metropolis_chain(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -615,6 +670,12 @@ def _modified_metropolis_chain(
     return accepted
 
 
+@_equation("EQ-REL-HMCSS-001")
+@_equation("EQ-REL-SUBSET-004")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
 def _conditional_chain(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -664,6 +725,9 @@ def _conditional_chain(
     return accepted
 
 
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
 def _chain_lengths(total: int, chains: int) -> list[int]:
     """Return ``floor(N/N_s)`` states per chain with the remainder on the first chains.
 
@@ -675,6 +739,10 @@ def _chain_lengths(total: int, chains: int) -> list[int]:
     return [base + 1 if chain < remainder else base for chain in range(chains)]
 
 
+@_equation("EQ-REL-SUBSET-005")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
 def _seed_spreads(seeds: Sequence[tuple[Vector, float]], dimension: int) -> list[float]:
     """Return the per-coordinate sample standard deviation of the seeds.
 
@@ -696,6 +764,8 @@ def _seed_spreads(seeds: Sequence[tuple[Vector, float]], dimension: int) -> list
     return spreads
 
 
+@_equation("EQ-REL-SUBSET-002")
+@_source("REF-AU-BECK-2001", where=None, relation="background")
 def _mma_level(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -732,6 +802,10 @@ def _mma_level(
     return _LevelSample(points, values, lengths, accepted, proposed, spread, spread)
 
 
+@_equation("EQ-REL-SUBSET-004")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
 def _cs_level(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -771,6 +845,11 @@ def _cs_level(
     )
 
 
+@_equation("EQ-REL-SUBSET-004")
+@_equation("EQ-REL-SUBSET-005")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
 def _acs_level(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -845,6 +924,9 @@ def _acs_level(
     return _LevelSample(points, values, list(lengths), accepted, proposed, scale, scale)
 
 
+@_equation("EQ-REL-HMCSS-001")
+@_equation("EQ-REL-HMCSS-002")
+@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
 def _hmc_level(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -907,6 +989,11 @@ def _hmc_level(
     return _LevelSample(points, values, list(lengths), accepted, proposed, time, time)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_unit_interval(value: object, name: str, *, closed_low: bool) -> float:
     """Validate a real option in ``[0, 1)`` or ``(0, 1)``.
 
@@ -922,6 +1009,39 @@ def _require_unit_interval(value: object, name: str, *, closed_low: bool) -> flo
     return number
 
 
+@_equation("EQ-REL-HMCSS-001")
+@_equation("EQ-REL-HMCSS-002")
+@_equation("EQ-REL-SUBSET-001")
+@_equation("EQ-REL-SUBSET-002")
+@_equation("EQ-REL-SUBSET-003")
+@_equation("EQ-REL-SUBSET-004")
+@_equation("EQ-REL-SUBSET-005")
+@_equation("EQ-REL-SUBSET-006")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2-4 and 6.2, Eqs. (2)-(3) and (26)-(29)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the nested product, conditional simulation procedure and "
+        "lag-correlation variance adjustment. Other proposal kernels by the "
+        "same interface have separate sources."
+    ),
+)
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eq. (4.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the prior-preserving proposal for pCN-based kernels. The nested "
+        "rare-event estimator and the limit-state condition have other support."
+    ),
+)
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
 def subset_simulation(
     limit_state: ModelLimitState,
     *,
@@ -1202,6 +1322,7 @@ class MethodComparison:
     limit_state: str
     rows: tuple[MethodComparisonRow, ...]
 
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def row(self, method: str) -> MethodComparisonRow:
         """Return the row of one method.
 
@@ -1223,6 +1344,7 @@ class MethodComparison:
                 return item
         raise KeyError(f"method {method!r} is not in the comparison")
 
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def as_dicts(self) -> tuple[dict[str, object], ...]:
         """Return the rows as plain dictionaries for tabulation or export.
 
@@ -1242,6 +1364,37 @@ class MethodComparison:
         )
 
 
+@_equation("EQ-REL-BETA-001")
+@_equation("EQ-REL-CE-002")
+@_equation("EQ-REL-FORM-002")
+@_equation("EQ-REL-HMCSS-001")
+@_equation("EQ-REL-ISDP-001")
+@_equation("EQ-REL-LINE-001")
+@_equation("EQ-REL-PF-001")
+@_equation("EQ-REL-SORM-002")
+@_equation("EQ-REL-SORM-003")
+@_equation("EQ-REL-SUBSET-001")
+@_equation("EQ-REL-SUBSET-005")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eqs. (2)-(3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the subset simulation and direct indicator-average branches. "
+        "The remaining reliability methods and common result interface are "
+        "separate."
+    ),
+)
+@_source(
+    "REF-KOUTSOURELAKIS-PRADLWARTER-SCHUELLER-2004", where=None, relation="background"
+)
+@_source("REF-MELCHERS-BECK-2018", where="Chapters 5 and 6", relation="background")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
 def compare_reliability_methods(
     limit_state: ModelLimitState,
     *,

@@ -14,6 +14,8 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.conformal.regression import PredictionInterval
 from uncertis.stats.inference import ConfidenceInterval, clopper_pearson_interval
@@ -47,6 +49,7 @@ class CoverageReport:
     nominal: float
 
     @property
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
     def consistent_with_nominal(self) -> bool:
         """Return whether the nominal level lies inside the coverage interval.
 
@@ -60,6 +63,18 @@ class CoverageReport:
         return interval.lower <= self.nominal <= interval.upper
 
 
+@_equation("EQ-CONF-005")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the exact interval for the binomial hit rate. The construction "
+        "and validity of predictive intervals have separate attribution."
+    ),
+)
 def empirical_coverage(
     intervals: Sequence[PredictionInterval],
     responses: Sequence[float],

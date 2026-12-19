@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from itertools import combinations, product
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
 from uncertis.engineering.risk.conformity._shared import after_sd as _after_sd
@@ -133,6 +135,7 @@ class MeasurementErrorLaw:
     weights: tuple[float, ...] = ()
     relative_sds: tuple[float, ...] = ()
 
+    @_equation("EQ-MEAS-CONF-020")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -161,6 +164,7 @@ class MeasurementErrorLaw:
             if abs(sum(self.weights) - 1.0) > 1e-12:
                 raise ValueError("weights must sum to one")
 
+    @_equation("EQ-MEAS-CONF-020")
     def _components(self) -> tuple[tuple[float, float], ...]:
         """Return ``(weight, sd)`` of the normal components of a mixture.
 
@@ -180,6 +184,8 @@ class MeasurementErrorLaw:
             (w, level * r) for w, r in zip(self.weights, self.relative_sds, strict=True)
         )
 
+    @_equation("EQ-MEAS-CONF-020")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def _t_law(self) -> StudentT:
         """Return the Student-t law with the stated standard deviation.
 
@@ -194,6 +200,7 @@ class MeasurementErrorLaw:
         return StudentT(nu, 0.0, self.sd * math.sqrt((nu - 2.0) / nu))
 
     @property
+    @_equation("EQ-MEAS-CONF-020")
     def half_width(self) -> float | None:
         """Return the half-width ``u sqrt(3)`` of a uniform law, else ``None``.
 
@@ -206,6 +213,7 @@ class MeasurementErrorLaw:
         """
         return self.sd * _SQRT3 if self.kind == "uniform" else None
 
+    @_equation("EQ-MEAS-CONF-020")
     def cdf(self, x: float) -> float:
         """Return ``P(e <= x)``.
 
@@ -230,6 +238,7 @@ class MeasurementErrorLaw:
             return min(max((x + a) / (2.0 * a), 0.0), 1.0)
         return sum(w * _STANDARD.cdf(x / s) for w, s in self._components())
 
+    @_equation("EQ-MEAS-CONF-020")
     def pdf(self, x: float) -> float:
         """Return the density of the error at ``x``.
 
@@ -252,6 +261,7 @@ class MeasurementErrorLaw:
             return 1.0 / (2.0 * a) if abs(x) <= a else 0.0
         return sum(w * _STANDARD.pdf(x / s) / s for w, s in self._components())
 
+    @_equation("EQ-MEAS-CONF-020")
     def kinks(self) -> tuple[float, ...]:
         """Return the points where the density is not smooth.
 
@@ -266,6 +276,7 @@ class MeasurementErrorLaw:
         return () if a is None else (-a, a)
 
 
+@_equation("EQ-MEAS-CONF-020")
 def normal_error(sd: float) -> MeasurementErrorLaw:
     """Return the normal error law with standard deviation ``sd``.
 
@@ -282,6 +293,8 @@ def normal_error(sd: float) -> MeasurementErrorLaw:
     return MeasurementErrorLaw("normal", sd)
 
 
+@_equation("EQ-MEAS-CONF-020")
+@_source("REF-JKB-1995", where="Chapter 28", relation="background")
 def student_t_error(sd: float, dof: float) -> MeasurementErrorLaw:
     """Return the Student-t error law with standard deviation ``sd``.
 
@@ -302,6 +315,7 @@ def student_t_error(sd: float, dof: float) -> MeasurementErrorLaw:
     return MeasurementErrorLaw("student_t", sd, dof=dof)
 
 
+@_equation("EQ-MEAS-CONF-020")
 def uniform_error(sd: float) -> MeasurementErrorLaw:
     """Return the rectangular error law on ``[-u sqrt(3), u sqrt(3)]``.
 
@@ -319,6 +333,7 @@ def uniform_error(sd: float) -> MeasurementErrorLaw:
     return MeasurementErrorLaw("uniform", sd)
 
 
+@_equation("EQ-MEAS-CONF-020")
 def scale_mixture_error(
     sd: float, weights: Sequence[float], relative_sds: Sequence[float]
 ) -> MeasurementErrorLaw:
@@ -345,6 +360,7 @@ def scale_mixture_error(
     )
 
 
+@_equation("EQ-MEAS-CONF-021")
 def _integrate_cut(
     f: Callable[[float], float], a: float, b: float, cuts: Sequence[float]
 ) -> float:
@@ -397,6 +413,17 @@ class NonNormalSpecificRisks:
     marginal_density: float
 
 
+@_equation("EQ-MEAS-CONF-020")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1 and 9.3.2, Eq. (4)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Posterior tolerance mass and its complement; the chosen nonnormal "
+        "error law is local."
+    ),
+)
 def specific_risks_nonnormal(
     reading: float,
     prior_mean: float,
@@ -473,6 +500,17 @@ def specific_risks_nonnormal(
 # ---------------------------------------------------------- global risks
 
 
+@_equation("EQ-MEAS-CONF-021")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The risk integrates the two error events under a prior and a "
+        "conditional measurement law."
+    ),
+)
 def global_risks_nonnormal(
     process_mean: float,
     process_sd: float,
@@ -573,6 +611,7 @@ def global_risks_nonnormal(
 # ----------------------------------------- several items, correlated errors
 
 
+@_equation("EQ-MEAS-CONF-022")
 def _cholesky(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor of a symmetric positive definite matrix.
 
@@ -611,6 +650,7 @@ def _cholesky(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     return lower
 
 
+@_equation("EQ-MEAS-CONF-022")
 def _cholesky_solve(lower: list[list[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L L^T x = rhs`` by forward and back substitution.
 
@@ -656,6 +696,7 @@ class GaussianItems:
     mean: tuple[float, ...]
     covariance: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-MEAS-CONF-022")
     def __post_init__(self) -> None:
         """Validate the covariance.
 
@@ -674,6 +715,7 @@ class GaussianItems:
         _cholesky(self.covariance)
 
     @property
+    @_equation("EQ-MEAS-CONF-022")
     def sd(self) -> tuple[float, ...]:
         """Return the standard deviations of the items.
 
@@ -687,6 +729,7 @@ class GaussianItems:
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.mean)))
 
 
+@_equation("EQ-MEAS-CONF-022")
 def items_posterior(
     prior_mean: Sequence[float],
     prior_covariance: Sequence[Sequence[float]],
@@ -755,6 +798,7 @@ def items_posterior(
     return GaussianItems(mean, sym)
 
 
+@_equation("EQ-MEAS-CONF-022")
 def items_common_correlation(
     items: GaussianItems, *, tolerance: float = 1e-9
 ) -> float | None:
@@ -785,6 +829,7 @@ def items_common_correlation(
     return sum(rhos) / len(rhos)
 
 
+@_equation("EQ-MEAS-CONF-022")
 def _per_item(
     value: float | Sequence[float] | None, k: int, default: float, name: str
 ) -> list[float]:
@@ -815,6 +860,7 @@ def _per_item(
     return [float(v) for v in value]
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _cdf(z: float) -> float:
     """Return the standard normal distribution function, with infinities.
 
@@ -834,6 +880,7 @@ def _cdf(z: float) -> float:
     return _STANDARD.cdf(z)
 
 
+@_equation("EQ-MEAS-CONF-022")
 def equicorrelated_all_conform_probability(
     mean: Sequence[float],
     sd: Sequence[float],
@@ -936,6 +983,7 @@ class SimulatedProbability:
     samples: int
 
 
+@_equation("EQ-MEAS-CONF-022")
 def simulate_all_conform_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -1022,6 +1070,17 @@ class AllConformance:
     independent_product: float
 
 
+@_equation("EQ-MEAS-CONF-022")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1 and 7.4, Eqs. (4), (11)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source supplies scalar tolerance probability; the joint-normal "
+        "intersection is an extension."
+    ),
+)
 def all_conform_probability(
     items: GaussianItems,
     *,
@@ -1127,6 +1186,7 @@ class VectorSpec:
     false_reject_loss: float
     retest_cost: float = 0.0
 
+    @_equation("EQ-MEAS-CONF-023")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -1152,6 +1212,7 @@ class VectorSpec:
             raise ValueError("retest_cost must be non-negative")
 
     @property
+    @_equation("EQ-MEAS-CONF-023")
     def size(self) -> int:
         """Return the number of components.
 
@@ -1165,6 +1226,7 @@ class VectorSpec:
         return len(self.lower)
 
     @property
+    @_equation("EQ-MEAS-CONF-023")
     def threshold(self) -> float:
         """Return ``c_A / (c_A + c_R)``, the conformance level to accept.
 
@@ -1181,6 +1243,7 @@ class VectorSpec:
         )
 
 
+@_equation("EQ-MEAS-CONF-001")
 def _band(mean: float, sd: float, lo: float, hi: float) -> float:
     """Return ``P(lo <= X <= hi)`` for ``X ~ N(mean, sd^2)``.
 
@@ -1200,6 +1263,7 @@ def _band(mean: float, sd: float, lo: float, hi: float) -> float:
     return max(_STANDARD.cdf((hi - mean) / sd) - _STANDARD.cdf((lo - mean) / sd), 0.0)
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _loss(p_all: float, spec: VectorSpec) -> tuple[str, float]:
     """Return the Bayes action and loss for a joint conformance probability.
 
@@ -1239,6 +1303,7 @@ class VectorDecision:
     conformance_probability: float
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _check_vector(
     means: Sequence[float], sds: Sequence[float], spec: VectorSpec
 ) -> None:
@@ -1264,6 +1329,8 @@ def _check_vector(
         raise ValueError("the standard deviations must be positive")
 
 
+@_equation("EQ-MEAS-CONF-013")
+@_equation("EQ-MEAS-CONF-023")
 def vector_decision(
     means: Sequence[float], sds: Sequence[float], spec: VectorSpec
 ) -> VectorDecision:
@@ -1297,6 +1364,7 @@ def vector_decision(
     return VectorDecision(action, loss, p_all)
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _accept_half_width(
     sd_after: float, lo: float, hi: float, level: float
 ) -> float | None:
@@ -1341,6 +1409,7 @@ def _accept_half_width(
     return brent_root(gap, 0.0, reach, tolerance=1e-14).root
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _single_after_loss(
     mean: float,
     sd_now: float,
@@ -1408,6 +1477,7 @@ def _single_after_loss(
     return ca * (p_i - other * pc_i) + cr * other * (pc_now - pc_i)
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _pair_after_loss(
     comps: Sequence[tuple[float, float, float, float, float]],
     other: float,
@@ -1495,6 +1565,7 @@ class VectorRetestChoice:
     total_cost_after: float
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _subset_after_loss(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1538,6 +1609,7 @@ def _subset_after_loss(
     raise ValueError("at most two components can be read again together")
 
 
+@_equation("EQ-MEAS-CONF-023")
 def _best_choice(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1581,6 +1653,7 @@ def _best_choice(
     return VectorRetestChoice(best, now - best_total, now, best_total)
 
 
+@_equation("EQ-MEAS-CONF-023")
 def vector_best_retest(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1630,6 +1703,7 @@ def vector_best_retest(
     return _best_choice(means, sds, afters, spec, max_components, inner_order)
 
 
+@_equation("EQ-MEAS-CONF-023")
 def vector_retest_gain(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1714,6 +1788,8 @@ class VectorRetestValue:
     second_posterior_sds: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-CONF-023")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def vector_retest_value(
     prior_means: Sequence[float],
     prior_sds: Sequence[float],
@@ -1854,6 +1930,8 @@ class LookaheadDecision:
     stop_action: str
 
 
+@_equation("EQ-MEAS-CONF-013")
+@_equation("EQ-MEAS-CONF-024")
 def lookahead_decision(
     posterior_mean: float,
     posterior_sd: float,
@@ -1930,6 +2008,8 @@ class SequentialConformityPlan:
     lookahead_continue: tuple[tuple[bool, ...], ...]
 
 
+@_equation("EQ-MEAS-CONF-024")
+@_equation("EQ-MEAS-VOI-009")
 def sequential_conformity_plan(
     prior_mean: float,
     prior_sd: float,

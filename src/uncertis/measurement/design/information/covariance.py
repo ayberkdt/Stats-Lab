@@ -58,6 +58,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.design.metrology.gain import (
     GaussianFisherInformation,
     gaussian_fisher_information,
@@ -113,6 +115,7 @@ class ParameterGaussianModel:
 
     """
 
+    @_equation("EQ-MEAS-SRC-020")
     def __init__(
         self,
         mean: MeanFunction,
@@ -152,6 +155,7 @@ class ParameterGaussianModel:
         self._step = step
 
     @property
+    @_equation("EQ-MEAS-SRC-020")
     def n_parameters(self) -> int:
         """Return the number of parameters.
 
@@ -164,6 +168,7 @@ class ParameterGaussianModel:
         """
         return self._p
 
+    @_equation("EQ-MEAS-SRC-020")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Return ``theta`` as a finite vector of the right length.
 
@@ -185,6 +190,7 @@ class ParameterGaussianModel:
             raise ValueError(f"theta needs {self._p} values, got {len(point)}")
         return point
 
+    @_equation("EQ-MEAS-SRC-020")
     def mean(self, theta: Sequence[float]) -> Vector:
         """Return ``mu(theta)``.
 
@@ -200,6 +206,7 @@ class ParameterGaussianModel:
         """
         return as_vector(self._mean(self._theta(theta)), name="mean")
 
+    @_equation("EQ-MEAS-SRC-020")
     def covariance(self, theta: Sequence[float]) -> Matrix:
         """Return ``R(theta)``.
 
@@ -215,6 +222,7 @@ class ParameterGaussianModel:
         """
         return as_matrix(self._covariance(self._theta(theta)), name="covariance")
 
+    @_equation("EQ-MEAS-SRC-020")
     def _shifted(self, point: Vector, i: int, sign: float) -> tuple[Vector, float]:
         """Return ``theta`` moved by ``sign * h`` in coordinate ``i`` and ``h``.
 
@@ -235,6 +243,7 @@ class ParameterGaussianModel:
         moved[i] += sign * h
         return tuple(moved), h
 
+    @_equation("EQ-MEAS-SRC-020")
     def mean_derivatives(self, theta: Sequence[float]) -> tuple[Vector, ...]:
         """Return the ``p`` vectors ``mu_i = d mu / d theta_i``.
 
@@ -269,6 +278,7 @@ class ParameterGaussianModel:
             )
         return tuple(columns)
 
+    @_equation("EQ-MEAS-SRC-020")
     def covariance_derivative_matrices(
         self, theta: Sequence[float]
     ) -> tuple[Matrix, ...]:
@@ -311,6 +321,7 @@ class ParameterGaussianModel:
             )
         return tuple(out)
 
+    @_equation("EQ-MEAS-SRC-020")
     def depends_on_parameters(self, theta: Sequence[float]) -> bool:
         """Return whether some covariance derivative is nonzero at ``theta``.
 
@@ -331,6 +342,8 @@ class ParameterGaussianModel:
             for value in row
         )
 
+    @_equation("EQ-MEAS-DES-002")
+    @_equation("EQ-MEAS-SRC-020")
     def fisher(self, theta: Sequence[float]) -> GaussianFisherInformation:
         """Return the mean term, the covariance term and their sum.
 
@@ -351,6 +364,8 @@ class ParameterGaussianModel:
             self.covariance_derivative_matrices(theta),
         )
 
+    @_equation("EQ-MEAS-DES-002")
+    @_equation("EQ-MEAS-SRC-020")
     def information(self, theta: Sequence[float]) -> Matrix:
         """Return the Fisher information ``I(theta)``.
 
@@ -367,6 +382,8 @@ class ParameterGaussianModel:
         """
         return self.fisher(theta).total
 
+    @_equation("EQ-MEAS-SRC-020")
+    @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
     def log_likelihood(self, theta: Sequence[float], data: Sequence[float]) -> float:
         """Return the log-density of ``data`` at ``theta``.
 
@@ -396,6 +413,7 @@ class ParameterGaussianModel:
         log_det = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(r)))
         return -0.5 * (len(r) * _LOG_TWO_PI + log_det + quad)
 
+    @_equation("EQ-MEAS-SRC-020")
     def score(self, theta: Sequence[float], data: Sequence[float]) -> Vector:
         """Return ``d log L / d theta`` (derived here).
 
@@ -440,6 +458,7 @@ class ParameterGaussianModel:
             out.append(mean_part + 0.5 * (quad - trace))
         return tuple(out)
 
+    @_equation("EQ-MEAS-SRC-020")
     def simulate(self, theta: Sequence[float], rng: random.Random) -> Vector:
         """Draw one data vector from ``N(mu(theta), R(theta))``.
 
@@ -463,6 +482,8 @@ class ParameterGaussianModel:
         )
 
 
+@_equation("EQ-MEAS-SRC-012")
+@_equation("EQ-MEAS-SRC-020")
 def fixed_covariance_model(
     likelihood: SourceLikelihood, n_parameters: int
 ) -> ParameterGaussianModel:
@@ -548,6 +569,7 @@ class DesignScore:
     a_value: float
 
 
+@_equation("EQ-MEAS-SRC-021")
 def _score(name: str, information: Matrix) -> DesignScore:
     """Return the D and A values of an information matrix.
 
@@ -581,6 +603,9 @@ def _score(name: str, information: Matrix) -> DesignScore:
     return DesignScore(name, information, d_value, a_value)
 
 
+@_equation("EQ-MEAS-SRC-021")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def rank_designs(
     candidates: dict[str, ParameterGaussianModel],
     theta: Sequence[float],

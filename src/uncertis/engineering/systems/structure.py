@@ -27,6 +27,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TypeAlias
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.engineering.risk.safety.fault_tree import BasicEvent, FaultTree, Gate
 from uncertis.engineering.systems.bdd import (
@@ -37,6 +39,11 @@ from uncertis.engineering.systems.bdd import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_name(value: object) -> str:
     """Validate a component name.
 
@@ -75,6 +82,11 @@ class Component:
 
     name: str
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the name.
 
@@ -100,6 +112,11 @@ class Series:
 
     items: tuple[Expression, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the items, converting names to components.
 
@@ -125,6 +142,11 @@ class Parallel:
 
     items: tuple[Expression, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the items, converting names to components.
 
@@ -152,6 +174,11 @@ class KOutOfN:
     k: int
     items: tuple[Expression, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the items and the vote threshold.
 
@@ -175,6 +202,11 @@ class KOutOfN:
 Expression: TypeAlias = Component | Series | Parallel | KOutOfN
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _items(raw: Sequence[object]) -> tuple[Expression, ...]:
     """Validate items, converting names to components.
 
@@ -199,6 +231,8 @@ def _items(raw: Sequence[object]) -> tuple[Expression, ...]:
     return tuple(result)
 
 
+@_equation("EQ-SYS-STRUCT-001")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
 def series(*items: Expression | str) -> Series:
     """Return a series structure of the items.
 
@@ -218,6 +252,8 @@ def series(*items: Expression | str) -> Series:
     return Series(_items(items))
 
 
+@_equation("EQ-SYS-STRUCT-001")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
 def parallel(*items: Expression | str) -> Parallel:
     """Return a parallel structure of the items.
 
@@ -238,6 +274,14 @@ def parallel(*items: Expression | str) -> Parallel:
     return Parallel(_items(items))
 
 
+@_equation("EQ-SYS-STRUCT-002")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Section 3.10.7, Eq. (3.5)",
+    review="locator_checked",
+    relation="background",
+)
 def k_out_of_n(k: int, *items: Expression | str) -> KOutOfN:
     """Return a k-out-of-n:G structure (at least ``k`` items must work).
 
@@ -263,6 +307,14 @@ def k_out_of_n(k: int, *items: Expression | str) -> KOutOfN:
     return KOutOfN(k, _items(items))
 
 
+@_equation("EQ-SYS-STRUCT-003")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Example 3.5, Fig. 3.43",
+    review="locator_checked",
+    relation="background",
+)
 def bridge(
     a: Expression | str,
     b: Expression | str,
@@ -305,6 +357,9 @@ def bridge(
     )
 
 
+@_equation("EQ-SYS-STRUCT-004")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+@_source("REF-VESELY-ETAL-1981", where=None, relation="background")
 def from_fault_tree(tree: FaultTree) -> Expression:
     """Return the success-space structure of a static fault tree.
 
@@ -360,6 +415,8 @@ def from_fault_tree(tree: FaultTree) -> Expression:
     return convert(tree.top)
 
 
+@_source("REF-BRYANT-1986", where=None, relation="background")
+@_source("REF-RAUZY-1993", where=None, relation="background")
 def expression_components(expression: Expression) -> tuple[str, ...]:
     """Return component names by first appearance in a left-to-right DFS.
 
@@ -388,6 +445,15 @@ def expression_components(expression: Expression) -> tuple[str, ...]:
     return tuple(seen)
 
 
+@_equation("EQ-SYS-STRUCT-001")
+@_equation("EQ-SYS-STRUCT-002")
+@_source(
+    "REF-BRYANT-1986",
+    where="Section 4.3 (construction by Apply; author reprint)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-RAUZY-1993", where=None, relation="background")
 def compile_expression(
     expression: Expression,
     bdd: BDD,
@@ -442,6 +508,8 @@ def compile_expression(
     return build(expression)
 
 
+@_equation("EQ-SYS-STRUCT-002")
+@_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
 def _threshold(bdd: BDD, parts: Sequence[int], k: int) -> int:
     """Return ``at least k of parts hold`` for monotone ``parts``.
 
@@ -526,6 +594,7 @@ class SystemStructure:
 
     """
 
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def __init__(
         self, expression: Expression | str, *, order: Sequence[str] | None = None
     ) -> None:
@@ -557,6 +626,7 @@ class SystemStructure:
         self._failure_root: int | None = None
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def expression(self) -> Expression:
         """Return the structure expression.
 
@@ -567,6 +637,7 @@ class SystemStructure:
         return self._expression
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def components(self) -> tuple[str, ...]:
         """Return the component names in BDD variable order.
 
@@ -577,6 +648,7 @@ class SystemStructure:
         return self._components
 
     @property
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def bdd(self) -> BDD:
         """Return the BDD manager (variables are component names).
 
@@ -587,6 +659,7 @@ class SystemStructure:
         return self._bdd
 
     @property
+    @_source("REF-BRYANT-1986", where=None, relation="background")
     def root(self) -> int:
         """Return the BDD node of the structure function (``1`` = works).
 
@@ -597,6 +670,8 @@ class SystemStructure:
         return self._root
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def failure_root(self) -> int:
         """Return the BDD node of the failure function in failed-state literals.
 
@@ -612,6 +687,7 @@ class SystemStructure:
         return self._failure_root
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def irrelevant_components(self) -> tuple[str, ...]:
         """Return components the structure function does not depend on.
 
@@ -623,6 +699,12 @@ class SystemStructure:
         return tuple(name for name in self._components if name not in support)
 
     @property
+    @_source(
+        "REF-BRYANT-1986",
+        where="Section 4.1, Fig. 3 (author reprint)",
+        review="locator_checked",
+        relation="background",
+    )
     def node_count(self) -> int:
         """Return the number of internal BDD nodes of the structure function.
 
@@ -632,6 +714,8 @@ class SystemStructure:
         """
         return self._bdd.node_count(self._root)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def structure_function(self, states: Mapping[str, bool | int]) -> int:
         """Return ``phi(x)``: ``1`` if the system works in a state vector.
 
@@ -657,6 +741,8 @@ class SystemStructure:
                 raise KeyError(f"unknown component {name!r}")
         return int(self._bdd.evaluate(self._root, states))
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def probabilities(
         self,
         reliabilities: Mapping[str, float],
@@ -703,6 +789,14 @@ class SystemStructure:
                     )
         return p, q
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(
         self,
         reliabilities: Mapping[str, float],
@@ -728,6 +822,13 @@ class SystemStructure:
         p, q = self.probabilities(reliabilities, unreliabilities)
         return self._bdd.probability(self._root, p, q, value=True)
 
+    @_equation("EQ-SYS-BDD-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(
         self,
         reliabilities: Mapping[str, float],
@@ -757,6 +858,13 @@ class SystemStructure:
         p, q = self.probabilities(reliabilities, unreliabilities)
         return self._bdd.probability(self._root, p, q, value=False)
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def path_family(self) -> int:
         """Return the BDD family of minimal path sets.
 
@@ -768,6 +876,13 @@ class SystemStructure:
             self._path_family = self._bdd.minimal_solution_family(self._root)
         return self._path_family
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def cut_family(self) -> int:
         """Return the BDD family of minimal cut sets.
 
@@ -779,6 +894,14 @@ class SystemStructure:
             self._cut_family = self._bdd.minimal_solution_family(self.failure_root)
         return self._cut_family
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def minimal_path_sets(
         self, *, limit: int = 1_000_000
     ) -> tuple[frozenset[str], ...]:
@@ -803,6 +926,14 @@ class SystemStructure:
         """
         return self._bdd.family_sets(self.path_family(), limit=limit)
 
+    @_equation("EQ-SYS-MINSOL-001")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def minimal_cut_sets(self, *, limit: int = 1_000_000) -> tuple[frozenset[str], ...]:
         """Return the minimal cut sets, sorted by size then names.
 
@@ -824,6 +955,12 @@ class SystemStructure:
         """
         return self._bdd.family_sets(self.cut_family(), limit=limit)
 
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def count_minimal_cut_sets(self) -> int:
         """Return the number of minimal cut sets without enumerating them.
 
@@ -833,6 +970,12 @@ class SystemStructure:
         """
         return self._bdd.family_count(self.cut_family())
 
+    @_source(
+        "REF-RAUZY-1993",
+        where="Section 4 (computation of minimal solutions)",
+        review="locator_checked",
+        relation="background",
+    )
     def count_minimal_path_sets(self) -> int:
         """Return the number of minimal path sets without enumerating them.
 
@@ -842,6 +985,11 @@ class SystemStructure:
         """
         return self._bdd.family_count(self.path_family())
 
+    @_equation("EQ-SYS-BOUND-001")
+    @_equation("EQ-SYS-BOUND-002")
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
+    @_source("REF-ESARY-PROSCHAN-1963", where=None, relation="background")
+    @_source("REF-ESARY-PROSCHAN-WALKUP-1967", where=None, relation="background")
     def bounds(
         self,
         reliabilities: Mapping[str, float],
@@ -889,6 +1037,10 @@ class SystemStructure:
             min_cut_upper=1.0 - max(cut_probabilities, default=0.0),
         )
 
+    @_equation("EQ-SYS-MOM-001")
+    @_equation("EQ-SYS-MOM-002")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+    @_source("REF-RAUZY-1993", where=None, relation="background")
     def reliability_moments(
         self,
         means: Mapping[str, float],
@@ -951,6 +1103,8 @@ class SystemStructure:
             return _moments_result(result, (), ())
         return self._shared_moments(means, variances, shared, shared_moments or {})
 
+    @_equation("EQ-SYS-MOM-002")
+    @_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
     def _shared_moments(
         self,
         means: Mapping[str, float],
@@ -1023,6 +1177,7 @@ class SystemStructure:
         return _moments_result(result, tuple(sorted(members)), tuple(sorted(assumed)))
 
 
+@_equation("EQ-SYS-MOM-001")
 def _moments_result(
     moments: PolynomialMoments, groups: tuple[str, ...], assumed: tuple[str, ...]
 ) -> ReliabilityMoments:
@@ -1042,6 +1197,14 @@ def _moments_result(
     )
 
 
+@_equation("EQ-SYS-BOUND-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp, math.fsum",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _product_of_complements(probabilities: Sequence[float]) -> float:
     """Return ``prod (1 - a_j)`` accurately (``log1p`` summation).
 
@@ -1054,6 +1217,8 @@ def _product_of_complements(probabilities: Sequence[float]) -> float:
     return math.exp(math.fsum(math.log1p(-value) for value in probabilities))
 
 
+@_equation("EQ-SYS-MOM-002")
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
 def _beta_mixed_moment(mean: float, variance: float) -> MixedMoment:
     """Return ``(j, k) -> E[q^j (1 - q)^k]`` for the matching beta law.
 
@@ -1118,6 +1283,7 @@ def _beta_mixed_moment(mean: float, variance: float) -> MixedMoment:
     return moment
 
 
+@_equation("EQ-SYS-MOM-002")
 def _raw_mixed_moment(
     mean: float, variance: float, raw: Sequence[float], order: int, group: str
 ) -> MixedMoment:

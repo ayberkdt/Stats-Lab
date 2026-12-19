@@ -52,6 +52,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -80,6 +82,7 @@ from uncertis.numerics.linalg.operators import (
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-DES-OPX-001")
 def _check_prior_object(prior: Any, dimension: int) -> None:
     """Require a covariance object of the right dimension.
 
@@ -101,6 +104,7 @@ def _check_prior_object(prior: Any, dimension: int) -> None:
         raise ValueError("prior dimension must equal the number of candidate columns")
 
 
+@_equation("EQ-DES-OPX-001")
 def _whitened_selection(
     rows: Matrix, variances: Vector, indices: tuple[int, ...]
 ) -> Matrix:
@@ -115,6 +119,7 @@ def _whitened_selection(
     )
 
 
+@_equation("EQ-DES-OPX-001")
 def _independent_inputs(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -176,6 +181,10 @@ class OperatorACriterion:
     selected: tuple[int, ...]
 
 
+@_equation("EQ-DES-OPX-001")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def operator_a_criterion(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -330,6 +339,10 @@ class OperatorDCriterion:
     selected: tuple[int, ...]
 
 
+@_equation("EQ-DES-OPX-002")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def operator_d_criterion(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -489,6 +502,7 @@ class OperatorGreedyResult:
     stop_reason: str
 
 
+@_equation("EQ-DES-OPX-003")
 def _paired_se(first: Vector, second: Vector) -> float:
     """Return the standard error of the mean of ``first - second``.
 
@@ -506,6 +520,9 @@ def _paired_se(first: Vector, second: Vector) -> float:
     return math.sqrt(var / count)
 
 
+@_equation("EQ-DES-OPX-003")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def greedy_operator_a_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -672,6 +689,8 @@ class SequentialDesignResult:
     stop_reason: str
 
 
+@_equation("EQ-DES-OPX-004")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def _kalman_update(
     mean: list[float],
     cov: list[list[float]],
@@ -696,6 +715,7 @@ def _kalman_update(
             cov[i][k] -= vi * vk / s
 
 
+@_equation("EQ-DES-OPX-004")
 def _noise_draw(stream: RandomStream, candidate: int, repeat: int) -> float:
     """Return a standard normal draw keyed by sensor and repetition.
 
@@ -709,6 +729,9 @@ def _noise_draw(stream: RandomStream, candidate: int, repeat: int) -> float:
     return stream.child("observation", candidate, repeat).generator().gauss(0.0, 1.0)
 
 
+@_equation("EQ-DES-OPX-004")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def sequential_linear_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -907,6 +930,18 @@ class DesignScenario:
     label: str = ""
 
 
+@_equation("EQ-DES-OPX-005")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 4.2 and 4.4, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the local-information construction at parameter values in a "
+        "nonlinear design. Finite-scenario assembly and normalization are "
+        "local."
+    ),
+)
 def jacobian_scenarios(
     jacobian: Callable[[Vector], Sequence[Sequence[float]]],
     theta_samples: Sequence[Sequence[float]],
@@ -988,6 +1023,7 @@ class RobustDesignResult:
     combinations: int
 
 
+@_equation("EQ-DES-OPX-005")
 def _check_scenarios(
     scenarios: Sequence[DesignScenario],
 ) -> tuple[tuple[DesignScenario, ...], Vector, int]:
@@ -1030,6 +1066,7 @@ def _check_scenarios(
     )
 
 
+@_equation("EQ-DES-OPX-005")
 def _loss(criterion: str, scenario_value: float) -> float:
     """Return the quantity to minimise for a scenario value.
 
@@ -1040,6 +1077,8 @@ def _loss(criterion: str, scenario_value: float) -> float:
     return scenario_value if criterion == "a" else -scenario_value
 
 
+@_equation("EQ-DES-OPX-005")
+@_equation("EQ-DES-OPX-006")
 def _aggregate(
     aggregate: str, weights: Vector, criterion: str, values: Sequence[float]
 ) -> float:
@@ -1056,6 +1095,19 @@ def _aggregate(
     return values[worst]
 
 
+@_equation("EQ-DES-OPX-005")
+@_equation("EQ-DES-OPX-006")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 4.2-4.3, Eqs. (16), (22)-(24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses prior-averaged and robust design criteria over parameter "
+        "uncertainty. The finite-scenario optimization is local."
+    ),
+)
 def robust_linear_design(
     scenarios: Sequence[DesignScenario],
     *,

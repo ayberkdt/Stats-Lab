@@ -83,6 +83,8 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.validation import require_non_negative_integer
@@ -221,6 +223,7 @@ class _Scores:
     prior: Matrix | None = None
 
 
+@_equation("EQ-DES-GSEL-001")
 def _check_weights(weights: Sequence[float] | None, count: int) -> Vector:
     """Return the validated weights of the ``count`` quantities.
 
@@ -244,6 +247,7 @@ def _check_weights(weights: Sequence[float] | None, count: int) -> Vector:
     return values
 
 
+@_equation("EQ-DES-GSEL-001")
 def _check_candidates(candidates: Sequence[int] | None, count: int) -> tuple[int, ...]:
     """Return the eligible candidate indices.
 
@@ -271,6 +275,7 @@ def _check_candidates(candidates: Sequence[int] | None, count: int) -> tuple[int
     return eligible
 
 
+@_equation("EQ-DES-GSEL-001")
 def _weighted_trace(matrix: Matrix, weights: Vector) -> float:
     """Return ``sum_i w_i M_ii``.
 
@@ -281,6 +286,8 @@ def _weighted_trace(matrix: Matrix, weights: Vector) -> float:
     return math.fsum(w * matrix[i][i] for i, w in enumerate(weights))
 
 
+@_equation("EQ-DES-GSEL-001")
+@_equation("EQ-INV-LG-010")
 def _rank_one_bound(
     weights: Vector,
     beta2: Sequence[float],
@@ -325,6 +332,7 @@ def _rank_one_bound(
     return base + gain, gain
 
 
+@_equation("EQ-DES-GSEL-001")
 def _update(matrix: Matrix, u: Vector, denominator: float) -> Matrix:
     """Return ``M - u u' / D``.
 
@@ -338,6 +346,8 @@ def _update(matrix: Matrix, u: Vector, denominator: float) -> Matrix:
     )
 
 
+@_equation("EQ-DES-GSEL-001")
+@_equation("EQ-INV-LG-010")
 def _prior_scores(
     forward: LinearOperator,
     goal: LinearOperator,
@@ -383,6 +393,8 @@ def _prior_scores(
     return scores
 
 
+@_equation("EQ-DES-GSEL-001")
+@_equation("EQ-INV-LG-010")
 def _joint_scores(
     forward: LinearOperator,
     goal: LinearOperator,
@@ -467,6 +479,8 @@ def _joint_scores(
     return scores
 
 
+@_equation("EQ-DES-GSEL-001")
+@_equation("EQ-INV-LG-010")
 def _recompute_scores(
     forward: LinearOperator,
     goal: LinearOperator,
@@ -533,6 +547,11 @@ def _recompute_scores(
     return scores
 
 
+@_equation("EQ-DES-GSEL-001")
+@_equation("EQ-DES-LIN-004")
+@_equation("EQ-INV-LG-010")
+@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def greedy_goal_sensor_design(
     operator: object,
     noise_variances: Sequence[float],

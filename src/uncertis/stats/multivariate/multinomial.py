@@ -13,6 +13,8 @@ import random
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, Vector
@@ -30,6 +32,13 @@ EXACT_COEFFICIENT_LIMIT = 1000
 """Largest ``n`` for which the multinomial coefficient is formed as an integer."""
 
 
+@_equation("EQ-DIST-MULT-001")
+@_source(
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+    where="Chapter 35",
+    relation="background",
+)
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.2", relation="background")
 def log_multinomial_coefficient(counts: tuple[int, ...]) -> float:
     """Return ``log(n! / prod_i x_i!)`` for non-negative counts.
 
@@ -65,6 +74,7 @@ def log_multinomial_coefficient(counts: tuple[int, ...]) -> float:
     )
 
 
+@_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
 def _binomial_draw(trials: int, probability: float, generator: random.Random) -> int:
     """Draw one binomial count as a sum of Bernoulli trials.
 
@@ -88,6 +98,8 @@ def _binomial_draw(trials: int, probability: float, generator: random.Random) ->
     return sum(generator.random() < probability for _ in range(trials))
 
 
+@_equation("EQ-DIST-MULT-004")
+@_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
 def _multinomial_draw(
     trials: int, probabilities: Vector, generator: random.Random
 ) -> tuple[int, ...]:
@@ -145,6 +157,12 @@ class Multinomial:
     n: int
     probabilities: Vector
 
+    @_equation("EQ-DIST-MULT-001")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the trial count and the probability vector.
 
@@ -165,6 +183,12 @@ class Multinomial:
         )
 
     @property
+    @_equation("EQ-DIST-MULT-001")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the number of categories ``K``.
 
@@ -174,6 +198,12 @@ class Multinomial:
         """
         return len(self.probabilities)
 
+    @_equation("EQ-DIST-MULT-001")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def log_pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the multinomial log-mass of a count vector.
 
@@ -211,6 +241,12 @@ class Multinomial:
             terms.append(count * admath.log(probability))
         return admath.fsum(terms)
 
+    @_equation("EQ-DIST-MULT-001")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the multinomial probability of a count vector.
 
@@ -234,6 +270,12 @@ class Multinomial:
         return math.exp(self.log_pmf(counts))
 
     @property
+    @_equation("EQ-DIST-MULT-002")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def mean(self) -> Vector:
         """Return ``E[X] = n p``.
 
@@ -244,6 +286,12 @@ class Multinomial:
         return tuple(self.n * probability for probability in self.probabilities)
 
     @property
+    @_equation("EQ-DIST-MULT-002")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def covariance(self) -> Matrix:
         """Return ``Cov[X] = n (diag(p) - p p')``.
 
@@ -260,6 +308,12 @@ class Multinomial:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-DIST-MULT-003")
+    @_source(
+        "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+        where="Chapter 35",
+        relation="background",
+    )
     def marginal(self, index: int) -> Binomial:
         """Return the marginal law ``X_i ~ Binomial(n, p_i)``.
 
@@ -286,6 +340,8 @@ class Multinomial:
             raise IndexError("index outside the category range")
         return Binomial(self.n, self.probabilities[index])
 
+    @_equation("EQ-DIST-MULT-004")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[int, ...], ...]:
@@ -339,6 +395,8 @@ class DirichletMultinomial:
     n: int
     alpha: Vector
 
+    @_equation("EQ-DIST-DIRMULT-001")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the trial count and the concentrations.
 
@@ -357,6 +415,8 @@ class DirichletMultinomial:
         )
 
     @property
+    @_equation("EQ-DIST-DIRMULT-001")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def dimension(self) -> int:
         """Return the number of categories ``K``.
 
@@ -367,6 +427,8 @@ class DirichletMultinomial:
         return len(self.alpha)
 
     @property
+    @_equation("EQ-DIST-DIRMULT-001")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def concentration(self) -> float:
         """Return ``A = sum_i alpha_i``.
 
@@ -376,6 +438,14 @@ class DirichletMultinomial:
         """
         return math.fsum(self.alpha)
 
+    @_equation("EQ-DIST-DIRMULT-001")
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
+    @_source(
+        "REF-NIST-DLMF-GAMMA",
+        where="Sections 5.2 and 5.11",
+        relation="background",
+    )
     def log_pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the Dirichlet-multinomial log-mass of a count vector.
 
@@ -415,6 +485,8 @@ class DirichletMultinomial:
                 terms.append(log_gamma_ratio(shape, count))
         return math.fsum(terms)
 
+    @_equation("EQ-DIST-DIRMULT-001")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def pmf(self, counts: Iterable[int]) -> float:
         """Evaluate the Dirichlet-multinomial probability of a count vector.
 
@@ -438,6 +510,8 @@ class DirichletMultinomial:
         return math.exp(self.log_pmf(counts))
 
     @property
+    @_equation("EQ-DIST-DIRMULT-002")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def overdispersion(self) -> float:
         """Return the covariance inflation ``(n + A) / (1 + A)`` over the multinomial.
 
@@ -449,6 +523,8 @@ class DirichletMultinomial:
         return (self.n + total) / (1.0 + total)
 
     @property
+    @_equation("EQ-DIST-DIRMULT-002")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def mean(self) -> Vector:
         """Return ``E[X] = n alpha / A``.
 
@@ -460,6 +536,8 @@ class DirichletMultinomial:
         return tuple(self.n * shape / total for shape in self.alpha)
 
     @property
+    @_equation("EQ-DIST-DIRMULT-002")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return ``n (n + A) / (1 + A) (diag(q) - q q')`` with ``q = alpha / A``.
 
@@ -478,6 +556,11 @@ class DirichletMultinomial:
             for i in range(self.dimension)
         )
 
+    @_equation("EQ-DIST-DIR-006")
+    @_equation("EQ-DIST-DIRMULT-003")
+    @_equation("EQ-DIST-MULT-004")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[int, ...], ...]:

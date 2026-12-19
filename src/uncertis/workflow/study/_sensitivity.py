@@ -12,6 +12,8 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.stats.information import InformationUnit, ksg_mutual_information
 from uncertis.uq.modeling import ProbabilisticModel
@@ -37,6 +39,7 @@ class _SensitivityStages(_StudyBase):
 
     """
 
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def _shared_sobol(
         self, size: int, design: str, bootstrap: int
     ) -> tuple[MultiQuantitySobolResult, RandomStream] | None:
@@ -57,6 +60,7 @@ class _SensitivityStages(_StudyBase):
         )
         return found
 
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def _sensitivity_cost(self, arguments: Mapping[str, Any]) -> int:
         """Return the known cost of a sensitivity stage (zero when shared).
 
@@ -74,6 +78,12 @@ class _SensitivityStages(_StudyBase):
         "sensitivity",
         lambda study, args: cast(_SensitivityStages, study)._sensitivity_cost(args),
     )
+    @_equation("EQ-SENS-BOOT-001")
+    @_equation("EQ-SENS-FIRST-001")
+    @_equation("EQ-SENS-RQMC-001")
+    @_equation("EQ-SENS-TOTAL-001")
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def sensitivity(
         self,
         quantity: str,
@@ -177,6 +187,9 @@ class _SensitivityStages(_StudyBase):
         return result
 
     @_stage("shapley")
+    @_equation("EQ-SENS-SHAPLEY-001")
+    @_source("REF-OWEN-2014", where=None, relation="background")
+    @_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
     def shapley(
         self,
         quantity: str,
@@ -233,6 +246,8 @@ class _SensitivityStages(_StudyBase):
         "screening",
         lambda study, args: args["trajectories"] * (study.model.dimension + 1),
     )
+    @_equation("EQ-SENS-MORRIS-001")
+    @_source("REF-MORRIS-1991", where=None, relation="background")
     def screening(self, quantity: str, trajectories: int = 20) -> MorrisResult:
         """Screen inputs of one QoI with Morris elementary effects.
 
@@ -268,6 +283,12 @@ class _SensitivityStages(_StudyBase):
     @_stage(
         "information",
         lambda study, args: study._fresh_cost(args, args["max_points"]),
+    )
+    @_equation("EQ-INFO-KSG-001")
+    @_equation("EQ-INFO-MI-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+    @_source(
+        "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background"
     )
     def information_sensitivity(
         self,
@@ -361,6 +382,9 @@ class _SensitivityStages(_StudyBase):
         return result
 
 
+@_equation("EQ-SENS-BOOT-001")
+@_equation("EQ-SENS-RQMC-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
 def _interval_text(result: ModelSobolResult) -> str:
     """Describe how the intervals of a Sobol result were obtained.
 
@@ -382,6 +406,14 @@ def _interval_text(result: ModelSobolResult) -> str:
     return "none"
 
 
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+)
 def _shared_design(
     model: ProbabilisticModel,
     quantity: str,

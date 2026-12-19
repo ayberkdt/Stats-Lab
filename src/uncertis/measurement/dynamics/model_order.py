@@ -58,6 +58,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import ArmaxFit, armax_fit
@@ -147,6 +148,7 @@ class OrderSelection:
     best_bic: OrderCandidate
     best_fpe: OrderCandidate
 
+    @_equation("EQ-MEAS-SIG-073")
     def selected(self, criterion: str) -> tuple[int, ...]:
         """Return the orders chosen by one criterion.
 
@@ -169,6 +171,7 @@ class OrderSelection:
         return best[criterion].orders
 
 
+@_equation("EQ-MEAS-SIG-073")
 def order_criteria(rss: float, n: int, p: int) -> OrderCriteria:
     """Return AIC, BIC and FPE from a residual sum of squares.
 
@@ -207,6 +210,7 @@ def order_criteria(rss: float, n: int, p: int) -> OrderCriteria:
     )
 
 
+@_equation("EQ-MEAS-SIG-073")
 def _pick(candidates: Sequence[OrderCandidate], criterion: str) -> OrderCandidate:
     """Return the candidate with the smallest value of one criterion.
 
@@ -227,6 +231,8 @@ def _pick(candidates: Sequence[OrderCandidate], criterion: str) -> OrderCandidat
     )
 
 
+@_equation("EQ-MEAS-SIG-073")
+@_equation("EQ-MEAS-SIG-074")
 def _search(
     model: str,
     y: Sequence[float],
@@ -313,6 +319,8 @@ def _search(
     )
 
 
+@_equation("EQ-MEAS-SIG-073")
+@_equation("EQ-MEAS-SIG-074")
 def select_arx_order(
     y: Sequence[float],
     u: Sequence[float],
@@ -360,6 +368,8 @@ def select_arx_order(
     return _search("arx", y, u, grid, delay)
 
 
+@_equation("EQ-MEAS-SIG-073")
+@_equation("EQ-MEAS-SIG-074")
 def select_armax_order(
     y: Sequence[float],
     u: Sequence[float],

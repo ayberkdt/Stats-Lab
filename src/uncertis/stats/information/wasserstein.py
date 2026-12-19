@@ -17,6 +17,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.numerics.linalg import (
@@ -42,6 +44,7 @@ _PSD_TOLERANCE = 1e-10
 _WEIGHT_TOLERANCE = 1e-9
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _symmetric(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
     """Validate a symmetric matrix and return its symmetrized copy.
 
@@ -62,6 +65,8 @@ def _symmetric(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
     return symmetrize(matrix, name=name, relative_tolerance=1e-10)
 
 
+@_equation("EQ-OT-GAUSS-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _psd_power(matrix: Matrix, power: float, *, name: str) -> Matrix:
     """Return ``A^power`` of a symmetric positive-semidefinite matrix.
 
@@ -105,6 +110,18 @@ def _psd_power(matrix: Matrix, power: float, *, name: str) -> Matrix:
     )
 
 
+@_equation("EQ-OT-GAUSS-001")
+@_source("REF-DOWSON-LANDAU-1982", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.6, Eq. (2.42), p. 34, arXiv v4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the matrix square-root trace formula for positive definite "
+        "covariances. Numerical treatment of semidefinite inputs is local."
+    ),
+)
 def bures_distance(
     covariance0: Iterable[Iterable[object]], covariance1: Iterable[Iterable[object]]
 ) -> float:
@@ -143,6 +160,19 @@ def bures_distance(
     return math.sqrt(max(squared, 0.0))
 
 
+@_equation("EQ-OT-GAUSS-001")
+@_source("REF-DOWSON-LANDAU-1982", where=None, relation="background")
+@_source("REF-OLKIN-PUKELSHEIM-1982", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.6, Eqs. (2.41)-(2.42), p. 34, arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Decomposes the squared Gaussian Wasserstein distance into mean "
+        "displacement and covariance Bures distance."
+    ),
+)
 def gaussian_wasserstein(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -181,6 +211,17 @@ def gaussian_wasserstein(
     return math.sqrt(shift + bures * bures)
 
 
+@_equation("EQ-OT-GAUSS-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.6, Eqs. (2.41)-(2.42), p. 34, arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the univariate specialization as Euclidean distance in mean and "
+        "standard deviation."
+    ),
+)
 def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> float:
     """Return ``W_2 = sqrt((mu0 - mu1)^2 + (sigma0 - sigma1)^2)`` for two normals.
 
@@ -212,6 +253,17 @@ def normal_wasserstein(mu0: float, sigma0: float, mu1: float, sigma1: float) -> 
     return math.hypot(m0 - m1, s0 - s1)
 
 
+@_equation("EQ-OT-W1D-001")
+@_equation("EQ-VAL-QUAD-DE-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.6, Eq. (2.36), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note="Gives the Lp distance of the two generalized inverse CDFs.",
+)
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
 def quantile_wasserstein(
     law0: object,
     law1: object,
@@ -325,6 +377,7 @@ def quantile_wasserstein(
     return float(max(value, 0.0) ** (1.0 / exponent))
 
 
+@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
 def _simplex_weights(weights: Iterable[object] | None, count: int) -> Vector:
     """Validate barycentric weights, defaulting to uniform.
 
@@ -374,6 +427,8 @@ class QuantileBarycenter:
     laws: tuple[object, ...]
     weights: Vector
 
+    @_equation("EQ-OT-BARY-001")
+    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the barycenter quantile ``sum_k w_k Q_k(u)``.
 
@@ -395,6 +450,8 @@ class QuantileBarycenter:
             for law, weight in zip(self.laws, self.weights, strict=True)
         )
 
+    @_equation("EQ-OT-BARY-001")
+    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
     def isf(self, probability: float) -> float:
         """Return the barycenter upper quantile ``sum_k w_k Q_k(1 - u)``.
 
@@ -425,6 +482,8 @@ class QuantileBarycenter:
         return math.fsum(terms)
 
     @property
+    @_equation("EQ-OT-BARY-001")
+    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
     def mean(self) -> float:
         """Return ``sum_k w_k E[X_k]``, since ``E[X] = int_0^1 Q(u) du``.
 
@@ -447,6 +506,18 @@ class QuantileBarycenter:
         )
 
 
+@_equation("EQ-OT-BARY-001")
+@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 9.2, Remark 9.6, arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the barycentric map on quantiles and its weighted arithmetic "
+        "mean for p equals two."
+    ),
+)
 def quantile_barycenter(
     laws: Sequence[object], weights: Iterable[object] | None = None
 ) -> QuantileBarycenter:
@@ -509,6 +580,7 @@ class GaussianBarycenter:
     trace: Vector
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.3", relation="background")
 def _frobenius(matrix: Matrix) -> float:
     """Return the Frobenius norm.
 
@@ -525,6 +597,7 @@ def _frobenius(matrix: Matrix) -> float:
     return math.sqrt(math.fsum(value * value for row in matrix for value in row))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _difference(left: Matrix, right: Matrix) -> Matrix:
     """Return ``left - right``.
 
@@ -545,6 +618,8 @@ def _difference(left: Matrix, right: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-OT-BARY-002")
+@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
 def _barycenter_map(
     covariance: Matrix, components: Sequence[Matrix], w: Vector
 ) -> Matrix:
@@ -579,6 +654,8 @@ def _barycenter_map(
     return tuple(tuple(row) for row in total)
 
 
+@_equation("EQ-OT-BARY-002")
+@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
 def gaussian_barycenter(
     means: Sequence[Iterable[object]],
     covariances: Sequence[Iterable[Iterable[object]]],

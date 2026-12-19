@@ -39,6 +39,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.multirate_fusion import (
     AsyncFusion,
@@ -122,6 +123,7 @@ class BiasDriftFusion:
     log_likelihood: float
     run: AsyncFusion
 
+    @_equation("EQ-MEAS-FUS-073")
     def bias_interval(
         self, index: int, *, filtered: bool = False, z: float = _NORMAL_95
     ) -> tuple[float, float]:
@@ -184,6 +186,7 @@ class BiasDriftModel:
     bias_prior_variance: float = 1.0
     initial_time: float = 0.0
 
+    @_equation("EQ-MEAS-FUS-073")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -209,6 +212,7 @@ class BiasDriftModel:
         for name in ("quantity_prior_mean", "bias_prior_mean", "initial_time"):
             require_finite_real(getattr(self, name), name=name)
 
+    @_equation("EQ-MEAS-FUS-073")
     def ignoring_drift(self) -> BiasDriftModel:
         """Return the same model with a constant bias.
 
@@ -221,6 +225,7 @@ class BiasDriftModel:
         """
         return replace(self, drift_rate=0.0)
 
+    @_equation("EQ-MEAS-FUS-073")
     def _discretize(self, dt: float) -> tuple[Matrix, Matrix]:
         """Return ``(F, Q)`` for an interval ``dt``.
 
@@ -239,6 +244,8 @@ class BiasDriftModel:
             ((self.quantity_rate * dt, 0.0), (0.0, self.drift_rate * dt)),
         )
 
+    @_equation("EQ-MEAS-FUS-014")
+    @_equation("EQ-MEAS-FUS-073")
     def fuse(
         self,
         fast_times: Sequence[float],
@@ -323,6 +330,7 @@ class BiasDriftModel:
             run,
         )
 
+    @_equation("EQ-MEAS-FUS-073")
     def simulate(
         self,
         n_fast: int,

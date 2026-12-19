@@ -42,6 +42,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.problem import LinearInverseProblem, _finite_vector
 from uncertis.numerics.linalg import (
@@ -59,6 +61,18 @@ from uncertis.numerics.linalg import (
 _METHODS = ("cgls", "lsqr", "lsmr")
 
 
+@_equation("EQ-INV-ITER-002")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.4, text surrounding Eq. (2.16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Discusses the norm and projected components of white error. Square "
+        "root of dimension is the RMS norm for unit variance, rather than the "
+        "exact expected Euclidean norm."
+    ),
+)
 def expected_noise_norm(observations: int) -> float:
     """Return ``sqrt(m)``, the approximate norm of ``m`` whitened unit-variance errors.
 
@@ -132,6 +146,7 @@ class IterativeRegularizationResult:
     gcv_weight_history: Vector | None = None
 
 
+@_equation("EQ-INV-ITER-002")
 def _target(noise_norm: float | None, tau: float) -> float | None:
     """Validate ``tau >= 1`` and ``delta > 0`` and return ``tau delta``.
 
@@ -150,6 +165,7 @@ def _target(noise_norm: float | None, tau: float) -> float | None:
     return t * delta
 
 
+@_equation("EQ-INV-LIN-001")
 def _counted_problem(
     problem: LinearInverseProblem,
 ) -> tuple[LinearInverseProblem, CountingOperator]:
@@ -170,6 +186,7 @@ def _counted_problem(
     )
 
 
+@_equation("EQ-INV-ITER-002")
 def _errors(
     history: list[Vector], truth: Vector | None
 ) -> tuple[Vector | None, int | None]:
@@ -187,6 +204,10 @@ def _errors(
     return errors, min(range(len(errors)), key=errors.__getitem__)
 
 
+@_equation("EQ-INV-ITER-001")
+@_equation("EQ-INV-ITER-002")
+@_source("REF-ENGL-HANKE-NEUBAUER-1996", where=None, relation="background")
+@_source("REF-LANDWEBER-1951", where=None, relation="background")
 def landweber(
     problem: LinearInverseProblem,
     *,
@@ -290,6 +311,20 @@ def landweber(
     )
 
 
+@_equation("EQ-INV-ITER-002")
+@_equation("EQ-LINALG-KRY-005")
+@_equation("EQ-LINALG-KRY-007")
+@_source("REF-ENGL-HANKE-NEUBAUER-1996", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.8.1, Eqs. (2.54)-(2.57); Section 2.9, Eq. (2.61)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives CGLS and LSQR regularization and the discrepancy condition. LSMR "
+        "needs its own source."
+    ),
+)
 def krylov_regularization(
     problem: LinearInverseProblem,
     *,
@@ -398,6 +433,8 @@ def krylov_regularization(
     )
 
 
+@_equation("EQ-INV-ITER-003")
+@_equation("EQ-INV-ITER-004")
 def _projected_tikhonov(
     bidiagonal: list[list[float]],
     beta: float,
@@ -436,6 +473,9 @@ def _projected_tikhonov(
     return q, rnorm, gcv
 
 
+@_equation("EQ-INV-ITER-003")
+@_equation("EQ-INV-ITER-004")
+@_equation("EQ-LINALG-009")
 def _projected_general(
     bidiagonal: list[list[float]],
     beta: float,
@@ -473,6 +513,7 @@ def _projected_general(
     return q, rnorm, gcv
 
 
+@_equation("EQ-LINALG-009")
 def _upper_factor(columns: list[list[float]]) -> list[list[float]]:
     """Return a ``k``-column matrix ``R`` with ``||R q|| = ||[c_1..c_k] q||``.
 
@@ -492,6 +533,9 @@ def _upper_factor(columns: list[list[float]]) -> list[list[float]]:
     return [list(row) for row in factor.r]
 
 
+@_equation("EQ-INV-ITER-002")
+@_equation("EQ-INV-ITER-003")
+@_equation("EQ-INV-ITER-004")
 def _choose_lambda(
     bidiagonal: list[list[float]],
     beta: float,
@@ -561,6 +605,8 @@ def _choose_lambda(
     return max(feasible) if feasible else grid[0]
 
 
+@_equation("EQ-INV-ITER-004")
+@_source("REF-CHUNG-NAGY-OLEARY-2008", where="Section 5.4", relation="background")
 def _adaptive_gcv_weight(
     bidiagonal: list[list[float]],
     beta: float,
@@ -603,6 +649,17 @@ def _adaptive_gcv_weight(
     return (k + 1) * d_rho / denominator
 
 
+@_equation("EQ-INV-ITER-003")
+@_equation("EQ-INV-ITER-004")
+@_equation("EQ-INV-LIN-001")
+@_equation("EQ-LINALG-KRY-006")
+@_source(
+    "REF-CHUNG-NAGY-OLEARY-2008",
+    where="Sections 5.1, 5.3 and 5.4",
+    relation="background",
+)
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source("REF-GOLUB-KAHAN-1965", where=None, relation="background")
 def hybrid_lsqr(
     problem: LinearInverseProblem,
     *,

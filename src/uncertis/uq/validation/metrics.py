@@ -27,6 +27,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _log_sum_exp
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -49,6 +51,9 @@ _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-AREA-001")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
 def area_metric(predictions: Sequence[float], observations: Sequence[float]) -> float:
     """Return the area between the predictive CDF and the data ECDF.
 
@@ -94,6 +99,8 @@ def area_metric(predictions: Sequence[float], observations: Sequence[float]) -> 
     return math.fsum(pieces)
 
 
+@_equation("EQ-VAL-UPOOL-001")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
 def probability_integral_transform(
     predictions: Sequence[float], observation: float
 ) -> float:
@@ -122,6 +129,8 @@ def probability_integral_transform(
     return bisect.bisect_right(predicted, value) / len(predicted)
 
 
+@_equation("EQ-VAL-UPOOL-002")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
 def uniform_area(u_values: Sequence[float]) -> float:
     """Return the exact area between the ECDF of ``u`` values and ``U(0, 1)``.
 
@@ -184,6 +193,7 @@ class UPoolingResult:
     ks: KolmogorovSmirnovResult
 
     @property
+    @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
     def count(self) -> int:
         """Return the number of pooled observations.
 
@@ -194,6 +204,11 @@ class UPoolingResult:
         return len(self.u_values)
 
 
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-VAL-UPOOL-001")
+@_equation("EQ-VAL-UPOOL-002")
+@_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
+@_source("REF-NIST-GOF", where=None, relation="background")
 def u_pooling(
     pairs: Sequence[tuple[Sequence[float], Sequence[float]]],
 ) -> UPoolingResult:
@@ -264,6 +279,18 @@ class MahalanobisResult:
     p_value: float
 
 
+@_equation("EQ-VAL-MAHAL-001")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapters 1-3", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 8.2(i), Eqs. (8.2.2), (8.2.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the special function used to compute chi-square survival. The "
+        "null law and its predictive validity conditions need separate support."
+    ),
+)
 def mahalanobis_metric(
     observations: Sequence[float],
     predictive_means: Sequence[float],
@@ -358,6 +385,8 @@ class ReliabilityMetricResult:
     sample_size: int
 
 
+@_equation("EQ-VAL-REL-001")
+@_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
 def reliability_metric(
     predictions: Sequence[float],
     observations: Sequence[float],
@@ -407,6 +436,20 @@ def reliability_metric(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-ASME-002")
+@_equation("EQ-VV-003")
+@_source("REF-ASME-VV20-2009", where=None, relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 4.3.7, Eq. (7)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Under the stated rectangular-law assumption, a symmetric absolute "
+        "bound gives a standard uncertainty of the half-width divided by "
+        "sqrt(3)."
+    ),
+)
 def budget_standard_uncertainty(budget: NumericalErrorBudget) -> float:
     """Convert an absolute numerical error bound to a standard uncertainty.
 
@@ -468,6 +511,8 @@ class AsmeComparison:
     numerical_uncertainty_source: str
 
     @property
+    @_equation("EQ-VAL-ASME-001")
+    @_source("REF-ASME-VV20-2009", where=None, relation="background")
     def error_resolved(self) -> bool:
         """Return whether ``|E| > k u_val`` (model error sign is resolved).
 
@@ -482,6 +527,8 @@ class AsmeComparison:
             self.coverage_factor * self.validation_uncertainty
         )
 
+    @_equation("EQ-VAL-ASME-001")
+    @_source("REF-ASME-VV20-2009", where=None, relation="background")
     def statement(self) -> str:
         """Return the V&V 20 interval statement for the model error.
 
@@ -511,6 +558,10 @@ class AsmeComparison:
         )
 
 
+@_equation("EQ-VAL-ASME-001")
+@_equation("EQ-VAL-ASME-002")
+@_source("REF-ASME-VV20-2009", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapter 12", relation="background")
 def asme_validation_comparison(
     simulation: float,
     data: float,
@@ -627,6 +678,7 @@ class ValidationAlternative:
     second: float
     description: str
 
+    @_equation("EQ-VAL-BF-001")
     def __post_init__(self) -> None:
         """Validate the alternative parameters.
 
@@ -653,6 +705,7 @@ class ValidationAlternative:
         object.__setattr__(self, "second", second)
 
     @classmethod
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def uniform(cls, lower: float, upper: float) -> ValidationAlternative:
         """Return a uniform alternative on ``[lower, upper]``.
 
@@ -675,6 +728,7 @@ class ValidationAlternative:
         )
 
     @classmethod
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def normal(cls, mean: float, standard_deviation: float) -> ValidationAlternative:
         """Return a model-independent normal alternative.
 
@@ -697,6 +751,7 @@ class ValidationAlternative:
         )
 
     @classmethod
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def inflated(cls, factor: float = 5.0) -> ValidationAlternative:
         """Return a model-centered alternative with inflated spread.
 
@@ -718,6 +773,8 @@ class ValidationAlternative:
             f"each observation N(predictive mean, ({factor:g} x predictive sd)^2)",
         )
 
+    @_equation("EQ-VAL-BF-001")
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def log_density(self, value: float, *, center: float, scale: float) -> float:
         """Return the alternative log density of one observation.
 
@@ -778,6 +835,8 @@ class BayesFactorResult:
     alternative: ValidationAlternative
 
     @property
+    @_equation("EQ-VAL-BF-001")
+    @_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
     def bayes_factor(self) -> float:
         """Return ``B = exp(log B)`` (``inf``/``0`` on overflow/underflow).
 
@@ -793,6 +852,7 @@ class BayesFactorResult:
         return math.exp(self.log_bayes_factor)
 
     @property
+    @_source("REF-KASS-RAFTERY-1995", where="Section 3.2", relation="background")
     def interpretation(self) -> str:
         """Return the Kass-Raftery verbal category of ``2 log B``.
 
@@ -803,6 +863,7 @@ class BayesFactorResult:
         return interpret_log_bayes_factor(self.log_bayes_factor)
 
 
+@_source("REF-KASS-RAFTERY-1995", where="Section 3.2", relation="background")
 def interpret_log_bayes_factor(log_bayes_factor: float) -> str:
     """Map ``log B`` to the Kass-Raftery evidence scale on ``2 log B``.
 
@@ -831,6 +892,8 @@ def interpret_log_bayes_factor(log_bayes_factor: float) -> str:
     return f"{category} evidence for the {favored}"
 
 
+@_equation("EQ-VAL-BF-001")
+@_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
 def silverman_bandwidth(samples: Sequence[float]) -> float:
     """Return Silverman's rule-of-thumb Gaussian kernel bandwidth.
 
@@ -862,6 +925,10 @@ def silverman_bandwidth(samples: Sequence[float]) -> float:
     return 0.9 * spread * math.pow(size, -0.2)
 
 
+@_equation("EQ-VAL-BF-001")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_source("REF-REBBA-MAHADEVAN-2008", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Section 3.4.2", relation="background")
 def validation_bayes_factor(
     predictions: Sequence[float],
     observations: Sequence[float],
@@ -941,6 +1008,7 @@ def validation_bayes_factor(
     )
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _normal_log_pdf(value: float, mean: float, sd: float) -> float:
     """Return the normal log density.
 

@@ -138,6 +138,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, cast, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import Dual
 from uncertis.numerics.autodiff.oracle import (
     FiniteDifference,
@@ -203,6 +205,12 @@ class ApproximateGradientError(ValueError):
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, route: str, reason: str) -> None:
         """Store the route and reason and build the message.
 
@@ -216,6 +224,7 @@ class ApproximateGradientError(ValueError):
         self.route = route
         self.reason = reason
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[type[ApproximateGradientError], tuple[str, str]]:
         """Pickle by the two constructor arguments.
 
@@ -272,6 +281,7 @@ class GradientResult:
     counts: tuple[tuple[str, int], ...] = ()
     exact_note: str | None = None
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the label and the consistency of the fields.
 
@@ -318,6 +328,7 @@ class GradientProvider(Protocol):
 
     route: str
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return the value and gradient at ``x`` with the route's account.
 
@@ -339,6 +350,12 @@ class _Counted:
 
     __slots__ = ("_function", "calls")
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, function: Callable[..., object]) -> None:
         """Store the function and start the count at zero.
 
@@ -349,6 +366,12 @@ class _Counted:
         self._function = function
         self.calls = 0
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.6: object.__call__",
+        review="locator_checked",
+        relation="background",
+    )
     def __call__(self, x: Any) -> object:
         """Count the call and return the function's result unchanged.
 
@@ -360,6 +383,7 @@ class _Counted:
         return self._function(x)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _scalar(value: object, name: str) -> float:
     """Return ``value`` as a float or raise ``TypeError``.
 
@@ -378,6 +402,7 @@ _USER_DERIVATIVE_NOTE = (
 )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _user_derivatives(options: dict[str, Any], names: tuple[str, ...]) -> str | None:
     """Return a note naming the user-supplied derivative options, or ``None``.
 
@@ -391,6 +416,11 @@ def _user_derivatives(options: dict[str, Any], names: tuple[str, ...]) -> str | 
     return _USER_DERIVATIVE_NOTE.format(names=", ".join(given))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _declared_step(step: float | None) -> float | None:
     """Validate a declared difference step.
 
@@ -456,6 +486,7 @@ class EvaluatorGradientProvider:
         "route",
     )
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __init__(
         self,
         function: Callable[..., object],
@@ -488,6 +519,7 @@ class EvaluatorGradientProvider:
         self._rule = rule
         self._evaluator = self._build()
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _build(self) -> GradientEvaluator:
         """Build a fresh evaluator around the counting wrapper.
 
@@ -500,6 +532,7 @@ class EvaluatorGradientProvider:
             self._counter, self._option, finite_difference=self._rule
         )
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _refuse(
         self, function: Callable[[tuple[float, ...]], float], x: tuple[float, ...]
     ) -> Sequence[float]:
@@ -516,6 +549,8 @@ class EvaluatorGradientProvider:
         reason = self._evaluator.fallback_reason or _FD_REASON
         raise ApproximateGradientError(self.route, reason)
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return the evaluator's value and gradient with its account.
 
@@ -603,6 +638,11 @@ class ProductGradientProvider:
 
     __slots__ = ("_function", "_mode", "_strict", "route")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         function: Callable[..., object],
@@ -626,6 +666,8 @@ class ProductGradientProvider:
         self._strict = bool(strict)
         self.route = f"derivative products ({mode})"
 
+    @_equation("EQ-AD-PROD-001")
+    @_equation("EQ-AD-REVERSE-001")
     def _run(self, x: Sequence[float]) -> GradientResult:
         """Evaluate by the chosen product route.
 
@@ -682,6 +724,9 @@ class ProductGradientProvider:
             requested="forward",
         )
 
+    @_equation("EQ-AD-PROD-001")
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return the value and gradient by the chosen product route.
 
@@ -738,6 +783,11 @@ class Rk4AdjointProvider:
 
     __slots__ = ("_options", "_rhs", "_step", "_steps", "_y0", "route")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         rhs: Callable[..., Sequence[Any]],
@@ -761,6 +811,9 @@ class Rk4AdjointProvider:
         self._options = dict(options)
         self.route = "rk4_adjoint_gradient"
 
+    @_equation("EQ-NUM-ODE-007")
+    @_equation("EQ-NUM-ODE-008")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``Q(theta)`` and ``dQ/dtheta`` for ``theta = x``.
 
@@ -842,6 +895,11 @@ class Rk4EventAdjointProvider:
 
     __slots__ = ("_cost", "_event", "_options", "_rhs", "_step", "_y0", "route")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         rhs: Callable[..., Sequence[Any]],
@@ -867,6 +925,8 @@ class Rk4EventAdjointProvider:
         self._options = dict(options)
         self.route = "rk4_event_adjoint_gradient"
 
+    @_equation("EQ-NUM-ODE-009")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``J(theta)`` and ``dJ/dtheta`` for ``theta = x``.
 
@@ -968,6 +1028,11 @@ class Rk4EventResetAdjointProvider:
         "route",
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         rhs: Callable[..., Sequence[Any]],
@@ -997,6 +1062,8 @@ class Rk4EventResetAdjointProvider:
         self._options = dict(options)
         self.route = "rk4_event_reset_adjoint_gradient"
 
+    @_equation("EQ-NUM-ODE-010")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``J(theta)`` and ``dJ/dtheta`` for ``theta = x``.
 
@@ -1082,6 +1149,11 @@ class ExactOnlyProvider:
 
     __slots__ = ("_provider", "route")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, provider: GradientProvider) -> None:
         """Store the provider after checking the protocol.
 
@@ -1095,6 +1167,7 @@ class ExactOnlyProvider:
         self._provider = provider
         self.route = f"exact-only {provider.route}"
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return the wrapped result if it is exact, else refuse it.
 
@@ -1174,6 +1247,7 @@ class GradientComparison:
     floor: float
     value_differences: tuple[float, ...]
 
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def agrees(self, tolerance: float) -> bool:
         """Return whether every compared coordinate is within ``tolerance``.
 
@@ -1197,6 +1271,7 @@ class GradientComparison:
         return self.max_relative <= limit
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _relative(a: float, b: float, floor: float) -> float:
     """Return ``|a - b| / max(|a|, |b|, floor)`` without NaN or overflow.
 
@@ -1221,6 +1296,16 @@ def _relative(a: float, b: float, floor: float) -> float:
     return math.fabs(a / scale - b / scale)
 
 
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 8.1 explains finite differences. No matching two-provider"
+        " comparison or tolerance rule was located."
+    ),
+)
 def compare_gradients(
     first: GradientProvider,
     second: GradientProvider,

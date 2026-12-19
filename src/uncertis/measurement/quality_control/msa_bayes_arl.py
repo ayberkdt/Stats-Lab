@@ -42,6 +42,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -81,6 +83,7 @@ __all__ = [
 _SQRT2 = math.sqrt(2.0)
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -103,6 +106,7 @@ def _level(level: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _count(value: int, *, name: str, minimum: int) -> int:
     """Validate an integer option.
 
@@ -147,6 +151,7 @@ class InverseGammaPrior:
     shape: float
     scale: float
 
+    @_equation("EQ-MEAS-MSA-024")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -162,6 +167,7 @@ class InverseGammaPrior:
         if not a > 0.0 or not b > 0.0:
             raise ValueError("inverse-gamma shape and scale must be positive")
 
+    @_equation("EQ-MEAS-MSA-024")
     def log_pdf(self, x: float) -> float:
         """Return the log density at a positive variance.
 
@@ -209,6 +215,8 @@ class GaugeLayout:
     shape: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-MSA-024")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def one_way_layout(y: Sequence[Sequence[float]]) -> GaugeLayout:
     """Build the layout of the balanced one-way random model.
 
@@ -251,6 +259,8 @@ def one_way_layout(y: Sequence[Sequence[float]]) -> GaugeLayout:
     )
 
 
+@_equation("EQ-MEAS-MSA-024")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def crossed_layout(y: Sequence[Sequence[Sequence[float]]]) -> GaugeLayout:
     """Build the layout of the balanced two-way crossed random model.
 
@@ -340,6 +350,7 @@ class GibbsConditionalLaw:
     second: float
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _prior_map(
     layout: GaugeLayout, priors: InverseGammaPrior | dict[str, InverseGammaPrior] | None
 ) -> dict[str, InverseGammaPrior]:
@@ -374,6 +385,7 @@ def _prior_map(
     return out
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _mu_prior(mu_prior: tuple[float, float] | None) -> tuple[float, float]:
     """Validate the normal prior of the mean.
 
@@ -399,6 +411,7 @@ def _mu_prior(mu_prior: tuple[float, float] | None) -> tuple[float, float]:
     return m0, 1.0 / v0
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _normal_law(
     total: float, count: int, var_e: float, var_f: float
 ) -> tuple[float, float]:
@@ -422,6 +435,7 @@ def _normal_law(
     return (total / var_e) / prec, 1.0 / prec
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _mean_law(
     total: float, count: int, var_e: float, m0: float, prec0: float
 ) -> tuple[float, float]:
@@ -446,6 +460,7 @@ def _mean_law(
     return (total / var_e + m0 * prec0) / prec, 1.0 / prec
 
 
+@_equation("EQ-MEAS-MSA-024")
 def _state_fit(layout: GaugeLayout, state: GibbsState) -> list[float]:
     """Return the fitted value of every observation.
 
@@ -473,6 +488,8 @@ def _state_fit(layout: GaugeLayout, state: GibbsState) -> list[float]:
     ]
 
 
+@_equation("EQ-MEAS-MSA-024")
+@_source("REF-GELMAN-2006", where=None, relation="background")
 def log_joint_density(
     layout: GaugeLayout,
     state: GibbsState,
@@ -532,6 +549,8 @@ def log_joint_density(
     return total
 
 
+@_equation("EQ-MEAS-MSA-024")
+@_source("REF-GELMAN-2006", where=None, relation="background")
 def full_conditional_laws(
     layout: GaugeLayout,
     state: GibbsState,
@@ -639,6 +658,9 @@ class BayesianVarianceComponents:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-024")
+@_source("REF-GELMAN-2006", where=None, relation="background")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def gibbs_variance_components(
     layout: GaugeLayout,
     *,
@@ -806,6 +828,8 @@ def gibbs_variance_components(
 # ------------------------------------------------------ unit-level resampling
 
 
+@_equation("EQ-MEAS-MSA-001")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def _crossed_components(
     y: Sequence[Sequence[Sequence[float]]], rows: Sequence[int], o: int, r: int
 ) -> tuple[float, float, float, float]:
@@ -855,6 +879,10 @@ def _crossed_components(
     )
 
 
+@_equation("EQ-MEAS-MSA-002")
+@_equation("EQ-MEAS-MSA-025")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def crossed_cluster_bootstrap(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -1000,6 +1028,7 @@ def crossed_cluster_bootstrap(
 # ----------------------------------------- run lengths with estimated baseline
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _tail(x: float) -> float:
     """Return the standard normal upper tail ``1 - Phi(x)``.
 
@@ -1016,6 +1045,8 @@ def _tail(x: float) -> float:
     return 0.5 * math.erfc(x / _SQRT2)
 
 
+@_equation("EQ-MEAS-MSA-026")
+@_source("REF-ROBERTS-1959", where=None, relation="background")
 def shewhart_conditional_arl(
     mean_error: float, scale_ratio: float, *, n: int, width: float, shift: float = 0.0
 ) -> float:
@@ -1062,6 +1093,7 @@ def shewhart_conditional_arl(
     return 1.0 / (_tail(big_l * w - a) + _tail(big_l * w + a))
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _solve(matrix: list[list[float]], rhs: list[float]) -> list[float]:
     """Solve a small dense system by Gaussian elimination with pivoting.
 
@@ -1103,6 +1135,9 @@ def _solve(matrix: list[list[float]], rhs: list[float]) -> list[float]:
     return x
 
 
+@_equation("EQ-MEAS-MSA-026")
+@_source("REF-BROOK-EVANS-1972", where=None, relation="background")
+@_source("REF-ROBERTS-1959", where=None, relation="background")
 def ewma_conditional_arl(
     mean_error: float,
     scale_ratio: float,
@@ -1230,6 +1265,7 @@ class EstimatedBaselineArl:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _finite_condition(m: int, df: int, width: float, kappa: float) -> bool:
     """Return whether the average run length is finite (tail condition).
 
@@ -1259,6 +1295,7 @@ def _finite_condition(m: int, df: int, width: float, kappa: float) -> bool:
     return (df - width * width) * (1.0 - c) > width * width * c
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _average_arl(
     conditional: Callable[[float, float], float],
     *,
@@ -1342,6 +1379,7 @@ def _average_arl(
     return fine, abs(fine - coarse) / abs(fine)
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _baseline_inputs(
     m: int, n: int, df: int | None, width: float, shift: float
 ) -> tuple[int, int, int, float, float]:
@@ -1380,6 +1418,8 @@ def _baseline_inputs(
     return mm, nn, nu, big_l, d
 
 
+@_equation("EQ-MEAS-MSA-026")
+@_source("REF-ROBERTS-1959", where=None, relation="background")
 def shewhart_arl_estimated(
     m: int,
     *,
@@ -1460,6 +1500,10 @@ def shewhart_arl_estimated(
     )
 
 
+@_equation("EQ-MEAS-MSA-014")
+@_equation("EQ-MEAS-MSA-026")
+@_source("REF-BROOK-EVANS-1972", where=None, relation="background")
+@_source("REF-ROBERTS-1959", where=None, relation="background")
 def ewma_arl_estimated(
     m: int,
     *,
@@ -1537,6 +1581,7 @@ def ewma_arl_estimated(
     )
 
 
+@_equation("EQ-MEAS-MSA-026")
 def _arl_notes(finite: bool) -> tuple[str, ...]:
     """Return the notes that accompany an estimated-baseline run length.
 

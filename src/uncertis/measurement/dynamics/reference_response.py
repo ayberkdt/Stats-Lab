@@ -54,6 +54,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import _covariance
 from uncertis.measurement.dynamics.timing_calibration import (
@@ -117,6 +119,7 @@ class ReferenceResponse:
     bias_phase: float
 
     @property
+    @_equation("EQ-MEAS-SIG-130")
     def standard_uncertainty_gain(self) -> float:
         """Return the standard uncertainty of the magnitude.
 
@@ -130,6 +133,7 @@ class ReferenceResponse:
         return math.sqrt(self.covariance[0][0])
 
     @property
+    @_equation("EQ-MEAS-SIG-130")
     def standard_uncertainty_phase(self) -> float:
         """Return the standard uncertainty of the phase in radians.
 
@@ -143,6 +147,7 @@ class ReferenceResponse:
         return math.sqrt(self.covariance[1][1])
 
     @property
+    @_equation("EQ-MEAS-SIG-130")
     def correlation(self) -> float:
         """Return the correlation of the magnitude and the phase.
 
@@ -210,6 +215,7 @@ class SineReferenceResponse:
     dof: int
 
 
+@_equation("EQ-MEAS-SIG-130")
 def _complex(value: complex, name: str) -> complex:
     """Return a finite nonzero complex amplitude.
 
@@ -235,6 +241,7 @@ def _complex(value: complex, name: str) -> complex:
     return z
 
 
+@_equation("EQ-MEAS-SIG-131")
 def _outer(left: Sequence[float], right: Sequence[float]) -> Matrix:
     """Return the outer product ``left right'``.
 
@@ -252,6 +259,7 @@ def _outer(left: Sequence[float], right: Sequence[float]) -> Matrix:
     return tuple(tuple(a * b for b in right) for a in left)
 
 
+@_equation("EQ-MEAS-SIG-130")
 def _calibration(
     calibration: tuple[float, float], covariance: Sequence[Sequence[float]]
 ) -> tuple[float, float, Matrix]:
@@ -281,6 +289,7 @@ def _calibration(
     return gain, phase, _covariance(covariance, 2, "calibration_covariance")
 
 
+@_equation("EQ-MEAS-SIG-131")
 def _put(target: list[list[float]], row: int, col: int, block: Matrix) -> None:
     """Add a block and its transpose to a symmetric matrix under construction.
 
@@ -301,6 +310,7 @@ def _put(target: list[list[float]], row: int, col: int, block: Matrix) -> None:
                 target[col + j][row + i] += value
 
 
+@_equation("EQ-MEAS-SIG-131")
 def _trace_product(left: Matrix, right: Matrix) -> float:
     """Return ``sum_ij left_ij right_ij``, the trace of ``left right'``.
 
@@ -322,6 +332,7 @@ def _trace_product(left: Matrix, right: Matrix) -> float:
     )
 
 
+@_equation("EQ-MEAS-SIG-130")
 def _congruence(a: Matrix, cov: Matrix) -> Matrix:
     """Return ``A cov A'``.
 
@@ -339,6 +350,7 @@ def _congruence(a: Matrix, cov: Matrix) -> Matrix:
     return matmul(matmul(a, cov), transpose(a))
 
 
+@_equation("EQ-MEAS-SIG-130")
 def _wrap(angle: float) -> float:
     """Return an angle wrapped to ``(-pi, pi]``.
 
@@ -360,6 +372,18 @@ def _wrap(angle: float) -> float:
     return wrapped
 
 
+@_equation("EQ-MEAS-SIG-130")
+@_equation("EQ-MEAS-SIG-131")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Correlated-input first-order covariance is background; the response "
+        "estimator is local."
+    ),
+)
 def reference_response(
     z_device: complex,
     z_reference: complex,
@@ -458,6 +482,17 @@ def reference_response(
     )
 
 
+@_equation("EQ-MEAS-SIG-132")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The matched reference-response estimator and an exactly known input "
+        "trace were not located in the guide."
+    ),
+)
 def known_reference_response(
     z_device: complex,
     covariance_device: Sequence[Sequence[float]],
@@ -521,6 +556,7 @@ def known_reference_response(
     )
 
 
+@_equation("EQ-MEAS-SIG-132")
 def _residuals(
     times: Sequence[float], values: Sequence[float], fit: SineFit, omega: float
 ) -> list[float]:
@@ -546,6 +582,9 @@ def _residuals(
     ]
 
 
+@_equation("EQ-MEAS-SIG-093")
+@_equation("EQ-MEAS-SIG-130")
+@_equation("EQ-MEAS-SIG-132")
 def sine_reference_response(
     times: Sequence[float],
     device: Sequence[float],
@@ -649,6 +688,7 @@ def sine_reference_response(
     )
 
 
+@_equation("EQ-MEAS-SIG-132")
 def _noise(value: float | None, rss: float, dof: int, name: str) -> float:
     """Return a given or estimated white-noise standard deviation.
 

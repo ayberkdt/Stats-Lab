@@ -73,6 +73,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import convolution_matrix
 from uncertis.numerics.linalg import cholesky, cholesky_solve
@@ -119,6 +120,7 @@ class TvCertificate:
     zero_tolerance: float
 
     @property
+    @_equation("EQ-MEAS-SIG-071")
     def max_violation(self) -> float:
         """Return the largest of the three violations.
 
@@ -131,6 +133,7 @@ class TvCertificate:
         """
         return max(self.stationarity, self.sign_violation, self.bound_violation)
 
+    @_equation("EQ-MEAS-SIG-071")
     def satisfied(self, tolerance: float) -> bool:
         """Return whether every violation is at most ``tolerance``.
 
@@ -186,6 +189,7 @@ class TvReconstruction:
     certificate: TvCertificate
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _differences(x: Sequence[float]) -> list[float]:
     """Return the forward differences ``x_(i+1) - x_i``.
 
@@ -202,6 +206,7 @@ def _differences(x: Sequence[float]) -> list[float]:
     return [x[i + 1] - x[i] for i in range(len(x) - 1)]
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _difference_adjoint(q: Sequence[float]) -> list[float]:
     """Return ``D' q`` for ``q`` of length ``N - 1``.
 
@@ -221,6 +226,7 @@ def _difference_adjoint(q: Sequence[float]) -> list[float]:
     ]
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _soft(v: float, kappa: float) -> float:
     """Return the soft threshold ``sign(v) max(|v| - kappa, 0)``.
 
@@ -242,6 +248,7 @@ def _soft(v: float, kappa: float) -> float:
     return 0.0
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _operator_matrix(
     n: int,
     impulse_response: Sequence[float] | None,
@@ -279,6 +286,7 @@ def _operator_matrix(
     return rows
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _hty(h: Sequence[Sequence[float]], y: Sequence[float]) -> list[float]:
     """Return ``H' y``.
 
@@ -297,6 +305,7 @@ def _hty(h: Sequence[Sequence[float]], y: Sequence[float]) -> list[float]:
     return [math.fsum(h[i][j] * y[i] for i in range(len(h))) for j in range(n)]
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _apply(h: Sequence[Sequence[float]], x: Sequence[float]) -> list[float]:
     """Return ``H x``.
 
@@ -314,6 +323,7 @@ def _apply(h: Sequence[Sequence[float]], x: Sequence[float]) -> list[float]:
     return [math.fsum(a * b for a, b in zip(row, x, strict=True)) for row in h]
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _check_signal(y: Sequence[float]) -> list[float]:
     """Return the data as finite floats.
 
@@ -337,6 +347,7 @@ def _check_signal(y: Sequence[float]) -> list[float]:
     return values
 
 
+@_equation("EQ-MEAS-SIG-070")
 def tv_objective(
     x: Sequence[float],
     y: Sequence[float],
@@ -380,6 +391,7 @@ def tv_objective(
     return misfit + weight * math.fsum(abs(d) for d in _differences(xs))
 
 
+@_equation("EQ-MEAS-SIG-071")
 def tv_certificate(
     x: Sequence[float],
     y: Sequence[float],
@@ -453,6 +465,7 @@ def tv_certificate(
     )
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _segments(signs: Sequence[int]) -> list[list[int]]:
     """Return the index groups of samples joined by zero differences.
 
@@ -474,6 +487,7 @@ def _segments(signs: Sequence[int]) -> list[list[int]]:
     return groups
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _polish(
     weight: float,
     signs: Sequence[int],
@@ -526,6 +540,8 @@ def _polish(
     return out
 
 
+@_equation("EQ-MEAS-SIG-070")
+@_equation("EQ-MEAS-SIG-071")
 def tv_reconstruction(
     y: Sequence[float],
     weight: float,
@@ -682,6 +698,7 @@ def tv_reconstruction(
     return _result(x, ys, weight, h, iterations, rho, r_norm, s_norm, polished, cert)
 
 
+@_equation("EQ-MEAS-SIG-070")
 def _result(
     x: Sequence[float],
     y: Sequence[float],
@@ -739,6 +756,7 @@ def _result(
     )
 
 
+@_equation("EQ-MEAS-SIG-072")
 def tv_piecewise_constant_solution(
     y: Sequence[float], weight: float, *, tolerance: float = 0.0
 ) -> tuple[float, ...]:

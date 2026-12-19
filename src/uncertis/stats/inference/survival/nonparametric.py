@@ -16,12 +16,15 @@ import math
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, solve_spd
 from uncertis.stats.inference.survival.data import SurvivalData
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
 def _z_critical(confidence: float) -> float:
     """Return the two-sided standard normal critical value.
 
@@ -44,6 +47,8 @@ def _z_critical(confidence: float) -> float:
     return NormalDist().inv_cdf(0.5 + 0.5 * level)
 
 
+@_equation("EQ-SURV-KM-003")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
 def _log_log_interval(
     survival: float, greenwood_sum: float, z: float
 ) -> tuple[float, float]:
@@ -99,6 +104,7 @@ class SurvivalQuantile:
     confidence: float
 
     @property
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def reached(self) -> bool:
         """Return whether the curve fell to ``1 - p`` within follow-up.
 
@@ -174,6 +180,8 @@ class KaplanMeierEstimate:
     size: int
 
     @property
+    @_equation("EQ-SURV-KM-002")
+    @_source("REF-GREENWOOD-1926", where=None, relation="background")
     def standard_errors(self) -> Vector:
         """Return Greenwood standard errors ``sqrt(Var S(t_j))``.
 
@@ -183,6 +191,8 @@ class KaplanMeierEstimate:
         """
         return tuple(math.sqrt(value) for value in self.variance)
 
+    @_equation("EQ-SURV-KM-001")
+    @_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
     def _index(self, time: float) -> int:
         """Return the number of event times not after ``time``.
 
@@ -192,6 +202,8 @@ class KaplanMeierEstimate:
         """
         return bisect.bisect_right(self.times, time)
 
+    @_equation("EQ-SURV-KM-001")
+    @_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
     def survival_at(self, time: float) -> float:
         """Evaluate the right-continuous step function ``S(t)``.
 
@@ -214,6 +226,8 @@ class KaplanMeierEstimate:
         index = self._index(point)
         return 1.0 if index == 0 else self.survival[index - 1]
 
+    @_equation("EQ-SURV-KM-003")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def interval_at(self, time: float) -> tuple[float, float]:
         """Return the log-log pointwise confidence interval at ``time``.
 
@@ -236,6 +250,8 @@ class KaplanMeierEstimate:
             return 1.0, 1.0
         return self.lower[index - 1], self.upper[index - 1]
 
+    @_equation("EQ-SURV-MED-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def quantile(self, probability: float = 0.5) -> SurvivalQuantile:
         """Return the survival-time quantile and its band-inversion interval.
 
@@ -290,6 +306,8 @@ class KaplanMeierEstimate:
             self.confidence,
         )
 
+    @_equation("EQ-SURV-MED-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def median(self) -> SurvivalQuantile:
         """Return the median survival time with its confidence interval.
 
@@ -305,6 +323,8 @@ class KaplanMeierEstimate:
         """
         return self.quantile(0.5)
 
+    @_equation("EQ-SURV-RMST-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def restricted_mean(self, tau: float) -> RestrictedMeanSurvival:
         """Return the restricted mean survival time up to ``tau``.
 
@@ -367,6 +387,12 @@ class KaplanMeierEstimate:
         )
 
 
+@_equation("EQ-SURV-KM-001")
+@_equation("EQ-SURV-KM-002")
+@_equation("EQ-SURV-KM-003")
+@_source("REF-GREENWOOD-1926", where=None, relation="background")
+@_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
 def kaplan_meier(
     data: SurvivalData, *, confidence: float = 0.95
 ) -> KaplanMeierEstimate:
@@ -461,6 +487,9 @@ class NelsonAalenEstimate:
     upper: Vector
     confidence: float
 
+    @_equation("EQ-SURV-NA-001")
+    @_source("REF-AALEN-1978", where=None, relation="background")
+    @_source("REF-NELSON-1972", where=None, relation="background")
     def cumulative_hazard_at(self, time: float) -> float:
         """Evaluate the right-continuous step function ``H(t)``.
 
@@ -481,6 +510,8 @@ class NelsonAalenEstimate:
         index = bisect.bisect_right(self.times, point)
         return 0.0 if index == 0 else self.cumulative_hazard[index - 1]
 
+    @_equation("EQ-SURV-NA-001")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
     def survival_at(self, time: float) -> float:
         """Return the Fleming-Harrington survival estimate ``exp(-H(t))``.
 
@@ -500,6 +531,10 @@ class NelsonAalenEstimate:
         return math.exp(-self.cumulative_hazard_at(time))
 
 
+@_equation("EQ-SURV-NA-001")
+@_source("REF-AALEN-1978", where=None, relation="background")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
+@_source("REF-NELSON-1972", where=None, relation="background")
 def nelson_aalen(
     data: SurvivalData, *, confidence: float = 0.95
 ) -> NelsonAalenEstimate:
@@ -584,6 +619,9 @@ class LogRankResult:
     method: str = "log-rank test (chi-square approximation)"
 
 
+@_equation("EQ-SURV-LR-001")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 7", relation="background")
+@_source("REF-MANTEL-1966", where=None, relation="background")
 def log_rank_test(*samples: SurvivalData) -> LogRankResult:
     """Test equality of ``k >= 2`` survival curves by the log-rank statistic.
 

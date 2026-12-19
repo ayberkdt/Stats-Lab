@@ -49,6 +49,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.dynamics.armax import SecondOrderSection, _check_sections
 from uncertis.measurement.dynamics.dynamic_calibration import _covariance, _iir_run
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, sandwich
@@ -93,6 +95,7 @@ class CascadeCovariance:
     stable: bool
 
     @property
+    @_equation("EQ-MEAS-SIG-081")
     def standard_uncertainties(self) -> Vector:
         """Return the square roots of the diagonal of the total covariance.
 
@@ -107,6 +110,7 @@ class CascadeCovariance:
             math.sqrt(max(row[i], 0.0)) for i, row in enumerate(self.covariance)
         )
 
+    @_equation("EQ-MEAS-SIG-081")
     def joint_covariance(self) -> Matrix:
         """Return the covariance of the stacked vector ``(y, theta)``.
 
@@ -132,6 +136,8 @@ class CascadeCovariance:
         return top + bottom
 
 
+@_equation("EQ-MEAS-SIG-080")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def _run_section(b: Sequence[float], a: Sequence[float], x: Sequence[float]) -> Vector:
     """Run one second-order section on a record from rest.
 
@@ -160,6 +166,8 @@ def _run_section(b: Sequence[float], a: Sequence[float], x: Sequence[float]) -> 
     return tuple(out)
 
 
+@_equation("EQ-MEAS-SIG-080")
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def cascade_sensitivity(
     sections: Sequence[SecondOrderSection], x: Sequence[float]
 ) -> tuple[Vector, Matrix]:
@@ -206,6 +214,7 @@ def cascade_sensitivity(
     return current, jac
 
 
+@_equation("EQ-MEAS-SIG-081")
 def _filter_columns(
     b: Sequence[float], a: Sequence[float], matrix: Sequence[Sequence[float]]
 ) -> list[list[float]]:
@@ -230,6 +239,7 @@ def _filter_columns(
     return [[cols[j][i] for j in range(size)] for i in range(size)]
 
 
+@_equation("EQ-MEAS-SIG-081")
 def _input_covariance(
     sections: Sequence[SecondOrderSection], signal_covariance: Matrix
 ) -> Matrix:
@@ -254,6 +264,19 @@ def _input_covariance(
     return tuple(tuple(row) for row in current)
 
 
+@_equation("EQ-MEAS-SIG-080")
+@_equation("EQ-MEAS-SIG-081")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the quadratic covariance form underlying each linear-filter "
+        "output; the time-domain cascade is local."
+    ),
+)
+@_source("REF-LINK-ELSTER-2009", where=None, relation="background")
 def cascade_covariance(
     sections: Sequence[SecondOrderSection],
     x: Sequence[float],

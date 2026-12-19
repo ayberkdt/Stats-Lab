@@ -33,6 +33,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import (
@@ -67,6 +69,8 @@ __all__ = [
 _BOUND_CAP = 40.0
 
 
+@_equation("EQ-MEAS-PLAN-008")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def obrien_fleming_spending(t: float, alpha: float = 0.05) -> float:
     """Return the O'Brien-Fleming-type cumulative alpha ``2 - 2 Phi(z / sqrt(t))``.
 
@@ -90,6 +94,8 @@ def obrien_fleming_spending(t: float, alpha: float = 0.05) -> float:
     return 2.0 - 2.0 * _NORMAL.cdf(z / math.sqrt(frac))
 
 
+@_equation("EQ-MEAS-PLAN-008")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def pocock_spending(t: float, alpha: float = 0.05) -> float:
     """Return the Pocock-type cumulative alpha ``alpha ln(1 + (e - 1) t)``.
 
@@ -112,6 +118,7 @@ def pocock_spending(t: float, alpha: float = 0.05) -> float:
     return level * math.log(1.0 + (math.e - 1.0) * frac)
 
 
+@_equation("EQ-MEAS-PLAN-008")
 def _fraction(t: float) -> float:
     """Validate an information fraction in ``(0, 1]``.
 
@@ -164,6 +171,7 @@ class AlphaSpendingDesign:
     achieved_alpha: float
 
 
+@_equation("EQ-MEAS-PLAN-008")
 def _look_crossing(
     previous: tuple[list[float], list[float], list[float]] | None,
     bound: float,
@@ -194,6 +202,7 @@ def _look_crossing(
     )
 
 
+@_equation("EQ-MEAS-PLAN-008")
 def _propagate(
     previous: tuple[list[float], list[float], list[float]] | None,
     bound: float,
@@ -234,6 +243,9 @@ def _propagate(
     return pts, wts, dens
 
 
+@_equation("EQ-MEAS-PLAN-005")
+@_equation("EQ-MEAS-PLAN-008")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def alpha_spending_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -339,6 +351,7 @@ def alpha_spending_boundaries(
     )
 
 
+@_equation("EQ-MEAS-PLAN-009")
 def _nonneg(value: float, name: str) -> float:
     """Validate a finite non-negative float.
 
@@ -362,6 +375,7 @@ def _nonneg(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-PLAN-009")
 def cluster_treatment_power(
     clusters_per_arm: int,
     replicates: int,
@@ -409,6 +423,7 @@ def cluster_treatment_power(
     )
 
 
+@_equation("EQ-MEAS-PLAN-009")
 def variance_component_power(
     clusters: int,
     replicates: int,
@@ -484,6 +499,7 @@ class SimulatedPower:
     seed: int
 
 
+@_equation("EQ-MEAS-PLAN-010")
 def _summarize(
     quantity: str, rejections: int, failures: int, replications: int, seed: int
 ) -> SimulatedPower:
@@ -524,6 +540,8 @@ def _summarize(
     )
 
 
+@_equation("EQ-MEAS-PLAN-009")
+@_equation("EQ-MEAS-PLAN-010")
 def simulate_cluster_treatment_power(
     clusters_per_arm: int,
     replicates: int,
@@ -597,6 +615,8 @@ def simulate_cluster_treatment_power(
     )
 
 
+@_equation("EQ-MEAS-PLAN-009")
+@_equation("EQ-MEAS-PLAN-010")
 def simulate_variance_component_power(
     clusters: int,
     replicates: int,
@@ -664,6 +684,8 @@ def simulate_variance_component_power(
     )
 
 
+@_equation("EQ-MEAS-PLAN-002")
+@_equation("EQ-MEAS-PLAN-011")
 def cluster_mean_variance(
     units: int,
     replicates: int,
@@ -700,6 +722,7 @@ def cluster_mean_variance(
     return (sb**2 + sw**2 / m) / a + ub**2
 
 
+@_equation("EQ-MEAS-PLAN-011")
 def optimal_replicates(
     sigma_between: float, sigma_within: float, setup_cost: float, run_cost: float
 ) -> float:
@@ -754,6 +777,7 @@ class CostPoint:
     standard_deviation: float
 
 
+@_equation("EQ-MEAS-PLAN-011")
 def _units_needed(
     target_variance: float, sb: float, sw: float, m: int, floor: float
 ) -> int:
@@ -780,6 +804,8 @@ def _units_needed(
     return a
 
 
+@_equation("EQ-MEAS-PLAN-002")
+@_equation("EQ-MEAS-PLAN-011")
 def cost_by_replicates(
     sigma_between: float,
     sigma_within: float,
@@ -858,6 +884,7 @@ class CostOptimum:
     search_limit: int
 
 
+@_equation("EQ-MEAS-PLAN-011")
 def optimal_cost_allocation(
     sigma_between: float,
     sigma_within: float,
@@ -941,6 +968,8 @@ class CostFrontierPoint:
     design: CostPoint | None
 
 
+@_equation("EQ-MEAS-PLAN-002")
+@_equation("EQ-MEAS-PLAN-011")
 def cost_precision_frontier(
     sigma_between: float,
     sigma_within: float,

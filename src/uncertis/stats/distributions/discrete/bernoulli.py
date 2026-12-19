@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -31,6 +33,8 @@ class Bernoulli(DiscreteDistribution):
 
     p: float
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the success probability.
 
@@ -45,6 +49,8 @@ class Bernoulli(DiscreteDistribution):
         object.__setattr__(self, "p", PROBABILITY.validate_parameter(self.p, name="p"))
 
     @property
+    @_equation("EQ-DIST-BER-001")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def support(self) -> IntegerSupport:
         """Return binary integer support ``{0, 1}``.
 
@@ -54,6 +60,8 @@ class Bernoulli(DiscreteDistribution):
         """
         return IntegerSupport(0, 1)
 
+    @_equation("EQ-DIST-BER-001")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def log_pmf(self, k: int) -> float:
         """Evaluate natural log Bernoulli mass at integer ``k``.
 
@@ -76,6 +84,8 @@ class Bernoulli(DiscreteDistribution):
         mass = self.pmf(k)
         return -math.inf if mass == 0.0 else admath.log(mass)
 
+    @_equation("EQ-DIST-BER-001")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def pmf(self, k: int) -> float:
         """Evaluate probability mass at integer outcome ``k``.
 
@@ -103,6 +113,8 @@ class Bernoulli(DiscreteDistribution):
             return self.p
         return 0.0
 
+    @_equation("EQ-DIST-BER-002")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the Bernoulli cumulative distribution function at ``x``.
 
@@ -130,6 +142,8 @@ class Bernoulli(DiscreteDistribution):
             return 1.0 - self.p
         return 1.0
 
+    @_equation("EQ-DIST-BER-002")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct Bernoulli survival probability ``P(X>x)``.
 
@@ -157,6 +171,8 @@ class Bernoulli(DiscreteDistribution):
             return self.p
         return 0.0
 
+    @_equation("EQ-DIST-BER-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the Bernoulli generalized inverse CDF.
 
@@ -181,6 +197,8 @@ class Bernoulli(DiscreteDistribution):
         return 0.0 if target <= 1.0 - self.p else 1.0
 
     @property
+    @_equation("EQ-DIST-BER-003")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def mean(self) -> float:
         """Return expected value ``E[X]``.
 
@@ -194,6 +212,8 @@ class Bernoulli(DiscreteDistribution):
         return self.p
 
     @property
+    @_equation("EQ-DIST-BER-004")
+    @_source("REF-ROSS-2019", where="Section 4.2", relation="background")
     def variance(self) -> float:
         """Return variance ``Var(X)``.
 
@@ -206,6 +226,7 @@ class Bernoulli(DiscreteDistribution):
         """
         return self.p * (1.0 - self.p)
 
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:

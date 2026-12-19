@@ -80,6 +80,8 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -217,6 +219,7 @@ class WorkLedger:
     failures: int = 0
 
     @property
+    @_equation("EQ-INV-SBI-003")
     def failure_rate(self) -> float:
         """Return ``failures / simulator_calls`` (zero before any call).
 
@@ -251,6 +254,11 @@ class SimulatorContract:
     log_prior: LogPrior | None = None
     name: str = "simulator"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the callables.
 
@@ -269,6 +277,7 @@ class SimulatorContract:
         if self.log_prior is not None and not callable(self.log_prior):
             raise TypeError("log_prior must be callable or None")
 
+    @_equation("EQ-INV-SBI-003")
     def bind(
         self, ledger: WorkLedger | None
     ) -> tuple[PriorSampler, Callable[[Sequence[float], random.Random], Vector]]:
@@ -300,6 +309,7 @@ class SimulatorContract:
         return self.prior_sampler, simulator
 
 
+@_equation("EQ-INV-SBI-003")
 def simulate_summary(
     contract: SimulatorContract,
     theta: Vector,
@@ -377,6 +387,7 @@ class SimulationDataset:
     failures: int
 
     @property
+    @_equation("EQ-INV-SBI-003")
     def size(self) -> int:
         """Return the number of kept pairs.
 
@@ -387,6 +398,7 @@ class SimulationDataset:
         return len(self.parameters)
 
     @property
+    @_equation("EQ-INV-SBI-003")
     def failure_rate(self) -> float:
         """Return ``failures / attempts``.
 
@@ -397,6 +409,7 @@ class SimulationDataset:
         return self.failures / self.attempts if self.attempts else 0.0
 
 
+@_equation("EQ-INV-SBI-003")
 def draw_dataset(
     contract: SimulatorContract,
     count: int,
@@ -505,6 +518,7 @@ class SimulationSplits:
     seed: int
 
 
+@_equation("EQ-INV-SBI-003")
 def make_splits(
     contract: SimulatorContract,
     *,
@@ -601,6 +615,7 @@ class SyntheticLikelihoodResult:
     approximate: bool = True
 
 
+@_equation("EQ-INV-SBI-002")
 def _gaussian_log_density(
     observed: Vector, mean: Vector, covariance: Matrix
 ) -> float | None:
@@ -623,6 +638,7 @@ def _gaussian_log_density(
     return -0.5 * (quad + log_det + len(observed) * math.log(2.0 * math.pi))
 
 
+@_equation("EQ-INV-SBI-002")
 def _moments(summaries: Sequence[Vector]) -> tuple[Vector, Matrix]:
     """Return the sample mean and unbiased sample covariance.
 
@@ -643,6 +659,8 @@ def _moments(summaries: Sequence[Vector]) -> tuple[Vector, Matrix]:
     return mean, cov
 
 
+@_equation("EQ-INV-SBI-002")
+@_source("REF-WOOD-2010", where=None, relation="background")
 def synthetic_log_likelihood(
     contract: SimulatorContract,
     theta: Sequence[float],
@@ -763,6 +781,8 @@ class SyntheticLikelihoodGrid:
     approximate: bool = True
 
 
+@_equation("EQ-INV-SBI-002")
+@_source("REF-WOOD-2010", where=None, relation="background")
 def synthetic_likelihood_grid(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -876,6 +896,7 @@ class GridDensity:
     density: Vector
 
     @classmethod
+    @_equation("EQ-INV-SBI-004")
     def from_log(cls, grid: Sequence[float], logs: Sequence[float]) -> GridDensity:
         """Normalize unnormalized log values by the trapezoidal rule.
 
@@ -905,6 +926,7 @@ class GridDensity:
             raise ValueError("the density has zero mass on the grid")
         return cls(tuple(grid), tuple(v / mass for v in raw))
 
+    @_equation("EQ-INV-SBI-004")
     def weights(self) -> Vector:
         """Return trapezoidal quadrature weights times the density.
 
@@ -922,6 +944,7 @@ class GridDensity:
         total = math.fsum(w)
         return tuple(v / total for v in w)
 
+    @_equation("EQ-INV-SBI-004")
     def mean(self) -> float:
         """Return the mean by the quadrature weights.
 
@@ -931,6 +954,7 @@ class GridDensity:
         """
         return math.fsum(w * x for w, x in zip(self.weights(), self.grid, strict=True))
 
+    @_equation("EQ-INV-SBI-004")
     def standard_deviation(self) -> float:
         """Return the standard deviation by the quadrature weights.
 
@@ -945,6 +969,7 @@ class GridDensity:
             )
         )
 
+    @_equation("EQ-INV-SBI-004")
     def mass_in(self, low: float, high: float) -> float:
         """Return the quadrature mass in ``[low, high]``.
 
@@ -958,6 +983,7 @@ class GridDensity:
             if low <= x <= high
         )
 
+    @_equation("EQ-INV-SBI-004")
     def log_density_at(self, x: float) -> float:
         """Return the log of the linearly interpolated density.
 
@@ -980,6 +1006,7 @@ class GridDensity:
         value = (1.0 - t) * self.density[i] + t * self.density[i + 1]
         return math.log(value) if value > 0.0 else -math.inf
 
+    @_equation("EQ-INV-SBI-004")
     def sample(self, size: int, generator: random.Random) -> list[float]:
         """Draw by inverting the piecewise-linear trapezoidal CDF.
 
@@ -1012,6 +1039,18 @@ class GridDensity:
         return out
 
 
+@_equation("EQ-INV-SBI-003")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper's diagnostic uses prior-truth posterior ranks and their "
+        "uniformity. It does not give the continuous ranked probability score "
+        "or the ensemble pairwise expression."
+    ),
+)
 def crps_ensemble_value(draws: Sequence[float], truth: float) -> float:
     """Return the ensemble CRPS ``E|X - y| - E|X - X'| / 2``.
 
@@ -1045,6 +1084,7 @@ def crps_ensemble_value(draws: Sequence[float], truth: float) -> float:
     return first - pair / (m * m)
 
 
+@_equation("EQ-INV-SBI-003")
 def _covered(draws: Sequence[float], truth: float, level: float) -> bool:
     """Return whether ``truth`` lies in the central ``level`` interval.
 
@@ -1082,6 +1122,8 @@ class ProposalTrainingRefused(ValueError):
     """
 
 
+@_equation("EQ-INV-SBI-013")
+@_source("REF-PAPAMAKARIOS-MURRAY-2016", where=None, relation="background")
 def check_training_policy(policy: str) -> str:
     """Accept only the prior-simulation training policy.
 
@@ -1166,6 +1208,7 @@ class TrainedModel:
     training_policy: str = "prior"
 
 
+@_equation("EQ-INF-NPE-001")
 def _loss_windows(losses: Sequence[float]) -> tuple[float, float]:
     """Return the mean of the first and of the last tenth of ``losses``.
 
@@ -1177,6 +1220,10 @@ def _loss_windows(losses: Sequence[float]) -> tuple[float, float]:
     return statistics.fmean(losses[:k]), statistics.fmean(losses[-k:])
 
 
+@_equation("EQ-GEN-NRE-001")
+@_equation("EQ-INF-NPE-001")
+@_equation("EQ-INV-SBI-012")
+@_equation("EQ-INV-SBI-013")
 def _train(
     kind: str,
     contract: SimulatorContract,
@@ -1275,6 +1322,12 @@ def _train(
     )
 
 
+@_equation("EQ-INF-NPE-001")
+@_source(
+    "REF-PAPAMAKARIOS-MURRAY-2016",
+    where="Proposition 1, Section 2.3, and Algorithm 2",
+    relation="background",
+)
 def train_npe(
     contract: SimulatorContract,
     simulations: int,
@@ -1336,6 +1389,8 @@ def train_npe(
     )
 
 
+@_equation("EQ-GEN-NRE-001")
+@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
 def train_nre(
     contract: SimulatorContract,
     simulations: int,
@@ -1391,6 +1446,9 @@ def train_nre(
     )
 
 
+@_equation("EQ-INV-SBI-012")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
 def train_flow_matching(
     contract: SimulatorContract,
     simulations: int,
@@ -1492,6 +1550,8 @@ class ABCOutcome:
     approximate: bool = True
 
 
+@_equation("EQ-INV-SBI-001")
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def run_abc_rejection(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -1599,6 +1659,8 @@ def run_abc_rejection(
     )
 
 
+@_equation("EQ-INV-SBI-001")
+@_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
 def run_abc_smc(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -1671,6 +1733,7 @@ def run_abc_smc(
     )
 
 
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def _euclidean(simulated: Vector, observed: Vector) -> float:
     """Return the Euclidean distance of two summaries.
 
@@ -1710,6 +1773,7 @@ class LinearGaussianCase:
     prior_sd: float
     observed: Vector
 
+    @_equation("EQ-INV-SBI-001")
     def exact_full(self) -> tuple[float, float]:
         """Return the exact posterior ``(mean, variance)`` given all data.
 
@@ -1721,6 +1785,7 @@ class LinearGaussianCase:
         mean = math.fsum(self.observed) / self.noise_sd**2 / precision
         return mean, 1.0 / precision
 
+    @_equation("EQ-INV-SBI-001")
     def exact_for_summary(self, summary: str) -> tuple[float, float]:
         """Return the exact posterior given only the named summary.
 
@@ -1748,6 +1813,7 @@ class LinearGaussianCase:
             return self.observed[0] / self.noise_sd**2 / precision, 1.0 / precision
         raise ValueError("summary must be 'mean' or 'first'")
 
+    @_equation("EQ-INV-SBI-001")
     def observed_summary(self, summary: str) -> Vector:
         """Return the observed value of the named summary.
 
@@ -1762,6 +1828,7 @@ class LinearGaussianCase:
         raise ValueError("summary must be 'mean' or 'first'")
 
 
+@_equation("EQ-INV-SBI-001")
 def linear_gaussian_case(
     *,
     n_obs: int = 5,
@@ -1800,6 +1867,7 @@ def linear_gaussian_case(
     return LinearGaussianCase(n, sigma, tau, data)
 
 
+@_equation("EQ-INV-SBI-001")
 def linear_gaussian_contract(
     case: LinearGaussianCase, summary: str
 ) -> SimulatorContract:
@@ -1917,6 +1985,7 @@ class ToleranceStudy:
     reference_full: tuple[float, float]
     reference_first: tuple[float, float]
 
+    @_equation("EQ-INV-SBI-001")
     def aggregate(self) -> tuple[dict[str, float | int | str], ...]:
         """Return per (summary, tolerance) means over seeds.
 
@@ -1963,6 +2032,7 @@ class ToleranceStudy:
         return tuple(out)
 
 
+@_equation("EQ-INV-SBI-001")
 def _w1_to_normal(samples: Sequence[float], mean: float, variance: float) -> float:
     """Return ``W_1`` between samples and ``N(mean, variance)`` (1000 atoms).
 
@@ -1979,6 +2049,9 @@ def _w1_to_normal(samples: Sequence[float], mean: float, variance: float) -> flo
 DEFAULT_TOLERANCES: tuple[float, ...] = (1.0, 0.5, 0.25, 0.1)
 
 
+@_equation("EQ-INV-SBI-001")
+@_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
+@_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def abc_tolerance_study(
     *,
     tolerances: Sequence[float] = DEFAULT_TOLERANCES,
@@ -2081,6 +2154,8 @@ def abc_tolerance_study(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SBI-004")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def bimodal_contract(
     noise_sd: float = 0.25, half_width: float = 3.0
 ) -> SimulatorContract:
@@ -2140,6 +2215,8 @@ def bimodal_contract(
     return SimulatorContract(prior, simulator, None, log_prior, "bimodal-square")
 
 
+@_equation("EQ-INV-SBI-004")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def bimodal_exact_posterior(
     y: float,
     *,
@@ -2243,6 +2320,11 @@ class BimodalConfig:
     fm_steps: int = 8
     fm_method: str = "heun"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate sizes.
 
@@ -2276,6 +2358,7 @@ class BimodalConfig:
             raise ValueError("fm_method must be 'euler', 'heun' or 'rk4'")
 
 
+@_equation("EQ-INV-SBI-003")
 def slow_bimodal_config() -> BimodalConfig:
     """Return the larger-budget configuration of the slow tier.
 
@@ -2427,6 +2510,7 @@ class BimodalComparison:
     headline_exact_modes: tuple[float, float]
     training_status: dict[str, str] = field(default_factory=dict)
 
+    @_equation("EQ-INV-SBI-003")
     def table(self) -> tuple[dict[str, object], ...]:
         """Return one dictionary per method (the cost/accuracy/coverage table).
 
@@ -2448,6 +2532,7 @@ class _Posterior:
 
     """
 
+    @_equation("EQ-INV-SBI-003")
     def __init__(
         self,
         sampler: Callable[[int, RandomStream], list[float]],
@@ -2471,6 +2556,7 @@ class _Method:
 
     """
 
+    @_equation("EQ-INV-SBI-003")
     def __init__(
         self,
         name: str,
@@ -2493,6 +2579,7 @@ class _Method:
         self.status = "ok"
 
 
+@_equation("EQ-INV-SBI-004")
 def _mode_masses(
     draws: Sequence[float], y: float, radius: float
 ) -> tuple[float, float]:
@@ -2510,6 +2597,8 @@ def _mode_masses(
     )
 
 
+@_equation("EQ-GEN-NRE-002")
+@_equation("EQ-INV-SBI-003")
 def _build_methods(
     config: BimodalConfig,
     contract: SimulatorContract,
@@ -2691,6 +2780,8 @@ def _build_methods(
     return methods
 
 
+@_equation("EQ-INV-SBI-003")
+@_equation("EQ-INV-SBI-004")
 def _evaluate_method(
     method: _Method,
     config: BimodalConfig,
@@ -2829,6 +2920,21 @@ def _evaluate_method(
     )  # fmt: skip
 
 
+@_equation("EQ-INV-SBI-003")
+@_equation("EQ-INV-SBI-004")
+@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+@_source("REF-PAPAMAKARIOS-MURRAY-2016", where=None, relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Sections 5-6 examine rank-histogram failure modes for particular model "
+        "and sampler examples. They do not contain this bimodal benchmark or "
+        "its CRPS and mass comparisons."
+    ),
+)
 def run_bimodal_comparison(config: BimodalConfig | None = None) -> BimodalComparison:
     """Compare exact quadrature, ABC, NPE, NRE, (flow matching) and the prior.
 
@@ -2973,6 +3079,12 @@ class SummaryOODDetector:
     training_size: int
     heuristic: str = "heuristic: no coverage guarantee, detects only distant summaries"
 
+    @_equation("EQ-INV-SBI-008")
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def score(self, summary: Sequence[float]) -> float:
         """Return the squared Mahalanobis distance to the training summaries.
 
@@ -3000,6 +3112,12 @@ class SummaryOODDetector:
         )
         return math.fsum(v * v for v in z)
 
+    @_equation("EQ-INV-SBI-008")
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def is_out_of_distribution(self, summary: Sequence[float]) -> bool:
         """Return whether the score exceeds the training-quantile threshold.
 
@@ -3024,6 +3142,12 @@ class SummaryOODDetector:
         return self.score(summary) > self.threshold
 
 
+@_equation("EQ-INV-SBI-008")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def fit_summary_ood_detector(
     summaries: Sequence[Sequence[float]], *, quantile: float = 0.99
 ) -> SummaryOODDetector:
@@ -3096,6 +3220,11 @@ class GaussianScoreProblem:
     noise_sd: float
     observation: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the scales.
 
@@ -3118,6 +3247,7 @@ class GaussianScoreProblem:
         if self.prior_sd <= 0.0 or self.noise_sd <= 0.0:
             raise ValueError("prior_sd and noise_sd must be positive")
 
+    @_equation("EQ-INV-SBI-005")
     def posterior(self) -> tuple[float, float]:
         """Return the exact posterior ``(mean, variance)``.
 
@@ -3133,6 +3263,8 @@ class GaussianScoreProblem:
         return numerator / precision, 1.0 / precision
 
 
+@_equation("EQ-INV-SBI-005")
+@_source("REF-SONG-ETAL-2021", where=None, relation="background")
 def posterior_score_t0(
     problem: GaussianScoreProblem, theta: float
 ) -> tuple[float, float]:
@@ -3207,6 +3339,8 @@ class NoisyScoreComparison:
     exact_guided_error: float
 
 
+@_equation("EQ-INV-SBI-006")
+@_source("REF-SONG-ETAL-2021", where=None, relation="background")
 def noisy_score_comparison(
     problem: GaussianScoreProblem, alpha: float, noise_scale: float, theta_t: float
 ) -> NoisyScoreComparison:
@@ -3273,6 +3407,8 @@ def noisy_score_comparison(
 # --------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-SBI-007")
+@_source("REF-BOYD-ETAL-2011", where=None, relation="background")
 def gaussian_proximal_denoiser(prior_precision: float) -> Denoiser:
     """Return the exact proximal map of ``g(x) = (mu / 2) |x|^2``.
 
@@ -3353,6 +3489,9 @@ class PlugAndPlayResult:
     )
 
 
+@_equation("EQ-INV-SBI-007")
+@_source("REF-BOYD-ETAL-2011", where=None, relation="background")
+@_source("REF-VENKATAKRISHNAN-BOUMAN-WOHLBERG-2013", where=None, relation="background")
 def plug_and_play_proximal_gradient(
     operator: Sequence[Sequence[float]],
     data: Sequence[float],
@@ -3496,6 +3635,11 @@ class VPSchedule:
     beta_max: float = 20.0
     horizon: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the schedule.
 
@@ -3513,6 +3657,7 @@ class VPSchedule:
         if not 0.0 < self.beta_min <= self.beta_max or self.horizon <= 0.0:
             raise ValueError("need 0 < beta_min <= beta_max and horizon > 0")
 
+    @_equation("EQ-INV-SBI-009")
     def beta(self, t: float) -> float:
         """Return ``beta(t)``.
 
@@ -3522,6 +3667,7 @@ class VPSchedule:
         """
         return self.beta_min + (self.beta_max - self.beta_min) * t / self.horizon
 
+    @_equation("EQ-INV-SBI-009")
     def alpha(self, t: float) -> float:
         """Return the signal coefficient ``alpha(t)``.
 
@@ -3534,6 +3680,7 @@ class VPSchedule:
         )
         return math.exp(-0.5 * integral)
 
+    @_equation("EQ-INV-SBI-009")
     def noise_variance(self, t: float) -> float:
         """Return ``s(t)^2 = 1 - alpha(t)^2`` (zero at ``t = 0``).
 
@@ -3572,6 +3719,11 @@ class LinearGaussianDiffusionProblem:
     noise_covariance: Matrix
     observation: Vector
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate shapes and positive definiteness.
 
@@ -3602,6 +3754,7 @@ class LinearGaussianDiffusionProblem:
         object.__setattr__(self, "noise_covariance", gamma)
 
     @property
+    @_equation("EQ-INV-SBI-009")
     def dimension(self) -> int:
         """Return the parameter dimension ``n``.
 
@@ -3611,6 +3764,7 @@ class LinearGaussianDiffusionProblem:
         """
         return len(self.prior_mean)
 
+    @_equation("EQ-INV-SBI-005")
     def information(self) -> tuple[Matrix, Vector]:
         """Return ``(B, b) = (A' Gamma^-1 A, A' Gamma^-1 y)``.
 
@@ -3622,6 +3776,7 @@ class LinearGaussianDiffusionProblem:
         weighted = matmul(transpose(a), inverse_spd(self.noise_covariance))
         return matmul(weighted, a), matvec(weighted, self.observation)
 
+    @_equation("EQ-INV-SBI-005")
     def posterior(self) -> tuple[Vector, Matrix]:
         """Return the exact posterior ``(mean, covariance)``.
 
@@ -3640,6 +3795,7 @@ class LinearGaussianDiffusionProblem:
         return matvec(cov, rhs), cov
 
 
+@_equation("EQ-INV-SBI-009")
 def _scaled_identity_plus(matrix: Matrix, scale: float, shift: float) -> Matrix:
     """Return ``scale * matrix + shift * I``.
 
@@ -3650,6 +3806,8 @@ def _scaled_identity_plus(matrix: Matrix, scale: float, shift: float) -> Matrix:
     return add(scale_matrix(matrix, scale), scale_matrix(identity(len(matrix)), shift))
 
 
+@_equation("EQ-INV-SBI-009")
+@_equation("EQ-INV-SBI-011")
 def _affine_score(
     problem: LinearGaussianDiffusionProblem,
     schedule: VPSchedule,
@@ -3763,6 +3921,7 @@ class DiffusionSamplingResult:
     label: str
 
 
+@_equation("EQ-INV-SBI-010")
 def _euclid(v: Sequence[float]) -> float:
     """Return the Euclidean norm of ``v``.
 
@@ -3773,6 +3932,7 @@ def _euclid(v: Sequence[float]) -> float:
     return math.sqrt(math.fsum(x * x for x in v))
 
 
+@_equation("EQ-INV-SBI-010")
 def _frobenius_difference(a: Matrix, b: Matrix) -> float:
     """Return the Frobenius norm of ``a - b``.
 
@@ -3789,6 +3949,12 @@ def _frobenius_difference(a: Matrix, b: Matrix) -> float:
     )
 
 
+@_equation("EQ-INV-SBI-009")
+@_equation("EQ-INV-SBI-010")
+@_equation("EQ-INV-SBI-011")
+@_source("REF-ANDERSON-1982", where=None, relation="background")
+@_source("REF-CHUNG-ETAL-2023", where=None, relation="background")
+@_source("REF-SONG-ETAL-2021", where=None, relation="background")
 def diffusion_posterior_sampling(
     problem: LinearGaussianDiffusionProblem,
     *,
@@ -4000,6 +4166,7 @@ class DiffusionConvergence:
     approximate: bool
 
 
+@_equation("EQ-INV-SBI-010")
 def _observed_orders(
     steps: Sequence[int], errors: Sequence[float]
 ) -> tuple[float, ...]:
@@ -4017,6 +4184,9 @@ def _observed_orders(
     )
 
 
+@_equation("EQ-INV-SBI-010")
+@_source("REF-KLOEDEN-PLATEN-1992", where=None, relation="background")
+@_source("REF-SONG-ETAL-2021", where=None, relation="background")
 def diffusion_convergence_study(
     problem: LinearGaussianDiffusionProblem,
     *,

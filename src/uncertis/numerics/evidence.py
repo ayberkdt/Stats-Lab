@@ -63,11 +63,20 @@ from dataclasses import dataclass, fields
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import source as _source
+
 ERROR_KINDS = ("rigorous_bound", "estimated", "empirical", "not_available")
 EVIDENCE_STATUSES = ("bounded", "checked", "estimated", "limit_reached")
 EVIDENCE_SCHEMA_VERSION = 1
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isinf, math.isnan",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _real_or_none(
     value: object, *, name: str, allow_infinity: bool = False
 ) -> float | None:
@@ -101,6 +110,7 @@ def _real_or_none(
     return number
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _require_kind_consistency(
     kind: str, value: float | None, *, name: str, label: str
 ) -> None:
@@ -154,6 +164,7 @@ class PrecisionStep:
     error_kind: str
     improved: bool
 
+    @_source("REF-HIGHAM-2002", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -242,6 +253,7 @@ class NumericalEvidence:
     scope: str
     schema_version: int = EVIDENCE_SCHEMA_VERSION
 
+    @_source("REF-HIGHAM-2002", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the fields and normalise the containers.
 
@@ -313,6 +325,7 @@ class NumericalEvidence:
         if self.status == "bounded":
             self._require_bounded()
 
+    @_source("REF-HIGHAM-2002", where=None, relation="background")
     def _require_bounded(self) -> None:
         """Refuse a ``bounded`` record that does not carry a proved bound.
 
@@ -344,6 +357,13 @@ class NumericalEvidence:
                 "* output_scale"
             )
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash the record, treating ``counts`` as sorted items.
 
@@ -362,6 +382,7 @@ class NumericalEvidence:
         )
         return hash(values)
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def to_dict(self) -> dict[str, Any]:
         """Return the record as plain JSON types with sorted keys.
 
@@ -399,6 +420,7 @@ class NumericalEvidence:
                 out[field.name] = value
         return out
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def to_json(self) -> str:
         """Return a canonical JSON text of :meth:`to_dict`.
 
@@ -415,6 +437,7 @@ class NumericalEvidence:
         )
 
     @classmethod
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def from_dict(cls, data: Mapping[str, Any]) -> NumericalEvidence:
         """Rebuild a record from :meth:`to_dict` output.
 
@@ -474,6 +497,7 @@ class NumericalEvidence:
         return cls(**values)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _text_tuple(values: object, name: str) -> tuple[str, ...]:
     """Return a tuple of strings, refusing any other item.
 
@@ -500,6 +524,7 @@ def _text_tuple(values: object, name: str) -> tuple[str, ...]:
     return items
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _frozen_counts(counts: object) -> Mapping[str, int]:
     """Return a read-only, key-sorted copy of a mapping of counts.
 
@@ -530,6 +555,13 @@ def _frozen_counts(counts: object) -> Mapping[str, int]:
     return MappingProxyType(items)
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isinf",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _encode_float(value: float | None) -> dict[str, str] | None:
     """Encode a float for JSON without losing a bit.
 
@@ -551,6 +583,12 @@ def _encode_float(value: float | None) -> dict[str, str] | None:
     return {"hex": value.hex(), "repr": repr(value)}
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.inf",
+    review="locator_checked",
+    relation="background",
+)
 def _decode_float(item: object, name: str) -> float | None:
     """Invert :func:`_encode_float`.
 
@@ -591,6 +629,7 @@ def _decode_float(item: object, name: str) -> float | None:
     return number
 
 
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _encode_step(step: PrecisionStep) -> dict[str, Any]:
     """Encode one :class:`PrecisionStep` with sorted keys.
 
@@ -613,6 +652,7 @@ def _encode_step(step: PrecisionStep) -> dict[str, Any]:
     }
 
 
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _decode_step(item: object) -> PrecisionStep:
     """Invert :func:`_encode_step`.
 

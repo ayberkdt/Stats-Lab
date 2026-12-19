@@ -35,6 +35,8 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.inference.testing._shared import (
     require_statistic as _require_statistic,
@@ -51,6 +53,14 @@ _SQRT_PI = math.sqrt(math.pi)
 _PI_POW_1_5 = math.pi**1.5
 
 
+@_equation("EQ-INF-GOF-CVM-002")
+@_equation("EQ-INF-GOF-CVM-003")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_source(
+    "REF-CSORGO-FARAWAY-1996",
+    where="Equations 1.2 and 1.3",
+    relation="background",
+)
 def cramer_von_mises_asymptotic_cdf(statistic: float) -> float:
     """Evaluate the limiting null CDF ``V(x) = lim P(W_n^2 <= x)``.
 
@@ -87,6 +97,9 @@ def cramer_von_mises_asymptotic_cdf(statistic: float) -> float:
     return min(1.0, max(0.0, 1.0 - _upper_tail(x)))
 
 
+@_equation("EQ-INF-GOF-CVM-002")
+@_equation("EQ-INF-GOF-CVM-003")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
 def cramer_von_mises_asymptotic_sf(statistic: float) -> float:
     """Evaluate the limiting null tail ``1 - V(x) = lim P(W_n^2 > x)``.
 
@@ -130,6 +143,13 @@ def cramer_von_mises_asymptotic_sf(statistic: float) -> float:
     return min(1.0, max(0.0, _upper_tail(x)))
 
 
+@_equation("EQ-INF-GOF-CVM-004")
+@_equation("EQ-INF-GOF-CVM-005")
+@_source(
+    "REF-CSORGO-FARAWAY-1996",
+    where="Equations 1.8 and 1.10",
+    relation="background",
+)
 def cramer_von_mises_cdf(statistic: float, sample_size: int) -> float:
     """Return ``P(W_n^2 <= x)`` for a fully specified continuous null.
 
@@ -169,6 +189,13 @@ def cramer_von_mises_cdf(statistic: float, sample_size: int) -> float:
     return 1.0 - _finite_sf(x, count)
 
 
+@_equation("EQ-INF-GOF-CVM-004")
+@_equation("EQ-INF-GOF-CVM-005")
+@_source(
+    "REF-CSORGO-FARAWAY-1996",
+    where="Equations 1.8 and 1.10",
+    relation="background",
+)
 def cramer_von_mises_sf(statistic: float, sample_size: int) -> float:
     """Return ``P(W_n^2 > x)``, the p-value of a statistic, for ``n`` observations.
 
@@ -202,6 +229,8 @@ def cramer_von_mises_sf(statistic: float, sample_size: int) -> float:
     return _finite_sf(x, count)
 
 
+@_equation("EQ-INF-GOF-CVM-004")
+@_equation("EQ-INF-GOF-CVM-005")
 def _finite_sf(x: float, count: int) -> float:
     """Return the finite-``n`` null tail for a validated statistic and size.
 
@@ -231,6 +260,7 @@ def _finite_sf(x: float, count: int) -> float:
     return min(1.0, max(0.0, tail - correction))
 
 
+@_equation("EQ-INF-GOF-CVM-001")
 def _require_count(sample_size: object) -> int:
     """Validate a positive integer sample size.
 
@@ -257,6 +287,7 @@ def _require_count(sample_size: object) -> int:
     return count
 
 
+@_equation("EQ-INF-GOF-CVM-002")
 def _scaled_bessel_k(order: float, argument: float) -> float:
     """Evaluate ``exp(z) K_nu(z)`` for ``z > 0`` by the trapezoidal rule.
 
@@ -296,6 +327,7 @@ def _scaled_bessel_k(order: float, argument: float) -> float:
     return step * total
 
 
+@_equation("EQ-INF-GOF-CVM-002")
 def _decayed_bessel(order: float, argument: float) -> float:
     """Return ``exp(-z) K_nu(z)`` without overflow for large ``z``.
 
@@ -315,6 +347,8 @@ def _decayed_bessel(order: float, argument: float) -> float:
     return math.exp(-2.0 * argument) * _scaled_bessel_k(order, argument)
 
 
+@_equation("EQ-INF-GOF-CVM-002")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
 def _lower_series(x: float) -> float:
     """Return ``V(x)`` from the Anderson-Darling series in ``K_(1/4)``.
 
@@ -348,6 +382,7 @@ def _lower_series(x: float) -> float:
     return total
 
 
+@_equation("EQ-INF-GOF-CVM-003")
 def _upper_tail(x: float) -> float:
     """Return ``1 - V(x)`` from the alternating line integrals.
 
@@ -370,6 +405,7 @@ def _upper_tail(x: float) -> float:
     )
 
 
+@_equation("EQ-INF-GOF-CVM-003")
 def _line_integral(x: float, index: int) -> float:
     """Evaluate the ``index``-th line integral of the tail series.
 
@@ -416,6 +452,12 @@ def _line_integral(x: float, index: int) -> float:
     return math.pi * total * math.pi / nodes
 
 
+@_equation("EQ-INF-GOF-CVM-004")
+@_source(
+    "REF-CSORGO-FARAWAY-1996",
+    where="Equations 1.8 and 1.10",
+    relation="background",
+)
 def _psi_one(x: float) -> float:
     """Return the first-order finite-sample correction ``psi_1(x)``.
 
@@ -476,6 +518,7 @@ def _psi_one(x: float) -> float:
     return (1.0 - cramer_von_mises_asymptotic_sf(x)) / 12.0 + total
 
 
+@_equation("EQ-INF-GOF-CVM-004")
 def _weighted_two(y: float) -> float:
     """Return ``exp(-z) (y/2)^(3/2) (K_(1/4)(z) + K_(3/4)(z)) / sqrt(pi)``.
 
@@ -494,6 +537,7 @@ def _weighted_two(y: float) -> float:
     return float((y / 2.0) ** 1.5 * bessel / _SQRT_PI)
 
 
+@_equation("EQ-INF-GOF-CVM-004")
 def _weighted_three(y: float) -> float:
     """Return ``exp(-z) (y/2)^(5/2) (2 K_(1/4) + 3 K_(3/4) - K_(5/4)) / sqrt(pi)``.
 

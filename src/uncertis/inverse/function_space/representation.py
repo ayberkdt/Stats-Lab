@@ -54,6 +54,8 @@ import operator
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -87,6 +89,11 @@ class _IntervalBasis(abc.ABC):
 
     """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, n: int, length: float) -> None:
         """Validate and store the dimension and the interval length.
 
@@ -106,6 +113,7 @@ class _IntervalBasis(abc.ABC):
         self._length = _positive_real(length, "length")
 
     @property
+    @_equation("EQ-INV-FS-001")
     def dimension(self) -> int:
         """Return the number ``n`` of basis functions.
 
@@ -116,6 +124,7 @@ class _IntervalBasis(abc.ABC):
         return self._n
 
     @property
+    @_equation("EQ-INV-FS-001")
     def length(self) -> float:
         """Return the interval length ``L``.
 
@@ -126,6 +135,7 @@ class _IntervalBasis(abc.ABC):
         return self._length
 
     @abc.abstractmethod
+    @_equation("EQ-INV-FS-001")
     def _row(self, point: float) -> list[float]:
         """Return ``(phi_1(s), ..., phi_n(s))`` at one point.
 
@@ -141,6 +151,7 @@ class _IntervalBasis(abc.ABC):
         """
 
     @abc.abstractmethod
+    @_equation("EQ-INV-FS-002")
     def mass_matrix(self) -> Matrix:
         """Return the exact Gram matrix ``M_ij = int phi_i phi_j ds``.
 
@@ -152,6 +163,11 @@ class _IntervalBasis(abc.ABC):
 
         """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _checked_points(self, points: Sequence[float]) -> list[float]:
         """Validate evaluation points in ``[0, L]``.
 
@@ -176,6 +192,7 @@ class _IntervalBasis(abc.ABC):
                 raise ValueError(f"point {p} lies outside [0, {self._length}]")
         return values
 
+    @_equation("EQ-INV-FS-001")
     def _matrix(self, points: Sequence[float]) -> list[list[float]]:
         """Return the matrix ``Phi_ij = phi_j(s_i)``.
 
@@ -191,6 +208,8 @@ class _IntervalBasis(abc.ABC):
         """
         return [self._row(p) for p in self._checked_points(points)]
 
+    @_equation("EQ-INV-FS-001")
+    @_source("REF-STUART-2010", where=None, relation="background")
     def evaluate(
         self, coefficients: Sequence[float], points: Sequence[float]
     ) -> Vector:
@@ -220,6 +239,8 @@ class _IntervalBasis(abc.ABC):
             for row in self._matrix(points)
         )
 
+    @_equation("EQ-INV-FS-001")
+    @_source("REF-STUART-2010", where=None, relation="background")
     def evaluation_operator(self, points: Sequence[float]) -> DenseOperator:
         """Return the point-evaluation operator ``x -> (f(s_i))``.
 
@@ -238,6 +259,9 @@ class _IntervalBasis(abc.ABC):
         """
         return DenseOperator(self._matrix(points), name="basis evaluation")
 
+    @_equation("EQ-INV-FS-003")
+    @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+    @_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
     def integral_operator(
         self,
         kernels: Sequence[Callable[[float], float]],
@@ -287,6 +311,8 @@ class _IntervalBasis(abc.ABC):
         return DenseOperator(rows, name="integral operator")
 
 
+@_equation("EQ-INV-FS-003")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _composite_rule(
     length: float, grid: int | Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -349,6 +375,7 @@ class PiecewiseConstantBasis(_IntervalBasis):
 
     """
 
+    @_equation("EQ-INV-FS-001")
     def _row(self, point: float) -> list[float]:
         """Return the indicator row of the cell containing ``point``.
 
@@ -368,6 +395,7 @@ class PiecewiseConstantBasis(_IntervalBasis):
         row[cell] = 1.0
         return row
 
+    @_equation("EQ-INV-FS-002")
     def mass_matrix(self) -> Matrix:
         """Return the diagonal mass matrix ``h I``.
 
@@ -404,6 +432,7 @@ class HatBasis(_IntervalBasis):
     """
 
     @property
+    @_equation("EQ-INV-FS-002")
     def spacing(self) -> float:
         """Return the node spacing ``h = L / (n + 1)``.
 
@@ -414,6 +443,7 @@ class HatBasis(_IntervalBasis):
         return self._length / (self._n + 1)
 
     @property
+    @_equation("EQ-INV-FS-001")
     def nodes(self) -> Vector:
         """Return the interior nodes ``h, 2h, ..., n h``.
 
@@ -424,6 +454,7 @@ class HatBasis(_IntervalBasis):
         h = self.spacing
         return tuple(h * (j + 1) for j in range(self._n))
 
+    @_equation("EQ-INV-FS-001")
     def _row(self, point: float) -> list[float]:
         """Return the (at most two) non-zero hat values at ``point``.
 
@@ -447,6 +478,7 @@ class HatBasis(_IntervalBasis):
             row[i] = frac
         return row
 
+    @_equation("EQ-INV-FS-002")
     def mass_matrix(self) -> Matrix:
         """Return the tridiagonal mass matrix ``h / 6 [1 4 1]``.
 
@@ -497,6 +529,7 @@ class SineBasis(_IntervalBasis):
 
     """
 
+    @_equation("EQ-INV-FS-001")
     def _row(self, point: float) -> list[float]:
         """Return ``phi_k(point)`` for ``k = 1..n``.
 
@@ -514,6 +547,7 @@ class SineBasis(_IntervalBasis):
         omega = math.pi * point / self._length
         return [scale * math.sin((k + 1) * omega) for k in range(self._n)]
 
+    @_equation("EQ-INV-FS-002")
     def mass_matrix(self) -> Matrix:
         """Return the identity.
 
@@ -559,6 +593,8 @@ class SpectralGaussianPrior:
 
     """
 
+    @_equation("EQ-INV-FS-004")
+    @_equation("EQ-INV-FS-005")
     def __init__(
         self,
         length: float,
@@ -596,6 +632,11 @@ class SpectralGaussianPrior:
             )
         self.modes = _positive_int(modes, "modes")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _modes(self, modes: int | None) -> int:
         """Resolve an optional mode count.
 
@@ -611,6 +652,7 @@ class SpectralGaussianPrior:
         """
         return self.modes if modes is None else _positive_int(modes, "modes")
 
+    @_equation("EQ-INV-FS-004")
     def eigenvalue(self, k: int) -> float:
         """Return ``lambda_k`` for mode ``k >= 1``.
 
@@ -632,6 +674,7 @@ class SpectralGaussianPrior:
         omega = k * math.pi / self.length
         return self.amplitude**2 * math.pow(self.kappa**2 + omega**2, -self.smoothness)
 
+    @_equation("EQ-INV-FS-004")
     def coefficient_covariance(self, modes: int | None = None) -> DiagonalCovariance:
         """Return the covariance of the sine-basis coefficients.
 
@@ -653,6 +696,7 @@ class SpectralGaussianPrior:
         count = self._modes(modes)
         return DiagonalCovariance([self.eigenvalue(k) for k in range(1, count + 1)])
 
+    @_equation("EQ-INV-FS-005")
     def trace(self, modes: int | None = None) -> float:
         """Return the partial trace ``sum_{k<=modes} lambda_k``.
 
@@ -673,6 +717,7 @@ class SpectralGaussianPrior:
         count = self._modes(modes)
         return math.fsum(self.eigenvalue(k) for k in range(1, count + 1))
 
+    @_equation("EQ-INV-FS-005")
     def remaining_trace_bound(self, modes: int | None = None) -> float:
         """Return an upper bound on ``sum_{k>modes} lambda_k``.
 
@@ -703,6 +748,7 @@ class SpectralGaussianPrior:
             / (2.0 * s - 1.0)
         )
 
+    @_equation("EQ-INV-FS-006")
     def pointwise_variance(
         self, points: Sequence[float], modes: int | None = None
     ) -> Vector:
@@ -733,6 +779,8 @@ class SpectralGaussianPrior:
             for row in basis._matrix(points)
         )
 
+    @_equation("EQ-INV-FS-006")
+    @_source("REF-STUART-2010", where=None, relation="background")
     def sample(
         self,
         count: int,
@@ -815,6 +863,7 @@ class CredibleBands:
     scaling_factor_interval: tuple[float, float]
 
 
+@_equation("EQ-INV-FS-007")
 def _quantile(sorted_values: Sequence[float], p: float) -> float:
     """Return the type-7 (linear interpolation) quantile.
 
@@ -836,6 +885,8 @@ def _quantile(sorted_values: Sequence[float], p: float) -> float:
     return sorted_values[low] * (1.0 - frac) + sorted_values[high] * frac
 
 
+@_equation("EQ-INV-FS-007")
+@_source("REF-STUART-2010", where=None, relation="background")
 def credible_bands(samples: Sequence[Sequence[float]], level: float) -> CredibleBands:
     """Compute pointwise and simultaneous empirical bands from field samples.
 

@@ -52,6 +52,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -65,6 +67,7 @@ _SHRINKAGE_MEAN = 0.5
 _MAXIMUM_THRESHOLD = 0.7
 
 
+@_equation("EQ-INF-PSIS-003")
 def _log_sum_exp(values: Sequence[float]) -> float:
     """Return ``log sum_i exp(v_i)`` without overflow.
 
@@ -103,6 +106,8 @@ class GeneralizedParetoFit:
     count: int
     regularized: bool
 
+    @_equation("EQ-INF-PSIS-001")
+    @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``F^-1(p) = sigma ((1 - p)^(-k) - 1) / k``.
 
@@ -132,6 +137,8 @@ class GeneralizedParetoFit:
         return self.scale * math.expm1(-self.shape * log_survival) / self.shape
 
 
+@_equation("EQ-INF-PSIS-002")
+@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
 def fit_generalized_pareto(
     exceedances: Sequence[float], *, regularize: bool = True
 ) -> GeneralizedParetoFit:
@@ -225,6 +232,8 @@ def fit_generalized_pareto(
     return GeneralizedParetoFit(shape, scale, count, regularize)
 
 
+@_equation("EQ-INF-PSIS-001")
+@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
 def psis_tail_size(sample_size: int) -> int:
     """Return the PSIS tail size ``M = ceil(min(S / 5, 3 sqrt(S)))``.
 
@@ -256,6 +265,8 @@ def psis_tail_size(sample_size: int) -> int:
     return int(math.ceil(min(size / 5.0, 3.0 * math.sqrt(size))))
 
 
+@_equation("EQ-INF-PSIS-003")
+@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
 def pareto_k_threshold(sample_size: int) -> float:
     """Return the reliability threshold ``min(1 - 1 / log10(S), 0.7)``.
 
@@ -345,6 +356,7 @@ class PSISResult:
     effective_sample_size: float
 
     @property
+    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
     def sample_size(self) -> int:
         """Return the number of draws ``S``.
 
@@ -355,6 +367,8 @@ class PSISResult:
         return len(self.log_weights)
 
     @property
+    @_equation("EQ-INF-PSIS-001")
+    @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
     def weights(self) -> tuple[float, ...]:
         """Return the normalized smoothed weights ``w~_s`` (they sum to one).
 
@@ -365,6 +379,8 @@ class PSISResult:
         return tuple(math.exp(value) for value in self.log_weights)
 
     @property
+    @_equation("EQ-INF-PSIS-003")
+    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
     def reliable(self) -> bool:
         """Return whether ``k-hat`` is below the sample-size threshold.
 
@@ -374,6 +390,8 @@ class PSISResult:
         """
         return self.pareto_k < self.threshold
 
+    @_equation("EQ-INF-PSIS-003")
+    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
     def expectation(self, values: Sequence[float]) -> ImportanceEstimate:
         """Return the self-normalized estimate ``sum_s w~_s h_s``.
 
@@ -412,6 +430,9 @@ class PSISResult:
         )
 
 
+@_equation("EQ-INF-PSIS-001")
+@_equation("EQ-INF-PSIS-003")
+@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
 def pareto_smooth(log_ratios: Sequence[float]) -> PSISResult:
     """Pareto-smooth importance ratios given on the log scale.
 
@@ -481,6 +502,9 @@ def pareto_smooth(log_ratios: Sequence[float]) -> PSISResult:
     return PSISResult(normalized, pareto_k, scale, tail_size, threshold, smoothed, ess)
 
 
+@_equation("EQ-INF-PSIS-001")
+@_equation("EQ-INF-PSIS-003")
+@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
 def psis_expectation(
     log_ratios: Sequence[float], values: Sequence[float]
 ) -> ImportanceEstimate:
@@ -551,6 +575,8 @@ class PSISLOOResult:
     draws: int
 
     @property
+    @_equation("EQ-INF-PSIS-003")
+    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
     def reliable(self) -> bool:
         """Return whether no observation was flagged.
 
@@ -561,6 +587,7 @@ class PSISLOOResult:
         return not self.flagged
 
     @property
+    @_source("REF-VEHTARI-GELMAN-GABRY-2017", where=None, relation="background")
     def observations(self) -> int:
         """Return the number of observations ``n``.
 
@@ -571,6 +598,8 @@ class PSISLOOResult:
         return len(self.pointwise_elpd)
 
 
+@_equation("EQ-INF-PSIS-004")
+@_source("REF-VEHTARI-GELMAN-GABRY-2017", where=None, relation="background")
 def _total_standard_error(values: Sequence[float]) -> float:
     """Return ``sqrt(n Var_i(v_i))`` with the ``n - 1`` variance divisor.
 
@@ -586,6 +615,9 @@ def _total_standard_error(values: Sequence[float]) -> float:
     return math.sqrt(count * variance)
 
 
+@_equation("EQ-INF-PSIS-004")
+@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+@_source("REF-VEHTARI-GELMAN-GABRY-2017", where=None, relation="background")
 def psis_loo(log_likelihood: Sequence[Sequence[float]]) -> PSISLOOResult:
     """Estimate leave-one-out predictive accuracy from posterior draws by PSIS.
 

@@ -33,6 +33,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.comparison.meta_heterogeneity import (
     _checked,
@@ -88,6 +90,7 @@ class HsEbEstimate:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-040")
 def _trace_p_terms(v: Sequence[float]) -> tuple[float, float, float]:
     """Return ``S1``, ``tr P`` and ``tr P^2`` at the weights ``1 / v_i``.
 
@@ -110,6 +113,8 @@ def _trace_p_terms(v: Sequence[float]) -> tuple[float, float, float]:
     return s1, s1 - s2 / s1, s2 - 2.0 * s3 / s1 + (s2 / s1) ** 2
 
 
+@_equation("EQ-MEAS-INT-040")
+@_source("REF-METAFOR-SOURCE-5-2-1", where=None, relation="background")
 def _empirical_bayes(
     y: Sequence[float],
     v: Sequence[float],
@@ -155,6 +160,19 @@ def _empirical_bayes(
     return tau2, iterations
 
 
+@_equation("EQ-MEAS-INT-040")
+@_source("REF-METAFOR-SOURCE-5-2-1", where=None, relation="background")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Sections 2.4 and 3.3, Amount of heterogeneity",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies Hunter-Schmidt and empirical Bayes as available choices. "
+        "The calculation and standard-error formulas are not derived in those "
+        "sections."
+    ),
+)
 def tau2_hs_eb(
     effects: Sequence[float],
     variances: Sequence[float],
@@ -280,6 +298,19 @@ class ProfileLikelihoodInterval:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-030")
+@_equation("EQ-MEAS-INT-041")
+@_source(
+    "REF-VIECHTBAUER-2010",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "The article's heterogeneity interval is referred to Viechtbauer "
+        "(2007a), and its likelihood-ratio discussion concerns the null test. "
+        "No implemented profile-drop interval was located."
+    ),
+)
 def tau2_profile_likelihood_interval(
     effects: Sequence[float],
     variances: Sequence[float],

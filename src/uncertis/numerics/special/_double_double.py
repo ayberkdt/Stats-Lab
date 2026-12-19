@@ -24,6 +24,9 @@ import math
 from decimal import Context, Decimal
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 DoubleDouble = tuple[float, float]
 
 #: ``log sqrt(2 pi)`` split into a float and its rounding error.
@@ -59,6 +62,9 @@ _STIRLING_COEFFICIENTS = (
 _log_table: dict[int, DoubleDouble] = {}
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-HIGHAM-2002", where="Section 4.3", relation="background")
 def two_sum(a: float, b: float) -> DoubleDouble:
     """Return ``(s, e)`` with ``s = fl(a + b)`` and ``s + e = a + b`` exactly.
 
@@ -81,6 +87,8 @@ def two_sum(a: float, b: float) -> DoubleDouble:
     return total, (a - (total - virtual)) + (b - virtual)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def _fast_two_sum(a: float, b: float) -> DoubleDouble:
     """Return the exact sum ``a + b`` as ``(s, e)`` when ``|a| >= |b|``.
 
@@ -102,6 +110,8 @@ def _fast_two_sum(a: float, b: float) -> DoubleDouble:
     return total, b - (total - a)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def two_product(a: float, b: float) -> DoubleDouble:
     """Return ``(p, e)`` with ``p = fl(a b)`` and ``p + e = a b`` exactly.
 
@@ -143,6 +153,8 @@ def two_product(a: float, b: float) -> DoubleDouble:
     return product, error
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def dd_add(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double sum ``x + y``.
 
@@ -168,6 +180,8 @@ def dd_add(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     return head, error - (head - total)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def dd_mul(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double product ``x y``.
 
@@ -191,6 +205,8 @@ def dd_mul(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     return head, error - (head - product)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def dd_div(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double quotient ``x / y`` by one correction step.
 
@@ -215,6 +231,15 @@ def dd_div(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     return head, correction - (head - first)
 
 
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def dd_exp(x: DoubleDouble) -> float:
     """Return ``exp(hi + lo)`` rounded to a float.
 
@@ -238,6 +263,14 @@ def dd_exp(x: DoubleDouble) -> float:
     return math.exp(x[0]) * (1.0 + x[1])
 
 
+@_equation("EQ-NUM-DD-002")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Context, decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _table_log(index: int) -> DoubleDouble:
     """Return ``log(index/64)`` as a double-double, computed once in decimal.
 
@@ -264,6 +297,9 @@ def _table_log(index: int) -> DoubleDouble:
     return cached
 
 
+@_equation("EQ-NUM-DD-002")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF-ELEMENTARY", where="Section 4.24", relation="background")
 def dd_log(x: DoubleDouble) -> DoubleDouble:
     """Return ``log x`` for a positive finite double-double ``x``.
 
@@ -316,6 +352,10 @@ def dd_log(x: DoubleDouble) -> DoubleDouble:
     return _fast_two_sum(second, trailing)
 
 
+@_equation("EQ-NUM-DD-002")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
 def dd_log1pmx(t: DoubleDouble) -> DoubleDouble:
     """Return ``log(1 + t) - t`` for a double-double ``|t| <= 1/2``.
 
@@ -355,6 +395,8 @@ def dd_log1pmx(t: DoubleDouble) -> DoubleDouble:
     return dd_add((-linear[0], -linear[1]), (cubic[0], cubic[1] + rest))
 
 
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def stirling_error_float(a: float) -> float:
     """Return ``lgamma(a) - (a - 1/2) log a + a - log sqrt(2 pi)`` for ``a >= 15``.
 
@@ -379,6 +421,10 @@ def stirling_error_float(a: float) -> float:
     return total / a
 
 
+@_equation("EQ-NUM-DD-002")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Sections 5.5 and 5.11", relation="background")
 def dd_stirling_error(a: DoubleDouble) -> DoubleDouble:
     """Return ``sigma(a) = lgamma(a) - (a - 1/2) log a + a - log sqrt(2 pi)``.
 
@@ -420,6 +466,10 @@ def dd_stirling_error(a: DoubleDouble) -> DoubleDouble:
 
 
 @lru_cache(maxsize=4096)
+@_equation("EQ-NUM-DD-002")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
 def half_log_minus_stirling(a: DoubleDouble) -> DoubleDouble:
     """Return ``log(a)/2 - sigma(a)``, the shape term of the Stirling prefactors.
 
@@ -447,6 +497,10 @@ def half_log_minus_stirling(a: DoubleDouble) -> DoubleDouble:
     )
 
 
+@_equation("EQ-NUM-DD-002")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
 def dd_scaled_log_ratio(a: float, numerator: DoubleDouble) -> DoubleDouble:
     """Return ``a [log(1 + t) - t]`` with ``1 + t = numerator / a``.
 
@@ -476,6 +530,9 @@ def dd_scaled_log_ratio(a: float, numerator: DoubleDouble) -> DoubleDouble:
     return dd_mul(shape, dd_add(logarithm, (-t[0], -t[1])))
 
 
+@_equation("EQ-NUM-DD-003")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.10", relation="background")
 def erfc_double_double(w: DoubleDouble) -> float:
     """Return ``erfc(hi + lo)`` from ``math.erfc(hi)`` and a first-order correction.
 

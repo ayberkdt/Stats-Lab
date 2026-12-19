@@ -48,6 +48,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._scalar import logistic as _expit
@@ -106,6 +107,7 @@ class InformativeDropout:
     arm_shift: float = 0.0
     current_slope: float = 0.0
 
+    @_equation("EQ-MEAS-PLAN-080")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -122,6 +124,7 @@ class InformativeDropout:
         require_finite_real(self.current_slope, name="current_slope")
 
     @property
+    @_equation("EQ-MEAS-PLAN-080")
     def informative(self) -> bool:
         """Return whether the loss depends on the current unobserved response.
 
@@ -134,6 +137,7 @@ class InformativeDropout:
         """
         return self.current_slope != 0.0
 
+    @_equation("EQ-MEAS-PLAN-080")
     def probability(
         self, last_response: float, current_response: float, arm: int
     ) -> float:
@@ -159,6 +163,7 @@ class InformativeDropout:
         z += self.arm_shift * arm
         return _expit(z)
 
+    @_equation("EQ-MEAS-PLAN-080")
     def as_mar(self) -> MarDropout:
         """Return the equal missing-at-random rule.
 
@@ -178,6 +183,7 @@ class InformativeDropout:
         return MarDropout(self.intercept, self.slope, self.arm_shift)
 
 
+@_equation("EQ-MEAS-PLAN-080")
 def _order(value: int) -> int:
     """Return a Gauss-Hermite order between 2 and 80.
 
@@ -200,6 +206,7 @@ def _order(value: int) -> int:
     return order
 
 
+@_equation("EQ-MEAS-PLAN-080")
 def observation_probabilities(
     planned_visits: int,
     arm: int,
@@ -297,6 +304,7 @@ class RetainedSize:
     planned: int
 
 
+@_equation("EQ-MEAS-PLAN-080")
 def expected_retained_size(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -387,6 +395,7 @@ class InformativeDropoutRun:
     rule: InformativeDropout | None
 
 
+@_equation("EQ-MEAS-PLAN-080")
 def _draw_informative_dataset(
     rng: random.Random,
     control: Sequence[int],
@@ -455,6 +464,9 @@ def _draw_informative_dataset(
     return clusters, rows, y
 
 
+@_equation("EQ-MEAS-PLAN-010")
+@_equation("EQ-MEAS-PLAN-073")
+@_equation("EQ-MEAS-PLAN-081")
 def simulate_informative_dropout_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -566,6 +578,7 @@ def simulate_informative_dropout_power(
     )
 
 
+@_equation("EQ-MEAS-PLAN-010")
 def _mean_mcse(values: Sequence[float], mean: float) -> float:
     """Return the standard error of the mean of ``values``.
 

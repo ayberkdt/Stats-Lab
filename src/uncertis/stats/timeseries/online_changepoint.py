@@ -66,6 +66,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from numbers import Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_finite_real,
@@ -77,6 +79,7 @@ _State = tuple[float, ...]
 _LOG_2PI = math.log(2.0 * math.pi)
 
 
+@_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
 def _positive(value: object, *, name: str) -> float:
     """Validate a strictly positive finite real.
 
@@ -101,6 +104,7 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-TS-BOCPD-001")
 def _log_sum_exp(values: list[float]) -> float:
     """Return ``log sum_i exp(v_i)`` without overflow.
 
@@ -156,6 +160,7 @@ class NormalInverseGammaPrior:
     shape: float = 1.0
     scale: float = 1.0
 
+    @_source("REF-MURPHY-2007", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -176,6 +181,8 @@ class NormalInverseGammaPrior:
         object.__setattr__(self, "shape", _positive(self.shape, name="shape"))
         object.__setattr__(self, "scale", _positive(self.scale, name="scale"))
 
+    @_equation("EQ-TS-BOCPD-002")
+    @_source("REF-MURPHY-2007", where=None, relation="background")
     def log_predictive(self, value: float) -> float:
         """Return the log prior predictive density of one observation.
 
@@ -196,6 +203,8 @@ class NormalInverseGammaPrior:
         point = require_finite_real(value, name="value")
         return _gaussian_log_predictive(self._state(), point)
 
+    @_equation("EQ-TS-BOCPD-002")
+    @_source("REF-MURPHY-2007", where=None, relation="background")
     def log_marginal_likelihood(self, values: Iterable[float]) -> float:
         """Return the closed-form log evidence of one segment.
 
@@ -246,6 +255,7 @@ class NormalInverseGammaPrior:
             - 0.5 * n * _LOG_2PI
         )
 
+    @_equation("EQ-TS-BOCPD-002")
     def _state(self) -> _State:
         """Return ``(m, kappa, alpha, beta)`` of the prior.
 
@@ -283,6 +293,7 @@ class GammaPoissonPrior:
     shape: float = 1.0
     rate: float = 1.0
 
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -297,6 +308,8 @@ class GammaPoissonPrior:
         object.__setattr__(self, "shape", _positive(self.shape, name="shape"))
         object.__setattr__(self, "rate", _positive(self.rate, name="rate"))
 
+    @_equation("EQ-TS-BOCPD-003")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def log_predictive(self, value: float) -> float:
         """Return the log prior predictive probability of one count.
 
@@ -319,6 +332,8 @@ class GammaPoissonPrior:
         """
         return _poisson_log_predictive(self._state(), _count(value, name="value"))
 
+    @_equation("EQ-TS-BOCPD-003")
+    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
     def log_marginal_likelihood(self, values: Iterable[float]) -> float:
         """Return the closed-form log evidence of one segment of counts.
 
@@ -357,6 +372,7 @@ class GammaPoissonPrior:
             - math.fsum(math.lgamma(value + 1.0) for value in sample)
         )
 
+    @_equation("EQ-TS-BOCPD-003")
     def _state(self) -> _State:
         """Return ``(a, b)`` of the prior.
 
@@ -367,6 +383,7 @@ class GammaPoissonPrior:
         return (self.shape, self.rate)
 
 
+@_equation("EQ-TS-BOCPD-003")
 def _count(value: object, *, name: str) -> float:
     """Validate a non-negative integer count given as int or integral float.
 
@@ -393,6 +410,8 @@ def _count(value: object, *, name: str) -> float:
     return number
 
 
+@_equation("EQ-TS-BOCPD-002")
+@_source("REF-MURPHY-2007", where=None, relation="background")
 def _gaussian_log_predictive(state: _State, value: float) -> float:
     """Return the Student-t log predictive for a normal-inverse-gamma state.
 
@@ -419,6 +438,8 @@ def _gaussian_log_predictive(state: _State, value: float) -> float:
     )
 
 
+@_equation("EQ-TS-BOCPD-002")
+@_source("REF-MURPHY-2007", where=None, relation="background")
 def _gaussian_update(state: _State, value: float) -> _State:
     """Return the normal-inverse-gamma state after one more observation.
 
@@ -443,6 +464,8 @@ def _gaussian_update(state: _State, value: float) -> _State:
     )
 
 
+@_equation("EQ-TS-BOCPD-003")
+@_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
 def _poisson_log_predictive(state: _State, value: float) -> float:
     """Return the negative-binomial log predictive for a Gamma state.
 
@@ -468,6 +491,8 @@ def _poisson_log_predictive(state: _State, value: float) -> float:
     )
 
 
+@_equation("EQ-TS-BOCPD-003")
+@_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
 def _poisson_update(state: _State, value: float) -> _State:
     """Return the Gamma state after one more count.
 
@@ -529,6 +554,7 @@ class OnlineChangePointResult:
     predictive_evaluations: int
 
     @property
+    @_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
     def size(self) -> int:
         """Return the number of observations ``T``.
 
@@ -538,6 +564,8 @@ class OnlineChangePointResult:
         """
         return len(self.run_length_posterior)
 
+    @_equation("EQ-TS-BOCPD-001")
+    @_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
     def run_length_probability(self, time: int, run_length: int) -> float:
         """Return ``P(r_t = k | x_0..x_t)``.
 
@@ -568,6 +596,8 @@ class OnlineChangePointResult:
         row = self.run_length_posterior[index]
         return row[length] if length < len(row) else 0.0
 
+    @_equation("EQ-TS-BOCPD-001")
+    @_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
     def segment_start_probability(self, delay: int = 1) -> Vector:
         """Return the probability that a segment starts at each index.
 
@@ -612,6 +642,8 @@ class OnlineChangePointResult:
             values.append(row[lag] if lag < len(row) else 0.0)
         return tuple(values)
 
+    @_equation("EQ-TS-BOCPD-001")
+    @_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
     def map_change_points(self) -> tuple[int, ...]:
         """Return segment starts implied by drops of the MAP run length.
 
@@ -641,6 +673,22 @@ class OnlineChangePointResult:
         return tuple(sorted(starts))
 
 
+@_equation("EQ-TS-BOCPD-001")
+@_equation("EQ-TS-BOCPD-002")
+@_equation("EQ-TS-BOCPD-003")
+@_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The normal conjugate analyses do not substantiate the run-length "
+        "transition, reset hazard and predictive mixture recursion implemented "
+        "here."
+    ),
+)
+@_source("REF-MURPHY-2007", where=None, relation="background")
 def bayesian_online_changepoint(
     series: Iterable[float],
     *,

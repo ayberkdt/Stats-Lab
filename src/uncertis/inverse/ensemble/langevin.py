@@ -37,6 +37,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -133,6 +135,7 @@ class InteractingLangevinResult:
     seed: int
 
     @property
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def ensemble_size(self) -> int:
         """Return the number of ensemble members ``J``.
 
@@ -143,6 +146,8 @@ class InteractingLangevinResult:
         return len(self.ensemble)
 
     @property
+    @_equation("EQ-INV-ALDI-003")
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def sampling_time(self) -> float:
         """Return the integrated time ``sum_n h_n`` of the averaged ensembles.
 
@@ -156,6 +161,8 @@ class InteractingLangevinResult:
         """
         return math.fsum(self.step_history[self.burn_in :])
 
+    @_equation("EQ-INV-ALDI-003")
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return the time-averaged posterior mean of ``theta`` keyed by name.
 
@@ -173,6 +180,8 @@ class InteractingLangevinResult:
             dict(zip(self.parameter_names, self.posterior_mean, strict=True))
         )
 
+    @_equation("EQ-INV-ALDI-003")
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the pooled time-averaged covariance of ``theta``.
 
@@ -188,6 +197,7 @@ class InteractingLangevinResult:
         """
         return self.posterior_covariance
 
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return the final members keyed by parameter name.
 
@@ -207,6 +217,7 @@ class InteractingLangevinResult:
             for member in self.ensemble
         )
 
+    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
     def summary(self) -> str:
         """Return a one-paragraph description of the run.
 
@@ -245,6 +256,12 @@ class InteractingLangevinResult:
         return text
 
 
+@_equation("EQ-INV-ALDI-001")
+@_equation("EQ-INV-ALDI-002")
+@_equation("EQ-INV-ALDI-003")
+@_equation("EQ-INV-ALDI-004")
+@_source("REF-GARBUNO-INIGO-ETAL-2020", where=None, relation="background")
+@_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
 def interacting_langevin_sampler(
     problem: CalibrationProblem,
     *,
@@ -502,6 +519,7 @@ def interacting_langevin_sampler(
 class _WeightedMoments:
     """Accumulate step-weighted first and second moments of ensembles."""
 
+    @_equation("EQ-INV-ALDI-003")
     def __init__(self, dimension: int) -> None:
         """Start empty accumulators for vectors of length ``dimension``.
 
@@ -514,6 +532,7 @@ class _WeightedMoments:
         self._centers: list[Vector] = []
         self._seconds: list[list[float]] = []
 
+    @_equation("EQ-INV-ALDI-003")
     def add(self, members: Sequence[Vector], center: Vector, weight: float) -> None:
         """Record one ensemble with time weight ``weight``.
 
@@ -533,6 +552,7 @@ class _WeightedMoments:
             ]
         )
 
+    @_equation("EQ-INV-ALDI-003")
     def mean(self) -> Vector:
         """Return ``sum_n h_n m_n / sum_n h_n``.
 
@@ -550,6 +570,7 @@ class _WeightedMoments:
             for k in range(self._dimension)
         )
 
+    @_equation("EQ-INV-ALDI-003")
     def covariance(self) -> Matrix:
         """Return the pooled second moment about the weighted mean.
 
@@ -577,6 +598,8 @@ class _WeightedMoments:
                 position += 1
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-INV-ALDI-003")
+    @_equation("EQ-MC-SE-001")
     def standard_error(self) -> Vector:
         """Return the batch-means standard error of the weighted mean.
 
@@ -610,6 +633,7 @@ class _WeightedMoments:
         return tuple(errors)
 
 
+@_equation("EQ-INV-ALDI-001")
 def _second_moment(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix:
     """Return ``sum_k left_k right_k' / J`` for ensemble deviations.
 
@@ -627,6 +651,10 @@ def _second_moment(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix:
     )
 
 
+@_equation("EQ-INV-ALDI-001")
+@_equation("EQ-INV-ALDI-002")
+@_equation("EQ-INV-ALDI-003")
+@_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
 def _langevin_step(
     members: Sequence[Vector],
     deviations_u: Sequence[Vector],

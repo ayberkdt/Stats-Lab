@@ -68,6 +68,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg.krylov import _dot, _gaussian_vector, _orthonormal_columns
@@ -137,6 +139,7 @@ class DeflatedTraceEstimate:
     counts: OperatorCounts
 
 
+@_equation("EQ-LINALG-KRY-013")
 def _project_out(basis: list[list[float]], vector: list[float]) -> list[float]:
     """Return ``(I - QQ') vector`` for orthonormal columns ``basis``.
 
@@ -155,6 +158,10 @@ def _project_out(basis: list[list[float]], vector: list[float]) -> list[float]:
     return result
 
 
+@_equation("EQ-LINALG-KRY-003")
+@_equation("EQ-LINALG-KRY-013")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def deflated_hutchinson_trace(
     operator: LinearOperator,
     *,

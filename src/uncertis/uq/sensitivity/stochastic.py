@@ -32,6 +32,8 @@ import statistics
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -76,6 +78,8 @@ class StochasticSobolResult:
     evaluations: int
 
     @property
+    @_equation("EQ-SENS-ANOVA-001")
+    @_source("REF-SOBOL-1993", where=None, relation="background")
     def unexplained_mean_variance(self) -> float:
         """Return ``1 - sum(first_order)``, the interaction share of ``Var(m)``.
 
@@ -86,6 +90,7 @@ class StochasticSobolResult:
         return 1.0 - math.fsum(self.first_order)
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _design(
     rows: Iterable[Sequence[object]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -107,6 +112,8 @@ def _design(
     return matrix
 
 
+@_equation("EQ-SENS-STOCH-002")
+@_source("REF-IOOSS-RIBATET-MARREL-2009", where="Section 3.2", relation="background")
 def _replicate(
     model: StochasticModel,
     point: tuple[float, ...],
@@ -141,6 +148,29 @@ def _replicate(
     return statistics.fmean(outputs), statistics.variance(outputs)
 
 
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-STOCH-001")
+@_equation("EQ-SENS-STOCH-002")
+@_equation("EQ-SENS-STOCH-003")
+@_equation("EQ-SENS-TOTAL-001")
+@_source(
+    "REF-IOOSS-RIBATET-MARREL-2009",
+    where="Equations 15, 20, and 21",
+    relation="background",
+)
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-MARREL-ETAL-2012", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, matrices A, B and AB; Table 2(b) and (f)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying pick-freeze design and deterministic estimators. "
+        "Within-input replication and stochastic variance-component estimates "
+        "require additional sources."
+    ),
+)
 def stochastic_sobol_indices(
     model: StochasticModel,
     sample_a: Iterable[Sequence[object]],

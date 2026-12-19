@@ -99,6 +99,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -136,6 +137,7 @@ _MIN_SIZE = 0.01
 _DEFAULT_LEVELS = (0.1, 0.25, 0.5, 0.75, 0.9)
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _model_name(value: str) -> str:
     """Validate the model name.
 
@@ -157,6 +159,7 @@ def _model_name(value: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def _gamma_inputs(waits: Sequence[float], shape: float) -> tuple[list[float], float]:
     """Validate gamma readings and the known shape.
 
@@ -183,6 +186,7 @@ def _gamma_inputs(waits: Sequence[float], shape: float) -> tuple[list[float], fl
     return times, k
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def _nb_inputs(counts: Sequence[float], size: float) -> tuple[list[int], float]:
     """Validate negative binomial counts and the known size.
 
@@ -205,6 +209,7 @@ def _nb_inputs(counts: Sequence[float], size: float) -> tuple[list[int], float]:
     return events, _positive(size, "size")
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def _gamma_numerator(
     times: Sequence[float], shape: float, a: float, b: float, kind: str
 ) -> list[float]:
@@ -227,6 +232,7 @@ def _gamma_numerator(
     return _log_numerator_core(_shape_counts(shape, len(times)), times, a, b, kind)[0]
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def _shape_counts(shape: float, n: int) -> Sequence[int]:
     """Return the shape repeated as the event count of each reading.
 
@@ -248,6 +254,7 @@ def _shape_counts(shape: float, n: int) -> Sequence[int]:
     return cast("Sequence[int]", [shape] * n)
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def _gamma_log_null_max(
     k_total: float, t_total: float, null: float, side: str
 ) -> float:
@@ -277,6 +284,7 @@ def _gamma_log_null_max(
     return _xlogy(k_total, q) - q * t_total
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def gamma_rate_log_numerator(
     waiting_times: Sequence[float],
     *,
@@ -318,6 +326,7 @@ def gamma_rate_log_numerator(
     return tuple(_gamma_numerator(times, k, a, b, _numerator_kind(numerator)))
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def gamma_rate_log_e_process(
     waiting_times: Sequence[float],
     null_rate: float,
@@ -377,6 +386,7 @@ def gamma_rate_log_e_process(
     )
 
 
+@_equation("EQ-MEAS-PLAN-120")
 def gamma_rate_e_process(
     waiting_times: Sequence[float],
     *,
@@ -427,6 +437,8 @@ def gamma_rate_e_process(
     return _process(logs, null_rate, side, level)
 
 
+@_equation("EQ-MEAS-PLAN-120")
+@_equation("EQ-MEAS-PLAN-121")
 def _finite_logs(values: Sequence[float]) -> tuple[float, ...]:
     """Return the log e-values after checking that they are finite.
 
@@ -449,6 +461,7 @@ def _finite_logs(values: Sequence[float]) -> tuple[float, ...]:
     return tuple(values)
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def _log_beta(x: float, y: float) -> float:
     """Return the log Beta function.
 
@@ -466,6 +479,7 @@ def _log_beta(x: float, y: float) -> float:
     return math.lgamma(x) + math.lgamma(y) - math.lgamma(x + y)
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def _nb_numerator(
     counts: Sequence[int], size: float, a: float, b: float, kind: str
 ) -> tuple[list[float], list[int]]:
@@ -511,6 +525,7 @@ def _nb_numerator(
     return out, sums
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def _nb_prior(a: float, b: float) -> tuple[float, float]:
     """Validate the Beta prior of the success probability.
 
@@ -531,6 +546,7 @@ def _nb_prior(a: float, b: float) -> tuple[float, float]:
     return _positive(a, "prior_a"), _positive(b, "prior_b")
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def _nb_log_null_max(
     n: int, total: int, size: float, mu0: float, alternative: str
 ) -> float:
@@ -569,6 +585,7 @@ def _nb_log_null_max(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def negative_binomial_log_numerator(
     counts: Sequence[float],
     *,
@@ -610,6 +627,7 @@ def negative_binomial_log_numerator(
     return tuple(_nb_numerator(events, r, a, b, _numerator_kind(numerator))[0])
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def negative_binomial_log_e_process(
     counts: Sequence[float],
     null_mean: float,
@@ -662,6 +680,7 @@ def negative_binomial_log_e_process(
     )
 
 
+@_equation("EQ-MEAS-PLAN-121")
 def negative_binomial_e_process(
     counts: Sequence[float],
     *,
@@ -766,6 +785,7 @@ class GammaNbStudy:
     stop_quantiles: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _checked_replications(value: int) -> int:
     """Validate the number of replications.
 
@@ -788,6 +808,7 @@ def _checked_replications(value: int) -> int:
     return reps
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _checked_levels(levels: Sequence[float]) -> tuple[float, ...]:
     """Validate the shares for which stopping times are reported.
 
@@ -812,6 +833,7 @@ def _checked_levels(levels: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _checked_checkpoints(
     checkpoints: Sequence[int] | None, horizon: int
 ) -> tuple[int, ...]:
@@ -843,6 +865,7 @@ def _checked_checkpoints(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _nb_draw(rng: random.Random, size: float, q: float, log_p0: float) -> int:
     """Draw a negative binomial count by inversion of one uniform.
 
@@ -887,6 +910,7 @@ def _nb_draw(rng: random.Random, size: float, q: float, log_p0: float) -> int:
     return x
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _study_parameters(
     name: str, known: float, truth: float, null: float
 ) -> tuple[float, float, float]:
@@ -922,6 +946,8 @@ def _study_parameters(
     return k, lam, null_value
 
 
+@_equation("EQ-MEAS-PLAN-120")
+@_equation("EQ-MEAS-PLAN-121")
 def _record_log_e(
     name: str,
     x: Sequence[float],
@@ -970,6 +996,7 @@ def _record_log_e(
     )
 
 
+@_equation("EQ-MEAS-PLAN-122")
 def _stop_table(
     stops: Sequence[int | None],
     checkpoints: Sequence[int],
@@ -1000,6 +1027,9 @@ def _stop_table(
     return cumulative, tuple(quantiles)
 
 
+@_equation("EQ-MEAS-PLAN-120")
+@_equation("EQ-MEAS-PLAN-121")
+@_equation("EQ-MEAS-PLAN-122")
 def simulate_gamma_nb_study(
     model: str,
     known: float,

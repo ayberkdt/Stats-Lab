@@ -93,6 +93,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, solve_lower
@@ -136,6 +138,7 @@ class LogNormalPrior:
     mean: float
     sd: float
 
+    @_equation("EQ-VAL-KOHEM-004")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -150,6 +153,7 @@ class LogNormalPrior:
         if require_finite_real(self.sd, name="sd") <= 0.0:
             raise ValueError("sd must be positive")
 
+    @_equation("EQ-VAL-KOHEM-004")
     def log_density(self, log_value: float) -> float:
         """Return the normal log density of the logarithm.
 
@@ -211,6 +215,7 @@ class KOHResult:
     log_evidence: float
     mcmc: MCMCResult | None
 
+    @_equation("EQ-VAL-KOHEM-004")
     def column(self, name_or_index: str | int) -> Vector:
         """Return the draws of one coordinate.
 
@@ -237,6 +242,7 @@ class KOHResult:
                 raise ValueError("coordinate index out of range")
         return tuple(sample[index] for sample in self.samples)
 
+    @_equation("EQ-VAL-KOHEM-004")
     def mean(self) -> Vector:
         """Return the posterior mean of every coordinate.
 
@@ -253,6 +259,7 @@ class KOHResult:
             for k in range(len(self.names))
         )
 
+    @_equation("EQ-VAL-KOHEM-004")
     def sd(self) -> Vector:
         """Return the posterior standard deviation of every coordinate.
 
@@ -273,6 +280,7 @@ class KOHResult:
             for k in range(len(self.names))
         )
 
+    @_equation("EQ-VAL-KOHEM-004")
     def theta_interval(self, index: int, level: float = 0.95) -> tuple[float, float]:
         """Return the central credible interval of one ``theta`` coordinate.
 
@@ -345,6 +353,7 @@ class KOHPrediction:
     draws: int
     includes_noise: bool
 
+    @_equation("EQ-VAL-KOHEM-006")
     def component_sum(self) -> Vector:
         """Return the sum of the five variance parts per control input.
 
@@ -416,6 +425,7 @@ class IdentifiabilityReport:
     truth_z_without: Vector
 
 
+@_equation("EQ-VAL-KOHEM-004")
 def _empirical_quantile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the linearly interpolated quantile of sorted values.
 
@@ -437,6 +447,7 @@ def _empirical_quantile(sorted_values: Sequence[float], probability: float) -> f
     return sorted_values[low] + fraction * (sorted_values[high] - sorted_values[low])
 
 
+@_equation("EQ-VAL-KOHEM-007")
 def _correlation_coefficient(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the Pearson correlation, ``nan`` if either input is constant.
 
@@ -464,6 +475,7 @@ def _correlation_coefficient(left: Sequence[float], right: Sequence[float]) -> f
     return sxy / math.sqrt(sxx * syy)
 
 
+@_equation("EQ-VAL-KOHEM-002")
 def _matrix_rows(rows: Sequence[Sequence[float]], name: str) -> tuple[Vector, ...]:
     """Validate a rectangular, finite, non-empty matrix of floats.
 
@@ -490,6 +502,7 @@ def _matrix_rows(rows: Sequence[Sequence[float]], name: str) -> tuple[Vector, ..
     return checked
 
 
+@_equation("EQ-VAL-KOHEM-006")
 def _mixture_cdf(
     value: float, means: Sequence[float], sds: Sequence[float], weight: float
 ) -> float:
@@ -517,6 +530,7 @@ def _mixture_cdf(
     return total * weight
 
 
+@_equation("EQ-VAL-KOHEM-006")
 def _mixture_quantile(
     probability: float, means: Sequence[float], sds: Sequence[float]
 ) -> float:
@@ -605,6 +619,10 @@ class KOHEmulatorCalibration:
 
     """
 
+    @_equation("EQ-VAL-KOHEM-001")
+    @_equation("EQ-VAL-KOHEM-002")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def __init__(
         self,
         simulator_controls: Sequence[Sequence[float]],
@@ -764,6 +782,7 @@ class KOHEmulatorCalibration:
         )
 
     @property
+    @_equation("EQ-VAL-KOHEM-004")
     def dimension(self) -> int:
         """Return the length of the parameter vector.
 
@@ -776,6 +795,7 @@ class KOHEmulatorCalibration:
         """
         return len(self.names)
 
+    @_equation("EQ-VAL-KOHEM-004")
     def unpack(self, phi: Sequence[float]) -> tuple[Vector, float, Vector, Vector]:
         """Split a parameter vector into its natural-scale parts.
 
@@ -817,6 +837,7 @@ class KOHEmulatorCalibration:
             variances = tuple(s * s for s in self._noise_known)
         return theta, sigma_delta, ells, variances
 
+    @_equation("EQ-VAL-KOHEM-004")
     def log_prior(self, phi: Sequence[float]) -> float:
         """Return the normalized log prior density of a parameter vector.
 
@@ -851,6 +872,7 @@ class KOHEmulatorCalibration:
             total += self.noise_prior.log_density(vector[cursor])
         return total
 
+    @_equation("EQ-VAL-KOHEM-002")
     def _theta_point(self, i: int, theta: Vector) -> Vector:
         """Return the joint emulator input ``(x_i, theta)``.
 
@@ -867,6 +889,7 @@ class KOHEmulatorCalibration:
         """
         return self._field_x[i] + theta
 
+    @_equation("EQ-VAL-KOHEM-001")
     def _eta(self, left: Sequence[float], right: Sequence[float]) -> float:
         """Return the emulator prior covariance ``k_eta``.
 
@@ -883,6 +906,7 @@ class KOHEmulatorCalibration:
         """
         return kernel_value(self._kernel, left, right, self._ells, self._signal)
 
+    @_equation("EQ-VAL-KOHEM-002")
     def _delta(
         self, left: Sequence[float], right: Sequence[float], sigma: float, ells: Vector
     ) -> float:
@@ -905,6 +929,7 @@ class KOHEmulatorCalibration:
             return 0.0
         return kernel_value(self.discrepancy_kernel, left, right, ells, sigma * sigma)
 
+    @_equation("EQ-VAL-KOHEM-003")
     def _emulator_part(self, theta: Vector) -> tuple[Vector, Matrix]:
         """Return ``mu`` and ``C - B' A^-1 B`` for one ``theta`` (cached).
 
@@ -950,6 +975,7 @@ class KOHEmulatorCalibration:
         self._cache = (theta, mean, base)
         return mean, base
 
+    @_equation("EQ-VAL-KOHEM-003")
     def _field_covariance(
         self, phi: Sequence[float]
     ) -> tuple[Vector, Matrix, Vector, Vector]:
@@ -976,6 +1002,19 @@ class KOHEmulatorCalibration:
             rows.append(row)
         return mean, tuple(tuple(row) for row in rows), theta, noise
 
+    @_equation("EQ-VAL-KOHEM-003")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.4, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eqs. (2.22) and (2.30)",
+        review="locator_checked",
+        relation="background",
+    )
     def log_conditional_likelihood(self, phi: Sequence[float]) -> float:
         """Return ``log p(y | z, theta, psi)`` [EQ-VAL-KOHEM-003].
 
@@ -1010,6 +1049,13 @@ class KOHEmulatorCalibration:
             self._count * _LOG_TWO_PI + log_det + math.fsum(v * v for v in white)
         )
 
+    @_equation("EQ-VAL-KOHEM-002")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.4, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
     def log_joint_likelihood(self, phi: Sequence[float]) -> float:
         """Return ``log p(z, y | theta, psi)``, the full joint log density.
 
@@ -1034,6 +1080,8 @@ class KOHEmulatorCalibration:
         """
         return self.simulator_log_likelihood + self.log_conditional_likelihood(phi)
 
+    @_equation("EQ-VAL-KOHEM-004")
+    @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
     def log_posterior(self, phi: Sequence[float]) -> float:
         """Return the unnormalized log posterior [EQ-VAL-KOHEM-004].
 
@@ -1060,6 +1108,7 @@ class KOHEmulatorCalibration:
             return -math.inf
         return prior + self.log_conditional_likelihood(phi)
 
+    @_equation("EQ-VAL-KOHEM-004")
     def _guarded(self, function: str, phi: Sequence[float]) -> float:
         """Evaluate a density, counting numerical failures as zero density.
 
@@ -1083,6 +1132,7 @@ class KOHEmulatorCalibration:
             self._failures += 1
             return -math.inf
 
+    @_equation("EQ-VAL-KOHEM-004")
     def _posterior_target(self, phi: Vector) -> float:
         """Sampler target: the log posterior with counted failures.
 
@@ -1098,6 +1148,7 @@ class KOHEmulatorCalibration:
         """
         return self._guarded("posterior", phi)
 
+    @_equation("EQ-VAL-KOHEM-004")
     def _likelihood_target(self, phi: Vector) -> float:
         """TMCMC target: the conditional log likelihood with counted failures.
 
@@ -1113,6 +1164,7 @@ class KOHEmulatorCalibration:
         """
         return self._guarded("likelihood", phi)
 
+    @_equation("EQ-VAL-KOHEM-004")
     def _prior_draw(self, rng: random.Random) -> Vector:
         """Draw one parameter vector from the prior.
 
@@ -1137,6 +1189,9 @@ class KOHEmulatorCalibration:
             draw.append(rng.gauss(self.noise_prior.mean, self.noise_prior.sd))
         return tuple(draw)
 
+    @_equation("EQ-VAL-KOHEM-004")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+    @_source("REF-NEAL-2003", where=None, relation="background")
     def sample(
         self,
         *,
@@ -1267,6 +1322,8 @@ class KOHEmulatorCalibration:
             mcmc=mcmc,
         )
 
+    @_equation("EQ-VAL-KOHEM-007")
+    @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
     def without_discrepancy(self) -> KOHEmulatorCalibration:
         """Return the same problem with ``delta = 0`` (no refit of the emulator).
 
@@ -1291,6 +1348,13 @@ class KOHEmulatorCalibration:
             emulator=self.emulator,
         )
 
+    @_equation("EQ-VAL-KOHEM-002")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.4, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+    )
     def joint_covariance(self, phi: Sequence[float]) -> Matrix:
         """Return the full ``(n + N) x (n + N)`` covariance of ``(z, y)``.
 
@@ -1333,6 +1397,15 @@ class KOHEmulatorCalibration:
                 rows[b][a] = value
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-VAL-KOHEM-005")
+    @_equation("EQ-VAL-KOHEM-006")
+    @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+    )
     def predict(
         self,
         result: KOHResult,
@@ -1490,6 +1563,8 @@ class KOHEmulatorCalibration:
             includes_noise=include_noise,
         )
 
+    @_equation("EQ-VAL-KOHEM-007")
+    @_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
     def identifiability(
         self,
         result: KOHResult,

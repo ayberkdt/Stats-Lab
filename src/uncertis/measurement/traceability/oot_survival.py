@@ -57,6 +57,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.distributions import Gamma
@@ -77,6 +79,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-TRC-022")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -121,6 +124,7 @@ class OotRecord:
     time: float
     out_of_tolerance: bool
 
+    @_equation("EQ-MEAS-TRC-022")
     def __post_init__(self) -> None:
         """Validate the time.
 
@@ -134,6 +138,7 @@ class OotRecord:
         object.__setattr__(self, "time", _positive(self.time, "time"))
 
 
+@_equation("EQ-MEAS-TRC-022")
 def _split(
     records: Sequence[OotRecord],
 ) -> tuple[list[float], list[bool]]:
@@ -160,6 +165,7 @@ def _split(
     )
 
 
+@_equation("EQ-MEAS-TRC-022")
 def _loglik(
     logs: Sequence[float], events: Sequence[bool], mu: float, beta: float
 ) -> float:
@@ -187,6 +193,7 @@ def _loglik(
     return total
 
 
+@_equation("EQ-MEAS-TRC-022")
 def weibull_loglikelihood(
     records: Sequence[OotRecord], eta: float, beta: float
 ) -> float:
@@ -241,6 +248,7 @@ class WeibullOotFit:
     n_censored: int
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-022")
     def survival(self, time: float) -> float:
         """Return the in-tolerance probability ``S(t) = exp(-(t/eta)^beta)``.
 
@@ -262,6 +270,7 @@ class WeibullOotFit:
             raise ValueError("time must be non-negative")
         return math.exp(-((t / self.eta) ** self.beta))
 
+    @_equation("EQ-MEAS-TRC-022")
     def mean_time(self) -> float:
         """Return the mean time to out-of-tolerance ``eta Gamma(1 + 1/beta)``.
 
@@ -275,6 +284,7 @@ class WeibullOotFit:
         return self.eta * math.gamma(1.0 + 1.0 / self.beta)
 
 
+@_equation("EQ-MEAS-TRC-022")
 def _information(
     logs: Sequence[float], events: Sequence[bool], mu: float, beta: float
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -314,6 +324,8 @@ def _information(
     return ((-h_mm, -h_mr), (-h_mr, -h_rr))
 
 
+@_equation("EQ-MEAS-TRC-022")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_weibull_oot(records: Sequence[OotRecord]) -> WeibullOotFit:
     """Fit a Weibull law to the time to out-of-tolerance by maximum likelihood.
 
@@ -424,6 +436,7 @@ class ExponentialOotFit:
     total_time: float
 
 
+@_equation("EQ-MEAS-TRC-022")
 def fit_exponential_oot(records: Sequence[OotRecord]) -> ExponentialOotFit:
     """Fit the shape-one Weibull (exponential) law in closed form.
 
@@ -482,6 +495,8 @@ class WeibullIntervalRecommendation:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-003")
+@_equation("EQ-MEAS-TRC-023")
 def weibull_interval(
     fit: WeibullOotFit,
     target: float,
@@ -569,6 +584,7 @@ class CostModel:
     calibration_cost: float
     oot_cost_rate: float
 
+    @_equation("EQ-MEAS-TRC-024")
     def __post_init__(self) -> None:
         """Validate the costs.
 
@@ -589,6 +605,7 @@ class CostModel:
         )
 
 
+@_equation("EQ-MEAS-TRC-024")
 def weibull_cost_rate(
     interval: float, eta: float, beta: float, cost: CostModel
 ) -> float:
@@ -651,6 +668,8 @@ class CostOptimalInterval:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-003")
+@_equation("EQ-MEAS-TRC-024")
 def cost_optimal_interval(
     eta: float,
     beta: float,

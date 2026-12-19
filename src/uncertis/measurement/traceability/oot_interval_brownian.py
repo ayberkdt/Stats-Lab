@@ -72,6 +72,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_survival import (
@@ -96,6 +98,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-TRC-030")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -119,6 +122,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-033")
 def _unit(value: float, name: str) -> float:
     """Validate a number strictly between 0 and 1.
 
@@ -169,6 +173,7 @@ class IntervalOotRecord:
     lower: float
     upper: float
 
+    @_equation("EQ-MEAS-TRC-030")
     def __post_init__(self) -> None:
         """Validate the bounds.
 
@@ -195,6 +200,7 @@ class IntervalOotRecord:
         object.__setattr__(self, "upper", hi)
 
 
+@_equation("EQ-MEAS-TRC-030")
 def interval_record_from_checks(
     check_times: Sequence[float], out_of_tolerance: Sequence[bool]
 ) -> IntervalOotRecord:
@@ -237,6 +243,7 @@ def interval_record_from_checks(
     return IntervalOotRecord(previous, math.inf)
 
 
+@_equation("EQ-MEAS-TRC-030")
 def _group(
     records: Sequence[IntervalOotRecord],
 ) -> list[tuple[float, float, float, float, int]]:
@@ -277,6 +284,7 @@ def _group(
     return out
 
 
+@_equation("EQ-MEAS-TRC-030")
 def _term(
     lo: float,
     hi: float,
@@ -335,6 +343,7 @@ def _term(
     return ell, d_mu, d_rho
 
 
+@_equation("EQ-MEAS-TRC-030")
 def _loglik_grad(
     groups: Sequence[tuple[float, float, float, float, int]],
     mu: float,
@@ -363,6 +372,7 @@ def _loglik_grad(
     return ell, g_mu, g_rho
 
 
+@_equation("EQ-MEAS-TRC-030")
 def interval_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord], eta: float, beta: float
 ) -> float:
@@ -423,6 +433,7 @@ class IntervalWeibullFit:
     gradient_norm: float
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-030")
     def survival(self, time: float) -> float:
         """Return the in-tolerance probability ``S(t) = exp(-(t/eta)^beta)``.
 
@@ -444,6 +455,8 @@ class IntervalWeibullFit:
             raise ValueError("time must be non-negative")
         return math.exp(-((t / self.eta) ** self.beta))
 
+    @_equation("EQ-MEAS-TRC-023")
+    @_equation("EQ-MEAS-TRC-030")
     def to_oot_fit(self) -> WeibullOotFit:
         """Return the same law as a right-censored fit object.
 
@@ -470,6 +483,8 @@ class IntervalWeibullFit:
         )
 
 
+@_equation("EQ-MEAS-TRC-022")
+@_equation("EQ-MEAS-TRC-030")
 def _start(records: Sequence[IntervalOotRecord]) -> tuple[float, float]:
     """Return a starting point ``(log eta, beta)`` for the iteration.
 
@@ -499,6 +514,7 @@ def _start(records: Sequence[IntervalOotRecord]) -> tuple[float, float]:
         return math.log(total / events), 1.0
 
 
+@_equation("EQ-MEAS-TRC-030")
 def _hessian(
     groups: Sequence[tuple[float, float, float, float, int]],
     mu: float,
@@ -530,6 +546,8 @@ def _hessian(
     return ((h_mm, h_mr), (h_mr, h_rr))
 
 
+@_equation("EQ-MEAS-TRC-030")
+@_source("REF-KLEIN-MOESCHBERGER-2003", where=None, relation="background")
 def fit_interval_weibull(records: Sequence[IntervalOotRecord]) -> IntervalWeibullFit:
     """Fit a Weibull law to interval-censored times to out-of-tolerance.
 
@@ -654,6 +672,7 @@ class BrownianDriftFit:
     se_drift: float
     covariance: tuple[tuple[float, float], tuple[float, float]]
 
+    @_equation("EQ-MEAS-TRC-032")
     def stay_probability(
         self, time: float, lower: float, upper: float, start: float = 0.0
     ) -> float:
@@ -678,6 +697,7 @@ class BrownianDriftFit:
         )
 
 
+@_equation("EQ-MEAS-TRC-031")
 def _increments(
     histories: Sequence[DriftHistory],
 ) -> list[tuple[float, float]]:
@@ -711,6 +731,7 @@ def _increments(
     return out
 
 
+@_equation("EQ-MEAS-TRC-031")
 def brownian_loglikelihood(
     histories: Sequence[DriftHistory], drift: float, sigma: float
 ) -> float:
@@ -742,6 +763,7 @@ def brownian_loglikelihood(
     return total
 
 
+@_equation("EQ-MEAS-TRC-031")
 def fit_brownian_drift(histories: Sequence[DriftHistory]) -> BrownianDriftFit:
     """Fit a Brownian motion with drift to calibration histories.
 
@@ -791,6 +813,7 @@ def fit_brownian_drift(histories: Sequence[DriftHistory]) -> BrownianDriftFit:
     )
 
 
+@_equation("EQ-MEAS-TRC-032")
 def _log_ndtr(x: float) -> float:
     """Return ``log Phi(x)`` of the standard normal law.
 
@@ -817,6 +840,7 @@ def _log_ndtr(x: float) -> float:
     return -0.5 * x2 - math.log(-x) - 0.5 * math.log(2.0 * math.pi) + math.log(series)
 
 
+@_equation("EQ-MEAS-TRC-032")
 def _log_mass(a: float, b: float) -> float:
     """Return ``log(Phi(b) - Phi(a))`` for ``a < b`` without underflow.
 
@@ -842,6 +866,7 @@ def _log_mass(a: float, b: float) -> float:
     return log_b + math.log1p(-ratio)
 
 
+@_equation("EQ-MEAS-TRC-032")
 def _stay_images(time: float, mu: float, sigma: float, x: float, w: float) -> float:
     """Return the stay probability by the image series.
 
@@ -875,6 +900,7 @@ def _stay_images(time: float, mu: float, sigma: float, x: float, w: float) -> fl
     return total
 
 
+@_equation("EQ-MEAS-TRC-032")
 def _stay_eigen(time: float, mu: float, sigma: float, x: float, w: float) -> float:
     """Return the stay probability by the eigenfunction series.
 
@@ -910,6 +936,7 @@ def _stay_eigen(time: float, mu: float, sigma: float, x: float, w: float) -> flo
     return 2.0 / w * total
 
 
+@_equation("EQ-MEAS-TRC-032")
 def brownian_stay_probability(
     time: float,
     drift: float,
@@ -994,6 +1021,7 @@ class BrownianIntervalRecommendation:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-033")
 def _solve_time(
     target: float,
     drift: float,
@@ -1050,6 +1078,8 @@ def _solve_time(
     return brent_root(gap, lo, hi, tolerance=1e-13 * hi).root
 
 
+@_equation("EQ-MEAS-TRC-003")
+@_equation("EQ-MEAS-TRC-033")
 def brownian_interval(
     fit: BrownianDriftFit,
     target: float,

@@ -51,6 +51,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.ensemble.regularized_eki import (
@@ -231,6 +233,8 @@ class SquareMapReference:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-ENX-001")
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
 def gaspari_cohn_taper(distance: float, half_width: float) -> float:
     """Return the Gaspari-Cohn fifth-order compactly supported taper.
 
@@ -274,6 +278,11 @@ def gaspari_cohn_taper(distance: float, half_width: float) -> float:
     return 0.0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _distance_matrix(values: object, rows: int, cols: int, name: str) -> Matrix:
     """Return a validated non-negative ``rows x cols`` distance matrix.
 
@@ -305,6 +314,11 @@ def _distance_matrix(values: object, rows: int, cols: int, name: str) -> Matrix:
     return matrix
 
 
+@_equation("EQ-INV-ENX-001")
+@_equation("EQ-INV-ENX-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
+@_source("REF-GASPARI-COHN-1999", where=None, relation="background")
+@_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
 def localized_ensemble_kalman_update(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -477,6 +491,9 @@ def localized_ensemble_kalman_update(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-ENX-003")
+@_source("REF-ANDERSON-2007", where=None, relation="background")
+@_source("REF-WANG-BISHOP-2003", where=None, relation="background")
 def estimate_inflation(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -565,6 +582,10 @@ def estimate_inflation(
     )
 
 
+@_equation("EQ-INV-ENX-003")
+@_equation("EQ-INV-ENX-004")
+@_source("REF-ANDERSON-2007", where=None, relation="background")
+@_source("REF-WANG-BISHOP-2003", where=None, relation="background")
 def adaptive_inflation(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -630,6 +651,7 @@ def adaptive_inflation(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-ENX-007")
 def _weighted_covariance(
     rows: Sequence[Vector], weights: Sequence[float], center: Vector
 ) -> Matrix:
@@ -652,6 +674,21 @@ def _weighted_covariance(
     )
 
 
+@_equation("EQ-INV-ENX-005")
+@_equation("EQ-INV-ENX-006")
+@_equation("EQ-INV-ENX-007")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 2.2-2.3, Eqs. (2.6), (2.10)-(2.11), arXiv v4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides transport push-forward and discrete coupling background. The "
+        "assimilation update and ensemble transformation have their own "
+        "attribution."
+    ),
+)
+@_source("REF-REICH-2013", where=None, relation="background")
 def ensemble_transform_particle_filter(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -766,6 +803,19 @@ def ensemble_transform_particle_filter(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-ENX-008")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 2.4 of the author version concerns metric properties of"
+        " transport and does not supply this scalar Bayesian posterior or"
+        " reference quadrature."
+    ),
+)
 def square_map_reference(
     prior_mean: float,
     prior_sd: float,

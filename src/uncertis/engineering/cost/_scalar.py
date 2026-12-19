@@ -6,6 +6,9 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 _GOLDEN = 0.5 * (3.0 - math.sqrt(5.0))
 _SQRT_EPS = math.sqrt(2.220446049250313e-16)
 
@@ -31,6 +34,8 @@ class ScalarMinimum:
     converged: bool
 
 
+@_equation("EQ-COST-BRENTMIN-001")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 def brent_minimize(
     function: Callable[[float], float],
     lower: float,

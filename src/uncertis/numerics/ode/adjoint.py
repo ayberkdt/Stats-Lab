@@ -77,6 +77,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
 from uncertis.numerics.autodiff.reverse import (
@@ -164,6 +166,7 @@ class AdjointGradient:
     method: str = "rk4"
 
 
+@_equation("EQ-NUM-ODE-007")
 def _positive_int(value: object, name: str, minimum: int) -> int:
     """Return an integer of at least ``minimum`` or raise ``ValueError``.
 
@@ -176,6 +179,8 @@ def _positive_int(value: object, name: str, minimum: int) -> int:
     return value
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-007")
 def _cost_gradient(
     function: Callable[[Sequence[Any]], Any], point: list[float]
 ) -> tuple[float, ...]:
@@ -199,6 +204,7 @@ def _cost_gradient(
         ) from error
 
 
+@_equation("EQ-NUM-ODE-001")
 def _stage_points(
     model: _Model, t: float, y: list[float], h: float, last: bool
 ) -> tuple[list[tuple[float, list[float]]], list[list[float]]]:
@@ -238,6 +244,7 @@ def _stage_points(
     return points, slopes
 
 
+@_equation("EQ-NUM-ODE-001")
 def _forward_step(model: _Model, t: float, y: list[float], h: float) -> list[float]:
     """Return ``x_(k+1)`` of one RK4 step (four right-hand-side evaluations).
 
@@ -264,6 +271,7 @@ class _Vjp:
 
     """
 
+    @_equation("EQ-NUM-ODE-007")
     def __init__(
         self,
         rhs: ParametricRhs,
@@ -290,6 +298,8 @@ class _Vjp:
         self.vjp_theta = vjp_theta
         self.calls = 0
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-NUM-ODE-007")
     def apply(
         self, t: float, y: Sequence[float], w: Sequence[float]
     ) -> tuple[list[float], list[float]]:
@@ -345,6 +355,7 @@ class _Vjp:
         return vector[:n], vector[n:]
 
 
+@_equation("EQ-NUM-ODE-007")
 def _backward_step(
     vjp: _Vjp,
     model: _Model,
@@ -406,6 +417,7 @@ def _backward_step(
     return xbar, thbar
 
 
+@_equation("EQ-NUM-ODE-007")
 def _real_value(value: object, name: str) -> float:
     """Return a finite real number or raise.
 
@@ -420,6 +432,7 @@ def _real_value(value: object, name: str) -> float:
     return _vector([value], 1, name)[0]  # type: ignore[list-item]
 
 
+@_equation("EQ-NUM-ODE-007")
 def _node_cost(
     index: int,
     t: float,
@@ -470,6 +483,22 @@ def _node_cost(
     return total
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-004")
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-008")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives reverse accumulation through the discrete RK4 operations. The "
+        "Runge-Kutta recurrence and objective discretization are separate."
+    ),
+)
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def rk4_adjoint_gradient(
     rhs: ParametricRhs,
     theta: Sequence[float],

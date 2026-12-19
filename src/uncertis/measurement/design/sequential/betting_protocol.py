@@ -33,6 +33,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.blocking.protocols import (
@@ -120,6 +122,8 @@ class BettingPlan:
     drift: float | None = None
     schema_version: int = _SCHEMA
 
+    @_equation("EQ-MEAS-PLAN-044")
+    @_equation("EQ-MEAS-PLAN-053")
     def __post_init__(self) -> None:
         """Validate the fields and the consistency of the one-sided plan.
 
@@ -146,6 +150,8 @@ class BettingPlan:
         if not self.reproduces_boundaries():
             raise ValueError("declared futility boundaries do not reproduce")
 
+    @_equation("EQ-MEAS-PLAN-044")
+    @_equation("EQ-MEAS-PLAN-053")
     def reproduces_boundaries(self) -> bool:
         """Return whether the futility boundaries follow from the declaration.
 
@@ -183,6 +189,7 @@ class BettingPlan:
             for a, b in zip(expected, fut, strict=True)
         )
 
+    @_equation("EQ-MEAS-PLAN-053")
     def to_dict(self) -> dict[str, Any]:
         """Return the plan as a JSON-compatible mapping.
 
@@ -210,6 +217,7 @@ class BettingPlan:
             "threshold": self.threshold,
         }
 
+    @_equation("EQ-MEAS-PLAN-053")
     def canonical_json(self) -> str:
         """Return the canonical JSON of the plan.
 
@@ -222,6 +230,13 @@ class BettingPlan:
         """
         return _canonical_json(self.to_dict())
 
+    @_equation("EQ-MEAS-PLAN-053")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def fingerprint(self) -> str:
         """Return the SHA-256 fingerprint of the canonical JSON.
 
@@ -234,6 +249,8 @@ class BettingPlan:
         """
         return _sha256(self.canonical_json())
 
+    @_equation("EQ-MEAS-PLAN-050")
+    @_equation("EQ-MEAS-PLAN-053")
     def sampling_order(self) -> tuple[int, ...]:
         """Return the seeded order in which the population is revealed.
 
@@ -251,6 +268,8 @@ class BettingPlan:
         return tuple(_shuffled(range(self.population_size), generator))
 
 
+@_equation("EQ-MEAS-PLAN-044")
+@_equation("EQ-MEAS-PLAN-053")
 def betting_plan(
     population_size: int,
     alpha: float = 0.05,
@@ -319,6 +338,8 @@ def betting_plan(
     )
 
 
+@_equation("EQ-MEAS-DOE-014")
+@_equation("EQ-MEAS-PLAN-053")
 def attach_betting_plan(
     protocol: ExperimentProtocol, plan: BettingPlan
 ) -> ExperimentProtocol:
@@ -356,6 +377,7 @@ def attach_betting_plan(
     return replace(protocol, analysis=text)
 
 
+@_equation("EQ-MEAS-PLAN-053")
 def betting_plan_of(protocol: ExperimentProtocol) -> BettingPlan:
     """Read the betting plan declared in a protocol.
 
@@ -411,6 +433,9 @@ def betting_plan_of(protocol: ExperimentProtocol) -> BettingPlan:
     return plan
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-052")
+@_equation("EQ-MEAS-PLAN-053")
 def run_betting_plan(
     plan: BettingPlan,
     population: Sequence[float],

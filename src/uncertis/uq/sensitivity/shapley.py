@@ -24,6 +24,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -45,6 +47,8 @@ ShapleyMethod = Literal["auto", "exact", "random"]
 _EXACT_LIMIT = 6
 
 
+@_equation("EQ-SENS-SHAPLEY-001")
+@_source("REF-OWEN-2014", where=None, relation="background")
 def _subset_weight(size: int, dimension: int) -> float:
     """Return the Shapley weight ``k! (d - k - 1)! / d!`` for ``|J| = k``.
 
@@ -59,6 +63,9 @@ def _subset_weight(size: int, dimension: int) -> float:
     )
 
 
+@_equation("EQ-SENS-SHAPLEY-001")
+@_source("REF-OWEN-2014", where=None, relation="background")
+@_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
 def exact_shapley_values(
     dimension: int, value: Callable[[frozenset[int]], float]
 ) -> tuple[float, ...]:
@@ -108,6 +115,10 @@ def exact_shapley_values(
     return tuple(effects)
 
 
+@_equation("EQ-SENS-SHAPLEY-001")
+@_equation("EQ-SENS-SHAPLEY-004")
+@_source("REF-IOOSS-PRIEUR-2019", where=None, relation="background")
+@_source("REF-OWEN-2014", where=None, relation="background")
 def linear_gaussian_shapley(
     coefficients: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> tuple[float, ...]:
@@ -207,6 +218,8 @@ class ShapleyResult:
     variance_samples: int
     evaluations: int
 
+    @_equation("EQ-SENS-SHAPLEY-001")
+    @_source("REF-OWEN-2014", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> Shapley effect``.
 
@@ -216,6 +229,7 @@ class ShapleyResult:
         """
         return MappingProxyType(dict(zip(self.input_names, self.effects, strict=True)))
 
+    @_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending Shapley-effect order.
 
@@ -237,6 +251,8 @@ class _ConditionalSampler:
 
     __slots__ = ("free", "fixed", "gain", "lower")
 
+    @_equation("EQ-SENS-SHAPLEY-003")
+    @_equation("EQ-LINALG-001")
     def __init__(self, correlation: Matrix, free: Sequence[int]) -> None:
         """Precompute ``A = R_JK R_KK^-1`` and ``chol(R_JJ - A R_KJ)``.
 
@@ -275,6 +291,8 @@ class _ConditionalSampler:
         except ValueError:
             self.lower = cholesky_semidefinite(conditional)
 
+    @_equation("EQ-DIST-MVN-005")
+    @_equation("EQ-SENS-SHAPLEY-003")
     def draw(self, latent: Vector, gauss: Callable[[], float]) -> Vector:
         """Return a copy of ``latent`` with ``z_J`` redrawn given ``z_K``.
 
@@ -294,6 +312,23 @@ class _ConditionalSampler:
         return tuple(values)
 
 
+@_equation("EQ-SENS-SHAPLEY-001")
+@_equation("EQ-SENS-SHAPLEY-002")
+@_equation("EQ-SENS-SHAPLEY-003")
+@_equation("EQ-SENS-SHAPLEY-005")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 5.5.4 gives a delta-method expansion. It does not give a"
+        " Shapley value or conditional-variance allocation."
+    ),
+)
+@_source("REF-IOOSS-PRIEUR-2019", where=None, relation="background")
+@_source("REF-OWEN-2014", where=None, relation="background")
+@_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
 def shapley_effects(
     model: ProbabilisticModel,
     quantity: str,

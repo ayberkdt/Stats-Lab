@@ -39,6 +39,8 @@ from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.causal.double_ml import _wald_interval
 from uncertis.stats.causal.effects import _binary_treatment
@@ -71,6 +73,7 @@ class DifferenceInDifferencesResult:
     n_treated: int
     n_control: int
 
+    @_equation("EQ-CAUSAL-DID-001")
     def confidence_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the normal-theory interval ``estimate +- z se``.
 
@@ -90,6 +93,8 @@ class DifferenceInDifferencesResult:
         return _wald_interval(self.estimate, self.standard_error, level)
 
 
+@_equation("EQ-CAUSAL-DID-001")
+@_source("REF-ROTH-ET-AL-2023", where=None, relation="background")
 def did_two_by_two(
     outcome_pre: Iterable[object],
     outcome_post: Iterable[object],
@@ -148,6 +153,7 @@ def did_two_by_two(
     )
 
 
+@_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
 def panel_from_long(
     units: Sequence[Hashable],
     periods: Sequence[float],
@@ -228,6 +234,7 @@ class GroupTimeEffect:
     n_treated: int
     n_comparison: int
 
+    @_equation("EQ-CAUSAL-DID-003")
     def confidence_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the pointwise interval ``estimate +- z se``.
 
@@ -274,6 +281,7 @@ class AggregatedEffect:
     standard_error: float
     weights: tuple[tuple[float, float, float], ...]
 
+    @_equation("EQ-CAUSAL-DID-003")
     def confidence_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the pointwise interval ``estimate +- z se``.
 
@@ -326,6 +334,7 @@ class GroupTimeEffects:
     influence: Matrix = field(repr=False)
     unit_groups: Vector = field(repr=False)
 
+    @_equation("EQ-CAUSAL-DID-002")
     def effect(self, group: float, period: float) -> GroupTimeEffect:
         """Return the cell ``ATT(group, period)``.
 
@@ -348,6 +357,9 @@ class GroupTimeEffects:
                 return cell
         raise KeyError(f"no ATT estimate for group {group}, period {period}")
 
+    @_equation("EQ-CAUSAL-DID-003")
+    @_equation("EQ-CAUSAL-DID-004")
+    @_equation("EQ-CAUSAL-DID-005")
     def _aggregate(
         self, indices: Sequence[int], kind: str, exposure: int | None
     ) -> AggregatedEffect:
@@ -406,6 +418,9 @@ class GroupTimeEffects:
             ),
         )
 
+    @_equation("EQ-CAUSAL-DID-003")
+    @_equation("EQ-CAUSAL-DID-004")
+    @_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
     def event_study(self) -> tuple[AggregatedEffect, ...]:
         """Average the effects by time since adoption.
 
@@ -436,6 +451,9 @@ class GroupTimeEffects:
             for e in exposures
         )
 
+    @_equation("EQ-CAUSAL-DID-003")
+    @_equation("EQ-CAUSAL-DID-005")
+    @_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
     def overall(self) -> AggregatedEffect:
         """Average all estimated post-treatment cells.
 
@@ -458,6 +476,11 @@ class GroupTimeEffects:
         return self._aggregate(range(len(self.effects)), "overall", None)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _groups(
     first_treated: Iterable[object], grid: Vector, size: int
 ) -> tuple[float, ...]:
@@ -508,6 +531,10 @@ def _groups(
     return tuple(groups)
 
 
+@_equation("EQ-CAUSAL-DID-002")
+@_equation("EQ-CAUSAL-DID-003")
+@_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
+@_source("REF-ROTH-ET-AL-2023", where=None, relation="background")
 def group_time_effects(
     outcomes: Iterable[Iterable[object]],
     first_treated: Iterable[object],

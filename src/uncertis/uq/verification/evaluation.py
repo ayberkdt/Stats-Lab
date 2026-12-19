@@ -37,6 +37,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Literal, TypeVar
 
+from uncertis._scimeta import source as _source
+
 FailurePolicy = Literal["raise", "skip", "record"]
 FAILURE_POLICIES: tuple[str, ...] = ("raise", "skip", "record")
 
@@ -44,6 +46,11 @@ _K = TypeVar("_K")
 _V = TypeVar("_V")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def require_failure_policy(policy: object) -> FailurePolicy:
     """Validate and return a failure policy.
 
@@ -88,6 +95,12 @@ class FrozenMapping(Mapping[_K, _V]):
     __slots__ = ("_data",)
     _data: dict[Any, Any]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, data: Mapping[_K, _V] | Any = (), /) -> None:
         """Copy the items into a private dictionary.
 
@@ -97,6 +110,13 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         object.__setattr__(self, "_data", dict(data))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__getitem__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __getitem__(self, key: _K) -> _V:
         """Return the value stored under ``key``.
 
@@ -106,6 +126,13 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         return self._data[key]  # type: ignore[no-any-return]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__iter__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __iter__(self) -> Iterator[_K]:
         """Iterate over keys in insertion order.
 
@@ -115,6 +142,13 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         return iter(self._data)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__len__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __len__(self) -> int:
         """Return the number of items.
 
@@ -124,6 +158,13 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         return len(self._data)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__contains__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __contains__(self, key: object) -> bool:
         """Return whether ``key`` is present.
 
@@ -133,6 +174,12 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         return key in self._data
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.2: object.__setattr__",
+        review="locator_checked",
+        relation="background",
+    )
     def __setattr__(self, name: str, value: object) -> None:
         """Reject attribute assignment so the mapping stays read-only.
 
@@ -145,6 +192,13 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         raise AttributeError("FrozenMapping is read-only")
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return ``FrozenMapping({...})``.
 
@@ -154,6 +208,7 @@ class FrozenMapping(Mapping[_K, _V]):
         """
         return f"FrozenMapping({self._data!r})"
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[Any, tuple[dict[_K, _V]]]:
         """Pickle as the constructor applied to a plain dictionary copy.
 
@@ -164,6 +219,7 @@ class FrozenMapping(Mapping[_K, _V]):
         return (type(self), (dict(self._data),))
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _rebuild_mapping_proxy(data: dict[Any, Any]) -> MappingProxyType[Any, Any]:
     """Rebuild a pickled read-only mapping proxy over its dictionary copy.
 
@@ -174,6 +230,7 @@ def _rebuild_mapping_proxy(data: dict[Any, Any]) -> MappingProxyType[Any, Any]:
     return MappingProxyType(data)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _reduce_mapping_proxy(proxy: MappingProxyType[Any, Any]) -> tuple[Any, Any]:
     """Pickle a read-only mapping proxy as a proxy over a dictionary copy.
 
@@ -215,6 +272,11 @@ class FailedEvaluation:
     error_type: str
     message: str
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-safe dictionary of the failure.
 
@@ -251,6 +313,7 @@ class FailureLog:
     records: list[FailedEvaluation] = field(default_factory=list)
     max_records: int = 10_000
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def add(self, failure: FailedEvaluation) -> None:
         """Count one failure and keep its record while space remains.
 
@@ -283,6 +346,7 @@ class ModelEvaluationError(RuntimeError):
 
     """
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __init__(self, failure: FailedEvaluation) -> None:
         """Store the failure and build the message.
 
@@ -296,6 +360,7 @@ class ModelEvaluationError(RuntimeError):
         )
         self.failure = failure
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[Any, tuple[FailedEvaluation]]:
         """Pickle through the constructor.
 
@@ -315,6 +380,7 @@ class EvaluationBudgetExceeded(RuntimeError):
     """
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _exact_key(value: object) -> Hashable:
     """Return a hashable stand-in that separates what a model can tell apart.
 
@@ -381,6 +447,7 @@ class EvaluationCache:
 
     """
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __init__(self, max_entries: int | None = None) -> None:
         """Create an empty cache.
 
@@ -403,6 +470,7 @@ class EvaluationCache:
         self._store: dict[Hashable, Mapping[str, float]] = {}
 
     @staticmethod
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def key(
         parameters: Mapping[str, object], owner: object | None = None
     ) -> Hashable | None:
@@ -443,6 +511,7 @@ class EvaluationCache:
             return None
         return (owner, items)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def get(
         self, key: Hashable | None, required: Iterable[str] = ()
     ) -> Mapping[str, float] | None:
@@ -468,6 +537,7 @@ class EvaluationCache:
             self.hits += 1
         return found
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def put(self, key: Hashable | None, outputs: Mapping[str, float]) -> None:
         """Store validated outputs under ``key``.
 
@@ -485,6 +555,13 @@ class EvaluationCache:
             return
         self._store[key] = outputs
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__len__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __len__(self) -> int:
         """Return the number of stored entries.
 
@@ -494,6 +571,7 @@ class EvaluationCache:
         """
         return len(self._store)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def clear(self) -> None:
         """Remove every entry and reset the hit and miss counts.
 
@@ -505,6 +583,13 @@ class EvaluationCache:
         self.hits = 0
         self.misses = 0
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a short summary of the cache state.
 
@@ -518,6 +603,11 @@ class EvaluationCache:
         )
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def describe_error(error: BaseException) -> tuple[str, str]:
     """Return the class name and text of an exception.
 
@@ -534,6 +624,7 @@ def describe_error(error: BaseException) -> tuple[str, str]:
     return type(error).__name__, str(error)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def json_safe(value: object) -> object:
     """Convert a value to a JSON-safe structure.
 

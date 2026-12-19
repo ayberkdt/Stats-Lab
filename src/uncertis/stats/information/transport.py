@@ -24,6 +24,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
 
@@ -33,6 +35,7 @@ _STAGE_TOLERANCE = 1e-3
 Point = tuple[float, ...]
 
 
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.1", relation="background")
 def _weights(values: Iterable[object], *, name: str) -> Vector:
     """Validate a non-negative weight vector with positive total mass.
 
@@ -64,6 +67,7 @@ def _weights(values: Iterable[object], *, name: str) -> Vector:
     return weights
 
 
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.3", relation="background")
 def _problem(
     source_weights: Iterable[object],
     target_weights: Iterable[object],
@@ -98,6 +102,7 @@ def _problem(
     return a, b, matrix
 
 
+@_source("REF-PEYRE-CUTURI-2019", where="Section 2.1", relation="background")
 def _points(values: Iterable[object], *, name: str) -> tuple[Point, ...]:
     """Validate a point cloud of scalars or equal-length vectors.
 
@@ -133,6 +138,18 @@ def _points(values: Iterable[object], *, name: str) -> tuple[Point, ...]:
     return tuple(points)
 
 
+@_equation("EQ-OT-COST-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 2.3-2.4, Eqs. (2.11), (2.17), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the discrete cost matrix using the pth power of the ground "
+        "distance, specialized here to Euclidean distance."
+    ),
+)
+@_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
 def power_cost_matrix(
     source_points: Iterable[object], target_points: Iterable[object], *, p: float = 1.0
 ) -> Matrix:
@@ -175,6 +192,17 @@ def power_cost_matrix(
     return tuple(rows)
 
 
+@_equation("EQ-OT-COST-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 2.3-2.4, Eqs. (2.11), (2.17), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines the ground cost as the squared metric for W2, specialized here "
+        "to the Euclidean metric."
+    ),
+)
 def squared_euclidean_cost_matrix(
     source_points: Iterable[object], target_points: Iterable[object]
 ) -> Matrix:
@@ -231,6 +259,17 @@ class OptimalityCertificate:
     optimal: bool
 
 
+@_equation("EQ-OT-LP-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.5, Eqs. (2.20)-(2.23); Section 3.3, arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives dual feasibility, primal-dual equality and the tightness "
+        "condition on positive transport entries."
+    ),
+)
 def transport_certificate(
     plan: Iterable[Iterable[object]],
     source_potential: Iterable[object],
@@ -349,6 +388,8 @@ class TransportPlan:
     target_weights: Vector = field(repr=False)
     cost_matrix: Matrix = field(repr=False)
 
+    @_equation("EQ-OT-LP-001")
+    @_source("REF-PEYRE-CUTURI-2019", where="Section 3.3", relation="background")
     def certificate(self, *, tolerance: float = 1e-9) -> OptimalityCertificate:
         """Return the complementary-slackness certificate of this plan.
 
@@ -376,6 +417,8 @@ class TransportPlan:
         )
 
 
+@_equation("EQ-OT-SIMPLEX-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 3.4", relation="background")
 def _north_west_corner(
     a: Vector, b: Vector
 ) -> tuple[list[list[float]], list[tuple[int, int]]]:
@@ -425,6 +468,8 @@ def _north_west_corner(
     return plan, basis
 
 
+@_equation("EQ-OT-SIMPLEX-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 3.5", relation="background")
 def _potentials(
     matrix: Matrix, basis: Sequence[tuple[int, int]], m: int, n: int
 ) -> tuple[list[float], list[float]]:
@@ -475,6 +520,8 @@ def _potentials(
     return u, v
 
 
+@_equation("EQ-OT-SIMPLEX-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 3.5", relation="background")
 def _tree_path(
     basis: Sequence[tuple[int, int]], m: int, n: int, row: int, column: int
 ) -> list[tuple[int, int]]:
@@ -529,6 +576,21 @@ def _tree_path(
     return path
 
 
+@_equation("EQ-OT-LP-001")
+@_equation("EQ-OT-SIMPLEX-001")
+@_source("REF-BLAND-1977", where=None, relation="background")
+@_source("REF-DANTZIG-1951", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 3.3-3.5, pp. 44-51, arXiv v4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes complementary slackness, transport-polytope vertices and "
+        "network-simplex pivots. The book presents the pivot sequence "
+        "heuristically."
+    ),
+)
 def exact_transport(
     source_weights: Iterable[object],
     target_weights: Iterable[object],
@@ -642,6 +704,19 @@ def exact_transport(
     )
 
 
+@_equation("EQ-OT-COST-001")
+@_equation("EQ-OT-LP-001")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 2.3-2.4, Eqs. (2.11), (2.17), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the finite transport objective and the pth-root metric "
+        "construction."
+    ),
+)
+@_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
 def discrete_wasserstein(
     source_points: Iterable[object],
     source_weights: Iterable[object],
@@ -718,6 +793,8 @@ class SinkhornResult:
     trace: Vector
 
 
+@_equation("EQ-OT-SINK-001")
+@_source("REF-PEYRE-CUTURI-2019", where="Section 4.4", relation="background")
 def _logsumexp(values: Sequence[float]) -> float:
     """Return ``log sum exp(values)`` stably, ``-inf`` for all ``-inf``.
 
@@ -740,6 +817,18 @@ def _logsumexp(values: Sequence[float]) -> float:
     return largest + math.log(sum(math.exp(value - largest) for value in values))
 
 
+@_equation("EQ-OT-SINK-001")
+@_source("REF-CUTURI-2013", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Sections 4.2 and 4.4, Eqs. (4.15), (4.43)-(4.44), arXiv v4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives alternating scalings and the equivalent stabilized log-domain "
+        "updates."
+    ),
+)
 def sinkhorn(
     source_weights: Iterable[object],
     target_weights: Iterable[object],
@@ -915,6 +1004,8 @@ def sinkhorn(
     )
 
 
+@_equation("EQ-OT-SINK-002")
+@_source("REF-FEYDY-ETAL-2019", where=None, relation="background")
 def _self_transport_cost(
     weights: Vector,
     cost: Matrix,
@@ -990,6 +1081,28 @@ def _self_transport_cost(
     raise ArithmeticError("symmetric Sinkhorn iteration did not converge")
 
 
+@_equation("EQ-OT-SINK-002")
+@_source(
+    "REF-FEYDY-ETAL-2019",
+    where="Eq. (3), p. 2682; Section 2.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the regularized cross transport cost minus half of each "
+        "regularized self cost for probability measures."
+    ),
+)
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 4.5",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 4.5 Definition 4.1 of this author version defines primal"
+        " and dual proxies. Neither is the debiased self-cost subtraction"
+        " used here."
+    ),
+)
 def sinkhorn_divergence(
     source_points: Iterable[object],
     source_weights: Iterable[object],

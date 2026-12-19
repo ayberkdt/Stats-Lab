@@ -105,6 +105,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -159,6 +161,11 @@ _QUADRATURE_SPAN = 5.0
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def require_positive_real(value: object, *, name: str) -> float:
     """Return a finite real number that is strictly positive.
 
@@ -172,6 +179,11 @@ def require_positive_real(value: object, *, name: str) -> float:
     return x
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _digamma(x: float) -> float:
     """Return the digamma function ``psi(x)`` for ``x > 0``.
 
@@ -212,6 +224,12 @@ def _digamma(x: float) -> float:
     return shift + math.log(x) - 0.5 * inv - series
 
 
+@_equation("EQ-MEAS-DES-080")
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def multivariate_t_entropy(
     degrees: float, dimension: int, log_det_scale: float
 ) -> float:
@@ -250,6 +268,7 @@ def multivariate_t_entropy(
     return 0.5 * log_scale + _t_constant(nu, n)
 
 
+@_equation("EQ-MEAS-DES-080")
 def _t_constant(nu: float, n: int) -> float:
     """Return ``K(nu, n)``, the entropy of a standard t law with identity scale.
 
@@ -266,6 +285,11 @@ def _t_constant(nu: float, n: int) -> float:
     )
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _exp_sinh(function: Callable[[float], float]) -> float:
     """Integrate ``function`` over ``(0, infinity)`` by the exp-sinh rule.
 
@@ -292,6 +316,7 @@ def _exp_sinh(function: Callable[[float], float]) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-080")
 def _scale_setup(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -357,6 +382,32 @@ class UnknownScaleGain:
     shape: float
 
 
+@_equation("EQ-MEAS-DES-081")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.2 and 2.5, Eq. (3), pp. 277, 281",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports unknown-variance Gaussian design and information as a "
+        "criterion. The function's closed-form specialization requires separate "
+        "derivation."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 3, Definition 2 and Eq. (11); Section 6, p. 100 (1959 Russian "
+        "translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the gain identity and a known-variance Gaussian baseline. The "
+        "conjugate scale prior, target decomposition and digamma formula are "
+        "separate."
+    ),
+)
 def unknown_scale_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -420,6 +471,27 @@ def unknown_scale_information_gain(
     )
 
 
+@_equation("EQ-MEAS-DES-081")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.2 and 2.5, Eq. (3), pp. 277, 281",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information utility and normal-inverse-gamma design setting. "
+        "The beta-prime quadrature transformation is local."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 3, Definition 2 and Eq. (11) (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the entropy-difference objective. The beta-prime mixing measure "
+        "and numerical quadrature for unknown scale are additional."
+    ),
+)
 def unknown_scale_gain_quadrature(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -505,6 +577,18 @@ class UnknownScaleGainEstimate:
     inner: int
 
 
+@_equation("EQ-MEAS-DES-082")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.2 and 2.5, Eq. (3), pp. 277, 281",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the target information utility and discusses conjugate uncertain "
+        "variance. The nested Monte Carlo procedure is separately sourced."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_unknown_scale_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -651,6 +735,21 @@ class RankedScaleDesign:
     score: float
 
 
+@_equation("EQ-MEAS-DES-082")
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 6, expected-information experiment selection, pp. 99-100 (1959 "
+        "Russian translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports comparing designs by expected information. The same section "
+        "excludes experimental cost from its own rule, whereas the "
+        "implementation subtracts a cost."
+    ),
+)
 def rank_unknown_scale_designs(
     problem: MeasurementAwareDesignProblem,
     designs: Sequence[Sequence[object] | ExactDesign],
@@ -747,6 +846,7 @@ class WholePlotCosts:
     change_costs: tuple[float, ...]
     initial_levels: Vector | None = None
 
+    @_equation("EQ-MEAS-DES-083")
     def __post_init__(self) -> None:
         """Validate and normalize the costs.
 
@@ -816,6 +916,7 @@ class _PlotTable:
     initial: Vector | None
 
 
+@_equation("EQ-MEAS-DES-083")
 def _plot_table(
     problem: MeasurementAwareDesignProblem, costs: WholePlotCosts
 ) -> _PlotTable:
@@ -844,6 +945,7 @@ def _plot_table(
     )
 
 
+@_equation("EQ-MEAS-DES-083")
 def _step(table: _PlotTable, a: Vector, b: Vector) -> tuple[float, int]:
     """Return the cost and the transition indicator between two hard keys.
 
@@ -855,6 +957,7 @@ def _step(table: _PlotTable, a: Vector, b: Vector) -> tuple[float, int]:
     return cost, int(a != b)
 
 
+@_equation("EQ-MEAS-DES-083")
 def _report(table: _PlotTable, order: Sequence[int]) -> WholePlotCostReport:
     """Return the cost record of an order of candidate indices.
 
@@ -891,6 +994,7 @@ def _report(table: _PlotTable, order: Sequence[int]) -> WholePlotCostReport:
     )
 
 
+@_equation("EQ-MEAS-DES-083")
 def _runs_to_indices(
     problem: MeasurementAwareDesignProblem, runs: Sequence[object] | ExactDesign
 ) -> list[int]:
@@ -914,6 +1018,8 @@ def _runs_to_indices(
     return out
 
 
+@_equation("EQ-MEAS-DES-083")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def whole_plot_order_cost(
     problem: MeasurementAwareDesignProblem,
     run_order: Sequence[object],
@@ -943,6 +1049,7 @@ def whole_plot_order_cost(
     return _report(table, _runs_to_indices(problem, run_order))
 
 
+@_equation("EQ-MEAS-DES-083")
 def _cheapest_order(table: _PlotTable, chosen: Sequence[int]) -> list[int]:
     """Return the cheapest order of a multiset of candidate indices.
 
@@ -1013,6 +1120,8 @@ def _cheapest_order(table: _PlotTable, chosen: Sequence[int]) -> list[int]:
     return [c for i in path for c in groups[keys[i]]]
 
 
+@_equation("EQ-MEAS-DES-083")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def best_whole_plot_order(
     problem: MeasurementAwareDesignProblem,
     runs: Sequence[object] | ExactDesign,
@@ -1094,6 +1203,7 @@ Score = tuple[int, float]
 """Search score: a tier (feasible and nonsingular is highest) and a value."""
 
 
+@_equation("EQ-MEAS-DES-084")
 def _better(new: Score, old: Score) -> bool:
     """Return whether ``new`` improves ``old`` by more than the tolerance.
 
@@ -1106,6 +1216,7 @@ def _better(new: Score, old: Score) -> bool:
     return new[1] > old[1] + _TOLERANCE * max(1.0, abs(old[1]))
 
 
+@_equation("EQ-MEAS-DES-084")
 def _criterion_value(moment: Matrix, name: str) -> float:
     """Return the D or A criterion of a normalized information matrix.
 
@@ -1129,6 +1240,7 @@ def _criterion_value(moment: Matrix, name: str) -> float:
     return -math.fsum(inverse[i][i] for i in range(len(inverse)))
 
 
+@_equation("EQ-MEAS-DES-084")
 def _ridged_value(moment: Matrix, name: str) -> float:
     """Return the criterion of the moment matrix plus a small ridge.
 
@@ -1146,6 +1258,7 @@ def _ridged_value(moment: Matrix, name: str) -> float:
     return _criterion_value(ridged, name)
 
 
+@_equation("EQ-MEAS-DES-084")
 def _scorer(
     problem: MeasurementAwareDesignProblem,
     table: _PlotTable,
@@ -1219,6 +1332,7 @@ def _scorer(
     return score, evaluations
 
 
+@_equation("EQ-MEAS-DES-084")
 def _greedy_start(
     candidates: int, runs: int, score: Callable[[Sequence[int]], Score]
 ) -> list[int]:
@@ -1240,6 +1354,8 @@ def _greedy_start(
     return chosen
 
 
+@_equation("EQ-MEAS-DES-084")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def _exchange(
     candidates: int,
     start: Sequence[int],
@@ -1281,6 +1397,7 @@ def _exchange(
     return current, value, passes, swaps, converged
 
 
+@_equation("EQ-MEAS-DES-084")
 def _settings(
     runs: int,
     criterion: str,
@@ -1311,6 +1428,7 @@ def _settings(
     return n, limit, changes, weight
 
 
+@_equation("EQ-MEAS-DES-084")
 def _result(
     problem: MeasurementAwareDesignProblem,
     table: _PlotTable,
@@ -1365,6 +1483,10 @@ def _result(
     )
 
 
+@_equation("EQ-MEAS-DES-083")
+@_equation("EQ-MEAS-DES-084")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def whole_plot_exchange_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,
@@ -1482,6 +1604,8 @@ def whole_plot_exchange_design(
     )
 
 
+@_equation("EQ-MEAS-DES-084")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def enumerate_whole_plot_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

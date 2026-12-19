@@ -36,6 +36,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -84,6 +86,11 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 _STEADY_TOLERANCE = 1e-13
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _coefficients(values: Sequence[float], name: str) -> Vector:
     """Materialize a possibly empty finite coefficient vector.
 
@@ -106,6 +113,9 @@ def _coefficients(values: Sequence[float], name: str) -> Vector:
     return coerce_finite_sample(items, name=name) if items else ()
 
 
+@_equation("EQ-TS-SSM-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
 def _harvey_matrices(ar: Vector, ma: Vector) -> tuple[Matrix, Vector]:
     """Return the Harvey transition matrix ``T`` and selection vector ``R``.
 
@@ -133,6 +143,9 @@ def _harvey_matrices(ar: Vector, ma: Vector) -> tuple[Matrix, Vector]:
     return transition, tuple(theta)
 
 
+@_equation("EQ-TS-SSM-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 5", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
 def _stationary_covariance(transition: Matrix, selection: Vector) -> Matrix:
     """Solve ``P = T P T' + R R'`` for the stationary state covariance.
 
@@ -213,6 +226,7 @@ class ARMAStateSpace:
     initial_covariance: Matrix
 
     @property
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
     def state_dimension(self) -> int:
         """Return ``r = max(p, q + 1)``.
 
@@ -223,6 +237,8 @@ class ARMAStateSpace:
         return len(self.selection)
 
     @property
+    @_equation("EQ-TS-SSM-001")
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
     def process_covariance(self) -> Matrix:
         """Return ``sigma^2 R R'``.
 
@@ -238,6 +254,7 @@ class ARMAStateSpace:
         )
 
     @property
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
     def observation_matrix(self) -> Matrix:
         """Return ``Z = (1, 0, ..., 0)`` as a one-row matrix.
 
@@ -247,6 +264,9 @@ class ARMAStateSpace:
         """
         return (tuple(1.0 if j == 0 else 0.0 for j in range(self.state_dimension)),)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_equation("EQ-TS-SSM-001")
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
     def to_linear_gaussian(
         self, observation_variance: float
     ) -> LinearGaussianStateSpace:
@@ -281,6 +301,12 @@ class ARMAStateSpace:
             initial_covariance=self.initial_covariance,
         )
 
+    @_equation("EQ-FILT-KF-001")
+    @_equation("EQ-FILT-KF-002")
+    @_equation("EQ-FILT-KF-004")
+    @_equation("EQ-TS-LIK-001")
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
+    @_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
     def kalman(
         self, series: Iterable[float], *, observation_variance: float = 0.0
     ) -> KalmanFilterResult:
@@ -359,6 +385,10 @@ class ARMAStateSpace:
         )
 
 
+@_equation("EQ-TS-ARMA-001")
+@_equation("EQ-TS-SSM-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 3", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
 def arma_state_space(
     ar: Sequence[float] = (),
     ma: Sequence[float] = (),
@@ -401,6 +431,10 @@ def arma_state_space(
     return ARMAStateSpace(phi, theta, sigma2, mu, transition, selection, covariance)
 
 
+@_equation("EQ-TS-ARMA-002")
+@_equation("EQ-TS-SSM-001")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 3", relation="background")
 def arma_autocovariance(
     ar: Sequence[float], ma: Sequence[float], max_lag: int, *, variance: float = 1.0
 ) -> Vector:
@@ -463,6 +497,10 @@ class _FilterOutput:
     state_covariance: Matrix
 
 
+@_equation("EQ-TS-LIK-001")
+@_equation("EQ-TS-SSM-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapters 4 and 7", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 13", relation="background")
 def _scalar_filter(
     centred: Sequence[float], ar: Vector, ma: Vector, *, collect: bool = False
 ) -> _FilterOutput:
@@ -571,6 +609,8 @@ def _scalar_filter(
     )
 
 
+@_equation("EQ-TS-LIK-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
 def _full_log_likelihood(output: _FilterOutput, n: int, variance: float) -> float:
     """Return the exact log-likelihood for a given innovation variance.
 
@@ -597,6 +637,9 @@ def _full_log_likelihood(output: _FilterOutput, n: int, variance: float) -> floa
     )
 
 
+@_equation("EQ-TS-LIK-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 5", relation="background")
 def _concentrated(output: _FilterOutput, n: int) -> tuple[float, float]:
     """Return ``(sigma_hat^2, concentrated log-likelihood)``.
 
@@ -622,6 +665,10 @@ def _concentrated(output: _FilterOutput, n: int) -> tuple[float, float]:
     return sigma2, value
 
 
+@_equation("EQ-TS-LIK-001")
+@_equation("EQ-TS-SSM-001")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapters 5 and 13", relation="background")
 def arma_log_likelihood(
     series: Iterable[float],
     ar: Sequence[float] = (),
@@ -692,6 +739,10 @@ class YuleWalkerResult:
     sample_size: int
 
 
+@_equation("EQ-TS-PACF-001")
+@_equation("EQ-TS-YW-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 7", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 5", relation="background")
 def yule_walker(series: Iterable[float], order: int) -> YuleWalkerResult:
     """Estimate AR(p) coefficients by solving the Yule-Walker equations.
 
@@ -834,6 +885,9 @@ class ARIMAFit:
     state_covariance: Matrix
 
     @property
+    @_equation("EQ-TS-ROOT-001")
+    @_equation("EQ-TS-ROOT-002")
+    @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
     def ar_check(self) -> RootCheck:
         """Return the stationarity root check of the fitted AR polynomial.
 
@@ -847,6 +901,9 @@ class ARIMAFit:
         return ar_root_check(self.ar)
 
     @property
+    @_equation("EQ-TS-ROOT-001")
+    @_equation("EQ-TS-ROOT-002")
+    @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
     def ma_check(self) -> RootCheck:
         """Return the invertibility root check of the fitted MA polynomial.
 
@@ -860,6 +917,8 @@ class ARIMAFit:
         return ma_root_check(self.ma)
 
     @property
+    @_equation("EQ-TS-LIK-001")
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
     def standardized_residuals(self) -> Vector:
         """Return ``v_t / sqrt(sigma^2 F_t)``.
 
@@ -875,6 +934,10 @@ class ARIMAFit:
             for v, f in zip(self.innovations, self.innovation_variances, strict=True)
         )
 
+    @_equation("EQ-TS-ACF-001")
+    @_equation("EQ-TS-LB-001")
+    @_source("REF-BOX-JENKINS-2015", where="Chapter 8", relation="background")
+    @_source("REF-LJUNG-BOX-1978", where=None, relation="background")
     def diagnostics(self, lags: int = 10) -> ResidualDiagnostics:
         """Return residual ACF and Ljung-Box diagnostics.
 
@@ -904,6 +967,9 @@ class ARIMAFit:
             residuals, acf(residuals, test.lags), test, centre, spread
         )
 
+    @_equation("EQ-TS-FC-001")
+    @_source("REF-BOX-JENKINS-2015", where="Chapter 5", relation="background")
+    @_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 4", relation="background")
     def forecast(self, steps: int, *, level: float = 0.95) -> ARIMAForecast:
         """Forecast ``h`` steps ahead with exact Gaussian prediction intervals.
 
@@ -930,6 +996,9 @@ class ARIMAFit:
         return forecast_arima(self, steps, level=level)
 
 
+@_equation("EQ-TS-PARAM-001")
+@_source("REF-JONES-1980", where=None, relation="background")
+@_source("REF-MONAHAN-1984", where=None, relation="background")
 def _transform(u: Sequence[float], p: int, q: int) -> tuple[Vector, Vector]:
     """Map unconstrained values to stationary AR and invertible MA coefficients.
 
@@ -957,6 +1026,7 @@ def _transform(u: Sequence[float], p: int, q: int) -> tuple[Vector, Vector]:
     return ar, tuple(-value for value in ma_image)
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _clipped_atanh(value: float, limit: float = 0.95) -> float:
     """Return ``atanh`` of a value clipped into ``[-limit, limit]``.
 
@@ -974,6 +1044,18 @@ def _clipped_atanh(value: float, limit: float = 0.95) -> float:
     return math.atanh(max(-limit, min(limit, value)))
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-002")
+@_equation("EQ-INF-IC-003")
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-OPT-FD-002")
+@_equation("EQ-TS-LIK-001")
+@_equation("EQ-TS-PARAM-001")
+@_equation("EQ-TS-SE-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 7", relation="background")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 5", relation="background")
+@_source("REF-JONES-1980", where=None, relation="background")
 def fit_arima(
     series: Iterable[float],
     order: tuple[int, int, int],
@@ -1146,6 +1228,10 @@ def fit_arima(
     )
 
 
+@_equation("EQ-TS-FC-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 5", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 4", relation="background")
 def forecast_arima(fit: ARIMAFit, steps: int, *, level: float = 0.95) -> ARIMAForecast:
     """Forecast a fitted ARIMA model with exact finite-sample intervals.
 
@@ -1236,6 +1322,9 @@ def forecast_arima(fit: ARIMAFit, steps: int, *, level: float = 0.95) -> ARIMAFo
     )
 
 
+@_equation("EQ-TS-SIM-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 def simulate_arma(
     ar: Sequence[float],
     ma: Sequence[float],
@@ -1305,6 +1394,9 @@ def simulate_arma(
     return tuple(mu + value for value in path[warm:])
 
 
+@_equation("EQ-TS-DIFF-001")
+@_equation("EQ-TS-SIM-001")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
 def simulate_arima(
     ar: Sequence[float],
     d: int,

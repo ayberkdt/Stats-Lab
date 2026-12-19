@@ -21,6 +21,8 @@ import math
 import sys
 from collections.abc import Callable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -69,6 +71,13 @@ _EPS = sys.float_info.epsilon
 _QAGI_MIN_T = 1.0e-150
 
 
+@_equation("EQ-NUM-GK15-001")
+@_source("REF-KRONROD-1965", where=None, relation="background")
+@_source(
+    "REF-PIESSENS-QUADPACK-1983",
+    where="Section 2.2 and routine QK15",
+    relation="background",
+)
 def kronrod_panel(
     function: Callable[[float], float], lower: float, upper: float
 ) -> tuple[float, float, float]:
@@ -133,6 +142,15 @@ def kronrod_panel(
     return result, error, absolute
 
 
+@_equation("EQ-NUM-GK15-001")
+@_equation("EQ-NUM-QAG-001")
+@_source("REF-KRONROD-1965", where=None, relation="background")
+@_source("REF-LAURIE-1997", where=None, relation="background")
+@_source(
+    "REF-PIESSENS-QUADPACK-1983",
+    where="Sections 2.2-2.3 and routines QAG, QAGI",
+    relation="background",
+)
 def gauss_kronrod(
     function: Callable[[float], float],
     lower: float,

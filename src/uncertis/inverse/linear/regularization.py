@@ -18,6 +18,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -39,6 +41,7 @@ _GRID_FLOOR = 16.0 * 2.0**-52
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.2", relation="background")
 def _norm(vector: Sequence[float]) -> float:
     """Return the Euclidean norm with a correctly rounded sum of squares.
 
@@ -185,6 +188,7 @@ class NonlinearTikhonovResult:
     least_squares: LeastSquaresResult
 
     @property
+    @_source("REF-MORE-1978", where=None, relation="background")
     def converged(self) -> bool:
         """Return whether Levenberg-Marquardt met a stopping tolerance.
 
@@ -198,6 +202,11 @@ class NonlinearTikhonovResult:
         return self.least_squares.converged
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_problem(
     operator: Matrix, data: Sequence[float], penalty: Matrix | None
 ) -> tuple[Matrix, Vector, Matrix | None]:
@@ -232,6 +241,11 @@ def _validate_problem(
     return matrix, vector, checked_penalty
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_regularization(value: float, *, positive: bool) -> float:
     """Validate a regularization parameter.
 
@@ -257,6 +271,7 @@ def _require_regularization(value: float, *, positive: bool) -> float:
     return checked
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.6", relation="background")
 def _decomposition_for(
     matrix: Matrix, decomposition: SingularValueDecomposition | None
 ) -> SingularValueDecomposition:
@@ -283,6 +298,8 @@ def _decomposition_for(
     return decomposition
 
 
+@_equation("EQ-INV-REG-002")
+@_source("REF-HANSEN-2008", where="Section 2.4", relation="background")
 def _filter_factors(singular_values: Vector, regularization: float) -> Vector:
     """Return the Tikhonov filter factors ``sigma^2 / (sigma^2 + lambda^2)``.
 
@@ -307,6 +324,8 @@ def _filter_factors(singular_values: Vector, regularization: float) -> Vector:
     )
 
 
+@_equation("EQ-INV-REG-001")
+@_source("REF-HANSEN-2008", where="Section 2.7.1", relation="background")
 def _stack(matrix: Matrix, penalty: Matrix, regularization: float) -> Matrix:
     """Return the stacked matrix ``[A; lambda L]``.
 
@@ -330,6 +349,7 @@ def _stack(matrix: Matrix, penalty: Matrix, regularization: float) -> Matrix:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _identity(size: int) -> Matrix:
     """Return the ``size x size`` identity matrix.
 
@@ -348,6 +368,10 @@ def _identity(size: int) -> Matrix:
     )
 
 
+@_equation("EQ-INV-REG-001")
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
+@_source("REF-HANSEN-2008", where="Section 2.7.1", relation="background")
 def _stacked_qr(
     matrix: Matrix, penalty: Matrix, regularization: float
 ) -> HouseholderQR:
@@ -385,6 +409,29 @@ def _stacked_qr(
     return factorization
 
 
+@_equation("EQ-INV-REG-001")
+@_equation("EQ-INV-REG-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.1.5, Eq. (6.1.20); Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the regularized least-squares objective and QR solution of "
+        "full-rank stacked least squares."
+    ),
+)
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7.1, Eq. (2.39)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the exact stacked objective solved by the library. Its QR "
+        "factorization is an implementation choice."
+    ),
+)
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def tikhonov(
     operator: Matrix,
     data: Sequence[float],
@@ -455,6 +502,7 @@ def tikhonov(
     )
 
 
+@_source("REF-HANSEN-2008", where="Section 2.4", relation="background")
 def _projections(svd: SingularValueDecomposition, data: Vector) -> tuple[Vector, float]:
     """Return ``beta = U'b`` and ``||b - U U'b||^2``.
 
@@ -481,6 +529,17 @@ def _projections(svd: SingularValueDecomposition, data: Vector) -> tuple[Vector,
     return beta, math.fsum(value * value for value in outside)
 
 
+@_equation("EQ-INV-REG-006")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.7.3, Eqs. (2.42)-(2.45)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the rank-truncated singular expansion and the minimum-norm "
+        "truncated inverse."
+    ),
+)
 def truncated_svd(
     operator: Matrix,
     data: Sequence[float],
@@ -550,6 +609,17 @@ def truncated_svd(
     )
 
 
+@_equation("EQ-INV-REG-007")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.4, Eqs. (2.8)-(2.9), (2.15)-(2.18); Section 3.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the projections onto left singular vectors, their division by "
+        "singular values, and the resulting diagnostic plot."
+    ),
+)
 def picard_coefficients(
     operator: Matrix,
     data: Sequence[float],
@@ -622,6 +692,7 @@ class _Curve:
 
     """
 
+    @_source("REF-HANSEN-2008", where="Section 2.4", relation="background")
     def __init__(
         self,
         matrix: Matrix,
@@ -649,6 +720,7 @@ class _Curve:
         self.beta, self.outside = _projections(self.svd, data)
         self.evaluations = 0
 
+    @_source("REF-HANSEN-2008", where="Section 2.4", relation="background")
     def default_grid(self, points: int) -> Vector:
         """Return a geometric grid spanning the relevant singular-value range.
 
@@ -684,6 +756,10 @@ class _Curve:
         ratio = math.log(upper / lower) / (points - 1)
         return tuple(lower * math.exp(ratio * index) for index in range(points))
 
+    @_equation("EQ-INV-REG-003")
+    @_equation("EQ-INV-REG-004")
+    @_source("REF-HANSEN-2008", where="Section 2.9", relation="background")
+    @_source("REF-HANSEN-OLEARY-1993", where="Section 5.1", relation="background")
     def point(self, regularization: float) -> _CurvePoint:
         """Return ``rho = ||r||^2``, ``eta = ||L x||^2``, ``eta'``, and the trace.
 
@@ -747,6 +823,7 @@ class _Curve:
             trace=self.rows - q_top,
         )
 
+    @_source("REF-HANSEN-2008", where="Section 2.9", relation="background")
     def limits(self) -> tuple[float, float] | None:
         """Return the residual norms in the limits ``lambda -> 0`` and ``-> inf``.
 
@@ -771,6 +848,8 @@ class _Curve:
         return math.sqrt(lower), _norm(self.data)
 
 
+@_equation("EQ-INV-REG-004")
+@_source("REF-HANSEN-OLEARY-1993", where="Section 5.1, eq. (8)", relation="background")
 def _curvature(point: _CurvePoint, regularization: float) -> float:
     """Return the curvature of ``(log ||r||, log ||L x||)`` at one ``lambda``.
 
@@ -807,6 +886,10 @@ def _curvature(point: _CurvePoint, regularization: float) -> float:
     return numerator / denominator
 
 
+@_equation("EQ-INV-REG-003")
+@_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
+@_source("REF-GOLUB-HEATH-WAHBA-1979", where=None, relation="background")
+@_source("REF-HANSEN-2008", where="Section 2.9", relation="background")
 def _gcv(point: _CurvePoint) -> float:
     """Return the GCV function ``||r||^2 / trace(I - A A^#)^2``.
 
@@ -829,6 +912,7 @@ def _gcv(point: _CurvePoint) -> float:
     return point.rho / (point.trace * point.trace)
 
 
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 def _golden_minimize(
     function: Callable[[float], float],
     lower: float,
@@ -871,6 +955,11 @@ def _golden_minimize(
     return (c if fc <= fd else d), False
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_grid(grid: Sequence[float] | None, points: int, curve: _Curve) -> Vector:
     """Validate a user grid or build the default one.
 
@@ -908,6 +997,8 @@ def _require_grid(grid: Sequence[float] | None, points: int, curve: _Curve) -> V
     return values
 
 
+@_source("REF-HANSEN-2008", where="Section 2.9", relation="background")
+@_source("REF-HANSEN-OLEARY-1993", where="Section 5.1", relation="background")
 def _choose_by_extremum(
     method: str,
     curve: _Curve,
@@ -977,6 +1068,18 @@ def _choose_by_extremum(
     )
 
 
+@_equation("EQ-INV-REG-004")
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.5 and 2.9, pp. 18-20, 35",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the residual-versus-penalty log curve and maximum-curvature "
+        "corner. The library estimates the corner on its discrete grid."
+    ),
+)
+@_source("REF-HANSEN-OLEARY-1993", where="Sections 4.2 and 5.1", relation="background")
 def l_curve(
     operator: Matrix,
     data: Sequence[float],
@@ -1030,6 +1133,19 @@ def l_curve(
     )
 
 
+@_equation("EQ-INV-REG-003")
+@_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
+@_source("REF-GOLUB-HEATH-WAHBA-1979", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.9, Eqs. (2.62)-(2.63)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the residual-squared GCV functional normalized by the squared "
+        "residual trace."
+    ),
+)
 def generalized_cross_validation(
     operator: Matrix,
     data: Sequence[float],
@@ -1080,6 +1196,19 @@ def generalized_cross_validation(
     )
 
 
+@_equation("EQ-INV-REG-005")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.9, Eq. (2.61)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the residual-equals-error-norm condition. The implementation "
+        "permits scaling the supplied error norm by tau."
+    ),
+)
+@_source("REF-MOROZOV-1966", where=None, relation="background")
 def discrepancy_principle(
     operator: Matrix,
     data: Sequence[float],
@@ -1199,6 +1328,21 @@ def discrepancy_principle(
     )
 
 
+@_equation("EQ-INV-REG-001")
+@_equation("EQ-OPT-LM-001")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.2, Eq. (2.6)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the linear data-plus-penalty objective that motivates the "
+        "nonlinear residual extension. The nonlinear solver is separately "
+        "sourced."
+    ),
+)
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def nonlinear_tikhonov(
     residual: Callable[[Vector], Sequence[float]],
     x0: Sequence[float],

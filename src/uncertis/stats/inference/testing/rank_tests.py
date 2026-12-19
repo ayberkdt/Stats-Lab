@@ -14,6 +14,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
 from uncertis.core.validation import require_finite_real, require_probability
@@ -61,6 +63,7 @@ class RankTestResult:
     effect_size: float
     sample_sizes: tuple[int, ...]
 
+    @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -76,6 +79,7 @@ class RankTestResult:
         )
 
 
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
 def _check_method(method: object) -> RankMethod:
     """Validate a rank-test method label.
 
@@ -101,6 +105,9 @@ def _check_method(method: object) -> RankMethod:
     raise ValueError("method must be 'auto', 'exact', or 'normal'")
 
 
+@_equation("EQ-INF-MWU-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 4", relation="background")
+@_source("REF-MANN-WHITNEY-1947", where=None, relation="background")
 def mann_whitney_u_distribution(first_size: int, second_size: int) -> tuple[int, ...]:
     """Return the exact null counts of the Mann-Whitney ``U`` statistic.
 
@@ -142,6 +149,9 @@ def mann_whitney_u_distribution(first_size: int, second_size: int) -> tuple[int,
     return tuple(counts)
 
 
+@_equation("EQ-INF-WSR-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 3", relation="background")
+@_source("REF-WILCOXON-1945", where=None, relation="background")
 def signed_rank_distribution(size: int) -> tuple[int, ...]:
     """Return the exact null counts of the Wilcoxon signed-rank sum ``W+``.
 
@@ -176,6 +186,8 @@ def signed_rank_distribution(size: int) -> tuple[int, ...]:
     return tuple(counts)
 
 
+@_equation("EQ-INF-MWU-001")
+@_equation("EQ-INF-WSR-001")
 def _exact_p_value(
     counts: tuple[int, ...], observed: float, alternative: Alternative
 ) -> float:
@@ -204,6 +216,13 @@ def _exact_p_value(
     return min(1.0, 2.0 * min(upper, lower))
 
 
+@_equation("EQ-INF-MWU-001")
+@_equation("EQ-INF-WSR-001")
+@_source(
+    "REF-HOLLANDER-WOLFE-CHICKEN-2014",
+    where="Chapters 3-4",
+    relation="background",
+)
 def _normal_p_value(
     statistic: float,
     mean: float,
@@ -242,6 +261,9 @@ def _normal_p_value(
     return standard_normal_cdf(z), z
 
 
+@_equation("EQ-INF-MWU-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 4", relation="background")
+@_source("REF-MANN-WHITNEY-1947", where=None, relation="background")
 def mann_whitney_u_test(
     first: Iterable[object],
     second: Iterable[object],
@@ -326,6 +348,9 @@ def mann_whitney_u_test(
     )
 
 
+@_equation("EQ-INF-WSR-001")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 3", relation="background")
+@_source("REF-WILCOXON-1945", where=None, relation="background")
 def wilcoxon_signed_rank_test(
     first: Iterable[object],
     second: Iterable[object] | None = None,

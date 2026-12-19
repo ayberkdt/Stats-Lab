@@ -61,6 +61,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -103,6 +105,7 @@ class TwoPhaseImportanceResult:
     max_weight: float
     min_selection_probability: float
 
+    @_equation("EQ-MC-IS-002")
     def __post_init__(self) -> None:
         """Validate the nested estimate and the counts.
 
@@ -139,6 +142,7 @@ class TwoPhaseImportanceResult:
         object.__setattr__(self, "max_weight", max_weight)
         object.__setattr__(self, "min_selection_probability", floor)
 
+    @_equation("EQ-MC-IS-002")
     def cost(self, cheap_unit_cost: float, expensive_unit_cost: float) -> float:
         """Return the weighted cost of the run.
 
@@ -190,6 +194,7 @@ class DefensiveMixture:
     auxiliary_density: Callable[[float], float]
     auxiliary_sampler: Callable[[random.Random], float]
 
+    @_equation("EQ-MC-IS-003")
     def __post_init__(self) -> None:
         """Validate the mixing weight and the callables.
 
@@ -215,6 +220,7 @@ class DefensiveMixture:
         object.__setattr__(self, "alpha", alpha)
 
     @property
+    @_equation("EQ-MC-IS-003")
     def weight_bound(self) -> float:
         """Return the bound ``1 / alpha`` on ``p / q``.
 
@@ -227,6 +233,7 @@ class DefensiveMixture:
         """
         return 1.0 / self.alpha
 
+    @_equation("EQ-MC-IS-003")
     def density(self, x: float) -> float:
         """Evaluate the mixture density ``alpha p(x) + (1 - alpha) r(x)``.
 
@@ -252,6 +259,7 @@ class DefensiveMixture:
         )
         return self.alpha * target + (1.0 - self.alpha) * auxiliary
 
+    @_equation("EQ-MC-IS-003")
     def sample(self, generator: random.Random) -> float:
         """Draw from the mixture: from ``p`` with probability ``alpha``.
 
@@ -273,6 +281,17 @@ class DefensiveMixture:
         return self.auxiliary_sampler(generator)
 
 
+@_equation("EQ-MC-IS-003")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.10, Eqs. (9.22)-(9.23)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Includes the target as one proposal component to bound "
+        "target-to-proposal weights."
+    ),
+)
 def defensive_mixture(
     alpha: float,
     target_density: Callable[[float], float],
@@ -312,6 +331,17 @@ def defensive_mixture(
     )
 
 
+@_equation("EQ-MC-IS-002")
+@_source(
+    "REF-OWEN-2013",
+    where="Chapter 9",
+    review="pending",
+    relation="background",
+    note=(
+        "Chapter 9 gives ordinary proposal reweighting. No matching"
+        " inverse-inclusion discrepancy term was located."
+    ),
+)
 def two_phase_contribution(
     weight: float,
     low: float,
@@ -357,6 +387,18 @@ def two_phase_contribution(
     return checked_weight * (checked_low + (checked_high - checked_low) / probability)
 
 
+@_equation("EQ-MC-IS-002")
+@_source(
+    "REF-OWEN-2013",
+    where="Chapter 9",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 9.1 gives support for changing proposal density. Its"
+        " condition does not establish this second-stage inclusion"
+        " condition on H minus L."
+    ),
+)
 def check_selection_support(
     points: Iterable[_Point],
     low_fidelity: Callable[[_Point], float],
@@ -416,6 +458,18 @@ def check_selection_support(
     return evaluated
 
 
+@_equation("EQ-MC-IS-001")
+@_equation("EQ-MC-IS-002")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eqs. (9.1)-(9.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the outer target-to-proposal reweighting. It does not supply "
+        "the randomized second-phase discrepancy correction."
+    ),
+)
 def estimate_two_phase_importance(
     low_fidelity: Callable[[float], float],
     high_fidelity: Callable[[float], float],
@@ -549,6 +603,7 @@ def estimate_two_phase_importance(
     )
 
 
+@_equation("EQ-MC-IS-002")
 def _selection_in_unit_interval(value: object) -> float:
     """Validate a selection probability in the closed interval ``[0, 1]``.
 

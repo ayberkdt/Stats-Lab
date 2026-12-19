@@ -23,6 +23,9 @@ from dataclasses import dataclass, field
 from itertools import combinations
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 DEFAULT_MAX_CANDIDATES = 20
 
 
@@ -35,6 +38,11 @@ class CyclicGraphError(ValueError):
     """
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_name(node: object) -> str:
     """Validate one node name.
 
@@ -82,6 +90,7 @@ class CausalGraph:
     _parents: Mapping[str, frozenset[str]] = field(repr=False, compare=False)
     _children: Mapping[str, frozenset[str]] = field(repr=False, compare=False)
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def __init__(
         self, edges: Iterable[tuple[str, str]] = (), nodes: Iterable[str] = ()
     ) -> None:
@@ -150,6 +159,11 @@ class CausalGraph:
             MappingProxyType({k: frozenset(v) for k, v in children.items()}),
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _node_set(self, nodes: str | Iterable[str], *, name: str) -> frozenset[str]:
         """Normalize one name or an iterable of names to a checked set.
 
@@ -174,6 +188,7 @@ class CausalGraph:
             raise KeyError(f"{name} contains unknown node(s) {unknown}")
         return members
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def parents(self, node: str) -> frozenset[str]:
         """Return the direct causes of a node.
 
@@ -193,6 +208,7 @@ class CausalGraph:
         (member,) = self._node_set(node, name="node")
         return self._parents[member]
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def children(self, node: str) -> frozenset[str]:
         """Return the direct effects of a node.
 
@@ -212,6 +228,7 @@ class CausalGraph:
         (member,) = self._node_set(node, name="node")
         return self._children[member]
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def _reach(
         self, start: frozenset[str], step: Mapping[str, frozenset[str]]
     ) -> frozenset[str]:
@@ -239,6 +256,7 @@ class CausalGraph:
             stack.extend(step[current])
         return frozenset(seen)
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def ancestors(self, nodes: str | Iterable[str]) -> frozenset[str]:
         """Return the proper ancestors of a node or a set of nodes.
 
@@ -258,6 +276,7 @@ class CausalGraph:
         """
         return self._reach(self._node_set(nodes, name="nodes"), self._parents)
 
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def descendants(self, nodes: str | Iterable[str]) -> frozenset[str]:
         """Return the proper descendants of a node or a set of nodes.
 
@@ -276,6 +295,7 @@ class CausalGraph:
         """
         return self._reach(self._node_set(nodes, name="nodes"), self._children)
 
+    @_source("REF-LAURITZEN-ETAL-1990", where=None, relation="background")
     def ancestral_set(self, nodes: str | Iterable[str]) -> frozenset[str]:
         """Return the nodes together with all of their ancestors.
 
@@ -295,6 +315,9 @@ class CausalGraph:
         members = self._node_set(nodes, name="nodes")
         return members | self._reach(members, self._parents)
 
+    @_equation("EQ-CAUSAL-DSEP-001")
+    @_source("REF-LAURITZEN-ETAL-1990", where=None, relation="background")
+    @_source("REF-PEARL-2009", where="Section 1.2.3", relation="background")
     def is_d_separated(
         self,
         x: str | Iterable[str],
@@ -356,6 +379,7 @@ class CausalGraph:
                 stack.append(neighbor)
         return True
 
+    @_source("REF-PEARL-2009", where="Section 3.2", relation="background")
     def do(self, nodes: str | Iterable[str]) -> CausalGraph:
         """Return the mutilated graph for an intervention on ``nodes``.
 
@@ -380,6 +404,7 @@ class CausalGraph:
             (edge for edge in self.edges if edge[1] not in members), self.nodes
         )
 
+    @_source("REF-PEARL-2009", where="Section 3.4", relation="background")
     def remove_outgoing(self, nodes: str | Iterable[str]) -> CausalGraph:
         """Return the graph with every edge leaving ``nodes`` deleted.
 
@@ -402,6 +427,11 @@ class CausalGraph:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _single(graph: CausalGraph, node: str, *, name: str) -> str:
     """Validate a single node argument.
 
@@ -428,6 +458,11 @@ def _single(graph: CausalGraph, node: str, *, name: str) -> str:
     return node
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _treatment_outcome(
     graph: CausalGraph, treatment: str | Iterable[str], outcome: str | Iterable[str]
 ) -> tuple[frozenset[str], frozenset[str]]:
@@ -458,6 +493,13 @@ def _treatment_outcome(
     return xs, ys
 
 
+@_equation("EQ-CAUSAL-BD-001")
+@_equation("EQ-CAUSAL-DSEP-001")
+@_source(
+    "REF-PEARL-2009",
+    where="Definition 3.3.1 and Theorem 3.3.2",
+    relation="background",
+)
 def satisfies_backdoor(
     graph: CausalGraph,
     treatment: str | Iterable[str],
@@ -500,6 +542,9 @@ def satisfies_backdoor(
     return graph.remove_outgoing(xs).is_d_separated(xs, ys, zs)
 
 
+@_equation("EQ-CAUSAL-BD-001")
+@_source("REF-LAURITZEN-ETAL-1990", where=None, relation="background")
+@_source("REF-PEARL-2009", where="Section 3.3.1", relation="background")
 def minimal_adjustment_sets(
     graph: CausalGraph,
     treatment: str | Iterable[str],
@@ -566,6 +611,13 @@ def minimal_adjustment_sets(
     return tuple(tuple(sorted(members)) for members in found)
 
 
+@_equation("EQ-CAUSAL-DSEP-001")
+@_equation("EQ-CAUSAL-FDC-001")
+@_source(
+    "REF-PEARL-2009",
+    where="Definition 3.3.3 and Theorem 3.3.4",
+    relation="background",
+)
 def satisfies_frontdoor(
     graph: CausalGraph, treatment: str, outcome: str, mediators: Iterable[str]
 ) -> bool:

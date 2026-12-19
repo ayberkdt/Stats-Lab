@@ -33,6 +33,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import median
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -98,6 +100,7 @@ class VariationalResult:
     gradient_fallback_reason: str | None = None
 
     @property
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def dimension(self) -> int:
         """Return the parameter dimension.
 
@@ -108,6 +111,8 @@ class VariationalResult:
         return len(self.mean)
 
     @property
+    @_equation("EQ-VI-ADVI-001")
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the variational covariance ``L L'``.
 
@@ -129,6 +134,8 @@ class VariationalResult:
         )
 
     @property
+    @_equation("EQ-VI-ADVI-001")
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def standard_deviations(self) -> Vector:
         """Return the marginal standard deviations ``sqrt(diag(L L'))``.
 
@@ -145,6 +152,9 @@ class VariationalResult:
             for i in range(len(lower))
         )
 
+    @_equation("EQ-DIST-MVN-001")
+    @_equation("EQ-VI-ADVI-001")
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the normalized log-density of the fitted Gaussian ``q``.
 
@@ -177,6 +187,8 @@ class VariationalResult:
             math.fsum(w * w for w in white) + self.dimension * _LOG_TWO_PI
         ) - log_det
 
+    @_equation("EQ-VI-REPARAM-001")
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -207,6 +219,8 @@ class VariationalResult:
             for _ in range(count)
         )
 
+    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def as_mcmc_result(self) -> MCMCResult:
         """Wrap the stored independent draws as a one-chain :class:`MCMCResult`.
 
@@ -240,6 +254,8 @@ class VariationalResult:
         return MCMCResult((chain,), self.names, f"ADVI ({self.family})", 0, 1)
 
 
+@_equation("EQ-VI-REPARAM-001")
+@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
 def _transform(mean: Vector, lower: Matrix, eta: Vector) -> Vector:
     """Return ``mu + L eta`` for lower-triangular ``L``.
 
@@ -266,6 +282,11 @@ class _Parameters:
 
     __slots__ = ("dimension", "full_rank", "pairs")
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __init__(self, dimension: int, full_rank: bool) -> None:
         """Record the layout of the strictly-lower entries.
 
@@ -282,6 +303,11 @@ class _Parameters:
         )
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def size(self) -> int:
         """Return the number of unconstrained parameters.
 
@@ -291,6 +317,7 @@ class _Parameters:
         """
         return 2 * self.dimension + len(self.pairs)
 
+    @_equation("EQ-VI-ADVI-001")
     def unpack(self, values: Sequence[float]) -> tuple[Vector, Matrix]:
         """Return ``(mu, L)`` from the parameter vector.
 
@@ -308,6 +335,8 @@ class _Parameters:
         return mean, tuple(tuple(row) for row in lower)
 
 
+@_equation("EQ-VI-ELBO-001")
+@_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
 def _entropy(lower: Matrix) -> float:
     """Return the Gaussian entropy ``sum log L_ii + d/2 (1 + log 2 pi)``.
 
@@ -321,6 +350,26 @@ def _entropy(lower: Matrix) -> float:
     )
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-OPT-ADAM-001")
+@_equation("EQ-VI-ADVI-001")
+@_equation("EQ-VI-ELBO-001")
+@_equation("EQ-VI-REPARAM-001")
+@_source("REF-BLEI-KUCUKELBIR-MCAULIFFE-2017", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports automatic differentiation of the reparameterized objective "
+        "evaluation. The variational objective and Monte Carlo gradient "
+        "estimator are separate."
+    ),
+)
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+@_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
 def advi(
     log_density: LogDensity,
     initial: Sequence[float],

@@ -133,6 +133,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
     _covariance,
@@ -178,6 +179,7 @@ Matrix = tuple[tuple[float, ...], ...]
 # ------------------------------------------------------------ the rule
 
 
+@_equation("EQ-MEAS-TRC-130")
 def _tridiagonal_first_row(
     diag: list[float], off: list[float]
 ) -> tuple[list[float], list[float]]:
@@ -280,6 +282,7 @@ class GammaFrailtyRule:
 
 
 @lru_cache(maxsize=1024)
+@_equation("EQ-MEAS-TRC-130")
 def _unit_rule(shape: float, order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the rule for a gamma law of the given shape and mean one.
 
@@ -317,6 +320,7 @@ def _unit_rule(shape: float, order: int) -> tuple[tuple[float, ...], tuple[float
     return nodes, weights
 
 
+@_equation("EQ-MEAS-TRC-130")
 def gamma_frailty_rule(theta: float, order: int) -> GammaFrailtyRule:
     """Return the Gauss rule of a gamma frailty of mean one and variance theta.
 
@@ -378,6 +382,7 @@ class _Group:
     n_records: int
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _prepare(groups: Sequence[Sequence[IntervalOotRecord]]) -> list[_Group]:
     """Validate the groups and take the logarithms of their bounds.
 
@@ -432,6 +437,7 @@ def _prepare(groups: Sequence[Sequence[IntervalOotRecord]]) -> list[_Group]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _flat_records(
     groups: Sequence[Sequence[IntervalOotRecord]],
 ) -> list[IntervalOotRecord]:
@@ -484,6 +490,7 @@ class _Terms:
     chunks: tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _terms(group: _Group, mu: float, beta: float) -> _Terms:
     """Return the parameter-dependent parts of a group.
 
@@ -542,6 +549,7 @@ def _terms(group: _Group, mu: float, beta: float) -> _Terms:
     )
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _log_sum_exp(values: Sequence[float]) -> float:
     """Return ``log sum exp`` of finite or ``-inf`` values.
 
@@ -561,6 +569,7 @@ def _log_sum_exp(values: Sequence[float]) -> float:
     return top + math.log(math.fsum(math.exp(v - top) for v in values))
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _log_interval_factors(z: float, chunks: Sequence[Sequence[float]]) -> float:
     """Return ``sum_j log(1 - exp(-z delta_j))`` from chunks of ``-delta_j``.
 
@@ -589,6 +598,7 @@ def _log_interval_factors(z: float, chunks: Sequence[Sequence[float]]) -> float:
     return total
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _frame(terms: _Terms, theta: float) -> tuple[float, float, float]:
     """Return the closed-form part of a group and the scale of its rule.
 
@@ -624,6 +634,7 @@ def _frame(terms: _Terms, theta: float) -> tuple[float, float, float]:
     return const, scale, k + n
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _group_log(terms: _Terms, theta: float, order: int) -> float:
     """Return the marginal log-likelihood of a group at one order.
 
@@ -652,6 +663,7 @@ def _group_log(terms: _Terms, theta: float, order: int) -> float:
     return const + _log_sum_exp(pieces)
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _logs(
     groups: Sequence[_Group], mu: float, beta: float, theta: float, order: int
 ) -> list[float]:
@@ -674,6 +686,7 @@ def _logs(
     return [_group_log(_terms(g, mu, beta), theta, order) for g in groups]
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _pair(
     groups: Sequence[_Group], mu: float, beta: float, theta: float, order: int
 ) -> tuple[list[float], float]:
@@ -701,6 +714,7 @@ def _pair(
     return high, math.fsum(abs(a - b) for a, b in zip(high, low, strict=True))
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _adaptive(
     groups: Sequence[_Group],
     mu: float,
@@ -740,6 +754,7 @@ def _adaptive(
         m *= 2
 
 
+@_equation("EQ-MEAS-TRC-131")
 def _check_options(tolerance: float, max_order: int) -> tuple[float, int]:
     """Validate the tolerance and the largest order.
 
@@ -793,6 +808,7 @@ class QuadratureLikelihood:
     n_records: int
 
 
+@_equation("EQ-MEAS-TRC-131")
 def quadrature_frailty_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -864,6 +880,7 @@ def quadrature_frailty_loglikelihood(
 # --------------------------------------------------------------- scores
 
 
+@_equation("EQ-MEAS-TRC-132")
 def _group_scores(
     terms: _Terms, beta: float, theta: float, order: int
 ) -> tuple[float, float, float]:
@@ -926,6 +943,7 @@ def _group_scores(
     return ell, s_mu, s_rho
 
 
+@_equation("EQ-MEAS-TRC-132")
 def _shifted_total(parts: Sequence[_Terms], lam: float, order: int) -> float:
     """Return the quadrature log-likelihood at ``log theta = lam``.
 
@@ -945,6 +963,7 @@ def _shifted_total(parts: Sequence[_Terms], lam: float, order: int) -> float:
     return math.fsum(_group_log(t, theta, order) for t in parts)
 
 
+@_equation("EQ-MEAS-TRC-132")
 def _total_scores(
     groups: Sequence[_Group], mu: float, beta: float, theta: float, order: int
 ) -> tuple[float, float, float, float]:
@@ -989,6 +1008,7 @@ def _total_scores(
     return ell, s_mu, s_rho, s_lam
 
 
+@_equation("EQ-MEAS-TRC-132")
 def quadrature_frailty_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -1038,6 +1058,7 @@ def quadrature_frailty_scores(
 # ---------------------------------------------------- the zero-variance slope
 
 
+@_equation("EQ-MEAS-TRC-133")
 def _group_slope(terms: _Terms) -> float:
     """Return ``(phi'' + phi'^2) / 2`` of one group at ``z = 1``.
 
@@ -1068,6 +1089,7 @@ def _group_slope(terms: _Terms) -> float:
     return 0.5 * (second + first * first)
 
 
+@_equation("EQ-MEAS-TRC-133")
 def frailty_variance_slope(
     groups: Sequence[Sequence[IntervalOotRecord]], eta: float, beta: float
 ) -> float:
@@ -1167,6 +1189,7 @@ class QuadratureFrailtyFit:
     notes: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-TRC-134")
     def lr_statistic(self) -> float:
         """Return twice the log-likelihood gain over the model without frailty.
 
@@ -1179,6 +1202,7 @@ class QuadratureFrailtyFit:
         """
         return max(2.0 * (self.loglik - self.loglik_no_frailty), 0.0)
 
+    @_equation("EQ-MEAS-TRC-070")
     def survival(self, time: float) -> float:
         """Return the marginal in-tolerance probability of a new instrument.
 
@@ -1204,6 +1228,7 @@ class QuadratureFrailtyFit:
         return math.exp(-math.log1p(self.theta * h) / self.theta)
 
 
+@_equation("EQ-MEAS-TRC-134")
 def _boundary_fit(
     base: IntervalWeibullFit,
     n_groups: int,
@@ -1275,6 +1300,7 @@ def _boundary_fit(
     )
 
 
+@_equation("EQ-MEAS-TRC-134")
 def _evaluator_full(
     groups: Sequence[_Group], order: int
 ) -> Callable[[Sequence[float]], tuple[float, list[float]]]:
@@ -1321,6 +1347,7 @@ def _evaluator_full(
     return evaluate
 
 
+@_equation("EQ-MEAS-TRC-134")
 def _evaluator_held(
     groups: Sequence[_Group], theta: float, order: int
 ) -> Callable[[Sequence[float]], tuple[float, list[float]]]:
@@ -1369,6 +1396,8 @@ def _evaluator_held(
     return evaluate
 
 
+@_equation("EQ-MEAS-TRC-133")
+@_equation("EQ-MEAS-TRC-134")
 def fit_quadrature_frailty(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,

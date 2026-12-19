@@ -60,6 +60,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import strict_positive_real as _positive_float
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.inverse.linear.iterative import (
@@ -155,6 +157,7 @@ class FlexibleHybridResult:
     orthogonality_loss: float
 
 
+@_equation("EQ-INV-FLEX-001")
 def _diagonal_from_weights(weights: Vector) -> Vector:
     """Return ``M = diag(w^(-1/2))`` as a vector.
 
@@ -165,6 +168,7 @@ def _diagonal_from_weights(weights: Vector) -> Vector:
     return tuple(1.0 / math.sqrt(w) for w in weights)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _orthogonalize(
     vector: list[float], basis: list[list[float]]
 ) -> tuple[list[float], list[float]]:
@@ -185,6 +189,11 @@ def _orthogonalize(
     return vector, coefficients
 
 
+@_equation("EQ-INV-FLEX-001")
+@_equation("EQ-INV-FLEX-002")
+@_equation("EQ-INV-FLEX-003")
+@_source("REF-CHUNG-GAZZOLA-2019", where=None, relation="background")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
 def flexible_hybrid_lsqr(
     problem: LinearInverseProblem,
     *,

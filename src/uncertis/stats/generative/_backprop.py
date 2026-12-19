@@ -21,10 +21,14 @@ import math
 from collections.abc import Callable, Sequence
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 Layer = tuple[list[Sequence[float]], Sequence[float]]
 OutputLoss = Callable[[int, list[float]], tuple[float, Sequence[float]]]
 
 
+@_equation("EQ-NN-MLP-001")
 def split_layers(sizes: Sequence[int], parameters: Sequence[float]) -> list[Layer]:
     """Split a flat parameter vector into per-layer weight rows and biases.
 
@@ -59,6 +63,7 @@ def split_layers(sizes: Sequence[int], parameters: Sequence[float]) -> list[Laye
     return layers
 
 
+@_equation("EQ-NN-MLP-001")
 def forward(layers: Sequence[Layer], inputs: Sequence[float]) -> list[float]:
     """Evaluate a ``tanh`` network with an identity output on floats.
 
@@ -83,6 +88,8 @@ def forward(layers: Sequence[Layer], inputs: Sequence[float]) -> list[float]:
     return list(values)
 
 
+@_equation("EQ-GEN-FM-004")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def forward_with_divergence(
     layers: Sequence[Layer], inputs: Sequence[float], count: int
 ) -> tuple[list[float], float]:
@@ -125,6 +132,12 @@ def forward_with_divergence(
     return list(values), math.fsum(tangents[k][k] for k in range(count))
 
 
+@_equation("EQ-GEN-FM-005")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 6.5",
+    relation="background",
+)
 def batch_loss_and_gradient(
     sizes: Sequence[int],
     parameters: Sequence[float],

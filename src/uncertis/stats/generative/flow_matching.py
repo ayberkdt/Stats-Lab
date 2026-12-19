@@ -39,6 +39,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import MLP, Dual, integrate_fixed_step
@@ -59,6 +61,12 @@ FLOW_ODE_METHODS: tuple[str, ...] = ("euler", "heun", "rk4")
 DIVERGENCE_MODES: tuple[str, ...] = ("autodiff", "finite-difference")
 
 
+@_equation("EQ-GEN-FM-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sigma_min(value: object) -> float:
     """Validate the terminal path width ``0 <= sigma_min < 1``.
 
@@ -78,6 +86,12 @@ def _sigma_min(value: object) -> float:
     return result
 
 
+@_equation("EQ-GEN-FM-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _unit_time(value: object) -> float:
     """Validate a time in ``[0, 1]``.
 
@@ -97,6 +111,8 @@ def _unit_time(value: object) -> float:
     return result
 
 
+@_equation("EQ-GEN-FM-001")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def conditional_flow_path(
     x0: object, x1: object, t: float, *, sigma_min: float = 0.0
 ) -> tuple[Point, Point]:
@@ -168,6 +184,11 @@ class GaussianMarginalVelocity:
     standard_deviation: tuple[float, ...]
     sigma_min: float = 0.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the moments and the path width.
 
@@ -191,6 +212,11 @@ class GaussianMarginalVelocity:
         object.__setattr__(self, "sigma_min", _sigma_min(self.sigma_min))
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the data dimension.
 
@@ -201,6 +227,7 @@ class GaussianMarginalVelocity:
         return len(self.mean)
 
     @property
+    @_equation("EQ-GEN-FM-003")
     def terminal_variance(self) -> Point:
         """Return the variance ``sd^2 + s^2`` of the law reached at ``t = 1``.
 
@@ -210,6 +237,7 @@ class GaussianMarginalVelocity:
         """
         return tuple(sd * sd + self.sigma_min**2 for sd in self.standard_deviation)
 
+    @_equation("EQ-GEN-FM-003")
     def slope(self, t: float) -> Point:
         """Return ``c(t) = (t sd^2 - (1 - s) a(t)) / (a(t)^2 + t^2 sd^2)``.
 
@@ -234,6 +262,7 @@ class GaussianMarginalVelocity:
             for sd in self.standard_deviation
         )
 
+    @_equation("EQ-GEN-FM-003")
     def __call__(self, t: float, x: Sequence[Any]) -> list[Any]:
         """Return ``v(t, x) = m + c(t) (x - t m)``.
 
@@ -260,6 +289,8 @@ class GaussianMarginalVelocity:
             for value, m, c in zip(x, self.mean, slopes, strict=True)
         ]
 
+    @_equation("EQ-GEN-FM-003")
+    @_equation("EQ-GEN-FM-004")
     def divergence(self, t: float, x: Sequence[float]) -> float:
         """Return ``div v(t, x) = sum_k c_k(t)`` (it does not depend on ``x``).
 
@@ -283,6 +314,12 @@ class GaussianMarginalVelocity:
         return math.fsum(self.slope(t))
 
 
+@_equation("EQ-NUM-ODE-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _ode_settings(steps: object, method: object) -> tuple[int, str]:
     """Validate the number of steps and the method of a flow integration.
 
@@ -301,6 +338,10 @@ def _ode_settings(steps: object, method: object) -> tuple[int, str]:
     return count, str(method)
 
 
+@_equation("EQ-GEN-FM-002")
+@_equation("EQ-NUM-ODE-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def integrate_flow(
     velocity: VelocityField,
     x0: object,
@@ -344,6 +385,8 @@ def integrate_flow(
     return tuple(float(value) for value in trajectory.final_state)
 
 
+@_equation("EQ-GEN-FM-004")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _autodiff_divergence(velocity: VelocityField) -> DivergenceFunction:
     """Return ``(t, x) -> div v`` computed with forward-mode duals.
 
@@ -379,6 +422,8 @@ def _autodiff_divergence(velocity: VelocityField) -> DivergenceFunction:
     return divergence
 
 
+@_equation("EQ-GEN-FM-004")
+@_equation("EQ-OPT-FD-001")
 def _finite_difference_divergence(
     velocity: VelocityField, width: float
 ) -> DivergenceFunction:
@@ -413,6 +458,9 @@ def _finite_difference_divergence(
     return divergence
 
 
+@_equation("EQ-GEN-FM-004")
+@_equation("EQ-NUM-ODE-001")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def flow_log_density(
     velocity: VelocityField,
     x: object,
@@ -520,6 +568,11 @@ class VelocityNetwork:
     hidden: tuple[int, ...] = (16, 16)
     network: MLP = field(init=False)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the sizes and build the network.
 
@@ -545,6 +598,7 @@ class VelocityNetwork:
         )
 
     @property
+    @_equation("EQ-NN-MLP-001")
     def parameter_count(self) -> int:
         """Return the number of network parameters.
 
@@ -554,6 +608,7 @@ class VelocityNetwork:
         """
         return self.network.parameter_count
 
+    @_equation("EQ-NN-GLOROT-001")
     def initial_parameters(self, seed: int | RandomStream) -> tuple[float, ...]:
         """Return Glorot-uniform initial parameters.
 
@@ -569,6 +624,7 @@ class VelocityNetwork:
         """
         return self.network.initial_parameters(seed)
 
+    @_equation("EQ-GEN-FM-002")
     def inputs(
         self, t: Any, x: Sequence[Any], condition: Sequence[Any] = ()
     ) -> list[Any]:
@@ -585,6 +641,8 @@ class VelocityNetwork:
             raise ValueError("x or condition has the wrong length")
         return [*x, 2.0 * t - 1.0, *condition]
 
+    @_equation("EQ-GEN-FM-002")
+    @_equation("EQ-NN-MLP-001")
     def forward(
         self,
         parameters: Sequence[Any],
@@ -612,6 +670,8 @@ class VelocityNetwork:
         """
         return self.network.forward(parameters, self.inputs(t, x, condition))
 
+    @_equation("EQ-GEN-FM-002")
+    @_equation("EQ-NN-MLP-001")
     def velocity(
         self,
         parameters: Sequence[float],
@@ -640,6 +700,8 @@ class VelocityNetwork:
         layers = _backprop.split_layers(self.network.layer_sizes, parameters)
         return _backprop.forward(layers, self.inputs(t, x, condition))
 
+    @_equation("EQ-GEN-FM-004")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def divergence(
         self,
         parameters: Sequence[float],
@@ -675,6 +737,9 @@ class VelocityNetwork:
         )[1]
 
 
+@_equation("EQ-GEN-FM-002")
+@_equation("EQ-GEN-FM-005")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def flow_matching_loss_and_gradient(
     network: VelocityNetwork,
     parameters: Sequence[float],
@@ -720,6 +785,11 @@ def flow_matching_loss_and_gradient(
     )
 
 
+@_equation("EQ-GEN-FM-001")
+@_equation("EQ-GEN-FM-002")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def train_velocity_network(
     network: VelocityNetwork,
     targets: Sequence[Sequence[float]],
@@ -806,6 +876,11 @@ def train_velocity_network(
     )
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def loss_window_means(losses: Sequence[float]) -> tuple[float, float]:
     """Return the mean loss over the first and the last tenth of a trace.
 
@@ -827,6 +902,11 @@ def loss_window_means(losses: Sequence[float]) -> tuple[float, float]:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def standardize_columns(
     rows: Sequence[Sequence[float]],
 ) -> tuple[Point, Point, list[tuple[float, ...]]]:
@@ -902,6 +982,11 @@ class FlowMatchingFit:
     training_points: int
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the data dimension.
 
@@ -912,6 +997,11 @@ class FlowMatchingFit:
         return self.network.dimension
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def loss_decreased(self) -> bool:
         """Return whether the final loss window is below the initial one.
 
@@ -922,6 +1012,7 @@ class FlowMatchingFit:
         """
         return self.final_loss < self.initial_loss
 
+    @_equation("EQ-GEN-FM-002")
     def velocity(self, t: float, z: Sequence[float]) -> list[float]:
         """Return the fitted velocity at a standardized point.
 
@@ -941,6 +1032,8 @@ class FlowMatchingFit:
         """
         return self.network.velocity(self.parameters, t, z)
 
+    @_equation("EQ-GEN-FM-002")
+    @_equation("EQ-NUM-ODE-001")
     def transport(self, base: object, *, steps: int = 20, method: str = "rk4") -> Point:
         """Map one base point ``z_0`` to data coordinates.
 
@@ -965,6 +1058,9 @@ class FlowMatchingFit:
             m + s * z for m, s, z in zip(self.location, self.scale, end, strict=True)
         )
 
+    @_equation("EQ-GEN-FM-002")
+    @_equation("EQ-NUM-ODE-001")
+    @_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
     def sample(
         self,
         n: int,
@@ -1002,6 +1098,8 @@ class FlowMatchingFit:
             for _ in range(count)
         )
 
+    @_equation("EQ-GEN-FM-004")
+    @_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
     def log_density(self, x: object, *, steps: int = 20, method: str = "rk4") -> float:
         """Return the model log-density at a data point.
 
@@ -1046,6 +1144,10 @@ class FlowMatchingFit:
         return value - math.fsum(math.log(s) for s in self.scale)
 
 
+@_equation("EQ-GEN-FM-001")
+@_equation("EQ-GEN-FM-002")
+@_source("REF-KINGMA-BA-2015", where=None, relation="background")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
 def fit_flow_matching(
     data: object,
     *,

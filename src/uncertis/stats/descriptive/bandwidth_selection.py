@@ -40,6 +40,8 @@ import warnings
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.numerics.optimize import brent_root
 from uncertis.stats.descriptive.descriptive import standard_deviation
@@ -81,6 +83,11 @@ class BandwidthSelection:
     evaluations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sample(values: Iterable[float]) -> tuple[float, ...]:
     """Validate a sample of at least two finite observations, not all equal.
 
@@ -100,6 +107,11 @@ def _sample(values: Iterable[float]) -> tuple[float, ...]:
     return sample
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_bandwidth(bandwidth: float) -> float:
     """Validate a positive finite bandwidth.
 
@@ -117,6 +129,7 @@ def _positive_bandwidth(bandwidth: float) -> float:
     return h
 
 
+@_equation("EQ-STAT-KDE-004")
 def _unit_sample(sample: Sequence[float]) -> tuple[tuple[float, ...], int]:
     """Return the sample multiplied by ``2**-k`` and the integer ``k``.
 
@@ -135,6 +148,7 @@ def _unit_sample(sample: Sequence[float]) -> tuple[tuple[float, ...], int]:
     return tuple(math.ldexp(v, -shift) for v in sample), shift
 
 
+@_equation("EQ-STAT-KDE-004")
 def _to_unit(bandwidth: float, shift: int) -> float:
     """Return ``bandwidth * 2**-shift``, which must be positive and finite.
 
@@ -158,6 +172,7 @@ def _to_unit(bandwidth: float, shift: int) -> float:
     return scaled
 
 
+@_equation("EQ-STAT-KDE-004")
 def _from_unit(value: float, shift: int, name: str) -> float:
     """Return ``value * 2**shift``.
 
@@ -175,6 +190,7 @@ def _from_unit(value: float, shift: int, name: str) -> float:
         raise ValueError(f"the {name} exceeds the largest double") from None
 
 
+@_equation("EQ-STAT-KDE-005")
 def _pair_squares(sample: Sequence[float]) -> tuple[float, ...]:
     """Return the squared differences ``(x_i - x_j)^2`` of all pairs ``i < j``.
 
@@ -189,6 +205,7 @@ def _pair_squares(sample: Sequence[float]) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-STAT-KDE-004")
 def _row_squares(sample: Sequence[float]) -> tuple[tuple[float, ...], ...]:
     """Return, for each ``i``, the squared differences to every ``j != i``.
 
@@ -202,6 +219,9 @@ def _row_squares(sample: Sequence[float]) -> tuple[tuple[float, ...], ...]:
     )
 
 
+@_equation("EQ-STAT-KDE-004")
+@_equation("EQ-STAT-KDE-006")
+@_source("REF-DUIN-1976", where=None, relation="background")
 def _loo_terms(
     rows: Sequence[Sequence[float]], h: float, dimension: int, *, leave_one_out: bool
 ) -> tuple[float, float]:
@@ -236,6 +256,9 @@ def _loo_terms(
     return value, math.fsum(slope) - count * dimension
 
 
+@_equation("EQ-STAT-KDE-004")
+@_source("REF-DUIN-1976", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Section 3.4", relation="background")
 def kde_loo_log_likelihood(
     values: Iterable[float], bandwidth: float, *, leave_one_out: bool = True
 ) -> float:
@@ -279,6 +302,8 @@ def kde_loo_log_likelihood(
     return value - len(sample) * shift * math.log(2.0)
 
 
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def _ucv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float]:
     """Return ``UCV(h)`` and ``d UCV / d log h``.
 
@@ -306,6 +331,8 @@ def _ucv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float
     return value, slope
 
 
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def _bcv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float]:
     """Return ``BCV(h)`` and ``d BCV / d log h``.
 
@@ -332,6 +359,9 @@ def _bcv_terms(squares: Sequence[float], n: int, h: float) -> tuple[float, float
     return value, slope
 
 
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-BOWMAN-1984", where=None, relation="background")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
     """Return the unbiased (least-squares) cross-validation score ``UCV(h)``.
 
@@ -368,6 +398,8 @@ def kde_ucv(values: Iterable[float], bandwidth: float) -> float:
     return _from_unit(score, -shift, "score")
 
 
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
     """Return the biased cross-validation score ``BCV(h)``.
 
@@ -404,6 +436,9 @@ def kde_bcv(values: Iterable[float], bandwidth: float) -> float:
     return _from_unit(score, -shift, "score")
 
 
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-R-CORE-TEAM", where=None, relation="background")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def oversmoothed_bandwidth(values: Iterable[float]) -> float:
     """Return ``h_os = 1.144 s n^(-1/5)``, the upper end of R's search interval.
 
@@ -435,6 +470,8 @@ def oversmoothed_bandwidth(values: Iterable[float]) -> float:
     return 1.144 * math.pow(len(sample), -0.2) * sd
 
 
+@_equation("EQ-STAT-KDE-004")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _maximize_log_bandwidth(
     criterion: Callable[[float], tuple[float, float]],
     lower: float,
@@ -502,6 +539,12 @@ def _maximize_log_bandwidth(
     return h, value, False, evaluations
 
 
+@_equation("EQ-STAT-KDE-004")
+@_equation("EQ-STAT-KDE-005")
+@_source("REF-BOWMAN-1984", where=None, relation="background")
+@_source("REF-DUIN-1976", where=None, relation="background")
+@_source("REF-R-CORE-TEAM", where=None, relation="background")
+@_source("REF-SCOTT-TERRELL-1987", where=None, relation="background")
 def select_kde_bandwidth(
     values: Iterable[float],
     *,

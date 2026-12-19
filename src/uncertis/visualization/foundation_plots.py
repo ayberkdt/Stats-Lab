@@ -19,6 +19,8 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     ContinuousProbabilityLaw,
     CumulativeDistribution,
@@ -67,6 +69,7 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _lollipops(
     ax: Any, positions: Iterable[float], masses: Iterable[float], colour: str
 ) -> None:
@@ -88,6 +91,7 @@ def _lollipops(
     points(ax, xs, ys, color=colour, size=34.0)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _value_labels(
     ax: Any, xs: Iterable[float], ys: Iterable[float], fmt: str = "{:.3f}"
 ) -> None:
@@ -117,6 +121,7 @@ def _value_labels(
         )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _integer_locator() -> Any:
     """Return a tick locator that only places integer ticks.
 
@@ -129,6 +134,7 @@ def _integer_locator() -> Any:
     return MaxNLocator(integer=True)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _multiplier_formatter() -> Any:
     """Return a formatter that writes ticks as plain multipliers (``10x``).
 
@@ -141,6 +147,7 @@ def _multiplier_formatter() -> Any:
     return FuncFormatter(lambda value, _: f"{value:g}x")
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _null_formatter() -> Any:
     """Return a formatter that suppresses tick labels.
 
@@ -153,6 +160,9 @@ def _null_formatter() -> Any:
     return NullFormatter()
 
 
+@_equation("EQ-DIST-BER-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Section 4.2", relation="background")
 @themed
 def plot_bernoulli_pmf(distribution: Bernoulli, *, ax: Any | None = None) -> Any:
     """Plot and annotate the two masses of a Bernoulli distribution.
@@ -195,6 +205,7 @@ def plot_bernoulli_pmf(distribution: Bernoulli, *, ax: Any | None = None) -> Any
     return axes
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _require_integer(value: object, *, name: str) -> int:
     """Return ``value`` when it is an integer of any sign.
 
@@ -218,6 +229,7 @@ def _require_integer(value: object, *, name: str) -> int:
     return value
 
 
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def _largest_mass_clause(support: Sequence[int], masses: Sequence[float]) -> str:
     """Say where a mass function is largest, without a peak that is not one.
 
@@ -252,6 +264,10 @@ def _largest_mass_clause(support: Sequence[int], masses: Sequence[float]) -> str
     return f"is largest at {len(tied)} values of k between {first} and {last}"
 
 
+@_equation("EQ-DIST-BIN-001")
+@_equation("EQ-DIST-POIS-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 @themed
 def plot_integer_pmf(
     distribution: ProbabilityMassFunction[int],
@@ -331,6 +347,9 @@ def plot_integer_pmf(
     return axes
 
 
+@_equation("EQ-DIST-CAT-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Section 4.6", relation="background")
 @themed
 def plot_categorical_pmf(
     distribution: Categorical[Any], *, ax: Any | None = None
@@ -391,6 +410,10 @@ def plot_categorical_pmf(
     return axes
 
 
+@_equation("EQ-DIST-GEOM-001")
+@_equation("EQ-DIST-NBIN-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Section 4.5", relation="background")
 @themed
 def plot_waiting_count_pmfs(
     geometric: Geometric,
@@ -466,6 +489,23 @@ def plot_waiting_count_pmfs(
     return axes
 
 
+@_equation("EQ-DIST-EXP-001")
+@_equation("EQ-DIST-EXP-002")
+@_equation("EQ-DIST-NORM-001")
+@_equation("EQ-DIST-NORM-005")
+@_equation("EQ-DIST-UNIF-001")
+@_equation("EQ-DIST-UNIF-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Chapter 1, definitions of cdf and pdf; Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the distribution functions represented by the plots. Stacked "
+        "axes, range selection and styling are local."
+    ),
+)
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_continuous_functions(
     distribution: ContinuousProbabilityLaw,
@@ -575,6 +615,9 @@ def plot_continuous_functions(
     return density_axes
 
 
+@_equation("EQ-PROB-002")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Chapter 2", relation="background")
 @themed
 def plot_finite_measure(
     measure: FiniteProbabilityMeasure[Any],
@@ -642,6 +685,9 @@ def plot_finite_measure(
     return axes
 
 
+@_equation("EQ-RV-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
 @themed
 def plot_random_variable_pmf(
     variable: FiniteRandomVariable[Any, Any], *, ax: Any | None = None
@@ -684,6 +730,9 @@ def plot_random_variable_pmf(
     return axes
 
 
+@_equation("EQ-RV-010")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Chapter 6", relation="background")
 @themed
 def plot_joint_pmf(
     joint: FiniteJointDistribution[Any, Any, Any], *, ax: Any | None = None
@@ -756,6 +805,9 @@ def plot_joint_pmf(
     return axes
 
 
+@_equation("EQ-GF-003")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROSS-2019", where="Section 6.5", relation="background")
 @themed
 def plot_characteristic_function(
     variable: FiniteRandomVariable[Any, Any],
@@ -830,6 +882,19 @@ def plot_characteristic_function(
     return axes
 
 
+@_equation("EQ-DIST-NORM-001")
+@_equation("EQ-DIST-NORM-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Normal Distribution, pp. 102-103",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the normal density and standardization used by the plot. Shading "
+        "its central one-standard-deviation interval is a display choice."
+    ),
+)
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_normal_pdf(
     distribution: Normal,
@@ -903,6 +968,9 @@ def plot_normal_pdf(
     return axes
 
 
+@_equation("EQ-STAT-005")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-WASSERMAN-2004", where="Section 7.3", relation="background")
 @themed
 def plot_empirical_cdf(values: Iterable[float], *, ax: Any | None = None) -> Any:
     """Plot the right-continuous empirical CDF of a finite sample.
@@ -948,6 +1016,7 @@ def plot_empirical_cdf(values: Iterable[float], *, ax: Any | None = None) -> Any
 _CDF_ROUNDING_MARGIN = 1e-9
 
 
+@_source("REF-NIST-GOF", where=None, relation="background")
 def _checked_model_cdf(distribution: CumulativeDistribution, x: float) -> float:
     """Evaluate a model cdf and refuse a value that is not a probability.
 
@@ -975,6 +1044,10 @@ def _checked_model_cdf(distribution: CumulativeDistribution, x: float) -> float:
     return value
 
 
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-STAT-005")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-NIST-GOF", where=None, relation="background")
 @themed
 def plot_fitted_cdf(
     values: Iterable[float],
@@ -1077,6 +1150,10 @@ def plot_fitted_cdf(
     return axes
 
 
+@_equation("EQ-VV-001")
+@_equation("EQ-VV-002")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 @themed
 def plot_refinement_convergence(
     coarse: float,
@@ -1162,6 +1239,7 @@ def plot_refinement_convergence(
     return axes
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _three_digits(value: float) -> str:
     """Write a positive number to three significant digits.
 
@@ -1175,6 +1253,7 @@ def _three_digits(value: float) -> str:
     return f"{float(f'{value:.3g}'):g}"
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _interval_width_title(
     confidence: float, sizes: tuple[int, ...], first: float, last: float
 ) -> str:
@@ -1219,6 +1298,11 @@ def _interval_width_title(
     return f"{head} {'narrows' if first > last else 'widens'} {factor_text} {tail}"
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-ROOTN-001")
+@_equation("EQ-MC-SE-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 @themed
 def plot_monte_carlo_convergence(
     estimates: Iterable[MonteCarloEstimate],
@@ -1287,6 +1371,18 @@ def plot_monte_carlo_convergence(
     return axes
 
 
+@_equation("EQ-MC-EFF-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.1, Eq. (8.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the computational efficiency statistic displayed by the plot. "
+        "The plot and baseline selection are local."
+    ),
+)
 @themed
 def plot_efficiency_comparison(
     comparisons: Iterable[EfficiencyComparison],

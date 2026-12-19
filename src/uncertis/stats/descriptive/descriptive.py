@@ -5,9 +5,12 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 
 
+@_source("REF-NIST-EDA", where="Section 1.3.5.1", relation="background")
 def _sample_mean(sample: tuple[float, ...]) -> float:
     """Return the mean of a validated sample, avoiding intermediate overflow.
 
@@ -35,6 +38,7 @@ def _sample_mean(sample: tuple[float, ...]) -> float:
         return math.ldexp(scaled / size, shift)
 
 
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
 def _refined_center(sample: tuple[float, ...]) -> float:
     """Return the sample mean corrected once for its own rounding error.
 
@@ -62,6 +66,7 @@ def _refined_center(sample: tuple[float, ...]) -> float:
     return first + residual / len(sample)
 
 
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
 def _scaled_deviations(
     sample: tuple[float, ...], center: float
 ) -> tuple[tuple[float, ...], int]:
@@ -96,6 +101,8 @@ def _scaled_deviations(
     return scaled, exponent + extra
 
 
+@_equation("EQ-STAT-002")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
 def _corrected_cross_sum(
     first: tuple[float, ...] | list[float], second: tuple[float, ...] | list[float]
 ) -> float:
@@ -120,6 +127,7 @@ def _corrected_cross_sum(
     return cross - math.fsum(first) * math.fsum(second) / len(first)
 
 
+@_source("REF-NIST-EDA", where=None, relation="background")
 def _check_ddof(ddof: int, size: int, noun: str) -> None:
     """Validate a delta-degrees-of-freedom argument.
 
@@ -142,6 +150,8 @@ def _check_ddof(ddof: int, size: int, noun: str) -> None:
         raise ValueError(f"ddof must satisfy 0 <= ddof < number of {noun}")
 
 
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source("REF-NIST-EDA", where="Section 1.3.5.2", relation="background")
 def _scaled_moments(
     sample: tuple[float, ...],
 ) -> tuple[tuple[float, ...], float, int]:
@@ -165,6 +175,17 @@ def _scaled_moments(
     return scaled, max(0.0, _corrected_cross_sum(scaled, scaled)), exponent
 
 
+@_equation("EQ-STAT-001")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.1, Definition of Location, item 1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Explicitly defines the sample mean as sum of observations divided by "
+        "count. Finite-input validation and rounding refinements are local."
+    ),
+)
 def mean(values: Iterable[float]) -> float:
     """Return the arithmetic mean of a non-empty finite sample.
 
@@ -191,6 +212,18 @@ def mean(values: Iterable[float]) -> float:
     return _sample_mean(sample)
 
 
+@_equation("EQ-STAT-002")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.6, Measures of Scale, item 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the centered sum of squares with the N-minus-one denominator. "
+        "The routine accepts alternative offsets and defaults to N."
+    ),
+)
 def variance(values: Iterable[float], *, ddof: int = 0) -> float:
     """Return finite-sample variance with an explicit degrees-of-freedom offset.
 
@@ -235,6 +268,19 @@ def variance(values: Iterable[float], *, ddof: int = 0) -> float:
         raise OverflowError("the variance exceeds the largest double") from None
 
 
+@_equation("EQ-STAT-003")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.6, Measures of Scale, item 2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines standard deviation as square root of variance, with sample "
+        "variance normalized by N minus one. The offset parameter generalizes "
+        "this convention."
+    ),
+)
 def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
     """Return the non-negative square root of finite-sample variance.
 
@@ -274,6 +320,18 @@ def standard_deviation(values: Iterable[float], *, ddof: int = 0) -> float:
         ) from None
 
 
+@_equation("EQ-STAT-004")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.17, Z-Scores and Modified Z-Scores",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the centered observation divided by sample standard deviation. "
+        "The selectable offset and constant-sample behavior are local."
+    ),
+)
 def z_scores(values: Iterable[float], *, ddof: int = 0) -> tuple[float, ...]:
     """Standardize observations relative to their sample center and spread.
 
@@ -312,6 +370,8 @@ def z_scores(values: Iterable[float], *, ddof: int = 0) -> tuple[float, ...]:
     return tuple((value - offset) / spread for value in scaled)
 
 
+@_equation("EQ-STAT-005")
+@_source("REF-WASSERMAN-2004", where="Section 7.3", relation="background")
 def empirical_cdf(values: Iterable[float], x: float) -> float:
     """Evaluate the empirical cumulative distribution function at ``x``.
 
@@ -338,6 +398,7 @@ def empirical_cdf(values: Iterable[float], x: float) -> float:
     return math.fsum(value <= point for value in sample) / len(sample)
 
 
+@_source("REF-NIST-EDA", where=None, relation="background")
 def _paired_samples(
     x_values: Iterable[float], y_values: Iterable[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -365,6 +426,19 @@ def _paired_samples(
     return x_sample, y_sample
 
 
+@_equation("EQ-STAT-006")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.5.12",
+    review="pending",
+    relation="background",
+    note=(
+        "The cited Section 1.3.5.12 is a single-series lag"
+        " autocorrelation. It does not give the centered sample"
+        " cross-product with a selectable denominator used here."
+    ),
+)
 def covariance(
     x_values: Iterable[float], y_values: Iterable[float], *, ddof: int = 0
 ) -> float:
@@ -409,6 +483,19 @@ def covariance(
         raise ValueError("the covariance exceeds the largest double") from None
 
 
+@_equation("EQ-STAT-007")
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source(
+    "REF-NIST-EDA",
+    where="Section 1.3.3.16, Linear Correlation Plot; Handbook Glossary, correlation",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses group-wise linear correlations and identifies the coefficient as "
+        "Pearson. The exact product-moment formula is in NIST's separate "
+        "Dataplot manual."
+    ),
+)
 def pearson_correlation(x_values: Iterable[float], y_values: Iterable[float]) -> float:
     """Return the Pearson product-moment correlation coefficient.
 

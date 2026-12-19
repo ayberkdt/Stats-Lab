@@ -78,6 +78,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -208,6 +210,7 @@ class RiemannianTrustRegionResult:
     point_residual: float
     message: str
 
+    @_equation("EQ-OPT-RIEM-010")
     def as_optimization_result(self) -> OptimizationResult:
         """Return the common :class:`OptimizationResult` view.
 
@@ -261,6 +264,11 @@ class SecondOrderCheck:
     window: tuple[float, float]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, name: str, *, strict: bool = True) -> float:
     """Validate a finite real, positive (``strict``) or nonnegative.
 
@@ -279,6 +287,11 @@ def _positive(value: object, name: str, *, strict: bool = True) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _count(value: object, name: str) -> int:
     """Validate a positive integer.
 
@@ -294,6 +307,7 @@ def _count(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-OPT-RIEM-010")
 def _slope(points: Sequence[tuple[float, float]]) -> float:
     """Return the least-squares slope of ``log2 y`` against ``log2 t``.
 
@@ -316,6 +330,7 @@ class _Geometry:
 
     """
 
+    @_equation("EQ-OPT-RIEM-010")
     def __init__(
         self,
         manifold: HessianManifold,
@@ -337,6 +352,7 @@ class _Geometry:
         self.gradient_calls = 0
         self.hessian_calls = 0
 
+    @_equation("EQ-OPT-RIEM-010")
     def frame(self, x: Vector, v: Sequence[float]) -> Vector:
         """Return the Euclidean frame coordinates of the tangent vector ``v``.
 
@@ -348,6 +364,7 @@ class _Geometry:
             return tuple(self._to_frame(x, v))
         return tuple(v)
 
+    @_equation("EQ-OPT-RIEM-010")
     def unframe(self, x: Vector, w: Sequence[float]) -> Vector:
         """Return the tangent vector with frame coordinates ``w``.
 
@@ -359,6 +376,7 @@ class _Geometry:
             return tuple(self._from_frame(x, w))
         return tuple(w)
 
+    @_equation("EQ-OPT-RIEM-010")
     def ambient_gradient(self, x: Vector) -> Vector | None:
         """Return the counted ambient gradient, or ``None`` if not finite.
 
@@ -375,6 +393,7 @@ class _Geometry:
             )
         return raw if all(math.isfinite(c) for c in raw) else None
 
+    @_equation("EQ-OPT-RIEM-010")
     def riemannian_gradient(self, x: Vector, egrad: Vector) -> Vector:
         """Return the Riemannian gradient of the ambient gradient ``egrad``.
 
@@ -387,6 +406,7 @@ class _Geometry:
             return tuple(mapper(x, egrad))
         return tuple(self.manifold.project_tangent(x, egrad))
 
+    @_equation("EQ-OPT-RIEM-010")
     def hessian_vector(self, x: Vector, egrad: Vector, v: Vector) -> Vector:
         """Return ``Hess f(x)[v]`` for a tangent ``v`` (one counted action).
 
@@ -403,6 +423,7 @@ class _Geometry:
             )
         return tuple(self.manifold.riemannian_hvp(x, v, egrad, ehvp))
 
+    @_equation("EQ-OPT-RIEM-010")
     def check_metric(self, x: Vector, g: Vector) -> None:
         """Refuse a non-ambient metric without an orthonormal frame.
 
@@ -421,6 +442,8 @@ class _Geometry:
             )
 
 
+@_equation("EQ-OPT-RIEM-010")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _negative_curvature_step(
     geometry: _Geometry,
     x: Vector,
@@ -473,6 +496,7 @@ def _negative_curvature_step(
     return (step, predicted), smallest
 
 
+@_equation("EQ-OPT-RIEM-010")
 def _leading_sign(d: Sequence[float]) -> float:
     """Return the sign of the entry of ``d`` with the largest magnitude.
 
@@ -484,6 +508,18 @@ def _leading_sign(d: Sequence[float]) -> float:
     return 1.0 if biggest >= 0.0 else -1.0
 
 
+@_equation("EQ-OPT-RIEM-010")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.1, Algorithm 7.2; Chapter 4, Algorithm 4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives truncated CG and radius updates as Euclidean background. The "
+        "implementation adds a Riemannian Hessian and retraction."
+    ),
+)
+@_source("REF-STEIHAUG-1983", where=None, relation="background")
 def riemannian_trust_region(
     manifold: HessianManifold,
     objective: Objective,
@@ -838,6 +874,7 @@ def riemannian_trust_region(
     )
 
 
+@_equation("EQ-OPT-RIEM-010")
 def check_second_order(
     manifold: HessianManifold,
     objective: Objective,

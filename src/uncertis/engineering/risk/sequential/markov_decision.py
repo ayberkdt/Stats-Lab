@@ -45,6 +45,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -58,6 +60,11 @@ _IMPROVEMENT_TOLERANCE = 1e-12
 Policy = Sequence[int] | Sequence[Sequence[float]]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _labels(
     values: Iterable[object] | None, count: int, *, name: str
 ) -> tuple[str, ...]:
@@ -116,6 +123,8 @@ class FiniteMDP:
     actions: tuple[str, ...] | None = None
     expected_rewards: tuple[Vector, ...] = ()
 
+    @_equation("EQ-RISK-MDP-001")
+    @_source("REF-NORRIS-1997", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the tensors and store the expected rewards.
 
@@ -216,6 +225,7 @@ class FiniteMDP:
         object.__setattr__(self, "expected_rewards", tuple(expected))
 
     @property
+    @_source("REF-NORRIS-1997", where=None, relation="background")
     def n_states(self) -> int:
         """Return the number of states.
 
@@ -226,6 +236,7 @@ class FiniteMDP:
         return len(self.transitions[0])
 
     @property
+    @_source("REF-NORRIS-1997", where=None, relation="background")
     def n_actions(self) -> int:
         """Return the number of actions.
 
@@ -275,6 +286,7 @@ class MDPSolution:
     linear_solves: int
 
     @property
+    @_equation("EQ-RISK-MDP-006")
     def value_error_bound(self) -> float:
         """Return the bound ``rho / (1 - gamma)`` on ``|V - V*|_inf``.
 
@@ -285,6 +297,7 @@ class MDPSolution:
         return self.bellman_residual / (1.0 - self.discount)
 
     @property
+    @_equation("EQ-RISK-MDP-006")
     def policy_loss_bound(self) -> float:
         """Return the bound ``2 rho / (1 - gamma)`` on ``|V_pi - V*|_inf``.
 
@@ -324,6 +337,11 @@ class FiniteHorizonSolution:
     backups: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_mdp(mdp: object) -> FiniteMDP:
     """Return ``mdp`` if it is a :class:`FiniteMDP`.
 
@@ -337,6 +355,11 @@ def _require_mdp(mdp: object) -> FiniteMDP:
     return mdp
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _values(mdp: FiniteMDP, values: Iterable[object] | None, *, name: str) -> Vector:
     """Validate a value vector of length ``n_states`` (zeros when ``None``).
 
@@ -357,6 +380,8 @@ def _values(mdp: FiniteMDP, values: Iterable[object] | None, *, name: str) -> Ve
     return vector
 
 
+@_equation("EQ-RISK-MDP-002")
+@_source("REF-NORRIS-1997", where=None, relation="background")
 def _backup(mdp: FiniteMDP, values: Vector, gamma: float) -> Matrix:
     """Return ``Q[s][a] = r_a(s) + gamma sum_s' P_a(s, s') V(s')``.
 
@@ -377,6 +402,7 @@ def _backup(mdp: FiniteMDP, values: Vector, gamma: float) -> Matrix:
     )
 
 
+@_equation("EQ-RISK-MDP-002")
 def _argmax(row: Sequence[float]) -> int:
     """Return the first index of the largest entry.
 
@@ -391,6 +417,11 @@ def _argmax(row: Sequence[float]) -> int:
     return best
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _policy_matrix(mdp: FiniteMDP, policy: Policy) -> Matrix:
     """Return a policy as action probabilities ``pi[s][a]``.
 
@@ -431,6 +462,18 @@ def _policy_matrix(mdp: FiniteMDP, policy: Policy) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-RISK-MDP-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 3.1 and 3.4, Algorithm 3.4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the linear solve once the stationary policy equations are "
+        "assembled. The Bellman equations come from a separate source."
+    ),
+)
+@_source("REF-NORRIS-1997", where=None, relation="background")
 def policy_evaluation(mdp: FiniteMDP, policy: Policy) -> Vector:
     """Return the value function of a stationary policy by a linear solve.
 
@@ -487,6 +530,8 @@ def policy_evaluation(mdp: FiniteMDP, policy: Policy) -> Vector:
     return lu_solve_probability_scale(tuple(system), tuple(right))
 
 
+@_equation("EQ-RISK-MDP-002")
+@_source("REF-NORRIS-1997", where=None, relation="background")
 def action_values(mdp: FiniteMDP, values: Iterable[object]) -> Matrix:
     """Return ``Q[s][a] = r_a(s) + gamma sum_s' P_a(s, s') V(s')``.
 
@@ -513,6 +558,8 @@ def action_values(mdp: FiniteMDP, values: Iterable[object]) -> Matrix:
     return _backup(problem, _values(problem, values, name="values"), problem.discount)
 
 
+@_equation("EQ-RISK-MDP-002")
+@_source("REF-NORRIS-1997", where=None, relation="background")
 def greedy_policy(mdp: FiniteMDP, values: Iterable[object]) -> tuple[int, ...]:
     """Return ``argmax_a Q[s][a]`` per state for a value function.
 
@@ -538,6 +585,9 @@ def greedy_policy(mdp: FiniteMDP, values: Iterable[object]) -> tuple[int, ...]:
     return tuple(_argmax(row) for row in action_values(mdp, values))
 
 
+@_equation("EQ-RISK-MDP-002")
+@_equation("EQ-RISK-MDP-006")
+@_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
 def bellman_residual(mdp: FiniteMDP, values: Iterable[object]) -> float:
     """Return ``|T V - V|_inf`` for the Bellman optimality operator ``T``.
 
@@ -569,6 +619,8 @@ def bellman_residual(mdp: FiniteMDP, values: Iterable[object]) -> float:
     return max(abs(max(row) - v) for row, v in zip(table, vector, strict=True))
 
 
+@_equation("EQ-RISK-MDP-002")
+@_equation("EQ-RISK-MDP-006")
 def _solution(
     mdp: FiniteMDP,
     method: str,
@@ -604,6 +656,11 @@ def _solution(
     )
 
 
+@_equation("EQ-RISK-MDP-002")
+@_equation("EQ-RISK-MDP-003")
+@_equation("EQ-RISK-MDP-006")
+@_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
+@_source("REF-PUTERMAN-1994", where="Chapter 6", relation="background")
 def value_iteration(
     mdp: FiniteMDP,
     *,
@@ -680,6 +737,11 @@ def value_iteration(
     )
 
 
+@_equation("EQ-RISK-MDP-001")
+@_equation("EQ-RISK-MDP-002")
+@_equation("EQ-RISK-MDP-004")
+@_source("REF-NORRIS-1997", where="Section 5.4", relation="background")
+@_source("REF-PUTERMAN-1994", where="Chapter 6", relation="background")
 def policy_iteration(
     mdp: FiniteMDP,
     *,
@@ -767,6 +829,8 @@ def policy_iteration(
     )
 
 
+@_equation("EQ-RISK-MDP-005")
+@_source("REF-NORRIS-1997", where=None, relation="background")
 def backward_induction(
     mdp: FiniteMDP,
     horizon: int,

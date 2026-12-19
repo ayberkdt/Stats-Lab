@@ -78,6 +78,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -131,6 +133,7 @@ _STATE_TH, _STATE_H, _STATE_V, _STATE_G, _STATE_Q = range(5)
 EntryStatus = Literal["landed", "skip_out", "timeout", "numerical_failure"]
 
 
+@_equation("EQ-AERO-ENTRY-001")
 def _entry_angle(value: object, name: str = "flight_path_angle") -> float:
     """Return a descending flight-path angle in ``[-pi/2, 0)``.
 
@@ -176,6 +179,7 @@ class ExponentialAtmosphere:
     surface_density: float = 1.225
     scale_height: float = 7200.0
 
+    @_equation("EQ-AERO-ENTRY-001")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -190,6 +194,8 @@ class ExponentialAtmosphere:
         _positive(self.surface_density, "surface_density")
         _positive(self.scale_height, "scale_height")
 
+    @_equation("EQ-AERO-ENTRY-001")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     def density(self, altitude: float) -> float:
         """Return ``rho_0 exp(-h / H)`` in kg/m^3.
 
@@ -213,6 +219,8 @@ class ExponentialAtmosphere:
         return self.surface_density * math.exp(-h / self.scale_height)
 
 
+@_equation("EQ-AERO-ENTRY-001")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def _density_function(
     atmosphere: ExponentialAtmosphere | Literal["us76"],
 ) -> Callable[[float], float]:
@@ -273,6 +281,8 @@ def _density_function(
     raise TypeError("atmosphere must be 'us76' or an ExponentialAtmosphere")
 
 
+@_equation("EQ-AERO-ENTRY-002")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def sutton_graves_heat_flux(
     density: float,
     speed: float,
@@ -329,6 +339,7 @@ class EntryVehicle:
     nose_radius: float
     lift_to_drag: float = 0.0
 
+    @_equation("EQ-AERO-ENTRY-001")
     def __post_init__(self) -> None:
         """Validate the vehicle.
 
@@ -345,6 +356,8 @@ class EntryVehicle:
         _non_negative(self.lift_to_drag, "lift_to_drag")
 
     @classmethod
+    @_equation("EQ-AERO-ENTRY-001")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     def from_mass(
         cls,
         mass: float,
@@ -417,6 +430,7 @@ class HeatShield:
     initial_temperature: float
     design_thickness: float
 
+    @_equation("EQ-AERO-ENTRY-007")
     def __post_init__(self) -> None:
         """Validate the shield.
 
@@ -467,6 +481,7 @@ class HeatShieldSizing:
     heating_time: float
 
 
+@_equation("EQ-AERO-ENTRY-007")
 def _erfc_inverse(p: float) -> float:
     """Return ``z > 0`` with ``erfc(z) = p`` by bisection, ``0 < p < 1``.
 
@@ -490,6 +505,11 @@ def _erfc_inverse(p: float) -> float:
     return 0.5 * (lo + hi)
 
 
+@_equation("EQ-AERO-ENTRY-006")
+@_equation("EQ-AERO-ENTRY-007")
+@_equation("EQ-AERO-ENTRY-008")
+@_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def heat_shield_sizing(
     shield: HeatShield,
     heat_load: float,
@@ -630,6 +650,7 @@ class AllenEggersEntry:
     sutton_graves_constant: float = SUTTON_GRAVES_EARTH_K
     entry_altitude: float = math.inf
 
+    @_equation("EQ-AERO-ENTRY-003")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -652,6 +673,7 @@ class AllenEggersEntry:
             require_finite_real(self.entry_altitude, name="entry_altitude")
 
     @property
+    @_equation("EQ-AERO-ENTRY-003")
     def _sin(self) -> float:
         """``sin|gamma|``.
 
@@ -662,6 +684,7 @@ class AllenEggersEntry:
         return abs(math.sin(self.flight_path_angle))
 
     @property
+    @_equation("EQ-AERO-ENTRY-003")
     def _c(self) -> float:
         """``c = H / (beta sin|gamma|)`` in m^3/kg.
 
@@ -672,6 +695,7 @@ class AllenEggersEntry:
         return self.atmosphere.scale_height / (self.ballistic_coefficient * self._sin)
 
     @property
+    @_equation("EQ-AERO-ENTRY-003")
     def infinity_speed(self) -> float:
         """Speed ``V_e`` at infinite altitude in m/s.
 
@@ -687,6 +711,8 @@ class AllenEggersEntry:
         rho_start = self.atmosphere.density(self.entry_altitude)
         return self.entry_speed * math.exp(0.5 * self._c * rho_start)
 
+    @_equation("EQ-AERO-ENTRY-003")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     def speed(self, altitude: float) -> float:
         """Speed ``V_e exp(-c rho / 2)`` in m/s at an altitude.
 
@@ -709,6 +735,8 @@ class AllenEggersEntry:
         rho = self.atmosphere.density(altitude)
         return self.infinity_speed * math.exp(-0.5 * self._c * rho)
 
+    @_equation("EQ-AERO-ENTRY-004")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
     def deceleration(self, altitude: float) -> float:
         """Drag deceleration ``rho V^2 / (2 beta)`` in m/s^2 at an altitude.
 
@@ -732,6 +760,8 @@ class AllenEggersEntry:
         v = self.speed(altitude)
         return rho * v * v / (2.0 * self.ballistic_coefficient)
 
+    @_equation("EQ-AERO-ENTRY-005")
+    @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
     def heat_flux(self, altitude: float) -> float:
         """Sutton-Graves heat flux in W/m^2 along the closed-form trajectory.
 
@@ -759,6 +789,7 @@ class AllenEggersEntry:
         )
 
     @property
+    @_equation("EQ-AERO-ENTRY-004")
     def peak_deceleration(self) -> float:
         """Peak drag deceleration ``V_e^2 sin|gamma| / (2 e H)`` in m/s^2.
 
@@ -773,6 +804,7 @@ class AllenEggersEntry:
         )
 
     @property
+    @_equation("EQ-AERO-ENTRY-004")
     def peak_deceleration_altitude(self) -> float:
         """Altitude ``H ln(rho_0 / rho*)``, ``rho* = beta sin|gamma| / H``, in m.
 
@@ -786,6 +818,7 @@ class AllenEggersEntry:
         )
 
     @property
+    @_equation("EQ-AERO-ENTRY-004")
     def peak_deceleration_speed(self) -> float:
         """Speed ``V_e exp(-1/2)`` at the peak deceleration in m/s.
 
@@ -796,6 +829,7 @@ class AllenEggersEntry:
         return self.infinity_speed * math.exp(-0.5)
 
     @property
+    @_equation("EQ-AERO-ENTRY-005")
     def peak_heat_flux(self) -> float:
         """Peak heat flux ``k V_e^3 e^(-1/2) sqrt(beta s / (3 H R_n))`` in W/m^2.
 
@@ -815,6 +849,7 @@ class AllenEggersEntry:
         )
 
     @property
+    @_equation("EQ-AERO-ENTRY-005")
     def peak_heat_flux_altitude(self) -> float:
         """Altitude of peak heating, ``H ln 3`` above the peak deceleration, in m.
 
@@ -828,6 +863,7 @@ class AllenEggersEntry:
         )
 
     @property
+    @_equation("EQ-AERO-ENTRY-005")
     def peak_heat_flux_speed(self) -> float:
         """Speed ``V_e exp(-1/6)`` at peak heating in m/s.
 
@@ -837,6 +873,9 @@ class AllenEggersEntry:
         """
         return self.infinity_speed * math.exp(-1.0 / 6.0)
 
+    @_equation("EQ-AERO-ENTRY-005")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+    @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
     def heat_load(self, altitude_end: float) -> float:
         """Convective heat load in J/m^2 down to ``altitude_end``.
 
@@ -949,6 +988,8 @@ class EntryResult:
     atmosphere_extended: bool = False
 
 
+@_equation("EQ-AERO-ENTRY-001")
+@_equation("EQ-AERO-ENTRY-002")
 def _make_entry_rhs(
     density: Callable[[float], float],
     *,
@@ -1024,6 +1065,7 @@ def _make_entry_rhs(
     return rhs
 
 
+@_equation("EQ-AERO-ENTRY-011")
 def _parabolic_peak(values: Sequence[float], index: int) -> tuple[float, float]:
     """Refine a discrete interior maximum by a parabola through three points.
 
@@ -1050,6 +1092,7 @@ def _parabolic_peak(values: Sequence[float], index: int) -> tuple[float, float]:
     return offset, mid - 0.25 * (left - right) * offset
 
 
+@_equation("EQ-AERO-ENTRY-011")
 def _interpolate(values: Sequence[float], index: int, offset: float) -> float:
     """Quadratic interpolation of a uniform-grid series at ``index + offset``.
 
@@ -1075,6 +1118,7 @@ def _interpolate(values: Sequence[float], index: int, offset: float) -> float:
     )
 
 
+@_equation("EQ-AERO-ENTRY-001")
 def _locate_terminal(
     rhs: Callable[[float, Sequence[float]], Sequence[float]],
     t0: float,
@@ -1114,6 +1158,13 @@ def _locate_terminal(
     return t0 + lo, best
 
 
+@_equation("EQ-AERO-ENTRY-001")
+@_equation("EQ-AERO-ENTRY-002")
+@_equation("EQ-AERO-ENTRY-011")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source("REF-CURTIS-2014", where=None, relation="background")
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
+@_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
 def simulate_entry(
     vehicle: EntryVehicle,
     *,
@@ -1426,6 +1477,9 @@ class _EntryForward:
     max_step: float
     resolution: float
 
+    @_equation("EQ-AERO-ENTRY-009")
+    @_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+    @_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Run one entry for named parameter values.
 
@@ -1489,6 +1543,20 @@ class _EntryForward:
         }
 
 
+@_equation("EQ-AERO-ENTRY-009")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source(
+    "REF-AU-BECK-2001",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper gives a general rare-event simulation estimator. This "
+        "function builds an entry/heating forward model and does not implement "
+        "that estimator or use the paper's structural examples."
+    ),
+)
+@_source("REF-SUTTON-GRAVES-1971", where=None, relation="background")
 def entry_model(
     vehicle: EntryVehicle,
     shield: HeatShield,
@@ -1652,6 +1720,9 @@ class EntryCorridor:
     evaluations: int
 
 
+@_equation("EQ-AERO-ENTRY-010")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source("REF-CURTIS-2014", where=None, relation="background")
 def entry_corridor(
     vehicle: EntryVehicle,
     *,

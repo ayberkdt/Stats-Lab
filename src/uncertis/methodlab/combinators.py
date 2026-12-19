@@ -38,6 +38,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -81,6 +83,7 @@ class LevelDistribution:
     ratio: float
 
     @property
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def is_unbounded(self) -> bool:
         """Return whether the level has unbounded (geometric) support.
 
@@ -91,6 +94,7 @@ class LevelDistribution:
         return not self.probabilities
 
     @property
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def maximum_level(self) -> int | None:
         """Return the largest attainable level, or ``None`` if unbounded.
 
@@ -100,6 +104,8 @@ class LevelDistribution:
         """
         return None if self.is_unbounded else len(self.probabilities) - 1
 
+    @_equation("EQ-MLAB-RT-001")
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def probability(self, level: int) -> float:
         """Return ``P(N = level)``.
 
@@ -120,6 +126,8 @@ class LevelDistribution:
             return 0.0
         return self.probabilities[index]
 
+    @_equation("EQ-MLAB-RT-002")
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def tail(self, level: int) -> float:
         """Return ``P(N >= level)``.
 
@@ -138,6 +146,7 @@ class LevelDistribution:
             return float(self.ratio**index)
         return math.fsum(self.probabilities[index:])
 
+    @_source("REF-DEVROYE-1986", where=None, relation="background")
     def sample(self, stream: RandomStream) -> int:
         """Draw a level by inversion of the distribution function.
 
@@ -164,6 +173,8 @@ class LevelDistribution:
         return len(self.probabilities) - 1
 
 
+@_equation("EQ-MLAB-RT-001")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def geometric_levels(ratio: float) -> LevelDistribution:
     """Return the geometric level law ``P(N = n) = (1 - ratio) ratio^n``.
 
@@ -187,6 +198,8 @@ def geometric_levels(ratio: float) -> LevelDistribution:
     return LevelDistribution((), value)
 
 
+@_equation("EQ-MLAB-RT-001")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def finite_levels(probabilities: Sequence[float]) -> LevelDistribution:
     """Return a level law with the given finite probability vector.
 
@@ -215,6 +228,8 @@ def finite_levels(probabilities: Sequence[float]) -> LevelDistribution:
     return LevelDistribution(values, math.nan)
 
 
+@_equation("EQ-MLAB-RT-003")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def optimal_level_probabilities(
     second_moments: Sequence[float], costs: Sequence[float]
 ) -> Vector:
@@ -257,6 +272,9 @@ def optimal_level_probabilities(
     return tuple(w / total for w in weights)
 
 
+@_equation("EQ-MLAB-RT-001")
+@_source("REF-MCLEISH-2011", where=None, relation="background")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def single_term_estimator(
     name: str, difference: LevelSampler, levels: LevelDistribution
 ) -> Estimator:
@@ -317,6 +335,8 @@ def single_term_estimator(
     )
 
 
+@_equation("EQ-MLAB-RT-002")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def coupled_sum_estimator(
     name: str, difference: LevelSampler, levels: LevelDistribution
 ) -> Estimator:
@@ -411,6 +431,8 @@ class TruncationDesign:
     lower_bound: float
 
     @property
+    @_equation("EQ-MLAB-RT-003")
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def product(self) -> float:
         """Return second moment times expected cost.
 
@@ -421,6 +443,8 @@ class TruncationDesign:
         return self.second_moment * self.expected_cost
 
     @property
+    @_equation("EQ-MLAB-RT-003")
+    @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
     def efficiency(self) -> float:
         """Return ``lower_bound / product`` in ``(0, 1]``.
 
@@ -431,6 +455,8 @@ class TruncationDesign:
         return self.lower_bound / self.product
 
 
+@_equation("EQ-MLAB-RT-003")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def truncation_design(
     second_moments: Sequence[float],
     costs: Sequence[float],
@@ -474,6 +500,8 @@ def truncation_design(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MLAB-RICH-001")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 def extrapolation_weights(steps: Sequence[float], orders: Sequence[float]) -> Vector:
     """Return weights that cancel the leading terms of a bias expansion.
 
@@ -519,6 +547,8 @@ def extrapolation_weights(steps: Sequence[float], orders: Sequence[float]) -> Ve
     return lu_solve(matrix, right_hand_side)
 
 
+@_equation("EQ-MLAB-RICH-001")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 def extrapolated_estimator(
     name: str,
     family: Callable[[float], Estimator],
@@ -608,6 +638,9 @@ class LinearCombination:
     covariance: Matrix
 
 
+@_equation("EQ-MLAB-BLUE-001")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where=None, relation="background")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def best_linear_unbiased_weights(covariance: Matrix) -> LinearCombination:
     """Return the minimum-variance weights for unbiased estimators of one mean.
 
@@ -649,6 +682,7 @@ def best_linear_unbiased_weights(covariance: Matrix) -> LinearCombination:
     )
 
 
+@_source("REF-GLASSERMAN-2003", where="Section 4.1", relation="background")
 def _joint_draws(
     estimators: Sequence[Estimator],
     count: int,
@@ -675,6 +709,8 @@ def _joint_draws(
     return rows
 
 
+@_equation("EQ-STAT-006")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 4", relation="background")
 def _sample_covariance(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return the unbiased sample covariance matrix of row vectors.
 
@@ -695,6 +731,8 @@ def _sample_covariance(rows: Sequence[Sequence[float]]) -> Matrix:
     )
 
 
+@_equation("EQ-STAT-006")
+@_source("REF-GLASSERMAN-2003", where="Section 4.1", relation="background")
 def pilot_covariance(
     estimators: Sequence[Estimator],
     pilot_size: int,
@@ -733,6 +771,8 @@ def pilot_covariance(
     return _sample_covariance([[draw.value for draw in row] for row in rows])
 
 
+@_equation("EQ-MLAB-BLUE-001")
+@_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def combine_unbiased(
     name: str,
     estimators: Sequence[Estimator],
@@ -801,6 +841,19 @@ def combine_unbiased(
     return Estimator(name, sampler, (step,)), combination
 
 
+@_equation("EQ-MLAB-CV-001")
+@_source("REF-GLASSERMAN-2003", where="Section 4.1", relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.9, Eq. (8.30), pp. 30-31",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the vector-control estimator and discusses fitting coefficients "
+        "on independent observations. The estimator-combinator interface is "
+        "local."
+    ),
+)
 def control_variate_estimator(
     name: str,
     target: Estimator,
@@ -878,6 +931,9 @@ def control_variate_estimator(
     return target.derived(name, sampler, step), beta
 
 
+@_equation("EQ-MLAB-RT-001")
+@_equation("EQ-MLAB-THIN-001")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def thinned_estimator(name: str, estimator: Estimator, probability: float) -> Estimator:
     """Derive an estimator that is evaluated only with a given probability.
 
@@ -929,6 +985,9 @@ def thinned_estimator(name: str, estimator: Estimator, probability: float) -> Es
     )
 
 
+@_equation("EQ-MLAB-SUM-001")
+@_source("REF-GILES-2015", where=None, relation="background")
+@_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
     """Derive the sum of independently drawn estimators.
 
@@ -977,6 +1036,8 @@ def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
     return Estimator(name, sampler, tuple(lineage))
 
 
+@_equation("EQ-MLAB-ANTI-001")
+@_source("REF-GLASSERMAN-2003", where="Section 4.2", relation="background")
 def antithetic_estimator(
     name: str,
     function: Callable[[Sequence[float]], float],
@@ -1034,6 +1095,9 @@ def antithetic_estimator(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MLAB-JACK-001")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_source("REF-QUENOUILLE-1956", where=None, relation="background")
 def jackknife_bias_corrected(
     statistic: Callable[[Sequence[T]], float],
 ) -> Callable[[Sequence[T]], float]:
@@ -1089,6 +1153,8 @@ def jackknife_bias_corrected(
     return corrected
 
 
+@_equation("EQ-MLAB-BOOT-001")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 10", relation="background")
 def bootstrap_bias_corrected(
     statistic: Callable[[Sequence[T]], float],
     *,
@@ -1183,6 +1249,8 @@ class InfluenceAnalysis:
     epsilon: float
 
     @property
+    @_equation("EQ-MLAB-IF-001")
+    @_source("REF-HAMPEL-1974", where=None, relation="background")
     def mean_influence(self) -> float:
         """Return the mean of the influence values (zero in exact calculus).
 
@@ -1199,6 +1267,11 @@ class InfluenceAnalysis:
         return math.fsum(self.influence) / len(self.influence)
 
 
+@_equation("EQ-MLAB-IF-001")
+@_equation("EQ-MLAB-IF-002")
+@_source("REF-CARONE-LUEDTKE-VANDERLAAN-2019", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_source("REF-HAMPEL-1974", where=None, relation="background")
 def empirical_influence(
     functional: WeightedFunctional[T],
     data: Sequence[T],
@@ -1293,6 +1366,9 @@ class OneStepEstimate:
     standard_error: float
 
 
+@_equation("EQ-MLAB-ONESTEP-001")
+@_source("REF-HINES-ETAL-2022", where=None, relation="background")
+@_source("REF-KENNEDY-2022", where=None, relation="background")
 def one_step_estimator(
     plug_in: float, influence_values: Sequence[float]
 ) -> OneStepEstimate:

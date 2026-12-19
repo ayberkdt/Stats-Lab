@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -45,6 +47,7 @@ _INTERVAL_METHODS: tuple[str, ...] = (
 )
 
 
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 def _finite_statistic(value: object) -> float:
     """Validate one statistic evaluation.
 
@@ -65,6 +68,7 @@ def _finite_statistic(value: object) -> float:
     return require_finite_real(value, name="statistic(data)")
 
 
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 def _materialize(data: Iterable[T]) -> tuple[T, ...]:
     """Materialize resampling data and require at least two observations.
 
@@ -110,6 +114,8 @@ class BootstrapResult:
     seed: int
 
     @property
+    @_equation("EQ-INF-BOOT-001")
+    @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 10", relation="background")
     def bias_corrected_estimate(self) -> float:
         """Return ``estimate - bias = 2 estimate - mean(replicates)``.
 
@@ -129,6 +135,9 @@ class BootstrapResult:
         return self.estimate - self.bias
 
 
+@_equation("EQ-INF-BOOT-001")
+@_source("REF-EFRON-1979", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapters 6 and 10", relation="background")
 def bootstrap(
     statistic: Callable[[Sequence[T]], float],
     data: Iterable[T],
@@ -184,6 +193,8 @@ def bootstrap(
     )
 
 
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def _resamples(
     items: tuple[T, ...], count: int, stream: RandomStream
 ) -> Iterable[tuple[T, ...]]:
@@ -230,6 +241,8 @@ class JackknifeResult:
     bias_corrected_estimate: float
 
 
+@_equation("EQ-INF-JACK-001")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 11", relation="background")
 def jackknife(
     statistic: Callable[[Sequence[T]], float], data: Iterable[T]
 ) -> JackknifeResult:
@@ -304,6 +317,7 @@ class BootstrapInterval:
     degenerate_resamples: int = 0
 
     @property
+    @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 5", relation="background")
     def lower(self) -> float:
         """Return the lower endpoint.
 
@@ -317,6 +331,7 @@ class BootstrapInterval:
         return self.interval.lower
 
     @property
+    @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 5", relation="background")
     def upper(self) -> float:
         """Return the upper endpoint.
 
@@ -330,6 +345,13 @@ class BootstrapInterval:
         return self.interval.upper
 
 
+@_equation("EQ-INF-BOOT-002")
+@_equation("EQ-INF-BOOT-003")
+@_equation("EQ-INF-BOOT-004")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-DAVISON-HINKLEY-1997", where="Chapter 5", relation="background")
+@_source("REF-EFRON-1987", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapters 12-14", relation="background")
 def bootstrap_confidence_interval(
     statistic: Callable[[Sequence[T]], float],
     data: Iterable[T],
@@ -463,6 +485,9 @@ def bootstrap_confidence_interval(
     )
 
 
+@_equation("EQ-INF-BOOT-004")
+@_source("REF-EFRON-1987", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 14", relation="background")
 def _jackknife_acceleration(
     statistic: Callable[[Sequence[T]], float], items: tuple[T, ...]
 ) -> float:
@@ -492,6 +517,9 @@ def _jackknife_acceleration(
     return math.fsum(d * d * d for d in deviations) / (6.0 * math.sqrt(squares) ** 3)
 
 
+@_equation("EQ-INF-BOOT-003")
+@_source("REF-DAVISON-HINKLEY-1997", where="Chapter 5", relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 12", relation="background")
 def _studentized_interval(
     statistic: Callable[[Sequence[T]], float],
     items: tuple[T, ...],
@@ -616,6 +644,7 @@ class PermutationTestResult:
     permutations: int
     seed: int | None
 
+    @_source("REF-GOOD-2005", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the p-value.
 
@@ -631,6 +660,9 @@ class PermutationTestResult:
         )
 
 
+@_equation("EQ-INF-PERM-001")
+@_source("REF-GOOD-2005", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def permutation_test(
     first: Iterable[object],
     second: Iterable[object],

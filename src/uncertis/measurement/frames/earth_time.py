@@ -40,6 +40,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.measurement.frames.leap_seconds import (
@@ -122,6 +124,7 @@ _GMST_POLYNOMIAL: Final[tuple[float, ...]] = (
 """Coefficients of ``T^0 .. T^5`` in arcseconds inside eq. (2.12)."""
 
 
+@_equation("EQ-MEAS-TIME-021")
 def mjd_of_utc(calendar: UtcCalendar) -> tuple[int, float]:
     """Return the modified Julian day number and the seconds of the UTC day.
 
@@ -155,6 +158,17 @@ def mjd_of_utc(calendar: UtcCalendar) -> tuple[int, float]:
     return mjd, seconds
 
 
+@_equation("EQ-MEAS-TIME-020")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.1, display following Eq. (2.6), p. 15",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines TT centuries as the TT Julian-date offset from J2000.0 divided "
+        "by 36525."
+    ),
+)
 def julian_centuries_tt(tt: TimeStamp) -> float:
     """Return ``T = (JD(TT) - 2451545.0) / 36525`` for a TT timestamp.
 
@@ -179,6 +193,17 @@ def julian_centuries_tt(tt: TimeStamp) -> float:
     return ((_JD_OF_NTP_EPOCH - J2000_JD) + days) / 36525.0
 
 
+@_equation("EQ-MEAS-TIME-020")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.1, Eq. (2.6), p. 15",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the truncated seven-term series with amplitudes in seconds and "
+        "angular arguments in radians."
+    ),
+)
 def tdb_minus_tt(centuries: float) -> float:
     """Return ``TDB - TT`` in seconds from the series of eq. (2.6).
 
@@ -207,6 +232,7 @@ def tdb_minus_tt(centuries: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-TIME-020")
 def tdb_minus_tt_at(tt: TimeStamp) -> float:
     """Return ``TDB - TT`` in seconds at a TT timestamp.
 
@@ -260,6 +286,7 @@ class Ut1UtcTable:
     label: str = ""
     max_gap_days: int = 1
 
+    @_equation("EQ-MEAS-TIME-021")
     def __post_init__(self) -> None:
         """Validate the table.
 
@@ -289,6 +316,7 @@ class Ut1UtcTable:
         object.__setattr__(self, "values", vals)
         object.__setattr__(self, "errors", errs)
 
+    @_equation("EQ-MEAS-TIME-021")
     def _locate(
         self,
         mjd: int,
@@ -342,6 +370,7 @@ class Ut1UtcTable:
         )
         return index, weight
 
+    @_equation("EQ-MEAS-TIME-021")
     def ut1_minus_utc(
         self,
         calendar: UtcCalendar,
@@ -371,6 +400,7 @@ class Ut1UtcTable:
             return self.values[k]
         return (1.0 - w) * self.values[k] + w * self.values[k + 1]
 
+    @_equation("EQ-MEAS-TIME-025")
     def ut1_minus_utc_uncertainty(
         self,
         calendar: UtcCalendar,
@@ -445,6 +475,8 @@ BULLETIN_A_PREDICTION: Final[BulletinAPrediction] = BulletinAPrediction()
 """The printed constants of the Bulletin A formula of 26 November 2026."""
 
 
+@_equation("EQ-MEAS-TIME-022")
+@_source("REF-IERS-BULLETIN-A-2026-11-26", where=None, relation="background")
 def besselian_year(mjd: float) -> float:
     """Return the Besselian year of a modified Julian date.
 
@@ -471,6 +503,8 @@ def besselian_year(mjd: float) -> float:
     return 1900.0 + (jd - 2415020.31352) / 365.242198781
 
 
+@_equation("EQ-MEAS-TIME-022")
+@_source("REF-IERS-BULLETIN-A-2026-11-26", where=None, relation="background")
 def ut2_minus_ut1(t_besselian: float) -> float:
     """Return ``UT2 - UT1`` in seconds as printed in Bulletin A.
 
@@ -500,6 +534,8 @@ def ut2_minus_ut1(t_besselian: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-TIME-022")
+@_source("REF-IERS-BULLETIN-A-2026-11-26", where=None, relation="background")
 def bulletin_a_ut1_minus_utc(
     mjd: float, parameters: BulletinAPrediction = BULLETIN_A_PREDICTION
 ) -> float:
@@ -532,6 +568,17 @@ def bulletin_a_ut1_minus_utc(
     )
 
 
+@_equation("EQ-MEAS-TIME-021")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.9) and following display, p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives TT minus UT1 as 32.184 seconds plus TAI minus UTC minus UT1 "
+        "minus UTC."
+    ),
+)
 def delta_t_seconds(
     ut1_minus_utc: float,
     tai_minus_utc_seconds: float,
@@ -585,6 +632,7 @@ class Ut1Epoch:
     whole: int
     fraction: float
 
+    @_equation("EQ-MEAS-TIME-023")
     def __post_init__(self) -> None:
         """Validate the split.
 
@@ -599,6 +647,7 @@ class Ut1Epoch:
             raise ValueError("fraction must be in [0, 1)")
 
     @property
+    @_equation("EQ-MEAS-TIME-023")
     def days_since_j2000(self) -> float:
         """Return ``DU`` as one float (about 40 microseconds of resolution).
 
@@ -612,6 +661,17 @@ class Ut1Epoch:
         return self.whole + self.fraction
 
 
+@_equation("EQ-MEAS-TIME-021")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eqs. (2.7) and (2.10), p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives UTC plus the actual UT1 minus UTC offset and the UT1 day offset "
+        "from J2000.0."
+    ),
+)
 def ut1_epoch(calendar: UtcCalendar, ut1_minus_utc: float) -> Ut1Epoch:
     """Return the UT1 instant of a UTC reading and a value of ``UT1 - UTC``.
 
@@ -644,6 +704,17 @@ def ut1_epoch(calendar: UtcCalendar, ut1_minus_utc: float) -> Ut1Epoch:
     return Ut1Epoch(int(base), part)
 
 
+@_equation("EQ-MEAS-TIME-023")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eqs. (2.10)-(2.11), p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives both forms in rotations, including the split using the "
+        "fractional UT1 Julian date."
+    ),
+)
 def earth_rotation_angle(ut1: Ut1Epoch, *, form: str = "eq2.11") -> float:
     """Return the Earth rotation angle in rotations, in ``[0, 1)``.
 
@@ -684,6 +755,17 @@ def earth_rotation_angle(ut1: Ut1Epoch, *, form: str = "eq2.11") -> float:
     return theta - math.floor(theta)
 
 
+@_equation("EQ-MEAS-TIME-023")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, text following Eq. (2.10), p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the rotation period in seconds of UT1 implied by the printed "
+        "rotation rate."
+    ),
+)
 def earth_rotation_period_seconds() -> float:
     """Return the Earth rotation period ``86400 / 1.00273781191135448`` s.
 
@@ -701,6 +783,8 @@ def earth_rotation_period_seconds() -> float:
     return _SECONDS_PER_DAY / EARTH_ROTATION_RATE
 
 
+@_equation("EQ-MEAS-TIME-023")
+@_equation("EQ-MEAS-TIME-026")
 def earth_angular_velocity() -> float:
     """Return ``2 pi 1.00273781191135448 / 86400`` rad/s.
 
@@ -719,6 +803,17 @@ def earth_angular_velocity() -> float:
     return 2.0 * math.pi * EARTH_ROTATION_RATE / _SECONDS_PER_DAY
 
 
+@_equation("EQ-MEAS-TIME-024")
+@_source(
+    "REF-KAPLAN-USNO-C179-2005",
+    where="Section 2.6.2, Eq. (2.12), p. 16",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Earth rotation term and fifth-degree precession polynomial "
+        "in TT or TDB centuries."
+    ),
+)
 def greenwich_mean_sidereal_time(
     ut1: Ut1Epoch, centuries_tt: float, *, wrap: bool = True
 ) -> float:
@@ -755,6 +850,17 @@ def greenwich_mean_sidereal_time(
     return seconds
 
 
+@_equation("EQ-MEAS-TIME-026")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supplies conversion of input standard uncertainty through a scalar "
+        "sensitivity; Earth-rotation constants are separate."
+    ),
+)
 def earth_rotation_angle_uncertainty(u_ut1_minus_utc: float) -> float:
     """Return the standard uncertainty of the angle in radians.
 
@@ -823,6 +929,10 @@ class EarthTimeChain:
     u_era_radians: float | None
 
 
+@_equation("EQ-MEAS-TIME-020")
+@_equation("EQ-MEAS-TIME-021")
+@_equation("EQ-MEAS-TIME-023")
+@_equation("EQ-MEAS-TIME-026")
 def utc_to_earth_time(
     calendar: UtcCalendar,
     ut1_table: Ut1UtcTable,
@@ -882,6 +992,7 @@ def utc_to_earth_time(
     )
 
 
+@_equation("EQ-MEAS-TIME-021")
 def _utc_ntp_seconds(calendar: UtcCalendar) -> float:
     """Return the UTC reading in NTP seconds without an inserted second.
 

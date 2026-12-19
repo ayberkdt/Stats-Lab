@@ -37,6 +37,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.distributions import Beta, Binomial, ChiSquare, Gamma
@@ -50,6 +52,7 @@ TERMINATIONS = ("time", "failure")
 SIDES = ("two", "upper", "lower")
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
 def _confidence(value: object) -> float:
     """Validate a confidence level strictly inside ``(0, 1)``.
 
@@ -72,6 +75,11 @@ def _confidence(value: object) -> float:
     return level
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a finite positive real.
 
@@ -95,6 +103,8 @@ def _positive(value: object, *, name: str) -> float:
     return result
 
 
+@_equation("EQ-DIST-CHI2-001")
+@_source("REF-JKB-1994", where="Chapter 18", relation="background")
 def _chi2(probability: float, degrees: float) -> float:
     """Return the chi-square quantile, ``0`` for zero degrees of freedom.
 
@@ -147,6 +157,7 @@ class DemandFailureEstimate:
     confidence_interval: ConfidenceInterval
     confidence: float
 
+    @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
     def random_input(self, name: str, *, description: str = "") -> RandomInput:
         """Return the posterior as an epistemic model input.
 
@@ -164,6 +175,19 @@ class DemandFailureEstimate:
         return RandomInput(name, self.posterior, description)
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-REL-DATA-001")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5) and p. 407, item (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the exact binomial limits reported beside the Bayesian results. "
+        "The Beta posterior uses separate attribution."
+    ),
+)
 def demand_failure_probability(
     failures: int,
     demands: int,
@@ -248,6 +272,9 @@ class FailureRateBounds:
     sided: str
 
 
+@_equation("EQ-REL-DATA-003")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def failure_rate_bounds(
     failures: int,
     exposure: float,
@@ -336,6 +363,7 @@ class FailureRateEstimate:
     bounds: FailureRateBounds
     confidence: float
 
+    @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
     def random_input(self, name: str, *, description: str = "") -> RandomInput:
         """Return the posterior as an epistemic model input.
 
@@ -353,6 +381,9 @@ class FailureRateEstimate:
         return RandomInput(name, self.posterior, description)
 
 
+@_equation("EQ-REL-DATA-002")
+@_equation("EQ-REL-DATA-003")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 def failure_rate_estimate(
     failures: int,
     exposure: float,
@@ -408,6 +439,9 @@ def failure_rate_estimate(
     )
 
 
+@_equation("EQ-REL-DATA-004")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def success_run_sample_size(
     reliability: float, confidence: float, *, allowed_failures: int = 0
 ) -> int:
@@ -467,6 +501,9 @@ def success_run_sample_size(
     return high
 
 
+@_equation("EQ-REL-DATA-004")
+@_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def demonstration_test_time(
     failure_rate: float, confidence: float, *, allowed_failures: int = 0
 ) -> float:
@@ -531,6 +568,8 @@ class CrowAMSAAFit:
     beta_interval: tuple[float, float]
     confidence: float
 
+    @_equation("EQ-REL-DATA-005")
+    @_source("REF-CROW-1974", where=None, relation="background")
     def expected_failures(self, time: float) -> float:
         """Return ``lambda t^beta``.
 
@@ -549,6 +588,8 @@ class CrowAMSAAFit:
             raise ValueError("time must be non-negative")
         return self.lam * float(t**self.beta)
 
+    @_equation("EQ-REL-DATA-005")
+    @_source("REF-CROW-1974", where=None, relation="background")
     def intensity(self, time: float) -> float:
         """Return the failure intensity ``lambda beta t^(beta - 1)``.
 
@@ -566,6 +607,9 @@ class CrowAMSAAFit:
         return self.lam * self.beta * float(t ** (self.beta - 1.0))
 
     @property
+    @_equation("EQ-REL-DATA-005")
+    @_source("REF-CROW-1974", where=None, relation="background")
+    @_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
     def instantaneous_mtbf(self) -> float:
         """Return ``1 / w(T)`` at the end of the test (current MTBF).
 
@@ -579,6 +623,7 @@ class CrowAMSAAFit:
         return 1.0 / self.intensity(self.total_time)
 
     @property
+    @_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
     def cumulative_mtbf(self) -> float:
         """Return ``T / n``.
 
@@ -589,6 +634,11 @@ class CrowAMSAAFit:
         return self.total_time / self.failures
 
 
+@_equation("EQ-REL-DATA-005")
+@_equation("EQ-REL-DATA-006")
+@_source("REF-CROW-1974", where=None, relation="background")
+@_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def crow_amsaa_fit(
     failure_times: Iterable[float],
     *,

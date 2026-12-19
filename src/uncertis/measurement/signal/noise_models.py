@@ -41,6 +41,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import QuantizedReading, Quantizer
 
@@ -62,6 +63,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-NOISE-001")
 def _positive(value: float, name: str) -> float:
     """Return ``value`` as a positive finite float.
 
@@ -85,6 +87,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-NOISE-001")
 def _count(n: int) -> int:
     """Return ``n`` as a non-negative sample count.
 
@@ -114,6 +117,7 @@ class NoiseModel(Protocol):
 
     """
 
+    @_equation("EQ-MEAS-NOISE-001")
     def simulate(self, n: int, dt: float, rng: random.Random) -> tuple[float, ...]:
         """Return ``n`` samples spaced ``dt`` apart.
 
@@ -131,6 +135,7 @@ class NoiseModel(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-NOISE-001")
     def psd(self, f: float, dt: float) -> float:
         """Return the one-sided PSD of the sampled process at ``f`` hertz.
 
@@ -162,6 +167,7 @@ class WhiteNoise:
 
     sigma: float
 
+    @_equation("EQ-MEAS-NOISE-001")
     def __post_init__(self) -> None:
         """Validate the standard deviation.
 
@@ -171,6 +177,7 @@ class WhiteNoise:
         """
         _positive(self.sigma, "sigma")
 
+    @_equation("EQ-MEAS-NOISE-001")
     def simulate(self, n: int, dt: float, rng: random.Random) -> tuple[float, ...]:
         """Return ``n`` independent ``N(0, sigma^2)`` samples.
 
@@ -189,6 +196,7 @@ class WhiteNoise:
         _positive(dt, "dt")
         return tuple(rng.gauss(0.0, self.sigma) for _ in range(_count(n)))
 
+    @_equation("EQ-MEAS-NOISE-001")
     def psd(self, f: float, dt: float) -> float:
         """Return the one-sided PSD ``2 sigma^2 dt``, flat in ``f``.
 
@@ -228,6 +236,7 @@ class GaussMarkov:
     sigma: float
     tau: float
 
+    @_equation("EQ-MEAS-NOISE-001")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -238,6 +247,7 @@ class GaussMarkov:
         _positive(self.sigma, "sigma")
         _positive(self.tau, "tau")
 
+    @_equation("EQ-MEAS-NOISE-001")
     def phi(self, dt: float) -> float:
         """Return the one-step coefficient ``exp(-dt / tau)``.
 
@@ -253,6 +263,7 @@ class GaussMarkov:
         """
         return math.exp(-_positive(dt, "dt") / self.tau)
 
+    @_equation("EQ-MEAS-NOISE-001")
     def innovation_sd(self, dt: float) -> float:
         """Return the standard deviation of one innovation.
 
@@ -270,6 +281,7 @@ class GaussMarkov:
         one_minus_phi_sq = -math.expm1(-2.0 * _positive(dt, "dt") / self.tau)
         return self.sigma * math.sqrt(one_minus_phi_sq)
 
+    @_equation("EQ-MEAS-NOISE-001")
     def autocovariance(self, lag: int, dt: float) -> float:
         """Return ``Cov(x_k, x_(k+lag))``.
 
@@ -286,6 +298,7 @@ class GaussMarkov:
         """
         return self.sigma**2 * math.exp(-abs(lag) * _positive(dt, "dt") / self.tau)
 
+    @_equation("EQ-MEAS-NOISE-001")
     def psd(self, f: float, dt: float) -> float:
         """Return the one-sided PSD of the sampled process.
 
@@ -308,6 +321,7 @@ class GaussMarkov:
         denom = one_minus_phi**2 + 4.0 * phi * math.sin(half) ** 2
         return 2.0 * dt * self.sigma**2 * one_minus_phi_sq / denom
 
+    @_equation("EQ-MEAS-NOISE-001")
     def continuous_psd(self, f: float) -> float:
         """Return the one-sided PSD of the continuous-time process.
 
@@ -325,6 +339,7 @@ class GaussMarkov:
         w = 2.0 * math.pi * require_finite_real(f, name="f") * self.tau
         return 4.0 * self.sigma**2 * self.tau / (1.0 + w * w)
 
+    @_equation("EQ-MEAS-NOISE-001")
     def simulate(
         self,
         n: int,
@@ -377,6 +392,7 @@ class RandomWalk:
 
     intensity: float
 
+    @_equation("EQ-MEAS-NOISE-002")
     def __post_init__(self) -> None:
         """Validate the intensity.
 
@@ -386,6 +402,7 @@ class RandomWalk:
         """
         _positive(self.intensity, "intensity")
 
+    @_equation("EQ-MEAS-NOISE-002")
     def variance(self, t: float) -> float:
         """Return the variance of ``x(t) - x(0)``.
 
@@ -407,6 +424,7 @@ class RandomWalk:
             raise ValueError("t must not be negative")
         return self.intensity * t
 
+    @_equation("EQ-MEAS-NOISE-002")
     def psd(self, f: float, dt: float) -> float:
         """Return the one-sided PSD of the sampled walk.
 
@@ -432,6 +450,7 @@ class RandomWalk:
             raise ValueError("the random-walk density is infinite at f = 0")
         return 2.0 * dt * self.intensity * dt / denom
 
+    @_equation("EQ-MEAS-NOISE-002")
     def continuous_psd(self, f: float) -> float:
         """Return the one-sided PSD of the continuous-time walk.
 
@@ -450,6 +469,7 @@ class RandomWalk:
             raise ValueError("the random-walk density is infinite at f = 0")
         return self.intensity / (2.0 * math.pi**2 * f * f)
 
+    @_equation("EQ-MEAS-NOISE-002")
     def simulate(
         self,
         n: int,
@@ -499,6 +519,7 @@ class LinearDrift:
     rate: float
     initial: float = 0.0
 
+    @_equation("EQ-MEAS-NOISE-002")
     def value(self, t: float) -> float:
         """Return the drift at time ``t``.
 
@@ -514,6 +535,7 @@ class LinearDrift:
         """
         return self.initial + self.rate * require_finite_real(t, name="t")
 
+    @_equation("EQ-MEAS-NOISE-002")
     def series(self, n: int, dt: float) -> tuple[float, ...]:
         """Return the drift at ``t = 0, dt, 2 dt, ...``.
 
@@ -563,6 +585,7 @@ class FlickerApproximation:
     terms_per_decade: int = 2
     margin_decades: float = 1.5
 
+    @_equation("EQ-MEAS-NOISE-003")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -581,6 +604,7 @@ class FlickerApproximation:
             raise ValueError("margin_decades must not be negative")
 
     @property
+    @_equation("EQ-MEAS-NOISE-003")
     def corner_frequencies(self) -> tuple[float, ...]:
         """Return the corner frequencies of the terms, ascending.
 
@@ -598,6 +622,7 @@ class FlickerApproximation:
         return tuple(lo * ratio**i for i in range(count))
 
     @property
+    @_equation("EQ-MEAS-NOISE-003")
     def term_variance(self) -> float:
         """Return the variance ``level ln r`` of each term.
 
@@ -611,6 +636,7 @@ class FlickerApproximation:
         return self.level * math.log(10.0) / self.terms_per_decade
 
     @property
+    @_equation("EQ-MEAS-NOISE-003")
     def terms(self) -> tuple[GaussMarkov, ...]:
         """Return the Gauss-Markov terms.
 
@@ -628,6 +654,7 @@ class FlickerApproximation:
         )
 
     @property
+    @_equation("EQ-MEAS-NOISE-003")
     def variance(self) -> float:
         """Return the total variance of the approximation.
 
@@ -640,6 +667,7 @@ class FlickerApproximation:
         """
         return len(self.corner_frequencies) * self.term_variance
 
+    @_equation("EQ-MEAS-NOISE-003")
     def continuous_psd(self, f: float) -> float:
         """Return the PSD of the sum of continuous-time terms.
 
@@ -656,6 +684,7 @@ class FlickerApproximation:
         """
         return math.fsum(term.continuous_psd(f) for term in self.terms)
 
+    @_equation("EQ-MEAS-NOISE-003")
     def psd(self, f: float, dt: float) -> float:
         """Return the one-sided PSD of the sampled sum.
 
@@ -672,6 +701,7 @@ class FlickerApproximation:
         """
         return math.fsum(term.psd(f, dt) for term in self.terms)
 
+    @_equation("EQ-MEAS-NOISE-003")
     def max_relative_error(self, points: int = 400) -> float:
         """Return the largest ``|S(f) f / level - 1|`` over the band.
 
@@ -698,6 +728,7 @@ class FlickerApproximation:
             worst = max(worst, abs(s * f / self.level - 1.0))
         return worst
 
+    @_equation("EQ-MEAS-NOISE-003")
     def simulate(self, n: int, dt: float, rng: random.Random) -> tuple[float, ...]:
         """Return ``n`` samples, the sum of independent stationary terms.
 
@@ -724,6 +755,7 @@ class FlickerApproximation:
 # ----------------------------------------------------------------- jitter
 
 
+@_equation("EQ-MEAS-NOISE-004")
 def jitter_variance_first_order(slope: float, sigma_t: float) -> float:
     """Return the first-order variance of the sample error from timing jitter.
 
@@ -745,6 +777,7 @@ def jitter_variance_first_order(slope: float, sigma_t: float) -> float:
     return s * s * sigma * sigma
 
 
+@_equation("EQ-MEAS-NOISE-004")
 def sinusoid_jitter_mse(amplitude: float, omega: float, sigma_t: float) -> float:
     """Return the exact phase-averaged mean-square error of a jittered sinusoid.
 
@@ -774,6 +807,7 @@ def sinusoid_jitter_mse(amplitude: float, omega: float, sigma_t: float) -> float
     return a * a * -math.expm1(-0.5 * w * w * sigma * sigma)
 
 
+@_equation("EQ-MEAS-NOISE-004")
 def sample_with_jitter(
     signal: Callable[[float], float],
     times: tuple[float, ...] | list[float],
@@ -834,6 +868,7 @@ class Dither:
     kind: str = "rectangular"
     subtractive: bool = False
 
+    @_equation("EQ-MEAS-NOISE-005")
     def __post_init__(self) -> None:
         """Validate the kind.
 
@@ -845,6 +880,7 @@ class Dither:
             raise ValueError("kind must be 'rectangular' or 'triangular'")
 
     @property
+    @_equation("EQ-MEAS-NOISE-005")
     def conditions(self) -> tuple[str, ...]:
         """Return the conditions under which the stated error model holds.
 
@@ -880,6 +916,7 @@ class Dither:
             "on the signal",
         )
 
+    @_equation("EQ-MEAS-NOISE-005")
     def half_width(self, step: float) -> float:
         """Return the half-width of the dither support.
 
@@ -896,6 +933,7 @@ class Dither:
         h = _positive(step, "step")
         return 0.5 * h if self.kind == "rectangular" else h
 
+    @_equation("EQ-MEAS-NOISE-005")
     def draw(self, step: float, rng: random.Random) -> float:
         """Return one dither value.
 
@@ -916,6 +954,7 @@ class Dither:
             d += (rng.random() - 0.5) * h
         return d
 
+    @_equation("EQ-MEAS-NOISE-005")
     def cdf(self, step: float, t: float) -> float:
         """Return ``P(dither <= t)``.
 
@@ -963,6 +1002,7 @@ class DitheredReading:
     estimate: float
 
 
+@_equation("EQ-MEAS-NOISE-005")
 def dithered_reading(
     quantizer: Quantizer, x: float, dither: Dither, rng: random.Random
 ) -> DitheredReading:
@@ -1007,6 +1047,7 @@ class DitherMoments:
     uniform_model_variance: float
 
 
+@_equation("EQ-MEAS-NOISE-005")
 def dither_moments(quantizer: Quantizer, x: float, dither: Dither) -> DitherMoments:
     """Return the exact mean error and variance of a dithered reading of ``x``.
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -66,6 +68,8 @@ class Gamma(ContinuousDistribution):
     shape: float
     rate: float = 1.0
 
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize shape and rate.
 
@@ -85,6 +89,8 @@ class Gamma(ContinuousDistribution):
         )
 
     @classmethod
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def from_scale(cls, shape: float, scale: float) -> Gamma:
         """Build a gamma law from shape and scale ``theta = 1/rate``.
 
@@ -110,6 +116,8 @@ class Gamma(ContinuousDistribution):
         return cls(shape, 1.0 / checked)
 
     @property
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def scale(self) -> float:
         """Return the scale ``theta = 1/rate``.
 
@@ -120,6 +128,8 @@ class Gamma(ContinuousDistribution):
         return 1.0 / self.rate
 
     @property
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def support(self) -> RealSupport:
         """Return non-negative real support.
 
@@ -129,6 +139,8 @@ class Gamma(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=True)
 
+    @_equation("EQ-DIST-GAM-002")
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def _scaled(self, point: float) -> float:
         """Return ``lambda x`` with overflow mapped to infinity.
 
@@ -144,6 +156,11 @@ class Gamma(ContinuousDistribution):
         """
         return self.rate * point
 
+    @_equation("EQ-DIST-AD-001")
+    @_equation("EQ-DIST-GAM-001")
+    @_equation("EQ-NUM-STIRLING-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.11", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the gamma log-density, including its endpoint limit.
 
@@ -196,6 +213,8 @@ class Gamma(ContinuousDistribution):
         accurate = log_gamma_kernel(shape, value, rate) - math.log(value)
         return with_value(accurate, log_density)
 
+    @_equation("EQ-DIST-GAM-001")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the gamma probability density.
 
@@ -221,6 +240,9 @@ class Gamma(ContinuousDistribution):
             return math.inf
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-GAM-002")
+    @_equation("EQ-NUM-GAMMA-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the gamma CDF as ``P(k, lambda x)``.
 
@@ -249,6 +271,9 @@ class Gamma(ContinuousDistribution):
             return 1.0
         return regularized_gamma_p(self.shape, scaled)
 
+    @_equation("EQ-DIST-GAM-002")
+    @_equation("EQ-NUM-GAMMA-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct gamma survival function ``Q(k, lambda x)``.
 
@@ -277,6 +302,10 @@ class Gamma(ContinuousDistribution):
             return 0.0
         return regularized_gamma_q(self.shape, scaled)
 
+    @_equation("EQ-DIST-GAM-003")
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the log-coordinate ``t = log x``.
 
@@ -305,6 +334,8 @@ class Gamma(ContinuousDistribution):
             maximum=LOG_MAX,
         )
 
+    @_equation("EQ-NUM-LOGTAIL-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log P(shape, rate x)`` from the log-space series.
 
@@ -332,6 +363,8 @@ class Gamma(ContinuousDistribution):
             return -math.inf
         return log_gamma_lower_tail(self.shape, x, self.rate)
 
+    @_equation("EQ-NUM-LOGTAIL-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.2", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log Q(shape, rate x)`` from the log-space continued fraction.
 
@@ -357,6 +390,10 @@ class Gamma(ContinuousDistribution):
         """
         return log_gamma_upper_tail(self.shape, x, self.rate)
 
+    @_equation("EQ-DIST-GAM-003")
+    @_equation("EQ-DIST-INV-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the gamma quantile by tail-aware numerical inversion.
 
@@ -384,6 +421,10 @@ class Gamma(ContinuousDistribution):
             return math.inf
         return self._invert(target, 1.0 - target)
 
+    @_equation("EQ-DIST-INV-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -412,6 +453,8 @@ class Gamma(ContinuousDistribution):
         return self._invert(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-GAM-004")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def mean(self) -> float:
         """Return ``E[X] = k / lambda``.
 
@@ -425,6 +468,8 @@ class Gamma(ContinuousDistribution):
         return self.shape / self.rate
 
     @property
+    @_equation("EQ-DIST-GAM-004")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def variance(self) -> float:
         """Return ``Var(X) = k / lambda^2``.
 
@@ -445,6 +490,8 @@ class Gamma(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GAM-004")
+    @_source("REF-JKB-1994", where="Chapter 17", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sqrt(k) / lambda``.
 
@@ -462,6 +509,8 @@ class Gamma(ContinuousDistribution):
             math.sqrt(self.shape) / self.rate, "Gamma", "standard deviation"
         )
 
+    @_equation("EQ-DIST-GAM-005")
+    @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

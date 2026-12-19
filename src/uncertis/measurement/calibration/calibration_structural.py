@@ -42,6 +42,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import deming_slope, ols_line
 from uncertis.measurement.calibration.calibration_bayes import (
@@ -66,6 +68,7 @@ PARAMETER_NAMES = (
 # ------------------------------------------------------------- helpers
 
 
+@_equation("EQ-MEAS-CAL-031")
 def _quantile(sorted_values: Sequence[float], p: float) -> float:
     """Return a linearly interpolated sample quantile.
 
@@ -88,6 +91,7 @@ def _quantile(sorted_values: Sequence[float], p: float) -> float:
     return sorted_values[lo] + (pos - lo) * (sorted_values[hi] - sorted_values[lo])
 
 
+@_equation("EQ-MEAS-CAL-031")
 def _mean_sd(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the unbiased standard deviation.
 
@@ -110,6 +114,8 @@ def _mean_sd(values: Sequence[float]) -> tuple[float, float]:
 # ------------------------------------------- delta-method standard errors
 
 
+@_equation("EQ-MEAS-CAL-024")
+@_equation("EQ-MEAS-CAL-030")
 def _structural_map(
     moments: Sequence[float],
     lam: float | None,
@@ -156,6 +162,7 @@ def _structural_map(
     return a, mz - a * mx, mx, s, vx, vz
 
 
+@_equation("EQ-MEAS-CAL-030")
 def _moment_covariance(
     n: int, s11: float, s12: float, s22: float
 ) -> tuple[tuple[float, ...], ...]:
@@ -217,6 +224,7 @@ class StructuralStandardErrors:
     std_errors: tuple[float, ...]
     n: int
 
+    @_equation("EQ-MEAS-CAL-030")
     def std_error(self, name: str) -> float:
         """Return the standard error of one parameter.
 
@@ -237,6 +245,7 @@ class StructuralStandardErrors:
             raise ValueError(f"unknown parameter {name!r}")
         return self.std_errors[self.names.index(name)]
 
+    @_equation("EQ-MEAS-CAL-030")
     def wald_interval(self, name: str, level: float = 0.95) -> tuple[float, float]:
         """Return the Wald interval ``estimate +- z_{(1+level)/2} se``.
 
@@ -262,6 +271,9 @@ class StructuralStandardErrors:
         return self.estimates[i] - half, self.estimates[i] + half
 
 
+@_equation("EQ-MEAS-CAL-024")
+@_equation("EQ-MEAS-CAL-030")
+@_source("REF-FULLER-1987", where=None, relation="background")
 def structural_standard_errors(
     x: Sequence[float],
     z: Sequence[float],
@@ -397,6 +409,8 @@ class StructuralBootstrap:
     failed: int
     seed: int
 
+    @_equation("EQ-MEAS-CAL-031")
+    @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
     def percentile_interval(
         self, name: str, level: float = 0.95
     ) -> tuple[float, float]:
@@ -424,6 +438,7 @@ class StructuralBootstrap:
         col = sorted(d[i] for d in self.draws)
         return _quantile(col, 0.5 - 0.5 * lv), _quantile(col, 0.5 + 0.5 * lv)
 
+    @_equation("EQ-MEAS-CAL-031")
     def wald_interval(self, name: str, level: float = 0.95) -> tuple[float, float]:
         """Return the normal interval with the bootstrap standard error.
 
@@ -449,6 +464,8 @@ class StructuralBootstrap:
         return self.estimates[i] - half, self.estimates[i] + half
 
 
+@_equation("EQ-MEAS-CAL-024")
+@_equation("EQ-MEAS-CAL-031")
 def _fit_parameters(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -483,6 +500,8 @@ def _fit_parameters(
     )
 
 
+@_equation("EQ-MEAS-CAL-031")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 def structural_bootstrap(
     x: Sequence[float],
     z: Sequence[float],
@@ -625,6 +644,7 @@ class StructuralSeStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-031")
 def _binomial_row(
     method: str,
     nominal: float,
@@ -667,6 +687,8 @@ def _binomial_row(
     )
 
 
+@_equation("EQ-MEAS-CAL-030")
+@_equation("EQ-MEAS-CAL-031")
 def structural_se_study(
     n: int,
     *,
@@ -857,6 +879,7 @@ class EivPrior:
     slope_mean: float = 0.0
     intercept_mean: float = 0.0
 
+    @_equation("EQ-MEAS-CAL-032")
     def __post_init__(self) -> None:
         """Validate the prior parameters.
 
@@ -880,6 +903,7 @@ class EivPrior:
         for name in ("mean_true_mean", "slope_mean", "intercept_mean"):
             require_finite_real(getattr(self, name), name=name)
 
+    @_equation("EQ-MEAS-CAL-032")
     def describe(self) -> str:
         """Return the prior as text for reports.
 
@@ -921,6 +945,7 @@ class EivState:
     variance_true: float
 
 
+@_equation("EQ-MEAS-CAL-032")
 def _eiv_data(
     x: Sequence[float],
     z: Sequence[float],
@@ -951,6 +976,7 @@ def _eiv_data(
     return xs, zs, _uncertainties(u_x, len(xs)), _uncertainties(u_z, len(xs))
 
 
+@_equation("EQ-MEAS-CAL-032")
 def eiv_log_joint(
     x: Sequence[float],
     z: Sequence[float],
@@ -1031,6 +1057,7 @@ class ConditionalLaw:
     scale: float | None = None
 
 
+@_equation("EQ-MEAS-CAL-032")
 def _xi_moments(
     xo: float,
     zo: float,
@@ -1065,6 +1092,7 @@ def _xi_moments(
     return mean, 1.0 / prec
 
 
+@_equation("EQ-MEAS-CAL-032")
 def eiv_full_conditional(
     x: Sequence[float],
     z: Sequence[float],
@@ -1114,6 +1142,7 @@ def eiv_full_conditional(
     return _conditional_law(xs, zs, ux, uz, state, prior, target)
 
 
+@_equation("EQ-MEAS-CAL-032")
 def _conditional_law(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1183,6 +1212,7 @@ def _conditional_law(
     raise ValueError(f"unknown target {target!r}")
 
 
+@_equation("EQ-MEAS-CAL-033")
 def effective_sample_size(chain: Sequence[float]) -> float:
     """Return the effective sample size of a chain.
 
@@ -1289,6 +1319,7 @@ class BayesianEivPosterior:
     prior: EivPrior
     seed: int
 
+    @_equation("EQ-MEAS-CAL-033")
     def summary(
         self, name: str = "slope", level: float | None = None
     ) -> PosteriorSummary:
@@ -1330,6 +1361,8 @@ class BayesianEivPosterior:
         )
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-CAL-032")
 def _initial_state(
     xs: Sequence[float], zs: Sequence[float], prior: EivPrior
 ) -> EivState:
@@ -1362,6 +1395,7 @@ def _initial_state(
     )
 
 
+@_equation("EQ-MEAS-CAL-032")
 def _sample_conditional(law: ConditionalLaw, rng: random.Random) -> tuple[float, ...]:
     """Draw from a conditional law.
 
@@ -1390,6 +1424,18 @@ def _sample_conditional(law: ConditionalLaw, rng: random.Random) -> tuple[float,
     return (law.scale / rng.gammavariate(law.shape, 1.0),)
 
 
+@_equation("EQ-MEAS-CAL-032")
+@_equation("EQ-MEAS-CAL-033")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The Gaussian regression and Gibbs sampling discussions do not specify "
+        "the implemented structural errors-in-variables full conditionals."
+    ),
+)
 def bayesian_eiv_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -1530,6 +1576,8 @@ class EivCoverageStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-032")
+@_equation("EQ-MEAS-CAL-033")
 def bayesian_eiv_coverage_study(
     n: int,
     *,

@@ -44,6 +44,8 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.uq.modeling import ProbabilisticModel
 from uncertis.uq.sensitivity.regression_based import _validated_sample, model_sample
@@ -87,6 +89,8 @@ class RankSobolResult:
     tied_inputs: tuple[str, ...] = ()
     evaluations: int = 0
 
+    @_equation("EQ-SENS-RANKSOBOL-001")
+    @_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> first-order index``.
 
@@ -96,6 +100,8 @@ class RankSobolResult:
         """
         return dict(zip(self.input_names, self.first_order, strict=True))
 
+    @_equation("EQ-SENS-RANKSOBOL-001")
+    @_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names by decreasing first-order index.
 
@@ -138,6 +144,8 @@ class ChatterjeeResult:
     output_ties: bool
     tied_inputs: tuple[str, ...] = ()
 
+    @_equation("EQ-SENS-XI-001")
+    @_source("REF-CHATTERJEE-2021", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> xi``.
 
@@ -147,6 +155,8 @@ class ChatterjeeResult:
         """
         return dict(zip(self.input_names, self.xi, strict=True))
 
+    @_equation("EQ-SENS-XI-003")
+    @_source("REF-CHATTERJEE-2021", where=None, relation="background")
     def dependent(self, level: float = 0.05) -> tuple[str, ...]:
         """Return the inputs whose independence from the output is rejected.
 
@@ -176,6 +186,7 @@ class ChatterjeeResult:
         )
 
 
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
 def _sorted_order(
     column: Sequence[float], stream: RandomStream, index: int
 ) -> tuple[list[int], bool]:
@@ -199,6 +210,8 @@ def _sorted_order(
     return order, tied
 
 
+@_equation("EQ-SENS-RANKSOBOL-001")
+@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
 def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
     """Return the cyclic lag-one autocorrelation of ``centred`` along ``order``.
 
@@ -223,6 +236,8 @@ def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
     return products / total
 
 
+@_equation("EQ-SENS-RANKSOBOL-001")
+@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
 def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
     """Return the rank-based index of the rows listed in ``order``.
 
@@ -238,6 +253,10 @@ def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
     return _lag_one_ratio([v - mean for v in selected], range(len(selected)))
 
 
+@_equation("EQ-SENS-RANKSOBOL-001")
+@_equation("EQ-SENS-RANKSOBOL-002")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
 def rank_sobol_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],
@@ -337,6 +356,9 @@ def rank_sobol_indices(
     )
 
 
+@_equation("EQ-SENS-RANKSOBOL-001")
+@_equation("EQ-SENS-RANKSOBOL-002")
+@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
 def model_rank_sobol_indices(
     model: ProbabilisticModel,
     quantity: str,
@@ -385,6 +407,8 @@ def model_rank_sobol_indices(
     return replace(result, evaluations=evaluations)
 
 
+@_equation("EQ-SENS-XI-002")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
 def _output_ranks(y: Sequence[float]) -> tuple[list[int], int, bool]:
     """Return ``r_k = #{j : y_j <= y_k}``, ``sum_k l_k (n - l_k)``, and ties.
 
@@ -404,6 +428,8 @@ def _output_ranks(y: Sequence[float]) -> tuple[list[int], int, bool]:
     return ranks, scale, ties
 
 
+@_equation("EQ-SENS-XI-002")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
 def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> float:
     """Return ``1 - n sum_j |r_(j+1) - r_(j)| / (2 sum_k l_k (n - l_k))``.
 
@@ -416,6 +442,9 @@ def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> fl
     return 1.0 - (n * jumps) / (2 * scale)
 
 
+@_equation("EQ-SENS-XI-001")
+@_equation("EQ-SENS-XI-002")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
 def chatterjee_xi(
     x: Sequence[float],
     y: Sequence[float],
@@ -463,6 +492,12 @@ def chatterjee_xi(
     return _xi_from_ranks(ranks, order, scale)
 
 
+@_equation("EQ-SENS-HSIC-004")
+@_equation("EQ-SENS-XI-001")
+@_equation("EQ-SENS-XI-002")
+@_equation("EQ-SENS-XI-003")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def chatterjee_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

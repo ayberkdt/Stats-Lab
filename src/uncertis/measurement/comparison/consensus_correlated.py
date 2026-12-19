@@ -26,6 +26,7 @@ from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real, require_probability
 from uncertis.measurement.quality_control.interlaboratory import Method, consensus_value
 from uncertis.numerics.linalg import solve_spd
@@ -41,6 +42,8 @@ _NORMAL = NormalDist()
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-MSA-033")
 def group_effect_covariance(
     groups: Sequence[Hashable], rho: float, tau2: float, u2: Sequence[float]
 ) -> Matrix:
@@ -93,6 +96,7 @@ def group_effect_covariance(
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-MSA-033")
 def _mapping_covariance(
     n: int,
     correlations: Mapping[tuple[int, int], float],
@@ -177,6 +181,7 @@ class CorrelatedConsensus:
     design_effect: float
     notes: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-MSA-033")
     def interval(self, level: float | None = None) -> tuple[float, float]:
         """Return the normal interval of the generalized-least-squares value.
 
@@ -197,6 +202,9 @@ class CorrelatedConsensus:
         return self.mu - z * self.u_mu, self.mu + z * self.u_mu
 
 
+@_equation("EQ-MEAS-ILC-001")
+@_equation("EQ-MEAS-MSA-033")
+@_equation("EQ-MEAS-MSA-034")
 def correlated_consensus(
     x: Sequence[float],
     u: Sequence[float],

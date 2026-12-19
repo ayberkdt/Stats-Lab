@@ -48,6 +48,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -66,6 +68,11 @@ PriorSampler = Callable[[random.Random], Sequence[float]]
 Simulator = Callable[[Sequence[float], random.Random], Sequence[float]]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def finite_vector(values: Sequence[object], name: str, width: int | None) -> Point:
     """Validate a finite, non-empty vector of an expected width.
 
@@ -93,6 +100,8 @@ def finite_vector(values: Sequence[object], name: str, width: int | None) -> Poi
     return vector
 
 
+@_equation("EQ-GEN-FMPE-001")
+@_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
 def simulate_pairs(
     prior_sampler: PriorSampler,
     simulator: Simulator,
@@ -185,6 +194,7 @@ class FlowMatchingPosterior:
     simulations: int
 
     @property
+    @_equation("EQ-GEN-FMPE-001")
     def dimension(self) -> int:
         """Return the number ``p`` of parameters.
 
@@ -195,6 +205,11 @@ class FlowMatchingPosterior:
         return len(self.parameter_location)
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def loss_decreased(self) -> bool:
         """Return whether the final loss window is below the initial one.
 
@@ -205,6 +220,7 @@ class FlowMatchingPosterior:
         """
         return self.final_loss < self.initial_loss
 
+    @_equation("EQ-GEN-FMPE-001")
     def _condition(self, summary: Sequence[object]) -> Point:
         """Return the standardized observation.
 
@@ -223,6 +239,7 @@ class FlowMatchingPosterior:
             )
         )
 
+    @_equation("EQ-GEN-FMPE-001")
     def _field(
         self, condition: Point
     ) -> Callable[[float, Sequence[float]], list[float]]:
@@ -244,6 +261,9 @@ class FlowMatchingPosterior:
 
         return velocity
 
+    @_equation("EQ-GEN-FMPE-001")
+    @_equation("EQ-NUM-ODE-001")
+    @_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
     def sample(
         self,
         summary: Sequence[object],
@@ -293,6 +313,9 @@ class FlowMatchingPosterior:
             )
         return tuple(draws)
 
+    @_equation("EQ-GEN-FM-004")
+    @_equation("EQ-GEN-FMPE-001")
+    @_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
     def log_density(
         self,
         theta: Sequence[object],
@@ -348,6 +371,11 @@ class FlowMatchingPosterior:
         return value - math.fsum(math.log(s) for s in self.parameter_scale)
 
 
+@_equation("EQ-GEN-FM-001")
+@_equation("EQ-GEN-FMPE-001")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
 def fit_flow_matching_posterior(
     prior_sampler: PriorSampler,
     simulator: Simulator,

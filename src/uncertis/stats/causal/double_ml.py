@@ -39,6 +39,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
@@ -53,6 +55,7 @@ Predictor = Callable[[Matrix], Sequence[float]]
 Learner = Callable[[Matrix, Vector], Predictor]
 
 
+@_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
 def _wald_interval(
     estimate: float, standard_error: float, level: float
 ) -> tuple[float, float]:
@@ -83,6 +86,8 @@ def _wald_interval(
     return estimate - z * standard_error, estimate + z * standard_error
 
 
+@_equation("EQ-LM-OLS-001")
+@_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 def linear_learner() -> Learner:
     """Return a learner that fits least squares with an intercept.
 
@@ -122,6 +127,8 @@ def linear_learner() -> Learner:
     return fit
 
 
+@_equation("EQ-PEN-RIDGE-001")
+@_source("REF-HOERL-KENNARD-1970", where=None, relation="background")
 def ridge_learner(penalty: float) -> Learner:
     """Return a learner that fits ridge regression with a fixed penalty.
 
@@ -161,6 +168,12 @@ def ridge_learner(penalty: float) -> Learner:
     return fit
 
 
+@_equation("EQ-CAUSAL-KNN-001")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 2.3",
+    relation="background",
+)
 def knn_learner(neighbours: int, *, standardize: bool = True) -> Learner:
     """Return a k-nearest-neighbour regression learner.
 
@@ -241,6 +254,10 @@ def knn_learner(neighbours: int, *, standardize: bool = True) -> Learner:
     return fit
 
 
+@_equation("EQ-CAUSAL-PS-001")
+@_equation("EQ-GLM-IRLS-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 4", relation="background")
+@_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
 def logistic_learner() -> Learner:
     """Return a learner that fits a logistic regression with an intercept.
 
@@ -283,6 +300,7 @@ def logistic_learner() -> Learner:
     return fit
 
 
+@_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
 def _fold_assignment(
     size: int, folds: int, seed: int | RandomStream | None
 ) -> tuple[int, ...]:
@@ -322,6 +340,11 @@ def _fold_assignment(
     return tuple(assignment)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _predictions(predictor: Predictor, rows: Matrix, *, name: str) -> tuple[float, ...]:
     """Call a fitted predictor and validate its output.
 
@@ -350,6 +373,7 @@ def _predictions(predictor: Predictor, rows: Matrix, *, name: str) -> tuple[floa
     return values
 
 
+@_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
 def _cross_fit(
     learner: Learner,
     rows: Matrix,
@@ -406,6 +430,7 @@ def _cross_fit(
     return tuple(out)
 
 
+@_equation("EQ-LM-FIT-001")
 def _r_squared(targets: Sequence[float], predictions: Sequence[float]) -> float:
     """Return ``1 - sum (y - yhat)^2 / sum (y - ybar)^2``.
 
@@ -466,6 +491,7 @@ class DoubleMLResult:
     fold_assignment: tuple[int, ...]
     nuisance_fits: int
 
+    @_equation("EQ-CAUSAL-DML-002")
     def confidence_interval(self, level: float = 0.95) -> tuple[float, float]:
         """Return the asymptotic interval ``estimate +- z se``.
 
@@ -485,6 +511,9 @@ class DoubleMLResult:
         return _wald_interval(self.estimate, self.standard_error, level)
 
 
+@_equation("EQ-CAUSAL-DML-001")
+@_equation("EQ-CAUSAL-DML-002")
+@_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
 def dml_partially_linear(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -580,6 +609,10 @@ def dml_partially_linear(
     )
 
 
+@_equation("EQ-CAUSAL-AIPW-001")
+@_equation("EQ-CAUSAL-DML-003")
+@_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
+@_source("REF-ROBINS-ROTNITZKY-ZHAO-1994", where=None, relation="background")
 def dml_average_treatment_effect(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],

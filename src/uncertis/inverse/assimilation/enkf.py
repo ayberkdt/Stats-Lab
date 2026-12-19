@@ -20,6 +20,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -46,6 +48,7 @@ class AdditiveGaussianModel(Protocol):
     """
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def state_dimension(self) -> int:
         """Return the state dimension.
 
@@ -56,6 +59,7 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def observation_dimension(self) -> int:
         """Return the observation dimension.
 
@@ -66,6 +70,7 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def process_covariance(self) -> Matrix:
         """Return the process-noise covariance ``Q``.
 
@@ -76,6 +81,7 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def observation_covariance(self) -> Matrix:
         """Return the measurement-noise covariance ``R``.
 
@@ -86,6 +92,7 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def initial_mean(self) -> Vector:
         """Return the prior mean ``m_0``.
 
@@ -96,6 +103,7 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
+    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
     def initial_covariance(self) -> Matrix:
         """Return the prior covariance ``P_0``.
 
@@ -105,6 +113,8 @@ class AdditiveGaussianModel(Protocol):
         """
         ...
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -116,6 +126,8 @@ class AdditiveGaussianModel(Protocol):
         """
         ...
 
+    @_equation("EQ-FILT-SSM-002")
+    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation of one state.
 
@@ -140,6 +152,7 @@ class Ensemble:
 
     members: tuple[Vector, ...]
 
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate member count and shape.
 
@@ -161,6 +174,7 @@ class Ensemble:
         object.__setattr__(self, "members", members)
 
     @classmethod
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def _trusted(cls, members: tuple[Vector, ...]) -> Ensemble:
         """Wrap internally generated, already-validated members without copying.
 
@@ -179,6 +193,7 @@ class Ensemble:
         return ensemble
 
     @property
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def size(self) -> int:
         """Return the number of members ``N``.
 
@@ -189,6 +204,8 @@ class Ensemble:
         return len(self.members)
 
     @property
+    @_equation("EQ-DA-ENKF-002")
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the ensemble mean.
 
@@ -202,6 +219,8 @@ class Ensemble:
         return _mean(self.members)
 
     @property
+    @_equation("EQ-DA-ENKF-002")
+    @_source("REF-EVENSEN-2003", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the unbiased ensemble covariance (divisor ``N - 1``).
 
@@ -236,6 +255,8 @@ class EnsembleAnalysis:
     innovation_covariance: Matrix
 
 
+@_equation("EQ-DA-ENKF-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _mean(members: Sequence[Vector]) -> Vector:
     """Return the arithmetic mean vector of equally long members.
 
@@ -250,6 +271,8 @@ def _mean(members: Sequence[Vector]) -> Vector:
     )
 
 
+@_equation("EQ-DA-ENKF-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def _cross_covariance(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix:
     """Return ``(N-1)^-1 sum_i (a_i - abar)(b_i - bbar)'``.
 
@@ -290,6 +313,7 @@ def _cross_covariance(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix
     )
 
 
+@_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
 def _gaussian_noise(gauss: Callable[[], float], lower: Matrix) -> Vector:
     """Return ``L z`` with independent standard-normal ``z``.
 
@@ -304,6 +328,8 @@ def _gaussian_noise(gauss: Callable[[], float], lower: Matrix) -> Vector:
     return tuple(sum(a * b for a, b in zip(row, z, strict=True)) for row in lower)
 
 
+@_equation("EQ-DA-ENKF-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def initial_ensemble(
     model: AdditiveGaussianModel,
     size: int,
@@ -343,6 +369,8 @@ def initial_ensemble(
     return Ensemble._trusted(tuple(members))
 
 
+@_equation("EQ-DA-ENKF-002")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def inflate(ensemble: Ensemble, factor: float) -> Ensemble:
     """Apply multiplicative covariance inflation about the ensemble mean.
 
@@ -381,6 +409,9 @@ def inflate(ensemble: Ensemble, factor: float) -> Ensemble:
     )
 
 
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-FILT-SSM-002")
+@_source("REF-EVENSEN-1994", where=None, relation="background")
 def ensemble_forecast(
     model: AdditiveGaussianModel,
     ensemble: Ensemble,
@@ -416,6 +447,10 @@ def ensemble_forecast(
     return Ensemble._trusted(tuple(members))
 
 
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-DA-ENKF-002")
+@_source("REF-BURGERS-VANLEEUWEN-EVENSEN-1998", where=None, relation="background")
+@_source("REF-EVENSEN-2003", where=None, relation="background")
 def ensemble_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -459,6 +494,12 @@ def ensemble_analysis(
     )[0]
 
 
+@_equation("EQ-DA-ENKF-001")
+@_equation("EQ-DA-ENKS-001")
+@_equation("EQ-DA-LOC-002")
+@_source("REF-BURGERS-VANLEEUWEN-EVENSEN-1998", where=None, relation="background")
+@_source("REF-EVENSEN-2003", where="Appendix D", relation="background")
+@_source("REF-HOUTEKAMER-MITCHELL-2001", where=None, relation="background")
 def _stochastic_update(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -593,6 +634,8 @@ def _stochastic_update(
     return analysis, tuple(result)
 
 
+@_equation("EQ-DA-LOC-002")
+@_source("REF-HOUTEKAMER-MITCHELL-2001", where=None, relation="background")
 def _schur(matrix: Matrix, weights: Matrix) -> Matrix:
     """Return the entrywise (Schur) product of two equally shaped matrices.
 

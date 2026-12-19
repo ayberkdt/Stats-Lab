@@ -67,6 +67,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.batch import (
     BatchModel,
     Point,
@@ -137,6 +139,8 @@ class UnivariateSplitting:
     squared_l2_error: float
 
     @property
+    @_equation("EQ-FILT-GMSPLIT-001")
+    @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
     def spacing(self) -> float:
         """Return the distance ``h`` between neighbouring component means.
 
@@ -152,6 +156,8 @@ class UnivariateSplitting:
         return self.offsets[self.components // 2 + 1]
 
     @property
+    @_equation("EQ-FILT-GMSPLIT-001")
+    @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
     def relative_l2_error(self) -> float:
         """Return the L2 error relative to the norm of the normal density.
 
@@ -168,6 +174,8 @@ class UnivariateSplitting:
         return math.sqrt(max(self.squared_l2_error, 0.0) * 2.0 * math.sqrt(math.pi))
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
 def _gaussian_value(x: float, variance: float) -> float:
     """Return the ``N(0, variance)`` density at ``x``.
 
@@ -178,6 +186,8 @@ def _gaussian_value(x: float, variance: float) -> float:
     return math.exp(-0.5 * x * x / variance) / math.sqrt(2.0 * math.pi * variance)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
 def _squared_l2(weights: Sequence[float], spacing: float, sigma: float) -> float:
     """Return ``int (sum_i w_i N(i h, sigma^2) - phi)^2`` by product integrals.
 
@@ -203,6 +213,8 @@ def _squared_l2(weights: Sequence[float], spacing: float, sigma: float) -> float
     return total - 2.0 * cross + _gaussian_value(0.0, 2.0)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
 def _expand(logits: Sequence[float], count: int) -> tuple[float, ...]:
     """Return symmetric positive weights from ``K`` free logits.
 
@@ -222,6 +234,8 @@ def _expand(logits: Sequence[float], count: int) -> tuple[float, ...]:
     return tuple(v / scale for v in unique)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 def _spacing(weights: Sequence[float], sigma: float) -> float:
     """Return ``h`` from the variance condition ``h^2 sum w_i i^2 = 1 - sigma^2``.
 
@@ -234,6 +248,9 @@ def _spacing(weights: Sequence[float], sigma: float) -> float:
     return math.sqrt((1.0 - sigma**2) / second)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
+@_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
 def _solve_splitting(count: int, sigma: float) -> UnivariateSplitting:
     """Minimise the squared L2 distance over the symmetric weights.
 
@@ -266,6 +283,8 @@ def _solve_splitting(count: int, sigma: float) -> UnivariateSplitting:
     return _assemble(weights, sigma)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 def _assemble(weights: Sequence[float], sigma: float) -> UnivariateSplitting:
     """Build the record from weights, deriving spacing and the L2 error.
 
@@ -288,6 +307,8 @@ def _assemble(weights: Sequence[float], sigma: float) -> UnivariateSplitting:
 
 
 @lru_cache(maxsize=64)
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
 def _cached_splitting(count: int, sigma: float) -> UnivariateSplitting:
     """Return the solved splitting, using the stored weights when they apply.
 
@@ -301,6 +322,10 @@ def _cached_splitting(count: int, sigma: float) -> UnivariateSplitting:
     return _solve_splitting(count, sigma)
 
 
+@_equation("EQ-FILT-GMSPLIT-001")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
+@_source("REF-HUBER-ETAL-2008", where="Table I", relation="background")
+@_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
 def univariate_splitting(
     components: int = 3, *, sigma: float | None = None
 ) -> UnivariateSplitting:
@@ -373,6 +398,11 @@ class GaussianMixtureState:
     means: tuple[Vector, ...]
     covariances: tuple[Matrix, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and normalise the containers.
 
@@ -413,6 +443,7 @@ class GaussianMixtureState:
         object.__setattr__(self, "covariances", covariances)
 
     @property
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def components(self) -> int:
         """Return the number of components.
 
@@ -423,6 +454,7 @@ class GaussianMixtureState:
         return len(self.weights)
 
     @property
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def dimension(self) -> int:
         """Return the dimension of the random vector.
 
@@ -433,6 +465,8 @@ class GaussianMixtureState:
         return len(self.means[0])
 
     @property
+    @_equation("EQ-FILT-GMPROP-001")
+    @_source("REF-SORENSON-ALSPACH-1971", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the mixture mean ``sum_i w_i m_i``.
 
@@ -449,6 +483,8 @@ class GaussianMixtureState:
         )
 
     @property
+    @_equation("EQ-FILT-GMPROP-001")
+    @_source("REF-SORENSON-ALSPACH-1971", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return ``sum_i w_i [C_i + (m_i - m)(m_i - m)']``.
 
@@ -476,6 +512,7 @@ class GaussianMixtureState:
             rows.append(tuple(row))
         return tuple(rows)
 
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def as_mixture(self) -> GaussianMixture:
         """Return the same mixture as an inference-layer ``GaussianMixture``.
 
@@ -497,6 +534,7 @@ class GaussianMixtureState:
             tuple(self.covariances[i] for i in keep),
         )
 
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def log_pdf(self, x: Iterable[float]) -> float:
         """Return the log mixture density at ``x``.
 
@@ -516,6 +554,7 @@ class GaussianMixtureState:
         """
         return self.as_mixture().log_pdf(tuple(x))
 
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def pdf(self, x: Iterable[float]) -> float:
         """Return the mixture density at ``x``.
 
@@ -535,6 +574,7 @@ class GaussianMixtureState:
         """
         return math.exp(self.log_pdf(x))
 
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -557,6 +597,11 @@ class GaussianMixtureState:
         return self.as_mixture().sample(size, seed=seed)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _covariance_matrix(covariance: Iterable[Iterable[float]], size: int) -> Matrix:
     """Return a validated symmetric positive-definite covariance.
 
@@ -576,6 +621,10 @@ def _covariance_matrix(covariance: Iterable[Iterable[float]], size: int) -> Matr
     return matrix
 
 
+@_equation("EQ-FILT-GMSPLIT-002")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
+@_source("REF-HUBER-ETAL-2008", where=None, relation="background")
+@_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
 def split_gaussian(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -663,6 +712,8 @@ def split_gaussian(
     )
 
 
+@_equation("EQ-FILT-UKF-001")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def _sigma_points(
     mean: Vector, covariance: Matrix, weights: UnscentedWeights
 ) -> tuple[Vector, ...]:
@@ -677,6 +728,7 @@ def _sigma_points(
     ).sigma_points
 
 
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def _replay(images: Sequence[Vector]) -> Callable[[Vector], Vector]:
     """Return a function that hands back the stored images in call order.
 
@@ -717,6 +769,8 @@ class _Component:
     depth: int
 
 
+@_equation("EQ-FILT-GMPROP-002")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def _curvature_index(
     points: Sequence[Vector], images: Sequence[Vector], output_covariance: Matrix
 ) -> tuple[float, int]:
@@ -751,6 +805,9 @@ def _curvature_index(
     return best / scale, axis
 
 
+@_equation("EQ-FILT-GMPROP-002")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def nonlinearity_index(
     function: Callable[[Vector], Sequence[float]],
     mean: Iterable[float],
@@ -824,6 +881,8 @@ class GaussianMixturePropagation:
     evaluations: int
 
     @property
+    @_equation("EQ-FILT-GMPROP-001")
+    @_source("REF-SORENSON-ALSPACH-1971", where=None, relation="background")
     def mean(self) -> Vector:
         """Return the moment-matched output mean.
 
@@ -837,6 +896,8 @@ class GaussianMixturePropagation:
         return self.mixture.mean
 
     @property
+    @_equation("EQ-FILT-GMPROP-001")
+    @_source("REF-SORENSON-ALSPACH-1971", where=None, relation="background")
     def covariance(self) -> Matrix:
         """Return the moment-matched output covariance.
 
@@ -850,6 +911,10 @@ class GaussianMixturePropagation:
         return self.mixture.covariance
 
 
+@_equation("EQ-FILT-GMPROP-001")
+@_equation("EQ-FILT-GMPROP-002")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def propagate_gaussian_mixture_procedure(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -973,6 +1038,11 @@ def propagate_gaussian_mixture_procedure(
     )
 
 
+@_equation("EQ-FILT-GMPROP-001")
+@_equation("EQ-FILT-GMPROP-002")
+@_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
 def propagate_gaussian_mixture(
     function: Callable[[Vector], Sequence[float]],
     mean: Iterable[float],

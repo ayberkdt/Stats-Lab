@@ -47,6 +47,8 @@ from dataclasses import dataclass
 from functools import cache, cached_property
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import (
     _conformance_split,
@@ -85,6 +87,7 @@ _Piece = tuple[
 
 
 @cache
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the cached Gauss-Legendre rule of ``order`` nodes.
 
@@ -102,6 +105,7 @@ def _rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return _legendre_rule(order)
 
 
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _composite(
     f: Callable[[float], float], a: float, b: float, order: int, panels: int
 ) -> float:
@@ -134,6 +138,7 @@ def _composite(
     return half * math.fsum(terms)
 
 
+@_equation("EQ-MEAS-CONF-050")
 def _pair(values: Sequence[float], name: str) -> Point:
     """Validate a pair of finite reals.
 
@@ -158,6 +163,7 @@ def _pair(values: Sequence[float], name: str) -> Point:
     return (float(a), float(b))
 
 
+@_equation("EQ-MEAS-CONF-050")
 def _matrix(rows: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a symmetric positive definite two by two matrix.
 
@@ -188,6 +194,7 @@ def _matrix(rows: Sequence[Sequence[float]], name: str) -> Matrix:
     return ((r0[0], r0[1]), (r1[0], r1[1]))
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _inverse(m: Matrix) -> Matrix:
     """Invert a two by two matrix.
 
@@ -208,6 +215,7 @@ def _inverse(m: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _mul(a: Matrix, b: Matrix) -> Matrix:
     """Multiply two two by two matrices.
 
@@ -249,6 +257,7 @@ class ConvexPolygon:
 
     vertices: tuple[Point, ...]
 
+    @_equation("EQ-MEAS-CONF-050")
     def __post_init__(self) -> None:
         """Validate and orient the vertices.
 
@@ -282,6 +291,7 @@ class ConvexPolygon:
         object.__setattr__(self, "vertices", pts if area2 > 0.0 else pts[::-1])
 
     @classmethod
+    @_equation("EQ-MEAS-CONF-050")
     def rectangle(
         cls, x_low: float, x_high: float, y_low: float, y_high: float
     ) -> ConvexPolygon:
@@ -308,6 +318,7 @@ class ConvexPolygon:
         return cls(((x_low, y_low), (x_high, y_low), (x_high, y_high), (x_low, y_high)))
 
     @cached_property
+    @_equation("EQ-MEAS-CONF-053")
     def area(self) -> float:
         """Return the area.
 
@@ -324,6 +335,7 @@ class ConvexPolygon:
         )
 
     @cached_property
+    @_equation("EQ-MEAS-CONF-053")
     def centroid(self) -> Point:
         """Return the centroid of the area.
 
@@ -343,6 +355,7 @@ class ConvexPolygon:
         return (cx / (6.0 * self.area), cy / (6.0 * self.area))
 
     @cached_property
+    @_equation("EQ-MEAS-CONF-050")
     def _slabs(self) -> tuple[tuple[float, float, float, float, float, float], ...]:
         """Return the slabs ``(x_a, x_b, y_low, slope_low, y_high, slope_high)``.
 
@@ -377,6 +390,7 @@ class ConvexPolygon:
             slabs.append((xa, xb, lo[0], lo[1], hi[0], hi[1]))
         return tuple(slabs)
 
+    @_equation("EQ-MEAS-CONF-050")
     def x_range(self) -> tuple[float, float]:
         """Return the smallest and largest abscissa.
 
@@ -390,6 +404,7 @@ class ConvexPolygon:
         xs = [p[0] for p in self.vertices]
         return (min(xs), max(xs))
 
+    @_equation("EQ-MEAS-CONF-050")
     def bounds(self) -> tuple[float, float, float, float]:
         """Return the bounding box ``(x_min, x_max, y_min, y_max)``.
 
@@ -404,6 +419,7 @@ class ConvexPolygon:
         ys = [p[1] for p in self.vertices]
         return (min(xs), max(xs), min(ys), max(ys))
 
+    @_equation("EQ-MEAS-CONF-050")
     def pieces(self, lo: float, hi: float) -> list[_Piece]:
         """Return the smooth pieces of the section functions on ``[lo, hi]``.
 
@@ -443,6 +459,7 @@ class ConvexPolygon:
             out.append((a, b, g, 1.0, max(abs(sl), abs(sh))))
         return out
 
+    @_equation("EQ-MEAS-CONF-050")
     def contains(self, x: float, y: float) -> bool:
         """Return whether a point is in the closed polygon.
 
@@ -465,6 +482,7 @@ class ConvexPolygon:
             for i in range(n)
         )
 
+    @_equation("EQ-MEAS-CONF-053")
     def boundary_point(self, u: float) -> Point:
         """Return the boundary point at fraction ``u`` of the perimeter.
 
@@ -489,6 +507,7 @@ class ConvexPolygon:
             s -= lengths[i]
         return v[0]  # pragma: no cover
 
+    @_equation("EQ-MEAS-CONF-053")
     def scaled(self, factor: float, about: Point | None = None) -> ConvexPolygon:
         """Return the polygon shrunk or stretched about a point.
 
@@ -516,6 +535,7 @@ class ConvexPolygon:
             )
         )
 
+    @_equation("EQ-MEAS-CONF-053")
     def reference_point(self) -> Point:
         """Return the default fixed point of a homothety, the centroid.
 
@@ -555,6 +575,7 @@ class Ellipse:
     semi_minor: float
     angle: float = 0.0
 
+    @_equation("EQ-MEAS-CONF-050")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -573,6 +594,7 @@ class Ellipse:
             raise ValueError("the semi-axes must be positive")
 
     @cached_property
+    @_equation("EQ-MEAS-CONF-050")
     def _shape(self) -> tuple[float, float, float]:
         """Return ``(b11, b12, b22)`` of ``(p - c)' B (p - c) <= 1``.
 
@@ -588,6 +610,7 @@ class Ellipse:
         return (p * c * c + q * s * s, (p - q) * c * s, p * s * s + q * c * c)
 
     @cached_property
+    @_equation("EQ-MEAS-CONF-050")
     def _half_width(self) -> float:
         """Return the half-extent in the first coordinate.
 
@@ -602,6 +625,7 @@ class Ellipse:
         return math.sqrt(b22 / (b11 * b22 - b12 * b12))
 
     @property
+    @_equation("EQ-MEAS-CONF-053")
     def area(self) -> float:
         """Return the area ``pi a b``.
 
@@ -614,6 +638,7 @@ class Ellipse:
         """
         return math.pi * self.semi_major * self.semi_minor
 
+    @_equation("EQ-MEAS-CONF-050")
     def x_range(self) -> tuple[float, float]:
         """Return the smallest and largest abscissa.
 
@@ -627,6 +652,7 @@ class Ellipse:
         w = self._half_width
         return (self.center[0] - w, self.center[0] + w)
 
+    @_equation("EQ-MEAS-CONF-050")
     def bounds(self) -> tuple[float, float, float, float]:
         """Return the bounding box ``(x_min, x_max, y_min, y_max)``.
 
@@ -645,6 +671,7 @@ class Ellipse:
         cx, cy = self.center
         return (cx - w, cx + w, cy - h, cy + h)
 
+    @_equation("EQ-MEAS-CONF-050")
     def pieces(self, lo: float, hi: float) -> list[_Piece]:
         """Return the smooth piece of the section functions on ``[lo, hi]``.
 
@@ -685,6 +712,7 @@ class Ellipse:
 
         return [(t0, t1, g, a, (abs(b12) * a + root) / b22)]
 
+    @_equation("EQ-MEAS-CONF-050")
     def contains(self, x: float, y: float) -> bool:
         """Return whether a point is in the closed ellipse.
 
@@ -703,6 +731,7 @@ class Ellipse:
         dx, dy = x - self.center[0], y - self.center[1]
         return b11 * dx * dx + 2.0 * b12 * dx * dy + b22 * dy * dy <= 1.0
 
+    @_equation("EQ-MEAS-CONF-053")
     def boundary_point(self, u: float) -> Point:
         """Return the boundary point at fraction ``u`` of the parameter circle.
 
@@ -721,6 +750,7 @@ class Ellipse:
         ex, ey = self.semi_major * math.cos(p), self.semi_minor * math.sin(p)
         return (self.center[0] + c * ex - s * ey, self.center[1] + s * ex + c * ey)
 
+    @_equation("EQ-MEAS-CONF-053")
     def scaled(self, factor: float, about: Point | None = None) -> Ellipse:
         """Return the ellipse shrunk or stretched about a point.
 
@@ -749,6 +779,7 @@ class Ellipse:
             self.angle,
         )
 
+    @_equation("EQ-MEAS-CONF-053")
     def reference_point(self) -> Point:
         """Return the default fixed point of a homothety, the centre.
 
@@ -768,6 +799,7 @@ Region = ConvexPolygon | Ellipse
 # --------------------------------------------------- region probabilities
 
 
+@_equation("EQ-MEAS-CONF-050")
 def _step(sx: float, cs: float, beta: float, piece: _Piece) -> float:
     """Return the panel width in the parameter of a piece.
 
@@ -789,6 +821,7 @@ def _step(sx: float, cs: float, beta: float, piece: _Piece) -> float:
     return min(_WIDTH * sx / dxdt, _WIDTH * cs / max(dydt + abs(beta) * dxdt, 1e-12))
 
 
+@_equation("EQ-MEAS-CONF-050")
 def _mass(
     region: Region,
     mean: Point,
@@ -851,6 +884,7 @@ def _mass(
     return min(1.0, max(0.0, math.fsum(total)))
 
 
+@_equation("EQ-MEAS-CONF-050")
 def region_probability(
     region: Region,
     mean: Sequence[float],
@@ -932,6 +966,7 @@ class RegionSpecificRisk:
     risk_resolution: float = 0.0
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _posterior(
     prior_mean: Point | None, prior_cov: Matrix | None, error_cov: Matrix
 ) -> tuple[Matrix, Matrix, Point]:
@@ -969,6 +1004,7 @@ def _posterior(
     return s, k, b
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _prepare(
     prior_mean: Sequence[float] | None,
     prior_covariance: Sequence[Sequence[float]] | None,
@@ -1003,6 +1039,7 @@ def _prepare(
     return pm, pc, _matrix(error_covariance, "error_covariance")
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _rectangle_split(
     region: Region, mean: Point, cov: Matrix
 ) -> tuple[float, float] | None:
@@ -1050,6 +1087,7 @@ def _rectangle_split(
     return inside, (1.0 if full else -math.expm1(log_keep))
 
 
+@_equation("EQ-MEAS-CONF-051")
 def _mass_and_complement(
     region: Region, mean: Point, cov: Matrix, order: int
 ) -> tuple[float, float, float]:
@@ -1079,6 +1117,17 @@ def _mass_and_complement(
     return p, 1.0 - p, _QUADRATURE_RESOLUTION
 
 
+@_equation("EQ-MEAS-CONF-051")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1 and 9.3.2, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Conditional tolerance-region mass generalizes the guide's scalar "
+        "conformance probability."
+    ),
+)
 def region_specific_risk(
     reading: Sequence[float],
     tolerance: Region,
@@ -1170,6 +1219,7 @@ class RegionGlobalRisks:
     error_estimate: float
 
 
+@_equation("EQ-MEAS-CONF-052")
 def _joint(
     acceptance: Region,
     tolerance: Region,
@@ -1267,6 +1317,18 @@ def _joint(
     return min(1.0, max(0.0, math.fsum(total)))
 
 
+@_equation("EQ-MEAS-CONF-050")
+@_equation("EQ-MEAS-CONF-052")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Integrates the same joint risk events over a multidimensional "
+        "acceptance region."
+    ),
+)
 def region_global_risks(
     tolerance: Region,
     acceptance: Region,
@@ -1376,6 +1438,7 @@ class GuardBandedRegion:
     binding: bool
 
 
+@_equation("EQ-MEAS-CONF-053")
 def _boundary_max(
     region: Region,
     risk: Callable[[Point], float],
@@ -1417,6 +1480,17 @@ def _boundary_max(
     return best, region.boundary_point(u)
 
 
+@_equation("EQ-MEAS-CONF-053")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 8.3.1-8.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The guide supplies the guarded-acceptance principle for intervals; "
+        "boundary optimization over a region is local."
+    ),
+)
 def guard_banded_region(
     tolerance: Region,
     prior_mean: Sequence[float],

@@ -16,6 +16,8 @@ from collections.abc import Iterable
 from numbers import Integral
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -36,6 +38,11 @@ SIMPLEX_TOLERANCE = 1e-10
 """Absolute tolerance on ``|sum(x) - 1|`` for a point or vector on the simplex."""
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def positive_vector(
     values: Iterable[object], *, name: str, minimum_length: int = 1
 ) -> Vector:
@@ -67,6 +74,12 @@ def positive_vector(
     return vector
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def real_vector(values: Iterable[object], *, name: str) -> Vector:
     """Validate a finite real vector whose entries may carry derivatives.
 
@@ -108,6 +121,11 @@ def real_vector(values: Iterable[object], *, name: str) -> Vector:
     )
 
 
+@_source(
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+    where="Chapter 35",
+    relation="background",
+)
 def probability_vector(values: Iterable[object], *, name: str) -> Vector:
     """Validate a probability vector with at least two categories.
 
@@ -150,6 +168,11 @@ def probability_vector(values: Iterable[object], *, name: str) -> Vector:
     return tuple(value / total for value in vector)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def count_vector(
     values: Iterable[object], *, name: str, length: int
 ) -> tuple[int, ...]:
@@ -195,6 +218,8 @@ def count_vector(
     return tuple(counts)
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def spd_matrix(
     values: Iterable[Iterable[object]], *, name: str
 ) -> tuple[Matrix, Matrix]:
@@ -227,6 +252,9 @@ def spd_matrix(
     return matrix, lower
 
 
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 3.1 and 4.2", relation="background")
 def trace_of_solve(lower: Matrix, matrix: Matrix) -> float:
     """Return ``tr(A^-1 B)`` from the Cholesky factor of ``A``.
 
@@ -254,6 +282,8 @@ def trace_of_solve(lower: Matrix, matrix: Matrix) -> float:
     )
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def lower_inverse(lower: Matrix) -> Matrix:
     """Return ``L^-1`` for a non-singular lower-triangular ``L``.
 
@@ -284,6 +314,8 @@ def lower_inverse(lower: Matrix) -> Matrix:
     return tuple(tuple(row) for row in inverse)
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def gram_lower(lower: Matrix) -> Matrix:
     """Return the symmetric product ``L L'`` of a lower-triangular ``L``.
 
@@ -312,6 +344,7 @@ def gram_lower(lower: Matrix) -> Matrix:
     return tuple(tuple(row) for row in result)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def lower_product(left: Matrix, right: Matrix) -> Matrix:
     """Multiply two lower-triangular matrices of the same order.
 
@@ -341,6 +374,7 @@ def lower_product(left: Matrix, right: Matrix) -> Matrix:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def scaled(matrix: Matrix, factor: float) -> Matrix:
     """Multiply every entry of a matrix by one real factor.
 
@@ -361,6 +395,7 @@ def scaled(matrix: Matrix, factor: float) -> Matrix:
     return tuple(tuple(factor * value for value in row) for row in matrix)
 
 
+@_source("REF-KOTZ-NADARAJAH-2004", where="Chapter 1", relation="background")
 def divergent_matrix(size: int) -> Matrix:
     """Return a moment matrix with ``inf`` diagonal and ``nan`` off-diagonal.
 
@@ -384,6 +419,11 @@ def divergent_matrix(size: int) -> Matrix:
     )
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def nan_matrix(size: int) -> Matrix:
     """Return a ``size`` by ``size`` matrix of ``nan`` (undefined moment).
 
@@ -400,6 +440,11 @@ def nan_matrix(size: int) -> Matrix:
     return tuple(tuple(math.nan for _ in range(size)) for _ in range(size))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def positive_real(value: object, *, name: str) -> float:
     """Validate a finite, strictly positive real number.
 
@@ -424,6 +469,9 @@ def positive_real(value: object, *, name: str) -> float:
     return checked
 
 
+@_equation("EQ-DIST-DIR-006")
+@_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
+@_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
 def log_gamma_variate(shape: float, generator: random.Random) -> float:
     """Return ``log G`` for ``G ~ Gamma(shape, 1)`` without underflow.
 
@@ -453,6 +501,7 @@ def log_gamma_variate(shape: float, generator: random.Random) -> float:
     return math.log(generator.gammavariate(shape, 1.0))
 
 
+@_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
 def chi_square_variate(degrees: float, generator: random.Random) -> float:
     """Return one chi-square variate with real ``degrees > 0``.
 

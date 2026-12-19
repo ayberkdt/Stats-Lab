@@ -31,6 +31,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -51,6 +53,11 @@ _DEAD_COMPONENT = 1e-10
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_points(data: Iterable[object]) -> tuple[Vector, ...]:
     """Convert univariate or multivariate data to a tuple of finite vectors.
 
@@ -91,6 +98,8 @@ class _Component:
     log_det: float
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _component(mean: Vector, covariance: Matrix) -> _Component:
     """Factor one component covariance.
 
@@ -103,6 +112,7 @@ def _component(mean: Vector, covariance: Matrix) -> _Component:
     return _Component(mean, lower, log_det)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _whitened_norm(component: _Component, x: Vector) -> float:
     """Return ``(x - m)' S^-1 (x - m)`` by forward substitution.
 
@@ -123,6 +133,8 @@ def _whitened_norm(component: _Component, x: Vector) -> float:
     return total
 
 
+@_equation("EQ-GMM-001")
+@_source("REF-BISHOP-2006", where="Section 2.3", relation="background")
 def _log_gaussian(component: _Component, x: Vector) -> float:
     """Return ``log N(x | m, S)`` from a cached factorization.
 
@@ -136,6 +148,7 @@ def _log_gaussian(component: _Component, x: Vector) -> float:
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _inverse_diagonal(component: _Component) -> Vector:
     """Return ``diag(S^-1)`` from the Cholesky factor.
 
@@ -159,6 +172,7 @@ def _inverse_diagonal(component: _Component) -> Vector:
     return tuple(diagonal)
 
 
+@_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
 def _log_sum_exp(values: Sequence[float]) -> float:
     """Return ``log sum exp(values)`` without overflow.
 
@@ -202,6 +216,11 @@ class GaussianMixture:
     covariances: tuple[Matrix, ...]
     covariance_type: str = "full"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate shapes and normalize containers.
 
@@ -238,6 +257,7 @@ class GaussianMixture:
         object.__setattr__(self, "covariances", covariances)
 
     @property
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
     def components(self) -> int:
         """Return the number of components ``K``.
 
@@ -248,6 +268,7 @@ class GaussianMixture:
         return len(self.weights)
 
     @property
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
     def dimension(self) -> int:
         """Return the data dimension ``d``.
 
@@ -258,6 +279,9 @@ class GaussianMixture:
         return len(self.means[0])
 
     @property
+    @_equation("EQ-GMM-004")
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
+    @_source("REF-SCHWARZ-1978", where=None, relation="background")
     def parameter_count(self) -> int:
         """Return the free-parameter count used by AIC and BIC.
 
@@ -275,6 +299,7 @@ class GaussianMixture:
         covariance = d * (d + 1) // 2 if self.covariance_type == "full" else d
         return (k - 1) + k * d + k * covariance
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def _factors(self) -> tuple[_Component, ...]:
         """Return cached factorizations of every component.
 
@@ -287,6 +312,11 @@ class GaussianMixture:
             for mean, covariance in zip(self.means, self.covariances, strict=True)
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _point(self, x: Sequence[float] | float) -> Vector:
         """Validate one evaluation point.
 
@@ -300,6 +330,9 @@ class GaussianMixture:
             raise ValueError("point dimension does not match the mixture")
         return point
 
+    @_equation("EQ-GMM-001")
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
     def log_pdf(self, x: Sequence[float] | float) -> float:
         """Return ``log p(x) = log sum_k w_k N(x | m_k, S_k)``.
 
@@ -324,6 +357,8 @@ class GaussianMixture:
             ]
         )
 
+    @_equation("EQ-GMM-001")
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def responsibilities(self, data: Iterable[object]) -> tuple[Vector, ...]:
         """Return posterior component probabilities ``r_ik`` for each point.
 
@@ -346,6 +381,8 @@ class GaussianMixture:
         rows, _ = _e_step_rows(points, self.weights, self._factors())
         return rows
 
+    @_equation("EQ-GMM-001")
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def predict(self, data: Iterable[object]) -> tuple[int, ...]:
         """Return the most probable component index of each point.
 
@@ -358,6 +395,7 @@ class GaussianMixture:
             for row in self.responsibilities(data)
         )
 
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -434,6 +472,8 @@ class GaussianMixtureFit:
     restart_objectives: tuple[float, ...]
 
     @property
+    @_equation("EQ-GMM-004")
+    @_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
     def parameter_count(self) -> int:
         """Return the free-parameter count of the fitted mixture.
 
@@ -444,6 +484,8 @@ class GaussianMixtureFit:
         return self.mixture.parameter_count
 
     @property
+    @_equation("EQ-INF-IC-001")
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
     def aic(self) -> float:
         """Return ``AIC = 2 p - 2 log L`` (unpenalized ``log L``).
 
@@ -456,6 +498,8 @@ class GaussianMixtureFit:
         )[0]
 
     @property
+    @_equation("EQ-INF-IC-003")
+    @_source("REF-SCHWARZ-1978", where=None, relation="background")
     def bic(self) -> float:
         """Return ``BIC = p log n - 2 log L`` (unpenalized ``log L``).
 
@@ -467,6 +511,8 @@ class GaussianMixtureFit:
             self.log_likelihood, self.parameter_count, self.sample_size
         )[2]
 
+    @_equation("EQ-GMM-001")
+    @_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
     def labels(self) -> tuple[int, ...]:
         """Return the maximum-responsibility component of each data point.
 
@@ -500,6 +546,7 @@ class MixtureSelection:
     best_index: int
 
     @property
+    @_source("REF-SCHWARZ-1978", where=None, relation="background")
     def best(self) -> GaussianMixtureFit:
         """Return the selected fit.
 
@@ -510,6 +557,7 @@ class MixtureSelection:
         return self.fits[self.best_index]
 
     @property
+    @_source("REF-SCHWARZ-1978", where=None, relation="background")
     def best_components(self) -> int:
         """Return the selected number of components.
 
@@ -525,6 +573,7 @@ class MixtureSelection:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
 def _squared_distance(a: Vector, b: Vector) -> float:
     """Return the squared Euclidean distance.
 
@@ -535,6 +584,8 @@ def _squared_distance(a: Vector, b: Vector) -> float:
     return math.fsum((x - y) ** 2 for x, y in zip(a, b, strict=True))
 
 
+@_equation("EQ-GMM-003")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
 def _kmeans_plus_plus(
     points: Sequence[Vector], components: int, generator: random.Random
 ) -> list[Vector]:
@@ -568,6 +619,8 @@ def _kmeans_plus_plus(
     return centers
 
 
+@_equation("EQ-GMM-003")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
 def kmeans_plus_plus(
     data: Iterable[object],
     components: int,
@@ -605,6 +658,7 @@ def kmeans_plus_plus(
     return tuple(_kmeans_plus_plus(points, k, resolve_stream(seed).generator()))
 
 
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
 def _lloyd(points: Sequence[Vector], centers: list[Vector]) -> list[int]:
     """Refine centers by a few Lloyd iterations and return hard labels.
 
@@ -638,6 +692,9 @@ def _lloyd(points: Sequence[Vector], centers: list[Vector]) -> list[int]:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-GMM-001")
+@_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
 def _e_step_rows(
     points: Sequence[Vector],
     weights: Sequence[float],
@@ -664,6 +721,8 @@ def _e_step_rows(
     return tuple(rows), math.fsum(total)
 
 
+@_equation("EQ-GMM-002")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def _penalty(factors: Sequence[_Component], floor: Vector) -> float:
     """Return ``(1/2) sum_k tr(Lambda S_k^-1)``.
 
@@ -679,6 +738,9 @@ def _penalty(factors: Sequence[_Component], floor: Vector) -> float:
     )
 
 
+@_equation("EQ-GMM-002")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def _m_step(
     points: Sequence[Vector],
     rows: Sequence[Vector],
@@ -741,6 +803,7 @@ def _m_step(
     )
 
 
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def _canonical_order(mixture: GaussianMixture) -> tuple[int, ...]:
     """Return the permutation sorting components by mean, then weight.
 
@@ -756,6 +819,9 @@ def _canonical_order(mixture: GaussianMixture) -> tuple[int, ...]:
     )
 
 
+@_equation("EQ-GMM-003")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def _initial_mixture(
     points: Sequence[Vector],
     components: int,
@@ -822,6 +888,14 @@ def _initial_mixture(
     )
 
 
+@_equation("EQ-EM-001")
+@_equation("EQ-GMM-001")
+@_equation("EQ-GMM-002")
+@_equation("EQ-GMM-003")
+@_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
+@_source("REF-BISHOP-2006", where="Section 9.2", relation="background")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def fit_gaussian_mixture(
     data: Iterable[object],
     components: int,
@@ -959,6 +1033,12 @@ def fit_gaussian_mixture(
     )
 
 
+@_equation("EQ-GMM-004")
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-IC-003")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def select_gaussian_mixture(
     data: Iterable[object],
     candidates: Iterable[int] = (1, 2, 3, 4, 5),

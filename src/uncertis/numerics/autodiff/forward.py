@@ -55,6 +55,8 @@ from collections.abc import Callable, Iterable, Sequence
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.autodiff._kink_policy import kink_refusal, strict_kinks_active
 from uncertis.numerics.special.polygamma import digamma as _float_digamma
@@ -80,6 +82,7 @@ class AutodiffUnsupportedError(TypeError):
     """
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _unsupported(operation: str) -> AutodiffUnsupportedError:
     """Return the error raised when a dual meets a float-only operation.
 
@@ -115,6 +118,7 @@ class _TapeOperand:
 
     value: float | Dual
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _admath(self, name: str, arguments: tuple[object, ...]) -> float | Dual:
         """Evaluate ``admath.<name>(*arguments)``; subclasses override this.
 
@@ -128,6 +132,7 @@ class _TapeOperand:
         raise _unsupported(f"admath.{name}")
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _tape_owner(arguments: Iterable[object]) -> _TapeOperand | None:
     """Return the first tape operand among ``arguments`` (``None`` if absent).
 
@@ -141,6 +146,7 @@ def _tape_owner(arguments: Iterable[object]) -> _TapeOperand | None:
     return None
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _primal(value: object) -> object:
     """Return the innermost real value of a possibly nested dual or tape operand.
 
@@ -153,6 +159,7 @@ def _primal(value: object) -> object:
     return value
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _new(value: float | Dual, tangent: tuple[float | Dual, ...], order: int) -> Dual:
     """Build a dual without validation (internal fast path).
 
@@ -167,6 +174,8 @@ def _new(value: float | Dual, tangent: tuple[float | Dual, ...], order: int) -> 
     return result
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _scaled(
     tangent: tuple[float | Dual, ...], factor: float | Dual
 ) -> tuple[float | Dual, ...]:
@@ -179,6 +188,13 @@ def _scaled(
     return tuple([factor * entry for entry in tangent])
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.pow",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _real_pow(base: float | Dual, exponent: float | Dual) -> float | Dual:
     """Return ``base ** exponent``, using ``math.pow`` for two plain reals.
 
@@ -194,6 +210,7 @@ def _real_pow(base: float | Dual, exponent: float | Dual) -> float | Dual:
     return math.pow(base, exponent)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _is_real(value: object) -> bool:
     """Return whether ``value`` is a plain real number usable as a constant.
 
@@ -231,6 +248,7 @@ class Dual:
     tangent: tuple[float | Dual, ...]
     order: int
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __init__(
         self, value: float | Dual, tangent: Iterable[float | Dual] = ()
     ) -> None:
@@ -263,6 +281,7 @@ class Dual:
 
     # -- conversions that would lose the derivative ---------------------------
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __float__(self) -> float:
         """Refuse conversion to ``float`` (it would drop the tangent).
 
@@ -272,6 +291,7 @@ class Dual:
         """
         raise _unsupported("float() or a math.* function")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __int__(self) -> int:
         """Refuse conversion to ``int``.
 
@@ -281,6 +301,7 @@ class Dual:
         """
         raise _unsupported("int()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __index__(self) -> int:
         """Refuse use as an index.
 
@@ -290,6 +311,7 @@ class Dual:
         """
         raise _unsupported("use as an integer index")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __complex__(self) -> complex:
         """Refuse conversion to ``complex``.
 
@@ -299,6 +321,7 @@ class Dual:
         """
         raise _unsupported("complex()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __round__(self, ndigits: int | None = None) -> float:
         """Refuse rounding (piecewise constant, derivative discarded).
 
@@ -308,6 +331,7 @@ class Dual:
         """
         raise _unsupported("round()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __trunc__(self) -> int:
         """Refuse truncation.
 
@@ -317,6 +341,7 @@ class Dual:
         """
         raise _unsupported("math.trunc()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __floor__(self) -> int:
         """Refuse ``math.floor``.
 
@@ -326,6 +351,7 @@ class Dual:
         """
         raise _unsupported("math.floor()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __ceil__(self) -> int:
         """Refuse ``math.ceil``.
 
@@ -335,6 +361,7 @@ class Dual:
         """
         raise _unsupported("math.ceil()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __floordiv__(self, other: object) -> Dual:
         """Refuse floor division.
 
@@ -344,6 +371,7 @@ class Dual:
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rfloordiv__(self, other: object) -> Dual:
         """Refuse floor division.
 
@@ -353,6 +381,7 @@ class Dual:
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __mod__(self, other: object) -> Dual:
         """Refuse the modulo operation.
 
@@ -362,6 +391,7 @@ class Dual:
         """
         raise _unsupported("the % operator")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rmod__(self, other: object) -> Dual:
         """Refuse the modulo operation.
 
@@ -373,6 +403,13 @@ class Dual:
 
     # -- representation and comparisons on the value --------------------------
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return ``Dual(value, tangent)``.
 
@@ -382,6 +419,13 @@ class Dual:
         """
         return f"Dual({self.value!r}, {self.tangent!r})"
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__bool__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __bool__(self) -> bool:
         """Return whether the innermost value is non-zero.
 
@@ -391,6 +435,13 @@ class Dual:
         """
         return bool(_primal(self))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash the innermost value (consistent with value equality).
 
@@ -400,6 +451,13 @@ class Dual:
         """
         return hash(_primal(self))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__eq__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __eq__(self, other: object) -> bool:
         """Compare innermost values (tangents are ignored).
 
@@ -411,6 +469,13 @@ class Dual:
             return NotImplemented
         return bool(_primal(self) == _primal(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__ne__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __ne__(self, other: object) -> bool:
         """Compare innermost values (tangents are ignored).
 
@@ -422,6 +487,12 @@ class Dual:
             return NotImplemented
         return bool(_primal(self) != _primal(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__lt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __lt__(self, other: float | Dual) -> bool:
         """Compare innermost values.
 
@@ -431,6 +502,12 @@ class Dual:
         """
         return cast(bool, _primal(self) < _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__le__",
+        review="locator_checked",
+        relation="background",
+    )
     def __le__(self, other: float | Dual) -> bool:
         """Compare innermost values.
 
@@ -440,6 +517,12 @@ class Dual:
         """
         return cast(bool, _primal(self) <= _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__gt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __gt__(self, other: float | Dual) -> bool:
         """Compare innermost values.
 
@@ -449,6 +532,12 @@ class Dual:
         """
         return cast(bool, _primal(self) > _primal(other))  # type: ignore[operator]
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__ge__",
+        review="locator_checked",
+        relation="background",
+    )
     def __ge__(self, other: float | Dual) -> bool:
         """Compare innermost values.
 
@@ -460,6 +549,7 @@ class Dual:
 
     # -- arithmetic ------------------------------------------------------------
 
+    @_equation("EQ-AD-DUAL-001")
     def __pos__(self) -> Dual:
         """Return the dual unchanged.
 
@@ -469,6 +559,8 @@ class Dual:
         """
         return self
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __neg__(self) -> Dual:
         """Return ``-a - b eps``.
 
@@ -478,6 +570,8 @@ class Dual:
         """
         return _new(-self.value, tuple([-t for t in self.tangent]), self.order)
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Section 14.1", relation="background")
     def __abs__(self) -> Dual:
         """Return ``|a| + sign(a) b eps`` (derivative 0 at ``a = 0``).
 
@@ -496,6 +590,7 @@ class Dual:
         magnitude = cast("float | Dual", abs(self.value))
         return _new(magnitude, zero, self.order)
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _constant_side(self, other: object) -> bool:
         """Return whether ``other`` is a constant relative to this dual.
 
@@ -510,6 +605,8 @@ class Dual:
             return other.order < self.order
         return _is_real(other)
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __add__(self, other: float | Dual) -> Dual:
         """Return ``(a + c) + (b + d) eps``.
 
@@ -531,6 +628,8 @@ class Dual:
             return other.__radd__(self)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __radd__(self, other: float | Dual) -> Dual:
         """Return ``c + (a + b eps)`` for a constant ``c``.
 
@@ -542,6 +641,8 @@ class Dual:
             return _new(other + self.value, self.tangent, self.order)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __sub__(self, other: float | Dual) -> Dual:
         """Return ``(a - c) + (b - d) eps``.
 
@@ -563,6 +664,8 @@ class Dual:
             return other.__rsub__(self)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rsub__(self, other: float | Dual) -> Dual:
         """Return ``c - (a + b eps)`` for a constant ``c``.
 
@@ -576,6 +679,8 @@ class Dual:
             )
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __mul__(self, other: float | Dual) -> Dual:
         """Return ``a c + (b c + a d) eps``.
 
@@ -603,6 +708,8 @@ class Dual:
             return other.__rmul__(self)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rmul__(self, other: float | Dual) -> Dual:
         """Return ``c (a + b eps)`` for a constant ``c``.
 
@@ -614,6 +721,8 @@ class Dual:
             return _new(other * self.value, _scaled(self.tangent, other), self.order)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __truediv__(self, other: float | Dual) -> Dual:
         """Return ``a / c + (b - (a / c) d) / c eps``.
 
@@ -646,6 +755,8 @@ class Dual:
             return other.__rtruediv__(self)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rtruediv__(self, other: float | Dual) -> Dual:
         """Return ``c / a - (c / a^2) b eps`` for a constant ``c``.
 
@@ -659,6 +770,8 @@ class Dual:
             return _new(quotient, _scaled(self.tangent, slope), self.order)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __pow__(self, other: float | Dual) -> Dual:
         """Return ``a^c`` with the power rule, or ``exp(c log a)`` for a dual ``c``.
 
@@ -697,6 +810,8 @@ class Dual:
             return other.__rpow__(self)
         return NotImplemented
 
+    @_equation("EQ-AD-DUAL-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def __rpow__(self, other: float | Dual) -> Dual:
         """Return ``c^(a + b eps) = c^a + c^a log(c) b eps`` for a constant ``c``.
 
@@ -720,6 +835,8 @@ class Dual:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _unary(
     x: Dual,
     function: Callable[[float | Dual], float | Dual],
@@ -734,6 +851,8 @@ def _unary(
     return _new(function(x.value), _scaled(x.tangent, derivative(x.value)), x.order)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _exp(x: float | Dual) -> float | Dual:
     """Return ``exp(x)``; the derivative is the value itself.
 
@@ -749,6 +868,14 @@ def _exp(x: float | Dual) -> float | Dual:
     return math.exp(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.expm1",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _expm1(x: float | Dual) -> float | Dual:
     """Return ``exp(x) - 1`` accurately; derivative ``exp(x)``.
 
@@ -763,6 +890,14 @@ def _expm1(x: float | Dual) -> float | Dual:
     return math.expm1(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log(x: float | Dual, base: float | Dual | None = None) -> float | Dual:
     """Return ``log(x)`` (natural, or to ``base``); derivative ``1/x``.
 
@@ -779,6 +914,14 @@ def _log(x: float | Dual, base: float | Dual | None = None) -> float | Dual:
     return math.log(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log1p",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log1p(x: float | Dual) -> float | Dual:
     """Return ``log(1 + x)`` accurately; derivative ``1/(1 + x)``.
 
@@ -793,6 +936,14 @@ def _log1p(x: float | Dual) -> float | Dual:
     return math.log1p(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log2",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log2(x: float | Dual) -> float | Dual:
     """Return ``log2(x)``; derivative ``1/(x log 2)``.
 
@@ -807,6 +958,14 @@ def _log2(x: float | Dual) -> float | Dual:
     return math.log2(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log10",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log10(x: float | Dual) -> float | Dual:
     """Return ``log10(x)``; derivative ``1/(x log 10)``.
 
@@ -821,6 +980,14 @@ def _log10(x: float | Dual) -> float | Dual:
     return math.log10(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sqrt",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _sqrt(x: float | Dual) -> float | Dual:
     """Return ``sqrt(x)``; derivative ``1/(2 sqrt(x))`` (raises at 0).
 
@@ -836,6 +1003,13 @@ def _sqrt(x: float | Dual) -> float | Dual:
     return math.sqrt(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sin",
+    review="locator_checked",
+    relation="background",
+)
 def _sin(x: float | Dual) -> float | Dual:
     """Return ``sin(x)``; derivative ``cos(x)``.
 
@@ -850,6 +1024,13 @@ def _sin(x: float | Dual) -> float | Dual:
     return math.sin(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.cos",
+    review="locator_checked",
+    relation="background",
+)
 def _cos(x: float | Dual) -> float | Dual:
     """Return ``cos(x)``; derivative ``-sin(x)``.
 
@@ -864,6 +1045,13 @@ def _cos(x: float | Dual) -> float | Dual:
     return math.cos(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.tan",
+    review="locator_checked",
+    relation="background",
+)
 def _tan(x: float | Dual) -> float | Dual:
     """Return ``tan(x)``; derivative ``1 + tan(x)^2``.
 
@@ -879,6 +1067,13 @@ def _tan(x: float | Dual) -> float | Dual:
     return math.tan(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.asin",
+    review="locator_checked",
+    relation="background",
+)
 def _asin(x: float | Dual) -> float | Dual:
     """Return ``asin(x)``; derivative ``1/sqrt(1 - x^2)``.
 
@@ -893,6 +1088,13 @@ def _asin(x: float | Dual) -> float | Dual:
     return math.asin(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.acos",
+    review="locator_checked",
+    relation="background",
+)
 def _acos(x: float | Dual) -> float | Dual:
     """Return ``acos(x)``; derivative ``-1/sqrt(1 - x^2)``.
 
@@ -907,6 +1109,13 @@ def _acos(x: float | Dual) -> float | Dual:
     return math.acos(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan",
+    review="locator_checked",
+    relation="background",
+)
 def _atan(x: float | Dual) -> float | Dual:
     """Return ``atan(x)``; derivative ``1/(1 + x^2)``.
 
@@ -921,6 +1130,7 @@ def _atan(x: float | Dual) -> float | Dual:
     return math.atan(x)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _order(value: object) -> int:
     """Return the dual order of a value (0 for a plain real).
 
@@ -931,6 +1141,7 @@ def _order(value: object) -> int:
     return value.order if isinstance(value, Dual) else 0
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _split(
     value: float | Dual, order: int
 ) -> tuple[float | Dual, tuple[float | Dual, ...] | None]:
@@ -945,6 +1156,13 @@ def _split(
     return value, None
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan2",
+    review="locator_checked",
+    relation="background",
+)
 def _atan2_slopes(
     y: float | Dual, x: float | Dual
 ) -> tuple[float | Dual, float | Dual]:
@@ -969,6 +1187,13 @@ def _atan2_slopes(
     return (x / radius) / radius, (-y / radius) / radius
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan2",
+    review="locator_checked",
+    relation="background",
+)
 def _atan2(y: float | Dual, x: float | Dual) -> float | Dual:
     """Return ``atan2(y, x)``; gradient ``(x, -y) / (x^2 + y^2)``.
 
@@ -996,6 +1221,13 @@ def _atan2(y: float | Dual, x: float | Dual) -> float | Dual:
     return _new(value, tuple(tangent), order)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.sinh",
+    review="locator_checked",
+    relation="background",
+)
 def _sinh(x: float | Dual) -> float | Dual:
     """Return ``sinh(x)``; derivative ``cosh(x)``.
 
@@ -1010,6 +1242,13 @@ def _sinh(x: float | Dual) -> float | Dual:
     return math.sinh(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.cosh",
+    review="locator_checked",
+    relation="background",
+)
 def _cosh(x: float | Dual) -> float | Dual:
     """Return ``cosh(x)``; derivative ``sinh(x)``.
 
@@ -1024,6 +1263,8 @@ def _cosh(x: float | Dual) -> float | Dual:
     return math.cosh(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-PYTHON-MATH", where=None, relation="background")
 def _sech_squared(x: float | Dual) -> float | Dual:
     """Return ``sech(x)^2 = 1 - tanh(x)^2`` without cancellation or overflow.
 
@@ -1045,6 +1286,13 @@ def _sech_squared(x: float | Dual) -> float | Dual:
     return 4.0 * e / ((1.0 + e) * (1.0 + e))
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.tanh",
+    review="locator_checked",
+    relation="background",
+)
 def _tanh(x: float | Dual) -> float | Dual:
     """Return ``tanh(x)``; derivative ``sech(x)^2``.
 
@@ -1060,6 +1308,8 @@ def _tanh(x: float | Dual) -> float | Dual:
     return math.tanh(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _erf(x: float | Dual) -> float | Dual:
     """Return ``erf(x)``; derivative ``2 exp(-x^2) / sqrt(pi)``.
 
@@ -1074,6 +1324,8 @@ def _erf(x: float | Dual) -> float | Dual:
     return math.erf(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _erfc(x: float | Dual) -> float | Dual:
     """Return ``erfc(x)``; derivative ``-2 exp(-x^2) / sqrt(pi)``.
 
@@ -1088,6 +1340,15 @@ def _erfc(x: float | Dual) -> float | Dual:
     return math.erfc(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.2.2",
+    review="equation_read",
+    relation="background",
+    note="Derivative of log gamma on the positive real axis.",
+)
 def _lgamma(x: float | Dual) -> float | Dual:
     """Return ``log |Gamma(x)|``; derivative ``digamma(x)`` (needs ``x > 0``).
 
@@ -1102,6 +1363,15 @@ def _lgamma(x: float | Dual) -> float | Dual:
     return math.lgamma(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF 5.2.2 and Section 5.15",
+    review="equation_read",
+    relation="background",
+    note="Digamma and its trigamma derivative.",
+)
 def _digamma(x: float | Dual) -> float | Dual:
     """Return ``psi(x)`` for ``x > 0``; derivative ``trigamma(x)``.
 
@@ -1116,6 +1386,14 @@ def _digamma(x: float | Dual) -> float | Dual:
     return _float_digamma(x)
 
 
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="DLMF Section 5.15 and 5.15.1",
+    review="equation_read",
+    relation="background",
+    note="Definition of trigamma.",
+)
 def _trigamma(x: float | Dual) -> float | Dual:
     """Return ``psi'(x)`` for ``x > 0`` (floats only; duals raise).
 
@@ -1136,6 +1414,13 @@ def _trigamma(x: float | Dual) -> float | Dual:
     return _float_trigamma(x)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.hypot",
+    review="locator_checked",
+    relation="background",
+)
 def _hypot(*coordinates: float | Dual) -> float | Dual:
     """Return the Euclidean norm; gradient ``x_i / hypot`` (0 at the origin).
 
@@ -1167,6 +1452,14 @@ def _hypot(*coordinates: float | Dual) -> float | Dual:
     return _new(value, tuple(tangent), order)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _fsum(values: Iterable[float | Dual]) -> float | Dual:
     """Return an accurately rounded sum; duals are summed level by level.
 
@@ -1194,6 +1487,14 @@ def _fsum(values: Iterable[float | Dual]) -> float | Dual:
     return _new(value, tangent, order)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.pow",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _pow(x: float | Dual, y: float | Dual) -> float | Dual:
     """Return ``x ** y`` (``math.pow`` for plain floats).
 
@@ -1206,6 +1507,13 @@ def _pow(x: float | Dual, y: float | Dual) -> float | Dual:
     return math.pow(x, y)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fabs",
+    review="locator_checked",
+    relation="background",
+)
 def _fabs(x: float | Dual) -> float | Dual:
     """Return ``|x|`` (derivative ``sign(x)``, 0 at 0).
 
@@ -1218,6 +1526,13 @@ def _fabs(x: float | Dual) -> float | Dual:
     return math.fabs(x)
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isfinite",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _isfinite(x: float | Dual) -> bool:
     """Return whether the innermost value is finite.
 
@@ -1228,6 +1543,13 @@ def _isfinite(x: float | Dual) -> bool:
     return math.isfinite(cast(float, _primal(x)))
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isnan",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _isnan(x: float | Dual) -> bool:
     """Return whether the innermost value is NaN.
 
@@ -1238,6 +1560,13 @@ def _isnan(x: float | Dual) -> bool:
     return math.isnan(cast(float, _primal(x)))
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isinf",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _isinf(x: float | Dual) -> bool:
     """Return whether the innermost value is infinite.
 
@@ -1303,6 +1632,12 @@ class admath:
     isnan = staticmethod(_isnan)
     isinf = staticmethod(_isinf)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self) -> None:
         """Refuse instantiation; use the class attributes directly.
 
@@ -1318,6 +1653,11 @@ class admath:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     """Validate a non-empty finite evaluation point.
 
@@ -1333,6 +1673,8 @@ def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     return point
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
 def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     """Return the first-order seeds ``x_i + e_i eps``.
 
@@ -1347,6 +1689,7 @@ def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     )
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
 def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
     """Read value and gradient from the output of a first-order evaluation.
 
@@ -1371,6 +1714,17 @@ def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
     )
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and p. 36",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives evaluation of primal values and vector tangents together, using "
+        "coordinates as gradient seeds."
+    ),
+)
 def value_and_gradient(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[float, tuple[float, ...]]:
@@ -1404,6 +1758,17 @@ def value_and_gradient(
     return _first_order(function(_seeds(point)), len(point))
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and pp. 35-37",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives tangent propagation with coordinate seeds for the scalar-output "
+        "gradient."
+    ),
+)
 def gradient(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[float, ...]:
@@ -1429,6 +1794,17 @@ def gradient(
     return value_and_gradient(function, x)[1]
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4, p. 35",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Propagates a scalar unit tangent through the statements to obtain the "
+        "derivative."
+    ),
+)
 def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
     """Return ``f'(x)`` of a scalar function of one variable.
 
@@ -1453,6 +1829,17 @@ def derivative(function: Callable[[Dual], float | Dual], x: float) -> float:
     return _first_order(function(_new(point, (1.0,), 1)), 1)[1][0]
 
 
+@_equation("EQ-AD-DUAL-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4 and pp. 35-37",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives vector forward propagation with coordinate seeds to obtain the "
+        "Jacobian columns."
+    ),
+)
 def jacobian(
     function: Callable[[tuple[Dual, ...]], Sequence[float | Dual]], x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:
@@ -1485,6 +1872,8 @@ def jacobian(
     return tuple(_first_order(item, len(point))[1] for item in outputs)
 
 
+@_equation("EQ-AD-HESSIAN-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
 def _second_order_seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     """Return seeds ``(x_i + e_i eps1) + (e_i + 0 eps1) eps2`` for Hessians.
 
@@ -1504,6 +1893,17 @@ def _second_order_seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     return tuple(seeds)
 
 
+@_equation("EQ-AD-HESSIAN-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the forward tangent building block. Packaging the primal, "
+        "gradient and nested-dual Hessian together is local."
+    ),
+)
 def value_gradient_and_hessian(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[float, tuple[float, ...], tuple[tuple[float, ...], ...]]:
@@ -1557,6 +1957,18 @@ def value_gradient_and_hessian(
     return value, grad, hessian_matrix
 
 
+@_equation("EQ-AD-HESSIAN-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the tangent recursion used at each level of forward "
+        "differentiation. The nested-dual Hessian representation is "
+        "implementation-specific."
+    ),
+)
 def hessian(
     function: Callable[[tuple[Dual, ...]], float | Dual], x: Sequence[float]
 ) -> tuple[tuple[float, ...], ...]:

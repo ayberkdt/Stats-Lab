@@ -43,12 +43,19 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics.optimize import brent_root, minimize_bfgs
 
 CostFunction = Callable[[float], float]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _target(value: object) -> float:
     """Validate a reliability target strictly inside ``(0, 1)``.
 
@@ -71,6 +78,11 @@ def _target(value: object) -> float:
     return target
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _names(names: Sequence[str] | None, size: int) -> tuple[str, ...]:
     """Return unit names, defaulting to ``unit_1, ..., unit_n``.
 
@@ -129,6 +141,8 @@ class AllocationResult:
     message: str
 
 
+@_equation("EQ-REL-ALLOC-001")
+@_source("REF-EBELING-1997", where=None, relation="background")
 def _from_rates(
     method: str,
     names: tuple[str, ...],
@@ -172,6 +186,9 @@ def _from_rates(
     )
 
 
+@_equation("EQ-REL-ALLOC-001")
+@_source("REF-EBELING-1997", where=None, relation="background")
+@_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
 def equal_apportionment(
     target: float,
     units: int,
@@ -221,6 +238,8 @@ def equal_apportionment(
     )
 
 
+@_equation("EQ-REL-ALLOC-001")
+@_source("REF-EBELING-1997", where=None, relation="background")
 def _budget(target: float, mission_time: float) -> tuple[float, float]:
     """Return the validated target and the failure-rate budget ``-ln R* / t``.
 
@@ -245,6 +264,9 @@ def _budget(target: float, mission_time: float) -> tuple[float, float]:
     return goal, -math.log(goal) / t
 
 
+@_equation("EQ-REL-ALLOC-002")
+@_source("REF-EBELING-1997", where=None, relation="background")
+@_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
 def arinc_allocation(
     target: float,
     failure_rates: Sequence[float],
@@ -288,6 +310,9 @@ def arinc_allocation(
     )
 
 
+@_equation("EQ-REL-ALLOC-003")
+@_source("REF-AGREE-1957", where=None, relation="background")
+@_source("REF-EBELING-1997", where=None, relation="background")
 def agree_allocation(
     target: float,
     modules: Sequence[int],
@@ -367,6 +392,8 @@ def agree_allocation(
     )
 
 
+@_equation("EQ-REL-ALLOC-002")
+@_source("REF-MIL-HDBK-338B-1998", where=None, relation="background")
 def feasibility_of_objectives(
     target: float,
     ratings: Sequence[Sequence[float]],
@@ -436,6 +463,7 @@ class MettasCost:
     r_max: float
     scale: float = 1.0
 
+    @_source("REF-METTAS-2000", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -458,6 +486,8 @@ class MettasCost:
         object.__setattr__(self, "r_max", high)
         object.__setattr__(self, "scale", scale)
 
+    @_equation("EQ-REL-ALLOC-004")
+    @_source("REF-METTAS-2000", where=None, relation="background")
     def __call__(self, reliability: float) -> float:
         """Return ``c(R)`` for ``R_min <= R < R_max``.
 
@@ -477,6 +507,8 @@ class MettasCost:
         exponent = (1.0 - self.feasibility) * (r - self.r_min) / (self.r_max - r)
         return self.scale * math.exp(min(exponent, 700.0))
 
+    @_equation("EQ-REL-ALLOC-004")
+    @_source("REF-METTAS-2000", where=None, relation="background")
     def derivative(self, reliability: float) -> float:
         """Return ``c'(R) = c(R) (1 - f)(R_max - R_min) / (R_max - R)^2``.
 
@@ -496,6 +528,8 @@ class MettasCost:
         factor = (1.0 - self.feasibility) * (self.r_max - self.r_min)
         return self(r) * factor / (self.r_max - r) ** 2
 
+    @_equation("EQ-REL-ALLOC-004")
+    @_source("REF-METTAS-2000", where=None, relation="background")
     def log_derivative(self, reliability: float) -> float:
         """Return ``ln c'(R)`` without overflow near ``R_max``.
 
@@ -526,6 +560,8 @@ class MettasCost:
         )
 
 
+@_equation("EQ-REL-ALLOC-005")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 12", relation="background")
 def _log_marginal(cost: CostFunction) -> Callable[[float], float]:
     """Return ``r -> ln(r c'(r))``, clamped to ``[-1e300, 1e300]``.
 
@@ -569,6 +605,8 @@ def _log_marginal(cost: CostFunction) -> Callable[[float], float]:
     return value
 
 
+@_equation("EQ-OPT-FD-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
 def _derivative(cost: CostFunction) -> Callable[[float], float]:
     """Return the analytic derivative of a cost or a central difference.
 
@@ -602,6 +640,11 @@ def _derivative(cost: CostFunction) -> Callable[[float], float]:
     return numeric
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _bounds(
     costs: Sequence[CostFunction],
     lower: Sequence[float] | None,
@@ -656,6 +699,20 @@ def _bounds(
     return lows, highs
 
 
+@_equation("EQ-OPT-BRENT-001")
+@_equation("EQ-REL-ALLOC-005")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-METTAS-2000", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.3, Theorem 12.1, Eqs. (12.34a)-(12.34e)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives constrained first-order necessary conditions. The closed-form or "
+        "scalar reduction exploits the particular series reliability model."
+    ),
+)
 def cost_optimal_series_allocation(
     target: float,
     costs: Sequence[CostFunction],
@@ -764,6 +821,20 @@ def cost_optimal_series_allocation(
     )
 
 
+@_equation("EQ-OPT-BFGS-001")
+@_equation("EQ-REL-ALLOC-006")
+@_source("REF-METTAS-2000", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 17.4, Algorithm 17.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the bound-constrained augmented-Lagrangian approach as "
+        "optimization background. System reliability and cost functions are "
+        "separately defined."
+    ),
+)
 def cost_optimal_allocation(
     target: float,
     costs: Sequence[CostFunction],

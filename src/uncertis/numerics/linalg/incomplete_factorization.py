@@ -76,6 +76,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import strict_positive_real as _finite_positive
 from uncertis.core._dense import euclidean_norm as _norm2
 from uncertis.numerics.linalg.dense import Vector
@@ -164,6 +166,7 @@ class IncompleteFactorizationError(ValueError):
 
     """
 
+    @_equation("EQ-LINALG-ILU-002")
     def __init__(self, message: str, attempts: tuple[ShiftAttempt, ...]) -> None:
         """Store the message and the attempts.
 
@@ -221,6 +224,7 @@ class _IncompleteBase(OperatorBase):
         "transpose_applications",
     )
 
+    @_equation("EQ-LINALG-ILU-001")
     def __init__(
         self,
         size: int,
@@ -247,6 +251,11 @@ class _IncompleteBase(OperatorBase):
         self.transpose_applications = 0
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_csr(matrix: CSRMatrix | CSCMatrix, name: str) -> CSRMatrix:
     """Return a square CSR matrix or raise.
 
@@ -297,6 +306,7 @@ class ILU0Preconditioner(_IncompleteBase):
         "pivot_tolerance",
     )
 
+    @_equation("EQ-LINALG-ILU-001")
     def __init__(
         self,
         indptr: tuple[int, ...],
@@ -329,6 +339,7 @@ class ILU0Preconditioner(_IncompleteBase):
         self.min_abs_pivot = min(abs(values[p]) for p in diagonal)
 
     @property
+    @_equation("EQ-LINALG-ILU-001")
     def lower_factor(self) -> CSRMatrix:
         """Return ``L`` (unit diagonal included) as a CSR matrix.
 
@@ -339,6 +350,7 @@ class ILU0Preconditioner(_IncompleteBase):
         return self._split(lower=True)
 
     @property
+    @_equation("EQ-LINALG-ILU-001")
     def upper_factor(self) -> CSRMatrix:
         """Return ``U`` (diagonal included) as a CSR matrix.
 
@@ -348,6 +360,7 @@ class ILU0Preconditioner(_IncompleteBase):
         """
         return self._split(lower=False)
 
+    @_equation("EQ-LINALG-ILU-001")
     def _split(self, *, lower: bool) -> CSRMatrix:
         """Build one factor from the combined arrays.
 
@@ -373,6 +386,7 @@ class ILU0Preconditioner(_IncompleteBase):
             pointer.append(len(index))
         return CSRMatrix((n, n), pointer, index, data)
 
+    @_equation("EQ-LINALG-ILU-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Solve ``L y = r`` forward, then ``U z = y`` backward.
 
@@ -396,6 +410,7 @@ class ILU0Preconditioner(_IncompleteBase):
             y[i] = s / val[dia[i]]
         return y
 
+    @_equation("EQ-LINALG-ILU-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Solve ``U' w = r`` forward, then ``L' z = w`` backward.
 
@@ -419,6 +434,17 @@ class ILU0Preconditioner(_IncompleteBase):
         return acc
 
 
+@_equation("EQ-LINALG-ILU-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5, pp. 650-669",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports incomplete sparse factorization as preconditioning. The CSR "
+        "zero-fill elimination and pivot policy are local."
+    ),
+)
 def ilu0(
     matrix: CSRMatrix | CSCMatrix, *, pivot_tolerance: float = _PIVOT_TOLERANCE
 ) -> ILU0Preconditioner:
@@ -545,6 +571,7 @@ class IC0Preconditioner(_IncompleteBase):
         "shift_attempts",
     )
 
+    @_equation("EQ-LINALG-ILU-002")
     def __init__(
         self,
         pointer: list[int],
@@ -579,6 +606,7 @@ class IC0Preconditioner(_IncompleteBase):
         self.shift_attempts = attempts
 
     @property
+    @_equation("EQ-LINALG-ILU-002")
     def shifted(self) -> bool:
         """Return whether a positive shift was needed.
 
@@ -589,6 +617,7 @@ class IC0Preconditioner(_IncompleteBase):
         return self.shift > 0.0
 
     @property
+    @_equation("EQ-LINALG-ILU-002")
     def factor(self) -> CSRMatrix:
         """Return ``L`` (diagonal included) as a CSR matrix.
 
@@ -608,6 +637,7 @@ class IC0Preconditioner(_IncompleteBase):
             pointer.append(len(index))
         return CSRMatrix((n, n), pointer, index, data)
 
+    @_equation("EQ-LINALG-ILU-002")
     def _solve(self, vector: Vector) -> list[float]:
         """Solve ``L y = r`` forward, then ``L' z = y`` backward.
 
@@ -630,6 +660,7 @@ class IC0Preconditioner(_IncompleteBase):
                 y[col[p]] -= val[p] * zi
         return y
 
+    @_equation("EQ-LINALG-ILU-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Solve ``L L' z = r``.
 
@@ -640,6 +671,7 @@ class IC0Preconditioner(_IncompleteBase):
         self.applications += 1
         return self._solve(vector)
 
+    @_equation("EQ-LINALG-ILU-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Solve ``(L L')' z = r``, the same system (``M`` is symmetric).
 
@@ -667,6 +699,7 @@ class _IcCounts:
     index_probes: int = 0
 
 
+@_equation("EQ-LINALG-ILU-002")
 def _ic_attempt(
     lower: list[list[tuple[int, float]]],
     diagonal: list[float],
@@ -731,6 +764,17 @@ def _ic_attempt(
     return pointer, columns, values, ldiag
 
 
+@_equation("EQ-LINALG-ILU-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5.8, Eqs. (11.5.6)-(11.5.9)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives incomplete Cholesky for a prescribed zero pattern, here chosen "
+        "from the input lower triangle."
+    ),
+)
 def ic0(
     matrix: CSRMatrix | CSCMatrix,
     *,
@@ -903,6 +947,7 @@ class SSORPreconditioner(_IncompleteBase):
 
     __slots__ = ("_diag", "_lower", "_upper", "omega")
 
+    @_equation("EQ-LINALG-ILU-003")
     def __init__(
         self,
         lower: tuple[tuple[tuple[int, float], ...], ...],
@@ -932,6 +977,7 @@ class SSORPreconditioner(_IncompleteBase):
         self._diag = diagonal
         self.omega = omega
 
+    @_equation("EQ-LINALG-ILU-003")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Solve ``(D + w L) y = w (2 - w) r``, then ``(D + w U) z = D y``.
 
@@ -958,6 +1004,7 @@ class SSORPreconditioner(_IncompleteBase):
             z[i] = s
         return z
 
+    @_equation("EQ-LINALG-ILU-003")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Solve ``(D + w U)' s = w (2 - w) r``, then ``(D + w L)' z = D s``.
 
@@ -985,6 +1032,17 @@ class SSORPreconditioner(_IncompleteBase):
         return z
 
 
+@_equation("EQ-LINALG-ILU-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.5.3, p. 653",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the symmetric SOR split preconditioner, subject to the "
+        "implementation's sign convention and normalization."
+    ),
+)
 def ssor(
     matrix: CSRMatrix | CSCMatrix,
     *,
@@ -1083,6 +1141,7 @@ def ssor(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-ILU-001")
 def declared_property(preconditioner: LinearOperator) -> str | None:
     """Return the declared property of a preconditioner operator.
 
@@ -1117,6 +1176,7 @@ def declared_property(preconditioner: LinearOperator) -> str | None:
     return None
 
 
+@_equation("EQ-LINALG-ILU-001")
 def _require_spd(preconditioner: LinearOperator, method: str, assume_spd: bool) -> None:
     """Refuse a preconditioner that is not declared SPD.
 
@@ -1133,6 +1193,8 @@ def _require_spd(preconditioner: LinearOperator, method: str, assume_spd: bool) 
         )
 
 
+@_equation("EQ-LINALG-ILU-001")
+@_equation("EQ-LINALG-KRY-011")
 def preconditioned_cg(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1174,6 +1236,8 @@ def preconditioned_cg(
     )
 
 
+@_equation("EQ-LINALG-ILU-001")
+@_equation("EQ-LINALG-PMR-001")
 def preconditioned_minres(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1212,6 +1276,8 @@ def preconditioned_minres(
     )
 
 
+@_equation("EQ-LINALG-GMRES-001")
+@_equation("EQ-LINALG-ILU-001")
 def preconditioned_gmres(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1249,6 +1315,7 @@ def preconditioned_gmres(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPARSE-004")
 def sparse_convection_diffusion_2d(
     nx: int, ny: int | None = None, *, convection: float = 0.0
 ) -> CSRMatrix:
@@ -1346,6 +1413,7 @@ class PreconditionerStudyRow:
     shift: float = 0.0
 
 
+@_equation("EQ-LINALG-ILU-001")
 def preconditioner_study(
     matrix: CSRMatrix,
     rhs: Sequence[float],

@@ -75,6 +75,8 @@ from fractions import Fraction
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff._kink_policy import NonDifferentiableError
 from uncertis.numerics.autodiff.forward import (
     AutodiffUnsupportedError,
@@ -102,6 +104,7 @@ _LOG_TWO = math.log(2.0)
 _LOG_TEN = math.log(10.0)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _is_scalar(value: object) -> bool:
     """Return whether ``value`` is a plain real number (not a ``bool``).
 
@@ -112,6 +115,17 @@ def _is_scalar(value: object) -> bool:
     return isinstance(value, Real) and not isinstance(value, bool)
 
 
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _to_coefficient(value: object, exact: bool, name: str = "value") -> Coefficient:
     """Convert a real number to a coefficient of the requested kind.
 
@@ -144,6 +158,7 @@ def _to_coefficient(value: object, exact: bool, name: str = "value") -> Coeffici
     return number
 
 
+@_equation("EQ-DA-SERIES-001")
 def _make(
     basis: MonomialBasis,
     positions: tuple[int, ...],
@@ -176,6 +191,7 @@ def _make(
     return result
 
 
+@_equation("EQ-DA-SERIES-001")
 def _from_dense(
     basis: MonomialBasis, dense: Sequence[Coefficient | int], exact: bool
 ) -> TruncatedSeries:
@@ -190,6 +206,7 @@ def _from_dense(
     return _make(basis, positions, values, exact)
 
 
+@_equation("EQ-DA-SERIES-001")
 def _from_mapping(
     basis: MonomialBasis, terms: Mapping[int, Coefficient | int], exact: bool
 ) -> TruncatedSeries:
@@ -204,6 +221,7 @@ def _from_mapping(
     return _make(basis, positions, values, exact)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
 def _foreign(other: object) -> object:
     """Refuse a dual or a tape variable; return ``NotImplemented`` otherwise.
 
@@ -252,6 +270,7 @@ class TruncatedSeries(_TapeOperand):
     _values: tuple[Coefficient, ...]
     _exact: bool
 
+    @_equation("EQ-DA-SERIES-001")
     def __init__(
         self,
         basis: MonomialBasis,
@@ -283,6 +302,8 @@ class TruncatedSeries(_TapeOperand):
     # -- construction ------------------------------------------------------
 
     @classmethod
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def constant(
         cls, basis: MonomialBasis, value: float | Fraction, *, exact: bool = False
     ) -> TruncatedSeries:
@@ -306,6 +327,8 @@ class TruncatedSeries(_TapeOperand):
         return cls(basis, {(0,) * basis.dimension: value}, exact=exact)
 
     @classmethod
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def variable(
         cls,
         basis: MonomialBasis,
@@ -350,6 +373,7 @@ class TruncatedSeries(_TapeOperand):
     # -- description -------------------------------------------------------
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def basis(self) -> MonomialBasis:
         """Return the monomial basis of the truncation.
 
@@ -360,6 +384,7 @@ class TruncatedSeries(_TapeOperand):
         return self._basis
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def order(self) -> int:
         """Return the truncation order.
 
@@ -370,6 +395,7 @@ class TruncatedSeries(_TapeOperand):
         return self._basis.order
 
     @property
+    @_equation("EQ-DA-BASIS-001")
     def dimension(self) -> int:
         """Return the number of variables.
 
@@ -380,6 +406,7 @@ class TruncatedSeries(_TapeOperand):
         return self._basis.dimension
 
     @property
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def exact(self) -> bool:
         """Return whether the coefficients are exact rational numbers.
 
@@ -390,6 +417,7 @@ class TruncatedSeries(_TapeOperand):
         return self._exact
 
     @property
+    @_equation("EQ-DA-SERIES-001")
     def stored_terms(self) -> int:
         """Return the number of stored (nonzero) coefficients.
 
@@ -399,6 +427,8 @@ class TruncatedSeries(_TapeOperand):
         """
         return len(self._positions)
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def coefficients(self) -> dict[MultiIndex, Coefficient]:
         """Return the stored Taylor coefficients by multi-index.
 
@@ -418,6 +448,8 @@ class TruncatedSeries(_TapeOperand):
             for k, value in zip(self._positions, self._values, strict=True)
         }
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def dense_coefficients(self) -> tuple[Coefficient, ...]:
         """Return one Taylor coefficient per monomial, zeros included.
 
@@ -437,6 +469,8 @@ class TruncatedSeries(_TapeOperand):
             dense[k] = value
         return tuple(dense)
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def taylor_coefficient(self, exponents: Sequence[int]) -> Coefficient:
         """Return the Taylor coefficient ``c_alpha`` of one monomial.
 
@@ -463,6 +497,8 @@ class TruncatedSeries(_TapeOperand):
             return self._values[found]
         return Fraction(0) if self._exact else 0.0
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def partial_derivative(self, exponents: Sequence[int]) -> Coefficient:
         """Return the raw partial derivative ``d^alpha f(x0)``.
 
@@ -487,6 +523,8 @@ class TruncatedSeries(_TapeOperand):
         factor = math.prod(math.factorial(a) for a in exponents)
         return coefficient * factor
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def gradient(self) -> tuple[Coefficient, ...]:
         """Return the first partial derivatives at the expansion point.
 
@@ -507,6 +545,8 @@ class TruncatedSeries(_TapeOperand):
             for i in range(d)
         )
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def hessian(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return the matrix of second partial derivatives.
 
@@ -537,6 +577,8 @@ class TruncatedSeries(_TapeOperand):
             rows.append(tuple(row))
         return tuple(rows)
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def derivative_tensor(self, order: int) -> dict[tuple[int, ...], Coefficient]:
         """Return the nonzero partial derivatives of one order.
 
@@ -576,6 +618,8 @@ class TruncatedSeries(_TapeOperand):
                 tensor[key] = value * math.prod(math.factorial(a) for a in alpha)
         return tensor
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def directional_derivative(
         self, direction: Sequence[float | Fraction], order: int = 1
     ) -> Coefficient:
@@ -621,6 +665,11 @@ class TruncatedSeries(_TapeOperand):
         total = self._sum(terms)
         return total * math.factorial(order)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _point(
         self, values: Sequence[float | Fraction], name: str
     ) -> tuple[Coefficient, ...]:
@@ -643,6 +692,13 @@ class TruncatedSeries(_TapeOperand):
             )
         return point
 
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.fsum",
+        review="locator_checked",
+        relation="background",
+        note="Documented behavior of directly called math primitives.",
+    )
     def _sum(self, terms: Sequence[Coefficient]) -> Coefficient:
         """Sum coefficients: exactly for fractions, with ``fsum`` for floats.
 
@@ -654,6 +710,8 @@ class TruncatedSeries(_TapeOperand):
             return sum(terms, Fraction(0))
         return math.fsum(cast(Sequence[float], terms))
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def evaluate(self, displacement: Sequence[float | Fraction]) -> Coefficient:
         """Evaluate the polynomial at a displacement from the expansion point.
 
@@ -699,6 +757,7 @@ class TruncatedSeries(_TapeOperand):
             raise OverflowError("the value of the series is not finite")
         return result
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def same_terms(self, other: object) -> bool:
         """Return whether two series have the same basis and coefficients.
 
@@ -717,6 +776,12 @@ class TruncatedSeries(_TapeOperand):
             and self._values == other._values
         )
 
+    @_source(
+        "REF-PYTHON-FRACTIONS",
+        where="Python 3.12 fractions: fractions.Fraction",
+        review="locator_checked",
+        relation="background",
+    )
     def to_exact(self) -> TruncatedSeries:
         """Return the series with each float replaced by the rational it stores.
 
@@ -729,6 +794,7 @@ class TruncatedSeries(_TapeOperand):
         values = tuple([Fraction(v) for v in self._values])
         return _make(self._basis, self._positions, values, True)
 
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def to_float(self) -> TruncatedSeries:
         """Return the series with each coefficient rounded to a float.
 
@@ -748,6 +814,8 @@ class TruncatedSeries(_TapeOperand):
         }
         return _from_mapping(self._basis, terms, False)
 
+    @_equation("EQ-DA-BASIS-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def truncate(
         self, order: int, *, max_degrees: Sequence[int] | None = None
     ) -> TruncatedSeries:
@@ -778,6 +846,7 @@ class TruncatedSeries(_TapeOperand):
         target = monomial_basis(self._basis.dimension, order, max_degrees)
         return self._restricted(self._basis.meet(target))
 
+    @_equation("EQ-DA-BASIS-001")
     def _restricted(self, basis: MonomialBasis) -> TruncatedSeries:
         """Return the series in a basis contained in its own.
 
@@ -798,6 +867,7 @@ class TruncatedSeries(_TapeOperand):
                 values.append(value)
         return _make(basis, tuple(positions), tuple(values), self._exact)
 
+    @_equation("EQ-DA-FUNCTION-001")
     def _nilpotent(self) -> TruncatedSeries:
         """Return the series without its constant term.
 
@@ -811,6 +881,7 @@ class TruncatedSeries(_TapeOperand):
             )
         return self
 
+    @_equation("EQ-DA-SERIES-001")
     def _with_constant(self, value: Coefficient) -> TruncatedSeries:
         """Return the series with its constant term replaced.
 
@@ -827,6 +898,7 @@ class TruncatedSeries(_TapeOperand):
 
     # -- conversions that would lose the series ----------------------------
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __float__(self) -> float:
         """Refuse conversion to ``float`` (it would drop every derivative).
 
@@ -836,6 +908,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("float() or a math.* function")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __int__(self) -> int:
         """Refuse conversion to ``int``.
 
@@ -845,6 +918,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("int()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __index__(self) -> int:
         """Refuse use as an index.
 
@@ -854,6 +928,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("use as an integer index")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __complex__(self) -> complex:
         """Refuse conversion to ``complex``.
 
@@ -863,6 +938,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("complex()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __round__(self, ndigits: int | None = None) -> float:
         """Refuse rounding (piecewise constant, derivatives discarded).
 
@@ -872,6 +948,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("round()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __trunc__(self) -> int:
         """Refuse truncation to an integer.
 
@@ -881,6 +958,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("math.trunc()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __floor__(self) -> int:
         """Refuse ``math.floor``.
 
@@ -890,6 +968,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("math.floor()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __ceil__(self) -> int:
         """Refuse ``math.ceil``.
 
@@ -899,6 +978,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("math.ceil()")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __floordiv__(self, other: object) -> TruncatedSeries:
         """Refuse floor division.
 
@@ -908,6 +988,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __rfloordiv__(self, other: object) -> TruncatedSeries:
         """Refuse floor division.
 
@@ -917,6 +998,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("floor division")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __mod__(self, other: object) -> TruncatedSeries:
         """Refuse the modulo operation.
 
@@ -926,6 +1008,7 @@ class TruncatedSeries(_TapeOperand):
         """
         raise _unsupported("the modulo operation")
 
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __rmod__(self, other: object) -> TruncatedSeries:
         """Refuse the modulo operation.
 
@@ -937,6 +1020,13 @@ class TruncatedSeries(_TapeOperand):
 
     # -- representation and comparisons on the constant term ---------------
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return the stored terms and the basis.
 
@@ -947,6 +1037,13 @@ class TruncatedSeries(_TapeOperand):
         kind = ", exact=True" if self._exact else ""
         return f"TruncatedSeries({self._basis!r}, {self.coefficients()!r}{kind})"
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__bool__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __bool__(self) -> bool:
         """Return whether the constant term is nonzero.
 
@@ -956,6 +1053,13 @@ class TruncatedSeries(_TapeOperand):
         """
         return bool(self.value)
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash the constant term (consistent with ``==``).
 
@@ -966,6 +1070,7 @@ class TruncatedSeries(_TapeOperand):
         return hash(self.value)
 
     @staticmethod
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _constant_of(other: object) -> object:
         """Return the constant term of a series or the number itself.
 
@@ -975,6 +1080,13 @@ class TruncatedSeries(_TapeOperand):
         """
         return other.value if isinstance(other, TruncatedSeries) else other
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__eq__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __eq__(self, other: object) -> bool:
         """Compare constant terms (higher coefficients are ignored).
 
@@ -986,6 +1098,13 @@ class TruncatedSeries(_TapeOperand):
             return NotImplemented
         return bool(self.value == self._constant_of(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__ne__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __ne__(self, other: object) -> bool:
         """Compare constant terms (higher coefficients are ignored).
 
@@ -997,6 +1116,12 @@ class TruncatedSeries(_TapeOperand):
             return NotImplemented
         return bool(self.value != self._constant_of(other))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__lt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __lt__(self, other: float | TruncatedSeries) -> bool:
         """Compare constant terms.
 
@@ -1006,6 +1131,12 @@ class TruncatedSeries(_TapeOperand):
         """
         return bool(self.value < cast(float, self._constant_of(other)))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__le__",
+        review="locator_checked",
+        relation="background",
+    )
     def __le__(self, other: float | TruncatedSeries) -> bool:
         """Compare constant terms.
 
@@ -1015,6 +1146,12 @@ class TruncatedSeries(_TapeOperand):
         """
         return bool(self.value <= cast(float, self._constant_of(other)))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__gt__",
+        review="locator_checked",
+        relation="background",
+    )
     def __gt__(self, other: float | TruncatedSeries) -> bool:
         """Compare constant terms.
 
@@ -1024,6 +1161,12 @@ class TruncatedSeries(_TapeOperand):
         """
         return bool(self.value > cast(float, self._constant_of(other)))
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__ge__",
+        review="locator_checked",
+        relation="background",
+    )
     def __ge__(self, other: float | TruncatedSeries) -> bool:
         """Compare constant terms.
 
@@ -1035,6 +1178,7 @@ class TruncatedSeries(_TapeOperand):
 
     # -- ring operations ---------------------------------------------------
 
+    @_equation("EQ-DA-BASIS-001")
     def _partner(
         self, other: TruncatedSeries
     ) -> tuple[TruncatedSeries, TruncatedSeries, MonomialBasis]:
@@ -1056,6 +1200,7 @@ class TruncatedSeries(_TapeOperand):
         basis = self._basis.meet(other._basis)
         return self._restricted(basis), other._restricted(basis), basis
 
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def _scalar(self, other: object) -> Coefficient:
         """Convert a real operand to this series' kind of coefficient.
 
@@ -1065,6 +1210,7 @@ class TruncatedSeries(_TapeOperand):
         """
         return _to_coefficient(other, self._exact, "operand")
 
+    @_equation("EQ-DA-SERIES-001")
     def __pos__(self) -> TruncatedSeries:
         """Return the series unchanged.
 
@@ -1074,6 +1220,7 @@ class TruncatedSeries(_TapeOperand):
         """
         return self
 
+    @_equation("EQ-DA-SERIES-001")
     def __neg__(self) -> TruncatedSeries:
         """Return the series with every coefficient negated.
 
@@ -1085,6 +1232,8 @@ class TruncatedSeries(_TapeOperand):
             self._basis, self._positions, tuple([-v for v in self._values]), self._exact
         )
 
+    @_equation("EQ-DA-FUNCTION-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __abs__(self) -> TruncatedSeries:
         """Return ``|f|`` away from a zero of the constant term.
 
@@ -1107,6 +1256,7 @@ class TruncatedSeries(_TapeOperand):
             "is returned"
         )
 
+    @_equation("EQ-DA-SERIES-001")
     def _add_scalar(self, scalar: Coefficient) -> TruncatedSeries:
         """Return the series with ``scalar`` added to the constant term.
 
@@ -1118,6 +1268,8 @@ class TruncatedSeries(_TapeOperand):
             return self
         return self._with_constant(cast(Coefficient, self.value) + scalar)
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def __add__(self, other: object) -> TruncatedSeries:
         """Return the coefficientwise sum.
 
@@ -1143,6 +1295,7 @@ class TruncatedSeries(_TapeOperand):
             return self._add_scalar(self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-SERIES-001")
     def __radd__(self, other: object) -> TruncatedSeries:
         """Return ``other + self`` for a real ``other``.
 
@@ -1154,6 +1307,8 @@ class TruncatedSeries(_TapeOperand):
             return self._add_scalar(self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-SERIES-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def __sub__(self, other: object) -> TruncatedSeries:
         """Return the coefficientwise difference.
 
@@ -1167,6 +1322,7 @@ class TruncatedSeries(_TapeOperand):
             return self._add_scalar(-self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-SERIES-001")
     def __rsub__(self, other: object) -> TruncatedSeries:
         """Return ``other - self`` for a real ``other``.
 
@@ -1178,6 +1334,7 @@ class TruncatedSeries(_TapeOperand):
             return (-self)._add_scalar(self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-SERIES-001")
     def _scale(self, factor: Coefficient) -> TruncatedSeries:
         """Return the series with every coefficient multiplied by a number.
 
@@ -1191,6 +1348,9 @@ class TruncatedSeries(_TapeOperand):
         }
         return _from_mapping(self._basis, terms, self._exact)
 
+    @_equation("EQ-DA-PRODUCT-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __mul__(self, other: object) -> TruncatedSeries:
         """Return the truncated product.
 
@@ -1214,6 +1374,7 @@ class TruncatedSeries(_TapeOperand):
             return self._scale(self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-SERIES-001")
     def __rmul__(self, other: object) -> TruncatedSeries:
         """Return ``other * self`` for a real ``other``.
 
@@ -1225,6 +1386,9 @@ class TruncatedSeries(_TapeOperand):
             return self._scale(self._scalar(other))
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-QUOTIENT-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source("REF-NEIDINGER-2013", where=None, relation="background")
     def __truediv__(self, other: object) -> TruncatedSeries:
         """Return the truncated quotient.
 
@@ -1255,6 +1419,8 @@ class TruncatedSeries(_TapeOperand):
             return _from_mapping(self._basis, terms, self._exact)
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-QUOTIENT-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __rtruediv__(self, other: object) -> TruncatedSeries:
         """Return ``other / self`` for a real ``other``.
 
@@ -1275,6 +1441,8 @@ class TruncatedSeries(_TapeOperand):
             return _divide(self._basis, numerator, self, self._exact)
         return cast(TruncatedSeries, _foreign(other))
 
+    @_equation("EQ-DA-PRODUCT-001")
+    @_equation("EQ-DA-QUOTIENT-001")
     def _integer_power(self, exponent: int) -> TruncatedSeries:
         """Return ``self ** exponent`` for an integer by repeated squaring.
 
@@ -1299,6 +1467,9 @@ class TruncatedSeries(_TapeOperand):
                 base = base * base
         return result
 
+    @_equation("EQ-DA-FUNCTION-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def __pow__(self, other: object) -> TruncatedSeries:
         """Return a power of the series.
 
@@ -1338,6 +1509,8 @@ class TruncatedSeries(_TapeOperand):
         self._require_float("a non-integer power")
         return _real_power(self, exponent)
 
+    @_equation("EQ-DA-FUNCTION-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def __rpow__(self, other: object) -> TruncatedSeries:
         """Return ``other ** self`` for a real base.
 
@@ -1365,6 +1538,7 @@ class TruncatedSeries(_TapeOperand):
             "with a positive constant term of the exponent)"
         )
 
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def _require_float(self, what: str) -> None:
         """Refuse an operation that leaves the rational numbers.
 
@@ -1383,6 +1557,11 @@ class TruncatedSeries(_TapeOperand):
 
     # -- calculus ----------------------------------------------------------
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _variable(self, variable: int) -> int:
         """Validate a variable index.
 
@@ -1399,6 +1578,8 @@ class TruncatedSeries(_TapeOperand):
             )
         return variable
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def differentiate(self, variable: int) -> TruncatedSeries:
         """Return the series of the partial derivative ``d f / d x_variable``.
 
@@ -1449,6 +1630,8 @@ class TruncatedSeries(_TapeOperand):
                 values.append(value * alpha[i])
         return _make(target, tuple(positions), tuple(values), self._exact)
 
+    @_equation("EQ-DA-DERIVATIVE-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def integrate(self, variable: int) -> TruncatedSeries:
         """Return the antiderivative in one variable that vanishes at ``dx_i = 0``.
 
@@ -1483,6 +1666,7 @@ class TruncatedSeries(_TapeOperand):
                 values.append(value / (alpha[i] + 1))
         return _make(self._basis, tuple(positions), tuple(values), self._exact)
 
+    @_equation("EQ-DA-RADIAL-001")
     def _euler(self) -> TruncatedSeries:
         """Return ``sum_i dx_i d f / d x_i``: each term times its degree.
 
@@ -1498,6 +1682,7 @@ class TruncatedSeries(_TapeOperand):
         }
         return _from_mapping(self._basis, terms, self._exact)
 
+    @_equation("EQ-DA-RADIAL-001")
     def _radial_integral(self) -> TruncatedSeries:
         """Return the series whose Euler derivative is ``self``.
 
@@ -1516,6 +1701,8 @@ class TruncatedSeries(_TapeOperand):
         }
         return _from_mapping(self._basis, terms, self._exact)
 
+    @_equation("EQ-DA-COMPOSE-001")
+    @_source("REF-BERZ-1999", where=None, relation="background")
     def substitute(
         self, arguments: Sequence[TruncatedSeries | float | Fraction]
     ) -> TruncatedSeries:
@@ -1580,6 +1767,8 @@ class TruncatedSeries(_TapeOperand):
 
     # -- elementary functions (hook of uncertis.numerics.admath) -----------
 
+    @_equation("EQ-DA-FUNCTION-001")
+    @_equation("EQ-DA-RADIAL-001")
     def _admath(self, name: str, arguments: tuple[object, ...]) -> float | Dual:
         """Evaluate ``admath.<name>(*arguments)`` in series arithmetic.
 
@@ -1609,6 +1798,8 @@ class TruncatedSeries(_TapeOperand):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-DA-PRODUCT-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _multiply(
     basis: MonomialBasis, small: TruncatedSeries, large: TruncatedSeries, exact: bool
 ) -> TruncatedSeries:
@@ -1657,6 +1848,9 @@ def _multiply(
     return _from_mapping(basis, terms, exact)
 
 
+@_equation("EQ-DA-QUOTIENT-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
 def _divide(
     basis: MonomialBasis,
     numerator: TruncatedSeries,
@@ -1710,6 +1904,8 @@ def _divide(
     return _from_dense(basis, quotient, exact)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _horner(series: TruncatedSeries, taylor: Sequence[float]) -> TruncatedSeries:
     """Return ``sum_k taylor[k] n^k`` for the nilpotent part ``n`` of a series.
 
@@ -1732,6 +1928,7 @@ def _horner(series: TruncatedSeries, taylor: Sequence[float]) -> TruncatedSeries
     return result
 
 
+@_equation("EQ-DA-FUNCTION-001")
 def _scaled_nilpotent(series: TruncatedSeries) -> TruncatedSeries:
     """Return ``(f - f_0) / f_0``, the relative nilpotent part.
 
@@ -1742,6 +1939,8 @@ def _scaled_nilpotent(series: TruncatedSeries) -> TruncatedSeries:
     return series._nilpotent() / series.value
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _exp(x: TruncatedSeries) -> TruncatedSeries:
     """Return ``exp`` of a series: ``e^(f_0) sum_k n^k / k!``.
 
@@ -1756,6 +1955,14 @@ def _exp(x: TruncatedSeries) -> TruncatedSeries:
     return _horner(x, taylor)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.expm1",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _expm1(x: TruncatedSeries) -> TruncatedSeries:
     """Return ``exp(f) - 1`` with an accurately rounded constant term.
 
@@ -1766,6 +1973,8 @@ def _expm1(x: TruncatedSeries) -> TruncatedSeries:
     return _exp(x)._with_constant(math.expm1(x.value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _log_series(x: TruncatedSeries, shifted: float, constant: float) -> TruncatedSeries:
     """Return ``constant + sum_k (-1)^(k+1) m^k / k`` with ``m = n / shifted``.
 
@@ -1779,6 +1988,8 @@ def _log_series(x: TruncatedSeries, shifted: float, constant: float) -> Truncate
     return _horner_plain(relative, taylor)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _horner_plain(
     nilpotent: TruncatedSeries, taylor: Sequence[float]
 ) -> TruncatedSeries:
@@ -1797,6 +2008,8 @@ def _horner_plain(
     return result
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _log(x: TruncatedSeries) -> TruncatedSeries:
     """Return the natural logarithm of a series (positive constant term).
 
@@ -1811,6 +2024,14 @@ def _log(x: TruncatedSeries) -> TruncatedSeries:
     return _log_series(x, value, math.log(value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log1p",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log1p(x: TruncatedSeries) -> TruncatedSeries:
     """Return ``log(1 + f)`` with an accurately rounded constant term.
 
@@ -1825,6 +2046,14 @@ def _log1p(x: TruncatedSeries) -> TruncatedSeries:
     return _log_series(x, 1.0 + value, math.log1p(value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log2",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log2(x: TruncatedSeries) -> TruncatedSeries:
     """Return the base-2 logarithm of a series.
 
@@ -1835,6 +2064,14 @@ def _log2(x: TruncatedSeries) -> TruncatedSeries:
     return (_log(x) / _LOG_TWO)._with_constant(math.log2(x.value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log10",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _log10(x: TruncatedSeries) -> TruncatedSeries:
     """Return the base-10 logarithm of a series.
 
@@ -1845,6 +2082,8 @@ def _log10(x: TruncatedSeries) -> TruncatedSeries:
     return (_log(x) / _LOG_TEN)._with_constant(math.log10(x.value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _binomial_series(
     x: TruncatedSeries, exponent: float, constant: float
 ) -> TruncatedSeries:
@@ -1861,6 +2100,8 @@ def _binomial_series(
     return _horner_plain(_scaled_nilpotent(x), taylor) * constant
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _real_power(x: TruncatedSeries, exponent: float) -> TruncatedSeries:
     """Return a non-integer real power of a series.
 
@@ -1883,6 +2124,8 @@ def _real_power(x: TruncatedSeries, exponent: float) -> TruncatedSeries:
     return _binomial_series(x, exponent, constant)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _sqrt(x: TruncatedSeries) -> TruncatedSeries:
     """Return the square root of a series (positive constant term).
 
@@ -1902,6 +2145,8 @@ def _sqrt(x: TruncatedSeries) -> TruncatedSeries:
     return _binomial_series(x, 0.5, constant)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _cycle(x: TruncatedSeries, pattern: Sequence[float]) -> TruncatedSeries:
     """Return the series with univariate derivatives ``pattern`` repeated.
 
@@ -1923,6 +2168,8 @@ def _cycle(x: TruncatedSeries, pattern: Sequence[float]) -> TruncatedSeries:
     return _horner(x, taylor)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _sin(x: TruncatedSeries) -> TruncatedSeries:
     """Return the sine of a series.
 
@@ -1934,6 +2181,8 @@ def _sin(x: TruncatedSeries) -> TruncatedSeries:
     return _cycle(x, (s, c, -s, -c))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _cos(x: TruncatedSeries) -> TruncatedSeries:
     """Return the cosine of a series.
 
@@ -1945,6 +2194,8 @@ def _cos(x: TruncatedSeries) -> TruncatedSeries:
     return _cycle(x, (c, -s, -c, s))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_equation("EQ-DA-QUOTIENT-001")
 def _tan(x: TruncatedSeries) -> TruncatedSeries:
     """Return the tangent of a series as ``sin / cos``.
 
@@ -1955,6 +2206,8 @@ def _tan(x: TruncatedSeries) -> TruncatedSeries:
     return (_sin(x) / _cos(x))._with_constant(math.tan(x.value))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _sinh(x: TruncatedSeries) -> TruncatedSeries:
     """Return the hyperbolic sine of a series.
 
@@ -1966,6 +2219,8 @@ def _sinh(x: TruncatedSeries) -> TruncatedSeries:
     return _cycle(x, (s, c))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _cosh(x: TruncatedSeries) -> TruncatedSeries:
     """Return the hyperbolic cosine of a series.
 
@@ -1977,6 +2232,14 @@ def _cosh(x: TruncatedSeries) -> TruncatedSeries:
     return _cycle(x, (c, s))
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_equation("EQ-DA-QUOTIENT-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.tanh",
+    review="locator_checked",
+    relation="background",
+)
 def _tanh(x: TruncatedSeries) -> TruncatedSeries:
     """Return the hyperbolic tangent of a series without overflow.
 
@@ -1994,6 +2257,9 @@ def _tanh(x: TruncatedSeries) -> TruncatedSeries:
     return (e / (e + 2.0))._with_constant(math.tanh(x.value))
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
 def _radial(
     x: TruncatedSeries, constant: float, slope: TruncatedSeries
 ) -> TruncatedSeries:
@@ -2014,6 +2280,8 @@ def _radial(
     return (slope * x._euler())._radial_integral()._with_constant(constant)
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
 def _atan(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arctangent of a series; ``g' = 1 / (1 + f^2)``.
 
@@ -2024,6 +2292,7 @@ def _atan(x: TruncatedSeries) -> TruncatedSeries:
     return _radial(x, math.atan(x.value), 1.0 / (x * x + 1.0))
 
 
+@_equation("EQ-DA-RADIAL-001")
 def _asin_slope(x: TruncatedSeries, name: str) -> TruncatedSeries:
     """Return ``1 / sqrt((1 - f)(1 + f))`` for ``asin`` and ``acos``.
 
@@ -2042,6 +2311,8 @@ def _asin_slope(x: TruncatedSeries, name: str) -> TruncatedSeries:
     return 1.0 / _sqrt((1.0 - x) * (1.0 + x))
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
 def _asin(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arcsine of a series; ``g' = 1 / sqrt(1 - f^2)``.
 
@@ -2057,6 +2328,8 @@ def _asin(x: TruncatedSeries) -> TruncatedSeries:
     return _radial(x, constant, _asin_slope(x, "asin"))
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
 def _acos(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arccosine of a series; ``g' = -1 / sqrt(1 - f^2)``.
 
@@ -2072,6 +2345,8 @@ def _acos(x: TruncatedSeries) -> TruncatedSeries:
     return _radial(x, constant, -_asin_slope(x, "acos"))
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _erf(x: TruncatedSeries) -> TruncatedSeries:
     """Return the error function of a series; ``g' = 2 exp(-f^2) / sqrt(pi)``.
 
@@ -2082,6 +2357,8 @@ def _erf(x: TruncatedSeries) -> TruncatedSeries:
     return _radial(x, math.erf(x.value), _exp(-(x * x)) * _TWO_OVER_SQRT_PI)
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NIST-DLMF", where="Section 7.10", relation="background")
 def _erfc(x: TruncatedSeries) -> TruncatedSeries:
     """Return the complementary error function of a series.
 
@@ -2092,6 +2369,7 @@ def _erfc(x: TruncatedSeries) -> TruncatedSeries:
     return _radial(x, math.erfc(x.value), _exp(-(x * x)) * -_TWO_OVER_SQRT_PI)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _owner(arguments: Iterable[object]) -> TruncatedSeries:
     """Return the first series among the arguments.
 
@@ -2105,6 +2383,7 @@ def _owner(arguments: Iterable[object]) -> TruncatedSeries:
     raise TypeError("no TruncatedSeries among the arguments")
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _lift(value: object, like: TruncatedSeries) -> TruncatedSeries:
     """Return a series for a series or a real number, refusing anything else.
 
@@ -2126,6 +2405,14 @@ def _lift(value: object, like: TruncatedSeries) -> TruncatedSeries:
     raise TypeError(f"unsupported operand of type {type(value).__name__}")
 
 
+@_equation("EQ-DA-RADIAL-001")
+@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.atan2",
+    review="locator_checked",
+    relation="background",
+)
 def _atan2(y: object, x: object) -> TruncatedSeries:
     """Return ``atan2(y, x)`` of series or numbers.
 
@@ -2149,6 +2436,13 @@ def _atan2(y: object, x: object) -> TruncatedSeries:
     return (numerator / (xs * xs + ys * ys))._radial_integral()._with_constant(constant)
 
 
+@_equation("EQ-DA-FUNCTION-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.hypot",
+    review="locator_checked",
+    relation="background",
+)
 def _hypot(coordinates: Sequence[object]) -> TruncatedSeries:
     """Return the Euclidean norm of series or numbers.
 
@@ -2182,6 +2476,13 @@ def _hypot(coordinates: Sequence[object]) -> TruncatedSeries:
     return (_sqrt(total) * scale)._with_constant(scale)
 
 
+@_equation("EQ-DA-SERIES-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.fsum",
+    review="locator_checked",
+    relation="background",
+)
 def _fsum(items: Sequence[object]) -> TruncatedSeries:
     """Return the sum of series and numbers with correctly rounded floats.
 
@@ -2213,6 +2514,8 @@ def _fsum(items: Sequence[object]) -> TruncatedSeries:
     return _from_mapping(basis, terms, owner._exact)
 
 
+@_equation("EQ-DA-COMPOSE-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
 def _substitute(
     outer: TruncatedSeries, inner: Sequence[TruncatedSeries], basis: MonomialBasis
 ) -> TruncatedSeries:
@@ -2283,6 +2586,18 @@ _UNARY_RULES: dict[str, Callable[[TruncatedSeries], TruncatedSeries]] = {
 }
 
 
+@_equation("EQ-DA-SERIES-001")
+@_source("REF-BERZ-1999", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The available chapter preview did not expose the initialization and "
+        "truncation convention for independent expansion variables."
+    ),
+)
 def series_variables(
     center: Sequence[float | Fraction],
     order: int,

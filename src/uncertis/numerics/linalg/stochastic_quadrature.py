@@ -23,6 +23,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg.krylov import _lanczos_recurrence, _require_tolerance
@@ -79,6 +81,8 @@ class LogDetEstimate:
     counts: OperatorCounts
 
 
+@_equation("EQ-LINALG-KRY-010")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _tridiagonal_quadrature(
     diagonal: Sequence[float], off_diagonal: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -182,6 +186,11 @@ def _tridiagonal_quadrature(
     return [a[i][i] for i in range(size)], [value * value for value in z]
 
 
+@_equation("EQ-LINALG-KRY-002")
+@_equation("EQ-LINALG-KRY-003")
+@_equation("EQ-LINALG-KRY-010")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def stochastic_lanczos_logdet(
     operator: LinearOperator,
     *,

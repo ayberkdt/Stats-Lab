@@ -19,6 +19,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import nonblank_string as _require_label
 
@@ -41,6 +43,11 @@ class Outcome:
     name: str
     consequence: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the label and consequence.
 
@@ -79,6 +86,8 @@ class Branch:
     probability: float
     next: Heading | Outcome
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the label, probability, and successor.
 
@@ -116,6 +125,8 @@ class Heading:
     name: str
     branches: tuple[Branch, ...]
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the label and the branch partition.
 
@@ -146,6 +157,13 @@ class Heading:
         object.__setattr__(self, "branches", branches)
 
 
+@_equation("EQ-RISK-ET-001")
+@_source(
+    "REF-RAUSAND-HOYLAND-2004",
+    where="Section 3.9, pp. 108–110",
+    review="locator_checked",
+    relation="background",
+)
 def binary_heading(
     name: str,
     failure_probability: float,
@@ -199,6 +217,8 @@ class EventSequence:
     consequence: float
 
     @property
+    @_equation("EQ-RISK-DEF-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def risk(self) -> float:
         """Return the sequence risk ``f * c``.
 
@@ -230,6 +250,11 @@ class EventTree:
     frequency: float
     root: Heading | Outcome
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the initiating event.
 
@@ -250,6 +275,13 @@ class EventTree:
         if not isinstance(self.root, Heading | Outcome):
             raise TypeError("root must be a Heading or Outcome")
 
+    @_equation("EQ-RISK-ET-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 3.9, pp. 108–110",
+        review="locator_checked",
+        relation="background",
+    )
     def sequences(self) -> tuple[EventSequence, ...]:
         """Enumerate all sequences in depth-first branch order.
 
@@ -290,6 +322,13 @@ class EventTree:
                 )
         return tuple(result)
 
+    @_equation("EQ-RISK-ET-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 3.9",
+        review="locator_checked",
+        relation="background",
+    )
     def total_frequency(self) -> float:
         """Return the sum of sequence frequencies (equals ``f_IE``).
 
@@ -302,6 +341,9 @@ class EventTree:
         """
         return math.fsum(sequence.frequency for sequence in self.sequences())
 
+    @_equation("EQ-RISK-DEF-001")
+    @_equation("EQ-RISK-ET-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def total_risk(self) -> float:
         """Return expected consequence per unit time ``sum_i f_i c_i``.
 
@@ -314,6 +356,13 @@ class EventTree:
         """
         return math.fsum(sequence.risk for sequence in self.sequences())
 
+    @_equation("EQ-RISK-ET-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 3.9",
+        review="locator_checked",
+        relation="background",
+    )
     def outcome_frequencies(self) -> Mapping[str, float]:
         """Return total frequency per end-state label.
 
@@ -329,6 +378,8 @@ class EventTree:
             totals.setdefault(sequence.outcome, []).append(sequence.frequency)
         return MappingProxyType({k: math.fsum(v) for k, v in totals.items()})
 
+    @_equation("EQ-RISK-DEF-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def ranked_sequences(self, *, by: str = "risk") -> tuple[EventSequence, ...]:
         """Return sequences sorted in descending order of risk or frequency.
 
@@ -354,6 +405,9 @@ class EventTree:
             return tuple(sorted(self.sequences(), key=lambda s: -s.frequency))
         raise ValueError("by must be 'risk' or 'frequency'")
 
+    @_equation("EQ-RISK-ET-001")
+    @_equation("EQ-RISK-EXC-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
     def consequence_exceedance_frequency(self, level: float) -> float:
         """Return the frequency of sequences with consequence ``> level``.
 

@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable, Sequence
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -33,6 +35,18 @@ _RANK_DEFICIENT_DAMPING = math.sqrt(_EPS)
 _CENTRAL_STEP = _EPS ** (1.0 / 3.0)
 
 
+@_equation("EQ-OPT-LM-001")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Lemma 10.2 and Eqs. (10.31)-(10.35)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the trust-region and damped least-squares characterizations of "
+        "Levenberg-Marquardt."
+    ),
+)
 def least_squares(
     residual: VectorFunction,
     x0: Sequence[float],
@@ -394,6 +408,7 @@ def least_squares(
                 break
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _scaled_norm(diag: Sequence[float], vector: Sequence[float]) -> float:
     """Return ``||D v||``.
 
@@ -404,6 +419,7 @@ def _scaled_norm(diag: Sequence[float], vector: Sequence[float]) -> float:
     return math.hypot(*(d * v for d, v in zip(diag, vector, strict=True)))
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _triangular_norm(
     upper: Sequence[Sequence[float]], vector: Sequence[float]
 ) -> float:
@@ -422,6 +438,7 @@ def _triangular_norm(
     )
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _largest_cosine(j: Matrix, residuals: Vector, fnorm: float) -> float:
     """Return ``max_i |J_i' r| / (||J_i|| ||r||)`` over nonzero columns.
 
@@ -438,6 +455,7 @@ def _largest_cosine(j: Matrix, residuals: Vector, fnorm: float) -> float:
     return largest
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _worst_column(
     j: Matrix, residuals: Vector, fnorm: float, diag: Sequence[float]
 ) -> tuple[int, float]:
@@ -458,6 +476,7 @@ def _worst_column(
     return index, ratio
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _qr_reduce(
     rows: Sequence[Sequence[float]], rhs: Sequence[float]
 ) -> tuple[list[list[float]], list[float]]:
@@ -496,6 +515,7 @@ def _qr_reduce(
     return upper, target[:size]
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _back_substitute(
     upper: Sequence[Sequence[float]], rhs: Sequence[float]
 ) -> list[float]:
@@ -513,6 +533,7 @@ def _back_substitute(
     return solution
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward_transposed(
     upper: Sequence[Sequence[float]], rhs: Sequence[float]
 ) -> list[float]:
@@ -529,6 +550,7 @@ def _forward_transposed(
     return solution
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _trust_region_step(
     upper: Sequence[Sequence[float]],
     projected: Sequence[float],
@@ -613,6 +635,7 @@ def _trust_region_step(
     return step, parameter  # pragma: no cover - the loop returns on its last pass
 
 
+@_source("REF-MORE-1978", where=None, relation="background")
 def _flat_parameter(
     j: Matrix, diag: Sequence[float], x: Vector, residuals: Vector
 ) -> int | None:
@@ -639,6 +662,18 @@ def _flat_parameter(
     return None
 
 
+@_equation("EQ-OPT-LM-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eq. (10.24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gauss-Newton normal matrix. The inverse-matrix sampling "
+        "covariance and residual-variance estimate are statistical results."
+    ),
+)
+@_source("REF-SEBER-WILD-2003", where="Section 2.1", relation="background")
 def gauss_newton_covariance(
     result: LeastSquaresResult, *, noise_variance: float | None = None
 ) -> Matrix:

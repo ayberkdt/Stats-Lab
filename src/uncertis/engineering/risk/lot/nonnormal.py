@@ -49,6 +49,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import MeasurementErrorLaw
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
@@ -91,6 +93,7 @@ class NonNormalLotRisks:
     nodes: int
 
 
+@_equation("EQ-MEAS-CONF-072")
 def _panels(
     edges: Sequence[float], width: float, order: int
 ) -> tuple[list[float], list[float], list[tuple[float, float]]]:
@@ -128,6 +131,18 @@ def _panels(
     return nodes, weights, ends
 
 
+@_equation("EQ-MEAS-CONF-072")
+@_equation("EQ-MEAS-CONF-073")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The general risk events are carried over to a lot with a supplied "
+        "error law."
+    ),
+)
 def lot_risks_nonnormal(
     items: int,
     process_mean: float,

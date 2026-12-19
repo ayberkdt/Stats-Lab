@@ -17,6 +17,8 @@ import math
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.inference import (
     TwoByTwoMeasures,
     chi_square_sf,
@@ -36,6 +38,7 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def diverging_ramp(palette: ChartPalette | None = None) -> tuple[str, str, str]:
     """Return the three anchors of the diverging scale: negative, zero, positive.
 
@@ -60,6 +63,7 @@ def diverging_ramp(palette: ChartPalette | None = None) -> tuple[str, str, str]:
     return tokens.series[2], tokens.rule, tokens.series[0]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def diverging_colormap(palette: ChartPalette | None = None) -> Any:
     """Return a two-hue diverging colormap with a neutral midpoint.
 
@@ -80,6 +84,7 @@ def diverging_colormap(palette: ChartPalette | None = None) -> Any:
     )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _relative_luminance(colour: Sequence[float]) -> float:
     """Return the WCAG relative luminance of an RGB triple in ``[0, 1]``.
 
@@ -94,6 +99,7 @@ def _relative_luminance(colour: Sequence[float]) -> float:
     return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _text_colour(fill: Sequence[float], palette: ChartPalette) -> str:
     """Return ``ink`` or ``canvas``, whichever contrasts more with ``fill``.
 
@@ -119,6 +125,7 @@ def _text_colour(fill: Sequence[float], palette: ChartPalette) -> str:
     return max((palette.ink, palette.canvas), key=contrast)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _labels(given: Sequence[str] | None, count: int, prefix: str) -> list[str]:
     """Return category labels, checking their number.
 
@@ -134,6 +141,12 @@ def _labels(given: Sequence[str] | None, count: int, prefix: str) -> list[str]:
 
 
 @themed
+@_equation("EQ-INF-CHI2-IND-001")
+@_equation("EQ-INF-CT-003")
+@_equation("EQ-INF-DIST-CHI2-001")
+@_source("REF-AGRESTI-2013", where="Chapters 2-3", relation="background")
+@_source("REF-HABERMAN-1973", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_adjusted_residuals(
     table: Iterable[Iterable[object]],
     *,
@@ -262,6 +275,7 @@ def plot_adjusted_residuals(
     return axes
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _ratio_text(value: float) -> str:
     """Format a ratio estimate or limit for a label.
 
@@ -272,6 +286,7 @@ def _ratio_text(value: float) -> str:
     return f"{value:.3g}" if math.isfinite(value) else "inf"
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _agreement(names: Sequence[str]) -> str:
     """Return ``"a"``, ``"a and b"``, or ``"a, b and c"``.
 
@@ -285,6 +300,12 @@ def _agreement(names: Sequence[str]) -> str:
 
 
 @themed
+@_equation("EQ-INF-CT-001")
+@_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
+@_source("REF-KATZ-ETAL-1978", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-NEWCOMBE-1998", where=None, relation="background")
+@_source("REF-WOOLF-1955", where=None, relation="background")
 def plot_effect_measures(
     measures: TwoByTwoMeasures,
     *,

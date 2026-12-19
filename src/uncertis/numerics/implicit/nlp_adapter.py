@@ -93,6 +93,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.implicit._shared import is_sequence as _is_sequence
 from uncertis.numerics.implicit.kkt import (
     FINITE_DIFFERENCE_STEPS,
@@ -159,6 +161,7 @@ class NLPBlockLike(Protocol):
     """
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def size(self) -> int:
         """Return the number of rows.
 
@@ -169,6 +172,7 @@ class NLPBlockLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def value(self) -> Callable[[Vector], Sequence[float]]:
         """Return the value callback ``x -> c(x)``.
 
@@ -179,6 +183,7 @@ class NLPBlockLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def jacobian(self) -> Callable[[Vector], Sequence[Sequence[float]]] | None:
         """Return the dense Jacobian callback or ``None``.
 
@@ -189,6 +194,7 @@ class NLPBlockLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def jvp(self) -> Callable[[Vector, Vector], Sequence[float]] | None:
         """Return the Jacobian-vector callback or ``None``.
 
@@ -199,6 +205,7 @@ class NLPBlockLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def vjp(self) -> Callable[[Vector, Vector], Sequence[float]] | None:
         """Return the transposed-vector callback or ``None``.
 
@@ -209,6 +216,7 @@ class NLPBlockLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def scale(self) -> Sequence[float] | None:
         """Return the row scales or ``None``.
 
@@ -228,6 +236,7 @@ class NLPProblemLike(Protocol):
     """
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def dimension(self) -> int:
         """Return ``n``.
 
@@ -238,6 +247,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def gradient(self) -> Callable[[Vector], Sequence[float]]:
         """Return ``x -> grad f(x)``.
 
@@ -248,6 +258,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def equality(self) -> NLPBlockLike | None:
         """Return the equality block or ``None``.
 
@@ -258,6 +269,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def inequality(self) -> NLPBlockLike | None:
         """Return the inequality block or ``None``.
 
@@ -268,6 +280,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def lower(self) -> Sequence[float] | None:
         """Return the lower bounds (``-inf`` for none).
 
@@ -278,6 +291,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def upper(self) -> Sequence[float] | None:
         """Return the upper bounds (``+inf`` for none).
 
@@ -288,6 +302,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def variable_scale(self) -> Sequence[float] | None:
         """Return the variable scales.
 
@@ -298,6 +313,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def objective_scale(self) -> float:
         """Return the objective scale ``omega``.
 
@@ -308,6 +324,7 @@ class NLPProblemLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def has_exact_hessian(self) -> bool:
         """Return whether the exact Lagrangian Hessian exists.
 
@@ -317,6 +334,7 @@ class NLPProblemLike(Protocol):
         """
         ...
 
+    @_equation("EQ-IMPL-NLP-001")
     def lagrangian_hessian(
         self,
         x: Sequence[float],
@@ -349,6 +367,7 @@ class NLPResultLike(Protocol):
     """
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def status(self) -> str:
         """Return the status of the common list.
 
@@ -359,6 +378,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def converged(self) -> bool:
         """Return the convergence flag.
 
@@ -369,6 +389,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def x(self) -> Sequence[float]:
         """Return the primal point.
 
@@ -379,6 +400,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def equality_multipliers(self) -> Sequence[float]:
         """Return ``lambda``.
 
@@ -389,6 +411,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def inequality_multipliers(self) -> Sequence[float]:
         """Return ``nu`` of the user inequality rows.
 
@@ -399,6 +422,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def lower_multipliers(self) -> Sequence[float]:
         """Return ``nu_lo`` (length ``n``).
 
@@ -409,6 +433,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def upper_multipliers(self) -> Sequence[float]:
         """Return ``nu_up`` (length ``n``).
 
@@ -419,6 +444,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def equality_scales(self) -> Sequence[float]:
         """Return the equality row scales used by the solve (may be empty).
 
@@ -429,6 +455,7 @@ class NLPResultLike(Protocol):
         ...
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def inequality_scales(self) -> Sequence[float]:
         """Return the stacked inequality row scales (may be empty).
 
@@ -595,6 +622,7 @@ class AdapterCounts:
     parameter_callbacks: int
 
     @property
+    @_equation("EQ-IMPL-NLP-003")
     def evaluations(self) -> int:
         """Return the total number of problem-callback evaluations.
 
@@ -841,6 +869,12 @@ class _Gate(Exception):  # noqa: N818 - internal control flow, not an error
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, status: str, code: str, reason: str) -> None:
         """Store the refusal.
 
@@ -859,6 +893,7 @@ class _Gate(Exception):  # noqa: N818 - internal control flow, not an error
         self.reason = reason
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _vector(what: str, values: object, size: int, *, finite: bool = True) -> Vector:
     """Return ``values`` as a float vector of a given length.
 
@@ -894,6 +929,7 @@ def _vector(what: str, values: object, size: int, *, finite: bool = True) -> Vec
     return tuple(out)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _matrix(what: str, rows: object, n_rows: int, n_cols: int) -> Matrix:
     """Return ``rows`` as a finite ``n_rows x n_cols`` float matrix.
 
@@ -920,6 +956,7 @@ def _matrix(what: str, rows: object, n_rows: int, n_cols: int) -> Matrix:
     return tuple(_vector(what, row, n_cols) for row in rows)  # type: ignore[attr-defined]
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _call(what: str, function: Callable[..., Any], *args: object) -> Any:
     """Call a user callback, turning a domain error into a refusal.
 
@@ -963,6 +1000,7 @@ class _Evaluator:
 
     """
 
+    @_equation("EQ-IMPL-NLP-001")
     def __init__(self, problem: NLPProblemLike) -> None:
         """Read the shape of the problem and start the counters.
 
@@ -994,6 +1032,7 @@ class _Evaluator:
             "parameter_callbacks": 0,
         }
 
+    @_equation("EQ-IMPL-NLP-001")
     def _bound(
         self, name: str, values: Sequence[float] | None, default: float
     ) -> tuple[float, ...]:
@@ -1023,6 +1062,7 @@ class _Evaluator:
             )
         return out
 
+    @_equation("EQ-IMPL-NLP-001")
     def gradient(self, x: Vector) -> Vector:
         """Return ``grad f(x)``.
 
@@ -1042,6 +1082,7 @@ class _Evaluator:
         self.counts["gradient"] += 1
         return _vector("gradient", _call("gradient", self.problem.gradient, x), self.n)
 
+    @_equation("EQ-IMPL-NLP-001")
     def equality_values(self, x: Vector) -> Vector:
         """Return ``c(x)`` (empty without an equality block).
 
@@ -1064,6 +1105,7 @@ class _Evaluator:
         self.counts["constraint_values"] += 1
         return _vector("equality", _call("equality", block.value, x), self.m)
 
+    @_equation("EQ-IMPL-NLP-001")
     def inequality_values(self, x: Vector) -> Vector:
         """Return the stacked ``[g; x - u; l - x]``.
 
@@ -1091,6 +1133,7 @@ class _Evaluator:
         lo = tuple(self.lower[j] - x[j] for j in self.lower_index)
         return (*user, *up, *lo)
 
+    @_equation("EQ-IMPL-NLP-001")
     def _dense(self, block: NLPBlockLike, x: Vector) -> Matrix:
         """Return the dense Jacobian of a block from its callbacks.
 
@@ -1129,6 +1172,7 @@ class _Evaluator:
             return tuple(rows)
         raise _Gate("invalid_structure", "invalid_shape", "block has no Jacobian")
 
+    @_equation("EQ-IMPL-NLP-001")
     def equality_jacobian(self, x: Vector) -> Matrix:
         """Return ``Jc(x)`` (empty without an equality block).
 
@@ -1148,6 +1192,7 @@ class _Evaluator:
         block = self.problem.equality
         return () if block is None else self._dense(block, x)
 
+    @_equation("EQ-IMPL-NLP-001")
     def inequality_jacobian(self, x: Vector) -> Matrix:
         """Return the Jacobian of the stacked inequality rows.
 
@@ -1175,6 +1220,7 @@ class _Evaluator:
             rows.append(tuple(-1.0 if i == j else 0.0 for i in range(n)))
         return tuple(rows)
 
+    @_equation("EQ-IMPL-NLP-001")
     def hessian(self, x: Vector, lam: Vector, nu_user: Vector) -> Matrix:
         """Return the exact Lagrangian Hessian.
 
@@ -1199,6 +1245,7 @@ class _Evaluator:
         )
         return _matrix("lagrangian_hessian", rows, self.n, self.n)
 
+    @_equation("EQ-IMPL-NLP-002")
     def row_scales(self, result: NLPResultLike) -> tuple[Vector, Vector]:
         """Return the row scales of the equality rows and of the stacked rows.
 
@@ -1247,6 +1294,7 @@ class _Evaluator:
             )
         return t_eq, t_in
 
+    @_equation("EQ-IMPL-NLP-001")
     def stack(
         self, user: Sequence[float], lower: Sequence[float], upper: Sequence[float]
     ) -> Vector:
@@ -1271,6 +1319,7 @@ class _Evaluator:
             *(lower[j] for j in self.lower_index),
         )
 
+    @_equation("EQ-IMPL-NLP-001")
     def unstack(self, stacked: Sequence[float]) -> tuple[Vector, Vector, Vector]:
         """Split stacked row entries into user, lower and upper parts.
 
@@ -1297,6 +1346,7 @@ class _Evaluator:
             lower[j] = lo[slot]
         return user, tuple(lower), tuple(upper)
 
+    @_equation("EQ-IMPL-NLP-001")
     def labels(self) -> tuple[str, ...]:
         """Return the label of every stacked row.
 
@@ -1314,6 +1364,13 @@ class _Evaluator:
         )
 
 
+@_equation("EQ-IMPL-NLP-002")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.3, Theorem 12.1",
+    review="locator_checked",
+    relation="background",
+)
 def _scaled_kkt(
     evaluator: _Evaluator,
     x: Vector,
@@ -1402,6 +1459,7 @@ def _scaled_kkt(
     return record, grad, c, jc, jg, g
 
 
+@_equation("EQ-IMPL-NLP-002")
 def _classify(
     g: Vector,
     nu: Vector,
@@ -1504,6 +1562,7 @@ class NLPSolutionMap:
 
     """
 
+    @_equation("EQ-IMPL-NLP-001")
     def __init__(
         self,
         *,
@@ -1545,6 +1604,7 @@ class NLPSolutionMap:
         self._tolerance = tolerance
 
     @property
+    @_equation("EQ-IMPL-KKT-001")
     def certificate(self) -> SolutionDerivativeCertificate:
         """Return the certificate of the solution map with the current counts.
 
@@ -1562,6 +1622,7 @@ class NLPSolutionMap:
         )
 
     @property
+    @_equation("EQ-IMPL-NLP-003")
     def counts(self) -> AdapterCounts:
         """Return the factorization, solve and evaluation counts so far.
 
@@ -1593,6 +1654,7 @@ class NLPSolutionMap:
             **counted,
         )
 
+    @_equation("EQ-IMPL-KKT-001")
     def jvp(self, direction: Sequence[float]) -> NLPSolutionTangent:
         """Return the derivative of the solution along a parameter direction.
 
@@ -1654,6 +1716,7 @@ class NLPSolutionMap:
             tangent.certificate,
         )
 
+    @_equation("EQ-IMPL-KKT-002")
     def vjp(self, goal: NLPGoal) -> NLPSolutionAdjoint:
         """Return the gradient of an outer goal through the solution map.
 
@@ -1706,6 +1769,7 @@ class NLPSolutionMap:
             adjoint.certificate,
         )
 
+    @_equation("EQ-IMPL-NLP-003")
     def jvp_many(self, directions: Sequence[Sequence[float]]) -> BatchedTangents:
         """Return the derivative along several directions with one factorization.
 
@@ -1739,6 +1803,7 @@ class NLPSolutionMap:
             after.solves - before.solves,
         )
 
+    @_equation("EQ-IMPL-NLP-003")
     def vjp_many(self, goals: Sequence[NLPGoal]) -> BatchedAdjoints:
         """Return the gradients of several goals with one factorization.
 
@@ -1771,6 +1836,7 @@ class NLPSolutionMap:
             after.solves - before.solves,
         )
 
+    @_equation("EQ-IMPL-NLP-003")
     def primal_jacobian(self, route: Literal["jvp", "vjp"] = "jvp") -> PrimalJacobian:
         """Assemble ``dx / d theta`` (``n x p``) by tangents or by adjoints.
 
@@ -1836,6 +1902,7 @@ class NLPSolutionMap:
             _CONVERGED, "", rows, route, adjoints.solves, adjoints.factorizations
         )
 
+    @_equation("EQ-IMPL-KKT-004")
     def dot_test(self, *, tolerance: float = 1e-9) -> DotTestResult:
         """Check the tangent-adjoint dot identity on the KKT map.
 
@@ -1862,6 +1929,7 @@ class NLPSolutionMap:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _positive(name: str, value: float) -> float:
     """Return a positive finite float, else raise.
 
@@ -1886,6 +1954,7 @@ def _positive(name: str, value: float) -> float:
     return float(value)
 
 
+@_equation("EQ-IMPL-NLP-001")
 def _parametric_problem(
     parametric: ParametricNLP, evaluator: _Evaluator
 ) -> ParametricKKTProblem:
@@ -2135,6 +2204,9 @@ def _parametric_problem(
     )
 
 
+@_equation("EQ-IMPL-KKT-001")
+@_equation("EQ-IMPL-NLP-001")
+@_equation("EQ-IMPL-NLP-002")
 def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
     parametric: ParametricNLP,
     theta: Sequence[float],
@@ -2435,6 +2507,7 @@ def nlp_solution_map(  # noqa: C901 - one auditable sequence of gates
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-IMPL-NLP-001")
 def check_parameter_derivatives(  # noqa: C901 - one table of four comparisons
     parametric: ParametricNLP,
     theta: Sequence[float],
@@ -2608,6 +2681,7 @@ def check_parameter_derivatives(  # noqa: C901 - one table of four comparisons
     )
 
 
+@_equation("EQ-IMPL-NLP-002")
 def _branch_label(
     parametric: ParametricNLP,
     theta: Vector,
@@ -2659,6 +2733,7 @@ def _branch_label(
     )
 
 
+@_equation("EQ-IMPL-KKT-006")
 def resolve_check(
     solution_map: NLPSolutionMap,
     parametric: ParametricNLP,

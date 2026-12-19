@@ -22,6 +22,8 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
     require_finite_real,
@@ -48,6 +50,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-SMOOTH-012")
 def _restore(value: float, centre: float, exponent: int) -> float:
     """Return ``value * 2**exponent + centre`` for a value in working units.
 
@@ -66,6 +69,11 @@ def _restore(value: float, centre: float, exponent: int) -> float:
         ) from None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _pairs(x: Iterable[float], y: Iterable[float]) -> tuple[Vector, Vector]:
     """Validate two equal-length finite samples.
 
@@ -80,6 +88,9 @@ def _pairs(x: Iterable[float], y: Iterable[float]) -> tuple[Vector, Vector]:
     return xs, ys
 
 
+@_equation("EQ-SMOOTH-009")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
+@_source("REF-FAN-GIJBELS-1996", where=None, relation="background")
 def _local_polynomial(
     x0: float,
     xs: Sequence[float],
@@ -119,6 +130,7 @@ def _local_polynomial(
     return None
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _solve_small(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
     """Solve a small system by Gaussian elimination with partial pivoting.
 
@@ -156,6 +168,8 @@ def _solve_small(matrix: list[list[float]], rhs: list[float]) -> list[float] | N
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SMOOTH-009")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
 def _tricube(u: float) -> float:
     """Return ``(1 - |u|^3)^3`` for ``|u| < 1`` and zero otherwise.
 
@@ -167,6 +181,8 @@ def _tricube(u: float) -> float:
     return (1.0 - a**3) ** 3 if a < 1.0 else 0.0
 
 
+@_equation("EQ-SMOOTH-010")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
 def _bisquare(u: float) -> float:
     """Return ``(1 - u^2)^2`` for ``|u| < 1`` and zero otherwise.
 
@@ -177,6 +193,7 @@ def _bisquare(u: float) -> float:
     return (1.0 - u * u) ** 2 if abs(u) < 1.0 else 0.0
 
 
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
 def _median(values: Sequence[float]) -> float:
     """Return the sample median.
 
@@ -221,6 +238,8 @@ class LoessFit:
     robustness_weights: Vector
     iterations: int
 
+    @_equation("EQ-SMOOTH-009")
+    @_source("REF-CLEVELAND-1979", where=None, relation="background")
     def predict(self, points: Iterable[float]) -> Vector:
         """Evaluate the local fit at new points with the final robustness weights.
 
@@ -251,6 +270,8 @@ class LoessFit:
         )
 
 
+@_equation("EQ-SMOOTH-009")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
 def _loess_at(
     x0: float,
     xs: Sequence[float],
@@ -285,6 +306,9 @@ def _loess_at(
     return value
 
 
+@_equation("EQ-SMOOTH-009")
+@_equation("EQ-SMOOTH-010")
+@_source("REF-CLEVELAND-1979", where=None, relation="background")
 def loess(
     x: Iterable[float],
     y: Iterable[float],
@@ -421,6 +445,9 @@ class IsotonicFit:
     weighted_sse: float
 
 
+@_equation("EQ-SMOOTH-011")
+@_source("REF-AYER-ETAL-1955", where=None, relation="background")
+@_source("REF-DE-LEEUW-HORNIK-MAIR-2009", where=None, relation="background")
 def isotonic_regression(
     y: Iterable[float],
     *,
@@ -502,6 +529,12 @@ def isotonic_regression(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SMOOTH-012")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 6.1",
+    relation="background",
+)
 def _gaussian(u: float) -> float:
     """Return the standard normal kernel up to its constant.
 
@@ -512,6 +545,12 @@ def _gaussian(u: float) -> float:
     return math.exp(-0.5 * u * u)
 
 
+@_equation("EQ-SMOOTH-012")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 6.1",
+    relation="background",
+)
 def _epanechnikov(u: float) -> float:
     """Return the Epanechnikov kernel ``1 - u^2`` on ``|u| < 1`` up to its constant.
 
@@ -528,6 +567,9 @@ _KERNELS: dict[str, Callable[[float], float]] = {
 }
 
 
+@_equation("EQ-SMOOTH-012")
+@_source("REF-FAN-GIJBELS-1996", where=None, relation="background")
+@_source("REF-NADARAYA-1964", where=None, relation="background")
 def _kernel_estimate(
     x0: float,
     xs: Sequence[float],
@@ -607,6 +649,9 @@ class KernelRegressionFit:
     cv_score: float
     cv_curve: tuple[tuple[float, float], ...]
 
+    @_equation("EQ-SMOOTH-012")
+    @_source("REF-FAN-GIJBELS-1996", where=None, relation="background")
+    @_source("REF-NADARAYA-1964", where=None, relation="background")
     def predict(self, points: Iterable[float]) -> Vector:
         """Evaluate the kernel estimate at new points.
 
@@ -632,6 +677,12 @@ class KernelRegressionFit:
         return tuple(out)
 
 
+@_equation("EQ-SMOOTH-013")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 7.10",
+    relation="background",
+)
 def _loo_score(
     xs: Sequence[float],
     ys: Sequence[float],
@@ -654,6 +705,7 @@ def _loo_score(
     return math.fsum(errors) / len(errors)
 
 
+@_equation("EQ-SMOOTH-013")
 def _unscale_score(score: float, exponent: int) -> float:
     """Return a cross-validation score in the units of the data.
 
@@ -671,6 +723,12 @@ def _unscale_score(score: float, exponent: int) -> float:
     return _scaled_back(score, 2 * exponent, "the cross-validation score")
 
 
+@_equation("EQ-SMOOTH-012")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 6.1",
+    relation="background",
+)
 def _rule_of_thumb_bandwidth(xs: Sequence[float]) -> float:
     """Return the Silverman bandwidth of ``x``, free of its origin and unit.
 
@@ -699,6 +757,15 @@ def _rule_of_thumb_bandwidth(xs: Sequence[float]) -> float:
     return base
 
 
+@_equation("EQ-SMOOTH-012")
+@_equation("EQ-SMOOTH-013")
+@_source("REF-FAN-GIJBELS-1996", where=None, relation="background")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Sections 6.1 and 7.10",
+    relation="background",
+)
+@_source("REF-NADARAYA-1964", where=None, relation="background")
 def kernel_regression(
     x: Iterable[float],
     y: Iterable[float],

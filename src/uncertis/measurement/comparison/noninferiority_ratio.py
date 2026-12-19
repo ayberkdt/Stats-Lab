@@ -39,6 +39,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.comparison.noninferiority import (
     _check_counts,
     _loglik,
@@ -58,6 +59,7 @@ __all__ = [
 _NORMAL = Normal(0.0, 1.0)
 
 
+@_equation("EQ-MEAS-INT-060")
 def _check_ratio(theta: float, higher_is_better: bool) -> float:
     """Validate the margin ratio of a noninferiority claim.
 
@@ -86,6 +88,7 @@ def _check_ratio(theta: float, higher_is_better: bool) -> float:
     return t
 
 
+@_equation("EQ-MEAS-INT-060")
 def _ratio_log_likelihood(
     x1: int, n1: int, x2: int, n2: int, theta: float, p: float
 ) -> float:
@@ -109,6 +112,8 @@ def _ratio_log_likelihood(
     return _loglik(x1, n1, x2, n2, min(1.0, theta * p), p)
 
 
+@_equation("EQ-MEAS-INT-019")
+@_equation("EQ-MEAS-INT-060")
 def restricted_ratio_proportions(
     x1: int, n1: int, x2: int, n2: int, ratio: float
 ) -> tuple[float, float]:
@@ -169,6 +174,7 @@ def restricted_ratio_proportions(
     return min(1.0, theta * best_p), best_p
 
 
+@_equation("EQ-MEAS-INT-061")
 def _ratio_z(
     x1: int, n1: int, x2: int, n2: int, theta: float
 ) -> tuple[float, float, float, float]:
@@ -238,6 +244,7 @@ class RatioNoninferiorityTest:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-061")
 def _tail(z: float, upper: bool) -> float:
     """Return the standard normal upper or lower tail at ``z``.
 
@@ -257,6 +264,7 @@ def _tail(z: float, upper: bool) -> float:
     return float(_NORMAL.cdf(-z if upper else z))
 
 
+@_equation("EQ-MEAS-INT-061")
 def ratio_noninferiority_test(
     x_test: int,
     n_test: int,
@@ -366,6 +374,7 @@ class RatioSizeResult:
     rejection_region: tuple[tuple[int, int], ...]
 
 
+@_equation("EQ-MEAS-INT-062")
 def ratio_test_size(
     n_test: int,
     n_control: int,

@@ -18,6 +18,8 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
     Vector,
@@ -65,6 +67,19 @@ class VariationalAnalysis:
     evaluations: int
 
 
+@_equation("EQ-DA-3DVAR-001")
+@_equation("EQ-OPT-BFGS-001")
+@_source("REF-LORENC-1986", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS with a gradient for minimizing the assimilation cost. The "
+        "cost model is separately sourced."
+    ),
+)
 def three_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],

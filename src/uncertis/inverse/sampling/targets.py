@@ -67,6 +67,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.inverse.gaussian.linear import linear_gaussian_posterior
@@ -101,6 +103,7 @@ SBC_CAVEAT = (
 )
 
 
+@_equation("EQ-INV-TGT-001")
 def _require_covariance(noise: object, size: int) -> CovarianceFactor:
     """Return ``noise`` after checking type and dimension.
 
@@ -174,6 +177,7 @@ class WhitenedGaussianPriorTarget:
         "log_likelihood_constant",
     )
 
+    @_equation("EQ-INV-TGT-001")
     def __init__(
         self,
         model: DifferentiableForward,
@@ -238,6 +242,7 @@ class WhitenedGaussianPriorTarget:
         self.log_likelihood_constant = -0.5 * (m * _LOG_TWO_PI + covariance.log_det())
 
     @property
+    @_equation("EQ-INV-TGT-001")
     def dimension(self) -> int:
         """Return ``r``, the number of whitened coordinates.
 
@@ -248,6 +253,7 @@ class WhitenedGaussianPriorTarget:
         return self._prior_factor.shape[1]
 
     @property
+    @_equation("EQ-INV-TGT-001")
     def physical_dimension(self) -> int:
         """Return ``n``, the length of ``x``.
 
@@ -258,6 +264,7 @@ class WhitenedGaussianPriorTarget:
         return self._prior_factor.shape[0]
 
     @property
+    @_equation("EQ-INV-TGT-002")
     def counts(self) -> TargetCounts:
         """Return a snapshot of the exact work counters.
 
@@ -268,6 +275,7 @@ class WhitenedGaussianPriorTarget:
         log_likelihood, gradient, forward, vjp = self._counts
         return TargetCounts(log_likelihood, gradient, forward, vjp)
 
+    @_equation("EQ-INV-TGT-001")
     def _check_z(self, z: Sequence[float]) -> Vector:
         """Return ``z`` as a finite vector of length ``r``.
 
@@ -284,6 +292,7 @@ class WhitenedGaussianPriorTarget:
             raise ValueError(f"z has length {len(point)}, expected {self.dimension}")
         return point
 
+    @_equation("EQ-INV-TGT-001")
     def to_physical(self, z: Sequence[float]) -> Vector:
         """Return ``x = mu + P z``.
 
@@ -304,6 +313,7 @@ class WhitenedGaussianPriorTarget:
         shift = self._prior_factor.matvec(self._check_z(z))
         return tuple(a + b for a, b in zip(self._mean, shift, strict=True))
 
+    @_equation("EQ-INV-TGT-001")
     def _evaluate(self, z: Vector) -> tuple[Vector, Vector]:
         """Return ``(x, G(x))`` using the one-entry cache.
 
@@ -320,6 +330,8 @@ class WhitenedGaussianPriorTarget:
         self._cache = (z, x, value)
         return x, value
 
+    @_equation("EQ-INV-TGT-001")
+    @_equation("EQ-INV-TGT-003")
     def log_likelihood(self, z: Sequence[float]) -> float:
         """Return ``-1/2 ||W (G(mu + P z) - y)||^2`` (no normalizing constant).
 
@@ -352,6 +364,7 @@ class WhitenedGaussianPriorTarget:
         except OverflowError:
             return -math.inf
 
+    @_equation("EQ-INV-TGT-001")
     def log_prior(self, z: Sequence[float]) -> float:
         """Return ``-1/2 ||z||^2 - r/2 log 2 pi`` (the standard normal log density).
 
@@ -372,6 +385,7 @@ class WhitenedGaussianPriorTarget:
         point = self._check_z(z)
         return -0.5 * math.fsum(v * v for v in point) - 0.5 * len(point) * _LOG_TWO_PI
 
+    @_equation("EQ-INV-TGT-001")
     def log_density(self, z: Sequence[float]) -> float:
         """Return ``log_likelihood(z) + log_prior(z)``.
 
@@ -396,6 +410,7 @@ class WhitenedGaussianPriorTarget:
         """
         return self.log_likelihood(z) + self.log_prior(z)
 
+    @_equation("EQ-INV-TGT-002")
     def gradient(self, z: Sequence[float]) -> Vector:
         """Return ``-P' J' W' W (G(x) - y) - z`` for ``x = mu + P z``.
 
@@ -433,6 +448,7 @@ class WhitenedGaussianPriorTarget:
         return tuple(-p - zi for p, zi in zip(pulled, point, strict=True))
 
 
+@_equation("EQ-INV-TGT-001")
 def _initial_states(
     target: WhitenedGaussianPriorTarget,
     initial: Sequence[float] | Sequence[Sequence[float]] | None,
@@ -454,6 +470,7 @@ def _initial_states(
     )
 
 
+@_equation("EQ-INV-TGT-001")
 def _check_target(target: object) -> WhitenedGaussianPriorTarget:
     """Return ``target`` or raise ``TypeError``.
 
@@ -466,6 +483,17 @@ def _check_target(target: object) -> WhitenedGaussianPriorTarget:
     return target
 
 
+@_equation("EQ-INV-TGT-003")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the whitened pCN proposal and acceptance against the "
+        "Gaussian-reference likelihood used by the delegated sampler."
+    ),
+)
 def sample_pcn(
     target: WhitenedGaussianPriorTarget,
     initial: Sequence[float] | Sequence[Sequence[float]] | None = None,
@@ -535,6 +563,9 @@ def sample_pcn(
     )
 
 
+@_equation("EQ-INV-TGT-001")
+@_equation("EQ-INV-TGT-002")
+@_source("REF-STUART-2010", where=None, relation="background")
 def sample_hmc(
     target: WhitenedGaussianPriorTarget,
     initial: Sequence[float] | Sequence[Sequence[float]] | None = None,
@@ -626,6 +657,7 @@ def sample_hmc(
     )
 
 
+@_equation("EQ-INV-TGT-001")
 def physical_posterior(
     target: WhitenedGaussianPriorTarget,
     result: MCMCResult | HamiltonianResult,
@@ -706,6 +738,7 @@ class LinearGaussianSBCResult:
     sampler: str
     caveat: str
 
+    @_equation("EQ-INV-TGT-004")
     def min_p_value(self) -> float:
         """Return the smallest per-coordinate p-value.
 
@@ -715,6 +748,7 @@ class LinearGaussianSBCResult:
         """
         return min(self.p_values)
 
+    @_equation("EQ-INV-TGT-004")
     def uniform_at(self, level: float = 1e-3) -> bool:
         """Return whether every coordinate has ``p > level`` (a screening rule).
 
@@ -740,6 +774,19 @@ class LinearGaussianSBCResult:
         return all(p > level for p in self.p_values)
 
 
+@_equation("EQ-INV-TGT-004")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives repeated prior/data/posterior draws and a uniform rank null. The "
+        "linear Gaussian sampler and Pearson chi-square test are additional "
+        "choices."
+    ),
+)
 def simulation_based_calibration_linear_gaussian(
     operator: object,
     noise: object,

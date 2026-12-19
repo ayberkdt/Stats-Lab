@@ -46,6 +46,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.numerics.linalg import Vector, dot, norm
@@ -169,6 +171,11 @@ class TrustRegionResult:
     inner_iterations: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, size: int | None, name: str) -> Vector:
     """Validate a finite real vector, optionally of a fixed length.
 
@@ -204,6 +211,7 @@ def _vector(values: object, size: int | None, name: str) -> Vector:
     return tuple(out)
 
 
+@_equation("EQ-OPT-TR-002")
 def _boundary_tau(z: Vector, d: Vector, radius: float) -> float:
     """Return the positive root ``tau`` of ``||z + tau d|| = radius``.
 
@@ -237,6 +245,20 @@ def _boundary_tau(z: Vector, d: Vector, radius: float) -> float:
     return (-2.0 * c) / (b + disc)
 
 
+@_equation("EQ-OPT-TR-001")
+@_equation("EQ-OPT-TR-002")
+@_equation("EQ-OPT-TR-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.1, Eq. (7.11) and Algorithm 7.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the trust-region quadratic and the truncated CG recurrence, "
+        "including boundary and negative-curvature exits."
+    ),
+)
+@_source("REF-STEIHAUG-1983", where=None, relation="background")
 def steihaug_cg(
     gradient: Sequence[float],
     hessian_action: HessianAction,
@@ -353,6 +375,19 @@ def steihaug_cg(
     return finish(z, hz, "max_iterations")
 
 
+@_equation("EQ-OPT-TR-003")
+@_equation("EQ-OPT-TR-004")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Chapter 4, Algorithm 4.1; Section 7.1, Algorithm 7.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Combines the trust-region ratio and radius changes with the "
+        "CG-Steihaug step."
+    ),
+)
+@_source("REF-STEIHAUG-1983", where=None, relation="background")
 def trust_region_newton_cg(
     objective: Callable[[Vector], float],
     gradient: Callable[[Vector], Sequence[float]],

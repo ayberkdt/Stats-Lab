@@ -53,6 +53,8 @@ from dataclasses import dataclass
 from itertools import combinations, permutations
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -88,6 +90,7 @@ INTERVAL_STRUCTURE_STATEMENT = (
 _MAX_LEVELS = 12
 
 
+@_equation("EQ-MEAS-QS-001")
 def _table(table: Table) -> tuple[tuple[float, ...], ...]:
     """Validate a rectangular finite table of at least two by two cells.
 
@@ -114,6 +117,7 @@ def _table(table: Table) -> tuple[tuple[float, ...], ...]:
     return rows
 
 
+@_equation("EQ-MEAS-QS-001")
 def _sign(x: float, tol: float) -> int:
     """Return the sign of ``x`` with differences within ``tol`` as ties.
 
@@ -126,6 +130,7 @@ def _sign(x: float, tol: float) -> int:
     return 1 if x > 0.0 else -1
 
 
+@_equation("EQ-MEAS-QS-003")
 def _tolerance(value: float) -> float:
     """Validate a non-negative equality tolerance.
 
@@ -174,6 +179,7 @@ class IndependenceReport:
     n_instances: int
 
     @property
+    @_equation("EQ-MEAS-QS-001")
     def reversals(self) -> int:
         """Return the strict reversals over both factors.
 
@@ -184,6 +190,8 @@ class IndependenceReport:
         return self.row_reversals + self.column_reversals
 
 
+@_equation("EQ-MEAS-QS-001")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def independence_count(table: Table, *, tolerance: float = 0.0) -> IndependenceReport:
     """Count the violations of independence of the two factors.
 
@@ -268,6 +276,8 @@ class MonotonicityReport:
     column_instances: int
 
 
+@_equation("EQ-MEAS-QS-001")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def monotonicity_count(
     table: Table,
     *,
@@ -358,6 +368,8 @@ class AxiomCount:
     violations: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...]
 
 
+@_equation("EQ-MEAS-QS-002")
+@_equation("EQ-MEAS-QS-003")
 def _cancellation(
     table: Table, *, equality: bool, tolerance: float, max_listed: int
 ) -> AxiomCount:
@@ -411,6 +423,8 @@ def _cancellation(
     )
 
 
+@_equation("EQ-MEAS-QS-002")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def double_cancellation_count(
     table: Table, *, tolerance: float = 0.0, max_listed: int = 20
 ) -> AxiomCount:
@@ -445,6 +459,8 @@ def double_cancellation_count(
     )
 
 
+@_equation("EQ-MEAS-QS-003")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def thomsen_count(
     table: Table, *, tolerance: float = 0.0, max_listed: int = 20
 ) -> AxiomCount:
@@ -511,6 +527,10 @@ class ConjointReport:
     statement: str
 
 
+@_equation("EQ-MEAS-QS-001")
+@_equation("EQ-MEAS-QS-002")
+@_equation("EQ-MEAS-QS-003")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def conjoint_report(
     table: Table,
     *,
@@ -587,6 +607,8 @@ class AdditiveFit:
     residual_rms: float
 
 
+@_equation("EQ-MEAS-QS-004")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def additive_fit(table: Table) -> AdditiveFit:
     """Fit ``y_ij = mu + phi_i + psi_j`` by least squares.
 
@@ -668,6 +690,7 @@ class NullViolations:
     mcse_double_cancellation: float
 
 
+@_equation("EQ-MEAS-QS-004")
 def _mean_mcse(values: Sequence[int]) -> tuple[float, float]:
     """Return the mean of counts and its Monte Carlo standard error.
 
@@ -685,6 +708,18 @@ def _mean_mcse(values: Sequence[int]) -> tuple[float, float]:
     return mean, math.sqrt(var / n)
 
 
+@_equation("EQ-MEAS-QS-004")
+@_source(
+    "REF-JCGM-101-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 9.2 treats an additive measurement model, not the simulated "
+        "table inequality statistic used here."
+    ),
+)
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
 def simulate_additive_violations(
     row_effects: Sequence[float],
     column_effects: Sequence[float],
@@ -811,6 +846,9 @@ class AdditivityAssessment:
     statement: str
 
 
+@_equation("EQ-MEAS-QS-004")
+@_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_source("REF-MICHELL-1997", where=None, relation="background")
 def assess_additivity(
     table: Table,
     noise_sd: float,

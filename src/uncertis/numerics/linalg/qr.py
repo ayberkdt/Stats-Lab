@@ -15,6 +15,8 @@ import math
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import (
     Matrix,
     Vector,
@@ -50,6 +52,7 @@ class HouseholderQR:
     tolerance: float
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.4", relation="background")
     def full_rank(self) -> bool:
         """Return whether every diagonal entry of ``R`` passed the rank test.
 
@@ -62,6 +65,9 @@ class HouseholderQR:
         """
         return not self.rank_deficient
 
+    @_equation("EQ-LINALG-003")
+    @_equation("EQ-LINALG-009")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
     def solve(self, right_hand_side: Vector) -> Vector:
         """Return the least-squares solution ``x = R^-1 Q' b``.
 
@@ -103,6 +109,13 @@ class HouseholderQR:
             )
         return solve_upper(self.r, projected)
 
+    @_equation("EQ-LINALG-003")
+    @_equation("EQ-LINALG-009")
+    @_source(
+        "REF-GOLUB-VANLOAN-2013",
+        where="Sections 3.1 and 5.3",
+        relation="background",
+    )
     def r_inverse(self) -> Matrix:
         """Return ``R^-1`` by back substitution against unit vectors.
 
@@ -128,6 +141,8 @@ class HouseholderQR:
         ]
         return tuple(tuple(columns[j][i] for j in range(size)) for i in range(size))
 
+    @_equation("EQ-LINALG-009")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
     def gram_inverse(self) -> Matrix:
         """Return ``(A'A)^-1 = R^-1 R^-T`` without forming ``A'A``.
 
@@ -158,6 +173,14 @@ class HouseholderQR:
                 rows[j][i] = total
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-LINALG-009")
+    @_equation("EQ-LM-DIAG-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
+    @_source(
+        "REF-MONTGOMERY-PECK-VINING-2021",
+        where="Chapter 6",
+        relation="background",
+    )
     def hat_diagonal(self) -> Vector:
         """Return the diagonal of the orthogonal projector ``Q Q'``.
 
@@ -175,6 +198,15 @@ class HouseholderQR:
         return tuple(math.fsum(map(mul, row, row)) for row in self.q)
 
 
+@_equation("EQ-LINALG-009")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.2, Algorithm 5.2.1",
+    review="equation_read",
+    relation="background",
+    note="Gives Householder QR through successive column eliminations.",
+)
+@_source("REF-HOUSEHOLDER-1958", where=None, relation="background")
 def householder_qr(
     matrix: Matrix, *, rank_tolerance: float = DEFAULT_RANK_TOLERANCE
 ) -> HouseholderQR:

@@ -26,6 +26,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
     require_non_negative_integer,
@@ -34,6 +36,11 @@ from uncertis.core.validation import (
 Vector = tuple[float, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _coefficients(values: Sequence[float], name: str) -> Vector:
     """Materialize a possibly empty finite coefficient vector.
 
@@ -58,6 +65,7 @@ def _coefficients(values: Sequence[float], name: str) -> Vector:
     return coerce_finite_sample(items, name=name)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _horner(monic: Sequence[complex], z: complex) -> complex:
     """Evaluate ``z^n + a_(n-1) z^(n-1) + ... + a_0`` by Horner's rule.
 
@@ -78,6 +86,7 @@ def _horner(monic: Sequence[complex], z: complex) -> complex:
     return value
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _horner_derivative(monic: Sequence[complex], z: complex) -> complex:
     """Evaluate the derivative of a monic polynomial by Horner's rule.
 
@@ -99,6 +108,18 @@ def _horner_derivative(monic: Sequence[complex], z: complex) -> complex:
     return value
 
 
+@_equation("EQ-TS-ROOT-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 7.4-7.5, pp. 376-393",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Hessenberg and QR eigenvalue operations for a companion "
+        "matrix. Polynomial assembly and edge cases are separate."
+    ),
+)
+@_source("REF-KERNER-1966", where=None, relation="background")
 def polynomial_roots(
     coefficients: Sequence[float],
     *,
@@ -199,6 +220,11 @@ def polynomial_roots(
     return _sorted_roots(roots)
 
 
+@_source(
+    "REF-UNCERTIS-REPORTING",
+    where="docs/references.md#ref-uncertis-reporting",
+    relation="background",
+)
 def _sorted_roots(roots: Sequence[complex]) -> tuple[complex, ...]:
     """Sort roots by modulus, then argument.
 
@@ -238,6 +264,10 @@ class RootCheck:
     satisfied: bool
 
 
+@_equation("EQ-TS-PARAM-001")
+@_equation("EQ-TS-ROOT-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
+@_source("REF-MONAHAN-1984", where=None, relation="background")
 def coefficients_to_pacf(ar: Sequence[float]) -> Vector | None:
     """Map AR coefficients to reflection (partial autocorrelation) coefficients.
 
@@ -278,6 +308,9 @@ def coefficients_to_pacf(ar: Sequence[float]) -> Vector | None:
     return tuple(reversed(reflections))
 
 
+@_equation("EQ-TS-PARAM-001")
+@_source("REF-JONES-1980", where=None, relation="background")
+@_source("REF-MONAHAN-1984", where=None, relation="background")
 def pacf_to_coefficients(partial: Sequence[float]) -> Vector:
     """Map reflection coefficients in ``(-1, 1)`` to stationary AR coefficients.
 
@@ -311,6 +344,11 @@ def pacf_to_coefficients(partial: Sequence[float]) -> Vector:
     return tuple(current)
 
 
+@_equation("EQ-TS-ARMA-001")
+@_equation("EQ-TS-ROOT-001")
+@_equation("EQ-TS-ROOT-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_source("REF-HAMILTON-1994", where="Chapter 3", relation="background")
 def ar_root_check(ar: Sequence[float]) -> RootCheck:
     """Check causality (stationarity) of ``phi(z) = 1 - sum phi_j z^j``.
 
@@ -339,6 +377,11 @@ def ar_root_check(ar: Sequence[float]) -> RootCheck:
     return RootCheck(roots, minimum, reflections, reflections is not None)
 
 
+@_equation("EQ-TS-ARMA-001")
+@_equation("EQ-TS-ROOT-001")
+@_equation("EQ-TS-ROOT-002")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 def ma_root_check(ma: Sequence[float]) -> RootCheck:
     """Check invertibility of ``theta(z) = 1 + sum theta_j z^j``.
 
@@ -367,6 +410,9 @@ def ma_root_check(ma: Sequence[float]) -> RootCheck:
     return RootCheck(roots, minimum, reflections, reflections is not None)
 
 
+@_equation("EQ-TS-ROOT-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_source("REF-MONAHAN-1984", where=None, relation="background")
 def is_stationary(ar: Sequence[float]) -> bool:
     """Return whether an AR polynomial is causal (all roots outside |z| = 1).
 
@@ -390,6 +436,9 @@ def is_stationary(ar: Sequence[float]) -> bool:
     return coefficients_to_pacf(ar) is not None
 
 
+@_equation("EQ-TS-ROOT-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_source("REF-MONAHAN-1984", where=None, relation="background")
 def is_invertible(ma: Sequence[float]) -> bool:
     """Return whether an MA polynomial is invertible (all roots outside |z| = 1).
 
@@ -415,6 +464,9 @@ def is_invertible(ma: Sequence[float]) -> bool:
     return coefficients_to_pacf(tuple(-value for value in theta)) is not None
 
 
+@_equation("EQ-TS-ARMA-002")
+@_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
+@_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 def psi_weights(ar: Sequence[float], ma: Sequence[float], count: int) -> Vector:
     """Return the MA(infinity) weights ``psi_0..psi_(count-1)`` of an ARMA model.
 

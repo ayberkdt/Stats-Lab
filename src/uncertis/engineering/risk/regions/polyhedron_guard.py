@@ -88,6 +88,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import _spd, _vector
 from uncertis.engineering.risk.regions.polyhedron import (
     Polyhedron,
@@ -113,6 +115,7 @@ _MODES = ("factor", "distance")
 _VERTEX_TOLERANCE = 1e-9
 
 
+@_equation("EQ-MEAS-CONF-100")
 def inset_polyhedron(region: Polyhedron, distance: float) -> Polyhedron:
     """Return the polyhedron with every face moved inward by a distance.
 
@@ -147,6 +150,7 @@ def inset_polyhedron(region: Polyhedron, distance: float) -> Polyhedron:
     return Polyhedron(region.normals, offsets)
 
 
+@_equation("EQ-MEAS-CONF-102")
 def _unit(region: Polyhedron) -> tuple[list[Vec], Vec]:
     """Return the faces scaled to unit normals.
 
@@ -169,6 +173,7 @@ def _unit(region: Polyhedron) -> tuple[list[Vec], Vec]:
     return rows, tuple(offs)
 
 
+@_equation("EQ-MEAS-CONF-102")
 def _rref(
     rows: Sequence[Sequence[float]], k: int
 ) -> tuple[list[list[float]], list[int]]:
@@ -206,6 +211,7 @@ def _rref(
     return mat, pivots
 
 
+@_equation("EQ-MEAS-CONF-102")
 def _is_bounded(rows: Sequence[Vec], k: int, limit: int) -> bool:
     """Return whether the recession cone ``{d : A d <= 0}`` is ``{0}``.
 
@@ -249,6 +255,7 @@ def _is_bounded(rows: Sequence[Vec], k: int, limit: int) -> bool:
     return True
 
 
+@_equation("EQ-MEAS-CONF-102")
 def polyhedron_vertices(
     region: Polyhedron, *, max_subsets: int = 200_000
 ) -> tuple[Vec, ...]:
@@ -364,6 +371,7 @@ class PolyhedronGuardBand:
     evaluations: int
 
     @property
+    @_equation("EQ-MEAS-CONF-101")
     def producer_risk(self) -> float:
         """Return the producer's risk at the root.
 
@@ -374,6 +382,7 @@ class PolyhedronGuardBand:
         return self.risks.producer_risk
 
 
+@_equation("EQ-MEAS-CONF-100")
 def _shrunk(base: Polyhedron, mode: str, parameter: float, centre: Vec) -> Polyhedron:
     """Return the acceptance polyhedron at a parameter.
 
@@ -396,6 +405,7 @@ def _shrunk(base: Polyhedron, mode: str, parameter: float, centre: Vec) -> Polyh
     return inset_polyhedron(base, parameter)
 
 
+@_equation("EQ-MEAS-CONF-100")
 def _strictly_inside(region: Polyhedron, point: Vec) -> bool:
     """Return whether a point lies strictly inside every face.
 
@@ -419,6 +429,7 @@ def _strictly_inside(region: Polyhedron, point: Vec) -> bool:
     return True
 
 
+@_equation("EQ-MEAS-CONF-100")
 def _check_mode(mode: str) -> None:
     """Validate the name of the shrinking.
 
@@ -436,6 +447,7 @@ def _check_mode(mode: str) -> None:
         raise ValueError(f"mode must be one of {_MODES}")
 
 
+@_equation("EQ-MEAS-CONF-101")
 def _unit_step(se: tuple[Vec, ...]) -> float:
     """Return the root mean square standard deviation of the reading error.
 
@@ -453,6 +465,7 @@ def _unit_step(se: tuple[Vec, ...]) -> float:
     return math.sqrt(math.fsum(se[i][i] for i in range(len(se))) / len(se))
 
 
+@_equation("EQ-MEAS-CONF-101")
 def _candidate(mode: str, neutral: float, unit: float, step: int, grow: bool) -> float:
     """Return the ``step``-th trial parameter of a bracketing search.
 
@@ -476,6 +489,7 @@ def _candidate(mode: str, neutral: float, unit: float, step: int, grow: bool) ->
     return neutral + (-1.0 if grow else 1.0) * unit * 2.0 ** (step - 1)
 
 
+@_equation("EQ-MEAS-CONF-101")
 def _spread(error: float, slope: float) -> float:
     """Return the root spread implied by a risk error and a slope.
 
@@ -495,6 +509,19 @@ def _spread(error: float, slope: float) -> float:
     return error / abs(slope) if slope != 0.0 else math.inf
 
 
+@_equation("EQ-MEAS-CONF-082")
+@_equation("EQ-MEAS-CONF-100")
+@_equation("EQ-MEAS-CONF-101")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 8.3.2 and 9.5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Acceptance is adjusted to target a global consumer risk; the "
+        "polyhedral solver is local."
+    ),
+)
 def polyhedron_guard_band(
     tolerance: Polyhedron,
     prior_mean: Sequence[float],
@@ -703,6 +730,19 @@ class PolyhedronSpecificGuardBand:
     evaluations: int
 
 
+@_equation("EQ-MEAS-CONF-081")
+@_equation("EQ-MEAS-CONF-100")
+@_equation("EQ-MEAS-CONF-102")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Sections 7.1.1, 8.3.2 and 9.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses the conformance-probability definition and guarded acceptance; "
+        "the worst-boundary search is local."
+    ),
+)
 def polyhedron_specific_guard_band(
     tolerance: Polyhedron,
     error_covariance: Sequence[Sequence[float]],

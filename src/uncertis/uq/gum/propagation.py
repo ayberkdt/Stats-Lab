@@ -41,6 +41,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import admath, hessian, jacobian
 from uncertis.numerics.linalg import (
@@ -111,6 +113,14 @@ class TypeAEvaluation:
     u_t: float | None
 
 
+@_equation("EQ-MEAS-GUM-001")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 4.2.1-4.2.3, Eqs. (3)-(5)",
+    review="equation_read",
+    relation="background",
+    note="Mean, sample variance and variance of the mean.",
+)
 def type_a_evaluation(readings: Sequence[float]) -> TypeAEvaluation:
     """Evaluate the mean of repeated indications and its standard uncertainty.
 
@@ -146,6 +156,17 @@ _TYPE_B = {
 }
 
 
+@_equation("EQ-MEAS-GUM-001")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 4.3.3, 4.3.7 and 4.3.9",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Supports normal coverage conversion and rectangular or triangular "
+        "bounds; the arcsine branch is covered by the supplement."
+    ),
+)
 def type_b_standard_uncertainty(
     half_width: float, law: str, *, coverage_factor: float | None = None
 ) -> float:
@@ -193,6 +214,7 @@ def type_b_standard_uncertainty(
 _ORDINARY_EXPONENT = 200
 
 
+@_equation("EQ-MEAS-GUM-002")
 def _power_of_two_exponent(amplitudes: Sequence[float]) -> int:
     """Return the exact power-of-two exponent that centres a set of amplitudes.
 
@@ -221,6 +243,7 @@ def _power_of_two_exponent(amplitudes: Sequence[float]) -> int:
     return 0 if abs(exponent) <= _ORDINARY_EXPONENT else exponent
 
 
+@_equation("EQ-MEAS-GUM-002")
 def _unscale_uncertainty(value: float, exponent: int) -> float:
     """Return ``value * 2**exponent`` or refuse a result beyond the doubles.
 
@@ -274,6 +297,14 @@ class WelchSatterthwaite:
     expanded: float
 
 
+@_equation("EQ-MEAS-GUM-002")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex G.4.1, Eqs. (G.2a)-(G.2b)",
+    review="equation_read",
+    relation="background",
+    note="Effective degrees of freedom for independent inputs.",
+)
 def welch_satterthwaite(
     contributions: Sequence[float], dofs: Sequence[float], *, probability: float = 0.95
 ) -> WelchSatterthwaite:
@@ -324,6 +355,7 @@ def welch_satterthwaite(
     return WelchSatterthwaite(uc, nu_eff, p, k, k * uc)
 
 
+@_equation("EQ-MEAS-GUM-006")
 def joint_box_coverage(probability: float, dimension: int) -> float:
     """Return the joint coverage of independent marginal intervals.
 
@@ -344,6 +376,7 @@ def joint_box_coverage(probability: float, dimension: int) -> float:
     return p**dimension
 
 
+@_equation("EQ-MEAS-GUM-006")
 def joint_box_halfwidth(probability: float, dimension: int) -> float:
     """Return the half-width, in standard deviations, of a joint box.
 
@@ -364,6 +397,17 @@ def joint_box_halfwidth(probability: float, dimension: int) -> float:
     return _NORMAL.inv_cdf(0.5 * (1.0 + p ** (1.0 / dimension)))
 
 
+@_equation("EQ-MEAS-GUM-006")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 6.5.2.3(a) and 6.5.3(a), Eqs. (16)-(17)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The squared Mahalanobis radius for Gaussian coverage is a chi-squared "
+        "quantile."
+    ),
+)
 def chi_square_radius(probability: float, dimension: int) -> float:
     """Return the squared Mahalanobis radius of a joint normal coverage ellipsoid.
 
@@ -401,6 +445,7 @@ class GaussianQuadraticMoments:
     variance: float
 
     @property
+    @_equation("EQ-MEAS-GUM-006")
     def sd(self) -> float:
         """Return the standard deviation.
 
@@ -414,6 +459,7 @@ class GaussianQuadraticMoments:
         return math.sqrt(self.variance)
 
 
+@_source("REF-JCGM-102-2011", where=None, relation="background")
 def _square(m: Sequence[Sequence[float]], n: int, name: str) -> list[list[float]]:
     """Validate an ``n x n`` matrix.
 
@@ -437,6 +483,7 @@ def _square(m: Sequence[Sequence[float]], n: int, name: str) -> list[list[float]
     return [[require_finite_real(v, name=name) for v in row] for row in m]
 
 
+@_equation("EQ-MEAS-GUM-006")
 def gaussian_quadratic_moments(
     a_matrix: Sequence[Sequence[float]],
     b_vector: Sequence[float],
@@ -532,6 +579,7 @@ class GumPropagation:
     second_order_terms: dict[tuple[int, int], float] | None
 
     @property
+    @_equation("EQ-MEAS-GUM-003")
     def u(self) -> float:
         """Return the standard uncertainty of a scalar output.
 
@@ -552,6 +600,7 @@ class GumPropagation:
         return self.standard_uncertainties[0]
 
 
+@_equation("EQ-MEAS-GUM-003")
 def _as_vector(output: object) -> tuple[Any, ...]:
     """Return a model output as a tuple.
 
@@ -570,6 +619,7 @@ def _as_vector(output: object) -> tuple[Any, ...]:
     return (output,)
 
 
+@_equation("EQ-MEAS-GUM-003")
 def _correlation(cov: Sequence[Sequence[float]]) -> Matrix:
     """Return the correlation matrix of a covariance.
 
@@ -598,6 +648,7 @@ def _correlation(cov: Sequence[Sequence[float]]) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-GUM-003")
 def _sandwich(jac: Sequence[Sequence[float]], cov: Sequence[Sequence[float]]) -> Matrix:
     """Return ``J S J^T``.
 
@@ -629,6 +680,9 @@ def _sandwich(jac: Sequence[Sequence[float]], cov: Sequence[Sequence[float]]) ->
 _COVARIANCE_TOLERANCE = 1e-12
 
 
+@_equation("EQ-MEAS-GUM-003")
+@_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+@_source("REF-JCGM-102-2011", where=None, relation="background")
 def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
     """Refuse a matrix that is not a covariance matrix.
 
@@ -679,6 +733,9 @@ def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
         raise ValueError("covariance must be positive semidefinite") from error
 
 
+@_equation("EQ-MEAS-GUM-003")
+@_equation("EQ-MEAS-GUM-004")
+@_source("REF-KRAGTEN-1994", where=None, relation="background")
 def propagate_gum(
     model: Callable[[Sequence[Any]], Any],
     x: Sequence[float],
@@ -893,6 +950,7 @@ class ImplicitPropagation:
     diagnostic: str = field(default="", init=False)
 
 
+@_equation("EQ-MEAS-GUM-005")
 def _unresolved(
     y: Sequence[float],
     iterations: int,
@@ -923,6 +981,7 @@ def _unresolved(
     return result
 
 
+@_equation("EQ-MEAS-GUM-005")
 def implicit_propagation(
     residual: Callable[[Sequence[Any], Sequence[Any]], Sequence[Any]],
     y0: Sequence[float],
@@ -1072,6 +1131,8 @@ def implicit_propagation(
     )
 
 
+@_equation("EQ-MEAS-GUM-013")
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def welch_satterthwaite_correlated(
     contributions: Sequence[float],
     correlation: Sequence[Sequence[float]],
@@ -1175,6 +1236,27 @@ class VectorTypeAEvaluation:
     t_covariance: Matrix | None
 
 
+@_equation("EQ-MEAS-GUM-014")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex H.2.2-H.2.3 and Section 5.2.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Uses correlated means from simultaneous measurements; general vector "
+        "covariance treatment is an extension."
+    ),
+)
+@_source(
+    "REF-JCGM-102-2011",
+    where="Sections 5.3.1-5.3.2 and 9.4.2.2-9.4.2.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The source obtains vector means, their covariance and t-law treatment "
+        "from simultaneous observations."
+    ),
+)
 def type_a_vector_evaluation(
     rows: Sequence[Sequence[float]],
 ) -> VectorTypeAEvaluation:
@@ -1250,6 +1332,17 @@ class MatrixDefiniteness:
     state: str
 
 
+@_equation("EQ-MEAS-GUM-018")
+@_source(
+    "REF-JCGM-102-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The source requires valid covariance matrices; the classification of "
+        "the stored matrix used here was not located."
+    ),
+)
 def matrix_definiteness(
     matrix: Sequence[Sequence[float]], *, relative_tolerance: float = 1e-10
 ) -> MatrixDefiniteness:
@@ -1343,6 +1436,8 @@ class LinearizationTable:
     accepted: bool | None
 
 
+@_equation("EQ-MEAS-GUM-016")
+@_source("REF-JCGM-GUM-5-2026", where="Example 14", relation="background")
 def linearization_table(
     model: Callable[[Sequence[Any]], Any],
     x: Sequence[float],
@@ -1410,6 +1505,7 @@ def linearization_table(
     )
 
 
+@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
 def flag_repeated_inputs(
     values: Sequence[float],
     standard_uncertainties: Sequence[float],
@@ -1468,6 +1564,18 @@ def flag_repeated_inputs(
     return tuple(tuple(g) for g in groups if len(g) > 1)
 
 
+@_equation("EQ-MEAS-GUM-017")
+@_source(
+    "REF-JCGM-102-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The displayed coordinate example runs Cartesian to polar. A "
+        "corresponding polar-to-Cartesian propagation location was not "
+        "established."
+    ),
+)
 def polar_to_rectangular(modulus: Any, argument: Any) -> tuple[Any, Any]:
     """Return the real and imaginary parts of ``modulus * exp(i argument)``.
 
@@ -1485,6 +1593,17 @@ def polar_to_rectangular(modulus: Any, argument: Any) -> tuple[Any, Any]:
     return modulus * admath.cos(argument), modulus * admath.sin(argument)
 
 
+@_equation("EQ-MEAS-GUM-017")
+@_source(
+    "REF-JCGM-102-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Section 9.3 treats conversion from Cartesian to polar coordinates; a "
+        "matching complex-product propagation was not located."
+    ),
+)
 def complex_product(a: tuple[Any, Any], b: tuple[Any, Any]) -> tuple[Any, Any]:
     """Return the product of two complex numbers given as real pairs.
 
@@ -1502,6 +1621,17 @@ def complex_product(a: tuple[Any, Any], b: tuple[Any, Any]) -> tuple[Any, Any]:
     return a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]
 
 
+@_equation("EQ-MEAS-GUM-017")
+@_source(
+    "REF-JCGM-102-2011",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The source gives examples with complex quantities, but a matching "
+        "complex-quotient propagation was not located."
+    ),
+)
 def complex_quotient(a: tuple[Any, Any], b: tuple[Any, Any]) -> tuple[Any, Any]:
     """Return the quotient of two complex numbers given as real pairs.
 

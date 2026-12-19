@@ -21,11 +21,18 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 
 _PROBABILITY_SUM_TOLERANCE = 1e-9
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _labels(values: Iterable[object], *, name: str) -> tuple[str, ...]:
     """Validate non-empty distinct text labels.
 
@@ -57,6 +64,8 @@ def _labels(values: Iterable[object], *, name: str) -> tuple[str, ...]:
     return labels  # type: ignore[return-value]
 
 
+@_equation("EQ-PROB-001")
+@_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
 def _distribution(
     values: Iterable[object], size: int, *, name: str
 ) -> tuple[float, ...]:
@@ -138,6 +147,8 @@ class DecisionProblem:
     payoffs: tuple[tuple[float, ...], ...]
     maximize: bool = True
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate labels, probabilities, and the payoff table.
 
@@ -168,6 +179,7 @@ class DecisionProblem:
         object.__setattr__(self, "probabilities", probabilities)
         object.__setattr__(self, "payoffs", table)
 
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 1", relation="background")
     def _best(self, values: Sequence[float]) -> int:
         """Return the index of the best value (first on ties).
 
@@ -184,6 +196,8 @@ class DecisionProblem:
         target = max(values) if self.maximize else min(values)
         return list(values).index(target)
 
+    @_equation("EQ-RISK-DEC-EU-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 1", relation="background")
     def _expected(self, probabilities: Sequence[float]) -> tuple[float, ...]:
         """Return expected payoffs of every decision under given state weights.
 
@@ -202,6 +216,8 @@ class DecisionProblem:
             for row in self.payoffs
         )
 
+    @_equation("EQ-RISK-DEC-EU-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 1", relation="background")
     def expected_values(self) -> Mapping[str, float]:
         """Return the expected payoff of every decision under the prior.
 
@@ -219,6 +235,8 @@ class DecisionProblem:
             dict(zip(self.decisions, self._expected(self.probabilities), strict=True))
         )
 
+    @_equation("EQ-RISK-DEC-EU-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 1", relation="background")
     def optimal_decision(self) -> str:
         """Return the Bayes decision (first in declaration order on ties).
 
@@ -231,6 +249,8 @@ class DecisionProblem:
         """
         return self.decisions[self._best(self._expected(self.probabilities))]
 
+    @_equation("EQ-RISK-DEC-EU-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 1", relation="background")
     def optimal_value(self) -> float:
         """Return the expected payoff of the Bayes decision.
 
@@ -244,6 +264,8 @@ class DecisionProblem:
         values = self._expected(self.probabilities)
         return values[self._best(values)]
 
+    @_equation("EQ-RISK-DEC-EVPI-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 4", relation="background")
     def value_with_perfect_information(self) -> float:
         """Return ``sum_s p_s best_d u(d, s)``.
 
@@ -261,6 +283,8 @@ class DecisionProblem:
             for p, column in zip(self.probabilities, columns, strict=True)
         )
 
+    @_equation("EQ-RISK-DEC-EVPI-001")
+    @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 4", relation="background")
     def expected_value_of_perfect_information(self) -> float:
         """Return EVPI, the most a rational decision maker pays for certainty.
 
@@ -277,6 +301,13 @@ class DecisionProblem:
         gap = self.value_with_perfect_information() - self.optimal_value()
         return max(0.0, gap if self.maximize else -gap)
 
+    @_equation("EQ-PROB-008")
+    @_equation("EQ-RISK-DEC-EVSI-001")
+    @_source(
+        "REF-RAIFFA-SCHLAIFER-1961",
+        where="Chapters 1 and 4",
+        relation="background",
+    )
     def preposterior(
         self,
         outcomes: Sequence[str],
@@ -369,6 +400,7 @@ class RiskMatrix:
     severity_thresholds: tuple[float, ...]
     categories: tuple[tuple[str, ...], ...]
 
+    @_source("REF-COX-2008", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate edges and the category table shape.
 
@@ -404,6 +436,8 @@ class RiskMatrix:
         object.__setattr__(self, "severity_thresholds", severity)
         object.__setattr__(self, "categories", table)
 
+    @_equation("EQ-RISK-MATRIX-001")
+    @_source("REF-COX-2008", where=None, relation="background")
     def cell(self, likelihood: float, severity: float) -> tuple[int, int]:
         """Return the zero-based ``(likelihood_bin, severity_bin)`` indices.
 
@@ -430,6 +464,8 @@ class RiskMatrix:
         )
         return row, column
 
+    @_equation("EQ-RISK-MATRIX-001")
+    @_source("REF-COX-2008", where=None, relation="background")
     def classify(self, likelihood: float, severity: float) -> str:
         """Return the category label of one risk.
 
@@ -451,6 +487,11 @@ class RiskMatrix:
         return self.categories[row][column]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _labels_allow_repeats(values: Sequence[object]) -> None:
     """Validate that every category label is non-blank text.
 

@@ -43,6 +43,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -101,6 +103,8 @@ class Theo1Estimate:
     within_printed_range: bool
 
 
+@_equation("EQ-MEAS-SIG-028")
+@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
 def theo1_tau(m: int, tau0: float) -> float:
     """Return the effective averaging time ``0.75 m tau0`` of a Theo1 value.
 
@@ -127,6 +131,8 @@ def theo1_tau(m: int, tau0: float) -> float:
     return THEO1_TAU_FACTOR * m * step
 
 
+@_equation("EQ-MEAS-SIG-028")
+@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
 def theo1_estimate(x: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     """Return the Theo1 variance and deviation of a phase record.
 
@@ -181,6 +187,8 @@ def theo1_estimate(x: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     )
 
 
+@_equation("EQ-MEAS-SIG-028")
+@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
 def theo1_from_frequency(y: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     """Return the Theo1 estimate of fractional frequency data.
 
@@ -214,6 +222,7 @@ def theo1_from_frequency(y: Sequence[float], tau0: float, m: int) -> Theo1Estima
     return theo1_estimate(phase, step, m)
 
 
+@_equation("EQ-MEAS-SIG-032")
 def _check_alpha(alpha: int) -> int:
     """Return ``alpha`` after checking it is one of the five noise exponents.
 
@@ -235,6 +244,8 @@ def _check_alpha(alpha: int) -> int:
     return alpha
 
 
+@_equation("EQ-MEAS-SIG-032")
+@_source("REF-RILEY-2008", where="Section 5.13, Table 12", relation="background")
 def theo1_bias(alpha: int, m: int) -> float:
     """Return the Theo1 bias factor ``AVAR / Theo1 = a + b / m^c``.
 
@@ -265,6 +276,8 @@ def theo1_bias(alpha: int, m: int) -> float:
     return a + b / math.pow(m, c)
 
 
+@_equation("EQ-MEAS-SIG-032")
+@_source("REF-RILEY-2008", where="Section 5.13", relation="background")
 def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
     """Return the Theo1 variance multiplied by its bias factor.
 
@@ -290,6 +303,8 @@ def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
     return estimate.variance * theo1_bias(alpha, estimate.m)
 
 
+@_equation("EQ-MEAS-SIG-033")
+@_source("REF-RILEY-2008", where="Section 5.2.15, Table 3", relation="background")
 def theo1_edf(alpha: int, n_phase: int, m: int) -> float:
     """Return the SP 1065 equivalent degrees of freedom of Theo1.
 

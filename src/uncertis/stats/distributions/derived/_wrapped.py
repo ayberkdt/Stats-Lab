@@ -14,6 +14,8 @@ from __future__ import annotations
 import math
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -25,6 +27,11 @@ from uncertis.stats.distributions._continuous import open_unit, safe_log
 _REQUIRED = ("pdf", "cdf", "quantile", "mean", "variance")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_law(law: object, name: str) -> None:
     """Require the structural marginal interface.
 
@@ -40,6 +47,7 @@ def _check_law(law: object, name: str) -> None:
             raise TypeError(f"{name} lacks required {attribute!r}")
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 1", relation="background")
 def _sf(law: Any, x: float) -> float:
     """Return ``S(x)`` from ``law.sf`` or ``1 - law.cdf``.
 
@@ -53,6 +61,7 @@ def _sf(law: Any, x: float) -> float:
     return 1.0 - float(law.cdf(x))
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
 def _isf(law: Any, q: float) -> float:
     """Return ``S^-1(q)`` from ``law.isf`` or ``law.quantile(1 - q)``.
 
@@ -66,6 +75,7 @@ def _isf(law: Any, q: float) -> float:
     return float(law.quantile(1.0 - q))
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
 def _log_pdf(law: Any, x: float) -> float:
     """Return ``log f(x)`` from ``law.log_pdf`` or ``log law.pdf``.
 
@@ -82,6 +92,7 @@ def _log_pdf(law: Any, x: float) -> float:
     return safe_log(float(law.pdf(x)))
 
 
+@_equation("EQ-DIST-BASE-001")
 def _default_property(instance: object, name: str) -> float:
     """Return the numerical default of a :class:`ContinuousDistribution` property.
 
@@ -93,6 +104,11 @@ def _default_property(instance: object, name: str) -> float:
     return float(cast(property, descriptor).__get__(instance))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _finite_point(x: float) -> float:
     """Validate a real point, allowing infinities (handled by the guards).
 
@@ -103,6 +119,7 @@ def _finite_point(x: float) -> float:
     return require_finite_real(x, name="x")
 
 
+@_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
 def _base_sample(
     law: Any, size: int, seed: int | RandomStream | None
 ) -> tuple[float, ...]:

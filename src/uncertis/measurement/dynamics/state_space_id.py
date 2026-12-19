@@ -160,6 +160,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.armax import (
     _check_rank,
@@ -196,6 +197,7 @@ _ROUNDING_DECREASE = 16.0 * 2.0**-52
 """Relative decrease of the criterion below which a step is rounding noise."""
 
 
+@_equation("EQ-MEAS-SIG-150")
 def _check_int(value: int, name: str, low: int) -> None:
     """Refuse a value that is not an integer of at least ``low``.
 
@@ -215,6 +217,7 @@ def _check_int(value: int, name: str, low: int) -> None:
         raise ValueError(f"{name} must be an integer of at least {low}")
 
 
+@_equation("EQ-MEAS-SIG-150")
 def _check_flag(value: bool, name: str) -> None:
     """Refuse a value that is not a bool.
 
@@ -233,6 +236,7 @@ def _check_flag(value: bool, name: str) -> None:
         raise ValueError(f"{name} must be a bool")
 
 
+@_equation("EQ-MEAS-SIG-153")
 def _check_tolerance(tolerance: float) -> None:
     """Refuse a tolerance that is not positive and finite.
 
@@ -251,6 +255,7 @@ def _check_tolerance(tolerance: float) -> None:
         raise ValueError("tolerance must be positive and finite")
 
 
+@_equation("EQ-MEAS-SIG-150")
 def _predictor_polynomial(a: Sequence[float], k: Sequence[float]) -> list[float]:
     """Return ``c_i = a_i + K_i``, the predictor polynomial.
 
@@ -268,6 +273,7 @@ def _predictor_polynomial(a: Sequence[float], k: Sequence[float]) -> list[float]
     return [x + y for x, y in zip(a, k, strict=True)]
 
 
+@_equation("EQ-MEAS-SIG-150")
 def state_space_predictor_stable(a: Sequence[float], k: Sequence[float]) -> bool:
     """Return whether ``A - K C`` has all eigenvalues inside the unit circle.
 
@@ -298,6 +304,7 @@ def state_space_predictor_stable(a: Sequence[float], k: Sequence[float]) -> bool
     return _stable([-v for v in poly])
 
 
+@_equation("EQ-MEAS-SIG-150")
 def canonical_state_space(
     a: Sequence[float],
     b: Sequence[float],
@@ -344,6 +351,8 @@ def canonical_state_space(
     return matrix, tuple(bv), tuple(kv), c, feed
 
 
+@_equation("EQ-MEAS-SIG-050")
+@_equation("EQ-MEAS-SIG-150")
 def state_space_to_armax(
     a: Sequence[float],
     b: Sequence[float],
@@ -386,6 +395,8 @@ def state_space_to_armax(
     return av, numerator, c, 0
 
 
+@_equation("EQ-MEAS-SIG-050")
+@_equation("EQ-MEAS-SIG-150")
 def armax_to_state_space(
     a: Sequence[float],
     b: Sequence[float],
@@ -436,6 +447,8 @@ def armax_to_state_space(
     return tuple(av), bk, tuple(cv[i] - av[i] for i in range(n)), feed
 
 
+@_equation("EQ-MEAS-SIG-151")
+@_equation("EQ-MEAS-SIG-152")
 def _evaluate(
     ys: Sequence[float],
     us: Sequence[float],
@@ -532,6 +545,7 @@ def _evaluate(
     return errors, columns
 
 
+@_equation("EQ-MEAS-SIG-151")
 def _check_record(
     y: Sequence[float], u: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -557,6 +571,8 @@ def _check_record(
     return ys, us
 
 
+@_equation("EQ-MEAS-SIG-150")
+@_equation("EQ-MEAS-SIG-151")
 def _check_model(
     a: Sequence[float], b: Sequence[float], k: Sequence[float], d: float
 ) -> tuple[list[float], int]:
@@ -591,6 +607,7 @@ def _check_model(
     return [*av, *bv, *kv, feed], n
 
 
+@_equation("EQ-MEAS-SIG-151")
 def state_space_prediction_errors(
     y: Sequence[float],
     u: Sequence[float],
@@ -628,6 +645,7 @@ def state_space_prediction_errors(
     return tuple(_evaluate(ys, us, theta, n, True, sensitivities=False)[0])
 
 
+@_equation("EQ-MEAS-SIG-152")
 def state_space_sensitivities(
     y: Sequence[float],
     u: Sequence[float],
@@ -722,6 +740,7 @@ class StateSpaceFit:
     start: tuple[float, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-153")
     def theta(self) -> tuple[float, ...]:
         """Return the parameter vector ``(a, B, K)`` and ``D`` if estimated.
 
@@ -735,6 +754,7 @@ class StateSpaceFit:
         return self.a + self.b + self.k + ((self.d,) if self.feedthrough else ())
 
     @property
+    @_equation("EQ-MEAS-SIG-153")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard errors, the square roots of the diagonal.
 
@@ -747,6 +767,7 @@ class StateSpaceFit:
         """
         return _standard_errors(self.covariance)
 
+    @_equation("EQ-MEAS-SIG-153")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return Student-t confidence intervals of the parameters.
 
@@ -765,6 +786,7 @@ class StateSpaceFit:
         """
         return _intervals(self.theta, self.standard_errors, self.dof, level)
 
+    @_equation("EQ-MEAS-SIG-150")
     def matrices(
         self,
     ) -> tuple[
@@ -786,6 +808,7 @@ class StateSpaceFit:
         return canonical_state_space(self.a, self.b, self.k, self.d)
 
 
+@_equation("EQ-MEAS-SIG-153")
 def _names(n: int, feed: bool) -> tuple[str, ...]:
     """Return the parameter names.
 
@@ -806,6 +829,9 @@ def _names(n: int, feed: bool) -> tuple[str, ...]:
     return tuple(names + (["D"] if feed else []))
 
 
+@_equation("EQ-MEAS-SIG-029")
+@_equation("EQ-MEAS-SIG-150")
+@_equation("EQ-MEAS-SIG-153")
 def _arx_start(
     ys: Sequence[float],
     us: Sequence[float],
@@ -849,6 +875,7 @@ def _arx_start(
     return [*a, *bk, *kk, d] if feed else [*a, *bk, *kk]
 
 
+@_equation("EQ-MEAS-SIG-153")
 def _gauss_newton_step(
     columns: Sequence[Sequence[float]],
     errors: Sequence[float],
@@ -899,6 +926,10 @@ def _gauss_newton_step(
         return list(qr.solve(tuple(-v for v in errors)))
 
 
+@_equation("EQ-MEAS-SIG-142")
+@_equation("EQ-MEAS-SIG-151")
+@_equation("EQ-MEAS-SIG-152")
+@_equation("EQ-MEAS-SIG-153")
 def state_space_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -1136,6 +1167,7 @@ class StateSpaceOrderSelection:
     best_aicc: StateSpaceCandidate
     best_bic: StateSpaceCandidate
 
+    @_equation("EQ-MEAS-SIG-154")
     def selected(self, criterion: str) -> int:
         """Return the order chosen by one criterion.
 
@@ -1158,6 +1190,8 @@ class StateSpaceOrderSelection:
         return best[criterion].order
 
 
+@_equation("EQ-MEAS-SIG-133")
+@_equation("EQ-MEAS-SIG-154")
 def select_state_space_order(
     y: Sequence[float],
     u: Sequence[float],

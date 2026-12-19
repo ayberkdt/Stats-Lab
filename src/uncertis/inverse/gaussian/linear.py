@@ -52,6 +52,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -86,6 +88,7 @@ LinearGaussianMethod = Literal["data_space", "parameter_space"]
 LowRankMethod = Literal["randomized", "lanczos"]
 
 
+@_equation("EQ-INV-LG-001")
 def _add(left: Sequence[float], right: Sequence[float]) -> Vector:
     """Return ``left + right``.
 
@@ -96,6 +99,7 @@ def _add(left: Sequence[float], right: Sequence[float]) -> Vector:
     return tuple(a + b for a, b in zip(left, right, strict=True))
 
 
+@_equation("EQ-INV-LG-001")
 def _subtract(left: Sequence[float], right: Sequence[float]) -> Vector:
     """Return ``left - right``.
 
@@ -106,6 +110,7 @@ def _subtract(left: Sequence[float], right: Sequence[float]) -> Vector:
     return tuple(a - b for a, b in zip(left, right, strict=True))
 
 
+@_equation("EQ-INV-LG-001")
 def _symmetric_from_columns(columns: list[Vector]) -> Matrix:
     """Return the symmetrized matrix whose ``j``-th column is ``columns[j]``.
 
@@ -120,6 +125,7 @@ def _symmetric_from_columns(columns: list[Vector]) -> Matrix:
     )
 
 
+@_equation("EQ-INV-LG-005")
 def _require_count(value: object, name: str) -> int:
     """Return a positive integer or raise.
 
@@ -138,6 +144,7 @@ def _require_count(value: object, name: str) -> int:
     return value
 
 
+@_equation("EQ-INV-LG-001")
 def _require_noise(noise: object, size: int) -> CovarianceFactor:
     """Return ``noise`` after checking that it is a covariance factor of ``size``.
 
@@ -158,6 +165,8 @@ def _require_noise(noise: object, size: int) -> CovarianceFactor:
     return noise
 
 
+@_equation("EQ-INV-LG-001")
+@_equation("EQ-INV-LG-003")
 def _resolve_prior_factor(
     prior_covariance: object | None,
     prior_factor: object | None,
@@ -198,6 +207,7 @@ def _resolve_prior_factor(
     return factor
 
 
+@_equation("EQ-INV-LG-001")
 def _prepare(
     operator: object,
     data: Sequence[float],
@@ -233,6 +243,7 @@ def _prepare(
     return forward, y, checked_noise, mu, factor
 
 
+@_equation("EQ-INV-LG-003")
 def _whitened_operator(
     forward: LinearOperator, noise: CovarianceFactor, factor: LinearOperator
 ) -> CallbackOperator:
@@ -268,6 +279,7 @@ def _whitened_operator(
     )
 
 
+@_equation("EQ-INV-LG-001")
 def _prior_covariance_action(factor: LinearOperator, vector: Vector) -> Vector:
     """Return ``C0 v = P P' v``.
 
@@ -341,6 +353,7 @@ class GaussianLinearPosterior:
     prior_factor: LinearOperator
 
     @property
+    @_equation("EQ-INV-LG-001")
     def parameter_dimension(self) -> int:
         """Return ``n``, the length of ``x``.
 
@@ -351,6 +364,7 @@ class GaussianLinearPosterior:
         return self.operator.shape[1]
 
     @property
+    @_equation("EQ-INV-LG-001")
     def data_dimension(self) -> int:
         """Return ``m``, the length of ``y``.
 
@@ -360,6 +374,8 @@ class GaussianLinearPosterior:
         """
         return self.operator.shape[0]
 
+    @_equation("EQ-INV-LG-001")
+    @_equation("EQ-INV-LG-003")
     def covariance_action(self, vector: Sequence[float]) -> Vector:
         """Return ``C_post v`` without forming the covariance.
 
@@ -394,6 +410,8 @@ class GaussianLinearPosterior:
         )
         return _subtract(prior_image, correction)
 
+    @_equation("EQ-INV-LG-001")
+    @_equation("EQ-INV-LG-003")
     def marginal_variances(self) -> Vector:
         """Return the exact diagonal of ``C_post`` (``n`` unit-vector passes).
 
@@ -434,6 +452,7 @@ class GaussianLinearPosterior:
             variances.append(value)
         return tuple(variances)
 
+    @_equation("EQ-INV-LG-006")
     def predictive(
         self,
         new_operator: object,
@@ -479,6 +498,8 @@ class GaussianLinearPosterior:
             includes_noise=extra is not None,
         )
 
+    @_equation("EQ-INV-LG-003")
+    @_equation("EQ-INV-LG-005")
     def sample(
         self, count: int, seed: int | RandomStream | None = 0
     ) -> tuple[Vector, ...]:
@@ -529,6 +550,7 @@ class GaussianLinearPosterior:
         return tuple(samples)
 
 
+@_equation("EQ-INV-LG-001")
 def _check_dense_limit(size: int, limit: int) -> None:
     """Raise if the dense system exceeds the limit.
 
@@ -547,6 +569,12 @@ def _check_dense_limit(size: int, limit: int) -> None:
         )
 
 
+@_equation("EQ-INV-LG-001")
+@_equation("EQ-INV-LG-002")
+@_equation("EQ-INV-LG-003")
+@_equation("EQ-INV-LG-004")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def linear_gaussian_posterior(
     operator: object,
     data: Sequence[float],
@@ -717,6 +745,7 @@ class LowRankGaussianPosterior:
     prior_mean: Vector
     prior_factor: LinearOperator
 
+    @_equation("EQ-INV-LG-007")
     def covariance_action(self, vector: Sequence[float]) -> Vector:
         """Return ``P (I - V diag(lambda/(1+lambda)) V') P' v``.
 
@@ -744,6 +773,7 @@ class LowRankGaussianPosterior:
             u = [a - coefficient * b for a, b in zip(u, direction, strict=True)]
         return self.prior_factor.matvec(tuple(u))
 
+    @_equation("EQ-INV-LG-008")
     def sample(
         self, count: int, seed: int | RandomStream | None = 0
     ) -> tuple[Vector, ...]:
@@ -783,6 +813,12 @@ class LowRankGaussianPosterior:
         return tuple(samples)
 
 
+@_equation("EQ-INV-LG-007")
+@_equation("EQ-INV-LG-008")
+@_equation("EQ-INV-LG-009")
+@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
 def low_rank_posterior(
     operator: object,
     data: Sequence[float],
@@ -926,6 +962,18 @@ class PriorWhitenedInformation:
     mutual_information: float
 
 
+@_equation("EQ-INV-LG-009")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the SVD and the identification of squared singular values with "
+        "the eigenvalues of the transpose product."
+    ),
+)
+@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
 def prior_whitened_information(
     operator: object,
     noise: object,

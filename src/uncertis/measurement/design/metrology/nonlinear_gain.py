@@ -91,6 +91,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -139,6 +141,7 @@ _TOLERANCE = 1e-12
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-050")
 def _run_list(runs: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:
     """Return a non-empty tuple of run vectors from runs or an exact design.
 
@@ -156,6 +159,7 @@ def _run_list(runs: Sequence[object] | ExactDesign) -> tuple[Vector, ...]:
     return points
 
 
+@_equation("EQ-MEAS-DES-050")
 def _symmetric_spd(matrix: Sequence[Sequence[float]], name: str, size: int) -> Matrix:
     """Return a validated symmetric positive-definite matrix of a given size.
 
@@ -175,6 +179,7 @@ def _symmetric_spd(matrix: Sequence[Sequence[float]], name: str, size: int) -> M
     return values
 
 
+@_equation("EQ-MEAS-DES-050")
 def _whiten_columns(lower: Matrix, rows: Matrix) -> Matrix:
     """Return ``L^-1 F`` for ``C = L L'`` and the matrix ``F`` given by rows.
 
@@ -189,6 +194,7 @@ def _whiten_columns(lower: Matrix, rows: Matrix) -> Matrix:
     return tuple(tuple(columns[k][i] for k in range(p)) for i in range(n))
 
 
+@_equation("EQ-MEAS-DES-050")
 def _gain_whitened(white: Matrix, prior_factor: Matrix) -> float:
     """Return ``1/2 ln det(I + B' B)`` with ``B = (L^-1 F) P`` and ``P P' = S``.
 
@@ -219,6 +225,8 @@ def _gain_whitened(white: Matrix, prior_factor: Matrix) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-051")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def correlated_noise_covariance(
     std_devs: Sequence[float],
     correlation: Sequence[Sequence[float]] | None = None,
@@ -279,6 +287,29 @@ def correlated_noise_covariance(
     return cov
 
 
+@_equation("EQ-MEAS-DES-050")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, Eqs. (3)-(4), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives log determinant information in a Gaussian linear experiment with "
+        "scalar noise variance. The library first accounts for general "
+        "covariance."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, multivariate Gaussian example, p. 100 (1959 Russian translation)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The published half log-determinant ratio gives the implemented formula "
+        "after pushing the prior covariance through F and applying the "
+        "determinant identity."
+    ),
+)
 def gaussian_information_gain_general_noise(
     rows: Sequence[Sequence[float]],
     prior_covariance: Sequence[Sequence[float]],
@@ -315,6 +346,30 @@ def gaussian_information_gain_general_noise(
     return _gain_whitened(white, cholesky(cov))
 
 
+@_equation("EQ-MEAS-DES-050")
+@_equation("EQ-MEAS-DES-051")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, Eqs. (3)-(4), p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian precision and information formula for the "
+        "independent-noise setting. The general covariance extension follows by "
+        "whitening."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, multivariate Gaussian example, p. 100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives multivariate Gaussian gain for known full covariance. The "
+        "general forward map, optional parameters and separation of goals are "
+        "local."
+    ),
+)
 def exact_correlated_design_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -421,6 +476,7 @@ class _Setup:
     noise_factor: Matrix
 
 
+@_equation("EQ-MEAS-DES-052")
 def _setup(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -443,6 +499,7 @@ def _setup(
     return _Setup(forward, points, mean, cholesky(cov), cholesky(noise))
 
 
+@_equation("EQ-MEAS-DES-052")
 def _predict(setup: _Setup, theta: Vector) -> Vector:
     """Return the noise-free readings ``g(theta; x_i)`` of every run.
 
@@ -456,6 +513,7 @@ def _predict(setup: _Setup, theta: Vector) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-DES-052")
 def _jacobian(
     setup: _Setup,
     theta: Vector,
@@ -491,6 +549,8 @@ def _jacobian(
     return tuple(tuple(columns[i][j] for i in range(p)) for j in range(len(setup.runs)))
 
 
+@_equation("EQ-MEAS-DES-052")
+@_equation("EQ-MEAS-DES-053")
 def _local_gain(
     setup: _Setup, theta: Vector, step: float, analytic: RunJacobian | None
 ) -> float:
@@ -504,6 +564,7 @@ def _local_gain(
     return _gain_whitened(_whiten_columns(setup.noise_factor, jac), setup.prior_factor)
 
 
+@_equation("EQ-MEAS-DES-052")
 def _check_step(step: float) -> float:
     """Validate a positive relative difference step.
 
@@ -517,6 +578,7 @@ def _check_step(step: float) -> float:
     return h
 
 
+@_equation("EQ-MEAS-DES-053")
 def _mean_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the standard error of the mean.
 
@@ -530,6 +592,7 @@ def _mean_error(values: Sequence[float]) -> tuple[float, float]:
     )
 
 
+@_equation("EQ-MEAS-DES-053")
 def _draw(setup: _Setup, generator: random.Random) -> Vector:
     """Draw ``theta = m + P z`` from the prior with a ``random.Random``.
 
@@ -545,6 +608,28 @@ def _draw(setup: _Setup, generator: random.Random) -> Vector:
     )
 
 
+@_equation("EQ-MEAS-DES-052")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The EIG criterion is present, but no prior-mean Jacobian linearization "
+        "with this covariance-based Gaussian gain was located."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, multivariate Gaussian example, p. 100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Gaussian gain for the locally linear model. Selecting the "
+        "prior mean and building the Jacobian approximation are outside this "
+        "example."
+    ),
+)
 def linearized_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -597,6 +682,18 @@ def linearized_correlated_gain(
     )
 
 
+@_equation("EQ-MEAS-DES-053")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The nested estimator in Section 2.3 and the paper's examples do not "
+        "derive the correlated-noise Gauss-Newton Laplace formula."
+    ),
+)
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -661,6 +758,19 @@ def laplace_correlated_gain(
     )
 
 
+@_equation("EQ-MEAS-DES-054")
+@_source(
+    "REF-HUAN-MARZOUK-2013",
+    where="Section 2.3, Eqs. (8)-(10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The generic likelihood and prior averages admit a joint observation "
+        "density. Substituting the code's correlated Gaussian likelihood yields "
+        "the same estimator."
+    ),
+)
+@_source("REF-RYAN-2003", where=None, relation="background")
 def nested_correlated_gain(
     forward: Forward,
     runs: Sequence[object] | ExactDesign,
@@ -790,6 +900,7 @@ class RampCost:
     down: float
     fixed: float = 0.0
 
+    @_equation("EQ-MEAS-DES-055")
     def __post_init__(self) -> None:
         """Validate the three costs.
 
@@ -802,6 +913,7 @@ class RampCost:
             if value < 0.0:
                 raise ValueError(f"{name} must be non-negative")
 
+    @_equation("EQ-MEAS-DES-055")
     def __call__(self, start: float, stop: float) -> float:
         """Return the cost of moving from level ``start`` to level ``stop``.
 
@@ -855,6 +967,7 @@ class LevelChangeoverCosts:
     setup_cost: float = 0.0
     initial_levels: Vector | None = None
 
+    @_equation("EQ-MEAS-DES-055")
     def __post_init__(self) -> None:
         """Validate and normalize the cost model.
 
@@ -877,6 +990,7 @@ class LevelChangeoverCosts:
                 raise ValueError("initial_levels needs one level per factor")
             object.__setattr__(self, "initial_levels", levels)
 
+    @_equation("EQ-MEAS-DES-055")
     def move(self, start: Vector, stop: Vector) -> float:
         """Return ``sum_k c_k(start_k, stop_k)`` for two level vectors.
 
@@ -898,6 +1012,7 @@ class LevelChangeoverCosts:
             parts.append(value)
         return math.fsum(parts)
 
+    @_equation("EQ-MEAS-DES-055")
     def run(self, point: Vector) -> float:
         """Return the cost ``u(x)`` of one run.
 
@@ -913,6 +1028,7 @@ class LevelChangeoverCosts:
         return value
 
 
+@_equation("EQ-MEAS-DES-055")
 def _record(
     costs: LevelChangeoverCosts, order: Sequence[Vector]
 ) -> ChangeoverCostReport:
@@ -947,6 +1063,8 @@ def _record(
     )
 
 
+@_equation("EQ-MEAS-DES-055")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def level_run_order_cost(
     run_order: Sequence[object], costs: LevelChangeoverCosts
 ) -> ChangeoverCostReport:
@@ -979,6 +1097,8 @@ def level_run_order_cost(
     return _record(costs, order)
 
 
+@_equation("EQ-MEAS-DES-055")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 def best_level_run_order(
     runs: Sequence[object] | ExactDesign, costs: LevelChangeoverCosts
 ) -> ChangeoverCostReport:

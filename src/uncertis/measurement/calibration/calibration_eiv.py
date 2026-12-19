@@ -44,6 +44,8 @@ import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
@@ -72,6 +74,7 @@ Matrix = tuple[tuple[float, ...], ...]
 _FD_STEP = 6.0e-6
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return finite floats from a sequence.
 
@@ -92,6 +95,7 @@ def _finite_vector(values: Sequence[float], name: str) -> tuple[float, ...]:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_source("REF-JCGM-100-2008", where=None, relation="background")
 def _nested(rows: Matrix) -> tuple[tuple[float, ...], ...]:
     """Return a matrix with plain float entries.
 
@@ -108,6 +112,7 @@ def _nested(rows: Matrix) -> tuple[tuple[float, ...], ...]:
     return tuple(tuple(float(v) for v in row) for row in rows)
 
 
+@_equation("EQ-MEAS-CAL-020")
 def _reduced_covariance(jacobian: Matrix, n_beta: int) -> Matrix:
     """Return the covariance of the leading parameters by Schur reduction.
 
@@ -187,6 +192,14 @@ class _Solution:
     status: str
 
 
+@_equation("EQ-MEAS-CAL-019")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23) and (10.31)",
+    review="locator_checked",
+    relation="background",
+)
 def _solve_augmented(
     residual: Callable[[tuple[float, ...]], tuple[float, ...]],
     jacobian: Callable[[tuple[float, ...]], Matrix],
@@ -278,6 +291,7 @@ class RegressionModel:
     d_dx: Callable[[float, Sequence[float]], float] | None = None
     d_dbeta: Callable[[float, Sequence[float]], Sequence[float]] | None = None
 
+    @_equation("EQ-MEAS-CAL-019")
     def slope_x(self, x: float, beta: Sequence[float]) -> float:
         """Return ``df/dx`` (exact when supplied, else central difference).
 
@@ -297,6 +311,7 @@ class RegressionModel:
         h = _FD_STEP * max(1.0, abs(x))
         return (self.value(x + h, beta) - self.value(x - h, beta)) / (2.0 * h)
 
+    @_equation("EQ-MEAS-CAL-019")
     def gradient_beta(self, x: float, beta: Sequence[float]) -> tuple[float, ...]:
         """Return ``df/dbeta`` (exact when supplied, else central difference).
 
@@ -324,6 +339,8 @@ class RegressionModel:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-CAL-019")
+@_equation("EQ-MEAS-INST-003")
 def polynomial_model(degree: int) -> RegressionModel:
     """Return ``f(x, beta) = sum_j beta_j x^j`` with exact derivatives.
 
@@ -442,6 +459,7 @@ class OrthogonalDistanceFit:
     model: RegressionModel
 
     @property
+    @_equation("EQ-MEAS-CAL-020")
     def u_beta(self) -> tuple[float, ...]:
         """Return the standard uncertainties of the coefficients.
 
@@ -455,6 +473,7 @@ class OrthogonalDistanceFit:
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.beta)))
 
     @property
+    @_equation("EQ-MEAS-CAL-020")
     def reduced_chi_square(self) -> float:
         """Return ``S / (n - p)``.
 
@@ -472,6 +491,7 @@ class OrthogonalDistanceFit:
             raise ValueError("no residual degrees of freedom")
         return self.objective / self.dof
 
+    @_equation("EQ-MEAS-CAL-019")
     def predict(self, x: float) -> float:
         """Return the fitted response at a reference value.
 
@@ -488,6 +508,7 @@ class OrthogonalDistanceFit:
         return float(self.model.value(require_finite_real(x, name="x"), self.beta))
 
 
+@_equation("EQ-MEAS-CAL-019")
 def _point_covariances(
     n: int,
     u_x: Sequence[float] | None,
@@ -560,6 +581,13 @@ def _point_covariances(
     return out
 
 
+@_equation("EQ-MEAS-CAL-019")
+@_equation("EQ-MEAS-CAL-020")
+@_source("REF-CANTRELL-2008", where=None, relation="background")
+@_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
+@_source("REF-FULLER-1987", where=None, relation="background")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
 def orthogonal_distance_regression(
     model: RegressionModel,
     x: Sequence[float],
@@ -736,6 +764,7 @@ def orthogonal_distance_regression(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-001")
 def _line_start(xs: Sequence[float], zs: Sequence[float]) -> tuple[float, float]:
     """Return a least-squares slope and intercept as a starting point.
 
@@ -801,6 +830,7 @@ class MultichannelCalibrationFit:
     status: str
     n_standards: int
 
+    @_equation("EQ-MEAS-CAL-021")
     def _index(self, channel: str) -> int:
         """Return the position of a channel.
 
@@ -822,6 +852,7 @@ class MultichannelCalibrationFit:
         except ValueError:
             raise KeyError(f"unknown channel {channel!r}") from None
 
+    @_equation("EQ-MEAS-CAL-021")
     def block(
         self, channel: str, other: str | None = None, *, scaled: bool = False
     ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -857,6 +888,10 @@ class MultichannelCalibrationFit:
         )
 
 
+@_equation("EQ-MEAS-CAL-020")
+@_equation("EQ-MEAS-CAL-021")
+@_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
+@_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
 def multichannel_line_fit(
     reference: Sequence[float],
     readings: Sequence[Sequence[float | None]],
@@ -1079,6 +1114,8 @@ def multichannel_line_fit(
     )
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-CAL-022")
 def multichannel_inverse_prediction(
     fit: MultichannelCalibrationFit,
     channel: str,
@@ -1147,6 +1184,7 @@ class JointInversePrediction:
     gradients: tuple[tuple[float, float], ...]
 
     @property
+    @_equation("EQ-MEAS-CAL-022")
     def u_x(self) -> tuple[float, ...]:
         """Return the standard uncertainties of the predictions.
 
@@ -1160,6 +1198,17 @@ class JointInversePrediction:
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.x)))
 
 
+@_equation("EQ-MEAS-CAL-022")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.2.2 and 5.2.4, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Addresses covariance and the common-reference mechanism; the joint "
+        "inverse-calibration algorithm is local."
+    ),
+)
 def joint_inverse_prediction(
     fit: MultichannelCalibrationFit,
     indications: Mapping[str, tuple[float, float]],
@@ -1242,6 +1291,7 @@ class CalibratedResponseStage(ResponseStage):
 
     """
 
+    @_equation("EQ-MEAS-CAL-023")
     def __init__(
         self,
         response: AffineResponse | PolynomialResponse,
@@ -1297,6 +1347,7 @@ class ChainCalibration:
     fit: OrthogonalDistanceFit
 
 
+@_equation("EQ-MEAS-CAL-001")
 def _polynomial_start(
     xs: Sequence[float], ys: Sequence[float], degree: int
 ) -> tuple[float, ...]:
@@ -1326,6 +1377,10 @@ def _polynomial_start(
     return tuple(result.x)
 
 
+@_equation("EQ-MEAS-CAL-019")
+@_equation("EQ-MEAS-CAL-020")
+@_equation("EQ-MEAS-CAL-023")
+@_equation("EQ-MEAS-INST-003")
 def calibrate_chain_response(
     chain: MeasurementChain,
     reference: Sequence[float],

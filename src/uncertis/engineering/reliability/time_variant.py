@@ -48,6 +48,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -72,6 +74,8 @@ _INV_SQRT_TWO_PI = 1.0 / math.sqrt(2.0 * math.pi)
 _MIN_MATERN_STEP = 1e-3
 
 
+@_equation("EQ-REL-TV-001")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def _pdf(x: float) -> float:
     """Return the standard normal density.
 
@@ -83,6 +87,8 @@ def _pdf(x: float) -> float:
 
 
 @functools.lru_cache(maxsize=16)
+@_equation("EQ-REL-TV-006")
+@_source("REF-RICE-1945", where=None, relation="background")
 def _harmonic_table(
     amplitudes: tuple[float, ...],
     frequencies: tuple[float, ...],
@@ -104,6 +110,10 @@ def _harmonic_table(
     )
 
 
+@_equation("EQ-REL-TV-001")
+@_source("REF-CRAMER-LEADBETTER-1967", where=None, relation="background")
+@_source("REF-RICE-1944", where=None, relation="background")
+@_source("REF-RICE-1945", where=None, relation="background")
 def rice_upcrossing_rate(
     *,
     sigma: float,
@@ -159,6 +169,9 @@ def rice_upcrossing_rate(
     return (s_dot / s) * _pdf(z) * psi
 
 
+@_equation("EQ-REL-TV-003")
+@_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
+@_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 def phi2_outcrossing_probability(
     beta_now: float, beta_next: float, correlation: float
 ) -> float:
@@ -197,6 +210,9 @@ def phi2_outcrossing_probability(
     return max(0.0, standard_normal_cdf(-b2) - both)
 
 
+@_equation("EQ-REL-TV-002")
+@_equation("EQ-REL-TV-003")
+@_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
 def phi2_outcrossing_rate(
     beta_now: float, beta_next: float, correlation: float, dt: float
 ) -> float:
@@ -270,6 +286,12 @@ class PHI2Result:
     stop_reason: str
 
 
+@_equation("EQ-REL-TV-002")
+@_equation("EQ-REL-TV-003")
+@_equation("EQ-REL-TV-004")
+@_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-RICE-1944", where=None, relation="background")
 def phi2_time_variant(
     limit_state: TimeVariantLimitState,
     dimension: int,
@@ -420,6 +442,7 @@ class GaussianProcessModel(Protocol):
     mean: float
 
     @property
+    @_equation("EQ-REL-TV-001")
     def sigma(self) -> float:
         """Return the marginal standard deviation.
 
@@ -430,6 +453,7 @@ class GaussianProcessModel(Protocol):
         ...
 
     @property
+    @_equation("EQ-REL-TV-001")
     def sigma_rate(self) -> float:
         """Return the standard deviation of the derivative process.
 
@@ -439,6 +463,7 @@ class GaussianProcessModel(Protocol):
         """
         ...
 
+    @_equation("EQ-REL-TV-005")
     def correlation(self, lag: float) -> float:
         """Return the autocorrelation at a time lag.
 
@@ -451,6 +476,7 @@ class GaussianProcessModel(Protocol):
         """
         ...
 
+    @_equation("EQ-REL-TV-007")
     def noise_dimension(self, steps: int) -> int:
         """Return the number of standard-normal inputs for ``steps`` steps.
 
@@ -463,6 +489,7 @@ class GaussianProcessModel(Protocol):
         """
         ...
 
+    @_equation("EQ-REL-TV-005")
     def path(self, z: Sequence[float], step: float, steps: int) -> tuple[float, ...]:
         """Return the process at ``t_k = k step`` for ``k = 0..steps``.
 
@@ -509,6 +536,8 @@ class Matern32Process:
     length_scale: float
     mean: float = 0.0
 
+    @_equation("EQ-REL-TV-005")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate parameters.
 
@@ -521,6 +550,7 @@ class Matern32Process:
         require_finite_real(self.mean, name="mean")
 
     @property
+    @_equation("EQ-REL-TV-005")
     def sigma(self) -> float:
         """Return the marginal standard deviation.
 
@@ -531,6 +561,7 @@ class Matern32Process:
         return self.sigma_value
 
     @property
+    @_equation("EQ-REL-TV-005")
     def sigma_rate(self) -> float:
         """Return ``sqrt(3) sigma / ell``, the derivative standard deviation.
 
@@ -540,6 +571,7 @@ class Matern32Process:
         """
         return math.sqrt(3.0) / self.length_scale * self.sigma_value
 
+    @_equation("EQ-REL-TV-005")
     def correlation(self, lag: float) -> float:
         """Return ``(1 + lam |tau|) exp(-lam |tau|)``.
 
@@ -556,6 +588,7 @@ class Matern32Process:
         x = math.sqrt(3.0) * abs(lag) / self.length_scale
         return (1.0 + x) * math.exp(-x)
 
+    @_equation("EQ-REL-TV-005")
     def noise_dimension(self, steps: int) -> int:
         """Return ``2 (steps + 1)``: initial state and one innovation per step.
 
@@ -571,6 +604,13 @@ class Matern32Process:
         """
         return 2 * (_positive_int(steps, "steps") + 1)
 
+    @_equation("EQ-REL-TV-005")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2.1, Eq. (4.17)",
+        review="locator_checked",
+        relation="background",
+    )
     def path(self, z: Sequence[float], step: float, steps: int) -> tuple[float, ...]:
         """Return the process values on the grid from standard-normal inputs.
 
@@ -660,6 +700,8 @@ class HarmonicProcess:
     frequencies: tuple[float, ...]
     mean: float = 0.0
 
+    @_equation("EQ-REL-TV-006")
+    @_source("REF-RICE-1945", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate amplitudes and frequencies.
 
@@ -676,6 +718,7 @@ class HarmonicProcess:
         require_finite_real(self.mean, name="mean")
 
     @property
+    @_equation("EQ-REL-TV-006")
     def sigma(self) -> float:
         """Return ``sqrt(sum s_k^2)``.
 
@@ -686,6 +729,7 @@ class HarmonicProcess:
         return math.sqrt(math.fsum(a * a for a in self.amplitudes))
 
     @property
+    @_equation("EQ-REL-TV-006")
     def sigma_rate(self) -> float:
         """Return ``sqrt(sum s_k^2 w_k^2)``.
 
@@ -700,6 +744,7 @@ class HarmonicProcess:
             )
         )
 
+    @_equation("EQ-REL-TV-006")
     def correlation(self, lag: float) -> float:
         """Return ``sum s_k^2 cos(w_k tau) / sum s_k^2``.
 
@@ -722,6 +767,7 @@ class HarmonicProcess:
             / total
         )
 
+    @_equation("EQ-REL-TV-006")
     def noise_dimension(self, steps: int) -> int:
         """Return ``2 K`` (independent of ``steps``).
 
@@ -738,6 +784,7 @@ class HarmonicProcess:
         _positive_int(steps, "steps")
         return 2 * len(self.amplitudes)
 
+    @_equation("EQ-REL-TV-006")
     def value(self, z: Sequence[float], t: float) -> float:
         """Return ``X(t)`` for standard-normal inputs ``z``.
 
@@ -764,6 +811,7 @@ class HarmonicProcess:
             )
         )
 
+    @_equation("EQ-REL-TV-006")
     def path(self, z: Sequence[float], step: float, steps: int) -> tuple[float, ...]:
         """Return the process values on the grid.
 
@@ -790,6 +838,8 @@ class HarmonicProcess:
             for row in table
         )
 
+    @_equation("EQ-REL-TV-002")
+    @_equation("EQ-REL-TV-006")
     def limit_state(self, threshold: float) -> TimeVariantLimitState:
         """Return ``G(u, t) = b - X(t)`` for PHI2 (failure when ``X >= b``).
 
@@ -855,6 +905,8 @@ class FirstPassageResult:
     stop_reason: str
 
 
+@_equation("EQ-REL-TV-007")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def _barrier(threshold: float | Sequence[float], steps: int) -> tuple[float, ...]:
     """Return the barrier on ``steps + 1`` grid points.
 
@@ -872,6 +924,8 @@ def _barrier(threshold: float | Sequence[float], steps: int) -> tuple[float, ...
     return values
 
 
+@_equation("EQ-REL-TV-007")
+@_source("REF-RICE-1944", where=None, relation="background")
 def _require_process(process: object) -> GaussianProcessModel:
     """Return ``process`` if it satisfies the process protocol.
 
@@ -884,6 +938,9 @@ def _require_process(process: object) -> GaussianProcessModel:
     return process
 
 
+@_equation("EQ-REL-TV-007")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 def first_passage_monte_carlo(
     process: GaussianProcessModel,
     threshold: float | Sequence[float],
@@ -957,6 +1014,21 @@ def first_passage_monte_carlo(
     )
 
 
+@_equation("EQ-REL-TV-007")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2, 4 and 5.2, Eqs. (2) and (17)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Applies the conditional probability product to a union of threshold "
+        "exceedances over sampled times. The package passes its own time grid "
+        "and process model."
+    ),
+)
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
 def first_passage_subset_simulation(
     process: GaussianProcessModel,
     threshold: float | Sequence[float],
@@ -1082,6 +1154,21 @@ class FirstPassageRow:
     subset: FirstPassageResult
 
 
+@_equation("EQ-REL-TV-002")
+@_equation("EQ-REL-TV-004")
+@_equation("EQ-REL-TV-007")
+@_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2, 4 and 5.2, Eqs. (2) and (17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the nested estimator and the grid exceedance-event example. "
+        "Rice, PHI2 and Poisson approximations have separate sources."
+    ),
+)
+@_source("REF-RICE-1944", where=None, relation="background")
 def first_passage_comparison(
     process: GaussianProcessModel,
     thresholds: Sequence[float],

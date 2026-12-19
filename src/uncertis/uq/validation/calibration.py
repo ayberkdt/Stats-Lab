@@ -30,6 +30,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
     HasMeanAndVariance,
@@ -60,6 +62,8 @@ DEFAULT_LEVELS: tuple[float, ...] = (0.5, 0.8, 0.9, 0.95)
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-VAL-CAL-PIT-001")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def pit_values(
     distributions: Sequence[CumulativeDistribution], observations: Sequence[float]
 ) -> tuple[float, ...]:
@@ -96,6 +100,10 @@ def pit_values(
     return tuple(result)
 
 
+@_equation("EQ-VAL-CAL-PIT-002")
+@_source("REF-CZADO-GNEITING-HELD-2009", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source("REF-HAMILL-2001", where=None, relation="background")
 def ensemble_pit(
     ensembles: Sequence[Sequence[float]],
     observations: Sequence[float],
@@ -171,6 +179,7 @@ class PitHistogram:
     chi_square: ChiSquareTestResult
 
     @property
+    @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
     def sample_size(self) -> int:
         """Return the number of PIT values.
 
@@ -181,6 +190,8 @@ class PitHistogram:
         return sum(self.counts)
 
     @property
+    @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+    @_source("REF-HAMILL-2001", where=None, relation="background")
     def edge_ratio(self) -> float:
         """Return the outer-bin share relative to its uniform expectation.
 
@@ -196,6 +207,7 @@ class PitHistogram:
         return (self.counts[0] + self.counts[-1]) / (2.0 * self.sample_size / bins)
 
     @property
+    @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
     def mean(self) -> float:
         """Return the mean PIT bin centre (``0.5`` when unbiased).
 
@@ -213,6 +225,10 @@ class PitHistogram:
         return weighted / self.sample_size
 
 
+@_equation("EQ-INF-CHI2-GOF-001")
+@_equation("EQ-VAL-CAL-HIST-001")
+@_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def pit_histogram(u_values: Sequence[float], *, bins: int = 10) -> PitHistogram:
     """Bin PIT values and test them for uniformity.
 
@@ -279,6 +295,7 @@ class CoverageAtLevel:
     interval: ConfidenceInterval
 
     @property
+    @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
     def consistent(self) -> bool:
         """Return whether the nominal level lies inside the rate's interval.
 
@@ -289,6 +306,13 @@ class CoverageAtLevel:
         return self.interval.lower <= self.nominal <= self.interval.upper
 
 
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def _coverage(
     nominal: float,
     covered: int,
@@ -311,6 +335,11 @@ def _coverage(
     return CoverageAtLevel(nominal, covered, size, covered / size, interval)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _level(value: object) -> float:
     """Validate a nominal coverage strictly inside ``(0, 1)``.
 
@@ -324,6 +353,26 @@ def _level(value: object) -> float:
     return level
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-INF-CI-WILSON-001")
+@_equation("EQ-VAL-CAL-COV-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives limits for binary counts within each central interval. The "
+        "probability-integral transform is separately sourced."
+    ),
+)
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def pit_coverage(
     u_values: Sequence[float],
     levels: Sequence[float] = DEFAULT_LEVELS,
@@ -371,6 +420,24 @@ def pit_coverage(
     return tuple(reports)
 
 
+@_equation("EQ-VAL-CAL-COV-001")
+@_source(
+    "REF-CLOPPER-PEARSON-1934",
+    where="Section (1), pp. 406-407, Eqs. (4)-(5)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the exact binomial interval for the fraction of covered "
+        "observations. Prediction intervals themselves are supplied to the "
+        "function."
+    ),
+)
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def interval_coverage(
     lowers: Sequence[float],
     uppers: Sequence[float],
@@ -470,6 +537,7 @@ class ReliabilityDiagram:
     seed: int | None
 
     @property
+    @_source("REF-BROCKER-SMITH-2007", where=None, relation="background")
     def outside_bands(self) -> tuple[int, ...]:
         """Return indices of non-empty bins whose frequency leaves its band.
 
@@ -490,6 +558,9 @@ class ReliabilityDiagram:
         )
 
 
+@_equation("EQ-VAL-CAL-REL-001")
+@_source("REF-BROCKER-SMITH-2007", where=None, relation="background")
+@_source("REF-MURPHY-1973", where=None, relation="background")
 def reliability_diagram(
     probabilities: Sequence[float],
     outcomes: Sequence[object],
@@ -607,6 +678,20 @@ class SharpnessSummary:
     size: int
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_equation("EQ-VAL-CAL-SHARP-001")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports interpolation for central interval endpoints when the "
+        "forecast is an ensemble. The definition of forecast sharpness itself "
+        "comes from a different source."
+    ),
+)
 def sharpness_summary(
     forecasts: Sequence[Sequence[float] | QuantileFunction],
     levels: Sequence[float] = (0.5, 0.9),

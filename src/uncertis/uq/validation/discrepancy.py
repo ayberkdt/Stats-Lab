@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
@@ -24,6 +26,8 @@ class AdditiveGaussianDiscrepancy:
     description: str
     applicability_domain: str
 
+    @_equation("EQ-CAL-DISC-001")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate scale and require human-readable scientific scope.
 
@@ -50,6 +54,13 @@ class AdditiveGaussianDiscrepancy:
         )
 
     @property
+    @_equation("EQ-CAL-DISC-001")
+    @_source(
+        "REF-KENNEDY-OHAGAN-2001",
+        where="Section 4.2, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+    )
     def variance(self) -> float:
         """Return the discrepancy variance used by additive Gaussian predictors.
 

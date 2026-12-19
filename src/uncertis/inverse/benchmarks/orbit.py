@@ -71,6 +71,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -91,6 +93,11 @@ _GEOMETRIES = ("well_observed", "single_station_short_arc")
 _DEFAULT_BIASES = (0.01, -0.015, 0.02)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, name: str) -> float:
     """Validate a finite strictly positive real number.
 
@@ -104,6 +111,11 @@ def _positive(value: object, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real_sequence(values: object, name: str) -> tuple[float, ...]:
     """Return a tuple of finite reals from a (non-string) sequence.
 
@@ -165,6 +177,9 @@ class TwoBodyRangeModel:
         "times",
     )
 
+    @_equation("EQ-INV-APP-ORBIT-001")
+    @_equation("EQ-INV-ORBIT-001")
+    @_equation("EQ-INV-ORBIT-003")
     def __init__(
         self,
         times: Sequence[float],
@@ -235,6 +250,7 @@ class TwoBodyRangeModel:
         self._cache = None
 
     @property
+    @_equation("EQ-INV-ORBIT-004")
     def input_dimension(self) -> int:
         """Return ``n = 2 d`` (``+ 1`` with ``mu``, ``+`` stations with biases).
 
@@ -245,6 +261,7 @@ class TwoBodyRangeModel:
         return self._n
 
     @property
+    @_equation("EQ-INV-ORBIT-003")
     def output_dimension(self) -> int:
         """Return the number of ranges ``m = len(times) * len(stations)``.
 
@@ -255,6 +272,7 @@ class TwoBodyRangeModel:
         return len(self.times) * len(self.stations)
 
     @property
+    @_equation("EQ-INV-ORBIT-004")
     def counts(self) -> ModelCounts:
         """Return a snapshot of the evaluation counts.
 
@@ -265,6 +283,11 @@ class TwoBodyRangeModel:
         value, jvp, vjp = self._counts
         return ModelCounts(value=value, jvp=jvp, vjp=vjp, derivative_value=0)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check_x(self, x: Sequence[float]) -> tuple[Vector, float]:
         """Validate ``x`` and return it with the effective ``mu``.
 
@@ -278,6 +301,8 @@ class TwoBodyRangeModel:
         mu = point[2 * self._d] if self._estimate_mu else self.mu
         return point, mu
 
+    @_equation("EQ-INV-ORBIT-001")
+    @_equation("EQ-INV-ORBIT-002")
     def _rhs(
         self,
         aug: list[float],
@@ -326,6 +351,8 @@ class TwoBodyRangeModel:
             out.extend(vals)
         return out
 
+    @_equation("EQ-INV-ORBIT-002")
+    @_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
     def _step(
         self,
         aug: list[float],
@@ -358,6 +385,8 @@ class TwoBodyRangeModel:
             for a, p, q, s, t in zip(aug, k1, k2, k3, k4, strict=True)
         ]
 
+    @_equation("EQ-INV-ORBIT-001")
+    @_equation("EQ-INV-ORBIT-002")
     def _propagate(
         self, x: Vector, mu: float, with_sensitivity: bool
     ) -> tuple[list[list[float]], list[list[list[float]]]]:
@@ -389,6 +418,7 @@ class TwoBodyRangeModel:
                 )
         return states, sens
 
+    @_equation("EQ-INV-ORBIT-001")
     def states(self, x: Sequence[float]) -> tuple[Vector, ...]:
         """Return the propagated states ``(r, v)`` at the observation times.
 
@@ -411,6 +441,7 @@ class TwoBodyRangeModel:
         states, _ = self._propagate(point, mu, False)
         return tuple(tuple(s) for s in states)
 
+    @_equation("EQ-INV-ORBIT-002")
     def sensitivities(self, x: Sequence[float]) -> tuple[tuple[Vector, ...], ...]:
         """Return ``Z_i = d(r, v)(t_i) / d x`` for every observation time.
 
@@ -440,6 +471,7 @@ class TwoBodyRangeModel:
         _, sens = self._propagate(point, mu, True)
         return tuple(tuple(tuple(row) for row in z) for z in sens)
 
+    @_equation("EQ-INV-ORBIT-003")
     def _range_rows(
         self, state: Sequence[float], station: Sequence[float]
     ) -> tuple[float, list[float]]:
@@ -455,6 +487,7 @@ class TwoBodyRangeModel:
             raise ValueError("zero range: the orbit passes through a station")
         return rho, [c / rho for c in diff]
 
+    @_equation("EQ-INV-ORBIT-003")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the ranges ``rho_ij = ||r(t_i) - s_j||``.
 
@@ -486,6 +519,8 @@ class TwoBodyRangeModel:
             for j, station in enumerate(self.stations)
         )
 
+    @_equation("EQ-INV-ORBIT-002")
+    @_equation("EQ-INV-ORBIT-003")
     def _linearization(
         self, x: Vector, mu: float
     ) -> tuple[list[list[list[float]]], list[list[float]]]:
@@ -518,6 +553,8 @@ class TwoBodyRangeModel:
         self._cache = (key, sens, rows)
         return sens, rows
 
+    @_equation("EQ-INV-ORBIT-002")
+    @_equation("EQ-INV-ORBIT-003")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v`` from the position rows of the sensitivities.
 
@@ -560,6 +597,8 @@ class TwoBodyRangeModel:
                 out.append(value)
         return tuple(out)
 
+    @_equation("EQ-INV-ORBIT-002")
+    @_equation("EQ-INV-ORBIT-003")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w`` through the transposed sensitivities.
 
@@ -607,6 +646,7 @@ class TwoBodyRangeModel:
         )
         return dynamic + biases
 
+    @_equation("EQ-INV-ORBIT-001")
     def energy(self, state: Sequence[float], mu: float | None = None) -> float:
         """Return the specific orbital energy ``|v|^2 / 2 - mu / |r|``.
 
@@ -638,6 +678,7 @@ class TwoBodyRangeModel:
         return kinetic - gm / radius
 
 
+@_equation("EQ-INV-ORBIT-001")
 def _reference_orbit(dimension: int) -> Vector:
     """Return the truth initial state: a mildly eccentric prograde orbit.
 
@@ -655,6 +696,7 @@ def _reference_orbit(dimension: int) -> Vector:
     return (1.0, 0.0, 0.0, 0.0, speed * math.cos(0.3), speed * math.sin(0.3))
 
 
+@_equation("EQ-INV-ORBIT-003")
 def _geometry(
     dimension: int, geometry: str
 ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
@@ -681,6 +723,10 @@ def _geometry(
     return times, stations
 
 
+@_equation("EQ-INV-APP-ORBIT-001")
+@_equation("EQ-INV-ORBIT-005")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def orbit_determination_benchmark(
     *,
     dimension: int = 2,
@@ -820,6 +866,7 @@ CALIBRATION_SEEDS: tuple[int, ...] = tuple(range(2000, 2200))
 """Predeclared seeds of :func:`correlation_calibration_study` (200 replicates)."""
 
 
+@_equation("EQ-INV-APP-ORBIT-001")
 def _parameter_names(
     dimension: int, estimate_mu: bool, stations: int, biases: bool
 ) -> tuple[str, ...]:
@@ -838,6 +885,11 @@ def _parameter_names(
     return tuple(names)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _mat(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return an immutable matrix from nested sequences.
 
@@ -848,6 +900,7 @@ def _mat(rows: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-INV-ORBIT-003")
 def _jacobian_columns(model: TwoBodyRangeModel, x: Sequence[float]) -> list[Vector]:
     """Return the Jacobian columns assembled from unit-vector ``jvp`` calls.
 
@@ -861,6 +914,8 @@ def _jacobian_columns(model: TwoBodyRangeModel, x: Sequence[float]) -> list[Vect
     ]
 
 
+@_equation("EQ-INV-APP-ORBIT-001")
+@_equation("EQ-INV-ORBIT-005")
 def _design(
     dimension: int,
     geometry: str,
@@ -934,6 +989,8 @@ class BiasIdentifiability:
     parameter_sd: Vector
 
 
+@_equation("EQ-INV-APP-ORBIT-002")
+@_source("REF-TAPLEY-SCHUTZ-BORN-2004", where=None, relation="background")
 def station_bias_identifiability(
     *,
     dimension: int = 2,
@@ -1032,6 +1089,7 @@ def station_bias_identifiability(
     )
 
 
+@_equation("EQ-INV-APP-ORBIT-003")
 def _range_noise_matrix(
     times: Sequence[float],
     stations: int,
@@ -1060,6 +1118,7 @@ def _range_noise_matrix(
     return out
 
 
+@_equation("EQ-INV-APP-ORBIT-003")
 def range_noise_covariance(
     times: Sequence[float],
     stations: int,
@@ -1151,6 +1210,8 @@ class CorrelationCalibration:
     coverage_mcse: float
 
 
+@_equation("EQ-INV-APP-ORBIT-004")
+@_source("REF-TAPLEY-SCHUTZ-BORN-2004", where=None, relation="background")
 def correlation_calibration_study(
     *,
     dimension: int = 2,

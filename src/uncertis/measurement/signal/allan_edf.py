@@ -51,6 +51,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.spectral import allan_edf
 
@@ -105,6 +107,7 @@ class Sp1065Edf:
     formula: str
 
 
+@_equation("EQ-MEAS-SIG-026")
 def _check_alpha(alpha: int, allowed: tuple[int, ...]) -> int:
     """Return ``alpha`` after checking it against the allowed exponents.
 
@@ -127,6 +130,8 @@ def _check_alpha(alpha: int, allowed: tuple[int, ...]) -> int:
     return alpha
 
 
+@_equation("EQ-MEAS-SIG-026")
+@_source("REF-RILEY-2008", where="Table 7", relation="background")
 def _linear_edf(b: float, c: float, record_over_tau: float) -> float:
     """Return ``b (T / tau) - c`` after checking the ratio and the result.
 
@@ -158,6 +163,9 @@ def _linear_edf(b: float, c: float, record_over_tau: float) -> float:
     return edf
 
 
+@_equation("EQ-MEAS-SIG-013")
+@_equation("EQ-MEAS-SIG-026")
+@_source("REF-RILEY-2008", where=None, relation="background")
 def total_variance_edf(
     alpha: int,
     *,
@@ -210,6 +218,8 @@ def total_variance_edf(
     return _linear_edf(b, c, record_over_tau)
 
 
+@_equation("EQ-MEAS-SIG-027")
+@_source("REF-RILEY-2008", where="Table 8", relation="background")
 def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
     """Return the SP 1065 degrees of freedom of the modified total variance.
 
@@ -239,6 +249,10 @@ def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
     return _linear_edf(b, c, record_over_tau)
 
 
+@_equation("EQ-MEAS-SIG-013")
+@_equation("EQ-MEAS-SIG-026")
+@_equation("EQ-MEAS-SIG-027")
+@_source("REF-RILEY-2008", where=None, relation="background")
 def sp1065_edf(
     estimator: str,
     alpha: int,

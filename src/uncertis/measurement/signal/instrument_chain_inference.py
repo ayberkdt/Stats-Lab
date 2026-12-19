@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -73,6 +74,7 @@ __all__ = [
 _LOG_2PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-INST-020")
 def _positive(value: float, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -96,6 +98,7 @@ def _positive(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-INST-022")
 def _nonnegative(value: float, name: str) -> float:
     """Return ``value`` as a finite non-negative float.
 
@@ -119,6 +122,7 @@ def _nonnegative(value: float, name: str) -> float:
     return v
 
 
+@_equation("EQ-MEAS-INST-021")
 def _level(level: float) -> float:
     """Return a confidence level in ``(0, 1)``.
 
@@ -166,6 +170,7 @@ class LevelStatistics:
     free_means: bool
 
     @property
+    @_equation("EQ-MEAS-INST-020")
     def total(self) -> int:
         """Return the total number of readings.
 
@@ -179,6 +184,7 @@ class LevelStatistics:
         return sum(self.counts)
 
     @property
+    @_equation("EQ-MEAS-INST-020")
     def squares(self) -> tuple[float, ...]:
         """Return the squared levels ``z_i = x_i^2``.
 
@@ -192,6 +198,7 @@ class LevelStatistics:
         return tuple(x * x for x in self.levels)
 
 
+@_equation("EQ-MEAS-INST-020")
 def level_statistics(
     levels: Sequence[float],
     readings: Sequence[Sequence[float]],
@@ -240,6 +247,7 @@ def level_statistics(
     return LevelStatistics(xs, tuple(counts), tuple(msq), means is None)
 
 
+@_equation("EQ-MEAS-INST-020")
 def variance_log_likelihood(
     stats: LevelStatistics, offset: float, slope: float
 ) -> float:
@@ -267,6 +275,7 @@ def variance_log_likelihood(
     return -0.5 * total
 
 
+@_equation("EQ-MEAS-INST-020")
 def _information(
     stats: LevelStatistics, offset: float, slope: float
 ) -> tuple[float, float, float]:
@@ -293,6 +302,7 @@ def _information(
     return iaa, iab, ibb
 
 
+@_equation("EQ-MEAS-INST-020")
 def _score(stats: LevelStatistics, offset: float, slope: float) -> tuple[float, float]:
     """Return the score ``(d l / d a, d l / d b)``.
 
@@ -343,6 +353,7 @@ class HeteroscedasticFit:
     information: tuple[float, float, float]
     stats: LevelStatistics
 
+    @_equation("EQ-MEAS-INST-020")
     def variance(self, x: float) -> float:
         """Return the fitted variance at the level ``x``.
 
@@ -358,6 +369,7 @@ class HeteroscedasticFit:
         """
         return self.offset + self.slope * x * x
 
+    @_equation("EQ-MEAS-INST-021")
     def covariance(self) -> tuple[float, float, float]:
         """Return the inverse Fisher information ``(C_aa, C_ab, C_bb)``.
 
@@ -378,6 +390,7 @@ class HeteroscedasticFit:
         return ibb / det, -iab / det, iaa / det
 
 
+@_equation("EQ-MEAS-INST-020")
 def _interior_fit(stats: LevelStatistics) -> tuple[float, float] | None:
     """Return a stationary point of the log-likelihood with ``a, b > 0``.
 
@@ -432,6 +445,7 @@ def _interior_fit(stats: LevelStatistics) -> tuple[float, float] | None:
     return a, b
 
 
+@_equation("EQ-MEAS-INST-020")
 def fit_variance_function(stats: LevelStatistics) -> HeteroscedasticFit:
     """Fit ``v(x) = a + b x^2`` by maximum likelihood with ``a, b >= 0``.
 
@@ -509,6 +523,7 @@ class SlopeInterval:
     level: float
     method: str
 
+    @_equation("EQ-MEAS-INST-021")
     def contains(self, value: float) -> bool:
         """Return whether ``value`` lies in the closed interval.
 
@@ -525,6 +540,7 @@ class SlopeInterval:
         return self.lower <= value <= self.upper
 
 
+@_equation("EQ-MEAS-INST-021")
 def wald_interval(
     fit: HeteroscedasticFit, parameter: str = "slope", level: float = 0.95
 ) -> SlopeInterval:
@@ -557,6 +573,7 @@ def wald_interval(
     return SlopeInterval(theta - half, theta + half, lv, "wald")
 
 
+@_equation("EQ-MEAS-INST-021")
 def _profile_offset_log_likelihood(stats: LevelStatistics, slope: float) -> float:
     """Return ``max_{a >= 0} l(a, b)`` for a fixed slope.
 
@@ -619,6 +636,7 @@ def _profile_offset_log_likelihood(stats: LevelStatistics, slope: float) -> floa
     return best
 
 
+@_equation("EQ-MEAS-INST-021")
 def profile_slope_interval(
     fit: HeteroscedasticFit, level: float = 0.95
 ) -> SlopeInterval:
@@ -689,6 +707,7 @@ def profile_slope_interval(
     return SlopeInterval(lower, upper, lv, "profile")
 
 
+@_equation("EQ-MEAS-INST-020")
 def simulate_level_readings(
     levels: Sequence[float],
     counts: Sequence[int],
@@ -760,6 +779,7 @@ class SlopeCoverage:
     boundary: int
 
 
+@_equation("EQ-MEAS-INST-021")
 def slope_interval_coverage(
     levels: Sequence[float],
     counts: Sequence[int],
@@ -849,6 +869,7 @@ class StateProcess:
     tau: float | None = None
     mean: float = 0.0
 
+    @_equation("EQ-MEAS-INST-022")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -864,6 +885,7 @@ class StateProcess:
         if self.tau is not None:
             _positive(self.tau, "tau")
 
+    @_equation("EQ-MEAS-INST-022")
     def step(self, dt: float) -> tuple[float, float, float]:
         """Return ``(phi, offset, q)`` of one step of length ``dt``.
 
@@ -910,6 +932,7 @@ class AgingModel:
     rate: StateProcess
     noise_sd: float
 
+    @_equation("EQ-MEAS-INST-022")
     def __post_init__(self) -> None:
         """Validate the noise standard deviation.
 
@@ -927,6 +950,7 @@ Cov2 = tuple[float, float, float]
 """Symmetric ``2 x 2`` covariance ``(P_ss, P_sr, P_rr)``."""
 
 
+@_equation("EQ-MEAS-INST-022")
 def _time_update(
     model: AgingModel, mean: tuple[float, float], cov: Cov2, dt: float
 ) -> tuple[tuple[float, float], Cov2]:
@@ -983,6 +1007,7 @@ class AgingFilterResult:
     model: AgingModel
 
     @property
+    @_equation("EQ-MEAS-INST-023")
     def sensitivity(self) -> float:
         """Return the filtered sensitivity at the last reading.
 
@@ -996,6 +1021,7 @@ class AgingFilterResult:
         return self.means[-1][0]
 
     @property
+    @_equation("EQ-MEAS-INST-023")
     def sensitivity_sd(self) -> float:
         """Return the standard deviation of the last filtered sensitivity.
 
@@ -1009,6 +1035,7 @@ class AgingFilterResult:
         return math.sqrt(self.covariances[-1][0])
 
 
+@_equation("EQ-MEAS-INST-023")
 def aging_filter(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -1118,6 +1145,7 @@ class AgingPrediction:
     covariance: Cov2
 
 
+@_equation("EQ-MEAS-INST-023")
 def predict_aging(result: AgingFilterResult, time: float) -> AgingPrediction:
     """Propagate the last filtered state to a later time.
 
@@ -1144,6 +1172,7 @@ def predict_aging(result: AgingFilterResult, time: float) -> AgingPrediction:
     return AgingPrediction(t, mean[0], math.sqrt(cov[0]), mean[1], cov)
 
 
+@_equation("EQ-MEAS-INST-022")
 def simulate_aging_record(
     times: Sequence[float],
     inputs: Sequence[float],

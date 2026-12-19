@@ -42,6 +42,8 @@ from itertools import product
 from types import MappingProxyType
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_probability
 from uncertis.engineering.systems.bdd import BDD, MixedMoment
@@ -175,6 +177,7 @@ class CCFIntervalBounds:
     pbox: ProbabilityBox
     samples: int
 
+    @_equation("EQ-SYS-ECCF-004")
     def contains(self, unreliability: float) -> bool:
         """Return whether a value lies within the unreliability bounds.
 
@@ -191,6 +194,11 @@ class CCFIntervalBounds:
         return self.unreliability_lower <= unreliability <= self.unreliability_upper
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _label(key: ParameterKey) -> str:
     """Return the display label ``"<group>:<name>"`` of a parameter key.
 
@@ -201,6 +209,7 @@ def _label(key: ParameterKey) -> str:
     return f"{key[0]}:{key[1]}"
 
 
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def _parameter_names(group: CCFGroup) -> tuple[str, ...]:
     """Return the parameter names a group accepts.
 
@@ -218,6 +227,7 @@ def _parameter_names(group: CCFGroup) -> tuple[str, ...]:
     return ("total",)
 
 
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def _nominal_value(group: CCFGroup, name: str) -> float | None:
     """Return a parameter's nominal value (``None`` for ``"total"``).
 
@@ -235,6 +245,10 @@ def _nominal_value(group: CCFGroup, name: str) -> float | None:
     return group.alphas[int(name.split("_")[1]) - 1]
 
 
+@_equation("EQ-SYS-CCF-001")
+@_equation("EQ-SYS-CCF-002")
+@_equation("EQ-SYS-CCF-003")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def _with_values(group: CCFGroup, values: Mapping[str, float]) -> CCFGroup:
     """Return a copy of ``group`` with some parameters replaced.
 
@@ -271,6 +285,12 @@ def _with_values(group: CCFGroup, values: Mapping[str, float]) -> CCFGroup:
     return AlphaFactorGroup(group.components, tuple(alphas), group.testing)
 
 
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _law_of(value: object, *, name: str) -> object:
     """Validate an epistemic law supported on ``[0, 1]``.
 
@@ -300,6 +320,7 @@ def _law_of(value: object, *, name: str) -> object:
     return law
 
 
+@_equation("EQ-SYS-MOM-002")
 def _point_moment(value: float) -> MixedMoment:
     """Return ``(j, k) -> v^j (1 - v)^k`` for a point mass at ``v``.
 
@@ -320,6 +341,9 @@ def _point_moment(value: float) -> MixedMoment:
     return moment
 
 
+@_equation("EQ-SYS-MOM-002")
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _law_moment(law: object) -> MixedMoment:
     """Return ``(j, k) -> E[q^j (1 - q)^k]`` for a law on ``[0, 1]``.
 
@@ -381,6 +405,11 @@ def _law_moment(law: object) -> MixedMoment:
     return numeric
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _resolve_measure(value: object) -> Measure:
     """Validate a measure name.
 
@@ -398,6 +427,11 @@ def _resolve_measure(value: object) -> Measure:
     raise ValueError("measure must be 'reliability' or 'availability'")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(value: object) -> float:
     """Validate a finite non-negative time.
 
@@ -429,6 +463,8 @@ class _Evaluator:
 
     """
 
+    @_equation("EQ-SYS-CCF-005")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def __init__(self, system: SystemModel, t: float, measure: Measure) -> None:
         """Tabulate component probabilities and compile the full expansion.
 
@@ -486,6 +522,7 @@ class _Evaluator:
         self.full = expand_common_cause(system.base_structure.expression, stand_ins)
         self.structure = SystemStructure(self.full.expression)
 
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def parameter_keys(self) -> dict[ParameterKey, CCFGroup]:
         """Return every admissible parameter key with its group.
 
@@ -499,6 +536,7 @@ class _Evaluator:
             for name in _parameter_names(group)
         }
 
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
     def nominal(self, key: ParameterKey) -> float:
         """Return the nominal value of a parameter.
 
@@ -509,6 +547,16 @@ class _Evaluator:
         value = _nominal_value(self.groups[key[0]], key[1])
         return self.totals[key[0]] if value is None else value
 
+    @_equation("EQ-SYS-BDD-001")
+    @_equation("EQ-SYS-CCF-005")
+    @_equation("EQ-SYS-CCF-006")
+    @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+    @_source(
+        "REF-RAUZY-1993",
+        where="Sections 5.1–5.2, Theorem 14 and Fig. 7",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(
         self, values: Mapping[ParameterKey, float]
     ) -> tuple[float, float]:
@@ -557,6 +605,11 @@ class _Evaluator:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_keys(
     evaluator: _Evaluator, keys: Sequence[ParameterKey]
 ) -> dict[ParameterKey, CCFGroup]:
@@ -586,6 +639,7 @@ def _validate_keys(
 
 
 # ---------------------------------------------------------------- exact path
+@_equation("EQ-SYS-ECCF-001")
 def _exact_supported(evaluator: _Evaluator, keys: Sequence[ParameterKey]) -> bool:
     """Return whether the moments are polynomial in the uncertain parameters.
 
@@ -608,6 +662,9 @@ def _exact_supported(evaluator: _Evaluator, keys: Sequence[ParameterKey]) -> boo
 _Clause = tuple[ParameterKey, bool]
 
 
+@_equation("EQ-SYS-CCF-001")
+@_equation("EQ-SYS-CCF-002")
+@_equation("EQ-SYS-ECCF-001")
 def _event_factors(
     evaluator: _Evaluator,
     index: int,
@@ -662,6 +719,7 @@ Monomial = tuple[int, ...]
 Polynomial = dict[Monomial, float]
 
 
+@_equation("EQ-SYS-ECCF-001")
 def _add_into(target: Polynomial, source: Polynomial, scale: float = 1.0) -> None:
     """Add ``scale * source`` to ``target`` in place.
 
@@ -673,6 +731,7 @@ def _add_into(target: Polynomial, source: Polynomial, scale: float = 1.0) -> Non
         target[key] = target.get(key, 0.0) + scale * value
 
 
+@_equation("EQ-SYS-ECCF-001")
 def _multiply(left: Polynomial, right: Polynomial) -> Polynomial:
     """Return the product of two polynomials in the ``theta, 1 - theta`` basis.
 
@@ -688,6 +747,8 @@ def _multiply(left: Polynomial, right: Polynomial) -> Polynomial:
     return result
 
 
+@_equation("EQ-SYS-ECCF-001")
+@_equation("EQ-SYS-MOM-002")
 def _event_polynomials(
     constant: float, literals: Sequence[tuple[int, bool]], width: int
 ) -> tuple[Polynomial, Polynomial]:
@@ -728,6 +789,9 @@ def _event_polynomials(
     return survives, occurs
 
 
+@_equation("EQ-SYS-BDD-001")
+@_equation("EQ-SYS-ECCF-001")
+@_source("REF-RAUZY-1993", where=None, relation="background")
 def _reliability_polynomials(
     evaluator: _Evaluator, uncertain: Sequence[ParameterKey]
 ) -> tuple[Polynomial, Polynomial]:
@@ -772,6 +836,8 @@ def _reliability_polynomials(
     return works[root], fails[root]
 
 
+@_equation("EQ-SYS-ECCF-001")
+@_equation("EQ-SYS-MOM-002")
 def _expectation(polynomial: Polynomial, moments: Sequence[MixedMoment]) -> float:
     """Return ``E[poly(theta)]`` for independent parameters.
 
@@ -786,6 +852,8 @@ def _expectation(polynomial: Polynomial, moments: Sequence[MixedMoment]) -> floa
     )
 
 
+@_equation("EQ-SYS-ECCF-002")
+@_source("REF-SOBOL-1993", where=None, relation="background")
 def _conditional_second_moment(
     polynomial: Polynomial, moments: Sequence[MixedMoment], shared: set[int]
 ) -> float:
@@ -824,6 +892,9 @@ def _conditional_second_moment(
     return math.fsum(terms)
 
 
+@_equation("EQ-SYS-ECCF-001")
+@_equation("EQ-SYS-ECCF-002")
+@_source("REF-SOBOL-1993", where=None, relation="background")
 def _exact_analysis(
     evaluator: _Evaluator, uncertain: Mapping[ParameterKey, object]
 ) -> tuple[float, float, float, dict[str, float], float]:
@@ -878,6 +949,9 @@ def _exact_analysis(
 
 
 # ---------------------------------------------------------- Monte Carlo path
+@_equation("EQ-SYS-ECCF-003")
+@_source("REF-SALTELLI-2010", where=None, relation="background")
+@_source("REF-SOBOL-1993", where=None, relation="background")
 def _monte_carlo_analysis(
     evaluator: _Evaluator,
     uncertain: Mapping[ParameterKey, object],
@@ -959,6 +1033,22 @@ def _monte_carlo_analysis(
     return mean, complement, variance, error, first_order, explained(ccf)
 
 
+@_equation("EQ-SYS-ECCF-001")
+@_equation("EQ-SYS-ECCF-002")
+@_equation("EQ-SYS-ECCF-003")
+@_source("REF-APOSTOLAKIS-KAPLAN-1981", where=None, relation="background")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 2, Eq. (2); Section 3, Table 2(b), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-order explained variance and the corresponding "
+        "pick-freeze estimator. Centering, parameter group shares and analytic "
+        "CCF moments are local."
+    ),
+)
 def ccf_parameter_uncertainty(
     system: SystemModel,
     t: float,
@@ -1054,6 +1144,7 @@ def ccf_parameter_uncertainty(
 
 
 # ------------------------------------------------------------- interval path
+@_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
 def _interval_of(value: object, *, name: str) -> tuple[float, float]:
     """Validate an interval given as :class:`IntervalInput` or a pair.
 
@@ -1078,6 +1169,7 @@ def _interval_of(value: object, *, name: str) -> tuple[float, float]:
     return low, high
 
 
+@_equation("EQ-SYS-ECCF-004")
 def _direction(values: Sequence[float]) -> str:
     """Classify a sequence as increasing, decreasing, constant or neither.
 
@@ -1097,6 +1189,9 @@ def _direction(values: Sequence[float]) -> str:
     return "non-monotone"
 
 
+@_equation("EQ-SYS-ECCF-004")
+@_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
+@_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 def ccf_interval_bounds(
     system: SystemModel,
     t: float,
@@ -1242,6 +1337,7 @@ def ccf_interval_bounds(
     )
 
 
+@_equation("EQ-STAT-005")
 def _ecdf(sorted_values: Sequence[float], level: float) -> float:
     """Return the empirical CDF of sorted values at ``level``.
 

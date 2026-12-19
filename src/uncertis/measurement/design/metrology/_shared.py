@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 
+@_equation("EQ-MEAS-DES-008")
 def block(matrix: Matrix, rows: Sequence[int], cols: Sequence[int]) -> Matrix:
     """Return the submatrix with the given rows and columns.
 
@@ -18,6 +21,11 @@ def block(matrix: Matrix, rows: Sequence[int], cols: Sequence[int]) -> Matrix:
     return tuple(tuple(matrix[i][j] for j in cols) for i in rows)
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def count(value: int, name: str, *, minimum: int) -> int:
     """Return an integer count of at least ``minimum``.
 
@@ -31,6 +39,11 @@ def count(value: int, name: str, *, minimum: int) -> int:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def point(value: object) -> Vector:
     """Normalize a scalar or a sequence into a design-point vector.
 

@@ -79,6 +79,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core._dense import unit_vector as _unit
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -147,6 +149,11 @@ _QUADRATURE_HALF_WIDTH = 8.0
 _DENSE_LIMIT = 2000
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real(value: object, name: str, *, positive: bool = False) -> float:
     """Return ``value`` as a finite real, positive if requested.
 
@@ -169,6 +176,11 @@ def _real(value: object, name: str, *, positive: bool = False) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _fmt(value: float) -> str:
     """Return a stable six-significant-digit text of a float.
 
@@ -184,6 +196,11 @@ def _fmt(value: float) -> str:
     return f"{value:.6g}"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _fmt_vector(values: Sequence[float], limit: int = 4) -> str:
     """Return a bracketed text of the first ``limit`` entries.
 
@@ -197,6 +214,11 @@ def _fmt_vector(values: Sequence[float], limit: int = 4) -> str:
     return f"[{shown}{suffix}]"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _spread_indices(size: int, count: int) -> tuple[int, ...]:
     """Return up to ``count`` distinct indices spread over ``range(size)``.
 
@@ -211,6 +233,13 @@ def _spread_indices(size: int, count: int) -> tuple[int, ...]:
     return tuple(sorted({round(i * (size - 1) / (k - 1)) for i in range(k)}))
 
 
+@_equation("EQ-WF-INVSTUDY-003")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 3.2 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def _series_ess(samples: Sequence[Vector], index: int) -> float:
     """Return the split ESS of coordinate ``index`` of one chain.
 
@@ -286,6 +315,7 @@ class InverseStageRecord:
     result: Any = field(repr=False, compare=False)
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def work(self) -> int:
         """Return ``value + jvp + vjp`` of the stage.
 
@@ -509,6 +539,7 @@ class _LinearForward:
 
     __slots__ = ("_operator",)
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def __init__(self, operator: LinearOperator) -> None:
         """Store the operator.
 
@@ -522,6 +553,7 @@ class _LinearForward:
         self._operator = operator
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def input_dimension(self) -> int:
         """Return ``n``.
 
@@ -532,6 +564,7 @@ class _LinearForward:
         return self._operator.shape[1]
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def output_dimension(self) -> int:
         """Return ``m``.
 
@@ -541,6 +574,7 @@ class _LinearForward:
         """
         return self._operator.shape[0]
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def value(self, x: Sequence[float]) -> Vector:
         """Return ``A x``.
 
@@ -550,6 +584,7 @@ class _LinearForward:
         """
         return tuple(self._operator.matvec(x))
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``A v``.
 
@@ -559,6 +594,7 @@ class _LinearForward:
         """
         return tuple(self._operator.matvec(v))
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``A' w``.
 
@@ -604,6 +640,7 @@ class InverseStudy:
 
     """
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def __init__(
         self,
         problem: object,
@@ -700,6 +737,7 @@ class InverseStudy:
 
     # ----- basic accessors -------------------------------------------------
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def seed(self) -> int:
         """Return the integer seed of the root stream.
 
@@ -710,6 +748,7 @@ class InverseStudy:
         return self._root.seed
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def problem(self) -> NonlinearBayesProblem:
         """Return the Bayesian problem all stages share.
 
@@ -723,6 +762,7 @@ class InverseStudy:
         return self._bayes
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def records(self) -> tuple[InverseStageRecord, ...]:
         """Return all stage records in execution order.
 
@@ -733,6 +773,7 @@ class InverseStudy:
         return tuple(self._records)
 
     @property
+    @_equation("EQ-WF-INVSTUDY-002")
     def evaluations(self) -> EvaluationCounts:
         """Return the model work summed over all recorded stages.
 
@@ -746,6 +787,7 @@ class InverseStudy:
             sum(r.evaluations.vjp for r in self._records),
         )
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def latest(self, stage: str) -> InverseStageRecord:
         """Return the most recent record of ``stage``.
 
@@ -768,6 +810,7 @@ class InverseStudy:
         raise ValueError(f"no {stage!r} stage has been run")
 
     # ----- stage plumbing --------------------------------------------------
+    @_equation("EQ-WF-INVSTUDY-002")
     def _snapshot(self) -> EvaluationCounts:
         """Return the current model-work counters.
 
@@ -780,6 +823,7 @@ class InverseStudy:
             return EvaluationCounts(counts.forward, 0, counts.transpose)
         return self._bayes.counts
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def _begin(self, name: str) -> _Start:
         """Open a stage: take its child stream, counters and clock.
 
@@ -797,6 +841,7 @@ class InverseStudy:
             time.perf_counter(),
         )
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def _finish(
         self,
         start: _Start,
@@ -830,6 +875,7 @@ class InverseStudy:
         self._records.append(record)
         return record
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def _coordinate_table(
         self, title: str, columns: Mapping[str, Sequence[float]]
     ) -> ReportTable:
@@ -847,6 +893,7 @@ class InverseStudy:
         suffix = "" if n <= _SHOWN else f" (first {_SHOWN} of {n})"
         return ReportTable(title + suffix, ("i", *columns.keys()), rows)
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def _require_linear(self, stage: str) -> None:
         """Raise unless the study is linear.
 
@@ -857,6 +904,8 @@ class InverseStudy:
         if self.kind != "linear":
             raise ValueError(f"{stage}() needs a linear problem")
 
+    @_equation("EQ-INV-LG-001")
+    @_equation("EQ-WF-INVSTUDY-004")
     def _exact_posterior(self) -> GaussianLinearPosterior:
         """Return (and cache) the exact linear-Gaussian posterior.
 
@@ -880,6 +929,7 @@ class InverseStudy:
             )
         return self._exact
 
+    @_equation("EQ-WF-INVSTUDY-001")
     def _linearization(self) -> tuple[Vector, str]:
         """Return the whitened linearization point and its name.
 
@@ -894,6 +944,9 @@ class InverseStudy:
         return (0.0,) * self._bayes.dimension, "prior mean"
 
     # ----- spectrum --------------------------------------------------------
+    @_equation("EQ-WF-INVSTUDY-001")
+    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+    @_source("REF-HANSEN-2008", where=None, relation="background")
     def spectrum(
         self, *, threshold: float = 1.0, max_dimension: int = 400
     ) -> InverseStageRecord:
@@ -1014,6 +1067,10 @@ class InverseStudy:
         )
 
     # ----- regularization --------------------------------------------------
+    @_equation("EQ-INV-SEL-001")
+    @_equation("EQ-INV-SEL-002")
+    @_source("REF-HANSEN-2008", where="Chapter 2", relation="background")
+    @_source("REF-MOROZOV-1966", where=None, relation="background")
     def regularize(
         self,
         *,
@@ -1132,6 +1189,8 @@ class InverseStudy:
         )
 
     # ----- MAP and Laplace -------------------------------------------------
+    @_equation("EQ-INV-LAPX-002")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
     def map(
         self,
         *,
@@ -1202,6 +1261,10 @@ class InverseStudy:
             warnings=warnings,
         )
 
+    @_equation("EQ-INV-LAPX-003")
+    @_equation("EQ-INV-LAPX-004")
+    @_equation("EQ-INV-LAPX-005")
+    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
     def laplace(
         self,
         *,
@@ -1329,6 +1392,11 @@ class InverseStudy:
         )
 
     # ----- sampling --------------------------------------------------------
+    @_equation("EQ-INV-LAPX-009")
+    @_equation("EQ-INV-LAPX-010")
+    @_equation("EQ-WF-INVSTUDY-003")
+    @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+    @_source("REF-GEYER-1992", where=None, relation="background")
     def sample(
         self,
         method: str = "dili",
@@ -1607,6 +1675,11 @@ class InverseStudy:
         )
 
     # ----- resolution ------------------------------------------------------
+    @_equation("EQ-INV-LIS-014")
+    @_equation("EQ-INV-LIS-017")
+    @_equation("EQ-INV-LIS-018")
+    @_equation("EQ-INV-LIS-019")
+    @_source("REF-TARANTOLA-2005", where=None, relation="background")
     def resolution(
         self,
         *,
@@ -1763,6 +1836,9 @@ class InverseStudy:
         )
 
     # ----- comparison ------------------------------------------------------
+    @_equation("EQ-INV-SMP-004")
+    @_equation("EQ-INV-SMP-005")
+    @_equation("EQ-WF-INVSTUDY-005")
     def _quadrature_reference(
         self,
         bounds: Sequence[tuple[float, float]] | None,
@@ -1830,6 +1906,10 @@ class InverseStudy:
         self._quadrature[key] = built
         return built
 
+    @_equation("EQ-INV-SMP-006")
+    @_equation("EQ-WF-INVSTUDY-004")
+    @_equation("EQ-WF-INVSTUDY-005")
+    @_source("REF-VEHTARI-ETAL-2021", where=None, relation="background")
     def compare(
         self,
         reference: object = "auto",
@@ -2063,6 +2143,7 @@ class InverseStudy:
             warnings=warnings,
         )
 
+    @_equation("EQ-WF-INVSTUDY-004")
     def _user_moments(self, reference: object) -> tuple[Vector, Vector]:
         """Return validated user moments ``(mean, variance)``.
 
@@ -2094,6 +2175,7 @@ class InverseStudy:
         return mean, variance
 
     # ----- report ----------------------------------------------------------
+    @_equation("EQ-WF-INVSTUDY-002")
     def _noise_text(self) -> str:
         """Return a one-line description of the noise model.
 
@@ -2111,6 +2193,7 @@ class InverseStudy:
             f"log det Gamma = {_fmt(noise.log_det())}"
         )
 
+    @_equation("EQ-WF-INVSTUDY-002")
     def _prior_text(self) -> str:
         """Return a one-line description of the Gaussian prior.
 
@@ -2133,6 +2216,8 @@ class InverseStudy:
             f"{_fmt_vector(mean, 3)}"
         )
 
+    @_equation("EQ-WF-INVSTUDY-002")
+    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
     def _caveats(self) -> list[str]:
         """Return the caveats that apply to the stages that ran.
 
@@ -2192,6 +2277,8 @@ class InverseStudy:
             )
         return sorted(set(notes), key=notes.index)
 
+    @_equation("EQ-WF-INVSTUDY-002")
+    @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
     def report(self, *, include_timings: bool = False) -> str:
         """Return the Markdown report of every stage that ran.
 

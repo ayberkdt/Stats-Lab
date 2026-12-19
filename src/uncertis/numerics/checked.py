@@ -28,6 +28,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.evidence import NumericalEvidence, PrecisionStep
 from uncertis.numerics.linalg.dense import (
@@ -53,6 +55,7 @@ _SCOPE_LINEAR = (
 )
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _require_mode(mode: object) -> str:
     """Return ``mode`` if it is one of :data:`MODES`.
 
@@ -75,6 +78,7 @@ def _require_mode(mode: object) -> str:
     return str(mode)
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _require_tolerance(tolerance: object) -> float | None:
     """Return a positive finite tolerance, or ``None``.
 
@@ -102,6 +106,7 @@ def _require_tolerance(tolerance: object) -> float | None:
     return value
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _require_count(value: object, name: str, minimum: int) -> int:
     """Return an integer count of at least ``minimum``.
 
@@ -125,6 +130,7 @@ def _require_count(value: object, name: str, minimum: int) -> int:
     return value
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 2", relation="background")
 def _fraction_up(value: Fraction) -> float:
     """Return the smallest double that is at least ``value``.
 
@@ -153,6 +159,7 @@ def _fraction_up(value: Fraction) -> float:
     return result
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 2", relation="background")
 def _fraction_float(value: Fraction) -> float:
     """Return ``value`` rounded to the nearest double.
 
@@ -201,6 +208,7 @@ class CheckedLinearSolve:
     evidence: NumericalEvidence
 
 
+@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
 def _dyadic_vector(values: Sequence[float]) -> tuple[list[int], int]:
     """Return integers ``n_i`` and a shift ``s`` with ``values[i] = n_i / 2**s``.
 
@@ -219,6 +227,7 @@ def _dyadic_vector(values: Sequence[float]) -> tuple[list[int], int]:
     return [num << (shift - (den.bit_length() - 1)) for num, den in ratios], shift
 
 
+@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
 def _dyadic_matrix(rows: Matrix) -> tuple[list[list[int]], int]:
     """Return an integer matrix and a shift with ``rows = integers / 2**shift``.
 
@@ -237,6 +246,7 @@ def _dyadic_matrix(rows: Matrix) -> tuple[list[list[int]], int]:
     return [flat[i * width : (i + 1) * width] for i in range(len(rows))], shift
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 12", relation="background")
 def _exact_residual(
     a_int: list[list[int]], a_shift: int, x: Vector, b_int: list[int], b_shift: int
 ) -> tuple[list[int], int]:
@@ -267,6 +277,12 @@ def _exact_residual(
     return out, shift
 
 
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _max_abs(ints: Sequence[int], shift: int) -> Fraction:
     """Return ``max |n_i| / 2**shift`` exactly.
 
@@ -284,6 +300,7 @@ def _max_abs(ints: Sequence[int], shift: int) -> Fraction:
     return Fraction(max(abs(n) for n in ints), 1 << shift)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.2", relation="background")
 def _float_norm(values: Sequence[float]) -> float:
     """Return the infinity norm of a float vector.
 
@@ -300,6 +317,7 @@ def _float_norm(values: Sequence[float]) -> float:
     return max(abs(v) for v in values)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.3", relation="background")
 def _float_matrix_norm(rows: Sequence[Sequence[float]]) -> float:
     """Return the infinity norm (largest absolute row sum) of a float matrix.
 
@@ -316,6 +334,8 @@ def _float_matrix_norm(rows: Sequence[Sequence[float]]) -> float:
     return max(math.fsum(abs(v) for v in row) for row in rows)
 
 
+@_equation("EQ-LINALG-FACT-001")
+@_source("REF-HIGHAM-2002", where="Chapter 7", relation="background")
 def _scaled_residual_exact(
     r_norm: Fraction, a_norm: Fraction, x: Vector, b: Vector
 ) -> float:
@@ -341,6 +361,7 @@ def _scaled_residual_exact(
     return _fraction_float(r_norm / denominator)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 3", relation="background")
 def _check_linear_inputs(
     matrix: object, right_hand_side: object
 ) -> tuple[Matrix, Vector]:
@@ -368,6 +389,8 @@ def _check_linear_inputs(
     return a, b
 
 
+@_equation("EQ-LINALG-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _lu_or_refuse(a: Matrix, b: Vector) -> Vector:
     """Solve by the library LU, naming ``mode="reference"`` when it refuses.
 
@@ -395,6 +418,19 @@ def _lu_or_refuse(a: Matrix, b: Vector) -> Vector:
         ) from error
 
 
+@_equation("EQ-LINALG-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 3.5, pp. 137-143",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives residual-based accuracy estimation and refinement. The numerical "
+        "certificate and acceptance test need their own justification."
+    ),
+)
+@_source("REF-HIGHAM-2002", where="Chapters 7 and 12", relation="background")
+@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
 def solve_linear_checked(
     matrix: Sequence[Sequence[float]],
     right_hand_side: Sequence[float],
@@ -487,6 +523,8 @@ def solve_linear_checked(
     return _linear_checked(a, b, tol, refinements)
 
 
+@_equation("EQ-LINALG-FACT-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _linear_standard(a: Matrix, b: Vector, tol: float | None) -> CheckedLinearSolve:
     """Run ``standard`` mode: the library solve and its float residual only.
 
@@ -537,6 +575,12 @@ def _linear_standard(a: Matrix, b: Vector, tol: float | None) -> CheckedLinearSo
     return CheckedLinearSolve(x, None, evidence)
 
 
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _bound_meets(bound: float, tol: float | None, scale: float) -> bool:
     """Return whether ``bound <= tol * scale`` in floats and in exact arithmetic.
 
@@ -558,6 +602,8 @@ def _bound_meets(bound: float, tol: float | None, scale: float) -> bool:
     return bound <= tol * scale and Fraction(bound) <= Fraction(tol) * Fraction(scale)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.5", relation="background")
+@_source("REF-HIGHAM-2002", where="Chapters 7 and 12", relation="background")
 def _linear_checked(
     a: Matrix, b: Vector, tol: float | None, max_refinements: int
 ) -> CheckedLinearSolve:
@@ -757,6 +803,13 @@ def _linear_checked(
     return CheckedLinearSolve(x, bound, evidence)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.2", relation="background")
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _bareiss_solve(a_int: list[list[int]], rhs: list[int]) -> list[Fraction]:
     """Solve the integer system ``A x = rhs`` exactly by fraction-free elimination.
 
@@ -803,6 +856,13 @@ def _bareiss_solve(a_int: list[list[int]], rhs: list[int]) -> list[Fraction]:
     return solution
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.2", relation="background")
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where="Python 3.12 fractions: fractions.Fraction",
+    review="locator_checked",
+    relation="background",
+)
 def _linear_reference(a: Matrix, b: Vector, tol: float | None) -> CheckedLinearSolve:
     """Run ``reference`` mode: the exact solution rounded to doubles.
 

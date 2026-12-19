@@ -41,6 +41,8 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics import Dual, ReverseVariable, admath
@@ -51,6 +53,7 @@ ENUMERATION_LIMIT = 4096
 """Largest number of configurations enumerated jointly in one scope."""
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def primal(value: Any) -> float:
     """Return the float value under nested duals and reverse-mode variables.
 
@@ -63,6 +66,12 @@ def primal(value: Any) -> float:
     return float(value)
 
 
+@_equation("EQ-PPL-ENUM-001")
+@_source(
+    "REF-STAN-USERS-GUIDE-2-36",
+    where='Section "The benefits of marginalization"',
+    relation="background",
+)
 def log_sum_exp(values: Sequence[Any]) -> Any:
     """Return ``log sum_i exp(v_i)`` with a float shift (dual-transparent).
 
@@ -84,6 +93,7 @@ def log_sum_exp(values: Sequence[Any]) -> Any:
     return shift + admath.log(admath.fsum(admath.exp(v - shift) for v, _ in finite))
 
 
+@_equation("EQ-PPL-ENUM-001")
 def _limit_message(site: str, count: int) -> str:
     """Return the error message for a joint support that is too large.
 
@@ -97,6 +107,12 @@ def _limit_message(site: str, count: int) -> str:
     )
 
 
+@_equation("EQ-PPL-ENUM-003")
+@_source(
+    "REF-STAN-USERS-GUIDE-2-36",
+    where='Chapter "Latent Discrete Parameters"',
+    relation="background",
+)
 def product_support(
     element_values: Sequence[tuple[Any, ...]], site: str
 ) -> tuple[tuple[Any, ...], ...]:
@@ -127,6 +143,12 @@ def product_support(
     return tuple(itertools.product(*element_values))
 
 
+@_equation("EQ-DIST-MULT-001")
+@_source(
+    "REF-JOHNSON-KOTZ-BALAKRISHNAN-1997",
+    where="Chapter 35",
+    relation="background",
+)
 def multinomial_support(
     trials: int, categories: int, site: str
 ) -> tuple[tuple[int, ...], ...]:
@@ -165,6 +187,7 @@ def multinomial_support(
     return tuple((*counts, trials - sum(counts)) for counts in vectors)
 
 
+@_source("REF-STAN-USERS-GUIDE-2-36", where=None, relation="background")
 def finite_support_values(support: object, site: str) -> tuple[Any, ...] | None:
     """Return the enumerable values of a discrete support, or ``None``.
 
@@ -237,6 +260,8 @@ class TruncatedDiscrete:
     upper: int
     _log_masses: tuple[float, ...] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-PPL-ENUM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 1.3", relation="background")
     def __post_init__(self) -> None:
         """Validate the bounds and tabulate the renormalized log masses.
 
@@ -255,6 +280,7 @@ class TruncatedDiscrete:
         object.__setattr__(self, "_log_masses", tuple(v - total for v in logs))
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 1.3", relation="background")
     def support(self) -> IntegerSupport:
         """Return ``{lower, ..., upper}``.
 
@@ -264,6 +290,7 @@ class TruncatedDiscrete:
         """
         return IntegerSupport(self.lower, self.upper)
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 1.3", relation="background")
     def log_pmf(self, k: int) -> float:
         """Return ``log p_T(k)`` (``-inf`` outside the range).
 
@@ -277,6 +304,7 @@ class TruncatedDiscrete:
             return -math.inf
         return self._log_masses[k - self.lower]
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 1.3", relation="background")
     def pmf(self, k: int) -> float:
         """Return ``p_T(k)``.
 
@@ -286,6 +314,7 @@ class TruncatedDiscrete:
         """
         return math.exp(self.log_pmf(k))
 
+    @_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:
@@ -301,6 +330,7 @@ class TruncatedDiscrete:
         return tuple(self.lower + _categorical(masses, generator) for _ in range(count))
 
 
+@_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
 def _categorical(weights: Sequence[float], generator: random.Random) -> int:
     """Return an index drawn with probabilities proportional to ``weights``.
 
@@ -318,6 +348,15 @@ def _categorical(weights: Sequence[float], generator: random.Random) -> int:
     return max(i for i, w in enumerate(weights) if w > 0.0)
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_source(
+    "REF-STAN-USERS-GUIDE-2-36",
+    where=(
+        'Sections "Posterior distribution of the discrete change point" and '
+        '"The mathematics of recovering marginalized parameters"'
+    ),
+    relation="background",
+)
 def normalized(log_weights: Sequence[float]) -> tuple[float, ...]:
     """Return ``exp(w_i - logsumexp(w))`` for float log-weights.
 
@@ -359,6 +398,7 @@ class LocalEnumeration:
     assignment: tuple[int, ...] | None = None
     position: int = 0
 
+    @_equation("EQ-PPL-ENUM-001")
     def index_for(self, name: str, values: tuple[Any, ...]) -> int:
         """Return the support index of the next discrete site of the pass.
 
@@ -459,6 +499,9 @@ Group = EnumerationGroup | MarkovGroup
 """An enumeration record: a plate iteration or a Markov chain."""
 
 
+@_equation("EQ-PPL-MARKOV-001")
+@_source("REF-BAUM-ETAL-1970", where=None, relation="background")
+@_source("REF-RABINER-1989", where=None, relation="background")
 def forward_log(
     initial: Sequence[Any], transitions: Sequence[Sequence[Sequence[Any]]]
 ) -> list[list[Any]]:
@@ -496,6 +539,8 @@ def forward_log(
     return alphas
 
 
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-RABINER-1989", where=None, relation="background")
 def backward_log(
     transitions: Sequence[Sequence[Sequence[float]]], last: int
 ) -> list[list[float]]:
@@ -531,6 +576,9 @@ def backward_log(
     return betas
 
 
+@_equation("EQ-PPL-MARKOV-003")
+@_source("REF-RABINER-1989", where=None, relation="background")
+@_source("REF-VITERBI-1967", where=None, relation="background")
 def viterbi(
     initial: Sequence[float], transitions: Sequence[Sequence[Sequence[float]]]
 ) -> tuple[float, tuple[int, ...]]:
@@ -574,6 +622,8 @@ def viterbi(
     return score, tuple(reversed(path))
 
 
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-RABINER-1989", where=None, relation="background")
 def _chain_tables(
     group: MarkovGroup,
 ) -> tuple[list[list[float]], list[list[float]], float]:
@@ -594,6 +644,7 @@ def _chain_tables(
     return alphas, betas, total
 
 
+@_equation("EQ-PPL-MARKOV-002")
 def _step_values(
     group: MarkovGroup, step: int, state: int, values: dict[str, Any]
 ) -> None:
@@ -608,6 +659,7 @@ def _step_values(
         values[name] = group.supports[step][position][configuration[position]]
 
 
+@_equation("EQ-PPL-MARKOV-001")
 def _pair_children(
     group: MarkovGroup, step: int, previous: int, state: int
 ) -> tuple[Group, ...]:
@@ -623,6 +675,8 @@ def _pair_children(
     return group.children[step][previous * width + state]
 
 
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-RABINER-1989", where=None, relation="background")
 def _accumulate_chain(
     group: MarkovGroup,
     weight: float,
@@ -667,6 +721,8 @@ def _accumulate_chain(
                     _accumulate_groups(nested, weight * probability, result, absence)
 
 
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-CHIB-1996", where=None, relation="background")
 def _draw_chain(
     group: MarkovGroup,
     generator: random.Random,
@@ -772,6 +828,11 @@ class DiscreteDraws:
     absence: dict[str, tuple[float, ...]] = field(default_factory=dict)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return the discrete site names in execution order.
 
@@ -781,6 +842,15 @@ class DiscreteDraws:
         """
         return tuple(self.supports)
 
+    @_equation("EQ-PPL-ENUM-002")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where=(
+            'Sections "Posterior distribution of the discrete change point" '
+            'and "The mathematics of recovering marginalized parameters"'
+        ),
+        relation="background",
+    )
     def marginal(self, name: str) -> tuple[float, ...]:
         """Return the posterior probability of each support value of a site.
 
@@ -803,6 +873,9 @@ class DiscreteDraws:
         )
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_equation("EQ-PPL-LOCAL-001")
+@_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
 def _accumulate_groups(
     groups: Sequence[Group],
     weight: float,
@@ -838,6 +911,8 @@ def _accumulate_groups(
                 _accumulate_groups(branch, weight * probability, result, absence)
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_equation("EQ-PPL-LOCAL-001")
 def _site_probabilities(
     conditional: DiscreteConditional, global_weights: Sequence[float]
 ) -> tuple[dict[str, list[float]], dict[str, float]]:
@@ -869,6 +944,9 @@ def _site_probabilities(
     return result, absence
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
 def _draw_groups(
     groups: Sequence[Group],
     generator: random.Random,
@@ -902,6 +980,7 @@ def _draw_groups(
             _draw_groups(group.children[chosen], generator, values, supports, absent)
 
 
+@_equation("EQ-PPL-ENUM-004")
 def _nested_groups(group: Group) -> Iterator[Group]:
     """Yield the groups nested directly in a group (every branch or pair).
 
@@ -918,6 +997,7 @@ def _nested_groups(group: Group) -> Iterator[Group]:
         yield from branch
 
 
+@_equation("EQ-PPL-ENUM-002")
 def _group_support(conditional: DiscreteConditional, name: str) -> tuple[Any, ...]:
     """Return the support of a local site from the enumeration tree.
 
@@ -941,6 +1021,18 @@ def _group_support(conditional: DiscreteConditional, name: str) -> tuple[Any, ..
     raise KeyError(name)
 
 
+@_equation("EQ-PPL-ENUM-002")
+@_equation("EQ-PPL-MARKOV-002")
+@_source("REF-CHIB-1996", where=None, relation="background")
+@_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-STAN-USERS-GUIDE-2-36",
+    where=(
+        'Sections "Posterior distribution of the discrete change point" and '
+        '"The mathematics of recovering marginalized parameters"'
+    ),
+    relation="background",
+)
 def recover_discrete(
     conditionals: Iterable[DiscreteConditional],
     seed: int | RandomStream | None,
@@ -1025,6 +1117,7 @@ def recover_discrete(
     )
 
 
+@_equation("EQ-PPL-MARKOV-003")
 def _best_groups(groups: Sequence[Group]) -> tuple[float, dict[str, Any]]:
     """Return the max-product gain and the best values of a list of groups.
 
@@ -1045,6 +1138,8 @@ def _best_groups(groups: Sequence[Group]) -> tuple[float, dict[str, Any]]:
     return gain, values
 
 
+@_equation("EQ-PPL-MARKOV-003")
+@_source("REF-VITERBI-1967", where=None, relation="background")
 def _best_group(group: Group) -> tuple[float, dict[str, Any]]:
     """Return the max-product gain and the best values of one group.
 
@@ -1097,6 +1192,9 @@ def _best_group(group: Group) -> tuple[float, dict[str, Any]]:
     return scores[best] - log_sum_exp(list(group.log_weights)), values
 
 
+@_equation("EQ-PPL-MARKOV-003")
+@_source("REF-RABINER-1989", where=None, relation="background")
+@_source("REF-VITERBI-1967", where=None, relation="background")
 def most_probable(conditional: DiscreteConditional) -> dict[str, Any]:
     """Return the jointly most probable values of every discrete site.
 

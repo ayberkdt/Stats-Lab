@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_finite_real
 
 
+@_equation("EQ-AERO-MMOD-001")
 def integer(value: object, *, name: str, minimum: int) -> int:
     """Return an integer at least ``minimum`` (``bool`` rejected).
 
@@ -19,6 +21,7 @@ def integer(value: object, *, name: str, minimum: int) -> int:
     return int(value)
 
 
+@_equation("EQ-AERO-DECAY-001")
 def real(value: object, *, name: str) -> float:
     """Return a finite real number (``bool`` rejected).
 

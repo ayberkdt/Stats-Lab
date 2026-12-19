@@ -68,6 +68,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration_separate_covariance import (
     SeparateCovarianceFit,
@@ -125,6 +126,7 @@ class SeparateCovarianceBootstrap:
     replicates: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-CAL-115")
 def _check_n_boot(n_boot: object) -> int:
     """Return ``B`` after checking it is an integer of at least 50.
 
@@ -149,6 +151,7 @@ def _check_n_boot(n_boot: object) -> int:
     return n_boot
 
 
+@_equation("EQ-MEAS-CAL-115")
 def _bootstrap_thetas(
     fit: SeparateCovarianceFit,
     xs: Matrix,
@@ -196,6 +199,7 @@ def _bootstrap_thetas(
     return out
 
 
+@_equation("EQ-MEAS-CAL-115")
 def _moments(thetas: Sequence[Vector]) -> tuple[Vector, Matrix, Vector]:
     """Return the mean, covariance and relative variance error of draws.
 
@@ -229,6 +233,8 @@ def _moments(thetas: Sequence[Vector]) -> tuple[Vector, Matrix, Vector]:
     return mean, cov, tuple(rel)
 
 
+@_equation("EQ-MEAS-CAL-111")
+@_equation("EQ-MEAS-CAL-115")
 def separate_covariance_bootstrap(
     x: Sequence[object],
     readings: Sequence[Sequence[object]],
@@ -320,6 +326,7 @@ class SeparateBootstrapCoverageStudy:
     replicates: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-CAL-116")
 def _wald(theta: Vector, truth: Vector, cov: Matrix, radius: float) -> bool:
     """Return whether the Wald region of ``cov`` contains the truth.
 
@@ -344,6 +351,7 @@ def _wald(theta: Vector, truth: Vector, cov: Matrix, radius: float) -> bool:
     return math.fsum(a * c for a, c in zip(d, pd, strict=True)) <= radius
 
 
+@_equation("EQ-MEAS-CAL-116")
 def separate_bootstrap_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

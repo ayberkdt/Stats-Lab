@@ -51,6 +51,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import deming_slope, ols_line
 from uncertis.measurement.calibration.calibration_nonlinear import (
@@ -60,6 +62,7 @@ from uncertis.measurement.calibration.calibration_nonlinear import (
 # ---------------------------------------------------------------- helpers
 
 
+@_equation("EQ-MEAS-CAL-024")
 def _reals(values: Sequence[float], name: str) -> tuple[float, ...]:
     """Return a tuple of finite reals.
 
@@ -80,6 +83,7 @@ def _reals(values: Sequence[float], name: str) -> tuple[float, ...]:
     return tuple(require_finite_real(v, name=name) for v in values)
 
 
+@_equation("EQ-MEAS-CAL-024")
 def _line_data(
     x: Sequence[float], z: Sequence[float]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -110,6 +114,7 @@ def _line_data(
     return xs, zs
 
 
+@_equation("EQ-MEAS-CAL-024")
 def _centred_sums(
     xs: Sequence[float], zs: Sequence[float]
 ) -> tuple[float, float, float, float, float]:
@@ -134,6 +139,7 @@ def _centred_sums(
     return mx, mz, sxx, szz, sxz
 
 
+@_equation("EQ-MEAS-CAL-026")
 def _level(value: float) -> float:
     """Validate a credible or confidence level.
 
@@ -156,6 +162,7 @@ def _level(value: float) -> float:
     return lv
 
 
+@_equation("EQ-MEAS-CAL-026")
 def _count(value: int, name: str, minimum: int) -> int:
     """Validate an integer count.
 
@@ -211,6 +218,7 @@ class _GridSummary:
     edge_ratio: float
 
 
+@_equation("EQ-MEAS-CAL-026")
 def _grid_summary(
     grid: Sequence[float],
     log_density: Sequence[float],
@@ -357,6 +365,7 @@ class StructuralLineFit:
     n: int
 
 
+@_equation("EQ-MEAS-CAL-024")
 def _normal_pair_log_likelihood(
     n: int,
     sxx: float,
@@ -393,6 +402,10 @@ def _normal_pair_log_likelihood(
     return -n * math.log(2.0 * math.pi) - 0.5 * n * (math.log(det) + trace)
 
 
+@_equation("EQ-MEAS-CAL-002")
+@_equation("EQ-MEAS-CAL-024")
+@_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
+@_source("REF-FULLER-1987", where=None, relation="background")
 def structural_line_fit(
     x: Sequence[float],
     z: Sequence[float],
@@ -551,6 +564,9 @@ class InverseEstimatorComparison:
     inverse_label: str
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-CAL-025")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def compare_inverse_estimators(
     x: Sequence[float], z: Sequence[float], z_new: float
 ) -> InverseEstimatorComparison:
@@ -657,6 +673,8 @@ class EstimatorErrorStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-025")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def estimator_error_study(
     x_design: Sequence[float],
     slope: float,
@@ -740,6 +758,7 @@ def estimator_error_study(
     return EstimatorErrorStudy(tuple(rows), reps, stream.seed)
 
 
+@_equation("EQ-MEAS-CAL-025")
 def _mcse(values: Sequence[float]) -> float:
     """Return the Monte Carlo standard error of a sample mean.
 
@@ -782,6 +801,7 @@ class InversePrior:
     first: float
     second: float
 
+    @_equation("EQ-MEAS-CAL-026")
     def __post_init__(self) -> None:
         """Validate the prior.
 
@@ -804,6 +824,7 @@ class InversePrior:
             raise ValueError("prior kind must be 'uniform' or 'normal'")
 
     @classmethod
+    @_equation("EQ-MEAS-CAL-026")
     def uniform(cls, lower: float, upper: float) -> InversePrior:
         """Return the uniform prior on ``[lower, upper]``.
 
@@ -821,6 +842,7 @@ class InversePrior:
         return cls("uniform", lower, upper)
 
     @classmethod
+    @_equation("EQ-MEAS-CAL-026")
     def normal(cls, mean: float, sd: float) -> InversePrior:
         """Return the normal prior ``N(mean, sd^2)``.
 
@@ -837,6 +859,7 @@ class InversePrior:
         """
         return cls("normal", mean, sd)
 
+    @_equation("EQ-MEAS-CAL-026")
     def describe(self) -> str:
         """Return the prior as text, to be stored with the result.
 
@@ -893,6 +916,8 @@ class BayesianInversePrediction:
     dof: int
 
 
+@_equation("EQ-MEAS-CAL-026")
+@_source("REF-HOADLEY-1970", where=None, relation="background")
 def bayesian_inverse_prediction(
     x: Sequence[float],
     z: Sequence[float],
@@ -1006,6 +1031,7 @@ def bayesian_inverse_prediction(
 # ------------------------------------------------------ dark uncertainty
 
 
+@_equation("EQ-MEAS-CAL-027")
 def _weighted_line(
     xs: Sequence[float], zs: Sequence[float], weights: Sequence[float]
 ) -> tuple[float, float, float, float, float, float]:
@@ -1039,6 +1065,7 @@ def _weighted_line(
     return a, b, rss, sw, sxx, xb
 
 
+@_equation("EQ-MEAS-CAL-027")
 def _dark_criterion(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1076,6 +1103,7 @@ def _dark_criterion(
     return value - 0.5 * n * math.log(2.0 * math.pi)
 
 
+@_equation("EQ-MEAS-CAL-027")
 def _dark_gradient(
     xs: Sequence[float],
     zs: Sequence[float],
@@ -1165,6 +1193,7 @@ class DarkUncertaintyFit:
     n: int
 
     @property
+    @_equation("EQ-MEAS-CAL-027")
     def u_slope(self) -> float:
         """Return the standard uncertainty of the slope with the dark term.
 
@@ -1175,6 +1204,7 @@ class DarkUncertaintyFit:
         return math.sqrt(self.covariance[0][0])
 
     @property
+    @_equation("EQ-MEAS-CAL-027")
     def u_slope_stated(self) -> float:
         """Return the standard uncertainty of the slope from stated values only.
 
@@ -1185,6 +1215,7 @@ class DarkUncertaintyFit:
         return math.sqrt(self.covariance_stated[0][0])
 
 
+@_equation("EQ-MEAS-CAL-027")
 def _line_covariance(
     weights: Sequence[float], xs: Sequence[float], zs: Sequence[float]
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -1209,6 +1240,7 @@ def _line_covariance(
     )
 
 
+@_equation("EQ-MEAS-CAL-027")
 def _uncertainties(u: Sequence[float] | float, n: int) -> tuple[float, ...]:
     """Expand and validate stated standard uncertainties.
 
@@ -1237,6 +1269,9 @@ def _uncertainties(u: Sequence[float] | float, n: int) -> tuple[float, ...]:
     return us
 
 
+@_equation("EQ-MEAS-CAL-027")
+@_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
+@_source("REF-THOMPSON-ELLISON-2011", where=None, relation="background")
 def dark_uncertainty_fit(
     x: Sequence[float],
     z: Sequence[float],
@@ -1363,6 +1398,8 @@ class DarkUncertaintyPosterior:
     edge_density_ratio: float
 
 
+@_equation("EQ-MEAS-CAL-028")
+@_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
 def dark_uncertainty_posterior(
     x: Sequence[float],
     z: Sequence[float],
@@ -1423,6 +1460,8 @@ def dark_uncertainty_posterior(
     )
 
 
+@_equation("EQ-MEAS-CAL-028")
+@_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
 def dark_uncertainty_prior_sensitivity(
     x: Sequence[float],
     z: Sequence[float],
@@ -1506,6 +1545,8 @@ class CalibrationCoverageStudy:
     seed: int
 
 
+@_equation("EQ-MEAS-CAL-017")
+@_equation("EQ-MEAS-CAL-029")
 def calibration_coverage_study(
     x_design: Sequence[float],
     slope: float,

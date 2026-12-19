@@ -70,6 +70,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import OutputErrorFit, output_error_fit
@@ -163,6 +164,7 @@ class OutputErrorOrderSelection:
     best_aicc: OutputErrorCandidate
     best_bic: OutputErrorCandidate
 
+    @_equation("EQ-MEAS-SIG-133")
     def selected(self, criterion: str) -> tuple[int, int]:
         """Return the orders chosen by one criterion.
 
@@ -208,6 +210,8 @@ class SelectionFrequency:
     mcse: float
 
 
+@_equation("EQ-MEAS-SIG-073")
+@_equation("EQ-MEAS-SIG-133")
 def output_error_criteria(
     rss: float, n: int, p: int, *, rss_floor: float = 0.0
 ) -> OutputErrorCriteria:
@@ -256,6 +260,7 @@ def output_error_criteria(
     )
 
 
+@_equation("EQ-MEAS-SIG-133")
 def _pick(
     candidates: Sequence[OutputErrorCandidate], criterion: str
 ) -> OutputErrorCandidate:
@@ -278,6 +283,8 @@ def _pick(
     )
 
 
+@_equation("EQ-MEAS-SIG-052")
+@_equation("EQ-MEAS-SIG-133")
 def select_output_error_order(
     y: Sequence[float],
     u: Sequence[float],
@@ -380,6 +387,7 @@ def select_output_error_order(
     )
 
 
+@_equation("EQ-MEAS-SIG-134")
 def asymptotic_overfit_probability(criterion: str, extra: int, n: int) -> float:
     """Return the asymptotic probability of preferring a larger true model.
 
@@ -419,6 +427,7 @@ def asymptotic_overfit_probability(criterion: str, extra: int, n: int) -> float:
     return chi_square_sf(threshold, extra)
 
 
+@_equation("EQ-MEAS-SIG-134")
 def selection_frequencies(
     selected: Sequence[Sequence[int]],
 ) -> tuple[SelectionFrequency, ...]:

@@ -37,6 +37,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.linear.problem import CovarianceFactor, _finite_vector
 from uncertis.numerics.linalg import (
     Matrix,
@@ -102,6 +104,7 @@ class SpectralDiagnostics:
     left_vectors: Matrix
     right_vectors: Matrix
 
+    @_equation("EQ-INV-SPEC-001")
     def null_projection(self, vector: Sequence[float]) -> Vector:
         """Return ``P_null x = x - V_r V_r' x``.
 
@@ -123,6 +126,7 @@ class SpectralDiagnostics:
             result = [r - c * b for r, b in zip(result, basis, strict=True)]
         return tuple(result)
 
+    @_equation("EQ-INV-SPEC-001")
     def detectable(self, coefficient: float = 1.0) -> tuple[bool, ...]:
         """Return whether a coefficient of size ``c`` along ``v_i`` exceeds unit noise.
 
@@ -145,6 +149,27 @@ class SpectralDiagnostics:
         return tuple(size * s >= 1.0 for s in self.singular_values)
 
 
+@_equation("EQ-INV-SPEC-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80; Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports singular-value rank and conditioning of the given whitened "
+        "matrix. The whitening model and reporting limits are local."
+    ),
+)
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.3.1 and 2.4, Eqs. (2.8)-(2.9), (2.17)-(2.20)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the singular spectrum and Picard coefficient diagnostics for the "
+        "matrix supplied to the analysis."
+    ),
+)
 def spectral_diagnostics(
     operator: LinearOperator | Sequence[Sequence[float]],
     *,
@@ -278,6 +303,8 @@ class GeneralizedSVD:
     common_nullspace: Matrix = ()
 
 
+@_equation("EQ-INV-SPEC-002")
+@_source("REF-VAN-LOAN-1976", where=None, relation="background")
 def _gsvd_full_rank(
     a: list[list[float]], l_rows: list[list[float]], rank_tolerance: float
 ) -> GeneralizedSVD:
@@ -350,6 +377,19 @@ def _gsvd_full_rank(
     return GeneralizedSVD(c=c, s=s, generalized_values=gamma, x=x, u=u, z=z)
 
 
+@_equation("EQ-INV-SPEC-002")
+@_equation("EQ-INV-SPEC-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.7, Algorithm 8.7.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the tall full-rank GSVD using the QR factorization of the "
+        "stacked pair and the decomposition of its orthogonal blocks."
+    ),
+)
+@_source("REF-VAN-LOAN-1976", where=None, relation="background")
 def generalized_svd(
     matrix: Sequence[Sequence[float]],
     penalty: Sequence[Sequence[float]],
@@ -455,6 +495,18 @@ def generalized_svd(
     )
 
 
+@_equation("EQ-INV-SPEC-003")
+@_equation("EQ-INV-SPEC-004")
+@_source(
+    "REF-HANSEN-2008",
+    where="Sections 2.3.2, 2.4 and 2.7.1, Eqs. (2.11), (2.19), (2.39)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the GSVD of the forward and penalty matrices and the regularized "
+        "solution through filter factors."
+    ),
+)
 def gsvd_tikhonov(
     decomposition: GeneralizedSVD,
     data: Sequence[float],

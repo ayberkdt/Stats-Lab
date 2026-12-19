@@ -64,6 +64,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -113,6 +115,8 @@ class _ActiveKernel(Kernel):
     free_variance: bool = True
 
     @property
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def _skip(self) -> int:
         """Return the number of leading log parameters that are not exposed.
 
@@ -123,6 +127,8 @@ class _ActiveKernel(Kernel):
         return 0 if self.free_variance else 1
 
     @property
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def log_parameters(self) -> Vector:
         """Return the exposed log hyperparameters.
 
@@ -133,6 +139,8 @@ class _ActiveKernel(Kernel):
         return self.base.log_parameters[self._skip :]
 
     @property
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return the names of the exposed log hyperparameters.
 
@@ -142,6 +150,8 @@ class _ActiveKernel(Kernel):
         """
         return self.base.parameter_names[self._skip :]
 
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def with_log_parameters(self, log_parameters: Sequence[float]) -> Kernel:
         """Return the kernel with new log parameters.
 
@@ -162,6 +172,8 @@ class _ActiveKernel(Kernel):
         assert isinstance(updated, StationaryKernel)
         return _ActiveKernel(updated, self.indices, self.free_variance)
 
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def _select(self, x: Sequence[float]) -> Vector:
         """Return the selected coordinates of ``x``.
 
@@ -176,6 +188,8 @@ class _ActiveKernel(Kernel):
             raise ValueError("input has too few coordinates for this kernel")
         return tuple(x[i] for i in self.indices)
 
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return the covariance of the selected coordinates.
 
@@ -192,6 +206,8 @@ class _ActiveKernel(Kernel):
         """
         return self.base.evaluate(self._select(x), self._select(y))
 
+    @_equation("EQ-SUR-NARGP-002")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return the derivatives with respect to the exposed log parameters.
 
@@ -209,6 +225,8 @@ class _ActiveKernel(Kernel):
         return self.base.gradient(self._select(x), self._select(y))[self._skip :]
 
 
+@_equation("EQ-SUR-NARGP-002")
+@_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
 def nargp_kernel(
     dimension: int,
     *,
@@ -312,6 +330,8 @@ class NargpPrediction:
     level: int
 
     @property
+    @_equation("EQ-SUR-NARGP-004")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def standard_deviation(self) -> float:
         """Return the propagated predictive standard deviation.
 
@@ -352,6 +372,11 @@ class NonlinearMultiFidelityGP:
     nested: bool
     kernel_name: str
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the level structure.
 
@@ -372,6 +397,7 @@ class NonlinearMultiFidelityGP:
                 raise ValueError("level input dimensions are inconsistent")
 
     @property
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def level_count(self) -> int:
         """Return the number of fidelity levels ``s``.
 
@@ -382,6 +408,7 @@ class NonlinearMultiFidelityGP:
         return len(self.levels)
 
     @property
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def design_sizes(self) -> tuple[int, ...]:
         """Return the number of training runs of every level.
 
@@ -391,6 +418,11 @@ class NonlinearMultiFidelityGP:
         """
         return tuple(len(gp.points) for gp in self.levels)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _top(self, level: int | None) -> int:
         """Return a validated 1-based level index.
 
@@ -411,6 +443,11 @@ class NonlinearMultiFidelityGP:
             raise ValueError(f"level must lie in 1..{count}")
         return level
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _point(self, x: Sequence[float]) -> Vector:
         """Return ``x`` as a vector of the input dimension.
 
@@ -427,6 +464,8 @@ class NonlinearMultiFidelityGP:
             raise ValueError("x must have the input dimension of the model")
         return point
 
+    @_equation("EQ-SUR-NARGP-006")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def predict_plugin(
         self, x: Sequence[float], *, level: int | None = None
     ) -> tuple[float, float]:
@@ -463,6 +502,9 @@ class NonlinearMultiFidelityGP:
             mean, variance = gp.predict_with_variance((*point, mean))
         return mean, variance
 
+    @_equation("EQ-SUR-NARGP-004")
+    @_equation("EQ-SUR-NARGP-005")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def predict_mc(
         self,
         x: Sequence[float],
@@ -546,6 +588,9 @@ class NonlinearMultiFidelityGP:
             top,
         )
 
+    @_equation("EQ-SUR-NARGP-004")
+    @_equation("EQ-SUR-NARGP-005")
+    @_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
     def predict_mc_many(
         self,
         points: Sequence[Sequence[float]],
@@ -587,6 +632,11 @@ class NonlinearMultiFidelityGP:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_design(
     design: Sequence[Sequence[float]], values: Sequence[float], index: int
 ) -> tuple[tuple[Vector, ...], Vector]:
@@ -613,6 +663,11 @@ def _require_design(
     return points, outputs
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _spread(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample variance and the range of ``values`` (never zero).
 
@@ -630,6 +685,8 @@ def _spread(values: Sequence[float]) -> tuple[float, float]:
 _SCAN = (0.05, 0.15, 0.5)
 
 
+@_equation("EQ-SUR-NARGP-002")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
 def _fit_best_start(
     inputs: Sequence[Vector],
     values: Vector,
@@ -681,6 +738,20 @@ def _fit_best_start(
     )
 
 
+@_equation("EQ-SUR-NARGP-001")
+@_equation("EQ-SUR-NARGP-002")
+@_equation("EQ-SUR-NARGP-003")
+@_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4",
+    review="pending",
+    relation="background",
+    note=(
+        "The GP regression chapter does not define nonlinear autoregressive "
+        "conditioning across fidelity levels."
+    ),
+)
 def fit_nargp(
     designs: Sequence[Sequence[Sequence[float]]],
     responses: Sequence[Sequence[float]],
@@ -833,6 +904,9 @@ class NargpValidation:
     predictions: tuple[NargpPrediction, ...]
 
 
+@_equation("EQ-SUR-NARGP-007")
+@_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
+@_source("REF-PERDIKARIS-ETAL-2017", where=None, relation="background")
 def validate_nargp(
     model: NonlinearMultiFidelityGP,
     points: Sequence[Sequence[float]],

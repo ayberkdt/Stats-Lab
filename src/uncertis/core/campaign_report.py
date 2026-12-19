@@ -69,6 +69,8 @@ from pathlib import Path
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import zero_failure_size
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 
@@ -160,6 +162,7 @@ class PreregistrationError(CampaignReportError):
     """
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _text(value: object, name: str, *, keep: bool = False) -> str:
     """Return a nonempty text value.
 
@@ -183,6 +186,7 @@ def _text(value: object, name: str, *, keep: bool = False) -> str:
     return value if keep else value.strip()
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _plain(value: object, name: str) -> Any:
     """Return JSON-plain data equal to ``value`` (tuples become lists).
 
@@ -210,6 +214,7 @@ def _plain(value: object, name: str) -> Any:
         ) from error
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _moment(value: str, name: str) -> datetime:
     """Parse an ISO 8601 time stamp that names its time zone.
 
@@ -252,6 +257,7 @@ _LOG_FACTORIAL: list[float] = [0.0]
 _LOG_FACTORIAL_LOCK = threading.Lock()
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _rule_real(spec: Mapping[str, Any], name: str, *, low: float, high: float) -> float:
     """Return a real field of a rule, strictly inside ``(low, high)``.
 
@@ -284,6 +290,7 @@ def _rule_real(spec: Mapping[str, Any], name: str, *, low: float, high: float) -
     return float(value)
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _validate_sample_size_rule(rule: object) -> dict[str, Any]:
     """Check the structure of a computable sample size rule.
 
@@ -364,6 +371,7 @@ def _validate_sample_size_rule(rule: object) -> dict[str, Any]:
     return spec
 
 
+@_equation("EQ-INF-CI-CP-002")
 def _log_factorial(n: int) -> list[float]:
     """Return the table of ``log(k!)`` for ``k = 0..n`` (cached, grown on demand).
 
@@ -385,6 +393,7 @@ def _log_factorial(n: int) -> list[float]:
     return table
 
 
+@_equation("EQ-INF-CI-CP-002")
 def _binomial_cdf(n: int, k: int, p: float) -> float:
     """Return ``P(X <= k)`` for ``X ~ Binomial(n, p)`` by direct summation.
 
@@ -429,6 +438,7 @@ def _binomial_cdf(n: int, k: int, p: float) -> float:
     return max(0.0, 1.0 - math.fsum(term(j) for j in range(k + 1, n + 1)))
 
 
+@_equation("EQ-INF-CI-CP-002")
 def _proportion_rule_met(
     n: int, x: int, level: float, sides: int, half_width: float
 ) -> bool:
@@ -468,6 +478,8 @@ def _proportion_rule_met(
     return True
 
 
+@_equation("EQ-INF-CI-CP-001")
+@_equation("EQ-INF-CI-CP-002")
 def _proportion_size(spec: Mapping[str, Any]) -> int:
     """Return the smallest ``n`` whose Clopper-Pearson margins meet the target.
 
@@ -504,6 +516,7 @@ def _proportion_size(spec: Mapping[str, Any]) -> int:
     raise CampaignReportError(f"no size up to max_n = {cap} meets the proportion rule")
 
 
+@_equation("EQ-INF-CI-ZERO-001")
 def _zero_failure_size(spec: Mapping[str, Any]) -> int:
     """Return the smallest ``n`` with ``(1 - p)^n <= 1 - confidence``.
 
@@ -526,6 +539,7 @@ def _zero_failure_size(spec: Mapping[str, Any]) -> int:
     return zero_failure_size(confidence, violation)
 
 
+@_equation("EQ-INF-CI-NMEAN-001")
 def _mean_size(spec: Mapping[str, Any]) -> int:
     """Return the smallest ``n`` with ``z sigma / sqrt(n) <= h``.
 
@@ -562,6 +576,9 @@ def _mean_size(spec: Mapping[str, Any]) -> int:
     return n
 
 
+@_equation("EQ-INF-CI-CP-002")
+@_equation("EQ-INF-CI-NMEAN-001")
+@_equation("EQ-INF-CI-ZERO-001")
 def evaluate_sample_size_rule(rule: Mapping[str, Any]) -> int:
     """Return the sample size a computable rule determines.
 
@@ -663,6 +680,7 @@ class Preregistration:
     registered_at: str
     parameters: Mapping[str, Any] = field(default_factory=dict)
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate and normalize every field.
 
@@ -712,6 +730,7 @@ class Preregistration:
             )
         object.__setattr__(self, "parameters", params)
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
 
@@ -732,6 +751,7 @@ class Preregistration:
             "parameters": dict(self.parameters),
         }
 
+    @_equation("EQ-MEAS-OBS-005")
     def canonical_json(self) -> str:
         """Return the canonical JSON text.
 
@@ -741,6 +761,13 @@ class Preregistration:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -751,6 +778,9 @@ class Preregistration:
         """
         return sha256_digest(self.canonical_json())
 
+    @_equation("EQ-INF-CI-CP-002")
+    @_equation("EQ-INF-CI-NMEAN-001")
+    @_equation("EQ-INF-CI-ZERO-001")
     def computed_sample_size(self) -> int | None:
         """Return the size the computable rule determines, if there is one.
 
@@ -771,6 +801,7 @@ class Preregistration:
         return None if rule is None else evaluate_sample_size_rule(rule)
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_json(cls, text: str) -> Preregistration:
         """Rebuild the record from canonical JSON.
 
@@ -891,6 +922,7 @@ class CampaignReport:
     preregistration_digest: str = ""
     run_started_at: str = ""
 
+    @_equation("EQ-MEAS-OBS-005")
     def __post_init__(self) -> None:
         """Validate and normalize every field.
 
@@ -951,6 +983,8 @@ class CampaignReport:
                 "so that the order of record and run can be checked"
             )
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
     def with_preregistration(
         self, record: Preregistration, *, run_started_at: str | None = None
     ) -> CampaignReport:
@@ -980,6 +1014,7 @@ class CampaignReport:
             run_started_at=run_started_at or self.run_started_at,
         )
 
+    @_equation("EQ-MEAS-OBS-005")
     def as_dict(self) -> dict[str, Any]:
         """Return the report as plain data with its kind and schema version.
 
@@ -1006,6 +1041,7 @@ class CampaignReport:
             doc[name] = dict(getattr(self, name))
         return doc
 
+    @_equation("EQ-MEAS-OBS-005")
     def canonical_json(self) -> str:
         """Return the canonical JSON text.
 
@@ -1015,6 +1051,13 @@ class CampaignReport:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-OBS-005")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -1026,6 +1069,7 @@ class CampaignReport:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-OBS-005")
     def from_json(cls, text: str) -> CampaignReport:
         """Rebuild the report from canonical JSON after the schema check.
 
@@ -1048,6 +1092,7 @@ class CampaignReport:
             raise CampaignReportError("; ".join(problems))
         return cls(**{key: value for key, value in doc.items() if key in _FIELD_NAMES})
 
+    @_equation("EQ-MEAS-OBS-005")
     def to_markdown(self) -> str:
         """Return a human-readable rendering of the report.
 
@@ -1099,6 +1144,7 @@ class CampaignReport:
         return "\n".join(lines) + "\n"
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _size(value: object) -> str:
     """Return a short size description of nested plain data.
 
@@ -1119,6 +1165,7 @@ def _size(value: object) -> str:
     return _short(value)
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _short(value: object, limit: int = 160) -> str:
     """Return text of ``value`` cut to ``limit`` characters.
 
@@ -1138,6 +1185,7 @@ def _short(value: object, limit: int = 160) -> str:
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
+@_equation("EQ-MEAS-OBS-005")
 def validate_campaign_report(doc: object) -> tuple[str, ...]:
     """Check a report document against the schema and list the problems.
 
@@ -1257,6 +1305,8 @@ class PreregistrationCheck:
     sample_size: int | None = None
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
 def check_preregistration(
     report: CampaignReport, record: Preregistration | None
 ) -> PreregistrationCheck:
@@ -1342,6 +1392,7 @@ def check_preregistration(
     )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def _normalize_section(value: object) -> tuple[object, str]:
     """Give a stored section the shape of the report.
 
@@ -1370,6 +1421,13 @@ _STORED_SECTIONS = tuple(
 )
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+)
 def campaign_report_from_stored(
     stored: Mapping[str, Any],
     *,
@@ -1470,6 +1528,7 @@ def campaign_report_from_stored(
     )
 
 
+@_equation("EQ-MEAS-OBS-005")
 def load_stored_campaign_report(
     path: str | Path,
     *,

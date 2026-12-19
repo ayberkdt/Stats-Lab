@@ -42,6 +42,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import (
     InversePrediction,
@@ -105,6 +107,7 @@ class ResponseModel:
     start: Callable[[Sequence[float], Sequence[float]], tuple[float, ...]] | None = None
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _logistic_value(x: float, theta: Sequence[float]) -> float:
     """Return the four-parameter logistic ``d + (a - d) / (1 + (x / c)^b)``.
 
@@ -123,6 +126,7 @@ def _logistic_value(x: float, theta: Sequence[float]) -> float:
     return float(d + (a - d) / (1.0 + (x / c) ** b))
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _logistic_gradient(x: float, theta: Sequence[float]) -> tuple[float, ...]:
     """Return ``df/d(a, b, c, d)`` of the four-parameter logistic.
 
@@ -148,6 +152,7 @@ def _logistic_gradient(x: float, theta: Sequence[float]) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _logistic_slope(x: float, theta: Sequence[float]) -> float:
     """Return ``df/dx`` of the four-parameter logistic.
 
@@ -167,6 +172,7 @@ def _logistic_slope(x: float, theta: Sequence[float]) -> float:
     return float(-(a - d) * b * r / (x * (1.0 + r) ** 2))
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _logistic_inverse(z: float, theta: Sequence[float]) -> float:
     """Return the closed-form inverse ``c ((a - d) / (z - d) - 1)^(1 / b)``.
 
@@ -196,6 +202,7 @@ def _logistic_inverse(z: float, theta: Sequence[float]) -> float:
     return float(c * ratio ** (1.0 / b))
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _logistic_start(x: Sequence[float], z: Sequence[float]) -> tuple[float, ...]:
     """Return a heuristic start ``(a, b, c, d)`` for the logistic fit.
 
@@ -222,6 +229,8 @@ def _logistic_start(x: Sequence[float], z: Sequence[float]) -> tuple[float, ...]
     return (sum(low) / len(low), 1.0, mid, sum(high) / len(high))
 
 
+@_equation("EQ-MEAS-CAL-015")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def four_parameter_logistic() -> ResponseModel:
     """Return the four-parameter logistic calibration curve.
 
@@ -248,6 +257,7 @@ def four_parameter_logistic() -> ResponseModel:
     )
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _exponential_value(x: float, theta: Sequence[float]) -> float:
     """Return ``a + b exp(c x)``.
 
@@ -266,6 +276,7 @@ def _exponential_value(x: float, theta: Sequence[float]) -> float:
     return a + b * math.exp(c * x)
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _exponential_gradient(x: float, theta: Sequence[float]) -> tuple[float, ...]:
     """Return ``df/d(a, b, c)`` of the exponential response.
 
@@ -285,6 +296,7 @@ def _exponential_gradient(x: float, theta: Sequence[float]) -> tuple[float, ...]
     return (1.0, e, b * x * e)
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _exponential_slope(x: float, theta: Sequence[float]) -> float:
     """Return ``df/dx`` of the exponential response.
 
@@ -303,6 +315,7 @@ def _exponential_slope(x: float, theta: Sequence[float]) -> float:
     return b * c * math.exp(c * x)
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _exponential_inverse(z: float, theta: Sequence[float]) -> float:
     """Return ``ln((z - a) / b) / c``.
 
@@ -330,6 +343,7 @@ def _exponential_inverse(z: float, theta: Sequence[float]) -> float:
     return math.log(ratio) / c
 
 
+@_equation("EQ-MEAS-CAL-015")
 def _exponential_start(x: Sequence[float], z: Sequence[float]) -> tuple[float, ...]:
     """Return a heuristic start ``(a, b, c)`` for the exponential fit.
 
@@ -354,6 +368,7 @@ def _exponential_start(x: Sequence[float], z: Sequence[float]) -> tuple[float, .
     return (a0, math.exp(line.intercept), line.slope)
 
 
+@_equation("EQ-MEAS-CAL-015")
 def exponential_response() -> ResponseModel:
     """Return the exponential calibration curve ``a + b exp(c x)``.
 
@@ -418,6 +433,7 @@ class NonlinearCalibrationFit:
     x_range: tuple[float, float]
     n: int
 
+    @_equation("EQ-MEAS-CAL-015")
     def predict(self, x: float) -> float:
         """Return the fitted indication at a reference value.
 
@@ -434,6 +450,9 @@ class NonlinearCalibrationFit:
         return self.model.value(require_finite_real(x, name="x"), self.theta)
 
 
+@_equation("EQ-MEAS-CAL-015")
+@_source("REF-MORE-1978", where=None, relation="background")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def nonlinear_calibration_fit(
     model: ResponseModel,
     x: Sequence[float],
@@ -602,6 +621,8 @@ class NonlinearInversePrediction:
     failed_draws: int = 0
 
 
+@_equation("EQ-MEAS-CAL-009")
+@_equation("EQ-MEAS-CAL-015")
 def _invert_curve(
     model: ResponseModel,
     theta: Sequence[float],
@@ -655,6 +676,27 @@ def _invert_curve(
     return roots[0]
 
 
+@_equation("EQ-MEAS-CAL-015")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.1.2, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The first-order uncertainty law is used after local nonlinear "
+        "inversion."
+    ),
+)
+@_source(
+    "REF-JCGM-101-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Monte Carlo propagation is covered, but the routine's nonlinear "
+        "calibration inversion is not identified in the supplement."
+    ),
+)
 def nonlinear_inverse_prediction(
     fit: NonlinearCalibrationFit,
     z: float,
@@ -776,6 +818,7 @@ def nonlinear_inverse_prediction(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-016")
 def _as_covariance(
     value: Sequence[float] | Sequence[Sequence[float]], n: int, name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -822,6 +865,8 @@ def _as_covariance(
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-CAL-016")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.2", relation="background")
 def _whitened_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -916,6 +961,18 @@ class CorrelatedStandardsFit:
     correlated: bool
 
 
+@_equation("EQ-MEAS-CAL-016")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.1, pp. 304-309",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives covarianced or weighted least squares via transformation to "
+        "Euclidean least squares."
+    ),
+)
+@_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
 def gls_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -1113,6 +1170,18 @@ class CorrelatedStandardsStudy:
     uncertainty_ratio: float
 
 
+@_equation("EQ-MEAS-CAL-004")
+@_equation("EQ-MEAS-CAL-016")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Sections 5.2.2 and 5.2.4, Eq. (16)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Explains why shared standards introduce covariance and how it changes "
+        "propagated uncertainty."
+    ),
+)
 def correlated_standards_study(
     x: Sequence[float],
     z: Sequence[float],
@@ -1237,6 +1306,8 @@ class CalibrationInterval:
     dof: int
 
 
+@_equation("EQ-MEAS-CAL-017")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _chi_square_lower_quantile(probability: float, dof: float) -> float:
     """Return ``q`` with ``P(chi2_dof <= q) = probability``.
 
@@ -1259,6 +1330,11 @@ def _chi_square_lower_quantile(probability: float, dof: float) -> float:
     ).root
 
 
+@_equation("EQ-MEAS-CAL-017")
+@_source("REF-FIELLER-1954", where=None, relation="background")
+@_source("REF-LIEBERMAN-MILLER-HAMILTON-1967", where=None, relation="background")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
+@_source("REF-SCHEFFE-1973", where=None, relation="background")
 def calibration_inverse_interval(
     x: Sequence[float],
     z: Sequence[float],
@@ -1464,6 +1540,8 @@ def calibration_inverse_interval(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-CAL-018")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def design_variance_factor(
     levels: Sequence[float], x0: float, *, new_replicates: int = 1
 ) -> float:
@@ -1553,6 +1631,8 @@ class LineCalibrationDesign:
     lack_of_fit_testable: bool
 
 
+@_equation("EQ-MEAS-CAL-018")
+@_source("REF-OSBORNE-1991", where=None, relation="background")
 def line_calibration_design(
     x0: float,
     lower: float,

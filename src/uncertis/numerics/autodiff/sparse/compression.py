@@ -41,6 +41,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import Dual, _first_order, _new, _point
 from uncertis.numerics.autodiff.reverse import _second_order, _vector_outputs
 from uncertis.numerics.autodiff.sparse.coloring import (
@@ -86,6 +88,17 @@ CHECKS = ("detect", "probe", "none")
 _PROBE_TOLERANCE = 1e-9
 
 
+@_equation("EQ-AD-COMPRESS-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.1, construction following Definition 3.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives each seed vector as the binary membership indicator of one "
+        "structural color group."
+    ),
+)
 def seed_matrix(
     colors: Sequence[int], count: int | None = None
 ) -> tuple[tuple[float, ...], ...]:
@@ -154,6 +167,7 @@ class CompressionPlan:
     reason: str
 
     @property
+    @_equation("EQ-AD-COMPRESS-001")
     def sweeps(self) -> int:
         """Forward tangents plus reverse sweeps.
 
@@ -166,6 +180,7 @@ class CompressionPlan:
         """
         return self.forward_directions + self.reverse_sweeps
 
+    @_equation("EQ-AD-COMPRESS-002")
     def by_reverse(self, row: int, column: int) -> bool:
         """Tell whether entry ``(row, column)`` is recovered from a reverse sweep.
 
@@ -182,6 +197,7 @@ class CompressionPlan:
         return column not in self._selected
 
     @property
+    @_equation("EQ-AD-COMPRESS-002")
     def _selected(self) -> frozenset[int]:
         """The rows or columns that define a split.
 
@@ -192,6 +208,7 @@ class CompressionPlan:
         return frozenset(self.reverse_rows or self.forward_columns)
 
 
+@_equation("EQ-AD-COMPRESS-002")
 def _without_rows(pattern: SparsityPattern, rows: frozenset[int]) -> SparsityPattern:
     """Return the pattern with the given rows emptied.
 
@@ -205,6 +222,7 @@ def _without_rows(pattern: SparsityPattern, rows: frozenset[int]) -> SparsityPat
     )
 
 
+@_equation("EQ-AD-COMPRESS-002")
 def _only_rows(pattern: SparsityPattern, rows: frozenset[int]) -> SparsityPattern:
     """Return the pattern with every other row emptied.
 
@@ -218,6 +236,7 @@ def _only_rows(pattern: SparsityPattern, rows: frozenset[int]) -> SparsityPatter
     )
 
 
+@_equation("EQ-AD-COMPRESS-002")
 def _restricted_colors(
     coloring: Coloring, active: Sequence[bool]
 ) -> tuple[tuple[int, ...], int]:
@@ -237,6 +256,8 @@ def _restricted_colors(
     return tuple(colors), len(renumber)
 
 
+@_equation("EQ-AD-COMPRESS-002")
+@_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
 def _split_by_rows(
     pattern: SparsityPattern, selected: frozenset[int], order: str
 ) -> tuple[tuple[int, ...], int, tuple[int, ...], int]:
@@ -264,6 +285,18 @@ def _split_by_rows(
     return column_colors, columns, row_colors, rows
 
 
+@_equation("EQ-AD-COMPRESS-001")
+@_equation("EQ-AD-COMPRESS-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 3.1-3.3, Problems 3.1 and 3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Connects seed construction to structural orthogonality and row or "
+        "column partitioning. Automatic orientation selection is local."
+    ),
+)
 def plan_jacobian(
     pattern: SparsityPattern,
     *,
@@ -412,6 +445,18 @@ def plan_jacobian(
     )
 
 
+@_equation("EQ-AD-COMPRESS-001")
+@_equation("EQ-AD-COMPRESS-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.1, display following Definition 3.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives direct recovery of each structural entry from the relevant "
+        "component of its seeded matrix-vector product."
+    ),
+)
 def recover_jacobian(
     plan: CompressionPlan,
     forward_product: Sequence[Sequence[float]],
@@ -485,6 +530,7 @@ class SparseJacobian:
     value_dependent: bool | None
 
 
+@_equation("EQ-AD-SPARSITY-002")
 def _resolve_pattern(
     detect: Callable[[], DetectedSparsity],
     pattern: SparsityPattern | None,
@@ -531,6 +577,7 @@ def _resolve_pattern(
     return pattern, detected, "supplied, checked by detection"
 
 
+@_equation("EQ-AD-COMPRESS-001")
 def _probe_direction(size: int) -> tuple[float, ...]:
     """Return a fixed direction with pairwise different, nonzero entries.
 
@@ -542,6 +589,19 @@ def _probe_direction(size: int) -> tuple[float, ...]:
     return tuple(1.0 + ((j + 1) * golden) % 1.0 for j in range(size))
 
 
+@_equation("EQ-AD-COMPRESS-001")
+@_equation("EQ-AD-COMPRESS-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 3.1-3.3, Definition 3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives compression and reconstruction by structural orthogonality. The "
+        "source does not specify the library's callable and sparse matrix "
+        "contracts."
+    ),
+)
 def sparse_jacobian(
     function: Callable[[tuple[object, ...]], Sequence[object]],
     x: Sequence[float],
@@ -660,6 +720,11 @@ def sparse_jacobian(
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sequence(result: object, expected: int) -> tuple[object, ...]:
     """Return the outputs of a vector function and check their number.
 
@@ -682,6 +747,8 @@ def _sequence(result: object, expected: int) -> tuple[object, ...]:
     return tuple(result)
 
 
+@_equation("EQ-AD-COMPRESS-001")
+@_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
 def _probe(
     function: Callable[[tuple[object, ...]], Sequence[object]],
     point: tuple[float, ...],
@@ -721,6 +788,17 @@ def _probe(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-COMPRESS-003")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 4.1-4.2, Definitions 4.2 and 4.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives recovery of a symmetric entry from a compressed row or its "
+        "symmetric counterpart when the star condition holds."
+    ),
+)
 def recover_hessian_direct(
     pattern: SparsityPattern,
     colors: Sequence[int],
@@ -771,6 +849,17 @@ def recover_hessian_direct(
     return _symmetric_matrix(pattern, values)
 
 
+@_equation("EQ-AD-COMPRESS-004")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 6.1.1-6.1.2, Definitions 6.1 and 6.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives a substitutable partition and recovery by eliminating leaves in "
+        "induced two-color forests."
+    ),
+)
 def recover_hessian_substitution(
     pattern: SparsityPattern,
     colors: Sequence[int],
@@ -839,6 +928,7 @@ def recover_hessian_substitution(
     return _symmetric_matrix(pattern, values)
 
 
+@_equation("EQ-AD-COMPRESS-003")
 def _symmetric_matrix(
     pattern: SparsityPattern, upper: dict[tuple[int, int], float]
 ) -> CSRMatrix:
@@ -889,6 +979,18 @@ class SparseHessian:
     value_dependent: bool | None
 
 
+@_equation("EQ-AD-COMPRESS-003")
+@_equation("EQ-AD-COMPRESS-004")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 4.1-4.2 and 6.1.1-6.1.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives direct and substitution alternatives for estimating a symmetric "
+        "Hessian. The autodiff and sparse output interfaces are local."
+    ),
+)
 def sparse_hessian(
     function: Callable[[tuple[object, ...]], object],
     x: Sequence[float],

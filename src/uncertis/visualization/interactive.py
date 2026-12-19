@@ -49,6 +49,8 @@ from pathlib import Path
 from typing import Any
 
 import uncertis
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.messages import check_locale, html_message, message
 from uncertis.core.random_streams import RandomStream
 from uncertis.engineering.reliability import demand_failure_probability
@@ -182,6 +184,7 @@ class Explainer:
     data: Mapping[str, Any]
     html: str
 
+    @_source("REF-WHATWG-HTML", where=None, relation="background")
     def write(self, path: str | Path) -> Path:
         """Write the page as UTF-8 (parents are created).
 
@@ -201,6 +204,8 @@ class Explainer:
         return destination
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _sayer(locale: str) -> Callable[..., str]:
     """Return a function giving escaped catalogue sentences in one locale.
 
@@ -221,6 +226,7 @@ def _sayer(locale: str) -> Callable[..., str]:
     return say
 
 
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def _texter(locale: str) -> Callable[..., str]:
     """Return a function giving plain catalogue sentences in one locale.
 
@@ -244,6 +250,7 @@ def _texter(locale: str) -> Callable[..., str]:
     return text
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def _nice(value: float, *, up: bool) -> float:
     """Return the nearest 1-2-5 number above (or below) a positive value.
 
@@ -259,6 +266,7 @@ def _nice(value: float, *, up: bool) -> float:
     return max(c for c in candidates if c <= value * (1 + 1e-12))
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def _decades(low: float, high: float) -> list[float]:
     """Return the powers of ten inside ``[low, high]``.
 
@@ -271,6 +279,7 @@ def _decades(low: float, high: float) -> list[float]:
     return [10.0**k for k in range(first, last + 1)]
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
 def _text_width(text: str, size: float = 15.0) -> float:
     """Return a generous estimate of the rendered width of one line of text.
 
@@ -281,6 +290,8 @@ def _text_width(text: str, size: float = 15.0) -> float:
     return 0.62 * size * len(text)
 
 
+@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _slider(label: str, count: int, initial: Update, initial_index: int) -> str:
     """Return the labelled range control and its output.
 
@@ -309,6 +320,8 @@ def _slider(label: str, count: int, initial: Update, initial_index: int) -> str:
     )
 
 
+@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _modes(label: str, names: Sequence[str], initial_mode: int) -> str:
     """Return a labelled group of toggle buttons, one per mode.
 
@@ -335,6 +348,13 @@ def _modes(label: str, names: Sequence[str], initial_mode: int) -> str:
     )
 
 
+@_source("REF-W3C-SVG2-2018", where=None, relation="background")
+@_source(
+    "REF-WHATWG-HTML",
+    where="Section 4.8.3 (the img element)",
+    review="locator_checked",
+    relation="background",
+)
 def _figure(heading_id: str, heading: str, svg: str, key: str = "") -> str:
     """Return a chart heading, the scrollable chart, and its optional key.
 
@@ -349,6 +369,7 @@ def _figure(heading_id: str, heading: str, svg: str, key: str = "") -> str:
     )
 
 
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _key(items: Sequence[tuple[str, str]], extra: str = "") -> str:
     """Return a key of swatches; each item is ``(swatch classes, label markup)``.
 
@@ -371,6 +392,9 @@ def _key(items: Sequence[tuple[str, str]], extra: str = "") -> str:
     )
 
 
+@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _page(
     *,
     locale: str,
@@ -443,6 +467,7 @@ def _page(
     )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _index_of(values: Sequence[int], wanted: int, name: str) -> int:
     """Return the position of ``wanted`` in ``values`` or raise.
 
@@ -458,6 +483,7 @@ def _index_of(values: Sequence[int], wanted: int, name: str) -> int:
     return list(values).index(wanted)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _sizes(values: Sequence[int], name: str, minimum: int) -> tuple[int, ...]:
     """Return strictly increasing integer sizes of at least ``minimum``.
 
@@ -482,6 +508,13 @@ def _sizes(values: Sequence[int], name: str, minimum: int) -> tuple[int, ...]:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LIM-001")
+@_equation("EQ-LIM-002")
+@_equation("EQ-LIM-003")
+@_equation("EQ-LIM-010")
+@_source("REF-BRENT-1973", where=None, relation="background")
+@_source("REF-CASELLA-BERGER-2002", where=None, relation="background")
+@_source("REF-SHEVTSOVA-2011", where=None, relation="background")
 def clt_explainer(
     *,
     rate: float = 1.0,
@@ -758,6 +791,8 @@ def clt_explainer(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def bernoulli_outcomes(probability: float, trials: int, seed: int) -> tuple[int, ...]:
     """Return seeded Bernoulli outcomes from the library's random streams.
 
@@ -791,6 +826,19 @@ def bernoulli_outcomes(probability: float, trials: int, seed: int) -> tuple[int,
     return tuple(1 if generator.random() < probability else 0 for _ in range(trials))
 
 
+@_equation("EQ-DIST-BETA-001")
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-INF-CI-WILSON-001")
+@_equation("EQ-REL-DATA-001")
+@_equation("EQ-VIZ-LIK-001")
+@_source("REF-ATWOOD-NUREG-6823-2003", where=None, relation="background")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 2", relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def bayesian_updating_explainer(
     *,
     probability: float = 0.3,
@@ -1129,6 +1177,12 @@ def bayesian_updating_explainer(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-ROOTN-001")
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def pi_estimate_traces(
     *,
     seeds: int = 4,
@@ -1178,6 +1232,12 @@ def pi_estimate_traces(
     return tuple(traces)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-ROOTN-001")
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-RNG-SPLITMIX-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
 def monte_carlo_error_explainer(
     *,
     seeds: int = 4,
@@ -1466,6 +1526,10 @@ def monte_carlo_error_explainer(
     return Explainer("monte-carlo-error-explainer", code, title, data, page)
 
 
+@_equation("EQ-LIM-003")
+@_equation("EQ-MC-ROOTN-001")
+@_equation("EQ-REL-DATA-001")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def write_explainers(
     directory: str | Path, *, locale: str = "en", seed: int = DEFAULT_SEED
 ) -> tuple[Path, ...]:

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.checked import (
     _SMALLEST_SUBNORMAL,
@@ -74,6 +76,13 @@ _WIDE = decimal.Context(
 )
 
 
+@_equation("EQ-DIST-NORM-002")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.1 and Eq. 7.2.2",
+    review="locator_checked",
+    relation="background",
+)
 def _upper_tail_kernel(z: float) -> float:
     """Return the library double for ``P(Z > z)``, ``Z`` standard normal.
 
@@ -90,6 +99,15 @@ def _upper_tail_kernel(z: float) -> float:
     return float(Normal(0.0, 1.0).sf(z))
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where=(
+        "Python 3.12 decimal: decimal.Context, decimal.DivisionByZero, "
+        "decimal.InvalidOperation, decimal.Overflow"
+    ),
+    review="locator_checked",
+    relation="background",
+)
 def _context(precision: int, rounding: str) -> decimal.Context:
     """Return a decimal context with an effectively unbounded exponent range.
 
@@ -129,6 +147,12 @@ class _Interval:
     hi: Decimal
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _point(value: Decimal | int | str) -> _Interval:
     """Return the degenerate interval ``[value, value]``.
 
@@ -146,6 +170,7 @@ def _point(value: Decimal | int | str) -> _Interval:
     return _Interval(number, number)
 
 
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _width(interval: _Interval) -> Decimal:
     """Return ``hi - lo`` at 5000 digits (used only for stopping decisions).
 
@@ -162,6 +187,7 @@ def _width(interval: _Interval) -> Decimal:
     return _WIDE.subtract(interval.hi, interval.lo)
 
 
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _hull(first: _Interval, second: _Interval) -> _Interval:
     """Return the smallest interval containing both arguments.
 
@@ -191,6 +217,15 @@ class _Arithmetic:
 
     """
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where=(
+            "Python 3.12 decimal: decimal.ROUND_CEILING, decimal.ROUND_FLOOR, "
+            "decimal.ROUND_HALF_EVEN"
+        ),
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self, precision: int) -> None:
         """Create the three contexts.
 
@@ -206,6 +241,12 @@ class _Arithmetic:
         self.up = _context(precision, decimal.ROUND_CEILING)
         self.near = _context(precision, decimal.ROUND_HALF_EVEN)
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.add",
+        review="locator_checked",
+        relation="background",
+    )
     def add(self, a: _Interval, b: _Interval) -> _Interval:
         """Return an enclosure of ``a + b``.
 
@@ -222,6 +263,12 @@ class _Arithmetic:
         """
         return _Interval(self.down.add(a.lo, b.lo), self.up.add(a.hi, b.hi))
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.subtract",
+        review="locator_checked",
+        relation="background",
+    )
     def sub(self, a: _Interval, b: _Interval) -> _Interval:
         """Return an enclosure of ``a - b``.
 
@@ -238,6 +285,12 @@ class _Arithmetic:
         """
         return _Interval(self.down.subtract(a.lo, b.hi), self.up.subtract(a.hi, b.lo))
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Decimal objects: Decimal.copy_negate",
+        review="locator_checked",
+        relation="background",
+    )
     def neg(self, a: _Interval) -> _Interval:
         """Return ``-a`` exactly.
 
@@ -253,6 +306,12 @@ class _Arithmetic:
         """
         return _Interval(a.hi.copy_negate(), a.lo.copy_negate())
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.multiply",
+        review="locator_checked",
+        relation="background",
+    )
     def mul(self, a: _Interval, b: _Interval) -> _Interval:
         """Return an enclosure of ``a * b`` using all four endpoint products.
 
@@ -277,6 +336,12 @@ class _Arithmetic:
             max(self.up.multiply(p, q) for p, q in corners),
         )
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.divide",
+        review="locator_checked",
+        relation="background",
+    )
     def div(self, a: _Interval, b: _Interval) -> _Interval:
         """Return an enclosure of ``a / b`` for a divisor that excludes zero.
 
@@ -304,6 +369,12 @@ class _Arithmetic:
             max(self.up.divide(p, q) for p, q in corners),
         )
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.exp",
+        review="locator_checked",
+        relation="background",
+    )
     def exp(self, a: _Interval) -> _Interval:
         """Return an enclosure of ``exp(a)`` from the documented rounding.
 
@@ -326,6 +397,12 @@ class _Arithmetic:
             self.near.exp(a.hi).next_plus(self.near),
         )
 
+    @_source(
+        "REF-PYTHON-DECIMAL",
+        where="Python 3.12 decimal, Context objects: Context.sqrt",
+        review="locator_checked",
+        relation="background",
+    )
     def sqrt(self, a: _Interval) -> _Interval:
         """Return an enclosure of ``sqrt(a)`` from the documented rounding.
 
@@ -345,6 +422,13 @@ class _Arithmetic:
         )
 
 
+@_source(
+    "REF-NIST-DLMF-ELEMENTARY",
+    where="Section 4.24(i), Eq. 4.24.3",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _atan_of_inverse(arith: _Arithmetic, m: int) -> _Interval:
     """Enclose ``atan(1/m)`` by its alternating series.
 
@@ -377,6 +461,13 @@ def _atan_of_inverse(arith: _Arithmetic, m: int) -> _Interval:
 
 
 @functools.cache
+@_source(
+    "REF-NIST-DLMF-ELEMENTARY",
+    where="Section 4.24(i), Eq. 4.24.3 (arctangent series)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _pi_interval(precision: int) -> _Interval:
     """Enclose ``pi`` by Machin's formula ``16 atan(1/5) - 4 atan(1/239)``.
 
@@ -398,6 +489,8 @@ def _pi_interval(precision: int) -> _Interval:
 
 
 @functools.cache
+@_source("REF-NIST-DLMF-ELEMENTARY", where=None, relation="background")
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _root_two_pi(precision: int) -> _Interval:
     """Enclose ``sqrt(2 pi)``.
 
@@ -415,6 +508,13 @@ def _root_two_pi(precision: int) -> _Interval:
     return arith.sqrt(arith.mul(_point(2), _pi_interval(precision)))
 
 
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.1 and Eq. 7.2.2",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _density(arith: _Arithmetic, w: Decimal) -> _Interval:
     """Enclose the standard normal density ``exp(-w^2 / 2) / sqrt(2 pi)``.
 
@@ -434,6 +534,18 @@ def _density(arith: _Arithmetic, w: Decimal) -> _Interval:
     return arith.div(arith.exp(arith.neg(half)), _root_two_pi(arith.precision))
 
 
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.6, Eq. 7.6.2",
+    review="locator_checked",
+    relation="background",
+)
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _series_sum(arith: _Arithmetic, w: Decimal) -> tuple[_Interval, int]:
     """Enclose ``S(w) = sum_{k>=0} w^(2k+1) / (1 * 3 * ... * (2k+1))`` for ``w >= 0``.
 
@@ -470,6 +582,8 @@ def _series_sum(arith: _Arithmetic, w: Decimal) -> tuple[_Interval, int]:
     raise ValueError("the series did not reach the stopping rule")
 
 
+@_source("REF-NIST-DLMF", where="Section 7.9", relation="background")
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _mills_convergent(arith: _Arithmetic, w: _Interval, depth: int) -> _Interval:
     """Evaluate the ``depth``-th convergent of the Mills-ratio continued fraction.
 
@@ -496,6 +610,13 @@ def _mills_convergent(arith: _Arithmetic, w: _Interval, depth: int) -> _Interval
     return arith.div(_point(1), level)
 
 
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.9, Eq. 7.9.1",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
 def _mills_ratio(
     arith: _Arithmetic, w: Decimal, relative_width: Decimal
 ) -> tuple[_Interval, int]:
@@ -531,6 +652,18 @@ def _mills_ratio(
         depth *= 2
 
 
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.1 and Eqs. 7.2.2, 7.6.2 and 7.9.1",
+    review="locator_checked",
+    relation="background",
+)
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _tail_enclosure(
     z: float, precision: int, relative_width: Decimal
 ) -> tuple[_Interval, int, tuple[str, ...]]:
@@ -585,6 +718,12 @@ def _tail_enclosure(
     return _Interval(low, high), terms, used
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _float_down(value: Decimal) -> float:
     """Return the largest double that is at most ``value``.
 
@@ -604,6 +743,12 @@ def _float_down(value: Decimal) -> float:
     return result
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _float_up(value: Decimal) -> float:
     """Return the smallest double that is at least ``value``.
 
@@ -623,6 +768,12 @@ def _float_up(value: Decimal) -> float:
     return result
 
 
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal, decimal.ROUND_CEILING",
+    review="locator_checked",
+    relation="background",
+)
 def _deviation_up(value: float, enclosure: _Interval, precision: int) -> float:
     """Return a double at least ``max(|value - lo|, |value - hi|)``.
 
@@ -647,6 +798,13 @@ def _deviation_up(value: float, enclosure: _Interval, precision: int) -> float:
     return _float_up(worst)
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 2", relation="background")
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def _correctly_rounded(enclosure: _Interval) -> float | None:
     """Return the double that rounds every point of the enclosure, if there is one.
 
@@ -676,6 +834,25 @@ def _correctly_rounded(enclosure: _Interval) -> float | None:
     return None
 
 
+@_equation("EQ-DIST-NORM-002")
+@_source("REF-HIGHAM-2002", where="Chapter 2", relation="background")
+@_source(
+    "REF-NIST-DLMF",
+    where="Eqs. (7.2.2), (7.9.1), (7.12.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the tail function, continued fraction and asymptotic expansion. "
+        "Directed-rounding enclosure and branch validation are "
+        "library-specific."
+    ),
+)
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where="Python 3.12 decimal: decimal.Decimal",
+    review="locator_checked",
+    relation="background",
+)
 def normal_upper_tail_checked(
     z: float,
     *,

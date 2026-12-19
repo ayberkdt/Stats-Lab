@@ -44,6 +44,8 @@ import math
 from collections.abc import Callable, Iterable
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.descriptive.accumulator_state import (
     ACCUMULATOR_STATE_VERSION,
     StateReader,
@@ -61,6 +63,7 @@ __all__ = ["UNDECLARED_FAILURE", "ModelCallCounter"]
 UNDECLARED_FAILURE = "undeclared"
 
 
+@_equation("EQ-STAT-STREAM-011")
 def _check_names(names: Iterable[str]) -> tuple[str, ...]:
     """Validate the declared failure-class names and return them sorted.
 
@@ -118,6 +121,7 @@ class ModelCallCounter:
 
     __slots__ = ("_names", "_successes", "_failures", "_nonfinite")
 
+    @_equation("EQ-STAT-STREAM-011")
     def __init__(self, failure_classes: Iterable[str] = ()) -> None:
         """Create an empty counter with a declared set of failure classes.
 
@@ -138,6 +142,7 @@ class ModelCallCounter:
         self._nonfinite = NonFiniteCounts()
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def failure_classes(self) -> tuple[str, ...]:
         """Return the declared failure-class names, sorted.
 
@@ -151,6 +156,7 @@ class ModelCallCounter:
         return self._names
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def calls(self) -> int:
         """Return the number of calls recorded.
 
@@ -167,6 +173,7 @@ class ModelCallCounter:
         return self._successes + self.failures + self._nonfinite.total
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def successes(self) -> int:
         """Return the number of calls that returned a finite real number.
 
@@ -180,6 +187,7 @@ class ModelCallCounter:
         return self._successes
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def failures(self) -> int:
         """Return the number of failed calls of every class.
 
@@ -193,6 +201,7 @@ class ModelCallCounter:
         return sum(self._failures.values())
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def failure_counts(self) -> dict[str, int]:
         """Return the failures by class, the undeclared bucket included.
 
@@ -207,6 +216,7 @@ class ModelCallCounter:
         return dict(self._failures)
 
     @property
+    @_equation("EQ-STAT-STREAM-011")
     def nonfinite_counts(self) -> NonFiniteCounts:
         """Return the non-finite results counted by kind.
 
@@ -219,6 +229,7 @@ class ModelCallCounter:
         """
         return self._nonfinite
 
+    @_equation("EQ-STAT-STREAM-011")
     def record_success(self) -> None:
         """Record one call that returned a usable (finite real) result.
 
@@ -228,6 +239,7 @@ class ModelCallCounter:
         """
         self._successes += 1
 
+    @_equation("EQ-STAT-STREAM-011")
     def record_failure(self, kind: str) -> None:
         """Record one failed call.
 
@@ -250,6 +262,7 @@ class ModelCallCounter:
             )
         self._failures[kind] += 1
 
+    @_equation("EQ-STAT-STREAM-011")
     def record_nonfinite(self, value: float) -> None:
         """Record one call whose result was NaN or an infinity.
 
@@ -269,6 +282,7 @@ class ModelCallCounter:
             raise ValueError("value is finite; use record_success or record")
         self._nonfinite = self._nonfinite.with_value(x)
 
+    @_equation("EQ-STAT-STREAM-011")
     def record(self, value: float) -> bool:
         """Record the result of one call: a success if finite, else non-finite.
 
@@ -296,6 +310,7 @@ class ModelCallCounter:
         self._nonfinite = self._nonfinite.with_value(x)
         return False
 
+    @_equation("EQ-STAT-STREAM-011")
     def evaluate(
         self,
         model: Callable[..., Any],
@@ -366,6 +381,7 @@ class ModelCallCounter:
             raise
         return value
 
+    @_equation("EQ-STAT-STREAM-011")
     def require_all_succeeded(self) -> None:
         """Raise unless every recorded call was a success.
 
@@ -383,6 +399,7 @@ class ModelCallCounter:
                 f"non-finite result(s) among {self.calls} call(s)"
             )
 
+    @_equation("EQ-STAT-STREAM-011")
     def merge(self, other: ModelCallCounter) -> ModelCallCounter:
         """Return the counter of the two studies together.
 
@@ -423,6 +440,7 @@ class ModelCallCounter:
         result._nonfinite = self._nonfinite.plus(other._nonfinite)
         return result
 
+    @_equation("EQ-STAT-STREAM-012")
     def to_state(self) -> dict[str, object]:
         """Return the state as plain JSON data (no pickle).
 
@@ -449,6 +467,7 @@ class ModelCallCounter:
         }
 
     @classmethod
+    @_equation("EQ-STAT-STREAM-012")
     def from_state(cls, state: object) -> ModelCallCounter:
         """Rebuild a counter from :meth:`to_state` output.
 
@@ -509,6 +528,13 @@ class ModelCallCounter:
         result._nonfinite = nonfinite
         return result
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a compact description of the counter.
 

@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.transforms.planning import (
     BACKENDS,
     METHODS,
@@ -31,6 +33,11 @@ from uncertis.numerics.transforms.planning import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _length_of(values: object, name: str) -> int:
     """Return the length of a non-empty sequence argument.
 
@@ -58,6 +65,9 @@ def _length_of(values: object, name: str) -> int:
     return size
 
 
+@_equation("EQ-NUM-FFT-001")
+@_source("REF-BLUESTEIN-1970", where=None, relation="background")
+@_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
 def fft(
     x: Sequence[complex],
     *,
@@ -97,6 +107,7 @@ def fft(
     return cached_plan(_length_of(x, "x"), method, backend).fft(x, norm=norm)
 
 
+@_equation("EQ-NUM-FFT-001")
 def ifft(
     spectrum: Sequence[complex],
     *,
@@ -134,6 +145,8 @@ def ifft(
     return plan.ifft(spectrum, norm=norm)
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-006")
 def rfft(
     x: Sequence[float],
     *,
@@ -175,6 +188,8 @@ def rfft(
     return cached_real_plan(_length_of(x, "x"), method, backend).rfft(x, norm=norm)
 
 
+@_equation("EQ-NUM-FFT-001")
+@_equation("EQ-NUM-FFT-006")
 def irfft(
     spectrum: Sequence[complex],
     n: int,

@@ -83,6 +83,7 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import logistic as _expit
 from uncertis.measurement.traceability.oot_covariates_modes import (
@@ -121,6 +122,7 @@ _MAX_CHECKS = 2_000_000
 Matrix = tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-TRC-060")
 def _positive(value: float, name: str) -> float:
     """Validate a finite positive number.
 
@@ -144,6 +146,7 @@ def _positive(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-062")
 def _non_negative(value: float, name: str) -> float:
     """Validate a finite non-negative number.
 
@@ -194,6 +197,7 @@ class CovariatePath:
     change_times: tuple[float, ...]
     values: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-MEAS-TRC-060")
     def __post_init__(self) -> None:
         """Validate and normalize the path.
 
@@ -219,6 +223,7 @@ class CovariatePath:
         object.__setattr__(self, "values", rows)
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-060")
     def constant(cls, values: Sequence[float]) -> CovariatePath:
         """Return a path whose covariate does not change.
 
@@ -234,6 +239,7 @@ class CovariatePath:
         """
         return cls((), (tuple(values),))
 
+    @_equation("EQ-MEAS-TRC-060")
     def at(self, time: float) -> tuple[float, ...]:
         """Return the covariate vector that holds at a time.
 
@@ -254,6 +260,7 @@ class CovariatePath:
         return self.values[k]
 
 
+@_equation("EQ-MEAS-TRC-060")
 def _a_and_slope(x: float, mu: float, beta: float) -> tuple[float, float]:
     """Return ``a = (x / eta)^beta`` and ``beta w a`` with ``w = log x - mu``.
 
@@ -276,6 +283,7 @@ def _a_and_slope(x: float, mu: float, beta: float) -> tuple[float, float]:
     return a, beta * w * a
 
 
+@_equation("EQ-MEAS-TRC-060")
 def _window(
     path: CovariatePath,
     x0: float,
@@ -327,6 +335,7 @@ def _window(
     return total, -beta * total, d_rho, d_gam
 
 
+@_equation("EQ-MEAS-TRC-060")
 def covariate_path_hazard(
     path: CovariatePath,
     time: float,
@@ -396,6 +405,8 @@ class _Prepared:
     q: int
 
 
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def _prepare(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -460,6 +471,7 @@ def _prepare(
     )
 
 
+@_equation("EQ-MEAS-TRC-061")
 def _softplus(x: float) -> float:
     """Return ``log(1 + exp(x))`` without overflow.
 
@@ -478,6 +490,8 @@ def _softplus(x: float) -> float:
     return math.log1p(math.exp(x))
 
 
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def _evaluate(prep: _Prepared, theta: Sequence[float]) -> tuple[float, list[float]]:
     """Return the log-likelihood and scores in ``(mu, gamma, rho, delta)``.
 
@@ -576,6 +590,7 @@ def _evaluate(prep: _Prepared, theta: Sequence[float]) -> tuple[float, list[floa
     return ell, g
 
 
+@_equation("EQ-MEAS-TRC-060")
 def _theta(
     eta: float,
     beta: float,
@@ -610,6 +625,8 @@ def _theta(
     ]
 
 
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def _prepare_for_values(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -645,6 +662,9 @@ def _prepare_for_values(
     return prep
 
 
+@_equation("EQ-MEAS-TRC-030")
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def tv_cure_weibull_loglikelihood(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -696,6 +716,8 @@ def tv_cure_weibull_loglikelihood(
     return _evaluate(prep, theta)[0]
 
 
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def tv_cure_weibull_scores(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None,
@@ -780,6 +802,7 @@ class TimeVaryingCureFit:
     gradient_norm: float
     converged: bool
 
+    @_equation("EQ-MEAS-TRC-060")
     def standard_errors(self) -> tuple[float, ...] | None:
         """Return the standard errors of all parameters.
 
@@ -799,6 +822,7 @@ class TimeVaryingCureFit:
             math.sqrt(max(row[i], 0.0)) for i, row in enumerate(self.covariance)
         )
 
+    @_equation("EQ-MEAS-TRC-060")
     def cumulative_hazard(self, time: float, path: CovariatePath) -> float:
         """Return the cumulative hazard of the susceptible on a path.
 
@@ -815,6 +839,7 @@ class TimeVaryingCureFit:
         """
         return covariate_path_hazard(path, time, self.eta, self.beta, self.coefficients)
 
+    @_equation("EQ-MEAS-TRC-060")
     def survival(self, time: float, path: CovariatePath) -> float:
         """Return the in-tolerance probability of a susceptible instrument.
 
@@ -831,6 +856,7 @@ class TimeVaryingCureFit:
         """
         return math.exp(-self.cumulative_hazard(time, path))
 
+    @_equation("EQ-MEAS-TRC-061")
     def cure_probability(self, cure_covariate: Sequence[float] = ()) -> float:
         """Return the cure probability.
 
@@ -857,6 +883,7 @@ class TimeVaryingCureFit:
         )
         return _expit(eta_c)
 
+    @_equation("EQ-MEAS-TRC-061")
     def population_survival(
         self,
         time: float,
@@ -881,6 +908,8 @@ class TimeVaryingCureFit:
         return pi + (1.0 - pi) * self.survival(time, path)
 
 
+@_equation("EQ-MEAS-TRC-060")
+@_equation("EQ-MEAS-TRC-061")
 def fit_tv_cure_weibull(
     records: Sequence[IntervalOotRecord],
     paths: Sequence[CovariatePath] | None = None,
@@ -1034,6 +1063,7 @@ class CheckedReplacementCosts:
     failure_cost: float = 0.0
     undetected_cost_rate: float = 0.0
 
+    @_equation("EQ-MEAS-TRC-063")
     def __post_init__(self) -> None:
         """Validate the costs.
 
@@ -1083,6 +1113,7 @@ class CheckedCycle:
     detected_probability: float
 
 
+@_equation("EQ-MEAS-TRC-062")
 def _survival(x: float, eta: float, beta: float) -> float:
     """Return the Weibull survival function.
 
@@ -1101,6 +1132,8 @@ def _survival(x: float, eta: float, beta: float) -> float:
     return math.exp(-((x / eta) ** beta))
 
 
+@_equation("EQ-MEAS-TRC-043")
+@_equation("EQ-MEAS-TRC-062")
 def _mean_min(age: float, eta: float, beta: float) -> float:
     """Return ``E[min(X, age)]`` of a Weibull time.
 
@@ -1122,6 +1155,7 @@ def _mean_min(age: float, eta: float, beta: float) -> float:
     return full * Gamma(1.0 / beta).cdf((age / eta) ** beta)
 
 
+@_equation("EQ-MEAS-TRC-062")
 def checked_expected_cycle(
     age: float, interval: float, eta: float, beta: float
 ) -> CheckedCycle:
@@ -1191,6 +1225,7 @@ def checked_expected_cycle(
     return CheckedCycle(length, undetected, fail, detected)
 
 
+@_equation("EQ-MEAS-TRC-063")
 def checked_age_replacement_cost_rate(
     age: float,
     interval: float,
@@ -1263,6 +1298,7 @@ class OptimalCheckedAge:
     capped: bool
 
 
+@_equation("EQ-MEAS-TRC-063")
 def _golden(
     func: Callable[[float], float], lo: float, hi: float, tol: float
 ) -> tuple[float, float]:
@@ -1299,6 +1335,7 @@ def _golden(
     return (c, fc) if fc <= fd else (d, fd)
 
 
+@_equation("EQ-MEAS-TRC-063")
 def optimal_checked_age(
     interval: float,
     eta: float,
@@ -1417,6 +1454,7 @@ def optimal_checked_age(
     )
 
 
+@_equation("EQ-MEAS-TRC-063")
 def simulate_checked_age_replacement(
     age: float,
     interval: float,

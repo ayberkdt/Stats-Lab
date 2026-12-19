@@ -35,6 +35,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, householder_qr, lu_solve
@@ -52,6 +54,9 @@ _DEGENERATE_BASIS_LIMIT = 20000
 _DERIVATIVE_TOLERANCE = 1e-12
 
 
+@_equation("EQ-INF-QR-001")
+@_source("REF-KOENKER-2005", where=None, relation="background")
+@_source("REF-KOENKER-BASSETT-1978", where=None, relation="background")
 def check_loss(residual: float, quantile: float) -> float:
     """Return the quantile check loss ``rho_tau(r) = r (tau - 1{r < 0})``.
 
@@ -119,6 +124,7 @@ class QuantileRegressionResult:
     replicates: int
     seed: int | None
 
+    @_equation("EQ-INF-QR-001")
     def coefficient(self, name: str) -> float:
         """Return one coefficient by column name.
 
@@ -140,6 +146,8 @@ class QuantileRegressionResult:
         return self.coefficients[self.column_names.index(name)]
 
 
+@_equation("EQ-LINALG-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _inverse(matrix: Matrix) -> Matrix:
     """Invert a small square matrix column by column with pivoted LU.
 
@@ -158,6 +166,8 @@ def _inverse(matrix: Matrix) -> Matrix:
     return tuple(tuple(columns[j][i] for j in range(size)) for i in range(size))
 
 
+@_equation("EQ-LINALG-009")
+@_source("REF-KOENKER-2005", where=None, relation="background")
 def _initial_basis(rows: Matrix, response: Vector, names: tuple[str, ...]) -> list[int]:
     """Choose ``p`` independent rows with the smallest least-squares residuals.
 
@@ -199,6 +209,9 @@ def _initial_basis(rows: Matrix, response: Vector, names: tuple[str, ...]) -> li
     raise RankDeficientDesignError("design matrix is rank deficient")
 
 
+@_equation("EQ-INF-QR-001")
+@_source("REF-BARRODALE-ROBERTS-1973", where=None, relation="background")
+@_source("REF-KOENKER-2005", where=None, relation="background")
 def _edge_derivatives(
     rows: Matrix,
     residuals: Sequence[float],
@@ -247,6 +260,8 @@ def _edge_derivatives(
     return plus, minus, scales, rates
 
 
+@_equation("EQ-INF-QR-001")
+@_source("REF-BARRODALE-ROBERTS-1973", where=None, relation="background")
 def _descent_edge(
     plus: Sequence[float], minus: Sequence[float], scales: Sequence[float]
 ) -> tuple[int, int, float] | None:
@@ -267,6 +282,10 @@ def _descent_edge(
     return best
 
 
+@_equation("EQ-INF-QR-001")
+@_source("REF-BARRODALE-ROBERTS-1973", where=None, relation="background")
+@_source("REF-KOENKER-2005", where=None, relation="background")
+@_source("REF-KOENKER-BASSETT-1978", where=None, relation="background")
 def _solve(
     rows: Matrix,
     response: Vector,
@@ -343,6 +362,8 @@ def _solve(
     )
 
 
+@_equation("EQ-INF-QR-001")
+@_source("REF-KOENKER-2005", where=None, relation="background")
 def _degenerate_descent(
     rows: Matrix,
     residuals: Sequence[float],
@@ -411,6 +432,12 @@ def _degenerate_descent(
     return None
 
 
+@_equation("EQ-INF-QR-001")
+@_equation("EQ-INF-QR-002")
+@_source("REF-BARRODALE-ROBERTS-1973", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 9", relation="background")
+@_source("REF-KOENKER-2005", where=None, relation="background")
+@_source("REF-KOENKER-BASSETT-1978", where=None, relation="background")
 def fit_quantile_regression(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -533,6 +560,9 @@ def fit_quantile_regression(
     )
 
 
+@_equation("EQ-INF-QR-002")
+@_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 9", relation="background")
+@_source("REF-KOENKER-2005", where=None, relation="background")
 def _bootstrap(
     rows: Matrix,
     response: Vector,

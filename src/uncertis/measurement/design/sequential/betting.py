@@ -43,6 +43,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential.confidence_sequences import _open_alpha
@@ -69,6 +71,7 @@ _NEG_INF = float("-inf")
 # ------------------------------------------------------------ validation
 
 
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _unit_sample(observations: Sequence[float]) -> tuple[float, ...]:
     """Return the observations as floats, each checked to lie in ``[0, 1]``.
 
@@ -94,6 +97,7 @@ def _unit_sample(observations: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _truncation(value: float) -> float:
     """Return the bet truncation level ``c`` checked to lie in ``(0, 1)``.
 
@@ -149,6 +153,7 @@ class BettingSequence:
     running_intersection: bool
 
     @property
+    @_equation("EQ-MEAS-PLAN-031")
     def n(self) -> int:
         """Return the number of observations.
 
@@ -162,6 +167,7 @@ class BettingSequence:
         return len(self.lower)
 
     @property
+    @_equation("EQ-MEAS-PLAN-031")
     def widths(self) -> tuple[float, ...]:
         """Return the interval width after each observation.
 
@@ -175,6 +181,7 @@ class BettingSequence:
         """
         return tuple(u - lo for lo, u in zip(self.lower, self.upper, strict=True))
 
+    @_equation("EQ-MEAS-PLAN-031")
     def interval(self, t: int | None = None) -> tuple[float, float]:
         """Return the interval after ``t`` observations (default: the last).
 
@@ -196,6 +203,7 @@ class BettingSequence:
             raise ValueError("t exceeds the number of observations")
         return self.lower[k - 1], self.upper[k - 1]
 
+    @_equation("EQ-MEAS-PLAN-031")
     def covers(self, value: float) -> bool:
         """Return whether ``value`` lies in the interval at every time.
 
@@ -217,6 +225,14 @@ class BettingSequence:
 # ------------------------------------------------------------ predictable bets
 
 
+@_equation("EQ-MEAS-PLAN-030")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 3.1, Proposition 1",
+    review="equation_read",
+    relation="background",
+    note="The source gives the predictable plug-in Hoeffding tuning schedule.",
+)
 def hoeffding_bets(n: int, alpha: float = 0.05) -> tuple[float, ...]:
     """Return the predictable Hoeffding plug-in ``lambda_t``, ``t = 1..n``.
 
@@ -245,6 +261,12 @@ def hoeffding_bets(n: int, alpha: float = 0.05) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-MEAS-PLAN-030")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (12), (15), (16), (26) and (27)",
+    relation="background",
+)
 def _regularised_moments(x: tuple[float, ...]) -> tuple[list[float], list[float]]:
     """Return the predictable ``mu_hat_{t-1}`` and ``sigma2_hat_{t-1}``.
 
@@ -279,6 +301,12 @@ def _regularised_moments(x: tuple[float, ...]) -> tuple[list[float], list[float]
     return mus, variances
 
 
+@_equation("EQ-MEAS-PLAN-030")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (12), (15), (16), (26) and (27)",
+    relation="background",
+)
 def _plugin_bets(
     x: tuple[float, ...], alpha: float, horizon: int | None
 ) -> list[float]:
@@ -310,6 +338,14 @@ def _plugin_bets(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-030")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 3.2, Theorem 2",
+    review="equation_read",
+    relation="background",
+    note="Gives the predictable variance-based plug-in bet.",
+)
 def empirical_bernstein_bets(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -352,6 +388,12 @@ def empirical_bernstein_bets(
 # ------------------------------------------------------------ closed forms
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (11) to (16) and Remark 1",
+    relation="background",
+)
 def _psi_e(lam: float) -> float:
     """Return ``psi_E(lambda) = (-log(1 - lambda) - lambda) / 4``.
 
@@ -368,6 +410,12 @@ def _psi_e(lam: float) -> float:
     return (-math.log1p(-lam) - lam) / 4.0
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (11) to (16) and Remark 1",
+    relation="background",
+)
 def _closed_form_path(
     x: tuple[float, ...],
     bets: Sequence[float],
@@ -420,6 +468,14 @@ def _closed_form_path(
     )
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 3.1, Proposition 1",
+    review="equation_read",
+    relation="background",
+    note="States the predictable plug-in Hoeffding sequence.",
+)
 def hoeffding_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -458,6 +514,18 @@ def hoeffding_confidence_sequence(
     return _closed_form_path(x, bets, penalties, level, "prpl-h", running_intersection)
 
 
+@_equation("EQ-MEAS-PLAN-030")
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 3.2, Theorem 2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "States the predictable plug-in empirical-Bernstein confidence "
+        "sequence."
+    ),
+)
 def empirical_bernstein_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -510,6 +578,17 @@ def empirical_bernstein_confidence_sequence(
     return _closed_form_path(x, bets, penalties, level, name, running_intersection)
 
 
+@_equation("EQ-MEAS-PLAN-031")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 3.2, Eq. (13) and Theorem 2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The implementation sums the logarithmic increments of the predictable "
+        "plug-in process."
+    ),
+)
 def empirical_bernstein_log_supermartingale(
     observations: Sequence[float],
     m: float,
@@ -558,6 +637,12 @@ def empirical_bernstein_log_supermartingale(
 # ------------------------------------------------------------ hedged capital
 
 
+@_equation("EQ-MEAS-PLAN-032")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Equations (23) to (27), Theorem 3, Remark 3 and Lemma 2",
+    relation="background",
+)
 def _hedged_setup(
     observations: Sequence[float],
     alpha: float,
@@ -600,6 +685,7 @@ def _hedged_setup(
     return x, level, split, cap, tuple(_plugin_bets(x, level, horizon))
 
 
+@_equation("EQ-MEAS-PLAN-032")
 def _log_mix(a: float, b: float) -> float:
     """Return ``log(exp(a) + exp(b))`` without overflow.
 
@@ -620,6 +706,17 @@ def _log_mix(a: float, b: float) -> float:
     return top + math.log(math.exp(a - top) + math.exp(b - top))
 
 
+@_equation("EQ-MEAS-PLAN-032")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 4, Theorem 3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The source defines the hedged positive and negative betting capitals "
+        "and their combination."
+    ),
+)
 def hedged_capital_log_process(
     observations: Sequence[float],
     m: float,
@@ -682,6 +779,14 @@ def hedged_capital_log_process(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-032")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 4, Theorem 3",
+    review="equation_read",
+    relation="background",
+    note="Inverts the hedged capital process at the reciprocal alpha threshold.",
+)
 def hedged_capital_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -785,6 +890,7 @@ def hedged_capital_confidence_sequence(
 # ------------------------------------------------------------ Gaussian t
 
 
+@_equation("EQ-MEAS-PLAN-033")
 def _scaled_deviations(
     values: Sequence[float], centre: float
 ) -> tuple[list[float], int]:
@@ -819,6 +925,12 @@ def _scaled_deviations(
     return [math.ldexp(d, -exponent) for d in deviations], exponent
 
 
+@_equation("EQ-MEAS-PLAN-033")
+@_source(
+    "REF-WANG-RAMDAS-2024-TTEST",
+    where="Theorem 4.9, equation (35)",
+    relation="background",
+)
 def _shifted_sums(
     observations: Sequence[float], mu0: float
 ) -> list[tuple[int, float, float]]:
@@ -866,6 +978,12 @@ def _shifted_sums(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-033")
+@_source(
+    "REF-WANG-RAMDAS-2024-TTEST",
+    where="Equation (35); Theorem 4.9",
+    relation="background",
+)
 def gaussian_t_log_e_process(
     observations: Sequence[float],
     mu0: float = 0.0,
@@ -919,6 +1037,12 @@ def gaussian_t_log_e_process(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-PLAN-034")
+@_source(
+    "REF-WANG-RAMDAS-2024-TTEST",
+    where="Equations (36) and (37); Theorem 4.9",
+    relation="background",
+)
 def gaussian_t_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1008,6 +1132,12 @@ def gaussian_t_confidence_sequence(
     )
 
 
+@_equation("EQ-MEAS-PLAN-035")
+@_source(
+    "REF-WANG-RAMDAS-2024-TTEST",
+    where="Section 4.5, page 15",
+    relation="background",
+)
 def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
     """Return the scale ``c`` of equation (38) for a planned sample size ``n``.
 
@@ -1038,6 +1168,8 @@ def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
     return math.sqrt(ratio * count / (1.0 - ratio))
 
 
+@_equation("EQ-MEAS-PLAN-035")
+@_source("REF-WANG-RAMDAS-2024-TTEST", where="Page 15", relation="background")
 def gaussian_t_tuned_radius_factor(n: int, alpha: float = 0.05) -> float:
     """Return the factor of equation (39): ``radius_n^2 = factor * spread``.
 

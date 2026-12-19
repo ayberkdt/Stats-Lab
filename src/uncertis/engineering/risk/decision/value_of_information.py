@@ -36,6 +36,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
@@ -88,6 +90,7 @@ class ValueOfInformation:
     method: str
 
 
+@_equation("EQ-MEAS-VOI-003")
 def _check_cost(cost: float) -> float:
     """Validate a non-negative observation cost.
 
@@ -110,6 +113,8 @@ def _check_cost(cost: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-VOI-003")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 def _check_evsi(evsi: float) -> float:
     """Refuse a clearly negative EVSI, which signals a numerical error.
 
@@ -132,6 +137,8 @@ def _check_evsi(evsi: float) -> float:
     return evsi
 
 
+@_equation("EQ-MEAS-VOI-003")
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _integral(
     function: Callable[[float], float], points: list[float], half_range: float
 ) -> float:
@@ -175,6 +182,8 @@ def _integral(
     return total
 
 
+@_equation("EQ-MEAS-VOI-003")
+@_source("REF-BRENT-1973", where=None, relation="background")
 def _sign_changes(
     function: Callable[[float], float], lower: float, upper: float, steps: int
 ) -> list[float]:
@@ -203,6 +212,7 @@ def _sign_changes(
     return sorted(roots)
 
 
+@_equation("EQ-MEAS-VOI-001")
 def _phi(z: float) -> float:
     """Return the standard normal density.
 
@@ -219,6 +229,10 @@ def _phi(z: float) -> float:
     return math.exp(-0.5 * z * z) / _SQRT_2PI
 
 
+@_equation("EQ-MEAS-VOI-003")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def normal_prior_value_of_information(
     prior_mean: float,
     prior_variance: float,
@@ -351,6 +365,7 @@ def normal_prior_value_of_information(
     return ValueOfInformation(now, evpi, evsi, c, evsi - c, "normal-quadrature")
 
 
+@_equation("EQ-MEAS-VOI-004")
 def _lognormal_shortfall(limit: float, mean: float, variance: float) -> float:
     """Return ``E[max(K - exp(Y), 0)]`` for ``Y ~ N(mean, variance)``.
 
@@ -377,6 +392,9 @@ def _lognormal_shortfall(limit: float, mean: float, variance: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-VOI-003")
+@_equation("EQ-MEAS-VOI-004")
+@_source("REF-HOWARD-1966", where=None, relation="background")
 def lognormal_value_of_information(
     log_mean: float,
     log_variance: float,
@@ -450,6 +468,7 @@ _SERIES_BOUND = 0.25
 _SERIES_TERMS = 60
 
 
+@_equation("EQ-MEAS-VOI-005")
 def _log1p_excess(x: float) -> float:
     """Return ``log(1 + x) - x`` for ``x > -1`` without cancellation near zero.
 
@@ -479,6 +498,7 @@ def _log1p_excess(x: float) -> float:
     return total
 
 
+@_equation("EQ-MEAS-VOI-005")
 def _log_shifted(count: int, shift: float) -> float:
     """Return ``log(count + shift)`` for a non-negative integer and ``shift > 0``.
 
@@ -501,6 +521,9 @@ def _log_shifted(count: int, shift: float) -> float:
     return math.log(count) + math.log1p(shift / count)
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_equation("EQ-NUM-STIRLING-001")
+@_source("REF-LOADER-2000", where="Equation 4", relation="background")
 def _log_beta_binomial_mass(m: int, n: int, a: float, b: float) -> float:
     """Return ``log BB(m; n, a, b)``, the log beta-binomial mass.
 
@@ -615,6 +638,7 @@ def _log_beta_binomial_mass(m: int, n: int, a: float, b: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-VOI-005")
 def _integral_count(value: float, name: str) -> int:
     """Return ``value`` as an integer count.
 
@@ -641,6 +665,8 @@ def _integral_count(value: float, name: str) -> int:
     return int(value)
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_source("REF-LOADER-2000", where="Equation 4", relation="background")
 def beta_binomial_pmf(
     prior_a: float, prior_b: float, sample_size: int, x: int
 ) -> float:
@@ -678,6 +704,8 @@ def beta_binomial_pmf(
     return math.exp(_log_beta_binomial_mass(count, total, a, b))
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _beta_expectation(value: Callable[[float], float], a: float, b: float) -> float:
     """Return ``E[value(theta)]`` for ``theta ~ Beta(a, b)`` by quadrature.
 
@@ -696,6 +724,10 @@ def _beta_expectation(value: Callable[[float], float], a: float, b: float) -> fl
     return _beta_piece(value, a, b, 0.0, 1.0)
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def beta_binomial_value_of_information(
     prior_a: float,
     prior_b: float,
@@ -794,6 +826,8 @@ def beta_binomial_value_of_information(
     return ValueOfInformation(now, evpi, evsi, c, evsi - c, "beta-binomial-quadrature")
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
 def _beta_piece(
     value: Callable[[float], float], a: float, b: float, lower: float, upper: float
 ) -> float:
@@ -892,6 +926,8 @@ class SampleSizeSearch:
     at_upper_bound: bool
 
 
+@_equation("EQ-MEAS-VOI-006")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 def optimal_sample_size(
     evsi_of_n: Callable[[int], float],
     *,
@@ -933,6 +969,8 @@ def optimal_sample_size(
     return SampleSizeSearch(tuple(rows), best.n, best.net_value, best.n == max_n)
 
 
+@_equation("EQ-MEAS-VOI-005")
+@_equation("EQ-MEAS-VOI-006")
 def beta_binomial_optimal_sample_size(
     prior_a: float,
     prior_b: float,
@@ -991,6 +1029,8 @@ def beta_binomial_optimal_sample_size(
     )
 
 
+@_equation("EQ-MEAS-VOI-004")
+@_equation("EQ-MEAS-VOI-006")
 def lognormal_optimal_sample_size(
     log_mean: float,
     log_variance: float,

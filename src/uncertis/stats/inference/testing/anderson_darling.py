@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.inference.testing._shared import (
     require_statistic as _require_statistic,
@@ -43,6 +45,9 @@ _LARGEST_ARGUMENT = 40.0
 _RIGHT_CROSSING = 0.8
 
 
+@_equation("EQ-INF-GOF-AD-002")
+@_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
+@_source("REF-MARSAGLIA-MARSAGLIA-2004", where="Section 2", relation="background")
 def anderson_darling_asymptotic_cdf(statistic: float) -> float:
     """Evaluate the limiting null CDF ``ADinf(z) = lim P(A_n^2 < z)``.
 
@@ -88,6 +93,13 @@ def anderson_darling_asymptotic_cdf(statistic: float) -> float:
     return min(1.0, max(0.0, total))
 
 
+@_equation("EQ-INF-GOF-AD-003")
+@_equation("EQ-INF-GOF-AD-004")
+@_source(
+    "REF-MARSAGLIA-MARSAGLIA-2004",
+    where="Sections 1 and 3",
+    relation="background",
+)
 def anderson_darling_cdf(statistic: float, sample_size: int) -> float:
     """Evaluate the finite-sample null CDF ``P(A_n^2 < z)``.
 
@@ -135,6 +147,8 @@ def anderson_darling_cdf(statistic: float, sample_size: int) -> float:
     return min(1.0, max(0.0, limit + _error_correction(count, limit)))
 
 
+@_equation("EQ-INF-GOF-AD-002")
+@_source("REF-MARSAGLIA-MARSAGLIA-2004", where="Section 2", relation="background")
 def _series_term(z: float, index: int) -> float:
     """Evaluate ``f(z, j)`` by its power series in ``z / 8``.
 
@@ -172,6 +186,8 @@ def _series_term(z: float, index: int) -> float:
     return total
 
 
+@_equation("EQ-INF-GOF-AD-003")
+@_source("REF-MARSAGLIA-MARSAGLIA-2004", where="Section 3", relation="background")
 def _error_correction(count: int, limit: float) -> float:
     """Evaluate the finite-``n`` correction ``errfix(n, x)``.
 
@@ -206,6 +222,8 @@ def _error_correction(count: int, limit: float) -> float:
     return (0.04213 / n + 0.01365 / n**2) * middle
 
 
+@_equation("EQ-INF-GOF-AD-004")
+@_source("REF-MARSAGLIA-MARSAGLIA-2004", where="Section 1", relation="background")
 def _single_observation_cdf(z: float) -> float:
     """Return the exact ``P(A_1^2 < z) = sqrt(1 - 4 exp(-1 - z))``.
 

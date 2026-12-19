@@ -67,6 +67,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -118,6 +120,7 @@ POINTING_SOURCES: tuple[str, str, str, str] = (
 """Names of the four pointing error sources, in budget order."""
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _positive(value: object, name: str) -> float:
     """Return a finite strictly positive real.
 
@@ -177,6 +180,7 @@ class GyroStarTrackerModel:
     sigma_n: float
     dt: float
 
+    @_equation("EQ-AERO-ATT-001")
     def __post_init__(self) -> None:
         """Validate the four parameters.
 
@@ -198,6 +202,18 @@ class GyroStarTrackerModel:
         object.__setattr__(self, "dt", _positive(self.dt, "dt"))
 
 
+@_equation("EQ-AERO-ATT-001")
+@_source(
+    "REF-KALMAN-1960",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper treats the discrete process covariance as a model input. No "
+        "matching exact discretization of this gyro-bias noise model was "
+        "located."
+    ),
+)
 def attitude_process_noise(model: GyroStarTrackerModel) -> Matrix:
     """Return the exact discretised process noise of the two-state model.
 
@@ -235,6 +251,17 @@ def attitude_process_noise(model: GyroStarTrackerModel) -> Matrix:
     return ((q11, q12), (q12, q22))
 
 
+@_equation("EQ-AERO-ATT-001")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the state-transition filtering framework. The gyro-bias and "
+        "star-tracker matrices are specific to this application."
+    ),
+)
 def attitude_state_space(
     model: GyroStarTrackerModel,
     *,
@@ -321,6 +348,7 @@ class SteadyStateAttitude:
     converged: bool
 
 
+@_equation("EQ-AERO-ATT-003")
 def _from_predicted(
     predicted: Matrix, sigma_n: float, method: str, iterations: int, converged: bool
 ) -> SteadyStateAttitude:
@@ -359,6 +387,20 @@ def _from_predicted(
     )
 
 
+@_equation("EQ-AERO-ATT-002")
+@_equation("EQ-AERO-ATT-003")
+@_source("REF-FARRENKOPF-1978", where=None, relation="background")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eq. (32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives a covariance recursion whose stationary restriction is an "
+        "algebraic problem. This two-state closed form is an "
+        "application-specific derivation."
+    ),
+)
 def steady_state_attitude_closed_form(
     model: GyroStarTrackerModel,
 ) -> SteadyStateAttitude:
@@ -461,6 +503,7 @@ def steady_state_attitude_closed_form(
     )
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _mm(a: Matrix, b: Matrix) -> Matrix:
     """Multiply two ``2 x 2`` matrices.
 
@@ -480,6 +523,7 @@ def _mm(a: Matrix, b: Matrix) -> Matrix:
     )
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _tr(a: Matrix) -> Matrix:
     """Transpose a ``2 x 2`` matrix.
 
@@ -496,6 +540,7 @@ def _tr(a: Matrix) -> Matrix:
     return ((a[0][0], a[1][0]), (a[0][1], a[1][1]))
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _add(a: Matrix, b: Matrix) -> Matrix:
     """Add two ``2 x 2`` matrices.
 
@@ -513,6 +558,7 @@ def _add(a: Matrix, b: Matrix) -> Matrix:
     return tuple(tuple(a[i][j] + b[i][j] for j in range(2)) for i in range(2))
 
 
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _inverse(a: Matrix) -> Matrix:
     """Invert a ``2 x 2`` matrix.
 
@@ -535,6 +581,8 @@ def _inverse(a: Matrix) -> Matrix:
     return ((a[1][1] / det, -a[0][1] / det), (-a[1][0] / det, a[0][0] / det))
 
 
+@_equation("EQ-AERO-ATT-003")
+@_source("REF-KALMAN-1960", where=None, relation="background")
 def _doubling(
     model: GyroStarTrackerModel, tolerance: float, max_iterations: int
 ) -> tuple[Matrix, int, bool]:
@@ -575,6 +623,17 @@ def _doubling(
     return h, max_iterations, False
 
 
+@_equation("EQ-AERO-ATT-003")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying discrete covariance recursion. The noisy attitude "
+        "observation model and its fixed-point solver are separate."
+    ),
+)
 def steady_state_attitude_riccati(
     model: GyroStarTrackerModel,
     *,
@@ -657,6 +716,18 @@ class AttitudeSimulation:
     measurements: tuple[Vector, ...]
 
 
+@_equation("EQ-AERO-ATT-001")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides background for transition and noise covariance in a linear "
+        "filtering model. The random simulator and attitude observation law are "
+        "separate."
+    ),
+)
 def simulate_attitude_error(
     model: GyroStarTrackerModel,
     steps: int,
@@ -715,6 +786,17 @@ def simulate_attitude_error(
     return AttitudeSimulation(truth=tuple(truth), measurements=tuple(readings))
 
 
+@_equation("EQ-AERO-ATT-005")
+@_source(
+    "REF-KALMAN-1960",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The paper does not establish the gyro white-noise and random-walk "
+        "measurement model used by this simulation."
+    ),
+)
 def simulate_gyro_rate(
     sigma_v: float,
     sigma_u: float,
@@ -803,6 +885,7 @@ class AllanResult:
     dt: float
 
 
+@_equation("EQ-AERO-ATT-004")
 def overlapping_allan_deviation(
     rates: Sequence[float],
     dt: float,
@@ -886,6 +969,7 @@ def overlapping_allan_deviation(
     )
 
 
+@_equation("EQ-AERO-ATT-005")
 def allan_model_variance(
     sigma_v: float, sigma_u: float, dt: float, cluster_size: int
 ) -> float:
@@ -977,6 +1061,7 @@ derived constant; the tests check the resulting scatter.
 """
 
 
+@_equation("EQ-AERO-ATT-006")
 def _weighted_fit(
     columns: tuple[list[float], list[float]],
     target: list[float],
@@ -1017,6 +1102,8 @@ def _weighted_fit(
     )
 
 
+@_equation("EQ-AERO-ATT-005")
+@_equation("EQ-AERO-ATT-006")
 def fit_allan_noise(
     result: AllanResult, *, min_cluster: int = 1, max_cluster: int | None = None
 ) -> AllanFit:
@@ -1189,6 +1276,7 @@ class PointingBudgetResult:
     mc_size: int
 
 
+@_equation("EQ-AERO-ATT-007")
 def _correlation_matrix(
     correlations: Mapping[tuple[str, str], float] | None,
 ) -> tuple[tuple[float, ...], ...] | None:
@@ -1232,6 +1320,8 @@ def _correlation_matrix(
     return tuple(tuple(row) for row in matrix)
 
 
+@_equation("EQ-AERO-ATT-007")
+@_equation("EQ-AERO-ATT-008")
 def pointing_budget(
     model: GyroStarTrackerModel,
     *,
@@ -1384,6 +1474,7 @@ class SensorGrades:
     sigma_u: tuple[float, float]
     sigma_n: tuple[float, float]
 
+    @_equation("EQ-AERO-ATT-009")
     def __post_init__(self) -> None:
         """Validate the three ranges.
 
@@ -1403,6 +1494,7 @@ class SensorGrades:
                 raise ValueError(f"{name} range must satisfy low < high")
             object.__setattr__(self, name, (lo, hi))
 
+    @_equation("EQ-AERO-ATT-009")
     def model(self, unit: Sequence[float], dt: float) -> GyroStarTrackerModel:
         """Map a point of the unit cube to a model.
 
@@ -1456,6 +1548,8 @@ class GradeSobolResult:
     evaluations: int
 
 
+@_equation("EQ-AERO-ATT-009")
+@_source("REF-SOBOL-1993", where=None, relation="background")
 def knowledge_sobol_ranking(
     grades: SensorGrades, dt: float, *, size: int, seed: int | RandomStream
 ) -> GradeSobolResult:
@@ -1552,6 +1646,8 @@ class GradeRequirementResult:
     size: int
 
 
+@_equation("EQ-AERO-ATT-007")
+@_equation("EQ-AERO-ATT-009")
 def grade_requirement_probability(
     grades: SensorGrades,
     dt: float,

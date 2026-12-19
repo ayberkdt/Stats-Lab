@@ -78,6 +78,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
 from uncertis.numerics.linalg.krylov import (
@@ -158,6 +160,7 @@ class GMRESResult(KrylovResult):
     restart_residuals: tuple[float, ...] = ()
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _combine(
     basis: Sequence[Sequence[float]], y: Sequence[float], n: int
 ) -> list[float]:
@@ -172,6 +175,7 @@ def _combine(
     ]
 
 
+@_equation("EQ-LINALG-GMRES-001")
 def _true_residual(
     counted: CountingOperator, b: Sequence[float], x: Sequence[float]
 ) -> tuple[list[float], float]:
@@ -202,6 +206,7 @@ class _Cycle:
     applied: int = 0
 
 
+@_equation("EQ-LINALG-GMRES-001")
 def _arnoldi_cycle(
     counted: CountingOperator,
     pre: CountingOperator | None,
@@ -297,6 +302,17 @@ def _arnoldi_cycle(
     return _Cycle(update, steps, flag, estimates, applied)
 
 
+@_equation("EQ-LINALG-GMRES-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 11.4.3, pp. 642-646",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives Arnoldi residual minimization for general systems and the "
+        "restarted GMRES variant."
+    ),
+)
 def gmres(
     operator: LinearOperator,
     data: Sequence[float],

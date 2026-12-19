@@ -39,6 +39,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.decision.value_of_information import (
     _check_cost,
@@ -67,6 +69,8 @@ __all__ = [
 _STANDARD = NormalDist()
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_equation("EQ-MEAS-VOI-008")
 def _positive_part_mean(mean: float, variance: float) -> float:
     """Return ``E[max(Y, 0)]`` for ``Y ~ N(mean, variance)``.
 
@@ -89,6 +93,7 @@ def _positive_part_mean(mean: float, variance: float) -> float:
     return mean * _STANDARD.cdf(z) + s * _phi(z)
 
 
+@_equation("EQ-MEAS-VOI-007")
 def _mean_sd(values: Sequence[float]) -> tuple[float, float]:
     """Return the mean and the sample standard deviation of a sequence.
 
@@ -113,6 +118,8 @@ def _mean_sd(values: Sequence[float]) -> tuple[float, float]:
 # --------------------------------------------- regression partial EVPI
 
 
+@_equation("EQ-MEAS-VOI-007")
+@_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
 def _orthonormal_basis(columns: list[list[float]]) -> list[list[float]]:
     """Return orthonormal columns spanning the leading columns, in order.
 
@@ -143,6 +150,7 @@ def _orthonormal_basis(columns: list[list[float]]) -> list[list[float]]:
     return basis
 
 
+@_equation("EQ-MEAS-VOI-007")
 def _power_columns(values: Sequence[float], degree: int) -> list[list[float]]:
     """Return the standardized power columns ``1, z, ..., z^degree``.
 
@@ -166,6 +174,7 @@ def _power_columns(values: Sequence[float], degree: int) -> list[list[float]]:
     return columns
 
 
+@_equation("EQ-MEAS-VOI-007")
 def _partial_evpi(fitted: list[list[float]]) -> tuple[float, list[float]]:
     """Return the partial EVPI of fitted conditional net benefits.
 
@@ -230,6 +239,8 @@ class RegressionEvpi:
     method: str
 
 
+@_equation("EQ-MEAS-VOI-007")
+@_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
 def regression_partial_evpi(
     parameter: Sequence[float],
     net_benefit: Sequence[Sequence[float]],
@@ -427,6 +438,7 @@ class NestedEvsi:
     seed: int
 
 
+@_equation("EQ-MEAS-VOI-008")
 def _check_size(value: int, name: str) -> int:
     """Validate a positive integer size.
 
@@ -449,6 +461,8 @@ def _check_size(value: int, name: str) -> int:
     return value
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_equation("EQ-MEAS-VOI-008")
 def _normal_setup(
     prior_mean: float, prior_variance: float, noise_variance: float
 ) -> tuple[float, float, float, float]:
@@ -479,6 +493,9 @@ def _normal_setup(
     return mu0, v0, v0 / math.sqrt(v0 + r), math.sqrt(v0 * r / (v0 + r))
 
 
+@_equation("EQ-MEAS-VOI-008")
+@_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_source("REF-RAINFORTH-2018", where=None, relation="background")
 def nested_monte_carlo_evsi(
     prior_mean: float,
     prior_variance: float,
@@ -580,6 +597,8 @@ class NestedEvsiExpectation:
     inner: int
 
 
+@_equation("EQ-MEAS-VOI-001")
+@_equation("EQ-MEAS-VOI-008")
 def nested_evsi_expectation(
     prior_mean: float,
     prior_variance: float,
@@ -664,6 +683,8 @@ class NestedEvsiBiasRow:
     z_policy: float
 
 
+@_equation("EQ-MEAS-VOI-008")
+@_source("REF-RAINFORTH-2018", where=None, relation="background")
 def nested_evsi_bias_study(
     prior_mean: float,
     prior_variance: float,
@@ -797,6 +818,7 @@ class ThreeActionSpec:
     retest_noise_variance: float
     side: str = "upper"
 
+    @_equation("EQ-MEAS-VOI-009")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -902,6 +924,8 @@ class ThreeActionRegions:
     scan: tuple[float, float]
 
 
+@_equation("EQ-MEAS-CONF-001")
+@_equation("EQ-MEAS-VOI-009")
 def _nonconformity(mean: float, sd: float, spec: ThreeActionSpec) -> float:
     """Return ``P(q is nonconforming)`` for ``q ~ N(mean, sd^2)``.
 
@@ -926,6 +950,7 @@ def _nonconformity(mean: float, sd: float, spec: ThreeActionSpec) -> float:
     return _STANDARD.cdf(z) if spec.side == "upper" else _STANDARD.cdf(-z)
 
 
+@_equation("EQ-MEAS-VOI-009")
 def _terminal_loss(mean: float, sd: float, spec: ThreeActionSpec) -> float:
     """Return the expected loss of the best terminal action after a retest.
 
@@ -982,6 +1007,18 @@ def _terminal_loss(mean: float, sd: float, spec: ThreeActionSpec) -> float:
     return _integral(lambda w: loss_at(mean + spread * w) * _phi(w), points, 12.0)
 
 
+@_equation("EQ-MEAS-VOI-009")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source(
+    "REF-JCGM-106-2012",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The guide's worked decisions are binary. The third retest action and "
+        "its expected loss were not located."
+    ),
+)
 def three_action_decision(
     posterior_mean: float, posterior_sd: float, spec: ThreeActionSpec
 ) -> ThreeActionDecision:
@@ -1037,6 +1074,8 @@ def three_action_decision(
     )
 
 
+@_equation("EQ-MEAS-VOI-009")
+@_source("REF-BRENT-1973", where=None, relation="background")
 def three_action_regions(
     posterior_sd: float,
     spec: ThreeActionSpec,

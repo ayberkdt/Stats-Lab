@@ -82,6 +82,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_cure_checked import (
@@ -124,6 +125,7 @@ _BAND_ORDER = 8
 
 
 @cache
+@_equation("EQ-MEAS-TRC-090")
 def _legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the Gauss-Legendre nodes and weights on ``[-1, 1]``.
 
@@ -193,6 +195,7 @@ class AgeDetection:
     limit: float
     time_constant: float = 1.0
 
+    @_equation("EQ-MEAS-TRC-090")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -213,6 +216,7 @@ class AgeDetection:
             self, "time_constant", _positive(self.time_constant, "time_constant")
         )
 
+    @_equation("EQ-MEAS-TRC-090")
     def probability(self, age: float) -> float:
         """Return the detection probability for a failure of a given age.
 
@@ -231,6 +235,7 @@ class AgeDetection:
         )
 
 
+@_equation("EQ-MEAS-TRC-090")
 def _failure_nodes(
     t: float, tau: float, m: int, eta: float, beta: float
 ) -> list[tuple[float, float, int]]:
@@ -303,6 +308,7 @@ def _failure_nodes(
     return nodes
 
 
+@_equation("EQ-MEAS-TRC-090")
 def aged_checked_cycle(
     age: float,
     interval: float,
@@ -397,6 +403,7 @@ def aged_checked_cycle(
     )
 
 
+@_equation("EQ-MEAS-TRC-091")
 def aged_checked_cost_rate(
     age: float,
     interval: float,
@@ -434,6 +441,7 @@ def aged_checked_cost_rate(
     return cyc.expected_cost / cyc.length
 
 
+@_equation("EQ-MEAS-TRC-091")
 def optimal_aged_checked_age(
     interval: float,
     detection: AgeDetection,
@@ -537,6 +545,7 @@ def optimal_aged_checked_age(
     )
 
 
+@_equation("EQ-MEAS-TRC-091")
 def simulate_aged_checked_replacement(
     age: float,
     interval: float,
@@ -626,6 +635,7 @@ def simulate_aged_checked_replacement(
 # ------------------------------------------------- Brownian drift in pieces
 
 
+@_equation("EQ-MEAS-TRC-092")
 def _check_breaks(breaks: Sequence[float]) -> tuple[float, ...]:
     """Validate and return the break times between the pieces.
 
@@ -651,6 +661,7 @@ def _check_breaks(breaks: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-092")
 def _overlaps(
     start: float, stop: float, breaks: tuple[float, ...]
 ) -> tuple[float, ...]:
@@ -675,6 +686,7 @@ def _overlaps(
     )
 
 
+@_equation("EQ-MEAS-TRC-092")
 def _piece_increments(
     histories: Sequence[DriftHistory], breaks: tuple[float, ...]
 ) -> list[tuple[tuple[float, ...], float]]:
@@ -713,6 +725,7 @@ def _piece_increments(
     return out
 
 
+@_equation("EQ-MEAS-TRC-092")
 def piecewise_brownian_loglikelihood(
     histories: Sequence[DriftHistory],
     breaks: Sequence[float],
@@ -757,6 +770,7 @@ def piecewise_brownian_loglikelihood(
     return total
 
 
+@_equation("EQ-MEAS-TRC-093")
 def _solve(a: list[list[float]], b: list[float]) -> list[float]:
     """Solve a small linear system by Gaussian elimination with pivoting.
 
@@ -793,6 +807,7 @@ def _solve(a: list[list[float]], b: list[float]) -> list[float]:
     return x
 
 
+@_equation("EQ-MEAS-TRC-093")
 def _inverse_diagonal(a: list[list[float]]) -> list[float]:
     """Return the diagonal of the inverse of a small symmetric matrix.
 
@@ -851,6 +866,7 @@ class PiecewiseBrownianFit:
     iterations: int
     gradient_norm: float
 
+    @_equation("EQ-MEAS-TRC-094")
     def stay_probability(
         self, time: float, lower: float, upper: float, start: float = 0.0
     ) -> float:
@@ -874,6 +890,7 @@ class PiecewiseBrownianFit:
         )
 
 
+@_equation("EQ-MEAS-TRC-093")
 def fit_piecewise_brownian(
     histories: Sequence[DriftHistory],
     breaks: Sequence[float],
@@ -1051,6 +1068,7 @@ def fit_piecewise_brownian(
     )
 
 
+@_equation("EQ-MEAS-TRC-094")
 def _band_kernel(
     y: float, z: float, s: float, mu: float, sigma: float, w: float
 ) -> float:
@@ -1089,6 +1107,7 @@ def _band_kernel(
     return pref * total / math.sqrt(2.0 * math.pi * var)
 
 
+@_equation("EQ-MEAS-TRC-094")
 def piecewise_brownian_stay_probability(
     time: float,
     breaks: Sequence[float],

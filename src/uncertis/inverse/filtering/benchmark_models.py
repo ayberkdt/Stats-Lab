@@ -33,6 +33,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive_real
 from uncertis.inverse.filtering.state_space import NonlinearStateSpace
 from uncertis.numerics import integrate_fixed_step, jacobian
@@ -45,6 +47,12 @@ LORENZ96_STEP = 0.05
 """Runge-Kutta step ``0.05`` (six hours) of Lorenz & Emanuel (1998)."""
 
 
+@_equation("EQ-FILT-LORENZ-001")
+@_source(
+    "REF-LORENZ-1963",
+    where="Equations 25-27 and Section 7",
+    relation="background",
+)
 def lorenz63_rhs(
     t: float,
     state: Sequence[float],
@@ -87,6 +95,9 @@ def lorenz63_rhs(
     return sigma * (y - x), x * (rho - z) - y, x * y - beta * z
 
 
+@_equation("EQ-FILT-LORENZ-002")
+@_source("REF-LORENZ-2006", where=None, relation="background")
+@_source("REF-LORENZ-EMANUEL-1998", where="Equation 1", relation="background")
 def lorenz96_rhs(
     t: float, state: Sequence[float], *, forcing: float = 8.0
 ) -> tuple[float, ...]:
@@ -123,6 +134,7 @@ def lorenz96_rhs(
     )
 
 
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _positive_int(value: int, name: str, minimum: int = 1) -> int:
     """Return an integer of at least ``minimum``.
 
@@ -139,6 +151,7 @@ def _positive_int(value: int, name: str, minimum: int = 1) -> int:
     return value
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _diagonal(size: int, value: float) -> Matrix:
     """Return ``value * I`` of the given size.
 
@@ -154,6 +167,9 @@ def _diagonal(size: int, value: float) -> Matrix:
 Rhs = Callable[[float, Sequence[float]], Sequence[float]]
 
 
+@_equation("EQ-FILT-SSM-002")
+@_equation("EQ-NUM-ODE-003")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 def _assemble(
     rhs: Rhs,
     size: int,
@@ -267,6 +283,14 @@ def _assemble(
     )
 
 
+@_equation("EQ-FILT-LORENZ-001")
+@_equation("EQ-NUM-ODE-003")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source(
+    "REF-LORENZ-1963",
+    where="Equations 25-27 and Section 7",
+    relation="background",
+)
 def lorenz63(
     sigma: float = 10.0,
     rho: float = 28.0,
@@ -343,6 +367,11 @@ def lorenz63(
     )
 
 
+@_equation("EQ-FILT-LORENZ-002")
+@_equation("EQ-NUM-ODE-003")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
+@_source("REF-LORENZ-2006", where=None, relation="background")
+@_source("REF-LORENZ-EMANUEL-1998", where="Equation 1", relation="background")
 def lorenz96(
     dimension: int = 40,
     forcing: float = 8.0,
@@ -428,6 +457,7 @@ def lorenz96(
     )
 
 
+@_equation("EQ-FILT-SSM-002")
 def _components(values: Sequence[int], size: int) -> tuple[int, ...]:
     """Validate observed component indices.
 

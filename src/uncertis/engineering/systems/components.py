@@ -18,12 +18,19 @@ import math
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
     require_probability,
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(t: object) -> float:
     """Validate a time ``t >= 0`` (``inf`` allowed).
 
@@ -43,6 +50,11 @@ def _require_time(t: object) -> float:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive(value: object, *, name: str) -> float:
     """Validate a finite positive real.
 
@@ -59,6 +71,14 @@ def _require_positive(value: object, *, name: str) -> float:
     return checked
 
 
+@_equation("EQ-SYS-COMP-001")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp, math.expm1",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _survival(rate: float, t: float) -> tuple[float, float]:
     """Return ``(exp(-rate t), 1 - exp(-rate t))`` without cancellation.
 
@@ -81,6 +101,7 @@ class ComponentModel(Protocol):
 
     """
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def reliability(self, t: float) -> float:
         """Return ``P(no failure in [0, t])``.
 
@@ -90,6 +111,7 @@ class ComponentModel(Protocol):
         """
         ...
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unreliability(self, t: float) -> float:
         """Return ``1 - reliability(t)``.
 
@@ -99,6 +121,7 @@ class ComponentModel(Protocol):
         """
         ...
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``P(up at time t)``.
 
@@ -108,6 +131,7 @@ class ComponentModel(Protocol):
         """
         ...
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``1 - availability(t)``.
 
@@ -133,6 +157,8 @@ class FixedProbability:
 
     p: float
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate ``p``.
 
@@ -142,6 +168,7 @@ class FixedProbability:
         """
         object.__setattr__(self, "p", require_probability(self.p, name="p"))
 
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def reliability(self, t: float) -> float:
         """Return ``p`` at every time.
 
@@ -158,6 +185,7 @@ class FixedProbability:
         _require_time(t)
         return self.p
 
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def unreliability(self, t: float) -> float:
         """Return ``1 - p``.
 
@@ -174,6 +202,7 @@ class FixedProbability:
         _require_time(t)
         return 1.0 - self.p
 
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``p``.
 
@@ -189,6 +218,7 @@ class FixedProbability:
         """
         return self.reliability(t)
 
+    @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``1 - p``.
 
@@ -221,6 +251,8 @@ class DemandComponent:
 
     probability_per_demand: float
 
+    @_equation("EQ-PROB-001")
+    @_source("REF-KOLMOGOROV-1956", where="Chapter I, Section 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the demand failure probability.
 
@@ -236,6 +268,7 @@ class DemandComponent:
             ),
         )
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def reliability(self, t: float) -> float:
         """Return ``1 - q``.
 
@@ -252,6 +285,7 @@ class DemandComponent:
         _require_time(t)
         return 1.0 - self.probability_per_demand
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unreliability(self, t: float) -> float:
         """Return ``q``.
 
@@ -268,6 +302,7 @@ class DemandComponent:
         _require_time(t)
         return self.probability_per_demand
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``1 - q``.
 
@@ -283,6 +318,7 @@ class DemandComponent:
         """
         return self.reliability(t)
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``q``.
 
@@ -313,6 +349,11 @@ class ExponentialComponent:
 
     failure_rate: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the rate.
 
@@ -327,6 +368,13 @@ class ExponentialComponent:
             require_non_negative_finite_real(self.failure_rate, name="failure_rate"),
         )
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return ``exp(-lambda t)``.
 
@@ -345,6 +393,13 @@ class ExponentialComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[0]
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return ``-expm1(-lambda t)``.
 
@@ -363,6 +418,12 @@ class ExponentialComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[1]
 
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def availability(self, t: float) -> float:
         """Return the reliability (no repair).
 
@@ -378,6 +439,12 @@ class ExponentialComponent:
         """
         return self.reliability(t)
 
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def unavailability(self, t: float) -> float:
         """Return the unreliability (no repair).
 
@@ -410,6 +477,11 @@ class WeibullComponent:
     shape: float
     scale: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -421,6 +493,7 @@ class WeibullComponent:
         object.__setattr__(self, "shape", _require_positive(self.shape, name="shape"))
         object.__setattr__(self, "scale", _require_positive(self.scale, name="scale"))
 
+    @_equation("EQ-SYS-COMP-001")
     def _cumulative_hazard(self, t: float) -> float:
         """Return ``(t / eta)^beta``.
 
@@ -430,6 +503,13 @@ class WeibullComponent:
         """
         return float((_require_time(t) / self.scale) ** self.shape)
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eq. (2.52) (Weibull survivor function)",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return ``exp(-(t / eta)^beta)``.
 
@@ -448,6 +528,13 @@ class WeibullComponent:
         """
         return math.exp(-self._cumulative_hazard(t))
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eq. (2.52) (Weibull survivor function)",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return ``-expm1(-(t / eta)^beta)``.
 
@@ -466,6 +553,12 @@ class WeibullComponent:
         """
         return -math.expm1(-self._cumulative_hazard(t))
 
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eq. (2.52) (Weibull survivor function)",
+        review="locator_checked",
+        relation="background",
+    )
     def availability(self, t: float) -> float:
         """Return the reliability (no repair).
 
@@ -481,6 +574,12 @@ class WeibullComponent:
         """
         return self.reliability(t)
 
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Eq. (2.52) (Weibull survivor function)",
+        review="locator_checked",
+        relation="background",
+    )
     def unavailability(self, t: float) -> float:
         """Return the unreliability (no repair).
 
@@ -516,6 +615,11 @@ class LifeDistributionComponent:
 
     distribution: object
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Check the structural interface.
 
@@ -527,6 +631,8 @@ class LifeDistributionComponent:
         if not callable(getattr(self.distribution, "sf", None)):
             raise TypeError("distribution must provide an sf(t) method")
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def reliability(self, t: float) -> float:
         """Return ``sf(t)``.
 
@@ -551,6 +657,8 @@ class LifeDistributionComponent:
             name="sf(t)",
         )
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unreliability(self, t: float) -> float:
         """Return ``cdf(t)`` (or ``1 - sf(t)`` if the law has no ``cdf``).
 
@@ -575,6 +683,7 @@ class LifeDistributionComponent:
             return require_probability(cdf(value), name="cdf(t)")
         return 1.0 - self.reliability(value)
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return the reliability (no repair).
 
@@ -590,6 +699,7 @@ class LifeDistributionComponent:
         """
         return self.reliability(t)
 
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return the unreliability (no repair).
 
@@ -626,6 +736,11 @@ class RepairableComponent:
     failure_rate: float
     repair_rate: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the rates.
 
@@ -644,6 +759,8 @@ class RepairableComponent:
         )
 
     @property
+    @_equation("EQ-SYS-COMP-002")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def steady_state_availability(self) -> float:
         """Return ``mu / (lambda + mu)``.
 
@@ -656,6 +773,13 @@ class RepairableComponent:
         """
         return self.repair_rate / (self.failure_rate + self.repair_rate)
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return ``exp(-lambda t)`` (no failure before ``t``).
 
@@ -674,6 +798,13 @@ class RepairableComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[0]
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return ``1 - exp(-lambda t)``.
 
@@ -692,6 +823,8 @@ class RepairableComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[1]
 
+    @_equation("EQ-SYS-COMP-002")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``lambda/(lambda + mu) (1 - exp(-(lambda + mu) t))``.
 
@@ -712,6 +845,8 @@ class RepairableComponent:
         transient = _survival(total, _require_time(t))[1]
         return self.failure_rate / total * transient
 
+    @_equation("EQ-SYS-COMP-002")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``mu/(lambda + mu) + lambda/(lambda + mu) exp(-(lambda + mu) t)``.
 
@@ -733,6 +868,14 @@ class RepairableComponent:
         return (self.repair_rate + self.failure_rate * decay) / total
 
 
+@_equation("EQ-SYS-COMP-003")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.expm1",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def _mean_unavailability_factor(x: float) -> float:
     """Return ``1 - (1 - exp(-x)) / x`` without cancellation.
 
@@ -786,6 +929,11 @@ class PeriodicallyTestedComponent:
     test_interval: float
     first_test: float | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -811,6 +959,7 @@ class PeriodicallyTestedComponent:
                 _require_positive(self.first_test, name="first_test"),
             )
 
+    @_equation("EQ-SYS-COMP-003")
     def _age(self, t: float) -> float:
         """Return the time since the last test (or since 0).
 
@@ -823,6 +972,13 @@ class PeriodicallyTestedComponent:
             return t
         return math.fmod(t - first, self.test_interval)
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def reliability(self, t: float) -> float:
         """Return ``exp(-lambda t)``.
 
@@ -841,6 +997,13 @@ class PeriodicallyTestedComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[0]
 
+    @_equation("EQ-SYS-COMP-001")
+    @_source(
+        "REF-RAUSAND-HOYLAND-2004",
+        where="Section 2.9, Eq. (2.28)",
+        review="locator_checked",
+        relation="background",
+    )
     def unreliability(self, t: float) -> float:
         """Return ``1 - exp(-lambda t)``.
 
@@ -859,6 +1022,8 @@ class PeriodicallyTestedComponent:
         """
         return _survival(self.failure_rate, _require_time(t))[1]
 
+    @_equation("EQ-SYS-COMP-003")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def unavailability(self, t: float) -> float:
         """Return ``1 - exp(-lambda a(t))``.
 
@@ -883,6 +1048,8 @@ class PeriodicallyTestedComponent:
             raise ValueError("the availability of a tested component has no limit")
         return _survival(self.failure_rate, self._age(value))[1]
 
+    @_equation("EQ-SYS-COMP-003")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def availability(self, t: float) -> float:
         """Return ``exp(-lambda a(t))``.
 
@@ -904,6 +1071,8 @@ class PeriodicallyTestedComponent:
             raise ValueError("the availability of a tested component has no limit")
         return _survival(self.failure_rate, self._age(value))[0]
 
+    @_equation("EQ-SYS-COMP-003")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def average_unavailability(self) -> float:
         """Return the exact mean unavailability over one test interval.
 
@@ -919,6 +1088,8 @@ class PeriodicallyTestedComponent:
         """
         return _mean_unavailability_factor(self.failure_rate * self.test_interval)
 
+    @_equation("EQ-SYS-COMP-003")
+    @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
     def average_unavailability_approximation(self) -> float:
         """Return the textbook approximation ``lambda tau / 2``.
 

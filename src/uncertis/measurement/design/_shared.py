@@ -5,7 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-DES-NOED-001")
 def log_mean_exp(values: Sequence[float]) -> float:
     """Return ``log(mean(exp(values)))`` stably.
 

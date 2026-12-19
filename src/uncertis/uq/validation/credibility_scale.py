@@ -71,6 +71,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Final
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.validation.credibility import CredibilityRecord
 
@@ -80,6 +82,11 @@ CRITICALITY_RATINGS: Final = ("R", "Y", "G")
 _TENTH_TOLERANCE: Final = 1e-9
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _text(value: object, name: str, *, allow_empty: bool = False) -> str:
     """Return ``value`` as text, rejecting non-strings and (optionally) blanks.
 
@@ -94,6 +101,11 @@ def _text(value: object, name: str, *, allow_empty: bool = False) -> str:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _texts(values: Iterable[object], name: str) -> tuple[str, ...]:
     """Return a tuple of non-empty strings.
 
@@ -133,6 +145,11 @@ class CredibilityLevel:
     value: int
     descriptor: str
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the level.
 
@@ -180,6 +197,11 @@ class CredibilityFactor:
     subfactors: tuple[str, ...] = ()
     record_evidence: tuple[str, ...] = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and freeze the factor definition.
 
@@ -212,6 +234,11 @@ class CredibilityFactor:
         object.__setattr__(self, "record_evidence", kinds)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def max_level(self) -> int:
         """Return the highest level value of the factor.
 
@@ -221,6 +248,11 @@ class CredibilityFactor:
         """
         return len(self.levels) - 1
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def descriptor(self, level: float) -> str:
         """Return the descriptor of the integer part of ``level``.
 
@@ -269,6 +301,7 @@ class LevelCap:
     by: tuple[str, ...]
     margin: int
 
+    @_equation("EQ-VAL-CRED-003")
     def __post_init__(self) -> None:
         """Validate the cap.
 
@@ -331,6 +364,11 @@ class CredibilityScale:
     caps: tuple[LevelCap, ...] = ()
     notes: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and freeze the scale.
 
@@ -369,6 +407,11 @@ class CredibilityScale:
         object.__setattr__(self, "caps", caps)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def factor_names(self) -> tuple[str, ...]:
         """Return the factor names in source order.
 
@@ -379,6 +422,11 @@ class CredibilityScale:
         return tuple(factor.name for factor in self.factors)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def categories(self) -> tuple[str, ...]:
         """Return the categories in order of first appearance.
 
@@ -392,6 +440,11 @@ class CredibilityScale:
                 seen.append(factor.category)
         return tuple(seen)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def factor(self, name: str) -> CredibilityFactor:
         """Return the factor called ``name``.
 
@@ -413,6 +466,11 @@ class CredibilityScale:
                 return factor
         raise ValueError(f"unknown factor {name!r} for scale {self.key!r}")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def factors_in(self, category: str) -> tuple[CredibilityFactor, ...]:
         """Return the factors of one category.
 
@@ -433,6 +491,12 @@ class CredibilityScale:
             raise ValueError(f"unknown category {category!r} for scale {self.key!r}")
         return tuple(f for f in self.factors if f.category == category)
 
+    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.1", relation="background")
+    @_source(
+        "REF-OBERKAMPF-PILCH-TRUCANO-2007",
+        where="Section 4.1",
+        relation="background",
+    )
     def check_level(self, factor: str, level: float, *, name: str = "level") -> float:
         """Validate ``level`` for ``factor`` and return it as a float.
 
@@ -468,6 +532,11 @@ class CredibilityScale:
             raise ValueError(f"{name} for {factor!r} must be {kind}")
         return value
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible description of the scale.
 
@@ -505,6 +574,11 @@ class CredibilityScale:
         }
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def from_dict(cls, data: Mapping[str, Any]) -> CredibilityScale:
         """Rebuild a scale from :meth:`to_dict` output.
 
@@ -595,6 +669,11 @@ class FactorScore:
     date: str = ""
     subscores: Mapping[str, float] = field(default_factory=dict)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the score and freeze its collections.
 
@@ -678,6 +757,7 @@ class CredibilityAssessment:
     subject: str = ""
     intended_use: str = ""
 
+    @_equation("EQ-VAL-CRED-003")
     def __post_init__(self) -> None:
         """Validate coverage, levels, sub-factors, and caps.
 
@@ -722,6 +802,12 @@ class CredibilityAssessment:
         )
         self._check_caps()
 
+    @_equation("EQ-VAL-CRED-003")
+    @_source(
+        "REF-OBERKAMPF-PILCH-TRUCANO-2007",
+        where="Section 4.2.5",
+        relation="background",
+    )
     def _check_caps(self) -> None:
         """Raise if an assessed level exceeds a source-defined cap.
 
@@ -743,6 +829,11 @@ class CredibilityAssessment:
                         f"lowest of them plus {cap.margin})"
                     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def score(self, factor: str) -> FactorScore:
         """Return the score object of ``factor``.
 
@@ -765,6 +856,11 @@ class CredibilityAssessment:
                 return item
         raise AssertionError("unreachable: coverage was validated")  # pragma: no cover
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def level(self, factor: str) -> float | None:
         """Return the achieved level of ``factor`` (``None`` if not assessed).
 
@@ -781,6 +877,11 @@ class CredibilityAssessment:
         return self.score(factor).level
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def unassessed(self) -> tuple[str, ...]:
         """Return the factors marked not assessed.
 
@@ -791,6 +892,11 @@ class CredibilityAssessment:
         return tuple(s.factor for s in self.scores if s.level is None)
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def is_complete(self) -> bool:
         """Return whether every factor has a level.
 
@@ -800,6 +906,9 @@ class CredibilityAssessment:
         """
         return not self.unassessed
 
+    @_equation("EQ-VAL-CRED-001")
+    @_source("REF-BABULA-ETAL-2009", where=None, relation="background")
+    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.2", relation="background")
     def category_minimum(self, *, allow_partial: bool = False) -> dict[str, float]:
         """Return the lowest assessed level in each category.
 
@@ -839,6 +948,14 @@ class CredibilityAssessment:
                 result[category] = min(values)
         return result
 
+    @_equation("EQ-VAL-CRED-001")
+    @_equation("EQ-VAL-CRED-002")
+    @_source("REF-BABULA-ETAL-2009", where=None, relation="background")
+    @_source(
+        "REF-OBERKAMPF-PILCH-TRUCANO-2007",
+        where="Section 5.2",
+        relation="background",
+    )
     def overall(self, *, allow_partial: bool = False) -> OverallStatement:
         """Return the overall statement that the scale's source defines.
 
@@ -893,6 +1010,7 @@ class CredibilityAssessment:
             "mean and maximum together",
         )
 
+    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.2", relation="background")
     def _require_rollup(self) -> None:
         """Raise if the scale's source forbids combining factors.
 
@@ -907,6 +1025,11 @@ class CredibilityAssessment:
                 "should not be combined; report each factor level"
             )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible archive of the assessment.
 
@@ -937,6 +1060,11 @@ class CredibilityAssessment:
         }
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def from_dict(cls, data: Mapping[str, Any]) -> CredibilityAssessment:
         """Rebuild an assessment from :meth:`to_dict` output.
 
@@ -979,6 +1107,8 @@ class CredibilityAssessment:
             ) from error
 
 
+@_equation("EQ-VAL-CRED-002")
+@_source("REF-OBERKAMPF-PILCH-TRUCANO-2007", where="Section 5.2", relation="background")
 def pcmm_aggregate_triple(scores: Sequence[float]) -> tuple[float, float, float]:
     """Return the PCMM aggregation triple (minimum, mean, maximum).
 
@@ -1010,6 +1140,8 @@ def pcmm_aggregate_triple(scores: Sequence[float]) -> tuple[float, float, float]
     return (min(values), math.fsum(values) / len(values), max(values))
 
 
+@_equation("EQ-VAL-CRED-004")
+@_source("REF-BABULA-ETAL-2009", where="Roll-up Processes", relation="background")
 def weighted_evidence_review_level(
     evidence: float, review: float, review_weight: float
 ) -> float:
@@ -1086,6 +1218,11 @@ class TargetProfile:
     criticality: str = ""
     basis: str = ""
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate and freeze the profile.
 
@@ -1106,6 +1243,11 @@ class TargetProfile:
             raise ValueError("required must name at least one factor")
         object.__setattr__(self, "required", MappingProxyType(required))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-compatible archive of the profile.
 
@@ -1121,6 +1263,11 @@ class TargetProfile:
         }
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def from_dict(cls, data: Mapping[str, Any]) -> TargetProfile:
         """Rebuild a profile from :meth:`to_dict` output.
 
@@ -1144,6 +1291,11 @@ class TargetProfile:
             ) from error
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def uniform_profile(
     scale: CredibilityScale, level: int, *, name: str, basis: str = ""
 ) -> TargetProfile:
@@ -1233,6 +1385,11 @@ class ImprovementStep:
     prerequisites: tuple[str, ...]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_requirements(
     assessment: CredibilityAssessment, profile: TargetProfile
 ) -> dict[str, float]:
@@ -1252,6 +1409,12 @@ def _validated_requirements(
     }
 
 
+@_equation("EQ-VAL-CRED-005")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Appendix E.5; Section 4.3.8.4",
+    relation="background",
+)
 def level_gaps(
     assessment: CredibilityAssessment, profile: TargetProfile
 ) -> tuple[LevelGap, ...]:
@@ -1305,6 +1468,8 @@ def level_gaps(
     return tuple(gaps)
 
 
+@_equation("EQ-VAL-CRED-005")
+@_source("REF-NASA-STD-7009B-2024", where="Appendix E.5", relation="background")
 def is_sufficient(assessment: CredibilityAssessment, profile: TargetProfile) -> bool:
     """Return whether every constrained factor meets its required level.
 
@@ -1322,6 +1487,8 @@ def is_sufficient(assessment: CredibilityAssessment, profile: TargetProfile) -> 
     return not level_gaps(assessment, profile)
 
 
+@_equation("EQ-VAL-CRED-005")
+@_source("REF-OBERKAMPF-PILCH-TRUCANO-2007", where="Section 5.1", relation="background")
 def improvement_plan(
     assessment: CredibilityAssessment, profile: TargetProfile
 ) -> tuple[ImprovementStep, ...]:
@@ -1451,6 +1618,7 @@ class CriticalityAssessment:
     meaning: str
 
     @property
+    @_source("REF-NASA-STD-7009B-2024", where="Appendix D.2", relation="background")
     def consequence_label(self) -> str:
         """Return the consequence level name.
 
@@ -1461,6 +1629,7 @@ class CriticalityAssessment:
         return CONSEQUENCE_LABELS[self.consequence]
 
     @property
+    @_source("REF-NASA-STD-7009B-2024", where="Appendix D.3", relation="background")
     def influence_label(self) -> str:
         """Return the influence level name.
 
@@ -1471,6 +1640,8 @@ class CriticalityAssessment:
         return INFLUENCE_LABELS[self.influence]
 
 
+@_equation("EQ-VAL-CRED-006")
+@_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
 def criticality_assessment(consequence: int, influence: int) -> CriticalityAssessment:
     """Look up the M&S criticality rating in the matrix of NASA-STD-7009B.
 
@@ -1511,6 +1682,8 @@ def criticality_assessment(consequence: int, influence: int) -> CriticalityAsses
     )
 
 
+@_equation("EQ-VAL-CRED-006")
+@_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
 def criticality_matrix() -> dict[tuple[int, int], str]:
     """Return the whole matrix as ``{(consequence, influence): rating}``.
 
@@ -1557,6 +1730,12 @@ class EvidenceSuggestion:
     note: str
 
 
+@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def suggest_record_evidence(
     record: CredibilityRecord, scale: CredibilityScale
 ) -> tuple[EvidenceSuggestion, ...]:
@@ -1624,6 +1803,11 @@ def suggest_record_evidence(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _cell(text: str) -> str:
     """Escape a table cell for Markdown.
 
@@ -1634,6 +1818,11 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _level_text(level: float | None) -> str:
     """Format a level or the not-assessed marker.
 
@@ -1644,6 +1833,11 @@ def _level_text(level: float | None) -> str:
     return "not assessed" if level is None else f"{level:g}"
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _table(rows: list[list[str]], *, markdown: bool) -> str:
     """Render rows (first row is the header) as Markdown or aligned text.
 
@@ -1668,6 +1862,7 @@ def _table(rows: list[list[str]], *, markdown: bool) -> str:
     return "\n".join(lines)
 
 
+@_source("REF-NASA-STD-7009B-2024", where="Appendix E.5", relation="background")
 def render_assessment(
     assessment: CredibilityAssessment,
     profile: TargetProfile | None = None,
@@ -1747,6 +1942,7 @@ def render_assessment(
     return "\n".join(out)
 
 
+@_source("REF-NASA-STD-7009B-2024", where="Section 4.3.8.4", relation="background")
 def render_gaps(gaps: Sequence[LevelGap], *, markdown: bool = False) -> str:
     """Render a gap list as text or Markdown.
 
@@ -1777,6 +1973,7 @@ def render_gaps(gaps: Sequence[LevelGap], *, markdown: bool = False) -> str:
     return _table(rows, markdown=markdown)
 
 
+@_source("REF-OBERKAMPF-PILCH-TRUCANO-2007", where="Section 5.1", relation="background")
 def render_improvement_plan(
     steps: Sequence[ImprovementStep], *, markdown: bool = False
 ) -> str:
@@ -1815,6 +2012,11 @@ def render_improvement_plan(
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _levels(*descriptors: str) -> tuple[CredibilityLevel, ...]:
     """Build levels ``0, 1, ...`` from descriptors in increasing order.
 
@@ -1836,6 +2038,8 @@ _STD_SECTIONS: Final = (
 )
 
 
+@_source("REF-NASA-HDBK-7009B-2026", where="Appendix D.2", relation="background")
+@_source("REF-NASA-STD-7009B-2024", where="Appendix E", relation="background")
 def nasa_std_7009b_scale() -> CredibilityScale:
     """Return the credibility scale of NASA-STD-7009B (approved 2024-03-05).
 
@@ -2053,6 +2257,11 @@ def nasa_std_7009b_scale() -> CredibilityScale:
     )
 
 
+@_source(
+    "REF-OBERKAMPF-PILCH-TRUCANO-2007",
+    where="Section 5.2; Table 1; Table 3",
+    relation="background",
+)
 def pcmm_scale() -> CredibilityScale:
     """Return the Predictive Capability Maturity Model scale (SAND2007-5948).
 
@@ -2216,6 +2425,7 @@ def pcmm_scale() -> CredibilityScale:
     )
 
 
+@_source("REF-BABULA-ETAL-2009", where="Section IV and Table 1", relation="background")
 def nasa_cas_2008_scale() -> CredibilityScale:
     """Return the eight-factor credibility scale of the 2008 NASA M&S standard.
 

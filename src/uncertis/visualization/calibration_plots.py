@@ -24,6 +24,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.inverse import DiscrepancyCalibration, DiscrepancyPrediction
 from uncertis.visualization.theme import (
@@ -41,6 +43,10 @@ from uncertis.visualization.theme import (
 )
 
 
+@_equation("EQ-KOH-PRED-001")
+@_equation("EQ-VIZ-MIXQ-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+@_source("REF-NIST-DLMF", where=None, relation="background")
 def gaussian_mixture_interval(
     means: Sequence[float],
     variances: Sequence[float],
@@ -132,6 +138,7 @@ def gaussian_mixture_interval(
     return invert(tail), invert(1.0 - tail)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _axis_values(
     predictions: Sequence[DiscrepancyPrediction], input_name: str
 ) -> list[float]:
@@ -163,6 +170,7 @@ def _axis_values(
     return xs
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _checked_truth(
     truth: Sequence[float] | None, count: int
 ) -> list[float] | None:
@@ -184,6 +192,11 @@ def _checked_truth(
 
 
 @themed
+@_equation("EQ-KOH-MODEL-001")
+@_equation("EQ-KOH-PRED-001")
+@_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_discrepancy_predictions(
     calibration: DiscrepancyCalibration,
     predictions: Sequence[DiscrepancyPrediction],
@@ -297,6 +310,11 @@ def plot_discrepancy_predictions(
 
 
 @themed
+@_equation("EQ-KOH-PRED-001")
+@_equation("EQ-VIZ-MIXQ-001")
+@_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_discrepancy_estimate(
     predictions: Sequence[DiscrepancyPrediction],
     input_name: str,

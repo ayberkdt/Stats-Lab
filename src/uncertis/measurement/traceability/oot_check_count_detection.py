@@ -125,6 +125,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core._scalar import logistic as _expit
 from uncertis.core._scalar import logit as _logit
 from uncertis.measurement.traceability.oot_covariates_modes import _covariance
@@ -200,6 +201,7 @@ class CheckCountDetection:
 
     probabilities: tuple[float, ...]
 
+    @_equation("EQ-MEAS-TRC-110")
     def __post_init__(self) -> None:
         """Validate the table.
 
@@ -222,6 +224,7 @@ class CheckCountDetection:
         object.__setattr__(self, "probabilities", values)
 
     @property
+    @_equation("EQ-MEAS-TRC-110")
     def last(self) -> float:
         """Return the held value, the probability for every count beyond the table.
 
@@ -234,6 +237,7 @@ class CheckCountDetection:
         """
         return self.probabilities[-1]
 
+    @_equation("EQ-MEAS-TRC-110")
     def probability(self, count: int) -> float:
         """Return ``p_n`` for the ``n``-th check after the failure.
 
@@ -255,6 +259,7 @@ class CheckCountDetection:
         return self.probabilities[min(count, len(self.probabilities)) - 1]
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-110")
     def constant(cls, probability: float) -> CheckCountDetection:
         """Return the table of one value, the same probability at every check.
 
@@ -272,6 +277,7 @@ class CheckCountDetection:
         return cls((probability,))
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-110")
     def rising(cls, first: float, rho: float, length: int) -> CheckCountDetection:
         """Return ``p_n = 1 - (1 - p_1) rho^(n-1)`` for ``n <= length``, then held.
 
@@ -304,6 +310,7 @@ class CheckCountDetection:
         return cls(tuple(1.0 - (1.0 - p1) * r ** (n - 1) for n in range(1, length + 1)))
 
     @classmethod
+    @_equation("EQ-MEAS-TRC-110")
     def fading(cls, first: float, rho: float, length: int) -> CheckCountDetection:
         """Return ``p_n = p_1 rho^(n-1)`` for ``n <= length``, then held.
 
@@ -337,6 +344,7 @@ class CheckCountDetection:
 # ------------------------------------------------- the forward recursion
 
 
+@_equation("EQ-MEAS-TRC-110")
 def _forward(
     tau: float,
     eta: float,
@@ -394,6 +402,7 @@ def _forward(
     return found, v
 
 
+@_equation("EQ-MEAS-TRC-110")
 def _operating(
     age: float, tau: float, table: Sequence[float], eta: float, beta: float
 ) -> tuple[float, float]:
@@ -451,6 +460,7 @@ def _operating(
     return length, math.fsum(found)
 
 
+@_equation("EQ-MEAS-TRC-110")
 def check_count_cycle(
     age: float,
     interval: float,
@@ -525,6 +535,7 @@ def check_count_cycle(
     )
 
 
+@_equation("EQ-MEAS-TRC-111")
 def check_count_cost_rate(
     age: float,
     interval: float,
@@ -561,6 +572,7 @@ def check_count_cost_rate(
     return cyc.expected_cost / cyc.length
 
 
+@_equation("EQ-MEAS-TRC-110")
 def _horizon_checks(tau: float, eta: float, beta: float, n_states: int) -> int:
     """Return the number of checks that a run to detection needs.
 
@@ -581,6 +593,7 @@ def _horizon_checks(tau: float, eta: float, beta: float, n_states: int) -> int:
     return int(eta * 60.0 ** (1.0 / beta) / tau) + 2 + n_states
 
 
+@_equation("EQ-MEAS-TRC-111")
 def optimal_check_count_age(
     interval: float,
     detection: CheckCountDetection,
@@ -712,6 +725,7 @@ def optimal_check_count_age(
     )
 
 
+@_equation("EQ-MEAS-TRC-111")
 def simulate_check_count_replacement(
     age: float,
     interval: float,
@@ -825,6 +839,7 @@ class CheckHistory:
     checks: int
     found: bool
 
+    @_equation("EQ-MEAS-TRC-112")
     def __post_init__(self) -> None:
         """Validate the history.
 
@@ -843,6 +858,7 @@ class CheckHistory:
         object.__setattr__(self, "found", bool(self.found))
 
 
+@_equation("EQ-MEAS-TRC-112")
 def simulate_check_histories(
     n_items: int,
     interval: float,
@@ -904,6 +920,7 @@ def simulate_check_histories(
     return out
 
 
+@_equation("EQ-MEAS-TRC-112")
 def _grouped(
     histories: Sequence[CheckHistory],
 ) -> tuple[dict[int, int], dict[int, int], int]:
@@ -932,6 +949,7 @@ def _grouped(
     return dict(found), dict(censored), m_max
 
 
+@_equation("EQ-MEAS-TRC-112")
 def _loglik(
     tau: float,
     eta: float,
@@ -1030,6 +1048,7 @@ def _loglik(
     return total
 
 
+@_equation("EQ-MEAS-TRC-112")
 def check_history_loglikelihood(
     histories: Sequence[CheckHistory],
     interval: float,
@@ -1075,6 +1094,7 @@ def check_history_loglikelihood(
 # --------------------------------------------------- the maximization
 
 
+@_equation("EQ-MEAS-TRC-113")
 def _gradient(
     f: Callable[[Sequence[float]], float],
     x: Sequence[float],
@@ -1120,6 +1140,7 @@ def _gradient(
     return out
 
 
+@_equation("EQ-MEAS-TRC-113")
 def _hessian(
     f: Callable[[Sequence[float]], float], x: Sequence[float], *, fast: bool = False
 ) -> Matrix:
@@ -1173,6 +1194,7 @@ def _hessian(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-TRC-113")
 def _newton(
     f: Callable[[Sequence[float]], float],
     x0: Sequence[float],
@@ -1355,6 +1377,7 @@ class CheckCountFit:
     at_boundary: bool
 
 
+@_equation("EQ-MEAS-TRC-112")
 def _require_identified(histories: Sequence[CheckHistory], n_parameters: int) -> None:
     """Refuse histories from which the parameters cannot be identified.
 
@@ -1402,6 +1425,7 @@ def _require_identified(histories: Sequence[CheckHistory], n_parameters: int) ->
         )
 
 
+@_equation("EQ-MEAS-TRC-113")
 def _starts(
     histories: Sequence[CheckHistory], tau: float
 ) -> list[tuple[float, float, float]]:
@@ -1428,6 +1452,8 @@ def _starts(
     return out
 
 
+@_equation("EQ-MEAS-TRC-112")
+@_equation("EQ-MEAS-TRC-113")
 def _fit(
     histories: Sequence[CheckHistory], tau: float, model: str, n_free: int
 ) -> CheckCountFit:
@@ -1573,6 +1599,8 @@ def _fit(
     )
 
 
+@_equation("EQ-MEAS-TRC-112")
+@_equation("EQ-MEAS-TRC-113")
 def fit_check_count_detection(
     histories: Sequence[CheckHistory], interval: float, *, n_free: int = 1
 ) -> CheckCountFit:
@@ -1621,6 +1649,8 @@ def fit_check_count_detection(
     return _fit(histories, tau, "table", n_free)
 
 
+@_equation("EQ-MEAS-TRC-112")
+@_equation("EQ-MEAS-TRC-113")
 def fit_fading_detection(
     histories: Sequence[CheckHistory], interval: float
 ) -> CheckCountFit:
@@ -1677,6 +1707,7 @@ class DetectionTrendTest:
     fading: CheckCountFit
 
 
+@_equation("EQ-MEAS-TRC-113")
 def detection_trend_test(
     histories: Sequence[CheckHistory], interval: float
 ) -> DetectionTrendTest:

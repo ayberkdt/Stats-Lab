@@ -48,6 +48,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -100,6 +101,7 @@ class MarDropout:
     slope: float = 0.0
     arm_shift: float = 0.0
 
+    @_equation("EQ-MEAS-PLAN-072")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -114,6 +116,7 @@ class MarDropout:
         require_finite_real(self.slope, name="slope")
         require_finite_real(self.arm_shift, name="arm_shift")
 
+    @_equation("EQ-MEAS-PLAN-072")
     def probability(self, last_response: float, arm: int) -> float:
         """Return the probability of leaving before the next visit.
 
@@ -165,6 +168,7 @@ class UnbalancedPowerRun:
     effect: float
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def _sizes(values: Sequence[int], name: str) -> tuple[int, ...]:
     """Return the planned visit counts of one arm.
 
@@ -189,6 +193,7 @@ def _sizes(values: Sequence[int], name: str) -> tuple[int, ...]:
     return out
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def _check_design(
     control: Sequence[int], treated: Sequence[int]
 ) -> tuple[tuple[int, ...], tuple[int, ...]]:
@@ -216,6 +221,7 @@ def _check_design(
     return a, b
 
 
+@_equation("EQ-MEAS-PLAN-073")
 def _row(arm: int, visit: int) -> tuple[float, float, float]:
     """Return the fixed-effect row ``(1, arm, visit)``.
 
@@ -233,6 +239,7 @@ def _row(arm: int, visit: int) -> tuple[float, float, float]:
     return (1.0, float(arm), float(visit))
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def _information(
     clusters: Sequence[tuple[int, Sequence[int]]],
     sb2: float,
@@ -266,6 +273,7 @@ def _information(
     return tuple(tuple(row) for row in total)
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def unbalanced_contrast_variance(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -304,6 +312,7 @@ def unbalanced_contrast_variance(
     return float(inverse_spd(info)[1][1])
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def unbalanced_known_variance_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],
@@ -349,6 +358,7 @@ def unbalanced_known_variance_power(
     return normal.cdf(delta / se - z) + normal.cdf(-delta / se - z)
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def _draw_dataset(
     rng: random.Random,
     control: Sequence[int],
@@ -399,6 +409,7 @@ def _draw_dataset(
     return clusters, rows, y
 
 
+@_equation("EQ-MEAS-PLAN-072")
 def _known_analysis(
     clusters: Sequence[tuple[int, Sequence[int]]],
     y: Sequence[float],
@@ -439,6 +450,8 @@ def _known_analysis(
     return beta1, math.sqrt(cov[1][1])
 
 
+@_equation("EQ-LMM-004")
+@_equation("EQ-MEAS-PLAN-073")
 def _reml_analysis(
     clusters: Sequence[tuple[int, Sequence[int]]],
     rows: Sequence[tuple[float, float, float]],
@@ -480,6 +493,9 @@ def _reml_analysis(
     return fit.coefficients[1], se, p
 
 
+@_equation("EQ-MEAS-PLAN-010")
+@_equation("EQ-MEAS-PLAN-072")
+@_equation("EQ-MEAS-PLAN-073")
 def simulate_unbalanced_mixed_power(
     sizes_control: Sequence[int],
     sizes_treated: Sequence[int],

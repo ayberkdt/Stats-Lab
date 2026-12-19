@@ -30,6 +30,8 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -68,6 +70,7 @@ class EpistemicStatistic:
     argmax: int
 
     @property
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def width(self) -> float:
         """Return ``upper - lower``.
 
@@ -77,6 +80,13 @@ class EpistemicStatistic:
         """
         return self.upper - self.lower
 
+    @_equation("EQ-STAT-QUANT-001")
+    @_source(
+        "REF-HYNDMAN-FAN-1996",
+        where="Section 3, Definition 7, p. 363",
+        review="locator_checked",
+        relation="background",
+    )
     def quantile(self, probability: float) -> float:
         """Return a type-7 quantile of the statistic over the outer points.
 
@@ -124,6 +134,8 @@ class ProbabilityBox:
     upper_cdf: tuple[float, ...]
     sorted_outputs: tuple[tuple[float, ...], ...]
 
+    @_equation("EQ-PROP-PBOX-001")
+    @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
     def bounds(self, y: float) -> tuple[float, float]:
         """Return ``(min_e F_e(y), max_e F_e(y))`` from the empirical CDFs.
 
@@ -147,6 +159,8 @@ class ProbabilityBox:
         ]
         return min(values), max(values)
 
+    @_equation("EQ-PROP-PBOX-001")
+    @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
     def exceedance_bounds(self, threshold: float) -> tuple[float, float]:
         """Return the bounds on ``P(Y > t)`` implied by the box.
 
@@ -204,6 +218,7 @@ class MixedPropagationResult:
     model_evaluations: int
 
     @property
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def outer_size(self) -> int:
         """Return the number of outer points (including refinement points).
 
@@ -213,6 +228,8 @@ class MixedPropagationResult:
         """
         return len(self.epistemic_points)
 
+    @_equation("EQ-STAT-005")
+    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
     def cdf(self, index: int, y: float) -> float:
         """Return the empirical output CDF of one outer point.
 
@@ -235,6 +252,11 @@ class MixedPropagationResult:
         return bisect.bisect_right(outputs, level) / len(outputs)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_count(value: object, name: str, minimum: int) -> int:
     """Validate an integer of at least ``minimum``.
 
@@ -252,6 +274,7 @@ def _require_count(value: object, name: str, minimum: int) -> int:
     return count
 
 
+@_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
 def _split_inputs(
     joint: JointInput,
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -284,6 +307,11 @@ def _split_inputs(
     return aleatory, epistemic
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _statistic_names(
     thresholds: Sequence[float], probabilities: Sequence[float]
 ) -> tuple[str, ...]:
@@ -300,6 +328,16 @@ def _statistic_names(
     )
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-PROP-THRESH-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 3, Definition 7, p. 363",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
 def _statistics_of(
     outputs: Sequence[float],
     thresholds: Sequence[float],
@@ -323,6 +361,12 @@ def _statistics_of(
     return (mean,) + exceedances + quantiles
 
 
+@_equation("EQ-PROP-MIXED-001")
+@_equation("EQ-PROP-PBOX-001")
+@_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
+@_source("REF-MCKAY-BECKMAN-CONOVER-1979", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
+@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
 def nested_propagation(
     model: ProbabilisticModel,
     quantity: str,
@@ -564,6 +608,8 @@ def nested_propagation(
     )
 
 
+@_equation("EQ-PROP-MIXED-001")
+@_source("REF-KOLDA-LEWIS-TORCZON-2003", where=None, relation="background")
 def _refine_bounds(
     points: list[dict[str, float]],
     kinds: list[str],

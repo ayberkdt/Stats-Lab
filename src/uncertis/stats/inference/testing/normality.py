@@ -27,6 +27,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.protocols import CumulativeDistribution
 from uncertis.core.validation import require_probability
@@ -61,6 +63,7 @@ class EDFNormalityTest:
     p_value: float
     method: str
 
+    @_source("REF-STEPHENS-1986", where=None, relation="background")
     def rejected(self, alpha: float = 0.05) -> bool:
         """Return whether the p-value falls below ``alpha``.
 
@@ -108,6 +111,7 @@ class NormalityTests:
     anderson_darling: EDFNormalityTest
 
     @property
+    @_source("REF-STEPHENS-1986", where=None, relation="background")
     def tests(self) -> tuple[EDFNormalityTest, ...]:
         """Return the three tests in a fixed order.
 
@@ -121,6 +125,9 @@ class NormalityTests:
         return (self.lilliefors, self.cramer_von_mises, self.anderson_darling)
 
 
+@_equation("EQ-INF-GOF-CVM-001")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
+@_source("REF-STEPHENS-1986", where=None, relation="background")
 def cramer_von_mises_statistic(
     values: Iterable[object], distribution: CumulativeDistribution
 ) -> float:
@@ -160,6 +167,17 @@ def cramer_von_mises_statistic(
     return _cramer_von_mises(probabilities)
 
 
+@_equation("EQ-INF-GOF-AD-001")
+@_equation("EQ-INF-GOF-CVM-001")
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-INF-GOF-NORM-001")
+@_equation("EQ-INF-GOF-NORM-002")
+@_equation("EQ-INF-GOF-NORM-003")
+@_source("REF-DALLAL-WILKINSON-1986", where=None, relation="background")
+@_source("REF-GROSS-LIGGES-2015", where=None, relation="background")
+@_source("REF-LILLIEFORS-1967", where=None, relation="background")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
+@_source("REF-STEPHENS-1986", where="Table 4.9", relation="background")
 def normality_tests(values: Iterable[object]) -> NormalityTests:
     """Test normality with estimated mean and variance by three EDF statistics.
 
@@ -240,6 +258,10 @@ def normality_tests(values: Iterable[object]) -> NormalityTests:
     )
 
 
+@_equation("EQ-INF-GOF-NORM-001")
+@_source("REF-DALLAL-WILKINSON-1986", where=None, relation="background")
+@_source("REF-GROSS-LIGGES-2015", where=None, relation="background")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def lilliefors_p_value(statistic: float, sample_size: int) -> float:
     """Return the Lilliefors p-value of a fitted-normal KS distance.
 
@@ -303,6 +325,8 @@ def lilliefors_p_value(statistic: float, sample_size: int) -> float:
     return min(1.0, max(0.0, p))
 
 
+@_equation("EQ-INF-GOF-NORM-001")
+@_source("REF-GROSS-LIGGES-2015", where=None, relation="background")
 def _quartic(z: float, coefficients: tuple[float, float, float, float, float]) -> float:
     """Evaluate ``c0 + c1 z + c2 z^2 + c3 z^3 + c4 z^4`` by Horner's rule.
 
@@ -316,6 +340,8 @@ def _quartic(z: float, coefficients: tuple[float, float, float, float, float]) -
     return result
 
 
+@_equation("EQ-INF-GOF-NORM-002")
+@_source("REF-STEPHENS-1986", where="Table 4.9", relation="background")
 def _cvm_normal_p_value(modified: float) -> float:
     """Return the fitted-normal Cramer-von Mises p-value of ``W^2 (1 + 0.5/n)``.
 
@@ -337,6 +363,8 @@ def _cvm_normal_p_value(modified: float) -> float:
     return min(1.0, max(0.0, p))
 
 
+@_equation("EQ-INF-GOF-NORM-003")
+@_source("REF-STEPHENS-1986", where="Table 4.9", relation="background")
 def _ad_normal_p_value(modified: float) -> float:
     """Return the fitted-normal Anderson-Darling p-value of the modified ``A^2``.
 
@@ -358,6 +386,8 @@ def _ad_normal_p_value(modified: float) -> float:
     return min(1.0, max(0.0, p))
 
 
+@_equation("EQ-INF-GOF-CVM-001")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def _cramer_von_mises(probabilities: tuple[float, ...]) -> float:
     """Return ``W^2`` from ordered null-CDF values ``F(x_(1)) <= ... <= F(x_(n))``.
 
@@ -371,6 +401,8 @@ def _cramer_von_mises(probabilities: tuple[float, ...]) -> float:
     )
 
 
+@_equation("EQ-INF-GOF-AD-001")
+@_source("REF-STEPHENS-1974", where=None, relation="background")
 def _anderson_darling(
     probabilities: tuple[float, ...], upper_tails: tuple[float, ...]
 ) -> float:

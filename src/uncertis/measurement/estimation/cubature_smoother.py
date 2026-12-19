@@ -38,6 +38,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.unscented_smoother import (
     _LOG_TWO_PI,
@@ -117,6 +119,17 @@ class CubatureSmoothed:
     log_likelihood: float
 
 
+@_equation("EQ-MEAS-FUS-040")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Sections 3.3.5-3.3.6, Eqs. (3.186), (3.193), pp. 76-77",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the symmetric axial coordinates with factor square root of the "
+        "state dimension."
+    ),
+)
 def cubature_unit_points(dimension: int) -> tuple[Vector, ...]:
     """Return the ``2n`` unit cubature points ``+-sqrt(n) e_i``.
 
@@ -148,6 +161,11 @@ def cubature_unit_points(dimension: int) -> tuple[Vector, ...]:
     return tuple(points)
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.187), (3.192) and (4.40)",
+    relation="background",
+)
 def _cubature_points(mean: Vector, covariance: Matrix) -> list[Vector]:
     """Return the ``2n`` points ``m + sqrt(P) xi^(i)``.
 
@@ -177,6 +195,17 @@ def _cubature_points(mean: Vector, covariance: Matrix) -> list[Vector]:
     return points
 
 
+@_equation("EQ-MEAS-FUS-040")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.5, Algorithm 3.26, Eqs. (3.185)-(3.187)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the third-degree spherical cubature expectation with equal "
+        "weights and a covariance square root."
+    ),
+)
 def cubature_expectation(
     g: Callable[[Vector], Sequence[float]],
     mean: Sequence[float],
@@ -217,6 +246,11 @@ def cubature_expectation(
     return tuple(math.fsum(v[j] for v in images) / (2.0 * len(m)) for j in range(width))
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equation (3.184), p. 75",
+    relation="background",
+)
 def _weights(dimension: int) -> Vector:
     """Return the ``2n`` equal weights ``1 / (2n)``.
 
@@ -233,6 +267,11 @@ def _weights(dimension: int) -> Vector:
     return (1.0 / (2.0 * dimension),) * (2 * dimension)
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.192)-(3.195) and (4.40)-(4.42)",
+    relation="background",
+)
 def _predict(
     f: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -269,6 +308,11 @@ def _predict(
     return mu, pred, cross
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Equations (3.196)-(3.199)",
+    relation="background",
+)
 def _update(
     h: Callable[[Vector], Sequence[float]],
     mean: Vector,
@@ -350,6 +394,7 @@ class _Model:
     data: tuple[Sequence[float] | None, ...]
 
 
+@_equation("EQ-MEAS-FUS-041")
 def _validate(
     process_covariance: Sequence[Sequence[float]],
     observation_covariance: Sequence[Sequence[float]],
@@ -389,6 +434,11 @@ def _validate(
     return _Model(m0, p0, q, r, data)
 
 
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Algorithm 3.27, pp. 77-78",
+    relation="background",
+)
 def _forward(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -434,6 +484,17 @@ def _forward(
     )
 
 
+@_equation("EQ-MEAS-FUS-041")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 3.3.6, Algorithm 3.27, pp. 77-79",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the additive third-degree cubature prediction and measurement "
+        "update."
+    ),
+)
 def cubature_kalman_filter(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],
@@ -484,6 +545,14 @@ def cubature_kalman_filter(
     return _forward(transition, observe, model)
 
 
+@_equation("EQ-MEAS-FUS-041")
+@_source(
+    "REF-SARKKA-2012-BOOKLET",
+    where="Section 4.3.3, Algorithm 4.8, pp. 106-107",
+    review="equation_read",
+    relation="background",
+    note="Gives the additive third-degree cubature RTS backward recursion.",
+)
 def cubature_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],
     observe: Callable[[Vector], Sequence[float]],

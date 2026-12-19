@@ -138,6 +138,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_frailty_imperfect import (
     FrailtyWeibullFit,
@@ -170,6 +171,7 @@ _Group = tuple[IntervalOotRecord, ...]
 # ----------------------------------------------------- argument checks
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _law(name: str) -> str:
     """Validate the name of a frailty law.
 
@@ -191,6 +193,7 @@ def _law(name: str) -> str:
     return name
 
 
+@_equation("EQ-MEAS-TRC-141")
 def _count(value: int, name: str, low: int, high: int) -> int:
     """Validate an integer count.
 
@@ -218,6 +221,7 @@ def _count(value: int, name: str, low: int, high: int) -> int:
     return value
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _checks(checks: Sequence[float]) -> tuple[float, ...]:
     """Validate a check grid.
 
@@ -243,6 +247,7 @@ def _checks(checks: Sequence[float]) -> tuple[float, ...]:
     return grid
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _positive_finite(value: float, name: str) -> float:
     """Return a finite positive float.
 
@@ -266,6 +271,7 @@ def _positive_finite(value: float, name: str) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _variance(value: float) -> float:
     """Return a frailty variance in ``[0, 1e3]``.
 
@@ -288,6 +294,7 @@ def _variance(value: float) -> float:
     return x
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _canonical(
     groups: Sequence[Sequence[IntervalOotRecord]], grid: tuple[float, ...]
 ) -> list[_Group]:
@@ -345,6 +352,7 @@ def _canonical(
 # ------------------------------------------------------- the simulator
 
 
+@_equation("EQ-MEAS-TRC-142")
 def draw_frailty(rng: random.Random, law: str, theta: float) -> float:
     """Draw a frailty of mean one and variance ``theta``.
 
@@ -383,6 +391,7 @@ def draw_frailty(rng: random.Random, law: str, theta: float) -> float:
     return x1 if rng.random() <= 1.0 / (1.0 + x1) else x2
 
 
+@_equation("EQ-MEAS-TRC-142")
 def _simulate_record(
     rng: random.Random,
     z: float,
@@ -426,6 +435,7 @@ def _simulate_record(
     return IntervalOotRecord(prev, math.inf)
 
 
+@_equation("EQ-MEAS-TRC-142")
 def simulate_frailty_groups(
     rng: random.Random,
     template: Sequence[Sequence[IntervalOotRecord]],
@@ -493,6 +503,7 @@ def simulate_frailty_groups(
 # --------------------------------------------------------- the p-value
 
 
+@_equation("EQ-MEAS-TRC-141")
 def bootstrap_p_value(
     observed: float, replicates: Sequence[float], n_failed: int = 0
 ) -> float:
@@ -613,6 +624,7 @@ class FrailtyLawTest:
     n_records: int
     notes: tuple[str, ...]
 
+    @_equation("EQ-MEAS-TRC-140")
     def outcome(self, alpha: float = 0.1) -> str:
         """Return which of the two nulls are rejected at a level.
 
@@ -653,6 +665,7 @@ class FrailtyLawTest:
 # ------------------------------------------------------- the bootstrap
 
 
+@_equation("EQ-MEAS-TRC-141")
 def _fit_pair(
     groups: Sequence[Sequence[IntervalOotRecord]],
 ) -> tuple[FrailtyWeibullFit, InverseGaussianFrailtyFit] | None:
@@ -683,6 +696,8 @@ def _fit_pair(
     return gamma, ig
 
 
+@_equation("EQ-MEAS-TRC-140")
+@_equation("EQ-MEAS-TRC-141")
 def _direction(
     null_law: str,
     groups: list[_Group],
@@ -751,6 +766,7 @@ def _direction(
     )
 
 
+@_equation("EQ-MEAS-TRC-141")
 def _not_computed(
     null_law: str,
     observed: float,
@@ -796,6 +812,8 @@ def _not_computed(
     )
 
 
+@_equation("EQ-MEAS-TRC-140")
+@_equation("EQ-MEAS-TRC-141")
 def frailty_law_bootstrap_test(
     groups: Sequence[Sequence[IntervalOotRecord]],
     checks: Sequence[float],
@@ -1008,6 +1026,7 @@ class FrailtyLawStudy:
     n_not_computed: int
 
 
+@_equation("EQ-MEAS-TRC-143")
 def frailty_law_level_study(
     truth_law: str,
     *,

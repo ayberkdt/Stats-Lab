@@ -88,6 +88,8 @@ from dataclasses import dataclass
 from random import Random
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -180,6 +182,7 @@ class HamiltonianChainStatistics:
     gradient_fallback_reason: str | None = None
 
     @property
+    @_source("REF-BETANCOURT-2017", where=None, relation="background")
     def divergences(self) -> int:
         """Return the number of divergent post-warm-up trajectories.
 
@@ -190,6 +193,7 @@ class HamiltonianChainStatistics:
         return len(self.divergent_iterations)
 
     @property
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def mean_acceptance(self) -> float:
         """Return the mean post-warm-up acceptance statistic.
 
@@ -201,6 +205,7 @@ class HamiltonianChainStatistics:
         return math.fsum(values) / len(values) if values else math.nan
 
     @property
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def mean_tree_depth(self) -> float:
         """Return the mean NUTS tree depth (``nan`` for static HMC).
 
@@ -213,6 +218,7 @@ class HamiltonianChainStatistics:
         return math.fsum(self.tree_depths) / len(self.tree_depths)
 
     @property
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def max_tree_depth_hits(self) -> int:
         """Return how many iterations stopped at the tree-depth limit.
 
@@ -225,6 +231,7 @@ class HamiltonianChainStatistics:
         return sum(depth >= self.max_tree_depth for depth in self.tree_depths)
 
     @property
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def mean_leapfrog_steps(self) -> float:
         """Return the mean number of leapfrog steps per post-warm-up iteration.
 
@@ -235,6 +242,7 @@ class HamiltonianChainStatistics:
         steps = self.leapfrog_steps
         return math.fsum(steps) / len(steps) if steps else math.nan
 
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def tree_depth_counts(self) -> dict[int, int]:
         """Return a histogram ``{depth: count}`` of NUTS tree depths.
 
@@ -248,6 +256,8 @@ class HamiltonianChainStatistics:
         return dict(sorted(counts.items()))
 
     @property
+    @_equation("EQ-HMC-BFMI-001")
+    @_source("REF-BETANCOURT-2017", where=None, relation="background")
     def e_bfmi(self) -> float:
         """Return the energy Bayesian fraction of missing information.
 
@@ -307,6 +317,11 @@ class HamiltonianResult:
     statistics: tuple[HamiltonianChainStatistics, ...]
     warnings: tuple[str, ...] = ()
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate that every chain has one statistics record.
 
@@ -321,6 +336,7 @@ class HamiltonianResult:
         object.__setattr__(self, "warnings", tuple(self.warnings))
 
     @property
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient_method(self) -> str:
         """Return the gradient method shared by all chains (or ``"mixed"``).
 
@@ -332,6 +348,7 @@ class HamiltonianResult:
         return methods.pop() if len(methods) == 1 else "mixed"
 
     @property
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def gradient_fallback_reason(self) -> str | None:
         """Return why automatic differentiation was abandoned, if it was.
 
@@ -345,6 +362,11 @@ class HamiltonianResult:
         return None
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def algorithm(self) -> str:
         """Return the sampler label.
 
@@ -355,6 +377,11 @@ class HamiltonianResult:
         return self.mcmc.algorithm
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def names(self) -> tuple[str, ...]:
         """Return the coordinate names.
 
@@ -365,6 +392,7 @@ class HamiltonianResult:
         return self.mcmc.names
 
     @property
+    @_source("REF-BETANCOURT-2017", where=None, relation="background")
     def divergences(self) -> int:
         """Return the total number of divergent post-warm-up trajectories.
 
@@ -375,6 +403,7 @@ class HamiltonianResult:
         return sum(item.divergences for item in self.statistics)
 
     @property
+    @_source("REF-BETANCOURT-2017", where=None, relation="background")
     def divergences_per_chain(self) -> tuple[int, ...]:
         """Return divergent post-warm-up trajectories of each chain.
 
@@ -385,6 +414,7 @@ class HamiltonianResult:
         return tuple(item.divergences for item in self.statistics)
 
     @property
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def gradient_evaluations(self) -> int:
         """Return gradient evaluations of all chains including warm-up.
 
@@ -395,6 +425,7 @@ class HamiltonianResult:
         return sum(item.gradient_evaluations for item in self.statistics)
 
     @property
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def evaluations(self) -> int:
         """Return log-density evaluations of all chains including warm-up.
 
@@ -405,6 +436,7 @@ class HamiltonianResult:
         return sum(item.log_density_evaluations for item in self.statistics)
 
     @property
+    @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
     def step_sizes(self) -> tuple[float, ...]:
         """Return the frozen step size of each chain.
 
@@ -414,6 +446,8 @@ class HamiltonianResult:
         """
         return tuple(item.step_size for item in self.statistics)
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def mean(self) -> Vector:
         """Return the pooled posterior mean vector.
 
@@ -426,6 +460,8 @@ class HamiltonianResult:
         """
         return self.mcmc.mean()
 
+    @_equation("EQ-MC-VAR-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def covariance(self) -> Matrix:
         """Return the pooled unbiased sample covariance matrix.
 
@@ -438,6 +474,15 @@ class HamiltonianResult:
         """
         return self.mcmc.covariance()
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_equation("EQ-MCMC-MCSE-001")
+    @_equation("EQ-MCMC-RHAT-002")
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def summary(
         self, probabilities: Sequence[float] = DEFAULT_PROBABILITIES
     ) -> tuple[ParameterSummary, ...]:
@@ -489,6 +534,7 @@ class _Metric:
 
     __slots__ = ("diagonal", "dense", "lower")
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __init__(self, inverse_metric: Matrix, dense: bool) -> None:
         """Store ``M^-1`` and, for a dense metric, its Cholesky factor.
 
@@ -503,6 +549,7 @@ class _Metric:
         self.dense: Matrix | None = inverse_metric if dense else None
         self.lower: Matrix | None = cholesky(inverse_metric) if dense else None
 
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def matrix(self) -> Matrix:
         """Return ``M^-1`` as a full matrix.
 
@@ -518,6 +565,8 @@ class _Metric:
             for i in range(size)
         )
 
+    @_equation("EQ-HMC-H-001")
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def velocity(self, momentum: Vector) -> Vector:
         """Return ``dx/dt = M^-1 p``.
 
@@ -532,6 +581,8 @@ class _Metric:
             for row in self.dense
         )
 
+    @_equation("EQ-HMC-H-001")
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def kinetic(self, momentum: Vector) -> float:
         """Return the kinetic energy ``K(p) = p' M^-1 p / 2``.
 
@@ -542,6 +593,8 @@ class _Metric:
         velocity = self.velocity(momentum)
         return 0.5 * math.fsum(a * b for a, b in zip(velocity, momentum, strict=True))
 
+    @_equation("EQ-HMC-H-001")
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def sample_momentum(self, generator: Random) -> Vector:
         """Draw ``p ~ N(0, M)``.
 
@@ -583,6 +636,11 @@ class _Target:
         "failure",
     )
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __init__(
         self,
         log_density: LogDensity,
@@ -616,6 +674,7 @@ class _Target:
             self._call, gradient, finite_difference=finite_difference
         )
 
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def _call(self, x: Sequence[object]) -> object:
         """Call and count the user log-density (floats or duals).
 
@@ -626,6 +685,7 @@ class _Target:
         self.density_calls += 1
         return self.log_density_function(x)  # type: ignore[arg-type]
 
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def _density(self, x: Vector) -> float:
         """Evaluate and count one log-density value.
 
@@ -635,6 +695,9 @@ class _Target:
         """
         return float(self._call(x))  # type: ignore[arg-type]
 
+    @_equation("EQ-AD-DUAL-001")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def evaluate(self, x: Vector) -> tuple[float, Vector | None]:
         """Return ``(log p(x), grad log p(x))`` or ``(-inf, None)`` on failure.
 
@@ -661,6 +724,11 @@ class _Target:
             return -math.inf, None
         return value, gradient
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def start(self, x: Vector) -> tuple[float, Vector]:
         """Evaluate a starting point, raising if it is not usable.
 
@@ -681,6 +749,11 @@ class _Target:
         return evaluated, gradient
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _gradient_failure(target: _Target, where: str) -> str:
     """Return the message for a gradient that could not be used at ``where``.
 
@@ -700,6 +773,8 @@ def _gradient_failure(target: _Target, where: str) -> str:
     return f"gradient is not finite at {where}"
 
 
+@_equation("EQ-HMC-LEAPFROG-001")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _leapfrog_step(
     target: _Target, metric: _Metric, point: _Point, step: float
 ) -> _Point:
@@ -723,6 +798,8 @@ def _leapfrog_step(
     return _Point(x_new, p_new, value, gradient_new)
 
 
+@_equation("EQ-HMC-H-001")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _joint(metric: _Metric, point: _Point) -> float:
     """Return ``-H(x, p) = log p(x) - K(p)`` (``-inf`` outside the support).
 
@@ -741,6 +818,7 @@ def _joint(metric: _Metric, point: _Point) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _optional_metric(
     inverse_metric: Sequence[Sequence[float]] | None, dimension: int
 ) -> _Metric:
@@ -761,6 +839,9 @@ def _optional_metric(
         raise ValueError("inverse_metric must be positive definite") from error
 
 
+@_equation("EQ-HMC-H-001")
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def hamiltonian_energy(
     log_density: LogDensity,
     position: Sequence[float],
@@ -801,6 +882,9 @@ def hamiltonian_energy(
     return -value + metric.kinetic(p)
 
 
+@_equation("EQ-HMC-LEAPFROG-001")
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def leapfrog(
     gradient: GradientFunction,
     position: Sequence[float],
@@ -900,6 +984,8 @@ class _DualAveraging:
         "log_eps_bar",
     )
 
+    @_equation("EQ-HMC-DA-001")
+    @_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
     def __init__(
         self,
         step_size: float,
@@ -925,6 +1011,8 @@ class _DualAveraging:
         self.log_eps = math.log(step_size)
         self.log_eps_bar = 0.0
 
+    @_equation("EQ-HMC-DA-001")
+    @_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
     def update(self, acceptance: float) -> float:
         """Update with one acceptance statistic and return the next ``eps``.
 
@@ -942,6 +1030,8 @@ class _DualAveraging:
         self.log_eps = min(self.log_eps, 700.0)
         return math.exp(self.log_eps)
 
+    @_equation("EQ-HMC-DA-001")
+    @_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
     def final(self) -> float:
         """Return ``exp(log eps_bar)``, the step size frozen after warm-up.
 
@@ -954,6 +1044,8 @@ class _DualAveraging:
         return math.exp(min(self.log_eps_bar, 700.0))
 
 
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def adaptation_windows(warmup: int) -> tuple[int, int, tuple[int, ...]]:
     """Return the simplified Stan-style warm-up schedule.
 
@@ -997,6 +1089,7 @@ def adaptation_windows(warmup: int) -> tuple[int, int, tuple[int, ...]]:
     return initial, terminal, tuple(ends)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _identity(dimension: int) -> Matrix:
     """Return the identity matrix.
 
@@ -1010,6 +1103,8 @@ def _identity(dimension: int) -> Matrix:
     )
 
 
+@_equation("EQ-HMC-METRIC-001")
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
 def _window_metric(points: Sequence[Vector], dense: bool) -> Matrix | None:
     """Return the shrunk window covariance used as the new ``M^-1``.
 
@@ -1051,6 +1146,7 @@ def _window_metric(points: Sequence[Vector], dense: bool) -> Matrix | None:
     return matrix
 
 
+@_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 4", relation="background")
 def _find_reasonable_step_size(
     target: _Target,
     metric: _Metric,
@@ -1116,6 +1212,10 @@ class _Transition:
     divergent: bool
 
 
+@_equation("EQ-HMC-ACCEPT-001")
+@_equation("EQ-HMC-H-001")
+@_equation("EQ-HMC-LEAPFROG-001")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _hmc_transition(
     target: _Target,
     metric: _Metric,
@@ -1174,6 +1274,8 @@ class _Tree:
     steps: int
 
 
+@_equation("EQ-NUTS-UTURN-001")
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def _no_u_turn(metric: _Metric, minus: _Point, plus: _Point) -> bool:
     """Return whether the trajectory ends still move apart.
 
@@ -1193,6 +1295,9 @@ def _no_u_turn(metric: _Metric, minus: _Point, plus: _Point) -> bool:
     )
 
 
+@_equation("EQ-NUTS-SLICE-001")
+@_equation("EQ-NUTS-UTURN-001")
+@_source("REF-HOFFMAN-GELMAN-2014", where="Algorithms 3 and 6", relation="background")
 def _nuts_transition(
     target: _Target,
     metric: _Metric,
@@ -1288,6 +1393,7 @@ def _nuts_transition(
     return _Transition(chosen, acceptance, -joint0, steps, depth, divergent)
 
 
+@_source("REF-BETANCOURT-2017", where="Appendix A", relation="background")
 def _log_add_exp(a: float, b: float) -> float:
     """Return ``log(exp(a) + exp(b))`` without overflow.
 
@@ -1323,6 +1429,10 @@ class _WeightedTree:
     steps: int
 
 
+@_equation("EQ-NUTS-MULTINOMIAL-001")
+@_equation("EQ-NUTS-UTURN-001")
+@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def _multinomial_nuts_transition(
     target: _Target,
     metric: _Metric,
@@ -1464,6 +1574,10 @@ class _Settings:
     variant: NutsVariant = "multinomial"
 
 
+@_equation("EQ-HMC-DA-001")
+@_equation("EQ-HMC-METRIC-001")
+@_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _run_hamiltonian_chain(
     target: _Target,
     start: Vector,
@@ -1612,6 +1726,7 @@ def _run_hamiltonian_chain(
     return chain, statistics
 
 
+@_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
 def _initial_points(
     initial: Sequence[float] | Sequence[Sequence[float]], chains: int
 ) -> tuple[Vector, ...]:
@@ -1641,6 +1756,8 @@ def _initial_points(
     return tuple(point for _ in range(chains))
 
 
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
 def _sample(
     algorithm: Literal["hmc", "nuts"],
     log_density: LogDensity,
@@ -1808,6 +1925,9 @@ def _sample(
     )
 
 
+@_equation("EQ-HMC-BFMI-001")
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
     """Return the sampler-specific convergence messages of an HMC/NUTS run.
 
@@ -1864,6 +1984,27 @@ def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
     return tuple(messages)
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-HMC-ACCEPT-001")
+@_equation("EQ-HMC-DA-001")
+@_equation("EQ-HMC-H-001")
+@_equation("EQ-HMC-LEAPFROG-001")
+@_equation("EQ-HMC-METRIC-001")
+@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports automatic differentiation of the log-density along the "
+        "sampler. Hamiltonian dynamics and proposal correction have separate "
+        "attribution."
+    ),
+)
+@_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
+@_source("REF-NESTEROV-2009", where=None, relation="background")
 def hamiltonian_monte_carlo(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -1981,6 +2122,28 @@ def hamiltonian_monte_carlo(
     )
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-HMC-DA-001")
+@_equation("EQ-HMC-H-001")
+@_equation("EQ-HMC-LEAPFROG-001")
+@_equation("EQ-HMC-METRIC-001")
+@_equation("EQ-NUTS-MULTINOMIAL-001")
+@_equation("EQ-NUTS-SLICE-001")
+@_equation("EQ-NUTS-UTURN-001")
+@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports log-density gradient evaluation. The tree construction and "
+        "turning test are not in these equations."
+    ),
+)
+@_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
+@_source("REF-NEAL-2011", where=None, relation="background")
+@_source("REF-NESTEROV-2009", where=None, relation="background")
 def no_u_turn_sampler(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

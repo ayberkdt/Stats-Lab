@@ -44,6 +44,7 @@ import math
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.uq.pbox.intervals import CdfBounds, PBox, pbox_condense, pbox_negate
 
 __all__ = [
@@ -63,6 +64,7 @@ _SLACK = 1e-12
 Func2 = Callable[[float, float], float]
 
 
+@_equation("EQ-MEAS-GUM-050")
 def _directions(directions: Sequence[int]) -> tuple[int, int]:
     """Validate the pair of monotonicity directions.
 
@@ -86,6 +88,7 @@ def _directions(directions: Sequence[int]) -> tuple[int, int]:
     return int(pair[0]), int(pair[1])
 
 
+@_equation("EQ-MEAS-GUM-050")
 def _finite(box: PBox, name: str) -> None:
     """Require finite cell ends.
 
@@ -104,6 +107,7 @@ def _finite(box: PBox, name: str) -> None:
         raise ValueError(f"{name} needs finite cell ends")
 
 
+@_equation("EQ-MEAS-GUM-050")
 def _pairs(x: PBox, y: PBox, cells: int | None) -> None:
     """Check the size of a pairing and the requested cell count.
 
@@ -131,6 +135,8 @@ def _pairs(x: PBox, y: PBox, cells: int | None) -> None:
 # ---------------------------------------------------- independent inputs
 
 
+@_equation("EQ-MEAS-GUM-044")
+@_equation("EQ-MEAS-GUM-050")
 def pbox_monotone(
     x: PBox,
     y: PBox,
@@ -196,6 +202,7 @@ def pbox_monotone(
     return out if cells is None else pbox_condense(out, cells)
 
 
+@_equation("EQ-MEAS-GUM-050")
 def pbox_quotient(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``X / Y`` for independent ``X >= 0`` and ``Y > 0``.
 
@@ -223,6 +230,7 @@ def pbox_quotient(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     return pbox_monotone(x, y, lambda a, b: a / b, directions=(1, -1), cells=cells)
 
 
+@_equation("EQ-MEAS-GUM-050")
 def pbox_minimum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``min(X, Y)`` for independent inputs.
 
@@ -252,6 +260,7 @@ def pbox_minimum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     return out if cells is None else pbox_condense(out, cells)
 
 
+@_equation("EQ-MEAS-GUM-050")
 def pbox_maximum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     """Bound ``max(X, Y)`` for independent inputs.
 
@@ -281,6 +290,7 @@ def pbox_maximum(x: PBox, y: PBox, *, cells: int | None = None) -> PBox:
     return out if cells is None else pbox_condense(out, cells)
 
 
+@_equation("EQ-MEAS-GUM-050")
 def _positive_operands(x: PBox, y: PBox) -> None:
     """Require ``X >= 0`` and ``Y > 0`` for a quotient.
 
@@ -305,6 +315,7 @@ def _positive_operands(x: PBox, y: PBox) -> None:
 # ------------------------------------------------------ dependence bounds
 
 
+@_equation("EQ-MEAS-GUM-051")
 def _check_grid(
     table: list[list[float]], rows: Sequence[float], cols: Sequence[float]
 ) -> None:
@@ -334,6 +345,8 @@ def _check_grid(
                     )
 
 
+@_equation("EQ-MEAS-GUM-051")
+@_equation("EQ-MEAS-GUM-053")
 def _dependency_tables(
     x: PBox, y: PBox, h: Func2, aligned: bool
 ) -> tuple[tuple[list[float], list[float]], tuple[list[float], list[float]]]:
@@ -402,6 +415,9 @@ def _dependency_tables(
     return (v_lo, best_lo), (v_up, best_up)
 
 
+@_equation("EQ-MEAS-GUM-045")
+@_equation("EQ-MEAS-GUM-051")
+@_equation("EQ-MEAS-GUM-053")
 def dependency_bounds(
     x: PBox,
     y: PBox,
@@ -488,6 +504,8 @@ def dependency_bounds(
     return CdfBounds(pts, tuple(lower), tuple(upper))
 
 
+@_equation("EQ-MEAS-GUM-051")
+@_equation("EQ-MEAS-GUM-053")
 def quotient_dependency_bounds(
     x: PBox,
     y: PBox,
@@ -530,6 +548,8 @@ def quotient_dependency_bounds(
     )
 
 
+@_equation("EQ-MEAS-GUM-051")
+@_equation("EQ-MEAS-GUM-053")
 def product_dependency_bounds(
     x: PBox,
     y: PBox,
@@ -572,6 +592,7 @@ def product_dependency_bounds(
 # ----------------------------------------------------- minimum, maximum
 
 
+@_equation("EQ-MEAS-GUM-052")
 def minmax_cdf_bounds(
     x: PBox,
     y: PBox,

@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.optimize import brent_root
@@ -23,6 +25,11 @@ _LEVEL_SCAN_FACTOR = 10.0
 """Integer levels up to ``max(50, 10 |ln p|)`` are scanned for the optimum."""
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_probability_open(value: object, name: str = "probability") -> float:
     """Validate a probability strictly inside ``(0, 1)``.
 
@@ -48,6 +55,8 @@ def _require_probability_open(value: object, name: str = "probability") -> float
     return probability
 
 
+@_equation("EQ-REL-SPLIT-001")
+@_source("REF-LAGNOUX-2006", where=None, relation="background")
 def _relative_variance(probability: float, levels: int, budget: float) -> float:
     """Return ``delta^2 = (delta0^2 + 1)^M - 1`` for equal ideal levels.
 
@@ -71,6 +80,19 @@ def _relative_variance(probability: float, levels: int, budget: float) -> float:
     return math.expm1(levels * math.log1p(delta0_squared))
 
 
+@_equation("EQ-REL-SPLIT-001")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Section 6.2, Eqs. (26)-(28)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Setting lag corrections to zero gives the independent "
+        "conditional-level variance term. Combining independent equal levels by "
+        "the product rule is the additional idealization."
+    ),
+)
+@_source("REF-LAGNOUX-2006", where=None, relation="background")
 def splitting_coefficient_of_variation(
     probability: float, levels: int, budget: int
 ) -> float:
@@ -113,6 +135,9 @@ def splitting_coefficient_of_variation(
     return math.sqrt(_relative_variance(p, m, float(n)))
 
 
+@_equation("EQ-REL-SPLIT-002")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-LAGNOUX-2006", where=None, relation="background")
 def _optimal_level_exponent() -> float:
     """Return ``x*``, the positive root of ``x e^x = 2 (e^x - 1)``.
 
@@ -163,6 +188,9 @@ OPTIMAL_LEVELS_PER_LOG = 1.0 / OPTIMAL_LEVEL_EXPONENT
 """``1 / x* = 0.6275...``: optimal levels per unit of ``-ln p``."""
 
 
+@_equation("EQ-REL-MP-001")
+@_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
+@_source("REF-WALTER-2015", where=None, relation="background")
 def moving_particles_coefficient_of_variation(
     probability: float, particles: float
 ) -> float:
@@ -240,6 +268,11 @@ class OptimalSplittingResult:
     moving_particles_coefficient_of_variation: float
 
 
+@_equation("EQ-REL-MP-001")
+@_equation("EQ-REL-SPLIT-001")
+@_equation("EQ-REL-SPLIT-002")
+@_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
+@_source("REF-LAGNOUX-2006", where=None, relation="background")
 def optimal_splitting(probability: float, budget: int) -> OptimalSplittingResult:
     """Return the number of equal splitting levels that minimizes the c.o.v.
 

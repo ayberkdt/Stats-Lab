@@ -48,6 +48,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain_inference import (
     AgingFilterResult,
@@ -90,6 +91,7 @@ _ETA_LIMIT = 60.0
 # ----------------------------------------------------------- small numerics
 
 
+@_equation("EQ-MEAS-INST-031")
 def _maximize(
     objective: Callable[[Sequence[float]], float],
     start: Sequence[float],
@@ -181,6 +183,7 @@ def _maximize(
     return best, best_val, evals
 
 
+@_equation("EQ-MEAS-INST-032")
 def _cholesky_ok(matrix: Sequence[Sequence[float]]) -> bool:
     """Return whether a symmetric matrix is positive definite.
 
@@ -208,6 +211,7 @@ def _cholesky_ok(matrix: Sequence[Sequence[float]]) -> bool:
     return True
 
 
+@_equation("EQ-MEAS-INST-032")
 def _invert(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     """Invert a small matrix by Gauss-Jordan elimination with pivoting.
 
@@ -265,6 +269,7 @@ class AgingSmootherResult:
     covariances: tuple[Cov2, ...]
     filtered: AgingFilterResult
 
+    @_equation("EQ-MEAS-INST-030")
     def sensitivity(self, k: int) -> tuple[float, float]:
         """Return the smoothed sensitivity and its standard deviation.
 
@@ -281,6 +286,7 @@ class AgingSmootherResult:
         return self.means[k][0], math.sqrt(self.covariances[k][0])
 
 
+@_equation("EQ-MEAS-INST-030")
 def _pseudo_inverse(cov: Cov2) -> Cov2:
     """Return the Moore-Penrose inverse of a symmetric ``2 x 2`` matrix.
 
@@ -307,6 +313,7 @@ def _pseudo_inverse(cov: Cov2) -> Cov2:
     return p / t2, q / t2, r / t2
 
 
+@_equation("EQ-MEAS-INST-030")
 def aging_smoother(result: AgingFilterResult) -> AgingSmootherResult:
     """Smooth the filtered aging state by the Rauch-Tung-Striebel recursion.
 
@@ -363,6 +370,7 @@ def aging_smoother(result: AgingFilterResult) -> AgingSmootherResult:
 # --------------------------------------------- estimated process variances
 
 
+@_equation("EQ-MEAS-INST-031")
 def _model_with(start: AgingModel, values: dict[str, float]) -> AgingModel:
     """Return ``start`` with the variances in ``values``.
 
@@ -386,6 +394,7 @@ def _model_with(start: AgingModel, values: dict[str, float]) -> AgingModel:
     )
 
 
+@_equation("EQ-MEAS-INST-031")
 def _innovations_log_likelihood(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -466,6 +475,7 @@ class AgingVarianceFit:
         Cov2,
     ]
 
+    @_equation("EQ-MEAS-INST-031")
     def variances(self) -> dict[str, float]:
         """Return the fitted variances by name.
 
@@ -483,6 +493,7 @@ class AgingVarianceFit:
         }
 
 
+@_equation("EQ-MEAS-INST-031")
 def fit_aging_variances(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -672,6 +683,7 @@ class AgingVarianceInterval:
     log_se: float
     level: float
 
+    @_equation("EQ-MEAS-INST-032")
     def contains(self, value: float) -> bool:
         """Return whether ``value`` lies in the closed interval.
 
@@ -688,6 +700,7 @@ class AgingVarianceInterval:
         return self.lower <= value <= self.upper
 
 
+@_equation("EQ-MEAS-INST-032")
 def aging_variance_intervals(
     fit: AgingVarianceFit, level: float = 0.95, *, delta: float = 0.01
 ) -> tuple[AgingVarianceInterval, ...]:
@@ -806,6 +819,7 @@ class AgingVarianceStudy:
     boundary_counts: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-INST-032")
 def aging_variance_study(
     times: Sequence[float],
     inputs: Sequence[float],
@@ -904,6 +918,7 @@ def aging_variance_study(
 # ----------------------------------------------- variance fit from codes
 
 
+@_equation("EQ-MEAS-INST-033")
 def quantize_readings(
     readings: Sequence[Sequence[float]], step: float
 ) -> tuple[tuple[int, ...], ...]:
@@ -933,6 +948,7 @@ def quantize_readings(
     )
 
 
+@_equation("EQ-MEAS-INST-033")
 def _normal_cell(z1: float, z2: float) -> float:
     """Return ``Phi(z2) - Phi(z1)`` without cancellation in the tails.
 
@@ -955,6 +971,7 @@ def _normal_cell(z1: float, z2: float) -> float:
     return 1.0 - 0.5 * math.erfc(-z1 / _SQRT2) - 0.5 * math.erfc(z2 / _SQRT2)
 
 
+@_equation("EQ-MEAS-INST-033")
 def _cells(group: Sequence[int]) -> list[tuple[int, int]]:
     """Return the distinct codes of a group with their counts.
 
@@ -971,6 +988,7 @@ def _cells(group: Sequence[int]) -> list[tuple[int, int]]:
     return sorted(Counter(group).items())
 
 
+@_equation("EQ-MEAS-INST-033")
 def _level_log_likelihood(
     cells: Sequence[tuple[int, int]], step: float, mean: float, sd: float
 ) -> float:
@@ -997,6 +1015,7 @@ def _level_log_likelihood(
     return total
 
 
+@_equation("EQ-MEAS-INST-033")
 def _level_mean_derivatives(
     cells: Sequence[tuple[int, int]], step: float, mean: float, sd: float
 ) -> tuple[float, float]:
@@ -1032,6 +1051,7 @@ def _level_mean_derivatives(
     return score, curv
 
 
+@_equation("EQ-MEAS-INST-033")
 def _level_profile(
     cells: Sequence[tuple[int, int]], step: float, sd: float
 ) -> tuple[float, float]:
@@ -1077,6 +1097,7 @@ def _level_profile(
     return mu, _level_log_likelihood(cells, step, mu, sd)
 
 
+@_equation("EQ-MEAS-INST-033")
 def _check_codes(
     levels: Sequence[float],
     codes: Sequence[Sequence[int]],
@@ -1112,6 +1133,7 @@ def _check_codes(
     return tuple(require_finite_real(x, name="level") for x in levels), h
 
 
+@_equation("EQ-MEAS-INST-033")
 def code_log_likelihood(
     levels: Sequence[float],
     codes: Sequence[Sequence[int]],
@@ -1154,6 +1176,7 @@ def code_log_likelihood(
     return total
 
 
+@_equation("EQ-MEAS-INST-033")
 def code_profile_log_likelihood(
     levels: Sequence[float],
     codes: Sequence[Sequence[int]],
@@ -1217,6 +1240,7 @@ class QuantizedVarianceFit:
     step: float
     evaluations: int
 
+    @_equation("EQ-MEAS-INST-033")
     def variance(self, x: float) -> float:
         """Return the fitted variance at the level ``x``.
 
@@ -1233,6 +1257,7 @@ class QuantizedVarianceFit:
         return self.offset + self.slope * x * x
 
 
+@_equation("EQ-MEAS-INST-033")
 def fit_variance_from_codes(
     levels: Sequence[float], codes: Sequence[Sequence[int]], step: float
 ) -> QuantizedVarianceFit:
@@ -1398,6 +1423,7 @@ class QuantizationBiasStudy:
     boundary_counts: tuple[int, ...]
 
 
+@_equation("EQ-MEAS-INST-034")
 def quantization_bias_study(
     levels: Sequence[float],
     counts: Sequence[int],

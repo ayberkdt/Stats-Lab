@@ -102,6 +102,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core.random_streams import resolve_stream
@@ -125,6 +127,7 @@ _MAX_DEGREE = 100
 _TRUTHS = ("kaula", "mascon")
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def _positive(value: object, name: str) -> float:
     """Return ``value`` as a finite positive float.
 
@@ -138,6 +141,7 @@ def _positive(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-INV-APP-GRAV-006")
 def _degree(value: object, name: str, minimum: int = 0) -> int:
     """Return a validated harmonic degree.
 
@@ -159,6 +163,9 @@ def _degree(value: object, name: str, minimum: int = 0) -> int:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-APP-GRAV-006")
+@_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
+@_source("REF-HOLMES-FEATHERSTONE-2002", where=None, relation="background")
 def normalized_legendre_table(max_degree: int, colatitude: float) -> list[list[float]]:
     """Return ``Pbar_lm(cos theta)`` for ``0 <= m <= l <= max_degree``.
 
@@ -210,6 +217,8 @@ def normalized_legendre_table(max_degree: int, colatitude: float) -> list[list[f
     return table
 
 
+@_equation("EQ-INV-APP-GRAV-006")
+@_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
 def legendre_orthonormality_error(max_degree: int) -> float:
     """Return the worst deviation from orthonormality of the table.
 
@@ -256,6 +265,7 @@ def legendre_orthonormality_error(max_degree: int) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def coefficient_labels(
     max_degree: int, min_degree: int = 2
 ) -> tuple[tuple[int, int, str], ...]:
@@ -291,6 +301,7 @@ def coefficient_labels(
     return tuple(labels)
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def sphere_design(
     count: int, *, cap_colatitude: float = math.pi
 ) -> tuple[Vector, Vector]:
@@ -361,6 +372,7 @@ class GravityDesign:
     matrix: Matrix
 
     @property
+    @_equation("EQ-INV-APP-GRAV-007")
     def observations(self) -> int:
         """Return the number of observations.
 
@@ -374,6 +386,7 @@ class GravityDesign:
         return len(self.matrix)
 
     @property
+    @_equation("EQ-INV-APP-GRAV-007")
     def unknowns(self) -> int:
         """Return the number of coefficients.
 
@@ -387,6 +400,8 @@ class GravityDesign:
         return len(self.labels)
 
 
+@_equation("EQ-INV-APP-GRAV-007")
+@_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
 def gravity_design(
     colatitudes: Sequence[float],
     longitudes: Sequence[float],
@@ -453,6 +468,7 @@ def gravity_design(
     )
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def potential(
     colatitude: float,
     longitude: float,
@@ -505,6 +521,8 @@ def potential(
     return total
 
 
+@_equation("EQ-INV-APP-GRAV-007")
+@_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
 def point_mass_coefficients(
     colatitude: float,
     longitude: float,
@@ -555,6 +573,7 @@ def point_mass_coefficients(
     return tuple(out)
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def point_mass_radial_gravity(
     colatitude: float,
     longitude: float,
@@ -602,6 +621,8 @@ def point_mass_radial_gravity(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-APP-GRAV-008")
+@_source("REF-KAULA-1966", where=None, relation="background")
 def kaula_prior_sd(
     labels: Sequence[tuple[int, int, str]],
     *,
@@ -644,6 +665,7 @@ def kaula_prior_sd(
     return tuple(out)
 
 
+@_equation("EQ-INV-APP-GRAV-007")
 def attenuation(degree: int, radius: float) -> float:
     """Return the degree-``l`` observation scale ``(l + 1) r^-(l + 2)``.
 
@@ -673,6 +695,8 @@ def attenuation(degree: int, radius: float) -> float:
     return (ell + 1) * r ** (-(ell + 2))
 
 
+@_equation("EQ-INV-APP-GRAV-008")
+@_source("REF-KAULA-1966", where=None, relation="background")
 def degree_signal_variance(
     degree: int, radius: float, *, kappa: float = 1e-5, exponent: float = 2.0
 ) -> float:
@@ -704,6 +728,8 @@ def degree_signal_variance(
     return (2 * ell + 1) * attenuation(ell, radius) ** 2 * s * s
 
 
+@_equation("EQ-INV-APP-GRAV-010")
+@_source("REF-KAULA-1966", where=None, relation="background")
 def omission_variance(
     solver_degree: int,
     truth_degree: int,
@@ -773,6 +799,7 @@ class GravitySpectrum:
     degree_predictions: tuple[tuple[int, float, float, float], ...]
 
 
+@_equation("EQ-INV-APP-GRAV-011")
 def _singular_values(matrix: Matrix, method: str) -> Vector:
     """Return descending singular values by SVD or by the Gram eigenvalues.
 
@@ -791,6 +818,8 @@ def _singular_values(matrix: Matrix, method: str) -> Vector:
     return tuple(math.sqrt(max(v, 0.0)) for v in reversed(eigenvalues))
 
 
+@_equation("EQ-INV-APP-GRAV-011")
+@_source("REF-HANSEN-2008", where=None, relation="background")
 def gravity_spectrum(
     design: GravityDesign,
     sigma: float,
@@ -886,6 +915,8 @@ class GravityPosterior:
     sigma: float
 
 
+@_equation("EQ-INV-APP-GRAV-009")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def gravity_posterior(
     design: GravityDesign,
     sigma: float,
@@ -994,6 +1025,7 @@ class DegreeResolution:
     resolved: bool
 
 
+@_equation("EQ-INV-APP-GRAV-009")
 def degree_resolution(
     design: GravityDesign,
     posterior: GravityPosterior,
@@ -1054,6 +1086,7 @@ def degree_resolution(
     return tuple(rows)
 
 
+@_equation("EQ-INV-APP-GRAV-009")
 def resolved_degree(resolution: Sequence[DegreeResolution]) -> int:
     """Return the largest ``l`` with every degree up to ``l`` resolved.
 
@@ -1135,6 +1168,9 @@ class GravitySphereBenchmark:
     notice: str
 
 
+@_equation("EQ-INV-APP-GRAV-010")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-KAULA-1966", where=None, relation="background")
 def gravity_sphere_benchmark(
     *,
     truth: str = "kaula",
@@ -1293,6 +1329,7 @@ class ResolutionSweepRow:
     resolved_fractions: tuple[float, ...]
 
 
+@_equation("EQ-INV-APP-GRAV-009")
 def resolution_sweep(
     design: GravityDesign,
     prior_sd: Sequence[float],

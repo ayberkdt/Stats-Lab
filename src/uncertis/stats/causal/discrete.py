@@ -24,6 +24,8 @@ from dataclasses import dataclass
 from itertools import product
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_finite_real
 from uncertis.stats.causal.graphs import CausalGraph
 
@@ -31,6 +33,11 @@ Assignment = tuple[Hashable, ...]
 NORMALIZATION_TOLERANCE = 1e-9
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_domains(
     domains: Mapping[str, Sequence[Hashable]],
 ) -> dict[str, tuple[Hashable, ...]]:
@@ -84,6 +91,7 @@ class JointTable:
     domains: Mapping[str, tuple[Hashable, ...]]
     probabilities: Mapping[Assignment, float]
 
+    @_source("REF-PEARL-2009", where="Section 1.1", relation="background")
     def __init__(
         self,
         variables: Sequence[str],
@@ -133,6 +141,7 @@ class JointTable:
         object.__setattr__(self, "probabilities", MappingProxyType(table))
 
     @classmethod
+    @_source("REF-PEARL-2009", where="Section 6.1", relation="background")
     def from_counts(
         cls,
         variables: Sequence[str],
@@ -190,6 +199,11 @@ class JointTable:
             {key: value / total for key, value in checked_counts.items()},
         )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _index(self, names: Iterable[str]) -> tuple[int, ...]:
         """Return the positions of variables inside assignment tuples.
 
@@ -214,6 +228,11 @@ class JointTable:
             positions.append(self.variables.index(name))
         return tuple(positions)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _event(self, assignment: Mapping[str, Hashable]) -> list[tuple[int, Hashable]]:
         """Validate a partial assignment and return ``(position, value)`` pairs.
 
@@ -240,6 +259,7 @@ class JointTable:
             pairs.append((position, value))
         return pairs
 
+    @_source("REF-PEARL-2009", where="Section 1.1", relation="background")
     def probability(self, assignment: Mapping[str, Hashable]) -> float:
         """Return the probability of a partial assignment (an event).
 
@@ -264,6 +284,7 @@ class JointTable:
             if all(key[position] == value for position, value in pairs)
         )
 
+    @_source("REF-PEARL-2009", where="Section 1.1", relation="background")
     def marginal(self, variables: Sequence[str]) -> JointTable:
         """Return the marginal table of a subset of variables.
 
@@ -291,6 +312,7 @@ class JointTable:
             sums[reduced] = sums.get(reduced, 0.0) + mass
         return JointTable(names, {n: self.domains[n] for n in names}, sums)
 
+    @_source("REF-PEARL-2009", where="Section 1.1", relation="background")
     def conditional(
         self, target: str | Sequence[str], given: Mapping[str, Hashable]
     ) -> dict[Hashable, float]:
@@ -356,6 +378,7 @@ class DiscreteCausalModel:
     parents: Mapping[str, tuple[str, ...]]
     tables: Mapping[str, Mapping[Assignment, tuple[float, ...]]]
 
+    @_source("REF-PEARL-2009", where="Section 1.3", relation="background")
     def __init__(
         self,
         domains: Mapping[str, Sequence[Hashable]],
@@ -437,6 +460,11 @@ class DiscreteCausalModel:
         object.__setattr__(self, "parents", MappingProxyType(parent_lists))
         object.__setattr__(self, "tables", MappingProxyType(checked_tables))
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def _check_intervention(
         self, intervention: Mapping[str, Hashable]
     ) -> dict[str, Hashable]:
@@ -466,6 +494,7 @@ class DiscreteCausalModel:
             checked[name] = value
         return checked
 
+    @_source("REF-PEARL-2009", where="Section 1.3", relation="background")
     def _factor(self, name: str, values: Mapping[str, Hashable]) -> float:
         """Return ``P(v | pa(v))`` at a full assignment.
 
@@ -483,6 +512,9 @@ class DiscreteCausalModel:
         key = tuple(values[p] for p in self.parents[name])
         return self.tables[name][key][self.domains[name].index(values[name])]
 
+    @_equation("EQ-CAUSAL-FACT-001")
+    @_equation("EQ-CAUSAL-TRUNC-001")
+    @_source("REF-PEARL-2009", where="Sections 1.2 and 3.2", relation="background")
     def _factorize(self, intervention: Mapping[str, Hashable]) -> JointTable:
         """Enumerate the (truncated) product of conditional tables.
 
@@ -513,6 +545,8 @@ class DiscreteCausalModel:
             table[assignment] = mass
         return JointTable(names, self.domains, table)
 
+    @_equation("EQ-CAUSAL-FACT-001")
+    @_source("REF-PEARL-2009", where="Section 1.2", relation="background")
     def joint(self) -> JointTable:
         """Return the observational joint law ``prod_i P(v_i | pa_i)``.
 
@@ -528,6 +562,9 @@ class DiscreteCausalModel:
         """
         return self._factorize({})
 
+    @_equation("EQ-CAUSAL-TRUNC-001")
+    @_source("REF-HERNAN-ROBINS-2020", where="Chapter 6", relation="background")
+    @_source("REF-PEARL-2009", where="Section 3.2", relation="background")
     def interventional_joint(self, intervention: Mapping[str, Hashable]) -> JointTable:
         """Return ``P(v | do(X = x))`` by the truncated factorization.
 
@@ -552,6 +589,8 @@ class DiscreteCausalModel:
         """
         return self._factorize(self._check_intervention(intervention))
 
+    @_equation("EQ-CAUSAL-TRUNC-001")
+    @_source("REF-PEARL-2009", where="Section 3.2", relation="background")
     def interventional_distribution(
         self, target: str | Sequence[str], intervention: Mapping[str, Hashable]
     ) -> dict[Hashable, float]:
@@ -581,6 +620,7 @@ class DiscreteCausalModel:
             raise ValueError("target variables must not be intervened on")
         return self.interventional_joint(intervention).conditional(target, {})
 
+    @_source("REF-PEARL-2009", where="Sections 3.2 and 7.1", relation="background")
     def intervene(self, intervention: Mapping[str, Hashable]) -> DiscreteCausalModel:
         """Return the mutilated model in which ``X`` is set to ``x``.
 
@@ -612,6 +652,11 @@ class DiscreteCausalModel:
         return DiscreteCausalModel(self.domains, parents, tables)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _adjustment_names(
     joint: JointTable, treatment: str, outcome: str, adjustment: Sequence[str]
 ) -> tuple[str, ...]:
@@ -644,6 +689,9 @@ def _adjustment_names(
     return names
 
 
+@_equation("EQ-CAUSAL-ADJ-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 2", relation="background")
+@_source("REF-PEARL-2009", where="Theorem 3.3.2", relation="background")
 def backdoor_adjustment(
     joint: JointTable,
     treatment: str,
@@ -698,6 +746,8 @@ def backdoor_adjustment(
     return result
 
 
+@_equation("EQ-CAUSAL-FD-001")
+@_source("REF-PEARL-2009", where="Theorem 3.3.4", relation="background")
 def frontdoor_adjustment(
     joint: JointTable,
     treatment: str,
@@ -792,6 +842,9 @@ class AdjustmentComparison:
     reversal: bool
 
 
+@_equation("EQ-CAUSAL-ADJ-001")
+@_source("REF-HERNAN-ROBINS-2020", where="Chapter 2", relation="background")
+@_source("REF-PEARL-2009", where="Section 6.1", relation="background")
 def compare_naive_and_adjusted(
     joint: JointTable,
     treatment: str,

@@ -6,6 +6,9 @@ import math
 import operator
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]
 
@@ -15,6 +18,12 @@ Vector = tuple[float, ...]
 _SQUARES_REPRESENTABLE = 2.0**-960
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.5, Algorithm 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the inner product of two equally long vectors.
 
@@ -25,6 +34,7 @@ def dot(left: Sequence[float], right: Sequence[float]) -> float:
     return math.fsum(a * b for a, b in zip(left, right, strict=True))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def dot_unchecked(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the inner product of two equal-length sequences, summed exactly.
 
@@ -53,6 +63,7 @@ def dot_unchecked(left: Sequence[float], right: Sequence[float]) -> float:
     return math.fsum(map(operator.mul, left, right))
 
 
+@_equation("EQ-INV-PDE2-005")
 def euclidean_norm(values: Sequence[float]) -> float:
     """Return the Euclidean norm.
 
@@ -82,6 +93,7 @@ def euclidean_norm(values: Sequence[float]) -> float:
     return _scaled_euclidean_norm(values)
 
 
+@_equation("EQ-INV-PDE2-005")
 def _scaled_euclidean_norm(values: Sequence[float]) -> float:
     """Return the Euclidean norm of a vector divided by a power of two first.
 
@@ -109,6 +121,7 @@ def _scaled_euclidean_norm(values: Sequence[float]) -> float:
         return math.inf
 
 
+@_equation("EQ-INV-GOAL-001")
 def hypot_norm(vector: Sequence[float]) -> float:
     """Return the Euclidean norm without overflow.
 
@@ -119,6 +132,7 @@ def hypot_norm(vector: Sequence[float]) -> float:
     return math.hypot(*vector) if vector else 0.0
 
 
+@_equation("EQ-INV-THERM-002")
 def infinity_norm(values: Sequence[float]) -> float:
     """Return the maximum absolute entry.
 
@@ -129,6 +143,8 @@ def infinity_norm(values: Sequence[float]) -> float:
     return max((abs(v) for v in values), default=0.0)
 
 
+@_equation("EQ-LINALG-006")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def log_det_from_lower(lower: Matrix) -> float:
     """Return ``log det A = 2 sum log L_ii`` from a Cholesky factor.
 
@@ -148,6 +164,7 @@ def log_det_from_lower(lower: Matrix) -> float:
     return 2.0 * math.fsum(math.log(lower[i][i]) for i in range(len(lower)))
 
 
+@_equation("EQ-INV-TMAP-001")
 def plain_dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the Euclidean inner product.
 
@@ -168,6 +185,7 @@ def plain_dot(left: Sequence[float], right: Sequence[float]) -> float:
     return total
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def symmetric_part(matrix: Matrix) -> Matrix:
     """Return ``(A + A') / 2``.
 
@@ -182,6 +200,7 @@ def symmetric_part(matrix: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-INV-LIS-001")
 def unit_vector(size: int, index: int) -> Vector:
     """Return the ``index``-th unit vector of length ``size``.
 
@@ -199,6 +218,7 @@ def unit_vector(size: int, index: int) -> Vector:
     return tuple(1.0 if i == index else 0.0 for i in range(size))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def zeros(rows: int, columns: int) -> list[list[float]]:
     """Return a mutable zero matrix.
 

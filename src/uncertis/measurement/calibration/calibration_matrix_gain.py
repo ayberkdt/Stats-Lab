@@ -41,6 +41,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import (
     cholesky_semidefinite,
@@ -55,6 +57,7 @@ Matrix = tuple[tuple[float, ...], ...]
 Vector = tuple[float, ...]
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _vector(values: Sequence[float], name: str) -> Vector:
     """Return a non-empty vector of finite floats.
 
@@ -78,6 +81,7 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     return out
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _rows(values: Sequence[object], name: str) -> Matrix:
     """Return rows of finite floats; a flat sequence is a single column.
 
@@ -108,6 +112,7 @@ def _rows(values: Sequence[object], name: str) -> Matrix:
     return tuple(rows)
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _covariance(values: Sequence[Sequence[float]], size: int, name: str) -> Matrix:
     """Return a symmetric matrix of the stated size.
 
@@ -140,6 +145,7 @@ def _covariance(values: Sequence[Sequence[float]], size: int, name: str) -> Matr
     return rows
 
 
+@_equation("EQ-MEAS-CAL-062")
 def _gauss_vector(rng: random.Random, factor: Matrix) -> Vector:
     """Return ``L z`` for standard normal ``z`` and a lower factor ``L``.
 
@@ -210,6 +216,7 @@ class MatrixGainFit:
     centred_covariance: Matrix = ()
 
     @property
+    @_equation("EQ-MEAS-CAL-060")
     def n_channels(self) -> int:
         """Return the number of indications ``p``.
 
@@ -220,6 +227,7 @@ class MatrixGainFit:
         return len(self.gain)
 
     @property
+    @_equation("EQ-MEAS-CAL-060")
     def n_inputs(self) -> int:
         """Return the number of quantities ``q``.
 
@@ -229,6 +237,7 @@ class MatrixGainFit:
         """
         return len(self.gain[0])
 
+    @_equation("EQ-MEAS-CAL-060")
     def predict(self, x: Sequence[float]) -> Vector:
         """Return the indications ``G x + b`` for a reference vector.
 
@@ -252,6 +261,7 @@ class MatrixGainFit:
         return tuple(g + b for g, b in zip(gx, self.offset, strict=True))
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _exponent(values: Sequence[float]) -> int:
     """Return ``e`` such that the largest magnitude lies in ``[2^(e-1), 2^e)``.
 
@@ -270,6 +280,7 @@ def _exponent(values: Sequence[float]) -> int:
     return math.frexp(top)[1] if top > 0.0 else 0
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _centre_scale(
     values: Sequence[float],
 ) -> tuple[list[float], float, int, float, float]:
@@ -316,6 +327,7 @@ def _centre_scale(
     )
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _scaled(value: float, power: int, what: str) -> float:
     """Return ``value * 2^power`` or refuse when it is not a finite double.
 
@@ -345,6 +357,7 @@ def _scaled(value: float, power: int, what: str) -> float:
     return out
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _inverse_entry(value: float, power: int) -> float:
     """Return ``value * 2^power``, saturating at infinity beyond the double range.
 
@@ -365,6 +378,7 @@ def _inverse_entry(value: float, power: int) -> float:
         return math.copysign(math.inf, value)
 
 
+@_equation("EQ-MEAS-CAL-061")
 def _two_sum(a: float, b: float) -> tuple[float, float]:
     """Return ``(s, e)`` with ``s = fl(a + b)`` and ``a + b = s + e`` exactly.
 
@@ -384,6 +398,7 @@ def _two_sum(a: float, b: float) -> tuple[float, float]:
     return total, (a - (total - bb)) + (b - bb)
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _augmented_inverse(c_inv: Matrix, mean: Vector, n: int) -> list[list[float]]:
     """Return ``(X'X)^-1`` of the design ``(x, 1)`` from the centred Gram inverse.
 
@@ -416,6 +431,7 @@ def _augmented_inverse(c_inv: Matrix, mean: Vector, n: int) -> list[list[float]]
     return out
 
 
+@_equation("EQ-MEAS-CAL-060")
 def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, Matrix]:
     """Validate the reference vectors and the readings.
 
@@ -440,6 +456,7 @@ def _split_standards(x: Sequence[object], y: Sequence[object]) -> tuple[Matrix, 
     return xs, ys
 
 
+@_equation("EQ-MEAS-CAL-060")
 def matrix_gain_fit(
     x: Sequence[object],
     y: Sequence[object],
@@ -647,6 +664,7 @@ class MatrixGainInverse:
     dof: int
 
     @property
+    @_equation("EQ-MEAS-CAL-061")
     def u_x(self) -> Vector:
         """Return the standard uncertainties of the components of ``x``.
 
@@ -656,6 +674,7 @@ class MatrixGainInverse:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.x)))
 
+    @_equation("EQ-MEAS-CAL-062")
     def mahalanobis_squared(self, x_true: Sequence[float]) -> float:
         """Return ``(x - x_hat)' C^-1 (x - x_hat)`` for a candidate ``x``.
 
@@ -680,6 +699,7 @@ class MatrixGainInverse:
         pd = matvec(prec, d)
         return math.fsum(a * b for a, b in zip(d, pd, strict=True))
 
+    @_equation("EQ-MEAS-CAL-062")
     def region_radius_squared(self, level: float = 0.95) -> float:
         """Return the squared radius of the joint region at a level.
 
@@ -711,6 +731,7 @@ class MatrixGainInverse:
             return float(ChiSquare(q).quantile(lv))
         return q * float(FisherF(q, self.dof).quantile(lv))
 
+    @_equation("EQ-MEAS-CAL-062")
     def contains(self, x_true: Sequence[float], level: float = 0.95) -> bool:
         """Return whether a candidate ``x`` lies in the joint region.
 
@@ -728,6 +749,17 @@ class MatrixGainInverse:
         return self.mahalanobis_squared(x_true) <= self.region_radius_squared(level)
 
 
+@_equation("EQ-MEAS-CAL-061")
+@_source(
+    "REF-JCGM-100-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "A matching matrix-gain calibration inversion was not located in the "
+        "guide."
+    ),
+)
 def matrix_gain_inverse_prediction(
     fit: MatrixGainFit,
     y_new: Sequence[float],
@@ -884,6 +916,7 @@ class MatrixGainCoverageStudy:
     error_known: bool
 
 
+@_equation("EQ-MEAS-CAL-062")
 def matrix_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

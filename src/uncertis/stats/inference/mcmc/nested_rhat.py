@@ -42,6 +42,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
@@ -73,6 +75,8 @@ class NestedRhat:
     draws_per_chain: int
 
 
+@_equation("EQ-INF-NRHAT-001")
+@_source("REF-MARGOSSIAN-ETAL-2024", where="Eqs. 6-8", relation="background")
 def _sample_variance(values: Sequence[float]) -> float:
     """Return the sample variance with divisor ``n - 1`` (zero for ``n = 1``).
 
@@ -87,6 +91,8 @@ def _sample_variance(values: Sequence[float]) -> float:
     return math.fsum((value - center) ** 2 for value in values) / (count - 1)
 
 
+@_equation("EQ-INF-NRHAT-001")
+@_source("REF-MARGOSSIAN-ETAL-2024", where="Eqs. 6-8", relation="background")
 def nested_rhat(superchains: Sequence[Sequence[Sequence[float]]]) -> NestedRhat:
     """Return the nested R-hat of scalar draws grouped into superchains.
 

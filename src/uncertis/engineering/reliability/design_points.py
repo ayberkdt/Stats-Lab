@@ -27,6 +27,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -53,6 +55,11 @@ _PIVOT_FLOOR = 1e-10
 _SUPPORT_FRACTION = 1e-6
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_limit_state(limit_state: object) -> ModelLimitState:
     """Return the argument when it is a :class:`ModelLimitState`.
 
@@ -98,6 +105,8 @@ class MultipleDesignPointsResult:
     message: str
 
 
+@_equation("EQ-REL-MDP-001")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
 def bulge_value(
     u: Sequence[float],
     centers: Sequence[Sequence[float]],
@@ -136,6 +145,12 @@ def bulge_value(
     return total
 
 
+@_equation("EQ-REL-HLRF-001")
+@_equation("EQ-REL-HLRF-002")
+@_equation("EQ-REL-MDP-001")
+@_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_source("REF-ZHANG-DERKIUREGHIAN-1995", where=None, relation="background")
 def find_design_points(
     limit_state: ModelLimitState,
     max_points: int = 3,
@@ -412,6 +427,11 @@ class MultiPointFORMResult:
     bounds: SeriesSystemBounds
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _as_forms(
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],
 ) -> tuple[FORMResult, ...]:
@@ -436,6 +456,9 @@ def _as_forms(
     return forms
 
 
+@_equation("EQ-REL-MVN-001")
+@_source("REF-GENZ-BRETZ-2009", where="Chapter 4", relation="background")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _semidefinite_cholesky(matrix: Matrix) -> Matrix:
     """Return a lower factor ``C`` with ``C C' = R`` for a PSD correlation.
 
@@ -463,6 +486,8 @@ def _semidefinite_cholesky(matrix: Matrix) -> Matrix:
     return tuple(tuple(row) for row in lower)
 
 
+@_equation("EQ-REL-MVN-001")
+@_source("REF-GENZ-BRETZ-2009", where="Chapter 4", relation="background")
 def _union_by_separation_of_variables(
     betas: Vector,
     correlations: Matrix,
@@ -542,6 +567,12 @@ def _union_by_separation_of_variables(
     return mean, math.sqrt(variance / samples)
 
 
+@_equation("EQ-REL-BVN-001")
+@_equation("EQ-REL-MDP-002")
+@_equation("EQ-REL-MVN-001")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_source("REF-DITLEVSEN-1979", where=None, relation="background")
+@_source("REF-GENZ-BRETZ-2009", where="Chapter 4", relation="background")
 def multi_point_form(
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],
     *,
@@ -646,6 +677,20 @@ class MixtureImportanceResult:
     evaluations: int
 
 
+@_equation("EQ-REL-IS-001")
+@_equation("EQ-REL-MDP-003")
+@_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.10, Eq. (9.22)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Weights samples by the total mixture proposal. Placing normal "
+        "components at reliability design points is a separate choice."
+    ),
+)
 def mixture_importance_sampling(
     limit_state: ModelLimitState,
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],

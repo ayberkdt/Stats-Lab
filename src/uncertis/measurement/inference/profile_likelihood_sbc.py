@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -135,6 +137,8 @@ class ProfileAdapterResult:
     improved_estimate_found: bool
 
 
+@_equation("EQ-MEAS-FUS-015")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def numerical_hessian(
     function: Callable[[Vector], float],
     point: Sequence[float],
@@ -203,6 +207,8 @@ def numerical_hessian(
     return tuple(tuple(r) for r in rows)
 
 
+@_equation("EQ-MEAS-FUS-015")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def profile_adapter(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -360,6 +366,7 @@ class RobustFusion:
     converged: bool
 
 
+@_equation("EQ-MEAS-FUS-016")
 def _weighted_mean(
     values: Sequence[float], variances: Sequence[float], weights: Sequence[float]
 ) -> float:
@@ -384,6 +391,7 @@ def _weighted_mean(
     return num / den
 
 
+@_equation("EQ-MEAS-FUS-016")
 def _log_t(z: float, dof: float) -> float:
     """Return the log of the standard ``t`` density at ``z``.
 
@@ -406,6 +414,7 @@ def _log_t(z: float, dof: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-FUS-016")
 def _log_mixture(z: float, contamination: float, inflation: float) -> float:
     """Return the log density of the two-component normal scale mixture.
 
@@ -435,6 +444,9 @@ def _log_mixture(z: float, contamination: float, inflation: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-FUS-016")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def robust_fusion(
     estimates: Sequence[float],
     standard_uncertainties: Sequence[float],
@@ -648,6 +660,18 @@ class SbcResult:
     ties: int
 
 
+@_equation("EQ-MEAS-FUS-017")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the calibrated rank experiment for scalar projections. The "
+        "function implements an omnibus test and diagnostic heuristics on those "
+        "ranks."
+    ),
+)
 def simulation_based_calibration(
     prior_draw: Callable[[random.Random], float],
     simulate: Callable[[float, random.Random], Any],
@@ -728,6 +752,17 @@ def simulation_based_calibration(
     return sbc_from_ranks(ranks, draws=draws, bins=bins, alpha=a, ties=ties)
 
 
+@_equation("EQ-MEAS-FUS-017")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies the discrete uniform histogram null. The Pearson test and "
+        "the moment-based failure tags are beyond Algorithm 1."
+    ),
+)
 def sbc_from_ranks(
     ranks: Sequence[int],
     *,
@@ -812,6 +847,27 @@ def sbc_from_ranks(
     )
 
 
+@_equation("EQ-MEAS-FUS-017")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.5, Eq. (2.10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Matches the scalar Gaussian update with known noise variance. The rank "
+        "calibration and its decision rule come from other sources."
+    ),
+)
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 4.1, Theorem 1 and Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the prior-truth rank procedure used by this scalar test. The "
+        "Gaussian conjugate posterior simulation is supplied separately."
+    ),
+)
 def conjugate_normal_sbc(
     *,
     prior_mean: float,

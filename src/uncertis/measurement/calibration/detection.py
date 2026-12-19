@@ -26,6 +26,8 @@ import math
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 
 _STANDARD = NormalDist()
@@ -58,6 +60,8 @@ class NormalDetectionLimits:
     beta: float
 
 
+@_equation("EQ-MEAS-DET-001")
+@_source("REF-CURRIE-1968", where=None, relation="background")
 def normal_detection_limits(
     blank_sd: float, slope: float, *, alpha: float = 0.05, beta: float = 0.05
 ) -> NormalDetectionLimits:
@@ -95,6 +99,8 @@ def normal_detection_limits(
     return NormalDetectionLimits(yc, yd, yc / b, yd / b, a, bt)
 
 
+@_equation("EQ-MEAS-DET-002")
+@_source("REF-CURRIE-1968", where=None, relation="background")
 def _poisson_upper_tail(mean: float, c: int) -> float:
     """Return ``P(N > c)`` for ``N ~ Poisson(mean)``.
 
@@ -157,6 +163,8 @@ class PoissonCriticalCount:
     alpha: float
 
 
+@_equation("EQ-MEAS-DET-002")
+@_source("REF-CURRIE-1968", where=None, relation="background")
 def poisson_critical_count(
     background_mean: float, alpha: float = 0.05
 ) -> PoissonCriticalCount:
@@ -220,6 +228,7 @@ class FiellerSet:
     leading_coefficient: float
 
     @property
+    @_source("REF-FIELLER-1954", where=None, relation="background")
     def bounded(self) -> bool:
         """Return whether the set is a finite interval.
 
@@ -229,6 +238,8 @@ class FiellerSet:
         """
         return self.shape == "bounded"
 
+    @_equation("EQ-MEAS-DET-003")
+    @_source("REF-FIELLER-1954", where=None, relation="background")
     def contains(self, x: float) -> bool:
         """Return whether ``x`` belongs to the set.
 
@@ -252,6 +263,8 @@ class FiellerSet:
         return v >= self.bounds[0] if self.ray_direction > 0 else v <= self.bounds[0]
 
 
+@_equation("EQ-MEAS-DET-003")
+@_source("REF-FIELLER-1954", where=None, relation="background")
 def fieller_set(
     numerator: float,
     denominator: float,

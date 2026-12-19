@@ -75,6 +75,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import partial
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -137,6 +139,7 @@ _EPS = 2.0**-52
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 2", relation="background")
 def _frobenius(rows: Sequence[Sequence[float]]) -> float:
     """Return the Frobenius norm of a matrix given as rows.
 
@@ -156,6 +159,7 @@ def _frobenius(rows: Sequence[Sequence[float]]) -> float:
     return top * math.sqrt(math.fsum((v / top) ** 2 for row in rows for v in row))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
 def _transpose(rows: Sequence[Sequence[float]]) -> Matrix:
     """Return the transpose of a non-empty rectangular matrix.
 
@@ -172,6 +176,11 @@ def _transpose(rows: Sequence[Sequence[float]]) -> Matrix:
     return tuple(tuple(column) for column in zip(*rows, strict=True))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _snapshot_matrix(values: object, name: str, *, minimum: int = 1) -> Matrix:
     """Validate time-ordered snapshots as a matrix with one snapshot per row.
 
@@ -197,6 +206,9 @@ def _snapshot_matrix(values: object, name: str, *, minimum: int = 1) -> Matrix:
     return matrix
 
 
+@_equation("EQ-SUR-ROM-004")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def _ridge_least_squares(
     design: Matrix, targets: Matrix, ridge: Sequence[float]
 ) -> Matrix:
@@ -251,6 +263,8 @@ def _ridge_least_squares(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-ROM-003")
+@_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
 def quadratic_features(state: Sequence[float]) -> Vector:
     """Return the compact quadratic features ``a_i a_j`` for ``i <= j``.
 
@@ -276,6 +290,7 @@ def quadratic_features(state: Sequence[float]) -> Vector:
     )
 
 
+@_equation("EQ-SUR-ROM-010")
 def _monomial(exponents: tuple[int, ...], state: Vector) -> float:
     """Return ``prod_i state_i^exponents_i``.
 
@@ -297,6 +312,7 @@ def _monomial(exponents: tuple[int, ...], state: Vector) -> float:
     return value
 
 
+@_equation("EQ-SUR-ROM-008")
 def _gaussian_bump(center: Vector, width: float, state: Vector) -> float:
     """Return ``exp(-||state - center||^2 / (2 width^2))``.
 
@@ -317,6 +333,7 @@ def _gaussian_bump(center: Vector, width: float, state: Vector) -> float:
     return math.exp(-0.5 * squared)
 
 
+@_equation("EQ-SUR-ROM-008")
 def _constant_one(state: Vector) -> float:
     """Return the constant observable ``1``.
 
@@ -333,6 +350,7 @@ def _constant_one(state: Vector) -> float:
     return 1.0
 
 
+@_equation("EQ-SUR-ROM-010")
 def _exponent_tuples(dimension: int, degree: int) -> list[tuple[int, ...]]:
     """List exponent tuples of total degree at most ``degree``, graded order.
 
@@ -384,6 +402,11 @@ class FeatureDictionary:
     functions: tuple[Callable[[Vector], float], ...]
     names: tuple[str, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension and the matching of functions and names.
 
@@ -402,6 +425,7 @@ class FeatureDictionary:
             raise ValueError("functions and names must have the same length")
 
     @property
+    @_equation("EQ-SUR-ROM-008")
     def size(self) -> int:
         """Return the number ``N`` of dictionary functions.
 
@@ -414,6 +438,7 @@ class FeatureDictionary:
         """
         return len(self.functions)
 
+    @_equation("EQ-SUR-ROM-008")
     def __call__(self, state: Sequence[float]) -> Vector:
         """Evaluate every function at one state.
 
@@ -435,6 +460,8 @@ class FeatureDictionary:
             raise ValueError("state length must equal the dictionary dimension")
         return tuple(float(f(x)) for f in self.functions)
 
+    @_equation("EQ-SUR-ROM-008")
+    @_equation("EQ-SUR-ROM-010")
     def evaluate(self, states: Sequence[Sequence[float]]) -> Matrix:
         """Evaluate the dictionary at every row of a snapshot matrix.
 
@@ -456,6 +483,9 @@ class FeatureDictionary:
         return as_matrix(rows, name="dictionary values")
 
 
+@_equation("EQ-SUR-ROM-010")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
 def polynomial_dictionary(
     dimension: int, degree: int, *, include_constant: bool = True
 ) -> FeatureDictionary:
@@ -494,6 +524,8 @@ def polynomial_dictionary(
     return FeatureDictionary(n, functions, tuple(names))
 
 
+@_equation("EQ-SUR-ROM-008")
+@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
 def rbf_dictionary(
     centers: Sequence[Sequence[float]],
     width: float,
@@ -547,6 +579,8 @@ def rbf_dictionary(
     return FeatureDictionary(dimension, tuple(functions), tuple(names))
 
 
+@_equation("EQ-SUR-ROM-008")
+@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
 def custom_dictionary(
     dimension: int,
     functions: Sequence[Callable[[Vector], float]],
@@ -580,6 +614,8 @@ def custom_dictionary(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.4", relation="background")
 def _hessenberg(matrix: list[list[float]]) -> list[list[float]]:
     """Reduce a real square matrix to upper Hessenberg form by reflections.
 
@@ -622,6 +658,8 @@ def _hessenberg(matrix: list[list[float]]) -> list[list[float]]:
     return a
 
 
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.1.8", relation="background")
 def _givens(a: complex, b: complex) -> tuple[float, complex]:
     """Return ``(c, s)`` with ``[[c, s], [-conj(s), c]] (a, b)' = (r, 0)'``.
 
@@ -647,6 +685,8 @@ def _givens(a: complex, b: complex) -> tuple[float, complex]:
     return abs_a / r, (a / abs_a) * b.conjugate() / r
 
 
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 7.5", relation="background")
 def _qr_eigenvalues(h: list[list[complex]]) -> list[complex]:
     """Return the eigenvalues of a complex Hessenberg matrix by shifted QR.
 
@@ -721,6 +761,8 @@ def _qr_eigenvalues(h: list[list[complex]]) -> list[complex]:
     return values
 
 
+@_equation("EQ-SUR-ROM-012")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.4", relation="background")
 def _complex_solve(matrix: list[list[complex]], rhs: list[complex]) -> list[complex]:
     """Solve a complex square system by Gaussian elimination with pivoting.
 
@@ -757,6 +799,18 @@ def _complex_solve(matrix: list[list[complex]], rhs: list[complex]) -> list[comp
     return x
 
 
+@_equation("EQ-SUR-ROM-012")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Sections 7.4-7.6, pp. 376-404",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Hessenberg reduction, QR eigenvalue calculation and related "
+        "invariant-subspace computations for a general matrix."
+    ),
+)
+@_source("REF-WILKINSON-1965", where=None, relation="background")
 def eigen_general(
     matrix: Sequence[Sequence[float]],
 ) -> tuple[ComplexVector, tuple[ComplexVector, ...]]:
@@ -832,6 +886,8 @@ def eigen_general(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-ROM-001")
+@_source("REF-SIROVICH-1987", where=None, relation="background")
 def _energy_shares(singular_values: Vector) -> Vector:
     """Return ``(sigma_i / sigma_1)^2``, the energies relative to the largest.
 
@@ -858,6 +914,9 @@ def _energy_shares(singular_values: Vector) -> Vector:
     return tuple((s / top) ** 2 for s in singular_values)
 
 
+@_equation("EQ-SUR-ROM-001")
+@_source("REF-ECKART-YOUNG-1936", where=None, relation="background")
+@_source("REF-SIROVICH-1987", where=None, relation="background")
 def _select_rank(
     singular_values: Vector,
     numerical_rank: int,
@@ -948,6 +1007,7 @@ class PODBasis:
     centered: bool
 
     @property
+    @_equation("EQ-SUR-ROM-001")
     def state_dimension(self) -> int:
         """Return the full-order dimension ``n``.
 
@@ -961,6 +1021,8 @@ class PODBasis:
         return len(self.mean)
 
     @property
+    @_equation("EQ-SUR-ROM-001")
+    @_source("REF-SIROVICH-1987", where=None, relation="background")
     def energy_captured(self) -> float:
         """Return the energy fraction captured by the retained modes.
 
@@ -977,6 +1039,8 @@ class PODBasis:
         return self.energy_fractions[self.rank - 1]
 
     @property
+    @_equation("EQ-SUR-ROM-002")
+    @_source("REF-ECKART-YOUNG-1936", where=None, relation="background")
     def truncation_error(self) -> float:
         """Return the Frobenius error ``sqrt(sum_{i>r} sigma_i^2)``.
 
@@ -1001,6 +1065,8 @@ class PODBasis:
             return 0.0
         return top * math.sqrt(math.fsum((s / top) ** 2 for s in tail))
 
+    @_equation("EQ-SUR-ROM-001")
+    @_source("REF-SIROVICH-1987", where=None, relation="background")
     def project(self, state: Sequence[float]) -> Vector:
         """Return the reduced coordinates ``a = V'(x - mean)``.
 
@@ -1026,6 +1092,8 @@ class PODBasis:
         centred = tuple(a - b for a, b in zip(x, self.mean, strict=True))
         return tuple(_dot(mode, centred) for mode in self.modes[: self.rank])
 
+    @_equation("EQ-SUR-ROM-004")
+    @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
     def project_derivative(self, derivative: Sequence[float]) -> Vector:
         """Return ``V' x'``; the mean does not enter a derivative.
 
@@ -1050,6 +1118,8 @@ class PODBasis:
             raise ValueError("derivative length must equal the basis dimension")
         return tuple(_dot(mode, x) for mode in self.modes[: self.rank])
 
+    @_equation("EQ-SUR-ROM-001")
+    @_source("REF-SIROVICH-1987", where=None, relation="background")
     def lift(self, coefficients: Sequence[float]) -> Vector:
         """Return ``mean + V a``.
 
@@ -1077,6 +1147,8 @@ class PODBasis:
             for i in range(self.state_dimension)
         )
 
+    @_equation("EQ-SUR-ROM-001")
+    @_source("REF-SIROVICH-1987", where=None, relation="background")
     def reconstruct(self, state: Sequence[float]) -> Vector:
         """Return the projection ``mean + V V'(x - mean)`` of a state.
 
@@ -1095,6 +1167,8 @@ class PODBasis:
         """
         return self.lift(self.project(state))
 
+    @_equation("EQ-SUR-ROM-002")
+    @_source("REF-ECKART-YOUNG-1936", where=None, relation="background")
     def reconstruction_error(
         self, snapshots: Sequence[Sequence[float]], *, relative: bool = False
     ) -> float:
@@ -1132,6 +1206,20 @@ class PODBasis:
         return error / reference
 
 
+@_equation("EQ-SUR-ROM-001")
+@_equation("EQ-SUR-ROM-002")
+@_source("REF-ECKART-YOUNG-1936", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Theorem 2.4.8",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the rank-k approximation via leading singular vectors used for "
+        "the snapshot basis."
+    ),
+)
+@_source("REF-SIROVICH-1987", where=None, relation="background")
 def fit_pod(
     snapshots: Sequence[Sequence[float]],
     *,
@@ -1238,6 +1326,7 @@ class ReducedModel:
     input_matrix: Matrix | None
 
     @property
+    @_equation("EQ-SUR-ROM-003")
     def dimension(self) -> int:
         """Return the reduced dimension ``r``.
 
@@ -1250,6 +1339,8 @@ class ReducedModel:
         """
         return len(self.constant)
 
+    @_equation("EQ-SUR-ROM-003")
+    @_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
     def rhs(
         self, state: Sequence[float], inputs: Sequence[float] | None = None
     ) -> Vector:
@@ -1294,6 +1385,12 @@ class ReducedModel:
                 out[i] += _checked_dot(self.input_matrix[i], u)
         return tuple(out)
 
+    @_equation("EQ-SUR-ROM-006")
+    @_source(
+        "REF-HAIRER-NORSETT-WANNER-1993",
+        where="Section II.1",
+        relation="background",
+    )
     def simulate(
         self,
         initial: Sequence[float],
@@ -1386,6 +1483,7 @@ class ReducedModel:
         return ROMTrajectory(tuple(times), tuple(states), True, "completed")
 
 
+@_equation("EQ-SUR-ROM-003")
 def _checked_dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the inner product, raising ``OverflowError`` on a non-finite term.
 
@@ -1411,6 +1509,7 @@ def _checked_dot(left: Sequence[float], right: Sequence[float]) -> float:
     return math.fsum(products)
 
 
+@_equation("EQ-SUR-ROM-006")
 def _axpy(x: Vector, y: Vector, a: float) -> Vector:
     """Return ``x + a y`` componentwise.
 
@@ -1429,6 +1528,9 @@ def _axpy(x: Vector, y: Vector, a: float) -> Vector:
     return tuple(p + a * q for p, q in zip(x, y, strict=True))
 
 
+@_equation("EQ-SUR-ROM-003")
+@_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
+@_source("REF-SIROVICH-1987", where=None, relation="background")
 def galerkin_reduced_model(
     basis: PODBasis,
     *,
@@ -1614,6 +1716,11 @@ class OperatorInferenceResult:
     parameters: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _optional_rows(
     values: Sequence[Sequence[float]] | None, name: str, count: int
 ) -> Matrix | None:
@@ -1642,6 +1749,20 @@ def _optional_rows(
     return rows
 
 
+@_equation("EQ-SUR-ROM-003")
+@_equation("EQ-SUR-ROM-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports solving the reduced linear least-squares system. The feature "
+        "construction and reduced dynamics belong to operator inference."
+    ),
+)
+@_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def fit_operator_inference(
     basis: PODBasis,
     snapshots: Sequence[Sequence[float]],
@@ -1797,6 +1918,7 @@ class _SampledInput:
 
     """
 
+    @_equation("EQ-SUR-ROM-005")
     def __init__(self, samples: Matrix, step: float, t0: float) -> None:
         """Store the samples.
 
@@ -1813,6 +1935,7 @@ class _SampledInput:
         self.step = step
         self.t0 = t0
 
+    @_equation("EQ-SUR-ROM-005")
     def __call__(self, t: float) -> Vector:
         """Return the interpolated input at time ``t`` (clamped at the ends).
 
@@ -1836,6 +1959,9 @@ class _SampledInput:
         return tuple((1.0 - frac) * x + frac * y for x, y in zip(a, b, strict=True))
 
 
+@_equation("EQ-SUR-ROM-005")
+@_source("REF-PEHERSTORFER-WILLCOX-2016", where=None, relation="background")
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def select_operator_inference_regularization(
     basis: PODBasis,
     snapshots: Sequence[Sequence[float]],
@@ -1982,6 +2108,7 @@ def select_operator_inference_regularization(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
 def _complex_matrix_apply(
     matrix: Sequence[Sequence[float]], vector: Sequence[complex]
 ) -> list[complex]:
@@ -2035,6 +2162,8 @@ class DMDResult:
     step: float
 
     @property
+    @_equation("EQ-SUR-ROM-007")
+    @_source("REF-SCHMID-2010", where=None, relation="background")
     def continuous_eigenvalues(self) -> ComplexVector:
         """Return ``log(lambda_i) / step``, the continuous-time eigenvalues.
 
@@ -2055,6 +2184,9 @@ class DMDResult:
             raise ValueError("a zero eigenvalue has no logarithm")
         return tuple(cmath.log(z) / self.step for z in self.eigenvalues)
 
+    @_equation("EQ-SUR-ROM-007")
+    @_source("REF-SCHMID-2010", where=None, relation="background")
+    @_source("REF-TU-ETAL-2014", where=None, relation="background")
     def forecast(self, initial: Sequence[float], steps: int) -> tuple[Vector, ...]:
         """Iterate the reduced operator from an initial state.
 
@@ -2095,6 +2227,20 @@ class DMDResult:
         return tuple(out)
 
 
+@_equation("EQ-SUR-ROM-001")
+@_equation("EQ-SUR-ROM-007")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Theorem 2.4.8; Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the SVD truncation and least-squares inverse used by DMD. The "
+        "DMD update has separate attribution."
+    ),
+)
+@_source("REF-SCHMID-2010", where=None, relation="background")
+@_source("REF-TU-ETAL-2014", where=None, relation="background")
 def fit_dmd(
     snapshots: Sequence[Sequence[float]],
     *,
@@ -2212,6 +2358,8 @@ class EDMDResult:
     relative_residual: float
     regularization: float
 
+    @_equation("EQ-SUR-ROM-008")
+    @_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
     def eigenfunction(self, index: int, state: Sequence[float]) -> complex:
         """Evaluate the ``index``-th approximate Koopman eigenfunction.
 
@@ -2242,6 +2390,8 @@ class EDMDResult:
         xi = self.eigenvectors[index]
         return sum((p * c for p, c in zip(lifted, xi, strict=True)), 0j)
 
+    @_equation("EQ-SUR-ROM-008")
+    @_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
     def predict(self, state: Sequence[float], steps: int) -> tuple[Vector, ...]:
         """Forecast by iterating the Koopman matrix in the lifted space.
 
@@ -2278,6 +2428,9 @@ class EDMDResult:
         return tuple(out)
 
 
+@_equation("EQ-SUR-ROM-008")
+@_source("REF-SCHMID-2010", where=None, relation="background")
+@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
 def fit_edmd(
     current: Sequence[Sequence[float]],
     successor: Sequence[Sequence[float]],
@@ -2359,6 +2512,18 @@ def fit_edmd(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-ROM-009")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching second-order time-difference stencil was located in the "
+        "cited matrix-computations source."
+    ),
+)
 def finite_difference_derivatives(
     snapshots: Sequence[Sequence[float]], step: float
 ) -> Matrix:
@@ -2417,6 +2582,18 @@ def finite_difference_derivatives(
     return tuple(rows)
 
 
+@_equation("EQ-SUR-ROM-009")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the local polynomial fit. Window selection and derivative "
+        "extraction require their own method attribution."
+    ),
+)
+@_source("REF-SAVITZKY-GOLAY-1964", where=None, relation="background")
 def local_polynomial_derivatives(
     snapshots: Sequence[Sequence[float]],
     step: float,
@@ -2509,6 +2686,7 @@ class SINDyResult:
     converged: tuple[bool, ...]
     relative_residuals: Vector
 
+    @_equation("EQ-SUR-ROM-010")
     def support(self) -> tuple[tuple[int, ...], ...]:
         """Return the indices of non-zero coefficients per equation.
 
@@ -2523,6 +2701,8 @@ class SINDyResult:
             tuple(i for i, c in enumerate(row) if c != 0.0) for row in self.coefficients
         )
 
+    @_equation("EQ-SUR-ROM-010")
+    @_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
     def rhs(self, t: float, state: Sequence[float]) -> Vector:
         """Evaluate the identified vector field ``Theta(x) Xi``.
 
@@ -2543,6 +2723,7 @@ class SINDyResult:
         lifted = self.dictionary(state)
         return tuple(_dot(row, lifted) for row in self.coefficients)
 
+    @_equation("EQ-SUR-ROM-010")
     def equations(self, digits: int = 4) -> tuple[str, ...]:
         """Return the identified equations as readable strings.
 
@@ -2567,6 +2748,7 @@ class SINDyResult:
         return tuple(out)
 
 
+@_equation("EQ-SUR-ROM-010")
 def _gram(columns: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the Gram matrix of a set of column vectors.
 
@@ -2591,6 +2773,7 @@ def _gram(columns: Sequence[Sequence[float]]) -> list[list[float]]:
     return gram
 
 
+@_equation("EQ-SUR-ROM-010")
 def _binary_exponent(values: Sequence[float]) -> int:
     """Return the binary exponent of the largest magnitude in ``values``.
 
@@ -2608,6 +2791,7 @@ def _binary_exponent(values: Sequence[float]) -> int:
     return math.frexp(top)[1] if top > 0.0 else 0
 
 
+@_equation("EQ-SUR-ROM-010")
 def _shift(value: float, exponent: int) -> float:
     """Return ``value * 2**exponent``, saturating to infinity on overflow.
 
@@ -2636,6 +2820,7 @@ _UNNORMALISED_RANGE = (
 )
 
 
+@_equation("EQ-SUR-ROM-010")
 def _require_representable_gram(
     gram: list[list[float]], nonzero: list[bool], available: list[bool]
 ) -> None:
@@ -2661,6 +2846,8 @@ def _require_representable_gram(
             raise ValueError(_UNNORMALISED_RANGE)
 
 
+@_equation("EQ-SUR-ROM-010")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
 def _stlsq(
     gram: list[list[float]],
     moments: list[float],
@@ -2759,6 +2946,7 @@ def _stlsq(
     return _library_units(solve(active), shifts), max_iterations, False
 
 
+@_equation("EQ-SUR-ROM-010")
 def _library_units(coefficients: list[float], shifts: list[int]) -> list[float]:
     """Convert scaled regression coefficients to library units.
 
@@ -2785,6 +2973,8 @@ def _library_units(coefficients: list[float], shifts: list[int]) -> list[float]:
     return converted
 
 
+@_equation("EQ-SUR-ROM-010")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
 def _sindy_from_columns(
     columns: Sequence[Sequence[float]],
     targets: Sequence[Sequence[float]],
@@ -2870,6 +3060,12 @@ def _sindy_from_columns(
     return coefficients, passes, flags
 
 
+@_equation("EQ-SUR-ROM-010")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _prepare_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],
@@ -2913,6 +3109,8 @@ def _prepare_sindy(
     return dictionary.evaluate(x), d, thr, lam, passes
 
 
+@_equation("EQ-SUR-ROM-010")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
 def fit_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],
@@ -3012,6 +3210,8 @@ def fit_sindy(
     )
 
 
+@_equation("EQ-SUR-ROM-011")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 def _quantile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the linearly interpolated sample quantile (R type 7).
 
@@ -3077,6 +3277,10 @@ class EnsembleSINDyResult:
     mode: str
 
 
+@_equation("EQ-SUR-ROM-011")
+@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_source("REF-FASEL-ETAL-2022", where=None, relation="background")
 def fit_ensemble_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],

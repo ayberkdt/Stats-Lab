@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.uq.bayesian.correlated import GaussianJointPosterior
@@ -96,6 +97,7 @@ class GammaPosterior:
     shape: float
     scale: float
 
+    @_equation("EQ-MEAS-GUM-091")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -136,6 +138,7 @@ class StudentTPosterior:
     scale: float
     dof: float
 
+    @_equation("EQ-MEAS-GUM-092")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -164,6 +167,7 @@ ExtendedPosterior = (
 )
 
 
+@_equation("EQ-MEAS-GUM-091")
 def _recurrence(order: int, shape: float, x: float) -> tuple[float, float, float]:
     """Evaluate the orthonormal gamma polynomials and their weight sum.
 
@@ -203,6 +207,8 @@ def _recurrence(order: int, shape: float, x: float) -> tuple[float, float, float
     return current, d_current, total
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-GUM-091")
 def gauss_laguerre_rule(
     order: int, shape: float
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -247,6 +253,8 @@ def gauss_laguerre_rule(
 
 
 @cache
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-GUM-091")
 def _laguerre(order: int, shape: float) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Compute the Gauss rule of the ``Gamma(shape, 1)`` law (cached).
 
@@ -290,6 +298,9 @@ def _laguerre(order: int, shape: float) -> tuple[tuple[float, ...], tuple[float,
 _Latent = tuple[Literal["n", "u", "g"], float]
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-091")
+@_equation("EQ-MEAS-GUM-093")
 def _latent_rule(
     kind: Literal["n", "u", "g"], shape: float, order: int
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -318,6 +329,8 @@ def _latent_rule(
     return gauss_laguerre_rule(order, shape)
 
 
+@_equation("EQ-MEAS-GUM-092")
+@_equation("EQ-MEAS-GUM-093")
 def _latent_dimensions(inputs: Sequence[ExtendedPosterior]) -> list[_Latent]:
     """List the latent dimensions of the inputs in order.
 
@@ -350,6 +363,8 @@ def _latent_dimensions(inputs: Sequence[ExtendedPosterior]) -> list[_Latent]:
     return out
 
 
+@_equation("EQ-MEAS-GUM-092")
+@_equation("EQ-MEAS-GUM-093")
 def _map_point(
     inputs: Sequence[ExtendedPosterior], latent: Sequence[float]
 ) -> tuple[float, ...]:
@@ -392,6 +407,8 @@ def _map_point(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-093")
 def _smolyak(
     dims: Sequence[_Latent], level: int
 ) -> tuple[dict[tuple[float, ...], float], int]:
@@ -440,6 +457,9 @@ def _smolyak(
     return merged, terms
 
 
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-092")
+@_equation("EQ-MEAS-GUM-093")
 def mixed_sparse_grid_rule(
     inputs: Sequence[ExtendedPosterior], level: int
 ) -> SparseGridRule:
@@ -496,6 +516,7 @@ def mixed_sparse_grid_rule(
     return SparseGridRule(tuple(keys), tuple(merged[k] for k in keys), level, terms)
 
 
+@_equation("EQ-MEAS-GUM-085")
 def _output(
     model: Callable[..., float], rule: SparseGridRule, level: int
 ) -> SparseGridOutput:
@@ -544,6 +565,8 @@ def _output(
     )
 
 
+@_equation("EQ-MEAS-GUM-085")
+@_equation("EQ-MEAS-GUM-093")
 def propagate_mixed_sparse_grid(
     model: Callable[..., float], inputs: Sequence[ExtendedPosterior], level: int = 3
 ) -> SparseGridOutput:
@@ -575,6 +598,8 @@ def propagate_mixed_sparse_grid(
     return _output(model, mixed_sparse_grid_rule(inputs, level), level)
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MEAS-GUM-090")
 def _symmetric_root(joint: GaussianJointPosterior) -> list[list[float]]:
     """Return the symmetric square root of the covariance.
 
@@ -612,6 +637,9 @@ def _symmetric_root(joint: GaussianJointPosterior) -> list[list[float]]:
     ]
 
 
+@_equation("EQ-MEAS-GUM-074")
+@_equation("EQ-MEAS-GUM-084")
+@_equation("EQ-MEAS-GUM-090")
 def correlated_sparse_grid_rule(
     joint: GaussianJointPosterior,
     level: int,
@@ -667,6 +695,8 @@ def correlated_sparse_grid_rule(
     )
 
 
+@_equation("EQ-MEAS-GUM-085")
+@_equation("EQ-MEAS-GUM-090")
 def propagate_correlated_sparse_grid(
     model: Callable[..., float],
     joint: GaussianJointPosterior,

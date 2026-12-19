@@ -26,9 +26,14 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 _SQRT_HALF = math.sqrt(0.5)
 
 
+@_equation("EQ-NUM-FFT-002")
+@_source("REF-SCHATZMAN-1996", where=None, relation="background")
 def unit_root(index: int, order: int) -> complex:
     """Return ``exp(-2 pi i index / order)``.
 
@@ -71,6 +76,7 @@ def unit_root(index: int, order: int) -> complex:
     return complex(cosine + 0.0, 0.0 - sine)
 
 
+@_equation("EQ-NUM-FFT-002")
 def unit_roots(order: int, count: int, step: int = 1) -> list[complex]:
     """Return ``exp(-2 pi i step j / order)`` for ``j = 0 .. count - 1``.
 

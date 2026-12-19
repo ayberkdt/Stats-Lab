@@ -26,6 +26,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -47,6 +49,11 @@ _GOLDEN_STEPS = 60
 _INTEGER_TOLERANCE = 1e-9
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a strictly positive finite real.
 
@@ -70,6 +77,11 @@ def _positive(value: object, *, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _sample_size(value: object) -> int:
     """Validate a positive integer sample size.
 
@@ -92,6 +104,8 @@ def _sample_size(value: object) -> int:
     return n
 
 
+@_equation("EQ-LIM-002")
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def standard_normal_cdf(z: float) -> float:
     """Return ``Phi(z)`` through the complementary error function.
 
@@ -111,6 +125,7 @@ def standard_normal_cdf(z: float) -> float:
     return 0.5 * math.erfc(-z / _SQRT_TWO)
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _normal_density(z: float) -> float:
     """Return the standard normal density ``phi(z)``.
 
@@ -150,6 +165,7 @@ class SummandLaw:
     upper: float
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.3", relation="background")
     def standard_deviation(self) -> float:
         """Return ``sigma``.
 
@@ -160,6 +176,8 @@ class SummandLaw:
         return math.sqrt(self.variance)
 
     @property
+    @_equation("EQ-LIM-010")
+    @_source("REF-HALL-1992", where="Chapter 2", relation="background")
     def skewness(self) -> float:
         """Return ``gamma = E[(X - mu)^3] / sigma^3``.
 
@@ -170,6 +188,7 @@ class SummandLaw:
         return self.third_central_moment / (self.variance * math.sqrt(self.variance))
 
     @property
+    @_source("REF-HALL-1992", where="Chapter 2", relation="background")
     def lattice(self) -> bool:
         """Return whether the summand is supported on a lattice.
 
@@ -180,6 +199,7 @@ class SummandLaw:
         return self.kind == "bernoulli"
 
     @property
+    @_source("REF-HOEFFDING-1963", where=None, relation="background")
     def bounded(self) -> bool:
         """Return whether the support is a bounded interval.
 
@@ -190,6 +210,17 @@ class SummandLaw:
         return math.isfinite(self.lower) and math.isfinite(self.upper)
 
 
+@_equation("EQ-LIM-010")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.2, Binomial Distribution; Section 5.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Bernoulli law as one trial and the binomial success-count "
+        "law for independent equal-probability trials."
+    ),
+)
 def bernoulli_summand(p: float) -> SummandLaw:
     """Return the Bernoulli(``p``) summand, whose sums are binomial.
 
@@ -228,6 +259,17 @@ def bernoulli_summand(p: float) -> SummandLaw:
     )
 
 
+@_equation("EQ-LIM-010")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Eq. (3.3.11); Chapter 4, Example 4.6.8",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the exponential as a gamma special case and the same-scale gamma "
+        "addition rule for independent summands."
+    ),
+)
 def exponential_summand(rate: float) -> SummandLaw:
     """Return the Exponential(``rate``) summand, whose sums are gamma.
 
@@ -264,6 +306,17 @@ def exponential_summand(rate: float) -> SummandLaw:
     )
 
 
+@_equation("EQ-LIM-010")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Normal Distribution; Section 5.3, Theorem 5.3.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the sampling law of the normal mean and hence the normal law of "
+        "its rescaled sum."
+    ),
+)
 def normal_summand(mean: float, standard_deviation: float) -> SummandLaw:
     """Return the Normal(``mean``, ``sd^2``) summand, whose sums are normal.
 
@@ -300,6 +353,19 @@ def normal_summand(mean: float, standard_deviation: float) -> SummandLaw:
     )
 
 
+@_equation("EQ-LIM-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.3",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 5.5.3 states central limit results, but no matching"
+        " uniform third-moment Berry-Esseen inequality with the function's"
+        " constant was located."
+    ),
+)
+@_source("REF-SHEVTSOVA-2011", where=None, relation="background")
 def berry_esseen_bound(
     third_absolute_moment: float,
     standard_deviation: float,
@@ -367,6 +433,7 @@ _LOG_TWO_PI = math.log(2.0 * math.pi)
 _DEVIANCE_CUTOFF = 750.0
 
 
+@_source("REF-LOADER-2000", where="Equation 4", relation="background")
 def _stirling_error(k: int) -> float:
     """Return ``delta(k) = log(k!) - log(sqrt(2 pi k) (k/e)^k)``.
 
@@ -391,6 +458,7 @@ def _stirling_error(k: int) -> float:
     return (s0 - (s1 - (s2 - (s3 - s4 / square) / square) / square) / square) / k
 
 
+@_source("REF-LOADER-2000", where="Equation 6", relation="background")
 def _deviance_term(x: float, mean: float) -> float:
     """Return ``x log(x / mean) + mean - x`` without cancellation.
 
@@ -417,6 +485,9 @@ def _deviance_term(x: float, mean: float) -> float:
     return x * math.log(x / mean) + mean - x
 
 
+@_equation("EQ-LIM-002")
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.2", relation="background")
+@_source("REF-LOADER-2000", where="Equations 3-6", relation="background")
 def _binomial_pmf(n: int, p: float) -> list[float]:
     """Return the ``Binomial(n, p)`` probability mass function as a list.
 
@@ -499,6 +570,28 @@ def _binomial_pmf(n: int, p: float) -> list[float]:
     return pmf
 
 
+@_equation("EQ-LIM-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Sections 3.2-3.3 and 5.2, Theorem 5.2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Bernoulli, normal and exponential families and a route to "
+        "the law of sums. The code applies their closed-form CDFs after "
+        "standardizing."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 8.2(i), Eqs. (8.2.1), (8.2.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the lower gamma probability used in the standardized "
+        "exponential-sum branch. Other summand laws have separate sources."
+    ),
+)
 def standardized_mean_cdf(summand: SummandLaw, n: int, z: float) -> float:
     """Return the exact ``P(Z_n <= z)`` from the closed-form law of the sum.
 
@@ -539,6 +632,8 @@ def standardized_mean_cdf(summand: SummandLaw, n: int, z: float) -> float:
     return min(1.0, math.fsum(_binomial_pmf(size, p)[: upper + 1]))
 
 
+@_equation("EQ-LIM-004")
+@_source("REF-HALL-1992", where="Chapter 2", relation="background")
 def edgeworth_cdf(z: float, n: int, skewness: float) -> float:
     """Return the one-term Edgeworth approximation to ``P(Z_n <= z)``.
 
@@ -568,6 +663,7 @@ def edgeworth_cdf(z: float, n: int, skewness: float) -> float:
     return standard_normal_cdf(point) - _normal_density(point) * correction
 
 
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 def _golden_maximum(
     function: Callable[[float], float], low: float, high: float
 ) -> float:
@@ -594,6 +690,8 @@ def _golden_maximum(
     return max(fc, fd, function(low), function(high))
 
 
+@_equation("EQ-LIM-003")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 def _continuous_distance(
     exact: Callable[[float], float],
     approximation: Callable[[float], float],
@@ -650,6 +748,20 @@ def _continuous_distance(
     return best
 
 
+@_equation("EQ-LIM-002")
+@_equation("EQ-LIM-003")
+@_equation("EQ-LIM-004")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.3, Theorem 5.5.14",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives convergence of the standardized mean to the normal law. The "
+        "finite-sample supremum and numerical calculation are local."
+    ),
+)
+@_source("REF-HALL-1992", where="Chapter 2", relation="background")
 def kolmogorov_distance_to_normal(
     summand: SummandLaw, n: int, *, edgeworth: bool = False
 ) -> float:
@@ -775,6 +887,11 @@ class CLTErrorRow:
     berry_esseen: float
 
 
+@_equation("EQ-LIM-001")
+@_equation("EQ-LIM-003")
+@_equation("EQ-LIM-004")
+@_source("REF-HALL-1992", where="Chapter 2", relation="background")
+@_source("REF-SHEVTSOVA-2011", where=None, relation="background")
 def clt_error_profile(
     summand: SummandLaw, sizes: Iterable[int]
 ) -> tuple[CLTErrorRow, ...]:
@@ -817,6 +934,17 @@ def clt_error_profile(
     return tuple(rows)
 
 
+@_equation("EQ-LIM-005")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.6, Theorem 3.6.1; Section 5.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Chebyshev variance bound, specialized using the variance of "
+        "the independent sample mean."
+    ),
+)
 def chebyshev_bound(variance: float, n: int, t: float) -> float:
     """Return Chebyshev's ``P(|Xbar_n - mu| >= t) <= sigma^2 / (n t^2)``.
 
@@ -840,6 +968,9 @@ def chebyshev_bound(variance: float, n: int, t: float) -> float:
     return min(1.0, sigma2 / (_sample_size(n) * deviation * deviation))
 
 
+@_equation("EQ-LIM-006")
+@_source("REF-HOEFFDING-1963", where=None, relation="background")
+@_source("REF-WASSERMAN-2004", where="Chapter 4", relation="background")
 def hoeffding_bound(
     lower: float, upper: float, n: int, t: float, *, two_sided: bool = False
 ) -> float:
@@ -877,6 +1008,12 @@ def hoeffding_bound(
     return min(1.0, 2.0 * value if two_sided else value)
 
 
+@_equation("EQ-LIM-007")
+@_source(
+    "REF-BOUCHERON-LUGOSI-MASSART-2013",
+    where="Corollary 2.11",
+    relation="background",
+)
 def bernstein_bound(
     variance: float, bound: float, n: int, t: float, *, two_sided: bool = False
 ) -> float:
@@ -912,6 +1049,8 @@ def bernstein_bound(
     return min(1.0, 2.0 * value if two_sided else value)
 
 
+@_equation("EQ-LIM-002")
+@_source("REF-CASELLA-BERGER-2002", where="Section 5.2", relation="background")
 def _exact_tails(summand: SummandLaw, n: int, t: float) -> tuple[float, float]:
     """Return exact ``P(Xbar - mu >= t)`` and ``P(Xbar - mu <= -t)``.
 
@@ -938,6 +1077,27 @@ def _exact_tails(summand: SummandLaw, n: int, t: float) -> tuple[float, float]:
     return min(upper, 1.0), min(lower, 1.0)
 
 
+@_equation("EQ-LIM-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.2, Theorem 5.2.4; Section 5.3, Theorem 5.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sampling distributions behind the upper-tail calculation. "
+        "Family-specific numerical evaluation uses separate formulas."
+    ),
+)
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 8.2(i), Eqs. (8.2.2), (8.2.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the upper gamma probability used for the exponential-sample mean "
+        "branch. The Bernoulli and normal branches are separate."
+    ),
+)
 def sample_mean_upper_tail(summand: SummandLaw, n: int, t: float) -> float:
     """Return the exact one-sided tail ``P(Xbar_n - mu >= t)``.
 
@@ -964,6 +1124,17 @@ def sample_mean_upper_tail(summand: SummandLaw, n: int, t: float) -> float:
     return _exact_tails(summand, _sample_size(n), _positive(t, name="t"))[0]
 
 
+@_equation("EQ-LIM-002")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.2, Theorem 5.2.4; Section 5.3, Theorem 5.3.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sampling distribution tools for sums and means. Conversion to "
+        "exact two-sided tails for each supported family is local."
+    ),
+)
 def sample_mean_two_sided_tail(summand: SummandLaw, n: int, t: float) -> float:
     """Return the exact two-sided tail ``P(|Xbar_n - mu| >= t)``.
 
@@ -1013,6 +1184,26 @@ class TailBoundComparison:
     bernstein: float | None
 
 
+@_equation("EQ-LIM-002")
+@_equation("EQ-LIM-005")
+@_equation("EQ-LIM-006")
+@_equation("EQ-LIM-007")
+@_source(
+    "REF-BOUCHERON-LUGOSI-MASSART-2013",
+    where="Corollary 2.11",
+    relation="background",
+)
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.6, Theorem 3.6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Chebyshev component of the comparison. Hoeffding and "
+        "Bernstein inequalities and exact law delegation have separate support."
+    ),
+)
+@_source("REF-HOEFFDING-1963", where=None, relation="background")
 def compare_tail_bounds(summand: SummandLaw, n: int, t: float) -> TailBoundComparison:
     """Compare exact sample-mean tails with Chebyshev, Hoeffding, Bernstein.
 
@@ -1056,6 +1247,17 @@ def compare_tail_bounds(summand: SummandLaw, n: int, t: float) -> TailBoundCompa
     )
 
 
+@_equation("EQ-LIM-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eq. (5.5.9) and Theorem 5.5.24",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the variance after linearization by the squared derivative, "
+        "specialized to the independent sample mean."
+    ),
+)
 def delta_method_variance(derivative: float, variance: float, n: int) -> float:
     """Return the delta-method variance ``g'(mu)^2 sigma^2 / n`` of ``g(Xbar)``.
 
@@ -1100,6 +1302,7 @@ class DeltaMethodComparison:
     delta_variance: float
 
     @property
+    @_equation("EQ-LIM-008")
     def ratio(self) -> float:
         """Return ``exact / delta`` (infinite when the delta variance is zero).
 
@@ -1112,6 +1315,18 @@ class DeltaMethodComparison:
         return self.exact_variance / self.delta_variance
 
 
+@_equation("EQ-LIM-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eq. (5.5.9) and Theorem 5.5.26",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-order variance and the second-order limit when the "
+        "first derivative vanishes. Exact finite-sample normal-square variance "
+        "is local."
+    ),
+)
 def delta_method_normal_square(
     mean: float, standard_deviation: float, n: int
 ) -> DeltaMethodComparison:
@@ -1144,6 +1359,17 @@ def delta_method_normal_square(
     )
 
 
+@_equation("EQ-LIM-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Eq. (3.3.21); Section 5.5.4, Eq. (5.5.9)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the lognormal transformation for the exact law and first-order "
+        "variance for its exponential transform."
+    ),
+)
 def delta_method_normal_exp(
     mean: float, standard_deviation: float, n: int
 ) -> DeltaMethodComparison:
@@ -1175,6 +1401,18 @@ def delta_method_normal_exp(
     return DeltaMethodComparison(size, exact, math.exp(2.0 * mu) * s2)
 
 
+@_equation("EQ-EST-010")
+@_equation("EQ-LIM-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eq. (5.5.9) and Theorem 5.5.24",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-order approximation to a smooth transform of the mean. "
+        "The exact inverse-gamma moments are a separate calculation."
+    ),
+)
 def delta_method_exponential_reciprocal(rate: float, n: int) -> DeltaMethodComparison:
     """Compare ``Var(1 / Xbar)`` for exponential data with the delta method.
 
@@ -1207,6 +1445,18 @@ def delta_method_exponential_reciprocal(rate: float, n: int) -> DeltaMethodCompa
     return DeltaMethodComparison(size, exact, lam * lam / size)
 
 
+@_equation("EQ-LIM-008")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Eq. (5.5.9) and Theorems 5.5.24, 5.5.26",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the first-order variance approximation and the second-order "
+        "treatment for a binomial proportion at zero derivative. Exact variance "
+        "calculations are local."
+    ),
+)
 def delta_method_bernoulli(
     function: Callable[[float], float],
     derivative: float,

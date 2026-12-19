@@ -29,6 +29,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import matrix as _matrix
 from uncertis.numerics.linalg import (
     cholesky,
@@ -59,6 +61,7 @@ __all__ = [
 ]
 
 
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def _covariance(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a symmetric positive-definite covariance matrix.
 
@@ -93,6 +96,7 @@ def _covariance(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return mat
 
 
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Validate a finite real vector of a given length.
 
@@ -118,6 +122,7 @@ def _vector(values: Sequence[float], size: int, name: str) -> Vector:
     return vec
 
 
+@_equation("EQ-MEAS-FUS-002")
 def _add(left: Matrix, right: Matrix, wl: float = 1.0, wr: float = 1.0) -> Matrix:
     """Return ``wl * left + wr * right`` entrywise, symmetrized.
 
@@ -161,6 +166,8 @@ class FusionResult:
     assumption: str
 
 
+@_equation("EQ-MEAS-FUS-001")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def fuse_independent(
     estimates: Sequence[Sequence[float]],
     covariances: Sequence[Sequence[Sequence[float]]],
@@ -232,6 +239,7 @@ class CovarianceIntersection:
     objective_value: float
 
 
+@_equation("EQ-MEAS-FUS-003")
 def _ci_gradient(a: Matrix, b: Matrix, weight: float, objective: str) -> float:
     """Return the derivative of the objective with respect to the weight.
 
@@ -259,6 +267,9 @@ def _ci_gradient(a: Matrix, b: Matrix, weight: float, objective: str) -> float:
     return -sum(prod[i][i] for i in range(n))
 
 
+@_equation("EQ-MEAS-FUS-002")
+@_equation("EQ-MEAS-FUS-003")
+@_source("REF-JULIER-UHLMANN-1997", where=None, relation="background")
 def covariance_intersection(
     mean1: Sequence[float],
     covariance1: Sequence[Sequence[float]],
@@ -379,6 +390,7 @@ class RandomWalkSteadyState:
     iterations: int
 
 
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def _positive(value: float, name: str) -> float:
     """Validate a positive finite number.
 
@@ -403,6 +415,8 @@ def _positive(value: float, name: str) -> float:
     return result
 
 
+@_equation("EQ-MEAS-FUS-004")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def random_walk_steady_state(q: float, r: float) -> RandomWalkSteadyState:
     """Return the closed-form steady state of ``x' = x + w``, ``z = x + v``.
 
@@ -430,6 +444,8 @@ def random_walk_steady_state(q: float, r: float) -> RandomWalkSteadyState:
     return RandomWalkSteadyState(prior, gain, (1.0 - gain) * prior, 0)
 
 
+@_equation("EQ-MEAS-FUS-004")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def random_walk_riccati(
     q: float,
     r: float,
@@ -495,6 +511,8 @@ class SimulatedFilterError:
     steps: int
 
 
+@_equation("EQ-MEAS-FUS-004")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def simulate_random_walk_filter(
     q: float,
     r: float,
@@ -583,6 +601,7 @@ class IdentifiabilityReport:
     scope: str = "local"
 
 
+@_equation("EQ-MEAS-FUS-005")
 def _whiten(jacobian: Matrix, covariance: Matrix | None) -> Matrix:
     """Return ``L^-1 J`` with ``L L' = Sigma`` (or ``J`` if no covariance).
 
@@ -614,6 +633,8 @@ def _whiten(jacobian: Matrix, covariance: Matrix | None) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-FUS-005")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def fisher_information(
     jacobian: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]] | None = None,
@@ -643,6 +664,8 @@ def fisher_information(
     return matmul(transpose(white), white)
 
 
+@_equation("EQ-MEAS-FUS-005")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def identifiability_report(
     jacobian: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]] | None = None,
@@ -704,6 +727,9 @@ def identifiability_report(
     return IdentifiabilityReport(tuple(sigma), rank, tol, tuple(nulls), rank == n)
 
 
+@_equation("EQ-MEAS-FUS-006")
+@_source("REF-BRYNJARSDOTTIR-OHAGAN-2014", where=None, relation="background")
+@_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 def offset_intercept_jacobian(readings: int, *, anchor: bool = False) -> Matrix:
     """Return the Jacobian of ``z_i = c + b + e_i`` with respect to ``(c, b)``.
 

@@ -54,6 +54,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -139,6 +141,7 @@ class Experiment:
     conditions: Mapping[str, float] = field(default_factory=dict)
     label: str = ""
 
+    @_equation("EQ-CAL-NL-001")
     def __post_init__(self) -> None:
         """Validate and freeze the observation and condition mappings.
 
@@ -206,6 +209,7 @@ class NoiseModel:
     discrepancy_variance: float = 0.0
     correlation: ErrorCorrelation | None = None
 
+    @_equation("EQ-CAL-LIK-001")
     def __post_init__(self) -> None:
         """Validate the noise declaration.
 
@@ -252,6 +256,7 @@ class NoiseModel:
                 )
 
     @property
+    @_equation("EQ-CAL-LIK-001")
     def is_known(self) -> bool:
         """Return whether the noise scale is a declared constant.
 
@@ -261,6 +266,9 @@ class NoiseModel:
         """
         return self.standard_deviation is not None
 
+    @_equation("EQ-CAL-LIK-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 17.2", relation="background")
+    @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     def log_density(self, residual: float, sigma: float) -> float:
         """Return the log-density of one residual under this noise law.
 
@@ -366,6 +374,8 @@ class LeastSquaresCalibration:
     solver: LeastSquaresResult
 
     @property
+    @_equation("EQ-OPT-LM-002")
+    @_source("REF-SEBER-WILD-2003", where="Section 2.1", relation="background")
     def standard_errors(self) -> Vector:
         """Return asymptotic standard errors ``sqrt(diag(covariance))``.
 
@@ -378,6 +388,11 @@ class LeastSquaresCalibration:
         """
         return tuple(math.sqrt(self.covariance[i][i]) for i in range(len(self.names)))
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def as_mapping(self) -> Mapping[str, float]:
         """Return the estimate keyed by parameter name.
 
@@ -425,6 +440,7 @@ class CalibrationPosterior:
     smc: SMCResult | None = None
 
     @property
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def evaluations(self) -> int:
         """Return log-posterior evaluations used by the chains.
 
@@ -434,6 +450,7 @@ class CalibrationPosterior:
         """
         return self.mcmc.evaluations
 
+    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return pooled physical draws keyed by name.
 
@@ -447,6 +464,8 @@ class CalibrationPosterior:
             for sample in self.mcmc.pooled()
         )
 
+    @_equation("EQ-MC-MEAN-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 7", relation="background")
     def mean(self) -> Mapping[str, float]:
         """Return the pooled posterior mean keyed by name.
 
@@ -461,6 +480,15 @@ class CalibrationPosterior:
             dict(zip(self.mcmc.names, self.mcmc.mean(), strict=True))
         )
 
+    @_equation("EQ-MCMC-ESS-001")
+    @_equation("EQ-MCMC-MCSE-001")
+    @_equation("EQ-MCMC-RHAT-002")
+    @_source(
+        "REF-VEHTARI-ETAL-2021",
+        where="Sections 4.1–4.3 (author manuscript)",
+        review="locator_checked",
+        relation="background",
+    )
     def summary(
         self, probabilities: Sequence[float] = (0.05, 0.5, 0.95)
     ) -> tuple[ParameterSummary, ...]:
@@ -481,6 +509,21 @@ class CalibrationPosterior:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-CAL-FISHER-001")
+@_equation("EQ-LINALG-005")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports rank and squared singular values of the weighted Jacobian. "
+        "The Fisher interpretation and diagnostic threshold are outside the "
+        "matrix result."
+    ),
+)
+@_source("REF-SEBER-WILD-2003", where="Section 3.4", relation="background")
+@_source("REF-TARANTOLA-2005", where="Chapter 3", relation="background")
 def fisher_identifiability(
     jacobian: Sequence[Sequence[float]],
     names: Sequence[str],
@@ -595,6 +638,8 @@ CALIBRATION_GRADIENTS = ("central", "reverse")
 """Gradient options of ``laplace_posterior`` and HMC/NUTS ``sample_posterior``."""
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-OPT-FD-001")
 def _check_gradient_option(gradient: str) -> None:
     """Raise for a gradient option other than ``"central"`` or ``"reverse"``.
 
@@ -631,6 +676,7 @@ class _ErrorGroup:
     shape_log_det: float
 
     @property
+    @_equation("EQ-CAL-CORR-002")
     def size(self) -> int:
         """Return the number of correlated observations.
 
@@ -640,6 +686,7 @@ class _ErrorGroup:
         """
         return len(self.positions)
 
+    @_equation("EQ-CAL-CORR-001")
     def matrix(self, length: float | None) -> Matrix:
         """Return the shape matrix ``M`` (cached when the structure is known).
 
@@ -651,6 +698,7 @@ class _ErrorGroup:
             return self.shape
         return self.structure.correlation_matrix(self.points, length)
 
+    @_equation("EQ-CAL-CORR-002")
     def covariance(self, sigma: float, length: float | None) -> Matrix:
         """Return ``Sigma = sigma^2 M + sigma_delta^2 I``.
 
@@ -668,6 +716,8 @@ class _ErrorGroup:
             for i in range(self.size)
         )
 
+    @_equation("EQ-CAL-CORR-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def factor(self, sigma: float, length: float | None) -> tuple[Matrix, float]:
         """Return a lower factor ``F`` and divisor ``c`` with ``Sigma = c^2 F F'``.
 
@@ -682,6 +732,9 @@ class _ErrorGroup:
             return self.shape_lower, sigma
         return cholesky(self.covariance(sigma, length)), 1.0
 
+    @_equation("EQ-CAL-CORR-002")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+    @_source("REF-SEBER-WILD-2003", where="Chapter 6", relation="background")
     def log_density(
         self, residuals: Sequence[float], sigma: float, length: float | None
     ) -> float:
@@ -715,6 +768,9 @@ class _ErrorGroup:
             log_det = 2.0 * math.fsum(math.log(lower[i][i]) for i in range(count))
         return -0.5 * (count * _LOG_TWO_PI + log_det + quadratic)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-CORR-002")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def traced_log_density(
         self, residuals: Sequence[float], sigma: float, length: float | None
     ) -> float:
@@ -767,6 +823,8 @@ class _ErrorGroup:
         return -0.5 * (count * _LOG_TWO_PI + log_det + quadratic)
 
 
+@_equation("EQ-CAL-CORR-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _error_group(
     item: NoiseModel,
     positions: tuple[int, ...],
@@ -899,6 +957,7 @@ class CalibrationProblem:
     _unknown_lengths: tuple[str, ...] = field(init=False, repr=False, compare=False)
     _prior_lower: Matrix | None = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-CAL-NL-001")
     def __post_init__(self) -> None:
         """Validate the declarations and cache the observation layout.
 
@@ -999,6 +1058,7 @@ class CalibrationProblem:
     # -- layout -------------------------------------------------------------
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def parameter_names(self) -> tuple[str, ...]:
         """Return calibration-parameter names (the prior's input names).
 
@@ -1009,6 +1069,7 @@ class CalibrationProblem:
         return self.model.inputs.names
 
     @property
+    @_source("REF-GELMAN-ETAL-2013", where="Section 14.2", relation="background")
     def noise_names(self) -> tuple[str, ...]:
         """Return names of the uncertain noise parameters.
 
@@ -1025,6 +1086,11 @@ class CalibrationProblem:
         )
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def vector_names(self) -> tuple[str, ...]:
         """Return names of the full vector ``(theta, log sigma, log length)``.
 
@@ -1039,6 +1105,11 @@ class CalibrationProblem:
         )
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the length of the full parameter vector.
 
@@ -1049,6 +1120,7 @@ class CalibrationProblem:
         return self.model.dimension + len(self._unknown) + len(self._unknown_lengths)
 
     @property
+    @_equation("EQ-CAL-CORR-002")
     def has_correlated_errors(self) -> bool:
         """Return whether any observed quantity has correlated errors.
 
@@ -1059,6 +1131,7 @@ class CalibrationProblem:
         return bool(self._groups)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def observation_count(self) -> int:
         """Return the number of scalar observations.
 
@@ -1069,6 +1142,7 @@ class CalibrationProblem:
         return len(self._pairs)
 
     @property
+    @_equation("EQ-CAL-NL-001")
     def observed(self) -> Vector:
         """Return observations in experiment-then-quantity order.
 
@@ -1078,6 +1152,7 @@ class CalibrationProblem:
         """
         return tuple(value for _, _, value in self._pairs)
 
+    @_equation("EQ-CAL-POST-001")
     def split(self, parameters: Sequence[float]) -> tuple[Vector, Mapping[str, float]]:
         """Split a full vector into ``theta`` and noise scales per QoI.
 
@@ -1107,6 +1182,7 @@ class CalibrationProblem:
             sigmas[quantity] = math.exp(eta) if eta < 709.0 else math.inf
         return vector[:d], MappingProxyType(sigmas)
 
+    @_equation("EQ-CAL-CORR-001")
     def correlation_lengths(self, parameters: Sequence[float]) -> Mapping[str, float]:
         """Return the error-correlation length of every kernel-correlated QoI.
 
@@ -1129,6 +1205,7 @@ class CalibrationProblem:
             raise ValueError(f"parameters must have length {self.dimension}")
         return self._lengths(vector[self.model.dimension + len(self._unknown) :])
 
+    @_equation("EQ-CAL-CORR-001")
     def _known_lengths(self) -> dict[str, float]:
         """Return the declared (known) error-correlation lengths.
 
@@ -1142,6 +1219,7 @@ class CalibrationProblem:
             if item.correlation is not None and item.correlation.length is not None
         }
 
+    @_equation("EQ-CAL-CORR-001")
     def _lengths(self, log_lengths: Sequence[float]) -> Mapping[str, float]:
         """Map log-length coordinates to the lengths of every kernel structure.
 
@@ -1156,6 +1234,9 @@ class CalibrationProblem:
 
     # -- forward evaluation -------------------------------------------------
 
+    @_equation("EQ-CAL-NL-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def evaluate(
         self, theta: Sequence[float], conditions: Mapping[str, float]
     ) -> Mapping[str, float]:
@@ -1183,6 +1264,8 @@ class CalibrationProblem:
         self.model.counter.add()
         return evaluate_model(self.model.model, values, self.model.quantities)
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _call(self, values: dict[str, float]) -> Mapping[str, float]:
         """Call the forward model with a lean output check.
 
@@ -1201,6 +1284,8 @@ class CalibrationProblem:
             raise TypeError("model output must be a mapping")
         return outputs
 
+    @_equation("EQ-CAL-NL-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def predictions(self, theta: Sequence[float]) -> Vector:
         """Return model predictions aligned with :attr:`observed`.
 
@@ -1231,6 +1316,8 @@ class CalibrationProblem:
             )
         return tuple(predicted)
 
+    @_equation("EQ-INV-RESID-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
     def residuals(self, theta: Sequence[float]) -> Vector:
         """Return observed-minus-predicted residuals.
 
@@ -1249,6 +1336,11 @@ class CalibrationProblem:
 
     # -- densities ------------------------------------------------------------
 
+    @_equation("EQ-CAL-CORR-002")
+    @_equation("EQ-CAL-LIK-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
+    @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+    @_source("REF-SEBER-WILD-2003", where="Chapter 6", relation="background")
     def log_likelihood(self, parameters: Sequence[float]) -> float:
         """Return ``log p(y | theta, sigma)`` for a full parameter vector.
 
@@ -1278,6 +1370,9 @@ class CalibrationProblem:
             return self._log_likelihood(theta, sigmas)
         return self._log_likelihood(theta, sigmas, self.correlation_lengths(parameters))
 
+    @_equation("EQ-CAL-CORR-002")
+    @_equation("EQ-CAL-LIK-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
     def _log_likelihood(
         self,
         theta: Vector,
@@ -1319,6 +1414,10 @@ class CalibrationProblem:
             )
         return math.fsum(terms)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-CORR-002")
+    @_equation("EQ-CAL-LIK-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _traced_log_likelihood(
         self,
         theta: Sequence[float],
@@ -1386,6 +1485,8 @@ class CalibrationProblem:
             )
         return _admath.fsum(terms)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-POST-001")
     def _traced_noise(
         self, coordinates: Sequence[float]
     ) -> tuple[float, dict[str, float], Mapping[str, float]]:
@@ -1427,6 +1528,9 @@ class CalibrationProblem:
             sigmas[quantity] = _admath.exp(eta)
         return total, sigmas, self._lengths(coordinates[count:])
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-AD-001")
+    @_equation("EQ-CAL-STD-001")
     def _traced_standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return :meth:`standard_log_posterior`, traceable in reverse mode.
 
@@ -1453,6 +1557,9 @@ class CalibrationProblem:
             + noise_prior
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-AD-001")
+    @_equation("EQ-CAL-POST-001")
     def _traced_log_posterior(self, parameters: Sequence[float]) -> float:
         """Return :meth:`log_posterior`, traceable in reverse mode.
 
@@ -1480,6 +1587,8 @@ class CalibrationProblem:
             + self._traced_log_likelihood(vector[:d], sigmas, lengths)
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _reverse(
         self, function: Callable[[Sequence[float]], float], point: Sequence[float]
     ) -> tuple[float, Vector]:
@@ -1506,6 +1615,12 @@ class CalibrationProblem:
                 f"(no finite-difference fallback is used): {error}"
             ) from error
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-AD-001")
+    @_equation("EQ-CAL-STD-001")
+    @_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def standard_log_posterior_and_gradient(
         self, coordinates: Sequence[float]
     ) -> tuple[float, Vector]:
@@ -1546,6 +1661,11 @@ class CalibrationProblem:
             raise ValueError(f"coordinates must have length {self.dimension}")
         return self._reverse(self._traced_standard_log_posterior, point)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-AD-001")
+    @_equation("EQ-CAL-POST-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_posterior_and_gradient(
         self, parameters: Sequence[float]
     ) -> tuple[float, Vector]:
@@ -1578,6 +1698,8 @@ class CalibrationProblem:
             raise ValueError(f"parameters must have length {self.dimension}")
         return self._reverse(self._traced_log_posterior, point)
 
+    @_equation("EQ-CAL-POST-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     def _log_noise_prior(self, log_sigmas: Sequence[float]) -> float:
         """Return the log-scale prior of unknown noise scales with Jacobian.
 
@@ -1597,6 +1719,10 @@ class CalibrationProblem:
             total += prior.log_pdf(sigma) + eta
         return total
 
+    @_equation("EQ-CAL-POST-001")
+    @_equation("EQ-MOD-COPULA-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_prior(self, parameters: Sequence[float]) -> float:
         """Return the prior log-density of ``(theta, log sigma)``.
 
@@ -1619,6 +1745,9 @@ class CalibrationProblem:
             return -math.inf
         return prior + self._log_noise_prior(vector[d:])
 
+    @_equation("EQ-BAYES-RULE-001")
+    @_equation("EQ-CAL-POST-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
     def log_posterior(self, parameters: Sequence[float]) -> float:
         """Return the unnormalized log posterior of ``(theta, log sigma)``.
 
@@ -1636,6 +1765,11 @@ class CalibrationProblem:
             return -math.inf
         return prior + self.log_likelihood(parameters)
 
+    @_equation("EQ-CAL-CORR-002")
+    @_equation("EQ-CAL-STD-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return the unnormalized log posterior in sampling coordinates.
 
@@ -1677,6 +1811,8 @@ class CalibrationProblem:
             likelihood = self._log_likelihood(theta, sigmas)
         return likelihood - 0.5 * math.fsum(value * value for value in u) + noise_prior
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def to_physical(self, coordinates: Sequence[float]) -> Vector:
         """Map sampling coordinates ``(u, log sigma)`` to ``(theta, sigma)``.
 
@@ -1694,6 +1830,8 @@ class CalibrationProblem:
             math.exp(eta) if eta < 709.0 else math.inf for eta in vector[d:]
         )
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def _noise_from_whitened(self, whitened: Sequence[float]) -> Vector:
         """Map standard-normal noise coordinates ``w`` to noise scales.
 
@@ -1705,6 +1843,11 @@ class CalibrationProblem:
             return ()
         return self._noise_inputs.from_standard_normal(whitened)
 
+    @_equation("EQ-CAL-LIK-001")
+    @_equation("EQ-CAL-STD-002")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def standard_log_likelihood(self, coordinates: Sequence[float]) -> float:
         """Return the log-likelihood in fully standardized coordinates.
 
@@ -1755,6 +1898,7 @@ class CalibrationProblem:
         lengths.update(zip(self._unknown_lengths, scales[count:], strict=True))
         return self._log_likelihood(theta, MappingProxyType(sigmas), lengths)
 
+    @_equation("EQ-CAL-STD-002")
     def _whitened_names(self) -> tuple[str, ...]:
         """Return names of the fully standardized coordinates ``(u, w)``.
 
@@ -1768,6 +1912,8 @@ class CalibrationProblem:
             + tuple(f"w[length[{q}]]" for q in self._unknown_lengths)
         )
 
+    @_equation("EQ-CAL-STD-002")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def _whitened_to_sampling(self, coordinates: Sequence[float]) -> Vector:
         """Map ``(u, w)`` to the sampling coordinates ``(u, log sigma)``.
 
@@ -1781,6 +1927,8 @@ class CalibrationProblem:
             math.log(value) for value in self._noise_from_whitened(vector[d:])
         )
 
+    @_equation("EQ-CAL-STD-002")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def _sampling_to_whitened(self, coordinates: Sequence[float]) -> Vector:
         """Map ``(u, log sigma)`` to fully standardized ``(u, w)``.
 
@@ -1796,6 +1944,8 @@ class CalibrationProblem:
             tuple(math.exp(eta) for eta in vector[d:])
         )
 
+    @_equation("EQ-CAL-STD-002")
+    @_equation("EQ-MOD-NATAF-001")
     def _whitened_to_physical(self, coordinates: Sequence[float]) -> Vector:
         """Map ``(u, w)`` to ``(theta, sigma)``.
 
@@ -1809,6 +1959,9 @@ class CalibrationProblem:
             vector[:d]
         ) + self._noise_from_whitened(vector[d:])
 
+    @_equation("EQ-SMC-EVID-001")
+    @_equation("EQ-SMC-TEMPER-001")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
     def _run_smc(
         self,
         *,
@@ -1862,6 +2015,12 @@ class CalibrationProblem:
             names=names,
         )
 
+    @_equation("EQ-CAL-STD-002")
+    @_equation("EQ-SMC-EVID-001")
+    @_equation("EQ-SMC-EVID-002")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 7", relation="background")
+    @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
     def log_evidence(
         self,
         *,
@@ -1911,6 +2070,7 @@ class CalibrationProblem:
             stream=resolve_stream(seed),
         )
 
+    @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     def _default_log_sigmas(self) -> Vector:
         """Return log prior medians of unknown noise scales.
 
@@ -1925,6 +2085,9 @@ class CalibrationProblem:
 
     # -- estimation -----------------------------------------------------------
 
+    @_equation("EQ-CAL-CORR-003")
+    @_equation("EQ-CAL-WLS-001")
+    @_source("REF-SEBER-WILD-2003", where="Chapters 2 and 6", relation="background")
     def _whitener(
         self,
         scales: Mapping[str, float],
@@ -1986,6 +2149,9 @@ class CalibrationProblem:
 
         return correlated
 
+    @_equation("EQ-CAL-CORR-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+    @_source("REF-SEBER-WILD-2003", where="Chapters 2 and 6", relation="background")
     def whitened_residuals(self, parameters: Sequence[float]) -> Vector:
         """Return residuals whitened by the full noise covariance.
 
@@ -2018,6 +2184,9 @@ class CalibrationProblem:
         lengths = self.correlation_lengths(parameters)
         return self._whitener(sigmas, lengths)(self.residuals(theta))
 
+    @_equation("EQ-CAL-CORR-003")
+    @_equation("EQ-CAL-FISHER-001")
+    @_equation("EQ-OPT-FD-001")
     def _weighted_jacobian(
         self,
         theta: Vector,
@@ -2043,6 +2212,10 @@ class CalibrationProblem:
 
         return central_jacobian(weighted, theta)
 
+    @_equation("EQ-CAL-CORR-003")
+    @_equation("EQ-CAL-FISHER-001")
+    @_source("REF-SEBER-WILD-2003", where="Section 3.4", relation="background")
+    @_source("REF-TARANTOLA-2005", where="Chapter 3", relation="background")
     def identifiability(
         self,
         theta: Sequence[float] | None = None,
@@ -2091,6 +2264,12 @@ class CalibrationProblem:
             condition_warning=condition_warning,
         )
 
+    @_equation("EQ-CAL-CORR-003")
+    @_equation("EQ-CAL-WLS-001")
+    @_equation("EQ-OPT-LM-001")
+    @_equation("EQ-OPT-LM-002")
+    @_source("REF-MORE-1978", where=None, relation="background")
+    @_source("REF-SEBER-WILD-2003", where="Chapter 2", relation="background")
     def fit_least_squares(
         self,
         initial: Sequence[float] | None = None,
@@ -2258,6 +2437,12 @@ class CalibrationProblem:
             result,
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-POST-001")
+    @_equation("EQ-LAPLACE-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 4.1", relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def laplace_posterior(
         self, initial: Sequence[float] | None = None, *, gradient: str = "central"
     ) -> LaplaceApproximation:
@@ -2314,6 +2499,27 @@ class CalibrationProblem:
             self._traced_log_posterior, start, gradient="reverse"
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-CAL-STD-001")
+    @_equation("EQ-CAL-STD-002")
+    @_equation("EQ-HMC-LEAPFROG-001")
+    @_equation("EQ-MCMC-AM-001")
+    @_equation("EQ-MCMC-MH-001")
+    @_equation("EQ-MCMC-PCN-001")
+    @_equation("EQ-NUTS-SLICE-001")
+    @_equation("EQ-SMC-TEMPER-001")
+    @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+    @_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
+    @_source(
+        "REF-HOFFMAN-GELMAN-2014",
+        where="Algorithms 3 and 6",
+        relation="background",
+    )
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-NEAL-2011", where=None, relation="background")
     def sample_posterior(
         self,
         *,
@@ -2551,6 +2757,8 @@ class CalibrationProblem:
             sampler,
         )
 
+    @_equation("EQ-SMC-TEMPER-001")
+    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
     def _smc_posterior(
         self,
         *,

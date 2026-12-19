@@ -25,6 +25,8 @@ import math
 from collections.abc import Collection, Mapping, Sequence
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import standard_normal_cdf
 
@@ -58,6 +60,11 @@ BOUNDS_QUANTILE = 1.96
 _SQRT_TWO_PI = math.sqrt(2.0 * math.pi)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_learning(name: object) -> str:
     """Validate a learning-function name.
 
@@ -70,6 +77,8 @@ def _require_learning(name: object) -> str:
     return name
 
 
+@_equation("EQ-DIST-NORM-001")
+@_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
 def _density(z: float) -> float:
     """Return the standard normal density ``phi(z)``.
 
@@ -80,6 +89,8 @@ def _density(z: float) -> float:
     return math.exp(-0.5 * z * z) / _SQRT_TWO_PI
 
 
+@_equation("EQ-REL-AL-EFF-001")
+@_source("REF-BICHON-ETAL-2008", where=None, relation="background")
 def _expected_feasibility(mean: float, std: float) -> float:
     """Return Bichon's ``EFF`` with ``epsilon = 2 sigma`` (``0`` when ``sigma = 0``).
 
@@ -105,6 +116,8 @@ def _expected_feasibility(mean: float, std: float) -> float:
     )
 
 
+@_equation("EQ-REL-AL-H-001")
+@_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def _entropy(mean: float, std: float) -> float:
     """Return Lv, Lu, and Wang's ``H`` (``0`` when ``sigma = 0``).
 
@@ -122,6 +135,12 @@ def _entropy(mean: float, std: float) -> float:
     return abs((math.log(_SQRT_TWO_PI * std) + 0.5) * mass - tails)
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
+@_source("REF-BICHON-ETAL-2008", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def learning_value(name: str, mean: float, std: float) -> float:
     """Return a learning function at one candidate with ``G ~ N(mean, std^2)``.
 
@@ -167,6 +186,9 @@ def learning_value(name: str, mean: float, std: float) -> float:
     return _entropy(mu, sigma)
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
 def _value_from_variance(function: str, mean: float, variance: float) -> float:
     """Return a learning value from a variance without input validation.
 
@@ -188,6 +210,12 @@ def _value_from_variance(function: str, mean: float, variance: float) -> float:
     return _entropy(mean, std)
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
+@_source("REF-BICHON-ETAL-2008", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def select_learning_point(
     name: str,
     means: Sequence[float],
@@ -249,6 +277,13 @@ def select_learning_point(
     return best_index, (best if best_index >= 0 else 0.0)
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
+@_source("REF-BICHON-ETAL-2008", where=None, relation="background")
+@_source("REF-DU-XU-2023", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def stopping_satisfied(name: str, value: float, threshold: float | None = None) -> bool:
     """Return whether the best learning value allows learning to stop.
 
@@ -288,6 +323,8 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
     return value <= limit
 
 
+@_equation("EQ-REL-AL-BOUNDS-001")
+@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
 def probability_bounds(
     means: Sequence[float],
     variances: Sequence[float],
@@ -341,6 +378,8 @@ def probability_bounds(
     return lower / count, estimate / count, upper / count
 
 
+@_equation("EQ-REL-AL-BOUNDS-001")
+@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
 def bounds_satisfied(
     lower: float, estimate: float, upper: float, tolerance: float
 ) -> bool:

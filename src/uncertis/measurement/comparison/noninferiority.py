@@ -41,6 +41,8 @@ import math
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.stats.distributions import Normal
 
@@ -77,6 +79,7 @@ _METHODS = (
 # ------------------------------------------------------------ validation
 
 
+@_source("REF-LAKKIS-LAKKIS-2022", where=None, relation="background")
 def _check_counts(x: int, n: int, name: str) -> None:
     """Validate a binomial count.
 
@@ -102,6 +105,7 @@ def _check_counts(x: int, n: int, name: str) -> None:
         raise ValueError(f"{name} responders must lie between 0 and its size")
 
 
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def _check_margin(margin: float) -> float:
     """Validate a noninferiority margin.
 
@@ -124,6 +128,7 @@ def _check_margin(margin: float) -> float:
     return m
 
 
+@_source("REF-LAKKIS-LAKKIS-2022", where=None, relation="background")
 def _one_sided_alpha(alpha: float) -> float:
     """Validate the one-sided level of the noninferiority test.
 
@@ -149,6 +154,7 @@ def _one_sided_alpha(alpha: float) -> float:
 # ------------------------------------------------- constrained estimates
 
 
+@_source("REF-ANDERSON-2022-FM", where="Section 5", relation="background")
 def _cubic_real_roots(a: float, b: float, c: float, d: float) -> list[float]:
     """Return the real roots of ``a x^3 + b x^2 + c x + d`` with ``a > 0``.
 
@@ -206,6 +212,7 @@ def _cubic_real_roots(a: float, b: float, c: float, d: float) -> list[float]:
     return polished
 
 
+@_source("REF-LAKKIS-LAKKIS-2022", where=None, relation="background")
 def _xlogy(k: float, p: float) -> float:
     """Return ``k log p`` with ``0 log 0 = 0`` and ``k log 0 = -inf``.
 
@@ -227,6 +234,8 @@ def _xlogy(k: float, p: float) -> float:
     return k * math.log(p)
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equations 1-13", relation="background")
 def _loglik(x1: int, n1: int, x2: int, n2: int, p1: float, p2: float) -> float:
     """Return the two-binomial log-likelihood up to a constant.
 
@@ -254,6 +263,12 @@ def _loglik(x1: int, n1: int, x2: int, n2: int, p1: float, p2: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Equations 5-12, pages 3-7",
+    relation="background",
+)
 def _corner_candidates(
     x1: int, n1: int, x2: int, n2: int, s0: float
 ) -> list[tuple[float, float]]:
@@ -308,6 +323,8 @@ def _corner_candidates(
     return []
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equations 1-13", relation="background")
 def _concave_maximizer(x1: int, n1: int, x2: int, n2: int, s0: float) -> float:
     """Maximize the constrained log-likelihood by bisection on its slope.
 
@@ -370,6 +387,8 @@ def _concave_maximizer(x1: int, n1: int, x2: int, n2: int, s0: float) -> float:
     return 0.5 * (a + b)
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equation 4", relation="background")
 def _restricted(x1: int, n1: int, x2: int, n2: int, s0: float) -> tuple[float, float]:
     """Return the constrained maximum-likelihood proportions (unchecked).
 
@@ -425,6 +444,8 @@ def _restricted(x1: int, n1: int, x2: int, n2: int, s0: float) -> tuple[float, f
     return best
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equations 4-12", relation="background")
 def restricted_proportions(
     x1: int, n1: int, x2: int, n2: int, difference: float
 ) -> tuple[float, float]:
@@ -471,6 +492,8 @@ def restricted_proportions(
     return _restricted(x1, n1, x2, n2, s0)
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equations 1-3", relation="background")
 def _score_z(
     x1: int, n1: int, x2: int, n2: int, s0: float
 ) -> tuple[float, float, float, float]:
@@ -503,6 +526,8 @@ def _score_z(
     return num / math.sqrt(v0), v0, p1, p2
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 4", relation="background")
 def _invert_score(
     x1: int, n1: int, x2: int, n2: int, target: float, *, lower: bool
 ) -> float:
@@ -582,6 +607,9 @@ class ScoreDifferenceTest:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-INT-019")
+@_source("REF-ANDERSON-2022-FM", where="Equations 1-3", relation="background")
+@_source("REF-LAKKIS-LAKKIS-2022", where="Equations 2-4", relation="background")
 def score_difference_test(
     x_test: int,
     n_test: int,
@@ -697,6 +725,9 @@ class DifferenceInterval:
     upper: float
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source("REF-LAKKIS-LAKKIS-2022", where="Equations 16-18", relation="background")
+@_source("REF-NEWCOMBE-1998", where=None, relation="background")
 def _wilson(x: int, n: int, z: float, correct: bool) -> tuple[float, float]:
     """Return Wilson score limits, optionally continuity corrected.
 
@@ -760,6 +791,13 @@ def _wilson(x: int, n: int, z: float, correct: bool) -> tuple[float, float]:
     return lower, upper
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 14-20, Table 4",
+    relation="background",
+)
+@_source("REF-NEWCOMBE-1998", where=None, relation="background")
 def difference_interval(
     x_test: int,
     n_test: int,
@@ -889,6 +927,8 @@ class ExactScoreResult:
     asymptotic: ScoreDifferenceTest
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 5", relation="background")
 def _pmf_vector(n: int, p: float) -> list[float]:
     """Return the binomial probabilities ``P(K = k)`` for ``k = 0..n``.
 
@@ -917,6 +957,8 @@ def _pmf_vector(n: int, p: float) -> list[float]:
     ]
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 2", relation="background")
 def _z_grid(nt: int, nc: int, s0: float) -> list[list[float]]:
     """Return the score statistic at every table for a null difference.
 
@@ -937,6 +979,12 @@ def _z_grid(nt: int, nc: int, s0: float) -> list[list[float]]:
     ]
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 7, 12 and 13",
+    relation="background",
+)
 def _runs(
     grid: list[list[float]], z_obs: float, *, greater: bool
 ) -> list[list[tuple[int, int]]]:
@@ -974,6 +1022,12 @@ def _runs(
     return out
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 5, 7, 12, 13",
+    relation="background",
+)
 def _region_probability(
     runs: list[list[tuple[int, int]]],
     nt: int,
@@ -1013,6 +1067,12 @@ def _region_probability(
     return min(max(total, 0.0), 1.0)
 
 
+@_equation("EQ-MEAS-INT-020")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 5, 7, 12, 13; Section 3",
+    relation="background",
+)
 def exact_likelihood_score_test(
     x_test: int,
     n_test: int,

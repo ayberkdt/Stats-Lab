@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
 from uncertis.core.validation import (
@@ -58,6 +60,8 @@ class ControlVariateResult:
     raw_variance: float
     adjusted_variance: float
 
+    @_equation("EQ-MC-CONTROL-001")
+    @_source("REF-OWEN-2013", where="Chapter 8", relation="background")
     def __post_init__(self) -> None:
         """Validate the nested estimate and variance diagnostics.
 
@@ -111,6 +115,8 @@ class StratifiedEstimate:
     allocations: tuple[int, ...]
     evaluations: int
 
+    @_equation("EQ-MC-STRAT-001")
+    @_source("REF-OWEN-2013", where="Chapter 8", relation="background")
     def __post_init__(self) -> None:
         """Validate the stratified-design result invariants.
 
@@ -194,6 +200,8 @@ class ImportanceSamplingResult:
     effective_sample_size: float
     max_normalized_weight: float
 
+    @_equation("EQ-MC-ESS-001")
+    @_source("REF-OWEN-2013", where="Chapter 9", relation="background")
     def __post_init__(self) -> None:
         """Validate the estimate and weight diagnostics.
 
@@ -221,6 +229,8 @@ class ImportanceSamplingResult:
         object.__setattr__(self, "max_normalized_weight", max_weight)
 
     @property
+    @_equation("EQ-MC-SE-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def standard_error(self) -> float:
         """Return the weighted-contribution Monte Carlo standard error.
 
@@ -231,6 +241,7 @@ class ImportanceSamplingResult:
         return self.estimate.standard_error
 
     @property
+    @_source("REF-OWEN-2013", where="Chapter 9", relation="background")
     def evaluations(self) -> int:
         """Return the number of weighted integrand evaluations.
 
@@ -264,6 +275,8 @@ class EfficiencyComparison:
     candidate_variance_cost: float
     efficiency_gain: float
 
+    @_equation("EQ-MC-EFF-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def __post_init__(self) -> None:
         """Validate comparison labels and non-negative cost scores.
 
@@ -301,6 +314,14 @@ class EfficiencyComparison:
         object.__setattr__(self, "efficiency_gain", gain)
 
 
+@_equation("EQ-MC-ANTI-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.2, pp. 5-8",
+    review="equation_read",
+    relation="background",
+    note="Gives the uniform pair U and 1 minus U and the paired-mean variance.",
+)
 def estimate_antithetic_uniform(
     function: Callable[[float], float],
     *,
@@ -358,6 +379,18 @@ def estimate_antithetic_uniform(
     )
 
 
+@_equation("EQ-MC-CONTROL-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.9, Eq. (8.29)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the sample mean adjusted by a centered control of known "
+        "expectation."
+    ),
+)
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 4", relation="background")
 def estimate_control_variate(
     values: Iterable[object],
     controls: Iterable[object],
@@ -423,6 +456,18 @@ def estimate_control_variate(
     )
 
 
+@_equation("EQ-MC-COND-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.7, Eq. (8.24)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Averages evaluations of a conditional expectation by iterated "
+        "expectation. The earlier candidate Section 8.1 is an overview."
+    ),
+)
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 4", relation="background")
 def estimate_conditional_expectation(
     conditional_expectations: Iterable[object],
     *,
@@ -455,6 +500,17 @@ def estimate_conditional_expectation(
     return estimate_mean(conditional_expectations, confidence=confidence)
 
 
+@_equation("EQ-MC-STRAT-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.4, Eqs. (8.6)-(8.8)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the weighted stratum means and variance for independent sampling "
+        "across strata."
+    ),
+)
 def estimate_stratified_uniform(
     function: Callable[[float], float],
     allocations: Sequence[int],
@@ -550,6 +606,19 @@ def estimate_stratified_uniform(
     )
 
 
+@_equation("EQ-MC-ESS-001")
+@_equation("EQ-MC-IS-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eq. (9.3) and Theorem 9.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the ordinary importance weighted sample mean, its support "
+        "condition and its variance."
+    ),
+)
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def estimate_importance_sampling(
     integrand: Callable[[float], float],
     target_density: Callable[[float], float],
@@ -631,6 +700,17 @@ def estimate_importance_sampling(
     )
 
 
+@_equation("EQ-MC-NEYMAN-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.4, Eq. (8.17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Neyman allocation in continuous sample counts. Lower bounds "
+        "and integer rounding are local."
+    ),
+)
 def allocate_stratified_budget(
     stratum_standard_deviations: Iterable[object],
     total_samples: int,
@@ -695,6 +775,17 @@ def allocate_stratified_budget(
     return tuple(checked_minimum + extra for extra in floors)
 
 
+@_equation("EQ-MC-EFF-001")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 8.1, Eq. (8.1)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives efficiency proportional to inverse variance times cost, the "
+        "ratio underlying the comparison."
+    ),
+)
 def compare_efficiency(
     baseline: CostedEstimate,
     candidate: CostedEstimate,

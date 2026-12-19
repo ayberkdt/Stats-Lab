@@ -57,6 +57,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.sequential._shared import raw_moments as _raw_moments
@@ -135,6 +137,7 @@ class BetSpec:
     convention: str = "printed"
     initial_bet: float = 1.0
 
+    @_equation("EQ-MEAS-PLAN-060")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -158,6 +161,12 @@ class BetSpec:
 # ------------------------------------------------------------ LBOW
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.4, Lemma 3",
+    relation="background",
+)
 def _lbow(mu_hat: float, var_hat: float, m: float, c: float) -> float:
     """Return the truncated LBOW bet of equation (47) from moment estimates.
 
@@ -184,6 +193,7 @@ def _lbow(mu_hat: float, var_hat: float, m: float, c: float) -> float:
     return max(-c / (1.0 - m), min(c / m, raw))
 
 
+@_equation("EQ-MEAS-PLAN-060")
 def _checked_m(m: float) -> float:
     """Return ``m`` checked to lie strictly between 0 and 1.
 
@@ -206,6 +216,7 @@ def _checked_m(m: float) -> float:
     return mean
 
 
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
     """Return the previous draws as floats in ``[0, 1]`` (possibly none).
 
@@ -226,6 +237,14 @@ def _checked_previous(previous: Sequence[float]) -> tuple[float, ...]:
     return _unit_sample(previous) if previous else ()
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.4, Eq. (47)",
+    review="equation_read",
+    relation="background",
+    note="The displayed expression is the predictable LBOW bet.",
+)
 def lbow_bet(
     previous: Sequence[float],
     m: float,
@@ -269,6 +288,14 @@ def lbow_bet(
     return _lbow(mu_hat, var_hat, mean, cap)
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.4, after Eq. (46)",
+    review="equation_read",
+    relation="background",
+    note="The passage maximizes the lower bound over a single hindsight bet.",
+)
 def lbow_hindsight_bet(observations: Sequence[float], m: float) -> float:
     """Return the hindsight bet ``lambda^L`` printed after equation (46).
 
@@ -298,6 +325,17 @@ def lbow_hindsight_bet(observations: Sequence[float], m: float) -> float:
     return 0.0 if denom == 0.0 else s / denom
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.4, Eqs. (45)-(46)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the two wealth lower bounds used according to the sign of the "
+        "centered sum."
+    ),
+)
 def lbow_log_lower_bound(bet: float, observations: Sequence[float], m: float) -> float:
     """Return the lower bound (45) or (46) on ``log prod (1 + lambda (X - m))``.
 
@@ -338,6 +376,12 @@ def lbow_log_lower_bound(bet: float, observations: Sequence[float], m: float) ->
 # ------------------------------------------------------------ bet series
 
 
+@_equation("EQ-MEAS-PLAN-061")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.5, Algorithm 1",
+    relation="background",
+)
 def _ons_series(xs: Sequence[float], ms: Sequence[float], spec: BetSpec) -> list[float]:
     """Return the ONS-m bets ``lambda_1, ..., lambda_{k+1}`` of Algorithm 1.
 
@@ -379,6 +423,9 @@ def _ons_series(xs: Sequence[float], ms: Sequence[float], spec: BetSpec) -> list
     return out
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_equation("EQ-MEAS-PLAN-061")
+@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
 def _series_bets(
     xs: Sequence[float], ms: Sequence[float], spec: BetSpec
 ) -> list[float]:
@@ -425,6 +472,8 @@ def _series_bets(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-051")
+@_equation("EQ-MEAS-PLAN-060")
 def _moment_bet(
     spec: BetSpec,
     mus: Sequence[float],
@@ -470,6 +519,8 @@ def _moment_bet(
 # ------------------------------------------------------------ trajectories
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-064")
 def _trajectory(
     x: tuple[float, ...], m: float, n_pop: int | None
 ) -> tuple[list[float], list[int]]:
@@ -509,6 +560,7 @@ def _trajectory(
     return ms, kinds
 
 
+@_equation("EQ-MEAS-PLAN-064")
 def _log_factor(lam: float, v: float, m: float) -> float:
     """Return ``log(1 + lam (v - m))``, minus infinity at a zero factor.
 
@@ -529,6 +581,8 @@ def _log_factor(lam: float, v: float, m: float) -> float:
     return math.log(factor) if factor > 0.0 else _LOG_ZERO
 
 
+@_equation("EQ-MEAS-PLAN-050")
+@_equation("EQ-MEAS-PLAN-064")
 def _paths(
     x: tuple[float, ...],
     ms: Sequence[float],
@@ -565,6 +619,7 @@ def _paths(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _log_mix(
     paths: Sequence[Sequence[float]], log_weights: Sequence[float]
 ) -> list[float]:
@@ -598,6 +653,7 @@ def _log_mix(
 # ------------------------------------------------------------ single bets
 
 
+@_equation("EQ-MEAS-PLAN-064")
 def _setup(
     observations: Sequence[float], population_size: int | None
 ) -> tuple[tuple[float, ...], int | None]:
@@ -623,6 +679,19 @@ def _setup(
     return x, _population_size(population_size, len(x))
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_equation("EQ-MEAS-PLAN-061")
+@_equation("EQ-MEAS-PLAN-064")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendices B.1-B.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The supported bet rules use the plug-in, GRAPA, aGRAPA and LBOW "
+        "strategies in those passages."
+    ),
+)
 def appendix_b_bets(
     observations: Sequence[float],
     m: float,
@@ -659,6 +728,19 @@ def appendix_b_bets(
     return tuple(0.0 if k != 0 else lam for lam, k in zip(bets, kinds, strict=True))
 
 
+@_equation("EQ-MEAS-PLAN-060")
+@_equation("EQ-MEAS-PLAN-061")
+@_equation("EQ-MEAS-PLAN-064")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 4.1 and Appendices B.1-B.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Combines published predictable bet rules with the product capital "
+        "update."
+    ),
+)
 def appendix_b_log_capital(
     observations: Sequence[float],
     m: float,
@@ -696,6 +778,7 @@ def appendix_b_log_capital(
     return tuple(_single_path(x, _candidate_mean(m), n_pop, rule))
 
 
+@_equation("EQ-MEAS-PLAN-064")
 def _single_path(
     x: tuple[float, ...], m: float, n_pop: int | None, spec: BetSpec
 ) -> list[float]:
@@ -722,6 +805,7 @@ def _single_path(
 # ------------------------------------------------------------ Kelly mixtures
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _mixture_specs(specs: Sequence[BetSpec]) -> tuple[BetSpec, ...]:
     """Return the bet specifications of a mixture, at least one.
 
@@ -744,6 +828,7 @@ def _mixture_specs(specs: Sequence[BetSpec]) -> tuple[BetSpec, ...]:
     return out
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _dkelly_path(
     x: tuple[float, ...],
     m: float,
@@ -771,6 +856,17 @@ def _dkelly_path(
     return _log_mix(paths, [-math.log(len(paths))] * len(paths))
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.6, Diversified Kelly betting",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Diversifies by arithmetic averaging of separately funded strategy "
+        "capitals."
+    ),
+)
 def dkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -805,6 +901,7 @@ def dkelly_log_capital(
     return tuple(_dkelly_path(x, _candidate_mean(m), n_pop, rules))
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _points(value: int, minimum: int) -> int:
     """Return the number of Kelly grid points checked against its bounds.
 
@@ -828,6 +925,7 @@ def _points(value: int, minimum: int) -> int:
     return g
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _gkelly_series(
     ms: Sequence[float], kinds: Sequence[int], g: int
 ) -> list[list[float]]:
@@ -861,6 +959,7 @@ def _gkelly_series(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _gkelly_path(
     x: tuple[float, ...], m: float, n_pop: int | None, g: int
 ) -> list[float]:
@@ -884,6 +983,14 @@ def _gkelly_path(
     return _log_mix(paths, [-math.log(g)] * g)
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.6, Grid Kelly betting",
+    review="equation_read",
+    relation="background",
+    note="The fixed grid of bets supplies the wealth paths averaged by gKelly.",
+)
 def gkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -920,6 +1027,7 @@ def gkelly_log_capital(
     return tuple(_gkelly_path(x, _candidate_mean(m), n_pop, g))
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _hgkelly_path(
     x: tuple[float, ...], m: float, n_pop: int | None, g: int, theta: float
 ) -> list[float]:
@@ -963,6 +1071,14 @@ def _hgkelly_path(
     return _log_mix(_paths(x, ms, kinds, series), log_w)
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.6, Hedged gKelly",
+    review="equation_read",
+    relation="background",
+    note="Separate positive and negative grids are combined through the hedge.",
+)
 def hgkelly_log_capital(
     observations: Sequence[float],
     m: float,
@@ -1004,6 +1120,7 @@ def hgkelly_log_capital(
     return tuple(_hgkelly_path(x, _candidate_mean(m), n_pop, g, split))
 
 
+@_equation("EQ-MEAS-PLAN-062")
 def _theta(value: float, *, closed: bool) -> float:
     """Return the capital split checked against its range.
 
@@ -1063,6 +1180,12 @@ class ConBoRun:
     log_capital: tuple[tuple[float, ...], ...]
 
 
+@_equation("EQ-MEAS-PLAN-063")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="Appendix B.7, Algorithm 2, Corollaries 1 and 2",
+    relation="background",
+)
 def _boundary_bet(
     prefix: tuple[float, ...],
     sums: Sequence[float],
@@ -1104,6 +1227,7 @@ def _boundary_bet(
     return _series_bets(prefix, ms, spec)[-1]
 
 
+@_equation("EQ-MEAS-PLAN-063")
 def _hull(values: Sequence[float], grid: int, threshold: float) -> tuple[float, float]:
     """Return the widened grid hull of the candidates below a threshold.
 
@@ -1128,6 +1252,17 @@ def _hull(values: Sequence[float], grid: int, threshold: float) -> tuple[float, 
     return max(0.0, (a - 1) / grid), min(1.0, (b + 1) / grid)
 
 
+@_equation("EQ-MEAS-PLAN-063")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.7, Algorithm 2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The algorithm updates positive and negative boundary-based wealth "
+        "paths."
+    ),
+)
 def conbo_log_capital(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1244,6 +1379,14 @@ def conbo_log_capital(
     )
 
 
+@_equation("EQ-MEAS-PLAN-063")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Appendix B.7, Corollaries 1-2",
+    review="equation_read",
+    relation="background",
+    note="Covers ConBo confidence sequences with and without replacement.",
+)
 def conbo_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1308,6 +1451,18 @@ def conbo_confidence_sequence(
 # ------------------------------------------------------------ inversion
 
 
+@_equation("EQ-MEAS-PLAN-062")
+@_equation("EQ-MEAS-PLAN-064")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv v7, Section 2.2 and Appendices B.1-B.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Bet strategies are used with inversion of the capital threshold to "
+        "generate a sequence."
+    ),
+)
 def appendix_b_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,

@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
 
@@ -42,6 +44,11 @@ class DiscreteIllPosedProblem:
     singular_values: Vector | None
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_size(size: int) -> int:
     """Validate a discretization size of at least two points.
 
@@ -67,6 +74,7 @@ def _require_size(size: int) -> int:
     return size
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _apply(matrix: Matrix, vector: Vector) -> Vector:
     """Return ``A x`` with correctly rounded row sums.
 
@@ -86,6 +94,17 @@ def _apply(matrix: Matrix, vector: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INV-REG-PROB-001")
+@_source(
+    "REF-HANSEN-2008",
+    where="Section 2.1, Eq. (2.2); Section 2.3.1, Eq. (2.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the discrete ill-posed matrix and SVD framing. The heat entry "
+        "is a different Volterra problem from the implemented semigroup."
+    ),
+)
 def backward_heat_problem(
     size: int = 32, *, time: float = 0.005
 ) -> DiscreteIllPosedProblem:
@@ -158,6 +177,17 @@ def backward_heat_problem(
     )
 
 
+@_equation("EQ-INV-REG-PROB-002")
+@_source(
+    "REF-HANSEN-2008",
+    where="Chapter 4, entry deriv2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the piecewise Green function and the benchmark's reference "
+        "solutions on the unit interval."
+    ),
+)
 def second_derivative_problem(size: int = 32) -> DiscreteIllPosedProblem:
     """Return the ``deriv2`` integral equation discretized by the midpoint rule.
 

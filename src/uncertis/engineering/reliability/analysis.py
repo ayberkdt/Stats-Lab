@@ -8,6 +8,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -41,6 +43,8 @@ class LimitState:
     name: str
     dimension: int | None = None
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the callable, label, and optional dimension.
 
@@ -66,6 +70,8 @@ class LimitState:
                 raise ValueError("dimension must be positive")
             object.__setattr__(self, "dimension", dimension)
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def evaluate(self, sample: Sequence[object]) -> float:
         """Evaluate the limit state at one validated finite vector.
 
@@ -95,6 +101,8 @@ class LimitState:
             raise ValueError("sample dimension does not match the limit state")
         return require_finite_real(self.function(vector), name="limit-state value")
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def failed(self, sample: Sequence[object]) -> bool:
         """Return whether one sample lies in the closed failure domain.
 
@@ -129,6 +137,8 @@ class DirectReliabilityResult:
     reliability: float
     limit_state_name: str
 
+    @_equation("EQ-REL-PF-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate the probability complement and descriptive label.
 
@@ -154,6 +164,8 @@ class DirectReliabilityResult:
         object.__setattr__(self, "reliability", reliability)
 
     @property
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-WILSON-1927", where=None, relation="background")
     def standard_error(self) -> float:
         """Return the Bernoulli plug-in standard error.
 
@@ -164,6 +176,7 @@ class DirectReliabilityResult:
         return self.failure.standard_error
 
     @property
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def evaluations(self) -> int:
         """Return the number of limit-state evaluations.
 
@@ -194,6 +207,9 @@ class WeightedFailureResult:
     weight_effective_sample_size: float
     max_normalized_weight: float
 
+    @_equation("EQ-MC-ESS-001")
+    @_equation("EQ-REL-IS-001")
+    @_source("REF-OWEN-2013", where="Chapter 9", relation="background")
     def __post_init__(self) -> None:
         """Validate event counts and importance-weight diagnostics.
 
@@ -250,6 +266,8 @@ class LinearNormalFORMResult:
     unit_normal: tuple[float, ...]
     boundary_residual: float
 
+    @_equation("EQ-REL-FORM-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate the FORM geometry and probability domain.
 
@@ -307,6 +325,8 @@ class DirectionalSamplingResult:
     directions: int
     finite_boundaries: int
 
+    @_equation("EQ-REL-DIR-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def __post_init__(self) -> None:
         """Validate directional counts and nested estimate consistency.
 
@@ -336,6 +356,8 @@ class DirectionalSamplingResult:
         object.__setattr__(self, "finite_boundaries", finite)
 
     @property
+    @_equation("EQ-REL-DIR-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def failure_probability(self) -> float:
         """Return the estimated directional failure probability.
 
@@ -346,6 +368,8 @@ class DirectionalSamplingResult:
         return self.estimate.estimate
 
     @property
+    @_equation("EQ-MC-SE-001")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
     def standard_error(self) -> float:
         """Return directional sampling standard error.
 
@@ -356,6 +380,7 @@ class DirectionalSamplingResult:
         return self.estimate.standard_error
 
     @property
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
     def evaluations(self) -> int:
         """Return charged radial-boundary evaluations.
 
@@ -366,6 +391,15 @@ class DirectionalSamplingResult:
         return self.estimate.evaluations
 
 
+@_equation("EQ-MC-PROB-001")
+@_equation("EQ-REL-PF-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def estimate_failure_probability(
     limit_state: LimitState,
     samples: Iterable[Sequence[object]],
@@ -406,6 +440,19 @@ def estimate_failure_probability(
     )
 
 
+@_equation("EQ-MC-ESS-001")
+@_equation("EQ-REL-IS-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eq. (9.3) and Theorem 9.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the ordinary importance average and support condition with the "
+        "failure indicator as integrand."
+    ),
+)
 def estimate_weighted_failure_probability(
     limit_state: LimitState,
     samples: Iterable[Sequence[object]],
@@ -465,6 +512,8 @@ def estimate_weighted_failure_probability(
     )
 
 
+@_equation("EQ-REL-FORM-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def linear_normal_form(
     intercept: float,
     coefficients: Iterable[object],
@@ -515,6 +564,8 @@ def linear_normal_form(
     )
 
 
+@_equation("EQ-REL-DIR-001")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
 def estimate_directional_failure_probability(
     radial_boundary: Callable[[tuple[float, ...]], float | None],
     *,

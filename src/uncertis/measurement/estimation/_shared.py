@@ -5,9 +5,12 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 def matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     """Validate a finite rectangular real matrix.
 
@@ -34,6 +37,7 @@ def matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     return rows
 
 
+@_equation("EQ-MEAS-FUS-007")
 def vec(values: Sequence[float], name: str) -> Vector:
     """Validate a non-empty finite vector.
 

@@ -43,6 +43,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -101,6 +103,7 @@ _TOLERANCE = 1e-12
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-007")
 def _density(z: float) -> float:
     """Return the standard normal density, zero at infinity.
 
@@ -111,6 +114,7 @@ def _density(z: float) -> float:
     return math.exp(-0.5 * z * z) / _SQRT_2PI
 
 
+@_equation("EQ-MEAS-DES-007")
 def _bin_probability(a: float, b: float) -> float:
     """Return ``Phi(b) - Phi(a)`` without cancellation in either tail.
 
@@ -157,6 +161,20 @@ class QuantizedFisherInformation:
     ratio: float
 
 
+@_equation("EQ-MEAS-DES-007")
+@_equation("EQ-MEAS-INST-001")
+@_source("REF-COVER-THOMAS-2006", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The article's information measure is an expected entropy difference. "
+        "Its discrete examples do not derive Fisher information for quantized "
+        "Gaussian location or the bin-probability derivatives."
+    ),
+)
 def quantized_gaussian_fisher_information(
     mu: float,
     sigma: float,
@@ -248,6 +266,7 @@ def quantized_gaussian_fisher_information(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-008")
 def _indices(values: Sequence[int], size: int, name: str) -> tuple[int, ...]:
     """Validate distinct parameter indices.
 
@@ -291,6 +310,9 @@ class NuisanceElimination:
     retained_fraction: float
 
 
+@_equation("EQ-MEAS-DES-008")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def schur_complement_information(
     information: Sequence[Sequence[float]],
     interest: Sequence[int],
@@ -406,6 +428,7 @@ class NuisanceInformationGain:
     nuisance_credit: float
 
 
+@_equation("EQ-MEAS-DES-009")
 def _diagonal(values: Sequence[float]) -> Matrix:
     """Return a diagonal matrix.
 
@@ -419,6 +442,29 @@ def _diagonal(values: Sequence[float]) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-DES-009")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2, p. 277",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian inference and discusses applying information to a "
+        "linear function of parameters. The physics-only partition and noise "
+        "model are local."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, Gaussian examples, pp. 99-100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides scalar and vector Gaussian log-determinant gain. The "
+        "particular joint and physics-only split under shared nuisance modes is "
+        "a specialization."
+    ),
+)
 def nuisance_information_gain(
     theta_jacobian: Sequence[Sequence[float]],
     nuisance_jacobian: Sequence[Sequence[float]],
@@ -490,6 +536,17 @@ def nuisance_information_gain(
     )
 
 
+@_equation("EQ-MEAS-DES-009")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, multivariate Gaussian example, p. 100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the normal log-determinant gain. Combining the physics parameter "
+        "and offset as the target and collapsing repeated readings is local."
+    ),
+)
 def shared_offset_joint_information_gain(
     prior_variance: float,
     noise_variance: float,
@@ -601,6 +658,7 @@ class BudgetedExchangeResult:
     converged: bool
 
 
+@_equation("EQ-MEAS-DES-010")
 def _log_det_or_floor(matrix: Matrix) -> float:
     """Return ``log det`` of an SPD matrix, or minus infinity.
 
@@ -614,6 +672,10 @@ def _log_det_or_floor(matrix: Matrix) -> float:
         return -math.inf
 
 
+@_equation("EQ-MEAS-DES-003")
+@_equation("EQ-MEAS-DES-010")
+@_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_source("REF-FEDOROV-1972", where=None, relation="background")
 def budgeted_exchange_design(
     problem: MeasurementAwareDesignProblem,
     costs: Sequence[float],
@@ -813,6 +875,7 @@ class SequentialChoice:
     gains: tuple[float, ...]
 
 
+@_equation("EQ-MEAS-DES-011")
 def _prior(
     problem: MeasurementAwareDesignProblem,
     mean: Sequence[float] | None,
@@ -834,6 +897,28 @@ def _prior(
     return vec, cov
 
 
+@_equation("EQ-MEAS-DES-011")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3); Section 5.5, p. 290",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives information utility and sequential design context. The reading "
+        "types and one-step acquisition procedure are local."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Sections 4 and 6, Theorem 2 and pp. 99-100 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Provides conditional information additivity and choosing by maximal "
+        "expected gain. The budget, costs, candidate reading types and one-step "
+        "rule are local."
+    ),
+)
 def next_measurement_choice(
     problem: MeasurementAwareDesignProblem,
     posterior_covariance: Sequence[Sequence[float]],
@@ -889,6 +974,18 @@ def next_measurement_choice(
     )
 
 
+@_equation("EQ-MEAS-DES-011")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, p. 102 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Derives the posterior mean and variance for repeated scalar normal "
+        "readings. The vector, arbitrary design-row rank-one update is not "
+        "derived there."
+    ),
+)
 def linear_gaussian_posterior_update(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -994,6 +1091,29 @@ class SequentialRun:
     seed: int
 
 
+@_equation("EQ-MEAS-DES-011")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Sections 2.1-2.2 and 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives Gaussian updating and the distinction between fixed and "
+        "sequential design. The simulation and metrology stopping choices are "
+        "local."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 4, Theorem 2; Section 6, pp. 100-102 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sequential gain and examples of Gaussian updating. The "
+        "closed-loop simulation with a cost budget and two different "
+        "observation protocols is local."
+    ),
+)
 def simulate_sequential_design(
     problem: MeasurementAwareDesignProblem,
     prior_mean: Sequence[float],

@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_complex,
     require_finite_real,
@@ -52,6 +54,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
     _values: Mapping[OutcomeT, ValueT] = field(repr=False)
     name: str
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def __init__(
         self,
         measure: FiniteProbabilityMeasure[OutcomeT],
@@ -106,6 +110,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         object.__setattr__(self, "name", checked_name)
 
     @classmethod
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def from_function(
         cls,
         measure: FiniteProbabilityMeasure[OutcomeT],
@@ -138,6 +144,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return cls(measure, values, name=name)
 
     @property
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def values(self) -> Mapping[OutcomeT, ValueT]:
         """Return the read-only outcome-to-value mapping.
 
@@ -151,6 +159,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return self._values
 
     @property
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def support(self) -> tuple[ValueT, ...]:
         """Return distinct positive-or-zero-mass values in encounter order.
 
@@ -178,6 +188,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return tuple(ordered)
 
     @property
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def positive_support(self) -> tuple[ValueT, ...]:
         """Return mapped values having strictly positive probability mass.
 
@@ -193,6 +205,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         """
         return tuple(value for value in self.support if self.pmf(value) > 0.0)
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def value_at(self, outcome: OutcomeT) -> ValueT:
         """Return the mapped value at one sample-space outcome.
 
@@ -220,6 +234,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         except KeyError as error:
             raise ValueError("outcome must belong to the sample space") from error
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def preimage(self, value: ValueT) -> FiniteEvent[OutcomeT]:
         """Return the event on which the random variable equals ``value``.
 
@@ -243,6 +259,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         )
         return self.measure.space.event(members)
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def event_where(self, predicate: Callable[[ValueT], bool]) -> FiniteEvent[OutcomeT]:
         """Return the event where a value predicate is true.
 
@@ -268,6 +286,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
                 members.append(outcome)
         return self.measure.space.event(members)
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def pmf(self, value: ValueT) -> float:
         """Return the induced probability mass at ``value``.
 
@@ -286,6 +306,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         """
         return self.measure.probability(self.preimage(value))
 
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def log_pmf(self, value: ValueT) -> float:
         """Return natural log mass of an induced support value.
 
@@ -306,6 +328,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return -math.inf if mass == 0.0 else math.log(mass)
 
     @property
+    @_equation("EQ-RV-001")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def distribution(self) -> Mapping[ValueT, float]:
         """Return the read-only induced PMF over structural support values.
 
@@ -319,6 +343,7 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         masses = {value: self.pmf(value) for value in self.support}
         return MappingProxyType(masses)
 
+    @_source("REF-PYTHON-MATH", where=None, relation="background")
     def _numeric_values(self) -> Mapping[OutcomeT, float]:
         """Return validated finite real mapped values for numeric operations.
 
@@ -341,6 +366,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         }
         return MappingProxyType(checked)
 
+    @_equation("EQ-RV-003")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the CDF of a finite real-valued random variable.
 
@@ -368,6 +395,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         )
         return self.measure.probability(selected)
 
+    @_equation("EQ-RV-002")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def transform(
         self,
         function: Callable[[ValueT], TransformedT],
@@ -403,6 +432,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return FiniteRandomVariable(self.measure, transformed, name=derived_name)
 
     @property
+    @_equation("EQ-RV-004")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def expectation(self) -> float:
         """Return the expectation of a finite real-valued random variable.
 
@@ -421,6 +452,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return math.fsum(terms)
 
     @property
+    @_equation("EQ-RV-004")
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def mean(self) -> float:
         """Return the expectation under the common law-summary name.
 
@@ -436,6 +469,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         """
         return self.expectation
 
+    @_equation("EQ-RV-005")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def raw_moment(self, order: int) -> float:
         """Return the raw moment ``E[X**order]``.
 
@@ -464,6 +499,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         )
         return math.fsum(terms)
 
+    @_equation("EQ-RV-006")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def central_moment(self, order: int) -> float:
         """Return the moment centered at the variable's expectation.
 
@@ -495,6 +532,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return math.fsum(terms)
 
     @property
+    @_equation("EQ-RV-007")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def variance(self) -> float:
         """Return ``E[(X - E[X])**2]``.
 
@@ -508,6 +547,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         return self.central_moment(2)
 
     @property
+    @_equation("EQ-RV-007")
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def standard_deviation(self) -> float:
         """Return the non-negative square root of variable variance.
 
@@ -520,6 +561,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
         """
         return math.sqrt(self.variance)
 
+    @_equation("EQ-GF-001")
+    @_source("REF-ROSS-2019", where="Section 4.7", relation="background")
     def probability_generating_function(self, z: complex) -> complex:
         """Evaluate the PGF of a non-negative integer-valued variable.
 
@@ -569,6 +612,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
             raise OverflowError("PGF result overflowed finite complex arithmetic")
         return result
 
+    @_equation("EQ-GF-002")
+    @_source("REF-ROSS-2019", where="Section 4.7", relation="background")
     def moment_generating_function(self, t: float) -> float:
         """Evaluate the MGF of a finite real-valued random variable.
 
@@ -619,6 +664,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
             raise OverflowError("MGF result overflowed finite arithmetic")
         return result
 
+    @_equation("EQ-GF-003")
+    @_source("REF-ROSS-2019", where="Section 6.5", relation="background")
     def characteristic_function(self, t: float) -> complex:
         """Evaluate the characteristic function of a finite real variable.
 
@@ -660,6 +707,8 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
             math.fsum(term.imag for term in terms),
         )
 
+    @_equation("EQ-RV-010")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def joint_with(
         self, other: FiniteRandomVariable[OutcomeT, OtherT]
     ) -> FiniteJointDistribution[OutcomeT, ValueT, OtherT]:
@@ -708,6 +757,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
     first: FiniteRandomVariable[OutcomeT, ValueT]
     second: FiniteRandomVariable[OutcomeT, OtherT]
 
+    @_equation("EQ-RV-010")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def __init__(
         self,
         first: FiniteRandomVariable[OutcomeT, ValueT],
@@ -740,6 +791,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         object.__setattr__(self, "second", second)
 
     @property
+    @_equation("EQ-RV-010")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def support(self) -> tuple[tuple[ValueT, OtherT], ...]:
         """Return distinct value pairs in source-space encounter order.
 
@@ -759,6 +812,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
                 ordered.append(pair)
         return tuple(ordered)
 
+    @_equation("EQ-RV-010")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def joint_pmf(self, first_value: ValueT, second_value: OtherT) -> float:
         """Return joint mass ``P(X=first_value, Y=second_value)``.
 
@@ -785,6 +840,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         return self.first.measure.probability(event)
 
     @property
+    @_equation("EQ-RV-010")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def distribution(self) -> Mapping[tuple[ValueT, OtherT], float]:
         """Return the read-only joint PMF over structural pair support.
 
@@ -801,6 +858,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         return MappingProxyType(masses)
 
     @property
+    @_equation("EQ-RV-011")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def first_marginal(self) -> Mapping[ValueT, float]:
         """Return the first marginal PMF obtained from the joint law.
 
@@ -821,6 +880,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         return MappingProxyType(masses)
 
     @property
+    @_equation("EQ-RV-011")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def second_marginal(self) -> Mapping[OtherT, float]:
         """Return the second marginal PMF obtained from the joint law.
 
@@ -840,6 +901,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         }
         return MappingProxyType(masses)
 
+    @_equation("EQ-RV-012")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def conditional_pmf_first_given_second(
         self, first_value: ValueT, *, given_second: OtherT
     ) -> float:
@@ -867,6 +930,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
             raise ValueError("conditional PMF requires positive conditioning mass")
         return self.joint_pmf(first_value, given_second) / denominator
 
+    @_equation("EQ-RV-013")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def are_independent(self, *, tolerance: float = 1e-12) -> bool:
         """Test random-variable independence by joint PMF factorization.
 
@@ -901,6 +966,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         return True
 
     @property
+    @_equation("EQ-RV-008")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def covariance(self) -> float:
         """Return covariance of two finite real-valued random variables.
 
@@ -928,6 +995,8 @@ class FiniteJointDistribution(Generic[OutcomeT, ValueT, OtherT]):
         return math.fsum(terms)
 
     @property
+    @_equation("EQ-RV-009")
+    @_source("REF-ROSS-2019", where="Chapter 6", relation="background")
     def correlation(self) -> float:
         """Return the Pearson correlation of two finite random variables.
 

@@ -89,6 +89,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.numerics.autodiff.forward import AutodiffUnsupportedError
@@ -189,6 +191,8 @@ class EventAdjointGradient:
     )
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-009")
 def _event_data(
     model: _Model, t: float, y: Sequence[float]
 ) -> tuple[float, float, list[float], list[float]]:
@@ -234,6 +238,8 @@ def _event_data(
     return _real_value(value, "g"), vector[0], vector[1 : 1 + n], vector[1 + n :]
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-009")
 def _cost_data(
     cost: EventCost, t: float, x: Sequence[float], theta: Sequence[float]
 ) -> tuple[float, float, list[float], list[float]]:
@@ -270,6 +276,8 @@ def _cost_data(
     return _real_value(value, "phi"), vector[0], vector[1 : 1 + n], vector[1 + n :]
 
 
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-009")
 def _linear_cost(lam: list[float], seed: list[float]) -> StateCost:
     """Return the terminal cost ``psi(x, theta) = lam . x + seed . theta``.
 
@@ -307,6 +315,29 @@ quantity differentiated at the event and its partial derivatives with respect
 to the event time, the event state and the parameters, all independent."""
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-NUM-ODE-001")
+@_equation("EQ-NUM-ODE-002")
+@_equation("EQ-NUM-ODE-005")
+@_equation("EQ-NUM-ODE-006")
+@_equation("EQ-NUM-ODE-007")
+@_equation("EQ-NUM-ODE-008")
+@_equation("EQ-NUM-ODE-009")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives reverse propagation through differentiable operations. The event "
+        "time, transversality and event interpolation require separate sources."
+    ),
+)
+@_source(
+    "REF-HAIRER-NORSETT-WANNER-1993",
+    where="Sections II.1 and II.6",
+    relation="background",
+)
 def rk4_event_adjoint_gradient(
     rhs: ParametricRhs,
     event: ParametricEvent,
@@ -433,6 +464,7 @@ def rk4_event_adjoint_gradient(
     )
 
 
+@_equation("EQ-NUM-ODE-009")
 def _run_event_adjoint(
     rhs: ParametricRhs,
     event: ParametricEvent,

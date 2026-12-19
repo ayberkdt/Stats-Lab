@@ -53,6 +53,7 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -101,6 +102,7 @@ class _Prior:
     df: float
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def _prior(mean: float, scale: float, weight: float, df: float) -> _Prior:
     """Validate and bundle the prior of the predictable estimate.
 
@@ -128,6 +130,7 @@ def _prior(mean: float, scale: float, weight: float, df: float) -> _Prior:
     )
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def _readings(observations: Sequence[float]) -> list[float]:
     """Return the readings as floats, rejecting an empty or non-finite input.
 
@@ -150,6 +153,7 @@ def _readings(observations: Sequence[float]) -> list[float]:
     return values
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def _centred_estimates(
     values: Sequence[float], prior: _Prior
 ) -> list[tuple[float, float]]:
@@ -200,6 +204,7 @@ def _centred_estimates(
     return out
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def _estimates(values: Sequence[float], prior: _Prior) -> list[tuple[float, float]]:
     """Return ``(m_{i-1}, s2_{i-1})`` before each reading.
 
@@ -220,6 +225,7 @@ def _estimates(values: Sequence[float], prior: _Prior) -> list[tuple[float, floa
     return [(prior.mean + shift, s2) for shift, s2 in _centred_estimates(values, prior)]
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def predictable_normal_estimates(
     observations: Sequence[float],
     *,
@@ -257,6 +263,7 @@ def predictable_normal_estimates(
     return tuple(_estimates(values, prior))
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def _log_numerators(values: Sequence[float], prior: _Prior) -> list[float]:
     """Return ``A_n``, the log of the predictable plug-in likelihood.
 
@@ -290,6 +297,7 @@ def _log_numerators(values: Sequence[float], prior: _Prior) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def universal_t_log_numerator(
     observations: Sequence[float],
     *,
@@ -325,6 +333,7 @@ def universal_t_log_numerator(
     return tuple(_log_numerators(values, prior))
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def universal_t_log_e_process(
     observations: Sequence[float],
     mu0: float = 0.0,
@@ -411,6 +420,7 @@ class UniversalTProcess:
     anytime_p_value: float
 
     @property
+    @_equation("EQ-MEAS-PLAN-082")
     def rejects(self) -> bool:
         """Return whether the null was rejected at some ``n``.
 
@@ -424,6 +434,7 @@ class UniversalTProcess:
         return self.stop_index is not None
 
 
+@_equation("EQ-MEAS-PLAN-082")
 def universal_t_e_process(
     observations: Sequence[float],
     *,
@@ -476,6 +487,7 @@ def universal_t_e_process(
     return UniversalTProcess(float(null_mean), level, logs, stop, p_value)
 
 
+@_equation("EQ-MEAS-PLAN-083")
 def universal_t_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -611,6 +623,7 @@ class UniversalTStudy:
     t_mean_width: float
 
 
+@_equation("EQ-MEAS-PLAN-084")
 def _mean_or_nan(values: Sequence[float]) -> float:
     """Return the mean of ``values`` or ``nan`` when empty.
 
@@ -627,6 +640,9 @@ def _mean_or_nan(values: Sequence[float]) -> float:
     return math.fsum(values) / len(values) if values else math.nan
 
 
+@_equation("EQ-MEAS-PLAN-082")
+@_equation("EQ-MEAS-PLAN-083")
+@_equation("EQ-MEAS-PLAN-084")
 def simulate_universal_t_study(
     true_mean: float,
     null_mean: float,

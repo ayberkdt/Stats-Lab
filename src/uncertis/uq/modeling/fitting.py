@@ -28,6 +28,8 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Literal, cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Matrix, cholesky, symmetric_eigen
@@ -112,6 +114,7 @@ class JointInputFit:
     copula: GaussianCopulaFit
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def names(self) -> tuple[str, ...]:
         """Return column names in model order.
 
@@ -122,6 +125,9 @@ class JointInputFit:
         return self.joint_input.names
 
 
+@_equation("EQ-MOD-COPULA-FIT-001")
+@_source("REF-KRUSKAL-1958", where=None, relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
 def spearman_to_latent_correlation(spearman: float) -> float:
     """Map a Spearman correlation to the Gaussian-copula latent correlation.
 
@@ -154,6 +160,9 @@ def spearman_to_latent_correlation(spearman: float) -> float:
     return max(-1.0, min(1.0, 2.0 * math.sin(math.pi * value / 6.0)))
 
 
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
 def normal_scores(values: Iterable[object]) -> tuple[float, ...]:
     """Return van der Waerden normal scores ``Phi^-1(rank_i / (n + 1))``.
 
@@ -185,6 +194,8 @@ def normal_scores(values: Iterable[object]) -> tuple[float, ...]:
     return tuple(standard_normal_quantile(rank / scale) for rank in ranks(sample))
 
 
+@_equation("EQ-STAT-007")
+@_source("REF-NIST-EDA", where="Section 1.3.5", relation="background")
 def _pearson(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Pearson correlation of two equally long sequences.
 
@@ -208,6 +219,8 @@ def _pearson(first: Sequence[float], second: Sequence[float]) -> float:
     return max(-1.0, min(1.0, sab / math.sqrt(saa * sbb)))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
 def _repair_correlation(matrix: Matrix) -> tuple[Matrix, bool]:
     """Return a positive-definite unit-diagonal version of a correlation matrix.
 
@@ -250,6 +263,11 @@ def _repair_correlation(matrix: Matrix) -> tuple[Matrix, bool]:
     return repaired, True
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _columns(
     data: Mapping[str, Iterable[object]],
 ) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...]]:
@@ -281,6 +299,12 @@ def _columns(
     return names, columns
 
 
+@_equation("EQ-MOD-COPULA-FIT-001")
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source("REF-KRUSKAL-1958", where=None, relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
 def fit_gaussian_copula(
     data: Mapping[str, Iterable[object]],
     *,
@@ -360,6 +384,14 @@ def fit_gaussian_copula(
     )
 
 
+@_equation("EQ-INF-IC-001")
+@_equation("EQ-INF-MLE-GEN-001")
+@_equation("EQ-MOD-COPULA-001")
+@_equation("EQ-MOD-COPULA-FIT-001")
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def fit_joint_input(
     data: Mapping[str, Iterable[object]],
     *,
@@ -469,6 +501,9 @@ _COPULA_METHODS = ("kendall", "pseudo-likelihood")
 _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
 
 
+@_equation("EQ-MOD-COPULA-FIT-003")
+@_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
+@_source("REF-KENDALL-1938", where=None, relation="background")
 def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
     """Return Kendall's tau-b of two paired samples.
 
@@ -528,6 +563,9 @@ def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
     return max(-1.0, min(1.0, (concordant - discordant) / denominator))
 
 
+@_equation("EQ-MOD-COPULA-FIT-005")
+@_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
 def kendall_to_latent_correlation(tau: float) -> float:
     """Map Kendall's tau to the latent correlation of an elliptical copula.
 
@@ -559,6 +597,9 @@ def kendall_to_latent_correlation(tau: float) -> float:
     return max(-1.0, min(1.0, math.sin(math.pi * value / 2.0)))
 
 
+@_equation("EQ-MOD-COPULA-FIT-002")
+@_equation("EQ-STAT-RANK-001")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 def pseudo_observations(
     data: Mapping[str, Iterable[object]],
 ) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...]]:
@@ -624,6 +665,7 @@ class CopulaFit:
     at_boundary: bool
 
 
+@_source("REF-KENDALL-1938", where=None, relation="background")
 def _kendall_matrix(columns: tuple[tuple[float, ...], ...]) -> Matrix:
     """Return the pairwise sample Kendall's tau matrix.
 
@@ -639,6 +681,7 @@ def _kendall_matrix(columns: tuple[tuple[float, ...], ...]) -> Matrix:
     return tuple(tuple(row) for row in matrix)
 
 
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 def _mean_off_diagonal(matrix: Matrix) -> float:
     """Return the average off-diagonal entry.
 
@@ -651,6 +694,10 @@ def _mean_off_diagonal(matrix: Matrix) -> float:
     return math.fsum(values) / len(values)
 
 
+@_equation("EQ-MOD-COP-FRANK-001")
+@_equation("EQ-MOD-COPULA-FIT-004")
+@_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
+@_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
 def archimedean_theta_from_tau(family: str, tau: float, dimension: int = 2) -> float:
     """Invert Kendall's tau for a one-parameter Archimedean family.
 
@@ -704,6 +751,7 @@ def archimedean_theta_from_tau(family: str, tau: float, dimension: int = 2) -> f
     raise ValueError("family must be 'clayton', 'gumbel', or 'frank'")
 
 
+@_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
 def _build_copula(
     family: str, parameter: float, dimension: int, extra: Matrix | None
 ) -> Copula:
@@ -723,6 +771,8 @@ def _build_copula(
     return StudentTCopula(extra, parameter)
 
 
+@_equation("EQ-MOD-COPULA-FIT-006")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 def _log_pseudo_likelihood(copula: Copula, rows: Sequence[Sequence[float]]) -> float:
     """Return ``sum_i log c(u_i)``.
 
@@ -736,6 +786,9 @@ def _log_pseudo_likelihood(copula: Copula, rows: Sequence[Sequence[float]]) -> f
     return math.fsum(copula.log_density(row) for row in rows)
 
 
+@_equation("EQ-MOD-COPULA-FIT-006")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
+@_source("REF-KIEFER-1953", where=None, relation="background")
 def _golden_maximize(
     function: Callable[[float], float], low: float, high: float, points: int = 41
 ) -> tuple[float, bool]:
@@ -794,6 +847,13 @@ def _golden_maximize(
     return 0.5 * (a + b), at_boundary
 
 
+@_equation("EQ-MOD-COPULA-FIT-003")
+@_equation("EQ-MOD-COPULA-FIT-004")
+@_equation("EQ-MOD-COPULA-FIT-005")
+@_equation("EQ-MOD-COPULA-FIT-006")
+@_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
+@_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
+@_source("REF-JOE-2014", where=None, relation="background")
 def fit_copula(
     data: Mapping[str, Iterable[object]],
     family: CopulaFamily,

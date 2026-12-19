@@ -20,6 +20,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.descriptive import quantile
 from uncertis.stats.distributions import StudentT
@@ -104,6 +106,7 @@ class ModelSobolResult:
     estimator: str = "saltelli2010"
 
     @property
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def evaluations(self) -> int:
         """Return the number of forward-model evaluations.
 
@@ -113,6 +116,9 @@ class ModelSobolResult:
         """
         return self.result.evaluations
 
+    @_equation("EQ-SENS-FIRST-001")
+    @_equation("EQ-SENS-TOTAL-001")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def as_mapping(self) -> Mapping[str, tuple[float, float]]:
         """Return ``input -> (first-order, total-effect)`` point estimates.
 
@@ -129,6 +135,8 @@ class ModelSobolResult:
             }
         )
 
+    @_equation("EQ-SENS-TOTAL-001")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending total-effect order.
 
@@ -138,6 +146,8 @@ class ModelSobolResult:
         """
         return tuple(self.input_names[index] for index in self.result.ranking())
 
+    @_equation("EQ-SENS-DECISION-001")
+    @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
     def negligible(self, threshold: float = 0.01) -> tuple[str, ...]:
         """Return inputs whose total-effect upper bound is below ``threshold``.
 
@@ -183,6 +193,11 @@ class MultiQuantitySobolResult:
     results: Mapping[str, ModelSobolResult]
     evaluations: int
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __getitem__(self, quantity: str) -> ModelSobolResult:
         """Return the result of one QoI.
 
@@ -196,6 +211,11 @@ class MultiQuantitySobolResult:
         return self.results[quantity]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def quantities(self) -> tuple[str, ...]:
         """Return the analysed QoI names in order.
 
@@ -206,6 +226,21 @@ class MultiQuantitySobolResult:
         return tuple(self.results)
 
 
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+)
 def _indices(
     ya: Sequence[float],
     yb: Sequence[float],
@@ -271,6 +306,13 @@ _PickFreeze = tuple[
 ]
 
 
+@_equation("EQ-SENS-FIRST-001")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+)
 def _pick_freeze_outputs(
     model: ProbabilisticModel,
     names: Sequence[str],
@@ -320,6 +362,9 @@ def _pick_freeze_outputs(
     return ya, yb, yab
 
 
+@_equation("EQ-SENS-BOOT-001")
+@_source("REF-ARCHER-SALTELLI-SOBOL-1997", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 def _percentile_intervals(
     ya: Sequence[float],
     yb: Sequence[float],
@@ -372,6 +417,9 @@ def _percentile_intervals(
     return first_intervals, total_intervals
 
 
+@_equation("EQ-SENS-RQMC-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source("REF-OWEN-2013", where=None, relation="background")
 def _replicate_interval(values: Sequence[float], confidence: float) -> IndexInterval:
     """Return ``mean +- t_(R-1) s / sqrt(R)`` over independent replicates.
 
@@ -387,6 +435,11 @@ def _replicate_interval(values: Sequence[float], confidence: float) -> IndexInte
     return IndexInterval(center, center - half, center + half)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_settings(
     model: ProbabilisticModel,
     size: int,
@@ -453,6 +506,29 @@ def _validated_settings(
     return "replicates", count
 
 
+@_equation("EQ-SENS-BOOT-001")
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-005")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-EST-007")
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-RQMC-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives a single-output estimator applied here to each output of a "
+        "shared design. The multi-output reuse and interval logic are local."
+    ),
+)
 def sobol_analysis_all(
     model: ProbabilisticModel,
     size: int,
@@ -614,6 +690,38 @@ def sobol_analysis_all(
     return MultiQuantitySobolResult(MappingProxyType(results), evaluations)
 
 
+@_equation("EQ-SENS-ANOVA-001")
+@_equation("EQ-SENS-BOOT-001")
+@_equation("EQ-SENS-EST-001")
+@_equation("EQ-SENS-EST-002")
+@_equation("EQ-SENS-EST-003")
+@_equation("EQ-SENS-EST-004")
+@_equation("EQ-SENS-EST-005")
+@_equation("EQ-SENS-EST-006")
+@_equation("EQ-SENS-EST-007")
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-RQMC-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-ARCHER-SALTELLI-SOBOL-1997", where=None, relation="background")
+@_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
+@_source("REF-FISHER-1921", where=None, relation="background")
+@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_source("REF-R-SENSITIVITY", where=None, relation="background")
+@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the estimators used by the default first and total effect path. "
+        "Bootstrap, randomized replicates, and alternate confidence intervals "
+        "are outside these formulas."
+    ),
+)
+@_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def sobol_analysis(
     model: ProbabilisticModel,
     quantity: str,
@@ -752,6 +860,7 @@ class MorrisResult:
     evaluations: int
     mu: tuple[float, ...] = ()
 
+    @_source("REF-CAMPOLONGO-CARIBONI-SALTELLI-2007", where=None, relation="background")
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending ``mu*`` order.
 
@@ -763,6 +872,9 @@ class MorrisResult:
         return tuple(self.input_names[i] for i in order)
 
 
+@_equation("EQ-SENS-MORRIS-001")
+@_source("REF-CAMPOLONGO-CARIBONI-SALTELLI-2007", where=None, relation="background")
+@_source("REF-MORRIS-1991", where=None, relation="background")
 def morris_screening(
     model: ProbabilisticModel,
     quantity: str,

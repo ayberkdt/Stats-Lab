@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 from numbers import Real
 
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 # QUADPACK refuses relative tolerances below 50 machine epsilons when no
@@ -67,6 +68,7 @@ class IntegrationResult:
     nonzero_samples: int
 
 
+@_source("REF-PIESSENS-QUADPACK-1983", where="Chapter 4", relation="background")
 def check_tolerances(abs_tol: float, rel_tol: float) -> tuple[float, float]:
     """Validate an absolute/relative tolerance pair.
 
@@ -95,6 +97,7 @@ def check_tolerances(abs_tol: float, rel_tol: float) -> tuple[float, float]:
     return checked_abs, checked_rel
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def check_limit(value: float) -> float:
     """Validate an integration limit, which may be infinite but not NaN.
 
@@ -120,6 +123,8 @@ def check_limit(value: float) -> float:
     return limit
 
 
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def truncation_term(outer: dict[float, float], step: float) -> float:
     """Estimate the double-exponential mass cut off beyond the last nodes.
 

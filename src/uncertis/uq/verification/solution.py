@@ -23,6 +23,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -53,6 +55,8 @@ class NumericalErrorBudget:
     discretization: float = 0.0
     iterative: float = 0.0
 
+    @_equation("EQ-VV-003")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize every absolute error bound.
 
@@ -69,6 +73,8 @@ class NumericalErrorBudget:
             object.__setattr__(self, name, value)
 
     @property
+    @_equation("EQ-VV-003")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
     def total_bound(self) -> float:
         """Return the conservative sum of componentwise absolute bounds.
 
@@ -84,6 +90,8 @@ class NumericalErrorBudget:
         )
 
 
+@_equation("EQ-VV-001")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 def observed_order_of_accuracy(
     coarse: float,
     medium: float,
@@ -138,6 +146,7 @@ def observed_order_of_accuracy(
     return (math.log(coarse_difference) - math.log(fine_difference)) / math.log(ratio)
 
 
+@_equation("EQ-VV-001")
 def _refinement_differences(
     coarse: float, medium: float, fine: float
 ) -> tuple[float, float]:
@@ -164,6 +173,8 @@ def _refinement_differences(
     return abs(coarse_scaled - medium_scaled), abs(medium_scaled - fine_scaled)
 
 
+@_equation("EQ-VV-002")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 def richardson_extrapolation(
     medium: float,
     fine: float,
@@ -253,6 +264,8 @@ class ConvergenceType(StrEnum):
     DIVERGENT = "divergent"
 
 
+@_equation("EQ-VV-GCI-001")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 def representative_spacing(
     cells: float, *, dimension: int, volume: float = 1.0
 ) -> float:
@@ -289,6 +302,7 @@ def representative_spacing(
     return math.pow(size / count, 1.0 / dimension)
 
 
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 def _sorted_grids(
     spacings: Sequence[float], values: Sequence[float], *, minimum: int
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -336,6 +350,9 @@ def _sorted_grids(
     )
 
 
+@_equation("EQ-VV-GCI-006")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_source("REF-ROY-2005", where=None, relation="background")
 def _classify(ratio: float, r21: float, r32: float) -> ConvergenceType:
     """Classify a three-grid sequence from ``R = eps32 / eps21``.
 
@@ -363,6 +380,9 @@ def _classify(ratio: float, r21: float, r32: float) -> ConvergenceType:
     return ConvergenceType.DIVERGENT
 
 
+@_equation("EQ-VV-GCI-006")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_source("REF-ROY-2005", where=None, relation="background")
 def classify_convergence(
     spacings: Sequence[float], values: Sequence[float]
 ) -> ConvergenceType:
@@ -400,6 +420,8 @@ def classify_convergence(
     return _classify(eps32 / eps21, h[1] / h[0], h[2] / h[1])
 
 
+@_equation("EQ-VV-GCI-002")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 def _monotone_order_equation(
     order: float, ratio: float, r21: float, r32: float
 ) -> float:
@@ -433,6 +455,9 @@ def _monotone_order_equation(
     )
 
 
+@_equation("EQ-VV-GCI-002")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
 def _observed_order(
     ratio: float,
     r21: float,
@@ -565,6 +590,8 @@ class GridConvergenceResult:
     asymptotic_ratio: float | None
 
     @property
+    @_equation("EQ-VV-GCI-006")
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
     def oscillatory(self) -> bool:
         """Return whether the three solutions oscillate under refinement.
 
@@ -577,6 +604,9 @@ class GridConvergenceResult:
         """
         return self.convergence is ConvergenceType.OSCILLATORY
 
+    @_equation("EQ-VV-GCI-005")
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def asymptotic_ratio_at(self, order: float) -> float:
         """Return the absolute-GCI ratio ``GCI_23 / (r21^p GCI_12)`` at order ``p``.
 
@@ -612,6 +642,8 @@ class GridConvergenceResult:
         gci23 = self.safety_factor * abs(eps32) / math.expm1(reference * math.log(r32))
         return gci23 / (math.pow(r21, reference) * gci12)
 
+    @_equation("EQ-VV-GCI-005")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def in_asymptotic_range(
         self, tolerance: float = 0.1, *, order: float | None = None
     ) -> bool:
@@ -644,6 +676,14 @@ class GridConvergenceResult:
         return abs(self.asymptotic_ratio_at(order) - 1.0) <= allowed
 
 
+@_equation("EQ-VV-GCI-002")
+@_equation("EQ-VV-GCI-003")
+@_equation("EQ-VV-GCI-004")
+@_equation("EQ-VV-GCI-005")
+@_equation("EQ-VV-GCI-006")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_source("REF-ROY-2005", where=None, relation="background")
 def grid_convergence_index(
     spacings: Sequence[float],
     values: Sequence[float],
@@ -805,6 +845,7 @@ class LeastSquaresConvergence:
     uncertainty: float
 
     @property
+    @_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
     def grid_count(self) -> int:
         """Return the number of grids in the fit.
 
@@ -815,6 +856,8 @@ class LeastSquaresConvergence:
         return len(self.spacings)
 
 
+@_equation("EQ-VV-LSQ-001")
+@_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
 def _fixed_order_fit(
     ratios: Sequence[float], values: Sequence[float], order: float
 ) -> tuple[float, float, float]:
@@ -851,6 +894,10 @@ def _fixed_order_fit(
     return phi0, alpha, residual
 
 
+@_equation("EQ-VV-LSQ-001")
+@_equation("EQ-VV-LSQ-002")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
+@_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
 def least_squares_convergence(
     spacings: Sequence[float],
     values: Sequence[float],
@@ -1033,6 +1080,7 @@ class SolutionVerification:
     warnings: tuple[str, ...] = ()
     study: GridConvergenceResult | LeastSquaresConvergence | None = None
 
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def __post_init__(self) -> None:
         """Validate the statement fields.
 
@@ -1071,6 +1119,8 @@ class SolutionVerification:
         object.__setattr__(self, "warnings", tuple(str(w) for w in self.warnings))
 
     @property
+    @_equation("EQ-VV-UNUM-001")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def interval(self) -> tuple[float, float]:
         """Return ``(phi_1 - U, phi_1 + U)``.
 
@@ -1087,6 +1137,8 @@ class SolutionVerification:
         )
 
     @property
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+    @_source("REF-ROY-2005", where=None, relation="background")
     def reliable(self) -> bool:
         """Return ``True`` for a monotone study without warnings.
 
@@ -1096,6 +1148,9 @@ class SolutionVerification:
         """
         return self.convergence is ConvergenceType.MONOTONE and not self.warnings
 
+    @_equation("EQ-VV-UNUM-001")
+    @_source("REF-JCGM-100-2008", where="Sections 4.3.7 and 6.2", relation="background")
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def standard_uncertainty(
         self, distribution: NumericalErrorDistribution = "uniform"
     ) -> float:
@@ -1128,6 +1183,8 @@ class SolutionVerification:
             return self.expanded_uncertainty / _NORMAL_95
         raise ValueError("distribution must be 'uniform' or 'normal95'")
 
+    @_equation("EQ-VV-003")
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
     def error_budget(self) -> NumericalErrorBudget:
         """Return ``U`` as the discretization bound of an error budget.
 
@@ -1143,6 +1200,7 @@ class SolutionVerification:
         """
         return NumericalErrorBudget(discretization=self.expanded_uncertainty)
 
+    @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def summary(self) -> str:
         """Return a one-paragraph description of the statement.
 
@@ -1169,6 +1227,14 @@ class SolutionVerification:
         return text
 
 
+@_equation("EQ-VV-GCI-004")
+@_equation("EQ-VV-GCI-005")
+@_equation("EQ-VV-LSQ-002")
+@_equation("EQ-VV-OSC-001")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_source("REF-ECA-HOEKSTRA-2014", where=None, relation="background")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_source("REF-ROY-2005", where=None, relation="background")
 def verify_solution(
     quantity: str,
     spacings: Sequence[float],

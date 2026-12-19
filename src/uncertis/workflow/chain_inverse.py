@@ -49,6 +49,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse import NonlinearBayesProblem
 from uncertis.measurement import (
     ClipStage,
@@ -83,6 +85,7 @@ __all__ = [
 ChainBuilder = Callable[[Sequence[float]], MeasurementChain]
 
 
+@_equation("EQ-WF-CHAININV-001")
 def _check_smooth(chain: MeasurementChain) -> None:
     """Refuse a chain whose latent map is not smooth in the parameters.
 
@@ -120,6 +123,7 @@ class ChainForwardModel:
 
     """
 
+    @_equation("EQ-WF-CHAININV-001")
     def __init__(
         self,
         build: ChainBuilder,
@@ -168,6 +172,7 @@ class ChainForwardModel:
         _check_smooth(build(point))
 
     @property
+    @_equation("EQ-WF-CHAININV-001")
     def input_dimension(self) -> int:
         """Return the number of parameters.
 
@@ -181,6 +186,7 @@ class ChainForwardModel:
         return self._n
 
     @property
+    @_equation("EQ-WF-CHAININV-001")
     def output_dimension(self) -> int:
         """Return the record length.
 
@@ -193,6 +199,7 @@ class ChainForwardModel:
         """
         return len(self._q)
 
+    @_equation("EQ-WF-CHAININV-001")
     def value(self, x: Sequence[float]) -> Vector:
         """Return the latent prediction of the chain at ``theta = x``.
 
@@ -209,6 +216,7 @@ class ChainForwardModel:
         chain = self._build(tuple(x))
         return as_vector(chain.predict_latent(self._q, self._dt), name="G")
 
+    @_equation("EQ-WF-CHAININV-001")
     def _jacobian(self, x: Sequence[float]) -> tuple[Vector, ...]:
         """Return the central-difference Jacobian as rows.
 
@@ -236,6 +244,7 @@ class ChainForwardModel:
             )
         return tuple(zip(*columns, strict=True))
 
+    @_equation("EQ-WF-CHAININV-001")
     def jacobian(self, x: Sequence[float]) -> tuple[Vector, ...]:
         """Return the central-difference Jacobian ``J(x)`` as rows.
 
@@ -252,6 +261,7 @@ class ChainForwardModel:
         """
         return self._jacobian(x)
 
+    @_equation("EQ-WF-CHAININV-001")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return ``J(x) v``.
 
@@ -269,6 +279,7 @@ class ChainForwardModel:
         rows = self._jacobian(x)
         return tuple(math.fsum(a * b for a, b in zip(r, v, strict=True)) for r in rows)
 
+    @_equation("EQ-WF-CHAININV-001")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> Vector:
         """Return ``J(x)' w``.
 
@@ -290,6 +301,8 @@ class ChainForwardModel:
         )
 
 
+@_equation("EQ-MEAS-NOISE-009")
+@_equation("EQ-WF-CHAININV-001")
 def chain_noise_covariance(chain: MeasurementChain, n_values: int) -> object:
     """Return the Gaussian noise covariance factor of a chain's record.
 
@@ -355,6 +368,7 @@ class ChainInverseProblem:
     data: tuple[float, ...]
     dt: float
 
+    @_equation("EQ-WF-CHAININV-001")
     def study(
         self, *, seed: int = 0, label: str = "Measurement chain inverse study"
     ) -> InverseStudy:
@@ -373,6 +387,8 @@ class ChainInverseProblem:
         """
         return InverseStudy(self.problem, seed=seed, label=label)
 
+    @_equation("EQ-MEAS-INST-009")
+    @_equation("EQ-WF-CHAININV-001")
     def log_likelihood(self, theta: Sequence[float]) -> float:
         """Return the normalized log-likelihood of the data at ``theta``.
 
@@ -391,6 +407,8 @@ class ChainInverseProblem:
         return chain.log_likelihood(self.data, self.q, self.dt)
 
 
+@_equation("EQ-WF-CHAININV-001")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def chain_inverse_problem(
     build: ChainBuilder,
     q: Sequence[float],

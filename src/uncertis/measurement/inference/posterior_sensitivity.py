@@ -53,6 +53,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
@@ -121,6 +122,7 @@ class PosteriorSensitivity:
     direction_mean: float
     ess: float
 
+    @_equation("EQ-MEAS-FUS-080")
     def dsd(self) -> Vector:
         """Return the derivative of each marginal standard deviation.
 
@@ -136,6 +138,7 @@ class PosteriorSensitivity:
             for i in range(len(self.mean))
         )
 
+    @_equation("EQ-MEAS-FUS-080")
     def standardized_dmean(self) -> Vector:
         """Return the mean derivative in units of the posterior sd.
 
@@ -172,6 +175,7 @@ class PowerScalingSensitivity:
     likelihood: PosteriorSensitivity
 
 
+@_equation("EQ-MEAS-FUS-080")
 def _points(points: Sequence[Sequence[float]] | Sequence[float]) -> list[Vector]:
     """Return the points as vectors of one common dimension.
 
@@ -202,6 +206,7 @@ def _points(points: Sequence[Sequence[float]] | Sequence[float]) -> list[Vector]
     return out
 
 
+@_equation("EQ-MEAS-FUS-081")
 def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
     """Return normalized weights.
 
@@ -233,6 +238,7 @@ def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
     return [w / total for w in raw]
 
 
+@_equation("EQ-MEAS-FUS-080")
 def _column(values: Sequence[float], count: int, name: str) -> list[float]:
     """Return one finite value per point.
 
@@ -257,6 +263,7 @@ def _column(values: Sequence[float], count: int, name: str) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-081")
 def _moments(pts: list[Vector], w: list[float]) -> PosteriorMoments:
     """Return the weighted moments of normalized weights.
 
@@ -297,6 +304,7 @@ def _moments(pts: list[Vector], w: list[float]) -> PosteriorMoments:
     return PosteriorMoments(mean, cov, ess, mcse)
 
 
+@_equation("EQ-MEAS-FUS-081")
 def weighted_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     weights: Sequence[float] | None = None,
@@ -321,6 +329,7 @@ def weighted_moments(
     return _moments(pts, _weights(weights, len(pts)))
 
 
+@_equation("EQ-MEAS-FUS-080")
 def perturbation_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     direction: Sequence[float],
@@ -423,6 +432,8 @@ def perturbation_sensitivity(
     )
 
 
+@_equation("EQ-MEAS-FUS-019")
+@_equation("EQ-MEAS-FUS-080")
 def power_scaling_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     log_prior: Sequence[float],
@@ -460,6 +471,8 @@ def power_scaling_sensitivity(
     )
 
 
+@_equation("EQ-MEAS-FUS-080")
+@_equation("EQ-MEAS-FUS-081")
 def contamination_sensitivity(
     points: Sequence[Sequence[float]] | Sequence[float],
     ratio: Sequence[float],
@@ -494,6 +507,7 @@ def contamination_sensitivity(
     return perturbation_sensitivity(points, ratio, weights)
 
 
+@_equation("EQ-MEAS-FUS-081")
 def perturbed_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     factor: Sequence[float],
@@ -531,6 +545,8 @@ def perturbed_moments(
     return _moments(pts, _weights([a * b for a, b in zip(w, f, strict=True)], len(pts)))
 
 
+@_equation("EQ-MEAS-FUS-019")
+@_equation("EQ-MEAS-FUS-081")
 def power_scaled_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     log_prior: Sequence[float],
@@ -578,6 +594,7 @@ def power_scaled_moments(
     return perturbed_moments(points, [math.exp(e - top) for e in expo], weights)
 
 
+@_equation("EQ-MEAS-FUS-081")
 def contaminated_moments(
     points: Sequence[Sequence[float]] | Sequence[float],
     ratio: Sequence[float],
@@ -619,6 +636,7 @@ def contaminated_moments(
     return perturbed_moments(points, [1.0 - e + e * v for v in r], weights)
 
 
+@_equation("EQ-MEAS-FUS-080")
 def product_grid(
     lower: Sequence[float], upper: Sequence[float], counts: Sequence[int]
 ) -> tuple[list[Vector], list[float]]:

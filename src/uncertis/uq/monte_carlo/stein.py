@@ -35,6 +35,8 @@ from numbers import Real
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_finite_real,
@@ -107,6 +109,8 @@ class ZeroVarianceResult:
     integrand_evaluations: int
     score_evaluations: int
 
+    @_equation("EQ-MC-STEIN-002")
+    @_source("REF-OWEN-2013", where="Section 8.9", relation="background")
     def __post_init__(self) -> None:
         """Validate estimate, uncertainty, and cost invariants.
 
@@ -134,6 +138,8 @@ class ZeroVarianceResult:
         require_non_negative_finite_real(self.ridge, name="ridge")
 
     @property
+    @_equation("EQ-MC-EFF-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def evaluations(self) -> int:
         """Return the integrand evaluations charged to the estimate.
 
@@ -190,6 +196,12 @@ class ControlFunctionalResult:
     integrand_evaluations: int
     score_evaluations: int
 
+    @_equation("EQ-MC-STEIN-003")
+    @_source(
+        "REF-OATES-GIROLAMI-CHOPIN-2017",
+        where="Section 2.3",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate estimate, uncertainty, and cost invariants.
 
@@ -218,6 +230,8 @@ class ControlFunctionalResult:
             raise ValueError("one length scale and regularization per fold")
 
     @property
+    @_equation("EQ-MC-EFF-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def evaluations(self) -> int:
         """Return the integrand evaluations charged to the estimate.
 
@@ -263,6 +277,12 @@ class ControlFunctionalWeightsResult:
     integrand_evaluations: int
     score_evaluations: int
 
+    @_equation("EQ-MC-STEIN-005")
+    @_source(
+        "REF-OATES-GIROLAMI-CHOPIN-2017",
+        where="Section 2.3.4",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate weights, discrepancy, and cost invariants.
 
@@ -286,6 +306,8 @@ class ControlFunctionalWeightsResult:
         )
 
     @property
+    @_equation("EQ-MC-EFF-001")
+    @_source("REF-OWEN-2013", where="Chapter 2", relation="background")
     def evaluations(self) -> int:
         """Return the integrand evaluations charged to the estimate.
 
@@ -328,6 +350,8 @@ class KernelSteinDiscrepancy:
     sample_size: int
     score_evaluations: int
 
+    @_equation("EQ-MC-STEIN-007")
+    @_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
     def __post_init__(self) -> None:
         """Validate the discrepancy statistics and counts.
 
@@ -386,6 +410,11 @@ class _KernelFit:
     regularization: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_counts(sample_size: int, integrand: int, score: int) -> None:
     """Check that the sample size and evaluation counts are consistent.
 
@@ -412,6 +441,12 @@ def _validate_counts(sample_size: int, integrand: int, score: int) -> None:
             raise ValueError(f"{name} must not be below sample_size")
 
 
+@_equation("EQ-MC-STEIN-002")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validate_common(
     estimate: float,
     standard_error: float,
@@ -455,6 +490,11 @@ def _validate_common(
     _validate_counts(sample_size, integrand, score)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _coerce_point(value: object, index: int) -> Vector:
     """Convert one sample point to a finite tuple of floats.
 
@@ -485,6 +525,11 @@ def _coerce_point(value: object, index: int) -> Vector:
     )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _coerce_vector(value: object, dimension: int, *, name: str) -> Vector:
     """Convert a callable's return value to a finite ``d``-vector.
 
@@ -518,6 +563,12 @@ def _coerce_vector(value: object, dimension: int, *, name: str) -> Vector:
     )
 
 
+@_equation("EQ-MC-STEIN-001")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _evaluate_sample(
     samples: Iterable[object],
     score: Callable[..., object],
@@ -575,6 +626,11 @@ def _evaluate_sample(
     return _SteinSample(points, tuple(values), tuple(scores), dimension)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_confidence(confidence: float) -> float:
     """Validate a two-sided confidence level strictly inside ``(0, 1)``.
 
@@ -597,6 +653,8 @@ def _require_confidence(confidence: float) -> float:
     return level
 
 
+@_equation("EQ-MC-SE-001")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 9", relation="background")
 def _normal_interval(
     estimate: float, standard_error: float, confidence: float, label: str
 ) -> ConfidenceInterval:
@@ -621,6 +679,9 @@ def _normal_interval(
     )
 
 
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-MCMC-MCSE-001")
+@_source("REF-GEYER-1992", where=None, relation="background")
 def _standard_error(
     contributions: Vector, variance: float, method: StandardErrorMethod
 ) -> float:
@@ -664,6 +725,8 @@ def _standard_error(
     return error * math.sqrt(variance / plain)
 
 
+@_equation("EQ-MC-STEIN-003")
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.1", relation="background")
 def _fold_slices(size: int, folds: int) -> tuple[range, ...]:
     """Partition ``0..size-1`` into contiguous, nearly equal folds.
 
@@ -684,6 +747,11 @@ def _fold_slices(size: int, folds: int) -> tuple[range, ...]:
     return tuple(range(bounds[k], bounds[k + 1]) for k in range(folds))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_folds(folds: object, size: int) -> int:
     """Validate a cross-fitting fold count.
 
@@ -707,6 +775,8 @@ def _require_folds(folds: object, size: int) -> int:
     return checked
 
 
+@_equation("EQ-MC-STEIN-002")
+@_source("REF-OWEN-2013", where="Section 8.9", relation="background")
 def _variance_ratio(raw: float, adjusted: float) -> float:
     """Return ``raw / adjusted``, infinite for a zero adjusted variance.
 
@@ -731,6 +801,13 @@ def _variance_ratio(raw: float, adjusted: float) -> float:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-STEIN-001")
+@_source(
+    "REF-MIRA-SOLGI-IMPARATO-2013",
+    where="Section 4, Eq. (8)",
+    relation="background",
+)
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.2", relation="background")
 def stein_polynomial_controls(
     point: Sequence[float], score: Sequence[float], *, degree: int = 2
 ) -> Vector:
@@ -780,6 +857,10 @@ def stein_polynomial_controls(
     return tuple(controls)
 
 
+@_equation("EQ-LINALG-009")
+@_equation("EQ-MC-STEIN-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
+@_source("REF-MIRA-SOLGI-IMPARATO-2013", where="Section 4", relation="background")
 def _fit_control_coefficients(
     controls: Sequence[Vector], values: Sequence[float], ridge: float
 ) -> Vector:
@@ -834,6 +915,16 @@ def _fit_control_coefficients(
     return factorization.solve(tuple(target))[1:]
 
 
+@_equation("EQ-MC-STEIN-001")
+@_equation("EQ-MC-STEIN-002")
+@_equation("EQ-MC-STEIN-003")
+@_source("REF-ASSARAF-CAFFAREL-1999", where=None, relation="background")
+@_source(
+    "REF-MIRA-SOLGI-IMPARATO-2013",
+    where="Sections 4 and 5",
+    relation="background",
+)
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.1", relation="background")
 def estimate_zero_variance(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -966,6 +1057,9 @@ def estimate_zero_variance(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-STEIN-004")
+@_source("REF-GORHAM-MACKEY-2017", where="Section 3.2", relation="background")
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.1", relation="background")
 def _radial_derivatives(
     squared_distance: float, kernel: BaseKernel, length_scale: float, exponent: float
 ) -> tuple[float, float, float]:
@@ -1003,6 +1097,13 @@ def _radial_derivatives(
     return value, first, second
 
 
+@_equation("EQ-MC-STEIN-004")
+@_source(
+    "REF-GORHAM-MACKEY-2017",
+    where="Proposition 2, Eq. (3)",
+    relation="background",
+)
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Theorem 1", relation="background")
 def _stein_kernel_value(
     x: Vector,
     y: Vector,
@@ -1053,6 +1154,12 @@ def _stein_kernel_value(
     )
 
 
+@_source("REF-GORHAM-MACKEY-2017", where="Theorem 8", relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_kernel(
     kernel: object, length_scale: object, exponent: object
 ) -> tuple[BaseKernel, float, float]:
@@ -1085,6 +1192,10 @@ def _require_kernel(
     return name, scale, beta
 
 
+@_equation("EQ-MC-STEIN-004")
+@_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
+@_source("REF-LIU-LEE-JORDAN-2016", where="Theorem 3.6", relation="background")
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Theorem 1", relation="background")
 def stein_kernel(
     x: Sequence[float] | float,
     y: Sequence[float] | float,
@@ -1137,6 +1248,8 @@ def stein_kernel(
     return _stein_kernel_value(first, second, u_x, u_y, name, scale, beta)
 
 
+@_equation("EQ-MC-STEIN-004")
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.1", relation="background")
 def _stein_gram(
     sample: _SteinSample, kernel: BaseKernel, length_scale: float, exponent: float
 ) -> Matrix:
@@ -1176,6 +1289,12 @@ def _stein_gram(
     return tuple(tuple(row) for row in rows)
 
 
+@_equation("EQ-MC-STEIN-006")
+@_source(
+    "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
+    where="Section 2.2, Eq. (2)",
+    relation="background",
+)
 def median_heuristic_length_scale(samples: Iterable[object]) -> float:
     """Return the median-heuristic length-scale ``sqrt(H_n / 2)``.
 
@@ -1209,6 +1328,12 @@ def median_heuristic_length_scale(samples: Iterable[object]) -> float:
     return _median_length_scale(points)
 
 
+@_equation("EQ-MC-STEIN-006")
+@_source(
+    "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
+    where="Section 2.2",
+    relation="background",
+)
 def _median_length_scale(points: Sequence[Vector]) -> float:
     """Return ``sqrt(H_n / 2)`` for validated points.
 
@@ -1239,6 +1364,14 @@ def _median_length_scale(points: Sequence[Vector]) -> float:
     return math.sqrt(median / 2.0)
 
 
+@_equation("EQ-LINALG-001")
+@_equation("EQ-MC-STEIN-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Sections 2.3.2 and 2.3.4",
+    relation="background",
+)
 def _fit_kernel(
     gram: Matrix, rows: Sequence[int], values: Sequence[float], regularization: float
 ) -> _KernelFit:
@@ -1300,6 +1433,12 @@ def _fit_kernel(
     return _KernelFit(constant, coefficients, ones_solve, shift)
 
 
+@_equation("EQ-MC-STEIN-005")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.3.2, Eq. (3)",
+    relation="background",
+)
 def _predict(gram: Matrix, index: int, rows: Sequence[int], fit: _KernelFit) -> float:
     """Return ``psi(x_index) = sum_j a_j k0(x_index, x_rows[j])``.
 
@@ -1324,6 +1463,13 @@ def _predict(gram: Matrix, index: int, rows: Sequence[int], fit: _KernelFit) -> 
     )
 
 
+@_equation("EQ-MC-STEIN-006")
+@_source(
+    "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
+    where="Section 2.2",
+    relation="background",
+)
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
 def _cross_validated_scale(
     sample: _SteinSample,
     rows: Sequence[int],
@@ -1396,6 +1542,13 @@ def _cross_validated_scale(
     return best_scale
 
 
+@_equation("EQ-MC-STEIN-006")
+@_source(
+    "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
+    where="Section 2.2",
+    relation="background",
+)
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
 def _resolve_scale(
     sample: _SteinSample,
     rows: Sequence[int],
@@ -1447,6 +1600,12 @@ def _resolve_scale(
     return value, "fixed"
 
 
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_regularization(regularization: object) -> float:
     """Validate a starting relative regularization in ``[0, 1e-2]``.
 
@@ -1470,6 +1629,14 @@ def _require_regularization(regularization: object) -> float:
     return value
 
 
+@_equation("EQ-MC-STEIN-003")
+@_equation("EQ-MC-STEIN-004")
+@_equation("EQ-MC-STEIN-005")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Sections 2.2.1, 2.3.2 (Lemma 3, Eq. (3)) and 2.3.4",
+    relation="background",
+)
 def estimate_control_functional(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -1588,6 +1755,11 @@ def estimate_control_functional(
     )
 
 
+@_equation("EQ-MC-STEIN-004")
+@_equation("EQ-MC-STEIN-005")
+@_equation("EQ-MC-STEIN-007")
+@_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
+@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
 def estimate_control_functional_weights(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -1680,6 +1852,18 @@ def estimate_control_functional_weights(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MC-STEIN-004")
+@_equation("EQ-MC-STEIN-007")
+@_source(
+    "REF-GORHAM-MACKEY-2017",
+    where="Section 3.1, Proposition 2 and Theorem 8",
+    relation="background",
+)
+@_source(
+    "REF-LIU-LEE-JORDAN-2016",
+    where="Theorem 3.6 and Section 4, Eq. (14)",
+    relation="background",
+)
 def kernel_stein_discrepancy(
     samples: Iterable[object],
     score: Callable[..., object],

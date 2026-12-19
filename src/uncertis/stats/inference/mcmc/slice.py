@@ -41,6 +41,8 @@ import math
 import random
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -80,6 +82,11 @@ class _Counter:
 
     __slots__ = ("calls", "function")
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __init__(self, function: LogDensity) -> None:
         """Store the function and zero the counter.
 
@@ -90,6 +97,7 @@ class _Counter:
         self.function = function
         self.calls = 0
 
+    @_source("REF-NEAL-2003", where=None, relation="background")
     def __call__(self, point: Vector) -> float:
         """Evaluate the function once and count the call.
 
@@ -101,6 +109,8 @@ class _Counter:
         return self.function(point)
 
 
+@_equation("EQ-INF-SLICE-001")
+@_source("REF-NEAL-2003", where="Figures 3 and 5", relation="background")
 def _slice_coordinate(
     target: _Counter,
     state: Vector,
@@ -164,6 +174,8 @@ def _slice_coordinate(
     return state, current
 
 
+@_equation("EQ-INF-SLICE-001")
+@_source("REF-NEAL-2003", where="Figures 3 and 5", relation="background")
 def _run_slice_chain(
     log_density: LogDensity,
     start: Vector,
@@ -213,6 +225,8 @@ def _run_slice_chain(
     )
 
 
+@_equation("EQ-INF-SLICE-001")
+@_source("REF-NEAL-2003", where="Figures 3 and 5", relation="background")
 def slice_sampler(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -310,6 +324,8 @@ def slice_sampler(
     return _with_convergence_check(result, check_convergence)
 
 
+@_equation("EQ-INF-SLICE-002")
+@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
 def _run_elliptical_chain(
     log_likelihood: LogDensity,
     start: Vector,
@@ -375,6 +391,8 @@ def _run_elliptical_chain(
     )
 
 
+@_equation("EQ-INF-SLICE-002")
+@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
 def elliptical_slice_sampler(
     log_likelihood: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

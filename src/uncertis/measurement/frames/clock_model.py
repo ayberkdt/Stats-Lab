@@ -27,6 +27,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
 from uncertis.numerics.linalg import inverse_spd, matmul, transpose
@@ -89,6 +90,7 @@ class ClockModel:
     absolute_scale: TimeScale
     absolute_epoch: str
 
+    @_equation("EQ-MEAS-TIME-043")
     def __post_init__(self) -> None:
         """Validate the sizes.
 
@@ -103,6 +105,7 @@ class ClockModel:
         if p not in (2, 3) or len(self.covariance) != p:
             raise ValueError("two or three parameters with a matching covariance")
 
+    @_equation("EQ-MEAS-TIME-044")
     def _gradient(self, x: float) -> tuple[float, ...]:
         """Return ``dy/d(parameters)`` at ``x``.
 
@@ -119,6 +122,7 @@ class ClockModel:
         full = (1.0, x, 0.5 * x * x)
         return full[: len(self.parameters)]
 
+    @_equation("EQ-MEAS-TIME-044")
     def _slope(self, x: float) -> float:
         """Return ``dT/dr = 1 + rho + c x`` at ``x``.
 
@@ -135,6 +139,7 @@ class ClockModel:
         drift = self.parameters[2] if len(self.parameters) == 3 else 0.0
         return 1.0 + self.parameters[1] + drift * x
 
+    @_equation("EQ-MEAS-TIME-044")
     def _variance_of_parameters(self, vector: Sequence[float]) -> float:
         """Return ``v' C v`` for a vector over the parameters.
 
@@ -155,6 +160,7 @@ class ClockModel:
             for j in range(p)
         )
 
+    @_equation("EQ-MEAS-TIME-043")
     def _check_relative(self, stamp: TimeStamp) -> float:
         """Return ``x = r - r0`` of a relative stamp.
 
@@ -177,6 +183,7 @@ class ClockModel:
             )
         return stamp.seconds - self.reference_reading
 
+    @_equation("EQ-MEAS-TIME-044")
     def to_absolute(self, reading: TimeStamp, reading_sd: float = 0.0) -> ConvertedTime:
         """Convert a relative reading to the absolute scale.
 
@@ -212,6 +219,7 @@ class ClockModel:
             not self.span[0] <= reading.seconds <= self.span[1],
         )
 
+    @_equation("EQ-MEAS-TIME-045")
     def to_relative(
         self, absolute: TimeStamp, absolute_sd: float = 0.0
     ) -> tuple[TimeStamp, float]:
@@ -267,6 +275,7 @@ class ClockModel:
             math.sqrt(max(variance, 0.0)),
         )
 
+    @_equation("EQ-MEAS-TIME-045")
     def elapsed_absolute(
         self,
         first: TimeStamp,
@@ -316,6 +325,8 @@ class ClockModel:
         return value, math.sqrt(max(variance, 0.0))
 
 
+@_equation("EQ-MEAS-QC-002")
+@_equation("EQ-MEAS-TIME-043")
 def fit_clock_model(
     readings: Sequence[float],
     absolute: Sequence[float],

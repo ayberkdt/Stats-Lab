@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -39,6 +41,8 @@ _TINY_PRODUCT = 1e-280
 _EXP_LIMIT = 709.0
 
 
+@_equation("EQ-DIST-GEV-003")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _log_gamma_one_minus_over(shape: float) -> float:
     """Return ``lgamma(1 - xi) / xi`` by its Maclaurin series.
 
@@ -65,6 +69,8 @@ def _log_gamma_one_minus_over(shape: float) -> float:
     return EULER_GAMMA + shape * total
 
 
+@_equation("EQ-DIST-GEV-003")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _variance_ratio_series(shape: float) -> float:
     """Return ``(lgamma(1 - 2 xi) - 2 lgamma(1 - xi)) / xi^2`` by series.
 
@@ -117,6 +123,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
     sigma: float = 1.0
     xi: float = 0.0
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate location, scale, and shape.
 
@@ -139,6 +147,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def endpoint(self) -> float | None:
         """Return the finite support endpoint ``mu - sigma/xi``, if any.
 
@@ -162,6 +172,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         return value if admath.isfinite(value) else None
 
     @property
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def support(self) -> RealSupport:
         """Return the half-line or real line on which ``1 + xi z > 0``.
 
@@ -176,6 +188,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             return RealSupport(end, None, lower_closed=True)
         return RealSupport(None, end, upper_closed=True)
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def _reduced(self, x: float) -> tuple[float, float]:
         """Return ``w = xi z`` and ``y = log(1 + w)/xi`` (``y = z`` at ``xi = 0``).
 
@@ -221,6 +235,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         return w, admath.log1p(w) / self.xi
 
     @staticmethod
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def _exponent(y: float) -> float:
         """Return ``t = exp(-y)`` with overflow mapped to infinity.
 
@@ -239,6 +255,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         """
         return math.inf if -y > _EXP_LIMIT else admath.exp(-y)
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate ``-log sigma - (1 + xi) y - exp(-y)`` on the support.
 
@@ -275,6 +293,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             return -math.inf
         return -admath.log(self.sigma) - (1.0 + self.xi) * y - t
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the GEV density.
 
@@ -300,6 +320,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             return math.inf
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate ``F(x) = exp(-exp(-y))``.
 
@@ -323,6 +345,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         _, y = self._reduced(x)
         return math.exp(-self._exponent(y))
 
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct survival ``-expm1(-exp(-y))``.
 
@@ -346,6 +370,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         _, y = self._reduced(x)
         return -math.expm1(-self._exponent(y))
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x) = -t`` where ``F(x)`` underflows.
 
@@ -370,6 +397,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         _, y = self._reduced(x)
         return -self._exponent(y)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_equation("EQ-DIST-GEV-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = log t`` where ``S(x) = -expm1(-t)`` underflows.
 
@@ -395,6 +425,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         _, y = self._reduced(x)
         return -y
 
+    @_equation("EQ-DIST-GEV-002")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def _from_tails(self, lower: float, upper: float) -> float:
         """Return ``mu + sigma expm1(-xi log L)/xi`` with ``L = -log F``.
 
@@ -431,6 +463,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             raise OverflowError("GEV quantile exceeds float range")
         return result
 
+    @_equation("EQ-DIST-GEV-002")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form GEV quantile.
 
@@ -460,6 +494,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             return end if end is not None and self.xi < 0.0 else math.inf
         return self._from_tails(p, 1.0 - p)
 
+    @_equation("EQ-DIST-GEV-002")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function without forming ``1 - q``.
 
@@ -490,6 +527,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         return self._from_tails(1.0 - q, q)
 
     @property
+    @_equation("EQ-DIST-GEV-003")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
     def mean(self) -> float:
         """Return ``mu + sigma (Gamma(1 - xi) - 1)/xi`` (``mu + sigma gamma_E``).
 
@@ -525,6 +565,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         return result
 
     @property
+    @_equation("EQ-DIST-GEV-003")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
     def variance(self) -> float:
         """Return ``sigma^2 (Gamma(1-2 xi) - Gamma(1-xi)^2) / xi^2``.
 
@@ -556,6 +599,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-GEV-003")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
     def std(self) -> float:
         """Return ``sigma sqrt((Gamma(1-2 xi) - Gamma(1-xi)^2) / xi^2)``.
 
@@ -580,6 +626,9 @@ class GeneralizedExtremeValue(ContinuousDistribution):
             "standard deviation",
         )
 
+    @_equation("EQ-DIST-GEV-003")
+    @_source("REF-COLES-2001", where="Section 3.1", relation="background")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
     def _variance_factor(self) -> float:
         """Return the variance in units of ``sigma^2`` for ``xi < 1/2``.
 
@@ -610,6 +659,8 @@ class GeneralizedExtremeValue(ContinuousDistribution):
                 ) from error
         return max(factor, 0.0)
 
+    @_equation("EQ-DIST-GEV-002")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

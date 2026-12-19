@@ -95,6 +95,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse._shared import matvec as _matvec
@@ -178,6 +180,7 @@ class PerStep:
     items: Sequence[object] | None = None
     function: Callable[[Sequence[float], int], object] | None = None
 
+    @_equation("EQ-MEAS-DES-141")
     def __post_init__(self) -> None:
         """Validate that exactly one of the two forms is given.
 
@@ -205,6 +208,7 @@ VectorSpec = VectorFunction | Sequence[float]
 DerivativeSpec = MatrixDerivatives | PerStep | None
 
 
+@_equation("EQ-MEAS-DES-090")
 def _central_vectors(
     function: VectorFunction, theta: Vector, step: float
 ) -> tuple[Vector, ...]:
@@ -236,6 +240,7 @@ def _central_vectors(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-090")
 def _check_shapes(
     derivatives: Sequence[Sequence[Sequence[float]]],
     rows: int,
@@ -262,6 +267,7 @@ def _check_shapes(
             raise ValueError(f"{name} derivative {i} must have shape {rows} by {cols}")
 
 
+@_equation("EQ-MEAS-DES-090")
 def _check_derivatives(der: ModelDerivatives, model: LinearGaussianStateSpace) -> None:
     """Require every derivative to have the shape of its model object.
 
@@ -294,6 +300,7 @@ def _check_derivatives(der: ModelDerivatives, model: LinearGaussianStateSpace) -
         )
 
 
+@_equation("EQ-FILT-KF-004")
 def _run_filter(
     model: LinearGaussianStateSpace,
     data: Sequence[Observation],
@@ -344,6 +351,9 @@ def _run_filter(
         raise
 
 
+@_equation("EQ-FILT-KF-001")
+@_equation("EQ-FILT-KF-002")
+@_equation("EQ-FILT-KF-004")
 def _run_stepwise_filter(
     models: Sequence[LinearGaussianStateSpace],
     data: Sequence[Observation],
@@ -430,6 +440,7 @@ def _run_stepwise_filter(
     )
 
 
+@_equation("EQ-FILT-KF-004")
 def _filter_models(
     models: Sequence[LinearGaussianStateSpace],
     data: Sequence[Observation],
@@ -584,6 +595,7 @@ class StateSpaceObservationModel:
     control_matrix: MatrixSpec | None = None
     control_matrix_derivatives: DerivativeSpec = None
 
+    @_equation("EQ-MEAS-DES-091")
     def __post_init__(self) -> None:
         """Validate the parameter count, the step and the constants.
 
@@ -651,6 +663,7 @@ class StateSpaceObservationModel:
                 )
 
     @property
+    @_equation("EQ-MEAS-DES-141")
     def is_time_varying(self) -> bool:
         """Return whether any object depends on the step.
 
@@ -660,6 +673,7 @@ class StateSpaceObservationModel:
         """
         return any(isinstance(getattr(self, name), PerStep) for name in _STEP_FIELDS)
 
+    @_equation("EQ-MEAS-DES-091")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Validate a parameter vector.
 
@@ -682,6 +696,7 @@ class StateSpaceObservationModel:
             raise ValueError(f"theta must have length {self.n_parameters}")
         return values
 
+    @_equation("EQ-MEAS-DES-141")
     def _check_lengths(self, steps: int) -> None:
         """Require every sequence of per-step entries to have ``steps`` entries.
 
@@ -710,6 +725,7 @@ class StateSpaceObservationModel:
                         f"{label} has {len(spec.items)} entries for {steps} steps"
                     )
 
+    @_equation("EQ-MEAS-DES-141")
     def _raw_step(self, spec: PerStep, point: Vector, name: str, k: int) -> object:
         """Return the entry of a :class:`PerStep` object at one step.
 
@@ -739,6 +755,7 @@ class StateSpaceObservationModel:
             return item(point)
         return item
 
+    @_equation("EQ-MEAS-DES-091")
     def _matrix_at(self, spec: MatrixSpec, theta: Vector, name: str) -> Matrix:
         """Evaluate a matrix object at one parameter value.
 
@@ -758,6 +775,7 @@ class StateSpaceObservationModel:
             return as_matrix(spec(theta), name=name)
         return as_matrix(cast("Sequence[Sequence[float]]", spec), name=name)
 
+    @_equation("EQ-MEAS-DES-141")
     def _step_matrix(
         self,
         spec: MatrixSpec,
@@ -794,6 +812,7 @@ class StateSpaceObservationModel:
             cache[name] = self._matrix_at(spec, point, name)
         return cache[name]
 
+    @_equation("EQ-MEAS-DES-090")
     def _matrix_derivatives(
         self,
         spec: MatrixSpec,
@@ -834,6 +853,8 @@ class StateSpaceObservationModel:
                 raise ValueError("one derivative matrix per parameter is needed")
         return mats
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-141")
     def _step_derivatives(
         self,
         spec: MatrixSpec,
@@ -914,6 +935,7 @@ class StateSpaceObservationModel:
             return (zero,) * self.n_parameters
         return _central_matrices(cast("MatrixFunction", item), point, self.step)
 
+    @_equation("EQ-MEAS-DES-141")
     def _raw_item(self, spec: PerStep, name: str, k: int) -> object:
         """Return the entry of a sequence-form :class:`PerStep` at one step.
 
@@ -937,6 +959,7 @@ class StateSpaceObservationModel:
             raise ValueError(f"{name} has no entry for step {k}")
         return items[k - 1]
 
+    @_equation("EQ-MEAS-DES-141")
     def _raw_step_derivative(
         self, exact: PerStep, point: Vector, name: str, k: int
     ) -> object:
@@ -968,6 +991,7 @@ class StateSpaceObservationModel:
             raise ValueError(f"{name}_derivatives entries must be functions or None")
         return item(point)
 
+    @_equation("EQ-MEAS-DES-091")
     def _mean_at(self, point: Vector) -> Vector:
         """Evaluate the prior mean at one parameter value.
 
@@ -985,6 +1009,8 @@ class StateSpaceObservationModel:
             return as_vector(self.initial_mean(point), name="initial_mean")
         return as_vector(self.initial_mean, name="initial_mean")
 
+    @_equation("EQ-MEAS-DES-091")
+    @_equation("EQ-MEAS-DES-141")
     def _model_at(
         self,
         point: Vector,
@@ -1060,6 +1086,7 @@ class StateSpaceObservationModel:
                 raise ValueError(f"{error} (step {k})") from error
             raise
 
+    @_equation("EQ-MEAS-DES-141")
     def _step_index(self, step: int | None) -> int:
         """Validate the step argument of :meth:`at` and :meth:`derivatives`.
 
@@ -1086,6 +1113,9 @@ class StateSpaceObservationModel:
             raise ValueError("step must be an integer at least 1")
         return step
 
+    @_equation("EQ-MEAS-DES-091")
+    @_equation("EQ-MEAS-DES-141")
+    @_source("REF-SARKKA-2013", where=None, relation="background")
     def at(
         self, theta: Sequence[float], step: int | None = None
     ) -> LinearGaussianStateSpace:
@@ -1117,6 +1147,8 @@ class StateSpaceObservationModel:
         k = self._step_index(step)
         return self._model_at(point, k, {}, [], None)
 
+    @_equation("EQ-MEAS-DES-091")
+    @_equation("EQ-MEAS-DES-141")
     def _models(
         self, theta: Sequence[float], steps: int
     ) -> tuple[LinearGaussianStateSpace, ...]:
@@ -1154,6 +1186,8 @@ class StateSpaceObservationModel:
             models.append(self._model_at(point, k, cache, mean_cache, rows))
         return tuple(models)
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-141")
     def _derivatives_at(
         self,
         point: Vector,
@@ -1256,6 +1290,8 @@ class StateSpaceObservationModel:
             (d_mean, d_initial),
         )
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-141")
     def derivatives(
         self, theta: Sequence[float], step: int | None = None
     ) -> ModelDerivatives:
@@ -1287,6 +1323,8 @@ class StateSpaceObservationModel:
         k = self._step_index(step)
         return self._derivatives_at(point, k, {}, None)[0]
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-141")
     def _step_derivatives_all(
         self,
         theta: Sequence[float],
@@ -1327,6 +1365,8 @@ class StateSpaceObservationModel:
             out.append(der)
         return tuple(out)
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-141")
     def _tangent(
         self,
         theta: Sequence[float],
@@ -1427,6 +1467,9 @@ class StateSpaceObservationModel:
             steps.append(_Step(s_inverse, tuple(d_s), gain, tuple(d_k)))
         return tuple(steps), result
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-091")
+    @_equation("EQ-MEAS-DES-141")
     def information(
         self,
         theta: Sequence[float],
@@ -1578,6 +1621,9 @@ class StateSpaceObservationModel:
             )
         return tuple(tuple(row) for row in info)
 
+    @_equation("EQ-FILT-KF-004")
+    @_equation("EQ-MEAS-DES-092")
+    @_equation("EQ-MEAS-DES-141")
     def log_likelihood(
         self,
         theta: Sequence[float],
@@ -1611,6 +1657,9 @@ class StateSpaceObservationModel:
             self._models(theta, len(data)), data, controls
         ).log_likelihood
 
+    @_equation("EQ-MEAS-DES-090")
+    @_equation("EQ-MEAS-DES-092")
+    @_equation("EQ-MEAS-DES-141")
     def score(
         self,
         theta: Sequence[float],
@@ -1717,6 +1766,9 @@ class StateSpaceObservationModel:
             d_m = new_d_m
         return tuple(total)
 
+    @_equation("EQ-FILT-SSM-001")
+    @_equation("EQ-MEAS-DES-092")
+    @_equation("EQ-MEAS-DES-141")
     def simulate(
         self,
         theta: Sequence[float],
@@ -1762,6 +1814,8 @@ class StateSpaceObservationModel:
             for flag, row in zip(mask, draw.observations, strict=True)
         )
 
+    @_equation("EQ-FILT-SSM-001")
+    @_equation("EQ-MEAS-DES-141")
     def _simulate_steps(
         self,
         theta: Sequence[float],

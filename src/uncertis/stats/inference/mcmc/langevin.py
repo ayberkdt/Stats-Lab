@@ -32,6 +32,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -47,6 +49,8 @@ from uncertis.stats.inference.mcmc.core import (
 from uncertis.stats.inference.mcmc.hamiltonian import GradientFunction, _Target
 
 
+@_equation("EQ-INF-MALA-001")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def mala_log_acceptance_ratio(
     log_density_current: float,
     log_density_proposal: float,
@@ -108,6 +112,8 @@ def mala_log_acceptance_ratio(
     )
 
 
+@_equation("EQ-INF-MALA-001")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def _log_ratio(
     value_x: float,
     value_y: float,
@@ -133,6 +139,8 @@ def _log_ratio(
     return value_y - value_x + (forward - backward) / (2.0 * eps * eps)
 
 
+@_equation("EQ-INF-MALA-001")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def _run_mala_chain(
     target: _Target,
     start: Vector,
@@ -195,6 +203,8 @@ def _run_mala_chain(
     )
 
 
+@_equation("EQ-INF-MALA-001")
+@_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
 def metropolis_adjusted_langevin(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

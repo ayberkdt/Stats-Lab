@@ -12,6 +12,8 @@ import math
 from collections.abc import Callable, Sequence
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.reliability import (
     AKMCSResult,
     FORMResult,
@@ -45,6 +47,8 @@ class _ReliabilityStages(_StudyBase):
 
     """
 
+    @_equation("EQ-REL-LIMIT-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
     def limit_state(
         self,
         quantity: str,
@@ -77,6 +81,8 @@ class _ReliabilityStages(_StudyBase):
             args["monte_carlo_samples"] if "mc" in _sized(args["methods"]) else None
         ),
     )
+    @_equation("EQ-REL-PF-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapters 3-5", relation="background")
     def reliability(
         self,
         quantity: str,
@@ -149,6 +155,11 @@ class _ReliabilityStages(_StudyBase):
         return comparison
 
     @_stage("design_points")
+    @_equation("EQ-REL-MDP-001")
+    @_equation("EQ-REL-MDP-002")
+    @_equation("EQ-REL-MDP-003")
+    @_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def design_points(
         self,
         quantity: str,
@@ -255,6 +266,9 @@ class _ReliabilityStages(_StudyBase):
             args["population"] if args["compare_with_monte_carlo"] else None
         ),
     )
+    @_equation("EQ-REL-AKMCS-001")
+    @_equation("EQ-REL-AKMCS-002")
+    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
     def active_reliability(
         self,
         quantity: str,
@@ -335,6 +349,8 @@ class _ReliabilityStages(_StudyBase):
         return result
 
     @_stage("form")
+    @_equation("EQ-REL-FORM-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def form(
         self,
         quantity: str,
@@ -385,6 +401,9 @@ class _ReliabilityStages(_StudyBase):
         return result
 
     @_stage("risk", lambda study, args: args["size"])
+    @_equation("EQ-UQ-001")
+    @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+    @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
     def risk(
         self,
         quantity: str,
@@ -435,6 +454,13 @@ class _ReliabilityStages(_StudyBase):
         return result
 
     @_stage("extremes", lambda study, args: study._fresh_cost(args, 4096))
+    @_equation("EQ-EVA-GPD-001")
+    @_equation("EQ-EVA-POT-001")
+    @_equation("EQ-EVA-POT-002")
+    @_equation("EQ-EVA-RATE-001")
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-COLES-2001", where="Section 4.3", relation="background")
+    @_source("REF-WILSON-1927", where=None, relation="background")
     def extremes(
         self,
         quantity: str,

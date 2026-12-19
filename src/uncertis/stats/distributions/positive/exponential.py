@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -35,6 +37,8 @@ class Exponential(ContinuousDistribution):
 
     rate: float = 1.0
 
+    @_equation("EQ-DIST-EXP-001")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the positive rate.
 
@@ -51,6 +55,8 @@ class Exponential(ContinuousDistribution):
         )
 
     @property
+    @_equation("EQ-DIST-EXP-001")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def support(self) -> RealSupport:
         """Return non-negative real support.
 
@@ -60,6 +66,8 @@ class Exponential(ContinuousDistribution):
         """
         return RealSupport(0.0, None, lower_closed=True)
 
+    @_equation("EQ-DIST-EXP-001")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate natural log exponential density at ``x``.
 
@@ -85,6 +93,8 @@ class Exponential(ContinuousDistribution):
             return -math.inf
         return admath.log(self.rate) - self.rate * point
 
+    @_equation("EQ-DIST-EXP-001")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate exponential probability density at ``x``.
 
@@ -108,6 +118,15 @@ class Exponential(ContinuousDistribution):
         log_density = self.log_pdf(x)
         return density_from_log(log_density)
 
+    @_equation("EQ-DIST-EXP-002")
+    @_source(
+        "REF-PYTHON-MATH",
+        where="Python 3.12 math: math.expm1",
+        review="locator_checked",
+        relation="background",
+        note="Documented behavior of directly called math primitives.",
+    )
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the exponential cumulative distribution stably.
 
@@ -133,6 +152,8 @@ class Exponential(ContinuousDistribution):
             return 0.0
         return -math.expm1(-self.rate * point)
 
+    @_equation("EQ-DIST-EXP-002")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct exponential survival function.
 
@@ -158,6 +179,8 @@ class Exponential(ContinuousDistribution):
             return 1.0
         return math.exp(-self.rate * point)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log(1 - exp(-rate x))`` as ``log(rate) + log(x)``.
 
@@ -183,6 +206,8 @@ class Exponential(ContinuousDistribution):
             return -math.inf
         return math.log(self.rate) + math.log(x)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x) = -rate x`` without forming ``S``.
 
@@ -205,6 +230,8 @@ class Exponential(ContinuousDistribution):
         """
         return -self.rate * x
 
+    @_equation("EQ-DIST-EXP-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the closed-form generalized inverse CDF.
 
@@ -230,6 +257,8 @@ class Exponential(ContinuousDistribution):
             return math.inf
         return -math.log1p(-target) / self.rate
 
+    @_equation("EQ-DIST-EXP-006")
+    @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 2", relation="background")
     def hazard(self, x: float) -> float:
         """Return the exponential law's memoryless constant hazard.
 
@@ -253,6 +282,9 @@ class Exponential(ContinuousDistribution):
         point = require_finite_real(x, name="x")
         return 0.0 if point < 0.0 else self.rate
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
+    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -284,6 +316,8 @@ class Exponential(ContinuousDistribution):
         return -math.log(q) / self.rate
 
     @property
+    @_equation("EQ-DIST-EXP-003")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def mean(self) -> float:
         """Return mean waiting time ``1/rate``.
 
@@ -297,6 +331,8 @@ class Exponential(ContinuousDistribution):
         return 1.0 / self.rate
 
     @property
+    @_equation("EQ-DIST-EXP-004")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def variance(self) -> float:
         """Return waiting-time variance ``1/rate^2``.
 
@@ -316,6 +352,8 @@ class Exponential(ContinuousDistribution):
         return finite_or_overflow(mean * mean, "Exponential", "variance")
 
     @property
+    @_equation("EQ-DIST-EXP-004")
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``1/rate``, equal to the mean.
 
@@ -331,6 +369,8 @@ class Exponential(ContinuousDistribution):
         """
         return finite_or_overflow(1.0 / self.rate, "Exponential", "standard deviation")
 
+    @_equation("EQ-DIST-EXP-005")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

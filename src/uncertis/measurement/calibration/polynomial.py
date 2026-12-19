@@ -23,6 +23,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import householder_qr
 
@@ -80,6 +82,7 @@ class PolynomialCalibration:
     x_range: tuple[float, float]
 
     @property
+    @_equation("EQ-MEAS-CAL-005")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard uncertainties of the coefficients.
 
@@ -89,6 +92,7 @@ class PolynomialCalibration:
         """
         return tuple(math.sqrt(self.covariance[k][k]) for k in range(self.degree + 1))
 
+    @_equation("EQ-MEAS-CAL-005")
     def correlation(self, i: int, j: int) -> float:
         """Return the correlation of coefficients ``i`` and ``j``.
 
@@ -106,6 +110,8 @@ class PolynomialCalibration:
         c = self.covariance
         return c[i][j] / math.sqrt(c[i][i] * c[j][j])
 
+    @_equation("EQ-MEAS-CAL-005")
+    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
     def predict(self, x: float) -> CalibrationPrediction:
         """Evaluate the function and its standard uncertainty at ``x``.
 
@@ -134,6 +140,8 @@ class PolynomialCalibration:
         )
 
 
+@_equation("EQ-MEAS-CAL-005")
+@_source("REF-NIST-STRD-LLS", where=None, relation="background")
 def _full_rank_about(
     xs: Sequence[float], sw: Sequence[float], p: int, centre: float
 ) -> bool:
@@ -162,6 +170,18 @@ def _full_rank_about(
     return bool(householder_qr(tuple(tuple(row) for row in scaled)).full_rank)
 
 
+@_equation("EQ-MEAS-CAL-005")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex H.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The straight-line least-squares calibration is background; polynomial "
+        "order and weighted inference are local extensions."
+    ),
+)
+@_source("REF-NIST-STRD-LLS", where=None, relation="background")
 def polynomial_calibration(
     x: Sequence[float],
     z: Sequence[float],

@@ -11,6 +11,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import (
     require_finite_real,
@@ -57,6 +59,7 @@ class Affine(ContinuousDistribution):
         init=False, repr=False, compare=False, default=(-math.inf, math.inf)
     )
 
+    @_equation("EQ-DIST-AFFINE-001")
     def __post_init__(self) -> None:
         """Validate the base law, shift, and scale.
 
@@ -82,6 +85,7 @@ class Affine(ContinuousDistribution):
             ends = (-math.inf, math.inf)
         object.__setattr__(self, "_ends", ends)
 
+    @_equation("EQ-DIST-AFFINE-001")
     def _y(self, x: float) -> float:
         """Return ``(x - loc) / scale``.
 
@@ -91,6 +95,8 @@ class Affine(ContinuousDistribution):
         """
         return (_finite_point(x) - self.loc) / self.scale
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``log f_Y((x - loc)/scale) - log|scale|``.
 
@@ -103,6 +109,8 @@ class Affine(ContinuousDistribution):
         """
         return _log_pdf(self.base, self._y(x)) - math.log(abs(self.scale))
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def pdf(self, x: float) -> float:
         """Return ``f_Y((x - loc)/scale) / |scale|``.
 
@@ -115,6 +123,8 @@ class Affine(ContinuousDistribution):
         """
         return float(self.base.pdf(self._y(x))) / abs(self.scale)
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F_Y(y)`` (``S_Y(y)`` for a negative scale).
 
@@ -133,6 +143,8 @@ class Affine(ContinuousDistribution):
         y = (point - self.loc) / self.scale
         return float(self.base.cdf(y)) if self.scale > 0.0 else _sf(self.base, y)
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def sf(self, x: float) -> float:
         """Return ``S_Y(y)`` (``F_Y(y)`` for a negative scale).
 
@@ -151,6 +163,8 @@ class Affine(ContinuousDistribution):
         y = (point - self.loc) / self.scale
         return _sf(self.base, y) if self.scale > 0.0 else float(self.base.cdf(y))
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``loc + scale Q_Y(p)`` (``loc + scale isf_Y(p)`` if ``scale < 0``).
 
@@ -165,6 +179,9 @@ class Affine(ContinuousDistribution):
         inner = float(self.base.quantile(p)) if self.scale > 0.0 else _isf(self.base, p)
         return self.loc + self.scale * inner
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
     def isf(self, probability: float) -> float:
         """Return ``loc + scale isf_Y(q)`` (``loc + scale Q_Y(q)`` if ``scale < 0``).
 
@@ -180,6 +197,8 @@ class Affine(ContinuousDistribution):
         return self.loc + self.scale * inner
 
     @property
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.2", relation="background")
     def mean(self) -> float:
         """Return ``loc + scale E[Y]``.
 
@@ -193,6 +212,8 @@ class Affine(ContinuousDistribution):
         return self.loc + self.scale * float(self.base.mean)
 
     @property
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.3", relation="background")
     def variance(self) -> float:
         """Return ``scale^2 Var Y``, formed as ``(|scale| std Y)^2``.
 
@@ -219,6 +240,8 @@ class Affine(ContinuousDistribution):
         return finite_or_overflow(spread * spread, "Affine", "variance")
 
     @property
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 2.3", relation="background")
     def std(self) -> float:
         """Return ``|scale| std Y``.
 
@@ -240,6 +263,7 @@ class Affine(ContinuousDistribution):
         )
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def skewness(self) -> float:
         """Return ``sign(scale)`` times the base skewness.
 
@@ -253,6 +277,7 @@ class Affine(ContinuousDistribution):
         return math.copysign(1.0, self.scale) * float(base)
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 1", relation="background")
     def kurtosis(self) -> float:
         """Return the base excess kurtosis (location-scale invariant).
 
@@ -266,6 +291,8 @@ class Affine(ContinuousDistribution):
         return float(base)
 
     @property
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return ``H(Y) + log|scale|``.
 
@@ -281,6 +308,8 @@ class Affine(ContinuousDistribution):
             return _default_property(self, "entropy")
         return float(base) + math.log(abs(self.scale))
 
+    @_equation("EQ-DIST-AFFINE-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

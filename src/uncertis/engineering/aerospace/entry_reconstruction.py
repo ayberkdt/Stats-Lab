@@ -94,6 +94,8 @@ from dataclasses import dataclass, field
 from functools import partial
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import resolve_stream
@@ -224,6 +226,7 @@ class EntryReconstructionSetup:
     planet_radius: float = EARTH_RADIUS
     gravitational_parameter: float = EARTH_MU
 
+    @_equation("EQ-AERO-RECON-001")
     def __post_init__(self) -> None:
         """Validate the scenario.
 
@@ -280,6 +283,7 @@ class EntryReconstructionSetup:
                 _positive(value, name)
 
     @property
+    @_equation("EQ-AERO-RECON-001")
     def samples(self) -> int:
         """Number of accelerometer samples ``N = floor(duration / interval)``.
 
@@ -290,6 +294,7 @@ class EntryReconstructionSetup:
         return int(self.duration / self.sample_interval + 1e-9)
 
     @property
+    @_equation("EQ-AERO-RECON-006")
     def node_altitudes(self) -> Vector:
         """Evenly spaced node altitudes of the batch spline in m.
 
@@ -307,6 +312,7 @@ class EntryReconstructionSetup:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-RECON-001")
 def _scaled_density(
     altitude: float, base: Callable[[float], float], factor: float
 ) -> float:
@@ -327,6 +333,7 @@ def _scaled_density(
     return factor * base(altitude)
 
 
+@_equation("EQ-AERO-RECON-001")
 def _corrected_density(
     altitude: float,
     base: Callable[[float], float],
@@ -349,6 +356,7 @@ def _corrected_density(
     return base(altitude) * math.exp(correction(altitude))
 
 
+@_equation("EQ-AERO-RECON-001")
 def _planet(setup: EntryReconstructionSetup) -> tuple[float, float]:
     """Return ``(R, mu)`` of the scenario's planet.
 
@@ -359,6 +367,8 @@ def _planet(setup: EntryReconstructionSetup) -> tuple[float, float]:
     return setup.planet_radius, setup.gravitational_parameter
 
 
+@_equation("EQ-AERO-RECON-001")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _derivative(
     h: float,
     v: float,
@@ -398,6 +408,8 @@ def _derivative(
     )
 
 
+@_equation("EQ-AERO-RECON-001")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _advance(
     h: float,
     v: float,
@@ -460,6 +472,9 @@ def _advance(
     return h, v, g
 
 
+@_equation("EQ-AERO-RECON-001")
+@_equation("EQ-AERO-RECON-002")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _history(
     setup: EntryReconstructionSetup,
     density: Callable[[float], float],
@@ -543,6 +558,8 @@ class EntryTruth:
     frequencies: tuple[float, ...]
     phases: tuple[float, ...]
 
+    @_equation("EQ-AERO-RECON-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def log_density_correction(self, altitude: float) -> float:
         """Return the true correction ``c(h)``.
 
@@ -570,6 +587,18 @@ class EntryTruth:
         return self.amplitude * math.sqrt(2.0 / len(self.frequencies)) * total
 
 
+@_equation("EQ-AERO-RECON-001")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The covariance chapter gives general kernels. It does not establish "
+        "the atmospheric perturbation model or entry trajectory simulator."
+    ),
+)
 def synthesize_entry_truth(
     setup: EntryReconstructionSetup,
     *,
@@ -666,6 +695,10 @@ class EntryMeasurements:
     noise_free: bool
 
 
+@_equation("EQ-AERO-RECON-001")
+@_source(
+    "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
+)
 def simulate_entry_measurements(
     setup: EntryReconstructionSetup,
     truth: EntryTruth,
@@ -787,6 +820,8 @@ class FilterReconstruction:
     mean_nis: float
     base_density: tuple[float, ...]
 
+    @_equation("EQ-AERO-RECON-006")
+    @_source("REF-KALMAN-1960", where=None, relation="background")
     def density_band(
         self, z: float = 1.96
     ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
@@ -835,6 +870,8 @@ class FilterReconstruction:
         return lower, mid, upper
 
 
+@_equation("EQ-AERO-RECON-003")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _filter_transition(
     state: Vector,
     *,
@@ -886,6 +923,8 @@ def _filter_transition(
     return (new[0] / 1000.0, new[1] / 1000.0, new[2], state[3], decay * state[4])
 
 
+@_equation("EQ-AERO-RECON-002")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _filter_observation(
     state: Vector,
     *,
@@ -923,6 +962,8 @@ def _filter_observation(
     return tuple(out)
 
 
+@_equation("EQ-AERO-RECON-002")
+@_source("REF-ALLEN-EGGERS-1958", where=None, relation="background")
 def _filter_observation_jacobian(
     state: Vector,
     *,
@@ -964,6 +1005,24 @@ def _filter_observation_jacobian(
     return tuple(rows)
 
 
+@_equation("EQ-AERO-RECON-001")
+@_equation("EQ-AERO-RECON-002")
+@_equation("EQ-AERO-RECON-003")
+@_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_source(
+    "REF-KALMAN-1960",
+    where="Theorem 3, Eqs. (29)-(32)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the underlying linear filtering recursion. Entry dynamics, "
+        "nonlinear updates and RTS smoothing need separate sources."
+    ),
+)
+@_source(
+    "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
+)
+@_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
 def reconstruct_entry_filter(
     setup: EntryReconstructionSetup,
     measurements: EntryMeasurements,
@@ -1173,6 +1232,8 @@ def reconstruct_entry_filter(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-RECON-006")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _spline_matrix(nodes: Vector) -> Matrix:
     """Return ``M`` with ``y'' = M y`` for the natural cubic spline on nodes.
 
@@ -1220,6 +1281,8 @@ def _spline_matrix(nodes: Vector) -> Matrix:
     return tuple(tuple(row) for row in rows)
 
 
+@_equation("EQ-AERO-RECON-006")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _spline_row(nodes: Vector, matrix: Matrix, altitude: float) -> Vector:
     """Return the weights of ``c(altitude)`` on the node values.
 
@@ -1255,6 +1318,8 @@ def _spline_row(nodes: Vector, matrix: Matrix, altitude: float) -> Vector:
     return tuple(row)
 
 
+@_equation("EQ-AERO-RECON-006")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _spline_value(
     nodes: Vector,
     values: Sequence[float],
@@ -1363,6 +1428,8 @@ class BatchReconstruction:
     correlation_length: float
     spline_matrix: Matrix
 
+    @_equation("EQ-AERO-RECON-006")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def _row(self, altitude: float) -> Vector:
         """Return the weights of ``c(altitude)`` on ``(b, c_1..c_n)``.
 
@@ -1381,6 +1448,9 @@ class BatchReconstruction:
         """
         return (0.0, *_spline_row(self.nodes, self.spline_matrix, altitude))
 
+    @_equation("EQ-AERO-RECON-005")
+    @_equation("EQ-AERO-RECON-006")
+    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
     def log_density_correction(
         self, altitudes: Sequence[float]
     ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -1416,6 +1486,8 @@ class BatchReconstruction:
             sds.append(math.sqrt(max(var, 0.0)))
         return tuple(means), tuple(sds)
 
+    @_equation("EQ-AERO-RECON-007")
+    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
     def identifiability(self, altitude: float) -> IdentifiabilityReport:
         """Measure how well ``ln beta`` and ``c(altitude)`` are separated.
 
@@ -1458,6 +1530,8 @@ class BatchReconstruction:
         )
 
 
+@_equation("EQ-AERO-RECON-004")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
 def _prior_factor(setup: EntryReconstructionSetup, beta_sd: float) -> Matrix:
     """Return the lower Cholesky factor of the joint prior covariance.
 
@@ -1494,6 +1568,15 @@ def _prior_factor(setup: EntryReconstructionSetup, beta_sd: float) -> Matrix:
     return cholesky(tuple(tuple(row) for row in matrix))
 
 
+@_equation("EQ-AERO-RECON-002")
+@_equation("EQ-AERO-RECON-004")
+@_equation("EQ-AERO-RECON-005")
+@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
+)
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def reconstruct_entry_batch(
     setup: EntryReconstructionSetup,
     measurements: EntryMeasurements,
@@ -1736,6 +1819,12 @@ def reconstruct_entry_batch(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-RECON-007")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def band_coverage(
     truth: EntryTruth,
     altitudes: Sequence[float],

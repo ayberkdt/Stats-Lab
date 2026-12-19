@@ -66,6 +66,8 @@ import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "CacheStatistics",
     "EvaluationContext",
@@ -95,6 +97,7 @@ class ThreadOwnershipError(RuntimeError):
     """
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _canon(value: object) -> object:
     """Return a canonical form that tells apart type and sign of zero.
 
@@ -124,6 +127,7 @@ def _canon(value: object) -> object:
     return ("object", kind.__module__, kind.__qualname__, value)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _field(value: object, name: str) -> object:
     """Validate one environment field: hashable and not a float NaN.
 
@@ -175,6 +179,7 @@ class EvaluationKey:
     units: object = None
     backend: object = None
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate every field.
 
@@ -192,6 +197,7 @@ class EvaluationKey:
         ):
             _field(getattr(self, name), name)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _canonical(self) -> tuple[object, ...]:
         """Return the canonical tuple of the six fields.
 
@@ -211,6 +217,13 @@ class EvaluationKey:
             )
         )
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__eq__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __eq__(self, other: object) -> bool:
         """Compare two keys with type and sign awareness.
 
@@ -222,6 +235,13 @@ class EvaluationKey:
             return NotImplemented
         return self._canonical() == other._canonical()
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__hash__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __hash__(self) -> int:
         """Hash the canonical form.
 
@@ -232,6 +252,7 @@ class EvaluationKey:
         return hash(self._canonical())
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def point_bytes(values: Sequence[float]) -> bytes:
     """Return the exact little-endian IEEE-754 bytes of a finite point.
 
@@ -332,6 +353,7 @@ class CacheStatistics:
     entries: int
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _as_tuple(result: object) -> tuple[float, ...]:
     """Normalize a callback result to a tuple of floats (not yet checked finite).
 
@@ -369,6 +391,12 @@ class EvaluationContext:
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(
         self, key: EvaluationKey | None = None, *, max_entries: int | None = None
     ) -> None:
@@ -402,6 +430,7 @@ class EvaluationContext:
             "invalidations": 0,
         }
 
+    @_source("REF-PYTHON-EXCEPTIONS", where=None, relation="background")
     def _check_thread(self) -> None:
         """Refuse use from a thread other than the owner.
 
@@ -416,6 +445,7 @@ class EvaluationContext:
             )
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def key(self) -> EvaluationKey:
         """The current environment key.
 
@@ -425,6 +455,7 @@ class EvaluationContext:
         """
         return self._key
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def statistics(self) -> CacheStatistics:
         """Return the counters.
 
@@ -441,6 +472,7 @@ class EvaluationContext:
         self._check_thread()
         return CacheStatistics(entries=len(self._entries), **self._counts)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def spawn(self) -> EvaluationContext:
         """Make an empty context with the same key, owned by the calling thread.
 
@@ -457,6 +489,7 @@ class EvaluationContext:
         """
         return EvaluationContext(self._key, max_entries=self._max_entries)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def set_key(self, key: EvaluationKey) -> bool:
         """Change the environment; any difference empties the cache.
 
@@ -484,6 +517,7 @@ class EvaluationContext:
         self._counts["invalidations"] += 1
         return True
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def update_key(self, **changes: object) -> bool:
         """Change some environment fields; see :meth:`set_key`.
 
@@ -504,6 +538,7 @@ class EvaluationContext:
         self._check_thread()
         return self.set_key(replace(self._key, **changes))
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def check_fresh(self, record: EvaluationRecord) -> EvaluationRecord:
         """Return ``record`` if it belongs to the current key, else refuse.
 
@@ -528,6 +563,7 @@ class EvaluationContext:
             )
         return record
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def evaluate(
         self,
         kind: str,
@@ -575,6 +611,7 @@ class EvaluationContext:
         )
         return records[kind]
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def evaluate_joint(
         self,
         kinds: Sequence[str],
@@ -669,6 +706,7 @@ class EvaluationContext:
                     )
         return {name: out[name] for name in names}
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _store(
         self, entry_key: tuple[str, bytes, bytes], values: tuple[float, ...]
     ) -> None:

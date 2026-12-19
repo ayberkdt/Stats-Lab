@@ -43,6 +43,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "GeneralizedWordLength",
     "ProjectionAberration",
@@ -54,6 +57,7 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-DOE-083")
 def _signs(design: Sequence[Sequence[float]]) -> list[list[int]]:
     """Validate a two-level design and return its entries as integers.
 
@@ -83,6 +87,7 @@ def _signs(design: Sequence[Sequence[float]]) -> list[list[int]]:
     return out
 
 
+@_equation("EQ-MEAS-DOE-083")
 def j_characteristic(design: Sequence[Sequence[float]], columns: Sequence[int]) -> int:
     """Return the J-characteristic of a set of columns.
 
@@ -143,6 +148,8 @@ class GeneralizedWordLength:
     strength: int
 
 
+@_equation("EQ-MEAS-DOE-083")
+@_equation("EQ-MEAS-DOE-084")
 def _pattern_of(signs: list[list[int]]) -> GeneralizedWordLength:
     """Compute the generalized word-length pattern by enumerating subsets.
 
@@ -186,6 +193,9 @@ def _pattern_of(signs: list[list[int]]) -> GeneralizedWordLength:
     )
 
 
+@_equation("EQ-MEAS-DOE-083")
+@_equation("EQ-MEAS-DOE-084")
+@_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
 def generalized_word_length_pattern(
     design: Sequence[Sequence[float]], *, max_factors: int = 16
 ) -> GeneralizedWordLength:
@@ -215,6 +225,7 @@ def generalized_word_length_pattern(
     return _pattern_of(signs)
 
 
+@_equation("EQ-MEAS-DOE-084")
 def compare_aberration(
     first: GeneralizedWordLength, second: GeneralizedWordLength
 ) -> int:
@@ -248,6 +259,7 @@ def compare_aberration(
     return 0
 
 
+@_equation("EQ-MEAS-DOE-084")
 def minimum_aberration_index(
     designs: Sequence[Sequence[Sequence[float]]], *, max_factors: int = 16
 ) -> tuple[int, int]:
@@ -298,6 +310,8 @@ class ProjectionAberration:
     pattern: GeneralizedWordLength
 
 
+@_equation("EQ-MEAS-DOE-084")
+@_equation("EQ-MEAS-DOE-085")
 def projection_aberration_ranking(
     design: Sequence[Sequence[float]], size: int, *, max_projections: int = 5000
 ) -> tuple[ProjectionAberration, ...]:

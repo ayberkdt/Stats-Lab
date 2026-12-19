@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -51,6 +53,8 @@ class Binomial(DiscreteDistribution):
     n: int
     p: float
 
+    @_equation("EQ-DIST-BIN-001")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize trial count and success probability.
 
@@ -66,6 +70,8 @@ class Binomial(DiscreteDistribution):
         object.__setattr__(self, "p", PROBABILITY.validate_parameter(self.p, name="p"))
 
     @property
+    @_equation("EQ-DIST-BIN-001")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def support(self) -> IntegerSupport:
         """Return the finite integer support ``{0, ..., n}``.
 
@@ -75,6 +81,9 @@ class Binomial(DiscreteDistribution):
         """
         return IntegerSupport(0, self.n)
 
+    @_equation("EQ-DIST-BIN-001")
+    @_source("REF-NIST-DLMF-GAMMA", where="Section 5.2", relation="background")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def log_pmf(self, k: int) -> float:
         """Evaluate the natural logarithm of binomial probability mass.
 
@@ -135,6 +144,8 @@ class Binomial(DiscreteDistribution):
 
         return transfer_derivatives(accurate, closed_form)
 
+    @_equation("EQ-DIST-BIN-001")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def pmf(self, k: int) -> float:
         """Evaluate binomial probability mass at integer ``k``.
 
@@ -157,6 +168,10 @@ class Binomial(DiscreteDistribution):
         log_mass = self.log_pmf(k)
         return 0.0 if log_mass == -math.inf else math.exp(log_mass)
 
+    @_equation("EQ-DIST-BIN-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the binomial cumulative distribution function.
 
@@ -207,6 +222,10 @@ class Binomial(DiscreteDistribution):
             1.0 - self.p, self.p, float(self.n - cutoff), cutoff + 1.0
         )
 
+    @_equation("EQ-DIST-BIN-002")
+    @_equation("EQ-NUM-BETA-001")
+    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct binomial survival probability ``P(X>x)``.
 
@@ -252,6 +271,8 @@ class Binomial(DiscreteDistribution):
             self.p, 1.0 - self.p, cutoff + 1.0, float(self.n - cutoff)
         )
 
+    @_equation("EQ-DIST-BASE-007")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the incomplete function of the identity below.
 
@@ -286,6 +307,8 @@ class Binomial(DiscreteDistribution):
             value,
         )
 
+    @_equation("EQ-DIST-BASE-007")
+    @_source("REF-ROSS-2019", where="Section 4.8", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the incomplete function of the identity below.
 
@@ -320,6 +343,8 @@ class Binomial(DiscreteDistribution):
             value,
         )
 
+    @_equation("EQ-DIST-BIN-005")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the binomial generalized inverse CDF by binary search.
 
@@ -357,6 +382,8 @@ class Binomial(DiscreteDistribution):
         return float(lower)
 
     @property
+    @_equation("EQ-DIST-BIN-003")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def mean(self) -> float:
         """Return expected success count ``n p``.
 
@@ -370,6 +397,8 @@ class Binomial(DiscreteDistribution):
         return self.n * self.p
 
     @property
+    @_equation("EQ-DIST-BIN-004")
+    @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def variance(self) -> float:
         """Return success-count variance ``n p (1-p)``.
 
@@ -382,6 +411,7 @@ class Binomial(DiscreteDistribution):
         """
         return self.n * self.p * (1.0 - self.p)
 
+    @_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:

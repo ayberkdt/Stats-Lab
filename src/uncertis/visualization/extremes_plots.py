@@ -12,6 +12,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.engineering.risk.hazard.extremes import (
     GPDFit,
@@ -39,6 +41,7 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _plain_log_axis(axis: Any) -> None:
     """Label a logarithmic axis with plain numbers instead of powers of ten.
 
@@ -55,6 +58,10 @@ def _plain_log_axis(axis: Any) -> None:
     axis.set_minor_formatter(NullFormatter())
 
 
+@_equation("EQ-INF-GOF-QQ-001")
+@_equation("EQ-RISK-RP-001")
+@_source("REF-COLES-2001", where="Section 3.3", relation="background")
+@_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
 def hazen_return_periods(count: int) -> tuple[float, ...]:
     """Return empirical return periods ``1/(1 - p_i)`` of sorted maxima.
 
@@ -85,6 +92,12 @@ def hazen_return_periods(count: int) -> tuple[float, ...]:
 
 
 @themed
+@_equation("EQ-EVA-PROF-001")
+@_equation("EQ-EVA-RL-001")
+@_equation("EQ-EVA-RL-002")
+@_equation("EQ-INF-GOF-QQ-001")
+@_source("REF-COLES-2001", where="Sections 3.3 and 4.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_return_levels(
     levels: Sequence[ReturnLevel],
     observed: Sequence[float],
@@ -220,6 +233,8 @@ def plot_return_levels(
     return axes
 
 
+@_equation("EQ-EVA-PROF-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
 def _interval_clause(entry: ReturnLevel) -> str:
     """Describe the confidence interval of one return level as its limits are.
 
@@ -260,6 +275,9 @@ def _interval_clause(entry: ReturnLevel) -> str:
 
 
 @themed
+@_equation("EQ-EVA-MRL-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_mean_residual_life(
     mrl: Sequence[MeanResidualLifePoint],
     *,
@@ -361,6 +379,8 @@ def plot_mean_residual_life(
     return axes
 
 
+@_equation("EQ-VIZ-QQBAND-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 5.4", relation="background")
 def order_statistic_band(
     count: int, confidence: float = 0.95
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -400,6 +420,11 @@ def order_statistic_band(
 
 
 @themed
+@_equation("EQ-INF-GOF-QQ-001")
+@_equation("EQ-VIZ-QQBAND-001")
+@_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-WILK-GNANADESIKAN-1968", where=None, relation="background")
 def plot_tail_quantiles(
     values: Sequence[float],
     distribution: Any,

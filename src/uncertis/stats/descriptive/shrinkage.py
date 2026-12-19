@@ -14,6 +14,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
 
 
@@ -55,6 +57,8 @@ class LedoitWolfResult:
     dimension: int
 
 
+@_equation("EQ-STAT-LW-001")
+@_source("REF-LEDOIT-WOLF-2004", where=None, relation="background")
 def ledoit_wolf_covariance(
     data: Iterable[Iterable[object]], *, center: bool = True
 ) -> LedoitWolfResult:

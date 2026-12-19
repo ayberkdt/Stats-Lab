@@ -38,6 +38,8 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -235,6 +237,8 @@ class AKSSResult:
     bounds_tolerance: float = 0.05
 
     @property
+    @_equation("EQ-REL-BETA-001")
+    @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
     def beta(self) -> float:
         """Return the generalized reliability index of the estimate.
 
@@ -278,6 +282,8 @@ class _SubsetRun:
     product: float
 
     @property
+    @_equation("EQ-REL-SUBSET-003")
+    @_source("REF-AU-BECK-2001", where=None, relation="background")
     def cov(self) -> float:
         """Return ``sqrt(sum_j delta_j^2)``.
 
@@ -313,6 +319,8 @@ class _KernelSettings:
     time: float
 
 
+@_equation("EQ-SUR-GP-003")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
 def _posterior_mean(
     posterior: GaussianProcessPopulationPosterior,
 ) -> Callable[[Vector], float]:
@@ -373,6 +381,9 @@ def _posterior_mean(
     return evaluate
 
 
+@_equation("EQ-REL-AKSS-002")
+@_equation("EQ-REL-AL-BOUNDS-001")
+@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
 def _final_level_bounds(
     run: _SubsetRun, posterior: PopulationPosterior, total: int
 ) -> tuple[float, float]:
@@ -402,6 +413,7 @@ def _final_level_bounds(
     return run.product * lower / total, run.product * upper / total
 
 
+@_equation("EQ-SUR-GP-003")
 def _surrogate_mean(model: ProbabilisticSurrogate) -> Callable[[Vector], float]:
     """Return ``u -> mu(u)`` of a probabilistic surrogate.
 
@@ -422,6 +434,11 @@ def _surrogate_mean(model: ProbabilisticSurrogate) -> Callable[[Vector], float]:
     return evaluate
 
 
+@_equation("EQ-REL-SUBSET-001")
+@_equation("EQ-REL-SUBSET-003")
+@_equation("EQ-REL-SUBSET-006")
+@_source("REF-AU-BECK-2001", where=None, relation="background")
+@_source("REF-HUANG-CHEN-ZHU-2016", where=None, relation="background")
 def _surrogate_subset(
     evaluate: Callable[[Vector], float],
     dimension: int,
@@ -538,6 +555,11 @@ def _surrogate_subset(
         level += 1
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _kernel_settings(
     sampler: object,
     samples_per_level: object,
@@ -602,6 +624,46 @@ def _kernel_settings(
     )
 
 
+@_equation("EQ-REL-AKMCS-001")
+@_equation("EQ-REL-AKSS-001")
+@_equation("EQ-REL-AKSS-002")
+@_equation("EQ-REL-AL-BOUNDS-001")
+@_equation("EQ-REL-AL-EFF-001")
+@_equation("EQ-REL-AL-H-001")
+@_equation("EQ-REL-SUBSET-001")
+@_equation("EQ-REL-SUBSET-003")
+@_equation("EQ-REL-SUBSET-005")
+@_equation("EQ-SUR-GP-003")
+@_equation("EQ-SUR-GP-004")
+@_equation("EQ-SUR-GP-006")
+@_source(
+    "REF-AU-BECK-2001",
+    where="Sections 2 and 4, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the conditional-level probability product. GP surrogate "
+        "training, learning criteria and stop rules defining AK-SS are "
+        "additional."
+    ),
+)
+@_source("REF-BECT-LI-VAZQUEZ-2017", where=None, relation="background")
+@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source("REF-HUANG-CHEN-ZHU-2016", where=None, relation="background")
+@_source(
+    "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the Gaussian process prediction step. It does not establish "
+        "active learning across subset levels."
+    ),
+)
+@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
 def ak_ss(
     limit_state: ModelLimitState,
     *,

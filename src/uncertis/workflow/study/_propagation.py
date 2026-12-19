@@ -11,6 +11,8 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -35,6 +37,11 @@ class _PropagationStages(_StudyBase):
         "propagation",
         lambda study, args: args["size"] * (args["replicates"] or 1),
     )
+    @_equation("EQ-MC-MEAN-001")
+    @_equation("EQ-PROP-RQMC-CI-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-L-ECUYER-2018", where=None, relation="background")
+    @_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
     def propagate(
         self,
         size: int = 4096,
@@ -99,6 +106,9 @@ class _PropagationStages(_StudyBase):
         )
         return study
 
+    @_equation("EQ-STAT-STREAM-007")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
     def _sequential_sample(
         self,
         quantity: str,
@@ -144,6 +154,23 @@ class _PropagationStages(_StudyBase):
         return accumulators, batches, False
 
     @_stage("sequential_propagation")
+    @_equation("EQ-INF-CI-WILSON-001")
+    @_equation("EQ-MC-PROB-001")
+    @_equation("EQ-MC-SE-001")
+    @_equation("EQ-STAT-STREAM-005")
+    @_equation("EQ-STAT-STREAM-007")
+    @_equation("EQ-UQ-001")
+    @_equation("EQ-WF-SEQ-FRESH-001")
+    @_source("REF-JAIN-CHLAMTAC-1985", where=None, relation="background")
+    @_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+    @_source("REF-STEIN-1945", where=None, relation="background")
+    @_source("REF-WELFORD-1962", where=None, relation="background")
+    @_source(
+        "REF-WILSON-1927",
+        where="pp. 209–210 (improved probable inference)",
+        review="locator_checked",
+        relation="background",
+    )
     def propagate_until(
         self,
         quantity: str,

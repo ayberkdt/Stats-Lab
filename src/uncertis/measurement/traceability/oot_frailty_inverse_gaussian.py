@@ -92,6 +92,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -148,6 +149,7 @@ Matrix = tuple[tuple[float, ...], ...]
 
 
 @lru_cache(maxsize=512)
+@_equation("EQ-MEAS-TRC-120")
 def _log_coefficients(k: int) -> tuple[float, ...]:
     """Return ``log a_(k,m)`` for ``m = 0 .. k - 1`` (``(0,)`` for ``k = 0``).
 
@@ -171,6 +173,7 @@ def _log_coefficients(k: int) -> tuple[float, ...]:
     )
 
 
+@_equation("EQ-MEAS-TRC-120")
 def _logsumexp(values: Sequence[float]) -> float:
     """Return ``log sum exp`` of a non-empty sequence.
 
@@ -188,6 +191,7 @@ def _logsumexp(values: Sequence[float]) -> float:
     return top + math.log(sum(math.exp(v - top) for v in values))
 
 
+@_equation("EQ-MEAS-TRC-120")
 def _log_poly(k: int, theta: float, ln_u: float) -> tuple[float, float]:
     """Return ``log p_k(u)`` and the mean of ``m`` under its terms.
 
@@ -212,6 +216,7 @@ def _log_poly(k: int, theta: float, ln_u: float) -> tuple[float, float]:
     return lp, mean_m
 
 
+@_equation("EQ-MEAS-TRC-120")
 def _pieces(k: int, theta: float, s: float) -> tuple[float, float, float]:
     """Return ``log M_k``, ``M_(k+1) / M_k`` and ``d log M_k / d theta``.
 
@@ -246,6 +251,7 @@ def _pieces(k: int, theta: float, s: float) -> tuple[float, float, float]:
     return log_phi + lp_k, math.exp(lp_next - lp_k), d_log_phi + d_log_p
 
 
+@_equation("EQ-MEAS-TRC-120")
 def inverse_gaussian_frailty_moment(s: float, theta: float, order: int = 0) -> float:
     """Return ``E[Z^k exp(-s Z)]`` for an inverse Gaussian ``Z``.
 
@@ -279,6 +285,7 @@ def inverse_gaussian_frailty_moment(s: float, theta: float, order: int = 0) -> f
     return math.exp(log_m)
 
 
+@_equation("EQ-MEAS-TRC-120")
 def inverse_gaussian_frailty_density(z: float, theta: float) -> float:
     """Return the density of the inverse Gaussian law of mean one.
 
@@ -312,6 +319,8 @@ def inverse_gaussian_frailty_density(z: float, theta: float) -> float:
 # ----------------------------------------------------- the likelihood
 
 
+@_equation("EQ-MEAS-TRC-070")
+@_equation("EQ-MEAS-TRC-121")
 def _signed_sums(
     prep: _Prepared, mu: float, beta: float
 ) -> tuple[list[float], list[float], list[float], float, float, float]:
@@ -369,6 +378,8 @@ def _signed_sums(
     return s_list, r_list, signs, log_h, g_mu_h, g_rho_h
 
 
+@_equation("EQ-MEAS-TRC-120")
+@_equation("EQ-MEAS-TRC-121")
 def _group_value_ig(
     prep: _Prepared, mu: float, beta: float, theta: float
 ) -> tuple[float, float, float, float]:
@@ -425,6 +436,7 @@ def _group_value_ig(
     return ell, g_mu, g_rho, g_lam
 
 
+@_equation("EQ-MEAS-TRC-121")
 def _total_ig(
     preps: Sequence[_Prepared], mu: float, beta: float, theta: float
 ) -> tuple[float, float, float, float]:
@@ -459,6 +471,8 @@ def _total_ig(
     return ell, g_mu, g_rho, g_lam
 
 
+@_equation("EQ-MEAS-TRC-030")
+@_equation("EQ-MEAS-TRC-121")
 def inverse_gaussian_frailty_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -501,6 +515,7 @@ def inverse_gaussian_frailty_loglikelihood(
     return _total_ig(preps, math.log(scale), shape, var)[0]
 
 
+@_equation("EQ-MEAS-TRC-121")
 def inverse_gaussian_frailty_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     eta: float,
@@ -540,6 +555,7 @@ def inverse_gaussian_frailty_scores(
 # ----------------------------------------------------------- the fit
 
 
+@_equation("EQ-MEAS-TRC-122")
 def _ascend(
     evaluate: Callable[[Sequence[float]], tuple[float, list[float]]],
     start: Sequence[float],
@@ -628,6 +644,7 @@ def _ascend(
     return x, ell, grad, stopped
 
 
+@_equation("EQ-MEAS-TRC-122")
 def _multistart(
     evaluate: Callable[[Sequence[float]], tuple[float, list[float]]],
     starts: Sequence[Sequence[float]],
@@ -720,6 +737,7 @@ class InverseGaussianFrailtyFit:
     notes: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-TRC-122")
     def lr_statistic(self) -> float:
         """Return twice the log-likelihood gain over the model without frailty.
 
@@ -732,6 +750,7 @@ class InverseGaussianFrailtyFit:
         """
         return max(2.0 * (self.loglik - self.loglik_no_frailty), 0.0)
 
+    @_equation("EQ-MEAS-TRC-121")
     def conditional_survival(self, time: float, frailty: float = 1.0) -> float:
         """Return ``exp(-z (t / eta)^beta)`` for a given frailty ``z``.
 
@@ -753,6 +772,7 @@ class InverseGaussianFrailtyFit:
         z = _non_negative(frailty, "frailty")
         return math.exp(-z * (t / self.eta) ** self.beta)
 
+    @_equation("EQ-MEAS-TRC-120")
     def survival(self, time: float) -> float:
         """Return the marginal in-tolerance probability of a new instrument.
 
@@ -778,6 +798,7 @@ class InverseGaussianFrailtyFit:
         return math.exp(-2.0 * h / (1.0 + math.sqrt(1.0 + 2.0 * self.theta * h)))
 
 
+@_equation("EQ-MEAS-TRC-121")
 def _flat(preps: Sequence[_Prepared]) -> list[IntervalOotRecord]:
     """Return all the records of the prepared groups.
 
@@ -794,6 +815,7 @@ def _flat(preps: Sequence[_Prepared]) -> list[IntervalOotRecord]:
     return [rec for p in preps for rec in p.records]
 
 
+@_equation("EQ-MEAS-TRC-122")
 def _boundary_fit(
     base: IntervalWeibullFit,
     preps: Sequence[_Prepared],
@@ -866,6 +888,7 @@ def _boundary_fit(
     )
 
 
+@_equation("EQ-MEAS-TRC-122")
 def _boundary_slope(
     preps: Sequence[_Prepared], base: IntervalWeibullFit
 ) -> float | None:
@@ -891,6 +914,8 @@ def _boundary_slope(
     return g_lam / _SLOPE_THETA
 
 
+@_equation("EQ-MEAS-TRC-121")
+@_equation("EQ-MEAS-TRC-122")
 def fit_inverse_gaussian_frailty(
     groups: Sequence[Sequence[IntervalOotRecord]],
     *,
@@ -1105,6 +1130,7 @@ class FrailtyLawComparison:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-TRC-123")
 def compare_frailty_laws(
     groups: Sequence[Sequence[IntervalOotRecord]],
     times: Sequence[float] = (),
@@ -1175,6 +1201,7 @@ def compare_frailty_laws(
 # ------------------------- gamma frailty with a covariate-dependent variance
 
 
+@_equation("EQ-MEAS-TRC-124")
 def _covariates(covariates: Sequence[float], n_groups: int) -> tuple[float, ...]:
     """Validate the group covariates.
 
@@ -1198,6 +1225,7 @@ def _covariates(covariates: Sequence[float], n_groups: int) -> tuple[float, ...]
     return tuple(require_finite_real(x, name="covariate") for x in covariates)
 
 
+@_equation("EQ-MEAS-TRC-124")
 def _total_cov(
     preps: Sequence[_Prepared],
     xs: Sequence[float],
@@ -1243,6 +1271,8 @@ def _total_cov(
     return ell, g_mu, g_rho, g_a, g_b
 
 
+@_equation("EQ-MEAS-TRC-070")
+@_equation("EQ-MEAS-TRC-124")
 def gamma_frailty_covariate_loglikelihood(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],
@@ -1288,6 +1318,7 @@ def gamma_frailty_covariate_loglikelihood(
     return _total_cov(preps, xs, math.log(scale), shape, a0, b0)[0]
 
 
+@_equation("EQ-MEAS-TRC-124")
 def gamma_frailty_covariate_scores(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],
@@ -1383,6 +1414,7 @@ class GammaFrailtyCovariateFit:
     notes: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-TRC-124")
     def lr_statistic_slope(self) -> float | None:
         """Return twice the log-likelihood gain of a slope over a common variance.
 
@@ -1400,6 +1432,7 @@ class GammaFrailtyCovariateFit:
             return None
         return max(2.0 * (self.loglik - self.loglik_b_zero), 0.0)
 
+    @_equation("EQ-MEAS-TRC-124")
     def variance(self, x: float) -> float:
         """Return the frailty variance of a group with covariate ``x``.
 
@@ -1421,6 +1454,7 @@ class GammaFrailtyCovariateFit:
             return 0.0
         return math.exp(self.a + self.b * v)
 
+    @_equation("EQ-MEAS-TRC-070")
     def survival(self, time: float, x: float) -> float:
         """Return the marginal in-tolerance probability of a new instrument.
 
@@ -1447,6 +1481,7 @@ class GammaFrailtyCovariateFit:
         return math.exp(-math.log1p(theta * h) / theta)
 
 
+@_equation("EQ-MEAS-TRC-124")
 def fit_gamma_frailty_covariate(
     groups: Sequence[Sequence[IntervalOotRecord]],
     covariates: Sequence[float],

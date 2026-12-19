@@ -47,6 +47,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft, stability_estimate
 from uncertis.measurement.signal.spectral import allan_confidence_interval
@@ -67,6 +69,7 @@ _DEVIATION_ESTIMATORS = ("avar", "oavar", "mvar", "hvar", "ohvar", "totvar")
 _MAX_QUADRATIC_N = 250
 
 
+@_equation("EQ-MEAS-SIG-018")
 def _positive(value: float, name: str) -> float:
     """Return a positive finite float.
 
@@ -127,6 +130,7 @@ class SlepianTapers:
     max_residual: float
 
 
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def _sturm_count(diag: Sequence[float], off_sq: Sequence[float], x: float) -> int:
     """Count the eigenvalues of a symmetric tridiagonal matrix below ``x``.
 
@@ -159,6 +163,7 @@ def _sturm_count(diag: Sequence[float], off_sq: Sequence[float], x: float) -> in
     return count
 
 
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def _kth_smallest(
     diag: Sequence[float], off_sq: Sequence[float], j: int, lo: float, hi: float
 ) -> float:
@@ -189,6 +194,7 @@ def _kth_smallest(
     return 0.5 * (lo + hi)
 
 
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def _solve_shifted(
     diag: Sequence[float],
     off: Sequence[float],
@@ -249,6 +255,8 @@ def _solve_shifted(
     return b
 
 
+@_equation("EQ-MEAS-SIG-018")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def slepian_concentration(taper: Sequence[float], half_bandwidth: float) -> float:
     """Return the in-band energy fraction of a unit-energy taper.
 
@@ -286,6 +294,8 @@ def slepian_concentration(taper: Sequence[float], half_bandwidth: float) -> floa
     return total
 
 
+@_equation("EQ-MEAS-SIG-018")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def slepian_tapers(length: int, nw: float, count: int | None = None) -> SlepianTapers:
     """Return the Slepian tapers as eigenvectors of the Percival-Walden matrix.
 
@@ -423,6 +433,9 @@ class SlepianSpectrum:
     dof: float
 
 
+@_equation("EQ-MEAS-SIG-019")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
+@_source("REF-THOMSON-1982", where=None, relation="background")
 def slepian_multitaper_psd(
     x: Sequence[float],
     fs: float,
@@ -521,6 +534,7 @@ def slepian_multitaper_psd(
 # --------------------------------- moment-matched deviation intervals
 
 
+@_equation("EQ-MEAS-SIG-020")
 def _quadratic_form(n: int, m: int, estimator: str) -> list[list[float]]:
     """Return the symmetric matrix ``Q`` with ``variance = y' Q y``.
 
@@ -574,6 +588,19 @@ def _quadratic_form(n: int, m: int, estimator: str) -> list[list[float]]:
     return q
 
 
+@_equation("EQ-MEAS-SIG-020")
+@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The original match for the "
+        "degrees-of-freedom approximation underlying the spectral estimate was "
+        "not confirmed."
+    ),
+)
 def deviation_edf(
     n: int,
     m: int,
@@ -680,6 +707,18 @@ class DeviationInterval:
     noise_model: str
 
 
+@_equation("EQ-MEAS-SIG-020")
+@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. No source location was "
+        "verified for the approximation used to form this deviation interval."
+    ),
+)
 def deviation_interval(
     y: Sequence[float],
     tau0: float,

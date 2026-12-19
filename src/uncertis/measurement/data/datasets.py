@@ -31,6 +31,7 @@ from itertools import pairwise
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import ScaleType, require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp, elapsed_seconds
 from uncertis.core.units import unit as lookup_unit
@@ -52,6 +53,7 @@ DATASET_SCHEMA_VERSION = 1
 """Schema version written to and required from dataset JSON."""
 
 
+@_equation("EQ-MEAS-QC-007")
 def _nonempty(value: object, name: str) -> str:
     """Return a stripped non-empty string.
 
@@ -102,6 +104,7 @@ class ChannelSpec:
     source_ids: tuple[str, ...] = ()
     description: str = ""
 
+    @_equation("EQ-MEAS-QC-007")
     def __post_init__(self) -> None:
         """Validate identifiers, unit, scale and clock declaration.
 
@@ -127,6 +130,7 @@ class ChannelSpec:
             raise ValueError("source_ids must not repeat")
         object.__setattr__(self, "source_ids", ids)
 
+    @_equation("EQ-MEAS-QC-007")
     def as_dict(self) -> dict[str, Any]:
         """Return the channel as plain JSON data.
 
@@ -145,6 +149,7 @@ class ChannelSpec:
         }
 
     @classmethod
+    @_equation("EQ-MEAS-QC-007")
     def from_dict(cls, data: Mapping[str, Any]) -> ChannelSpec:
         """Rebuild a channel from :meth:`as_dict` data.
 
@@ -176,6 +181,7 @@ class ChannelSpec:
             raise ValueError(f"channel is missing {error.args[0]!r}") from None
 
 
+@_equation("EQ-MEAS-QC-009")
 def _matrix(
     rows: Sequence[Sequence[float]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -226,6 +232,7 @@ class CovarianceSidecar:
     factor: tuple[tuple[float, ...], ...] | None = None
     diagonal: tuple[float, ...] | None = None
 
+    @_equation("EQ-MEAS-QC-009")
     def __post_init__(self) -> None:
         """Validate shape, symmetry and positive semidefiniteness.
 
@@ -261,6 +268,7 @@ class CovarianceSidecar:
             object.__setattr__(self, "diagonal", d)
 
     @classmethod
+    @_equation("EQ-MEAS-QC-009")
     def dense(
         cls, keys: Sequence[str], matrix: Sequence[Sequence[float]]
     ) -> CovarianceSidecar:
@@ -284,6 +292,7 @@ class CovarianceSidecar:
         return cls(tuple(keys), _matrix(matrix, "matrix"))
 
     @classmethod
+    @_equation("EQ-MEAS-QC-009")
     def low_rank_diagonal(
         cls,
         keys: Sequence[str],
@@ -314,6 +323,7 @@ class CovarianceSidecar:
             tuple(float(v) for v in diagonal),
         )
 
+    @_equation("EQ-MEAS-QC-009")
     def to_dense(self) -> tuple[tuple[float, ...], ...]:
         """Return the covariance as a dense matrix.
 
@@ -339,6 +349,7 @@ class CovarianceSidecar:
             rows.append(tuple(row))
         return tuple(rows)
 
+    @_equation("EQ-MEAS-QC-009")
     def covariance(self, first: str, second: str) -> float:
         """Return one covariance entry.
 
@@ -366,6 +377,7 @@ class CovarianceSidecar:
         )
         return value + (self.diagonal[i] if i == j else 0.0)
 
+    @_equation("EQ-MEAS-QC-009")
     def variance(self, key: str) -> float:
         """Return the variance of one channel.
 
@@ -381,6 +393,7 @@ class CovarianceSidecar:
         """
         return self.covariance(key, key)
 
+    @_equation("EQ-MEAS-QC-009")
     def restrict(self, keys: Sequence[str]) -> CovarianceSidecar:
         """Select and reorder keys; the entries are those of the original.
 
@@ -409,6 +422,8 @@ class CovarianceSidecar:
             tuple(self.diagonal[i] for i in index),
         )
 
+    @_equation("EQ-MEAS-QC-005")
+    @_equation("EQ-MEAS-QC-009")
     def check(self) -> CovarianceCheck:
         """Return the eigenvalue check of the dense covariance.
 
@@ -421,6 +436,7 @@ class CovarianceSidecar:
         """
         return check_covariance(self.to_dense())
 
+    @_equation("EQ-MEAS-QC-009")
     def as_dict(self) -> dict[str, Any]:
         """Return the sidecar as plain JSON data.
 
@@ -443,6 +459,7 @@ class CovarianceSidecar:
         }
 
     @classmethod
+    @_equation("EQ-MEAS-QC-009")
     def from_dict(cls, data: Mapping[str, Any]) -> CovarianceSidecar:
         """Rebuild a sidecar from :meth:`as_dict` data.
 
@@ -472,6 +489,7 @@ class CovarianceSidecar:
         raise ValueError(f"unknown sidecar kind {kind!r}")
 
 
+@_equation("EQ-MEAS-QC-007")
 def _values(raw: Sequence[float | None], name: str) -> tuple[float | None, ...]:
     """Return channel values with ``None`` for missing, refusing non-finite.
 
@@ -525,6 +543,7 @@ class MeasurementDataset:
     covariance: CovarianceSidecar | None = None
     source_digest: str = ""
 
+    @_equation("EQ-MEAS-QC-007")
     def __post_init__(self) -> None:
         """Validate identifiers, lengths, finiteness, clocks and covariance.
 
@@ -569,6 +588,7 @@ class MeasurementDataset:
         object.__setattr__(self, "values", cols)
         object.__setattr__(self, "times", stamps)
 
+    @_equation("EQ-MEAS-QC-007")
     def channel(self, channel_id: str) -> ChannelSpec:
         """Return the declaration of one channel.
 
@@ -590,6 +610,7 @@ class MeasurementDataset:
                 return spec
         raise KeyError(f"unknown channel {channel_id!r}")
 
+    @_equation("EQ-MEAS-QC-007")
     def timestamp(self, channel_id: str, index: int) -> TimeStamp:
         """Return one timestamp with its scale and epoch.
 
@@ -612,6 +633,7 @@ class MeasurementDataset:
             raise KeyError(f"channel {channel_id!r} has no timestamps")
         return TimeStamp(self.times[channel_id][index], spec.time_scale, spec.epoch)
 
+    @_equation("EQ-MEAS-QC-007")
     def elapsed(self, later: tuple[str, int], earlier: tuple[str, int]) -> float:
         """Return the seconds between two timestamps of compatible clocks.
 
@@ -632,6 +654,7 @@ class MeasurementDataset:
         """
         return elapsed_seconds(self.timestamp(*later), self.timestamp(*earlier))
 
+    @_equation("EQ-MEAS-QC-007")
     def canonical_dict(self) -> dict[str, Any]:
         """Return the dataset as plain JSON data with the schema version.
 
@@ -652,6 +675,7 @@ class MeasurementDataset:
             "source_digest": self.source_digest,
         }
 
+    @_equation("EQ-MEAS-QC-007")
     def to_json(self) -> str:
         """Return the deterministic JSON text (sorted keys, no whitespace).
 
@@ -666,6 +690,7 @@ class MeasurementDataset:
             allow_nan=False,
         )
 
+    @_equation("EQ-MEAS-QC-007")
     def digest(self) -> str:
         """Return the SHA-256 digest of :meth:`to_json`.
 
@@ -676,6 +701,7 @@ class MeasurementDataset:
         return content_digest(self.to_json())
 
     @classmethod
+    @_equation("EQ-MEAS-QC-007")
     def from_json(
         cls,
         source: str | bytes | Path | BinaryIO,

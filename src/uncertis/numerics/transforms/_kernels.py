@@ -41,6 +41,8 @@ from itertools import chain
 from operator import mul
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.transforms._roots import unit_root, unit_roots
 
 _MINUS_I = complex(0.0, -1.0)
@@ -57,6 +59,7 @@ class ComplexKernel(Protocol):
 
     length: int
 
+    @_equation("EQ-NUM-FFT-001")
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -72,6 +75,7 @@ class ComplexKernel(Protocol):
         """
         ...
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of table entries the kernel holds.
 
@@ -95,6 +99,7 @@ class RealKernel(Protocol):
 
     length: int
 
+    @_equation("EQ-NUM-FFT-006")
     def forward(self, data: list[float]) -> list[complex]:
         """Return bins ``0 .. length // 2`` of a real signal.
 
@@ -110,6 +115,7 @@ class RealKernel(Protocol):
         """
         ...
 
+    @_equation("EQ-NUM-FFT-006")
     def inverse_sum(self, spectrum: list[complex]) -> list[float]:
         """Return ``length`` times the real signal of a half spectrum.
 
@@ -125,6 +131,7 @@ class RealKernel(Protocol):
         """
         ...
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of table entries the kernel holds.
 
@@ -157,6 +164,7 @@ class DirectKernel:
 
     __slots__ = ("_cosines", "_sines", "length")
 
+    @_equation("EQ-NUM-FFT-002")
     def __init__(self, length: int) -> None:
         """Tabulate the ``N`` roots of unity.
 
@@ -172,6 +180,7 @@ class DirectKernel:
         self._cosines = [root.real for root in roots]
         self._sines = [-root.imag for root in roots]
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -184,6 +193,8 @@ class DirectKernel:
         """
         return 2 * self.length
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-008")
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -237,6 +248,8 @@ class DirectKernel:
 # ----------------------------------------------------------- butterflies
 
 
+@_equation("EQ-NUM-FFT-004")
+@_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
 def _butterfly_two(parts: Sequence[list[complex]]) -> list[list[complex]]:
     """Return the radix-2 butterfly ``(a + b, a - b)`` of two lists.
 
@@ -260,6 +273,8 @@ def _butterfly_two(parts: Sequence[list[complex]]) -> list[list[complex]]:
     ]
 
 
+@_equation("EQ-NUM-FFT-004")
+@_source("REF-SINGLETON-1969", where=None, relation="background")
 def _butterfly_four(parts: Sequence[list[complex]]) -> list[list[complex]]:
     """Return the radix-4 butterfly of four lists.
 
@@ -293,6 +308,7 @@ def _butterfly_four(parts: Sequence[list[complex]]) -> list[list[complex]]:
     ]
 
 
+@_equation("EQ-NUM-FFT-004")
 def _odd_rows(
     radix: int, output: int, roots: Sequence[complex]
 ) -> tuple[list[float], list[complex]]:
@@ -319,6 +335,9 @@ def _odd_rows(
     return [root.real for root in picked], [complex(0.0, root.imag) for root in picked]
 
 
+@_equation("EQ-NUM-FFT-004")
+@_source("REF-SINGLETON-1969", where=None, relation="background")
+@_source("REF-TEMPERTON-1983", where=None, relation="background")
 def _butterfly_odd(
     parts: Sequence[list[complex]],
     roots: Sequence[complex],
@@ -390,6 +409,8 @@ class _Stage:
 
     __slots__ = ("radix", "roots", "rows", "span", "twiddles")
 
+    @_equation("EQ-NUM-FFT-003")
+    @_equation("EQ-NUM-FFT-002")
     def __init__(self, radix: int, span: int) -> None:
         """Tabulate the twiddle factors and butterfly constants of a stage.
 
@@ -414,6 +435,7 @@ class _Stage:
                     _odd_rows(radix, q, self.roots) for q in range(1, radix // 2 + 1)
                 ]
 
+    @_equation("EQ-NUM-FFT-004")
     def butterfly(self, parts: Sequence[list[complex]]) -> list[list[complex]]:
         """Apply the butterfly of this stage's radix.
 
@@ -433,6 +455,7 @@ class _Stage:
             return _butterfly_four(parts)
         return _butterfly_odd(parts, self.roots, self.rows)
 
+    @_equation("EQ-NUM-FFT-009")
     def entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -471,6 +494,7 @@ class MixedRadixKernel:
 
     __slots__ = ("_order", "_stages", "length", "radices")
 
+    @_equation("EQ-NUM-FFT-003")
     def __init__(self, length: int, radices: Sequence[int]) -> None:
         """Build the digit-reversal order and the stage tables.
 
@@ -503,6 +527,7 @@ class MixedRadixKernel:
         self._order = order
         self._stages = stages
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -515,6 +540,8 @@ class MixedRadixKernel:
         """
         return self.length + sum(stage.entries() for stage in self._stages)
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-003")
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -590,6 +617,7 @@ class BluesteinKernel:
 
     __slots__ = ("_chirp", "_inner", "_kernel", "convolution_length", "length")
 
+    @_equation("EQ-NUM-FFT-005")
     def __init__(self, length: int, inner: ComplexKernel) -> None:
         """Tabulate the chirp and the transform of its conjugate.
 
@@ -618,6 +646,7 @@ class BluesteinKernel:
         self._chirp = chirp
         self._kernel = [value / size for value in inner.run(wrapped)]
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -630,6 +659,8 @@ class BluesteinKernel:
         """
         return self.length + self.convolution_length + self._inner.table_entries()
 
+    @_equation("EQ-NUM-FFT-001")
+    @_equation("EQ-NUM-FFT-005")
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -676,6 +707,7 @@ class RealEvenKernel:
 
     __slots__ = ("_inner", "_post", "_pre", "length")
 
+    @_equation("EQ-NUM-FFT-006")
     def __init__(self, length: int, inner: ComplexKernel) -> None:
         """Tabulate the half-turn roots used before and after the transform.
 
@@ -699,6 +731,7 @@ class RealEvenKernel:
         self._post = [complex(0.0, -0.5) * root for root in roots]
         self._pre = [_MINUS_I * root for root in roots]
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -711,6 +744,7 @@ class RealEvenKernel:
         """
         return self.length + self._inner.table_entries()
 
+    @_equation("EQ-NUM-FFT-006")
     def forward(self, data: list[float]) -> list[complex]:
         """Return bins ``0 .. N / 2`` of a real signal.
 
@@ -740,6 +774,7 @@ class RealEvenKernel:
         out.append(complex(zero.real - zero.imag, 0.0))
         return out
 
+    @_equation("EQ-NUM-FFT-006")
     def inverse_sum(self, spectrum: list[complex]) -> list[float]:
         """Return ``N`` times the real signal whose half spectrum is given.
 
@@ -790,6 +825,7 @@ class RealFullKernel:
 
     __slots__ = ("_inner", "length")
 
+    @_equation("EQ-NUM-FFT-006")
     def __init__(self, inner: ComplexKernel) -> None:
         """Store the complex kernel of the same length.
 
@@ -808,6 +844,7 @@ class RealFullKernel:
         self.length = inner.length
         self._inner = inner
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of stored table entries.
 
@@ -820,6 +857,7 @@ class RealFullKernel:
         """
         return self._inner.table_entries()
 
+    @_equation("EQ-NUM-FFT-006")
     def forward(self, data: list[float]) -> list[complex]:
         """Return bins ``0 .. (N - 1) / 2`` of a real signal.
 
@@ -841,6 +879,7 @@ class RealFullKernel:
         out[0] = complex(out[0].real, 0.0)
         return out
 
+    @_equation("EQ-NUM-FFT-006")
     def inverse_sum(self, spectrum: list[complex]) -> list[float]:
         """Return ``N`` times the real signal whose half spectrum is given.
 

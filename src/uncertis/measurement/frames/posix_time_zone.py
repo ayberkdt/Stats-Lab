@@ -47,6 +47,7 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
 from uncertis.measurement.frames._shared import is_leap as _is_leap
 
 __all__ = [
@@ -73,6 +74,7 @@ _TIME = re.compile(r"([+-]?)(\d{1,3})(?::(\d{2})(?::(\d{2}))?)?")
 _RULE = re.compile(r"M(\d{1,2})\.(\d)\.(\d)|J(\d{1,3})|(\d{1,3})")
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _month_length(year: int, month: int) -> int:
     """Return the number of days of a month.
 
@@ -92,6 +94,7 @@ def _month_length(year: int, month: int) -> int:
     return 30 if month in (4, 6, 9, 11) else 31
 
 
+@_equation("EQ-MEAS-TIME-073")
 def days_from_civil(year: int, month: int, day: int) -> int:
     """Return the days from 1970-01-01 to a proleptic Gregorian date.
 
@@ -125,6 +128,7 @@ def days_from_civil(year: int, month: int, day: int) -> int:
     return era * 146097 + doe - 719468
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _civil_from_days(days: int) -> tuple[int, int, int]:
     """Return ``(year, month, day)`` of a day number.
 
@@ -150,6 +154,7 @@ def _civil_from_days(days: int) -> tuple[int, int, int]:
     return year, month, day
 
 
+@_equation("EQ-MEAS-TIME-073")
 def unix_seconds_from_civil(
     year: int, month: int, day: int, hour: int = 0, minute: int = 0, second: int = 0
 ) -> int:
@@ -178,6 +183,7 @@ def unix_seconds_from_civil(
     return days_from_civil(year, month, day) * _DAY + hour * 3600 + minute * 60 + second
 
 
+@_equation("EQ-MEAS-TIME-073")
 def civil_from_unix_seconds(seconds: int) -> tuple[int, int, int, int, int, int]:
     """Return the civil fields of POSIX seconds read as UTC.
 
@@ -226,6 +232,7 @@ class TransitionRule:
     day: int = 0
     seconds: int = _DEFAULT_RULE_TIME
 
+    @_equation("EQ-MEAS-TIME-073")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -252,6 +259,7 @@ class TransitionRule:
         if abs(self.seconds) > _MAX_RULE_HOURS * 3600 + 3599:
             raise ValueError("transition time is limited to 167 hours")
 
+    @_equation("EQ-MEAS-TIME-073")
     def day_number(self, year: int) -> int:
         """Return the day number (from 1970-01-01) of the rule in a year.
 
@@ -286,6 +294,7 @@ class TransitionRule:
             day -= 7
         return first + day - 1
 
+    @_equation("EQ-MEAS-TIME-073")
     def text(self) -> str:
         """Return the rule as text, omitting the default time.
 
@@ -307,6 +316,7 @@ class TransitionRule:
         return f"{base}/{_format_hms(self.seconds)}"
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _format_hms(seconds: int) -> str:
     """Return ``[-]h[:mm[:ss]]`` for a number of seconds.
 
@@ -355,6 +365,7 @@ class Transition:
     offset_after: int
 
     @property
+    @_equation("EQ-MEAS-TIME-074")
     def local_before(self) -> int:
         """Return the local reading of the last second before the change.
 
@@ -369,6 +380,7 @@ class Transition:
         return self.instant + self.offset_before
 
     @property
+    @_equation("EQ-MEAS-TIME-074")
     def local_after(self) -> int:
         """Return the local reading of the first second after the change.
 
@@ -382,6 +394,7 @@ class Transition:
         return self.instant + self.offset_after
 
     @property
+    @_equation("EQ-MEAS-TIME-074")
     def shift(self) -> int:
         """Return the jump of the local clock in seconds.
 
@@ -450,6 +463,7 @@ class LocalResolution:
     offsets: tuple[int, ...]
     transition: Transition | None
 
+    @_equation("EQ-MEAS-TIME-075")
     def choose(self, fold: int = 0) -> int:
         """Return the instant for ``fold`` 0 or 1.
 
@@ -505,6 +519,7 @@ class PosixTimeZone:
         default_factory=dict, init=False, repr=False, compare=False, hash=False
     )
 
+    @_equation("EQ-MEAS-TIME-073")
     def __post_init__(self) -> None:
         """Validate the names, the offsets and the rules.
 
@@ -527,6 +542,7 @@ class PosixTimeZone:
             raise ValueError("a daylight zone needs a name, an offset and two rules")
 
     @property
+    @_equation("EQ-MEAS-TIME-073")
     def has_dst(self) -> bool:
         """Return whether the zone has daylight time.
 
@@ -539,6 +555,7 @@ class PosixTimeZone:
         """
         return self.start is not None
 
+    @_equation("EQ-MEAS-TIME-073")
     def text(self) -> str:
         """Return the canonical ``TZ`` string.
 
@@ -564,6 +581,7 @@ class PosixTimeZone:
             out += _format_hms(-self.dst_offset)
         return f"{out},{self.start.text()},{self.end.text()}"
 
+    @_equation("EQ-MEAS-TIME-074")
     def transitions(self, year: int) -> tuple[Transition, ...]:
         """Return the transitions whose rule date falls in a year.
 
@@ -598,6 +616,7 @@ class PosixTimeZone:
         )
         return tuple(sorted((begin, finish), key=lambda t: t.instant))
 
+    @_equation("EQ-MEAS-TIME-074")
     def utc_offset(self, instant: float) -> int:
         """Return the UTC offset in force at an instant, in seconds east.
 
@@ -620,6 +639,7 @@ class PosixTimeZone:
         """
         return self._state(instant)[0]
 
+    @_equation("EQ-MEAS-TIME-074")
     def is_dst(self, instant: float) -> bool:
         """Return whether daylight time is in force at an instant.
 
@@ -635,6 +655,7 @@ class PosixTimeZone:
         """
         return self._state(instant)[1]
 
+    @_equation("EQ-MEAS-TIME-074")
     def abbreviation(self, instant: float) -> str:
         """Return the zone name in force at an instant.
 
@@ -652,6 +673,7 @@ class PosixTimeZone:
             return self.dst_name
         return self.std_name
 
+    @_equation("EQ-MEAS-TIME-074")
     def _state(self, instant: float) -> tuple[int, bool]:
         """Return the offset in force and whether it is the daylight one.
 
@@ -683,6 +705,7 @@ class PosixTimeZone:
             return self.dst_offset, True
         return self.std_offset, False
 
+    @_equation("EQ-MEAS-TIME-075")
     def to_local(self, instant: int) -> LocalInstant:
         """Return the local reading at a whole-second instant.
 
@@ -709,6 +732,7 @@ class PosixTimeZone:
         name = self.dst_name if dst and self.dst_name is not None else self.std_name
         return LocalInstant(instant, offset, name, dst, local, fold)
 
+    @_equation("EQ-MEAS-TIME-075")
     def resolve(self, local_seconds: int) -> LocalResolution:
         """Return the UTC instants of a local reading.
 
@@ -770,6 +794,7 @@ class PosixTimeZone:
         raise ValueError("no transition explains the reading")
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _format_name(name: str) -> str:
     """Return a zone name quoted when it is not all letters.
 
@@ -786,6 +811,7 @@ def _format_name(name: str) -> str:
     return name if name.isalpha() and name.isascii() else f"<{name}>"
 
 
+@_equation("EQ-MEAS-TIME-074")
 def _window(
     zone: PosixTimeZone, year: int
 ) -> tuple[tuple[int, ...], tuple[Transition, ...]]:
@@ -819,6 +845,7 @@ def _window(
     return result
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _read_hms(
     text: str, pos: int, pattern: re.Pattern[str], limit: int
 ) -> tuple[int, int]:
@@ -851,6 +878,7 @@ def _read_hms(
     return (-value if sign == "-" else value), match.end()
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _read_name(text: str, pos: int) -> tuple[str, int]:
     """Read a zone name at a position.
 
@@ -874,6 +902,7 @@ def _read_name(text: str, pos: int) -> tuple[str, int]:
     return (match.group(1) or match.group(2)), match.end()
 
 
+@_equation("EQ-MEAS-TIME-073")
 def _read_rule(text: str, pos: int) -> tuple[TransitionRule, int]:
     """Read ``Mm.w.d``, ``Jn`` or ``n`` with an optional ``/time``.
 
@@ -908,6 +937,7 @@ def _read_rule(text: str, pos: int) -> tuple[TransitionRule, int]:
     return rule, pos
 
 
+@_equation("EQ-MEAS-TIME-073")
 def parse_posix_tz(text: str) -> PosixTimeZone:
     """Read a POSIX ``TZ`` string.
 
@@ -954,6 +984,7 @@ def parse_posix_tz(text: str) -> PosixTimeZone:
     return PosixTimeZone(std_name, std_offset, dst_name, dst_offset, start, end)
 
 
+@_equation("EQ-MEAS-TIME-075")
 def local_to_utc(
     zone: PosixTimeZone,
     year: int,

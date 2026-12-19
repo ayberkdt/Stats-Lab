@@ -60,6 +60,8 @@ from dataclasses import dataclass
 from operator import mul
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _NORMAL, _panel_nodes
@@ -95,6 +97,7 @@ _TOLERANCE = 1e-9
 _EXP_LIMIT = 700.0
 
 
+@_equation("EQ-MEAS-PLAN-040")
 def _unit_interval(value: float, name: str) -> float:
     """Validate a probability strictly between zero and one.
 
@@ -118,6 +121,7 @@ def _unit_interval(value: float, name: str) -> float:
     return p
 
 
+@_equation("EQ-MEAS-PLAN-040")
 def _error_pair(alpha: float, beta: float) -> tuple[float, float]:
     """Validate the two error rates of a sequential test.
 
@@ -178,6 +182,12 @@ class BinomialSequentialPlan:
     h2: float
     s: float
 
+    @_equation("EQ-MEAS-PLAN-040")
+    @_source(
+        "REF-NIST-SEMATECH-SEQUENTIAL",
+        where="Section 6.2.6",
+        relation="background",
+    )
     def accept_line(self, n: float) -> float:
         """Return the acceptance line ``x_a = -h1 + s n``.
 
@@ -193,6 +203,12 @@ class BinomialSequentialPlan:
         """
         return -self.h1 + self.s * n
 
+    @_equation("EQ-MEAS-PLAN-040")
+    @_source(
+        "REF-NIST-SEMATECH-SEQUENTIAL",
+        where="Section 6.2.6",
+        relation="background",
+    )
     def reject_line(self, n: float) -> float:
         """Return the rejection line ``x_r = h2 + s n``.
 
@@ -208,6 +224,12 @@ class BinomialSequentialPlan:
         """
         return self.h2 + self.s * n
 
+    @_equation("EQ-MEAS-PLAN-040")
+    @_source(
+        "REF-NIST-SEMATECH-SEQUENTIAL",
+        where="Section 6.2.6",
+        relation="background",
+    )
     def accept_number(self, n: int) -> int | None:
         """Return the acceptance number after ``n`` items.
 
@@ -227,6 +249,12 @@ class BinomialSequentialPlan:
         value = math.floor(self.accept_line(n) + _TOLERANCE)
         return value if value >= 0 else None
 
+    @_equation("EQ-MEAS-PLAN-040")
+    @_source(
+        "REF-NIST-SEMATECH-SEQUENTIAL",
+        where="Section 6.2.6",
+        relation="background",
+    )
     def reject_number(self, n: int) -> int | None:
         """Return the rejection number after ``n`` items.
 
@@ -247,6 +275,7 @@ class BinomialSequentialPlan:
         return value if value <= n else None
 
     @property
+    @_equation("EQ-MEAS-PLAN-042")
     def log_upper(self) -> float:
         """Return ``log[(1 - beta) / alpha]``, the upper log-likelihood limit.
 
@@ -258,6 +287,7 @@ class BinomialSequentialPlan:
         return math.log((1.0 - self.beta) / self.alpha)
 
     @property
+    @_equation("EQ-MEAS-PLAN-042")
     def log_lower(self) -> float:
         """Return ``log[beta / (1 - alpha)]``, the lower log-likelihood limit.
 
@@ -269,6 +299,8 @@ class BinomialSequentialPlan:
         return math.log(self.beta / (1.0 - self.alpha))
 
 
+@_equation("EQ-MEAS-PLAN-040")
+@_source("REF-NIST-SEMATECH-SEQUENTIAL", where="Section 6.2.6", relation="background")
 def binomial_sequential_plan(
     p1: float, p2: float, alpha: float, beta: float
 ) -> BinomialSequentialPlan:
@@ -322,6 +354,8 @@ class PlanRow:
     reject: int | None
 
 
+@_equation("EQ-MEAS-PLAN-040")
+@_source("REF-NIST-SEMATECH-SEQUENTIAL", where="Section 6.2.6", relation="background")
 def sequential_plan_table(
     plan: BinomialSequentialPlan, n_max: int, n_min: int = 1
 ) -> tuple[PlanRow, ...]:
@@ -385,6 +419,7 @@ class SequentialOutcome:
     undecided_before_truncation: float
 
     @property
+    @_equation("EQ-MEAS-PLAN-041")
     def p_accept(self) -> float:
         """Return the probability of accepting, truncation included.
 
@@ -396,6 +431,7 @@ class SequentialOutcome:
         return self.accept_at_boundary + self.accept_at_truncation
 
     @property
+    @_equation("EQ-MEAS-PLAN-041")
     def p_reject(self) -> float:
         """Return the probability of rejecting, truncation included.
 
@@ -407,6 +443,7 @@ class SequentialOutcome:
         return self.reject_at_boundary + self.reject_at_truncation
 
 
+@_equation("EQ-MEAS-PLAN-041")
 def binomial_sequential_exact(
     plan: BinomialSequentialPlan, p: float, truncation: int
 ) -> SequentialOutcome:
@@ -489,6 +526,7 @@ class WaldApproximation:
     expected_sample_size: float
 
 
+@_equation("EQ-MEAS-PLAN-042")
 def _wald_summary(
     parameter: float,
     h: float,
@@ -530,6 +568,7 @@ def _wald_summary(
     return WaldApproximation(parameter, h, accept, asn)
 
 
+@_equation("EQ-MEAS-PLAN-042")
 def binomial_wald_approximation(
     plan: BinomialSequentialPlan, p: float
 ) -> WaldApproximation:
@@ -648,6 +687,7 @@ class NormalSequentialPlan:
     log_upper: float
     log_lower: float
 
+    @_equation("EQ-MEAS-PLAN-042")
     def increment_mean(self, mu: float) -> float:
         """Return ``E[Z]`` of one increment when the mean is ``mu``.
 
@@ -664,6 +704,7 @@ class NormalSequentialPlan:
         centre = 0.5 * (self.mu0 + self.mu1)
         return (self.mu1 - self.mu0) * (mu - centre) / self.sigma**2
 
+    @_equation("EQ-MEAS-PLAN-042")
     def increment_variance(self) -> float:
         """Return ``Var[Z] = (mu1 - mu0)^2 / sigma^2`` of one increment.
 
@@ -674,6 +715,7 @@ class NormalSequentialPlan:
         return ((self.mu1 - self.mu0) / self.sigma) ** 2
 
 
+@_equation("EQ-MEAS-PLAN-042")
 def normal_sequential_plan(
     mu0: float, mu1: float, sigma: float, alpha: float, beta: float
 ) -> NormalSequentialPlan:
@@ -710,6 +752,7 @@ def normal_sequential_plan(
     )
 
 
+@_equation("EQ-MEAS-PLAN-042")
 def normal_wald_approximation(
     plan: NormalSequentialPlan, mu: float
 ) -> WaldApproximation:
@@ -740,6 +783,7 @@ def normal_wald_approximation(
     return _wald_summary(m, h, mean_z, second, plan.log_upper, plan.log_lower)
 
 
+@_equation("EQ-MEAS-PLAN-043")
 def normal_sequential_exact(
     plan: NormalSequentialPlan,
     mu: float,
@@ -858,6 +902,7 @@ class SequentialDecision:
     truncated: bool
 
 
+@_equation("EQ-MEAS-PLAN-041")
 def binomial_sequential_decide(
     plan: BinomialSequentialPlan,
     outcomes: Sequence[int],
@@ -900,6 +945,7 @@ def binomial_sequential_decide(
     return SequentialDecision("continue", len(outcomes), False)
 
 
+@_equation("EQ-MEAS-PLAN-043")
 def normal_sequential_decide(
     plan: NormalSequentialPlan,
     readings: Sequence[float],
@@ -940,6 +986,7 @@ def normal_sequential_decide(
 # ------------------------------------------------- futility plan
 
 
+@_equation("EQ-MEAS-PLAN-044")
 def conditional_power(
     score: float, t: float, final_critical: float, drift: float
 ) -> float:
@@ -977,6 +1024,7 @@ def conditional_power(
     return 1.0 - _NORMAL.cdf((c - b - theta * rest) / math.sqrt(rest))
 
 
+@_equation("EQ-MEAS-PLAN-044")
 def conditional_power_futility_boundaries(
     final_critical: float,
     information_fractions: Sequence[float],
@@ -1064,6 +1112,8 @@ class FutilityPlan:
     power_without_futility: float
 
 
+@_equation("EQ-MEAS-PLAN-012")
+@_equation("EQ-MEAS-PLAN-044")
 def one_sided_futility_plan(
     efficacy_boundaries: Sequence[float],
     information_fractions: Sequence[float],

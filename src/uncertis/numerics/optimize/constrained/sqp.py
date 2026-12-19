@@ -126,6 +126,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
 from uncertis.numerics.linalg.dense import Matrix, Vector, symmetric_eigen
@@ -168,6 +170,7 @@ _PSD_FLOOR = 1e-9
 _QP_FAILED = ("max_iterations", "stagnation", "breakdown", "unsupported")
 
 
+@_equation("EQ-OPT-SQP-001")
 def _qp_not_finite(result: ConvexQPResult) -> bool:
     """Return whether a subproblem failed because its solution overflowed.
 
@@ -377,6 +380,7 @@ class _QPLog:
 
     """
 
+    @_equation("EQ-OPT-SQP-001")
     def __init__(self) -> None:
         """Start with no subproblem.
 
@@ -388,6 +392,7 @@ class _QPLog:
         self.iterations = 0
         self.statuses: dict[str, int] = {}
 
+    @_equation("EQ-OPT-SQP-001")
     def add(self, result: ConvexQPResult) -> ConvexQPResult:
         """Record one QP outcome and return it.
 
@@ -400,6 +405,7 @@ class _QPLog:
         self.statuses[result.status] = self.statuses.get(result.status, 0) + 1
         return result
 
+    @_equation("EQ-OPT-SQP-001")
     def table(self) -> tuple[tuple[str, int], ...]:
         """Return the sorted ``(status, count)`` pairs.
 
@@ -452,6 +458,7 @@ class _Head:
     step_norm: float
     qp_shift: float
 
+    @_equation("EQ-OPT-SQP-003")
     def record(
         self,
         step_length: float,
@@ -491,6 +498,7 @@ class _Head:
         )
 
 
+@_equation("EQ-OPT-SQP-003")
 def _blend(lam: Vector, nu: Vector, step: _Step, alpha: float) -> tuple[Vector, Vector]:
     """Return ``(1 - a) (lambda, nu) + a (lambda_qp, nu_qp)``.
 
@@ -504,6 +512,7 @@ def _blend(lam: Vector, nu: Vector, step: _Step, alpha: float) -> tuple[Vector, 
     )
 
 
+@_equation("EQ-OPT-SQP-003")
 def _violation(c: Sequence[float], g: Sequence[float]) -> float:
     """Return ``||c||_1 + ||[g]_+||_1``.
 
@@ -514,6 +523,7 @@ def _violation(c: Sequence[float], g: Sequence[float]) -> float:
     return _norm1(c) + _norm1([max(v, 0.0) for v in g])
 
 
+@_equation("EQ-OPT-SQP-002")
 def _identity(n: int, scale: float = 1.0) -> Matrix:
     """Return ``scale * I``.
 
@@ -524,6 +534,7 @@ def _identity(n: int, scale: float = 1.0) -> Matrix:
     return tuple(tuple(scale if i == j else 0.0 for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-OPT-SQP-002")
 def _shifted(h: Matrix, tau: float) -> Matrix:
     """Return ``H + tau I``.
 
@@ -537,6 +548,7 @@ def _shifted(h: Matrix, tau: float) -> Matrix:
     )
 
 
+@_equation("EQ-OPT-SQP-002")
 def _convexify(w: Matrix) -> tuple[Matrix, float]:
     """Return a positive semidefinite matrix ``W + tau I`` and its shift.
 
@@ -560,6 +572,7 @@ def _convexify(w: Matrix) -> tuple[Matrix, float]:
     return _shifted(sym, tau), tau
 
 
+@_equation("EQ-OPT-SQP-002")
 def _is_positive_definite(b: Matrix) -> bool:
     """Return whether ``lambda_min(B) > 1e-10 lambda_max(B) > 0`` (finite).
 
@@ -576,6 +589,7 @@ def _is_positive_definite(b: Matrix) -> bool:
     return values[-1] > 0.0 and values[0] > 1e-10 * values[-1]
 
 
+@_equation("EQ-OPT-SQP-002")
 def _bfgs_update(b: Matrix, s: Vector, y: Vector) -> tuple[Matrix, bool, bool]:
     """Return ``(B_new, damped, skipped)`` of the damped BFGS update.
 
@@ -609,6 +623,7 @@ def _bfgs_update(b: Matrix, s: Vector, y: Vector) -> tuple[Matrix, bool, bool]:
     return new, theta < 1.0, False
 
 
+@_equation("EQ-OPT-SQP-002")
 def _first_scale(s: Vector, y: Vector) -> float:
     """Return the scale ``r's / s's`` of ``B = I`` for the first update.
 
@@ -631,6 +646,7 @@ def _first_scale(s: Vector, y: Vector) -> float:
     return value if math.isfinite(value) and value > 0.0 else 1.0
 
 
+@_equation("EQ-OPT-SQP-002")
 def _gradient_difference(
     old: _State, new: _State, lam: Vector, nu: Vector, n: int
 ) -> Vector:
@@ -653,6 +669,7 @@ def _gradient_difference(
     )
 
 
+@_equation("EQ-OPT-SQP-001")
 def _solve_plain(
     log: _QPLog,
     h: Matrix,
@@ -683,6 +700,7 @@ def _solve_plain(
     )
 
 
+@_equation("EQ-OPT-SQP-001")
 def _solve_elastic(
     log: _QPLog,
     h: Matrix,
@@ -753,6 +771,7 @@ def _solve_elastic(
     )
 
 
+@_equation("EQ-OPT-SQP-001")
 def _empty_result(
     problem: NonlinearProblem,
     counted: CountedProblem,
@@ -790,6 +809,19 @@ def _empty_result(
     )
 
 
+@_equation("EQ-OPT-SQP-001")
+@_equation("EQ-OPT-SQP-002")
+@_equation("EQ-OPT-SQP-003")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Sections 18.1 and 18.4, Algorithms 18.1, 18.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the local quadratic subproblem and a line-search SQP method. The "
+        "library chooses its own merit and safeguards."
+    ),
+)
 def minimize_sqp(  # noqa: C901 - one auditable loop
     problem: NonlinearProblem,
     x0: Sequence[float],

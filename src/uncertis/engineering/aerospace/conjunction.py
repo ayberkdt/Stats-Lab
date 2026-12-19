@@ -59,6 +59,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -330,6 +332,11 @@ class ConjunctionRealism:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector3(values: Iterable[float], name: str) -> tuple[float, float, float]:
     """Return a validated 3-vector.
 
@@ -347,6 +354,11 @@ def _vector3(values: Iterable[float], name: str) -> tuple[float, float, float]:
     return (vector[0], vector[1], vector[2])
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _matrix3(
     values: Iterable[Iterable[float]], name: str
 ) -> tuple[tuple[float, ...], ...]:
@@ -366,6 +378,11 @@ def _matrix3(
     return matrix
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: float, name: str) -> float:
     """Return a positive finite real.
 
@@ -383,6 +400,7 @@ def _positive(value: float, name: str) -> float:
     return number
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
 def _cross(
     a: tuple[float, float, float], b: tuple[float, float, float]
 ) -> tuple[float, float, float]:
@@ -399,6 +417,7 @@ def _cross(
     )
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
 def _unit(v: tuple[float, float, float]) -> tuple[float, float, float]:
     """Return ``v / ||v||`` (``v`` non-zero).
 
@@ -410,6 +429,7 @@ def _unit(v: tuple[float, float, float]) -> tuple[float, float, float]:
     return (v[0] / norm, v[1] / norm, v[2] / norm)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 1", relation="background")
 def _quadratic(
     matrix: tuple[tuple[float, ...], ...],
     a: tuple[float, float, float],
@@ -424,6 +444,7 @@ def _quadratic(
     return math.fsum(a[i] * matrix[i][j] * b[j] for i in range(3) for j in range(3))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Chapter 2", relation="background")
 def _require_conditioned(matrix: tuple[tuple[float, ...], ...]) -> None:
     """Reject a ``2 x 2`` covariance whose condition number exceeds ``1e10``.
 
@@ -445,6 +466,8 @@ def _require_conditioned(matrix: tuple[tuple[float, ...], ...]) -> None:
         raise ValueError("covariance is numerically singular")
 
 
+@_equation("EQ-AERO-PC-002")
+@_source("REF-NASA-CARA-HANDBOOK", where="Appendix N", relation="background")
 def _length_rescaled(
     miss: tuple[float, float],
     cov: tuple[tuple[float, float], tuple[float, float]],
@@ -506,6 +529,11 @@ def _length_rescaled(
     return miss_scaled, cov_scaled, radius_scaled
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_plane(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -541,6 +569,18 @@ def _validated_plane(
     )
 
 
+@_equation("EQ-AERO-PC-001")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, Fig. N-4 and Eq. (N-1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Defines the planar miss offset, covariance and hard-body circle "
+        "consumed by the constructor. Input shape validation and representation "
+        "are local."
+    ),
+)
 def plane_encounter(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -575,6 +615,20 @@ def plane_encounter(
     )
 
 
+@_equation("EQ-AERO-PC-001")
+@_source("REF-AKELLA-ALFRIEND-2000", where=None, relation="background")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, Figs. N-3 and N-4, pp. 132-133",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Describes projecting the relative covariance onto the plane orthogonal "
+        "to relative velocity, including covariance addition under "
+        "independence. The stable choice of basis is local."
+    ),
+)
 def encounter_plane_geometry(
     relative_position: Iterable[float],
     relative_velocity: Iterable[float],
@@ -682,6 +736,9 @@ def encounter_plane_geometry(
 
 
 @lru_cache(maxsize=16)
+@_equation("EQ-AERO-PC-002")
+@_equation("EQ-AERO-PC-007")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
 def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` (Newton iteration).
 
@@ -725,6 +782,20 @@ def _gauss_legendre(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return tuple(p[0] for p in pairs), tuple(p[1] for p in pairs)
 
 
+@_equation("EQ-AERO-PC-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, Eq. (N-1), pp. 133-134",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Specifies the bivariate Gaussian integral over the hard-body circle. "
+        "The routine transforms it to polar coordinates and supplies its own "
+        "quadrature."
+    ),
+)
 def foster_probability(
     miss_vector: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -829,6 +900,19 @@ def foster_probability(
         previous = current
 
 
+@_equation("EQ-AERO-PC-003")
+@_source("REF-CHAN-2008", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, p. 134",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Describes Chan's equivalent-area series and cautions about series "
+        "approximations. The handbook does not print the isotropic recurrence "
+        "or convergence choices."
+    ),
+)
 def chan_series_probability(
     miss_distance: float, sigma: float, hard_body_radius: float
 ) -> ConjunctionProbability:
@@ -907,6 +991,8 @@ def chan_series_probability(
     )
 
 
+@_equation("EQ-AERO-PC-002")
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _chord_rounding_allowance(
     miss: tuple[float, float],
     cov: tuple[tuple[float, float], tuple[float, float]],
@@ -958,6 +1044,8 @@ def _chord_rounding_allowance(
     return _EPSILON * max(1.0, offset / sigma) / min(1.0, radius / sigma) * probability
 
 
+@_equation("EQ-AERO-PC-002")
+@_source("REF-NASA-CARA-HANDBOOK", where="Appendix N", relation="background")
 def _plane_probability(
     miss: tuple[float, float],
     cov: tuple[tuple[float, float], tuple[float, float]],
@@ -1012,6 +1100,22 @@ def _plane_probability(
     raise ValueError(f"method must be one of {PC_METHODS}")
 
 
+@_equation("EQ-AERO-PC-002")
+@_equation("EQ-AERO-PC-003")
+@_equation("EQ-AERO-PC-004")
+@_source("REF-CHAN-2008", where=None, relation="background")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N, Section N.2, Eq. (N-1), pp. 133-135",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the planar Gaussian collision probability, its assumptions and "
+        "Foster and Chan approaches. The dispatch, strict degeneracy checks and "
+        "method-specific approximation controls are local."
+    ),
+)
 def collision_probability(
     geometry: EncounterGeometry,
     *,
@@ -1084,6 +1188,8 @@ def collision_probability(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PC-005")
+@_source("REF-ALFANO-2005B", where=None, relation="background")
 def _scaled(geometry: EncounterGeometry, scale: float) -> EncounterGeometry:
     """Return ``geometry`` with its covariance multiplied by ``scale``.
 
@@ -1101,6 +1207,8 @@ def _scaled(geometry: EncounterGeometry, scale: float) -> EncounterGeometry:
     )
 
 
+@_equation("EQ-AERO-PC-002")
+@_source("REF-NASA-CARA-HANDBOOK", where="Appendix N", relation="background")
 def _exact_pc(geometry: EncounterGeometry, scale: float = 1.0) -> float:
     """Return the exact ``Pc`` of ``geometry`` with a scaled covariance.
 
@@ -1112,6 +1220,19 @@ def _exact_pc(geometry: EncounterGeometry, scale: float = 1.0) -> float:
     return collision_probability(scaled).probability
 
 
+@_equation("EQ-AERO-PC-005")
+@_source("REF-ALFANO-2005B", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix M, Section M.4, pp. 126-127",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Explains why inflated covariance can reduce collision probability. The "
+        "brackets, sweep and optimization of the covariance multiplier are "
+        "implementation details."
+    ),
+)
 def dilution_analysis(
     geometry: EncounterGeometry,
     *,
@@ -1177,6 +1298,29 @@ def dilution_analysis(
     )
 
 
+@_equation("EQ-AERO-PC-006")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Chapter 1",
+    review="pending",
+    relation="background",
+    note=(
+        "Chapter 1 covers matrix operations. No support for"
+        " Richardson-extrapolated collision-probability sensitivities was"
+        " located in the cited chapter."
+    ),
+)
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N",
+    review="pending",
+    relation="background",
+    note=(
+        "Appendix N gives the probability integral but does not derive"
+        " Richardson-extrapolated derivatives with respect to hard-body"
+        " radius and log covariance scale."
+    ),
+)
 def collision_probability_sensitivity(
     geometry: EncounterGeometry, *, relative_step: float = 1.0e-3
 ) -> PcSensitivity:
@@ -1247,6 +1391,19 @@ def collision_probability_sensitivity(
     return PcSensitivity(base, d_radius, d_scale, radius_elasticity, scale_elasticity)
 
 
+@_equation("EQ-AERO-PC-007")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix N",
+    review="pending",
+    relation="background",
+    note=(
+        "Appendix M discusses probability dilution and Appendix N gives"
+        " the probability integral. Neither specifies lognormal uncertainty"
+        " in a covariance multiplier or the resulting distribution of Pc."
+    ),
+)
 def pc_under_scale_uncertainty(
     geometry: EncounterGeometry,
     log_sigma: float,
@@ -1376,6 +1533,14 @@ def pc_under_scale_uncertainty(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PC-008")
+@_source("REF-FOSTER-ESTES-1992", where=None, relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def monte_carlo_collision_probability(
     relative_position: Iterable[float],
     relative_velocity: Iterable[float],
@@ -1476,6 +1641,20 @@ def monte_carlo_collision_probability(
     )
 
 
+@_equation("EQ-AERO-PC-009")
+@_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_source("REF-HORWOOD-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-NASA-CARA-HANDBOOK",
+    where="Appendix I, Sections I.3-I.5, Eqs. (I-7), (I-9) and (I-10)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Mahalanobis quadratic residual check, the chi-square "
+        "reference and EDF goodness-of-fit approach. The wrapper and "
+        "significance settings are local."
+    ),
+)
 def conjunction_realism(
     geometry: EncounterGeometry,
     errors: Sequence[Iterable[float]],

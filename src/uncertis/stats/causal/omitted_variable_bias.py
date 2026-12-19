@@ -35,10 +35,17 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.stats.distributions import StudentT
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _degrees_of_freedom(value: object) -> int:
     """Validate residual degrees of freedom.
 
@@ -61,6 +68,11 @@ def _degrees_of_freedom(value: object) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _unit_interval(value: object, *, name: str, closed_right: bool) -> float:
     """Validate a partial R-squared.
 
@@ -88,6 +100,8 @@ def _unit_interval(value: object, *, name: str, closed_right: bool) -> float:
     return checked
 
 
+@_equation("EQ-CAUSAL-OVB-001")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def partial_r2(t_value: float, degrees_of_freedom: int) -> float:
     """Return the partial R-squared of a regressor from its t statistic.
 
@@ -118,6 +132,8 @@ def partial_r2(t_value: float, degrees_of_freedom: int) -> float:
     return t * t / (t * t + df)
 
 
+@_equation("EQ-CAUSAL-OVB-002")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def omitted_variable_bias(
     standard_error: float,
     degrees_of_freedom: int,
@@ -160,6 +176,8 @@ def omitted_variable_bias(
     return se * math.sqrt(df) * math.sqrt(r2y * r2d / (1.0 - r2d))
 
 
+@_equation("EQ-CAUSAL-OVB-003")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def _robustness_from_f(f: float) -> float:
     """Solve ``R / sqrt(1 - R) = f`` for ``R`` in ``[0, 1)``.
 
@@ -184,6 +202,9 @@ def _robustness_from_f(f: float) -> float:
     return 2.0 * f2 / (math.sqrt(f2 * f2 + 4.0 * f2) + f2)
 
 
+@_equation("EQ-CAUSAL-OVB-003")
+@_equation("EQ-CAUSAL-OVB-005")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def robustness_value(
     t_value: float,
     degrees_of_freedom: int,
@@ -296,6 +317,10 @@ class SensitivityStatistics:
     robustness_value_alpha: float
 
 
+@_equation("EQ-CAUSAL-OVB-001")
+@_equation("EQ-CAUSAL-OVB-003")
+@_equation("EQ-CAUSAL-OVB-005")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def sensitivity_statistics(
     estimate: float,
     standard_error: float,
@@ -378,6 +403,9 @@ class ConfounderAdjustment:
     reduce: bool
 
 
+@_equation("EQ-CAUSAL-OVB-002")
+@_equation("EQ-CAUSAL-OVB-004")
+@_source("REF-CINELLI-HAZLETT-2020", where=None, relation="background")
 def adjust_for_confounder(
     estimate: float,
     standard_error: float,

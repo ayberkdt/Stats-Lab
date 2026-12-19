@@ -54,6 +54,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -126,6 +128,7 @@ class VapourPressureModel:
     t_max: float
     label: str = ""
 
+    @_equation("EQ-AERO-PUMP-001")
     def __post_init__(self) -> None:
         """Validate the constants and the interval.
 
@@ -152,6 +155,7 @@ class VapourPressureModel:
         for key, value in (("a", a), ("b", b), ("c", c), ("t_min", lo), ("t_max", hi)):
             object.__setattr__(self, key, value)
 
+    @_equation("EQ-AERO-PUMP-001")
     def pressure(self, temperature: float) -> float:
         """Return the vapour pressure ``p_v(T)`` in Pa.
 
@@ -182,6 +186,7 @@ class VapourPressureModel:
         return math.exp(self.a - self.b / (t + self.c))
 
 
+@_equation("EQ-AERO-PUMP-001")
 def clausius_clapeyron_model(
     *,
     reference_pressure: float,
@@ -252,6 +257,7 @@ DEMONSTRATION_VAPOUR_MODEL = clausius_clapeyron_model(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PUMP-002")
 def line_loss_head(
     *,
     volumetric_flow: float,
@@ -322,6 +328,9 @@ class NpshBudget:
     flag: str
 
 
+@_equation("EQ-AERO-PUMP-003")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def npsh_available(
     *,
     tank_pressure: float,
@@ -383,6 +392,9 @@ def npsh_available(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AERO-PUMP-004")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def suction_specific_speed(
     *, speed: float, volumetric_flow: float, npsh_required: float
 ) -> float:
@@ -414,6 +426,7 @@ def suction_specific_speed(
     return w * math.sqrt(q) / math.pow(G0 * h, 0.75)
 
 
+@_equation("EQ-AERO-PUMP-004")
 def suction_specific_speed_dimensional(s_star: float) -> float:
     """Convert ``S*`` to the dimensional form ``N sqrt(Q) / NPSH^(3/4)``.
 
@@ -441,6 +454,7 @@ def suction_specific_speed_dimensional(s_star: float) -> float:
     return _positive(s_star, "s_star") * math.pow(G0, 0.75) * _RPM_PER_RAD_S
 
 
+@_equation("EQ-AERO-PUMP-004")
 def suction_specific_speed_from_dimensional(s_metric: float) -> float:
     """Convert the (rpm, m^3/s, m) suction specific speed to ``S*``.
 
@@ -465,6 +479,9 @@ def suction_specific_speed_from_dimensional(s_metric: float) -> float:
     return _positive(s_metric, "s_metric") / (math.pow(G0, 0.75) * _RPM_PER_RAD_S)
 
 
+@_equation("EQ-AERO-PUMP-004")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def npsh_required_from_suction_specific_speed(
     *, speed: float, volumetric_flow: float, s_star: float
 ) -> float:
@@ -498,6 +515,9 @@ def npsh_required_from_suction_specific_speed(
     return math.pow(w * math.sqrt(q) / s, 4.0 / 3.0) / G0
 
 
+@_equation("EQ-AERO-PUMP-005")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def npsh_required_from_thoma(*, thoma_number: float, pump_head: float) -> float:
     """Return ``NPSH_r = sigma H`` in m from a cavitation (Thoma) number.
 
@@ -522,6 +542,9 @@ def npsh_required_from_thoma(*, thoma_number: float, pump_head: float) -> float:
     return _positive(thoma_number, "thoma_number") * _positive(pump_head, "pump_head")
 
 
+@_equation("EQ-AERO-PUMP-006")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def suction_margin(available: float, required: float) -> tuple[float, float]:
     """Return the margin ratio ``NPSH_a / NPSH_r`` and the head margin in m.
 
@@ -578,6 +601,8 @@ class OperatingPoint:
     converged: bool
 
 
+@_equation("EQ-AERO-PUMP-007")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
 def pump_operating_point(
     *,
     pump_coefficients: tuple[float, float, float],
@@ -711,6 +736,9 @@ class _CavitationForward:
     column_height: float
     line_diameter: float
 
+    @_equation("EQ-AERO-PUMP-008")
+    @_source("REF-BRENNEN-1994", where=None, relation="background")
+    @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
     def __call__(self, parameters: Mapping[str, float]) -> dict[str, float]:
         """Evaluate the outputs for one realization.
 
@@ -759,6 +787,9 @@ class _CavitationForward:
         }
 
 
+@_equation("EQ-AERO-PUMP-008")
+@_source("REF-BRENNEN-1994", where=None, relation="background")
+@_source("REF-NASA-SP-8052-1971", where=None, relation="background")
 def turbopump_cavitation_model(
     *,
     tank_pressure: Marginal | float,
@@ -899,6 +930,9 @@ class PumpDesign:
     converged: bool
 
 
+@_equation("EQ-AERO-PUMP-009")
+@_source("REF-HASOFER-LIND-1974", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 def minimum_tank_pressure_for_probability(
     *,
     target_probability: float,

@@ -102,6 +102,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg._shared import check_rhs as _check_rhs
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix
 
@@ -148,6 +149,7 @@ class SparseFactorizationError(ValueError):
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _check_matrix(matrix: object) -> CSRMatrix | CSCMatrix:
     """Return ``matrix`` if it is a square exactly symmetric sparse matrix.
 
@@ -176,6 +178,7 @@ def _check_matrix(matrix: object) -> CSRMatrix | CSCMatrix:
     return matrix
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def _adjacency(matrix: CSRMatrix | CSCMatrix) -> list[list[int]]:
     """Return the sorted neighbour lists of the graph of the nonzero entries.
 
@@ -204,6 +207,7 @@ def _adjacency(matrix: CSRMatrix | CSCMatrix) -> list[list[int]]:
     return result
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def _resolve_ordering(
     matrix: CSRMatrix | CSCMatrix, ordering: OrderingSpec
 ) -> tuple[str, tuple[int, ...]]:
@@ -241,6 +245,7 @@ def _resolve_ordering(
     return "given", tuple(perm)
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def matrix_bandwidth(
     matrix: CSRMatrix | CSCMatrix, permutation: Sequence[int] | None = None
 ) -> int:
@@ -292,6 +297,7 @@ def matrix_bandwidth(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def _bfs_levels(
     adjacency: Sequence[Sequence[int]], root: int
 ) -> tuple[list[list[int]], list[int]]:
@@ -324,6 +330,7 @@ def _bfs_levels(
     return levels, [node for level in levels for node in level]
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def _pseudo_peripheral(adjacency: Sequence[Sequence[int]], start: int) -> int:
     """Return a pseudo-peripheral node of the component of ``start``.
 
@@ -352,6 +359,7 @@ def _pseudo_peripheral(adjacency: Sequence[Sequence[int]], start: int) -> int:
             return root
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     """Return the reverse Cuthill-McKee ordering of a symmetric pattern.
 
@@ -403,6 +411,7 @@ def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     return tuple(order)
 
 
+@_equation("EQ-LINALG-SPCHOL-003")
 def minimum_degree_ordering(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     """Return a minimum-degree ordering by explicit graph elimination.
 
@@ -461,6 +470,7 @@ def minimum_degree_ordering(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
 def _permuted_upper(
     matrix: CSRMatrix | CSCMatrix, permutation: Sequence[int]
 ) -> tuple[tuple[int, ...], tuple[int, ...], tuple[float, ...]]:
@@ -507,6 +517,7 @@ def _permuted_upper(
     return tuple(pointer), tuple(flat_rows), tuple(flat_data)
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
 def _tree(size: int, up_ptr: Sequence[int], up_idx: Sequence[int]) -> list[int]:
     """Return the elimination tree parents by path compression.
 
@@ -538,6 +549,7 @@ def _tree(size: int, up_ptr: Sequence[int], up_idx: Sequence[int]) -> list[int]:
     return parent
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
 def _reach(
     k: int,
     up_ptr: Sequence[int],
@@ -636,6 +648,7 @@ class SymbolicFactorization:
     upper_indices: tuple[int, ...]
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
 def _symbolic(
     matrix: CSRMatrix | CSCMatrix, label: str, permutation: tuple[int, ...]
 ) -> tuple[SymbolicFactorization, tuple[float, ...]]:
@@ -693,6 +706,7 @@ def _symbolic(
     return symbolic, up_val
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
 def elimination_tree(
     matrix: CSRMatrix | CSCMatrix, permutation: Sequence[int] | None = None
 ) -> tuple[int, ...]:
@@ -728,6 +742,8 @@ def elimination_tree(
     return tuple(_tree(size, up_ptr, up_idx))
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
+@_equation("EQ-LINALG-SPCHOL-003")
 def symbolic_cholesky(
     matrix: CSRMatrix | CSCMatrix, ordering: OrderingSpec = "rcm"
 ) -> SymbolicFactorization:
@@ -763,6 +779,7 @@ def symbolic_cholesky(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _factor_layout(
     symbolic: SymbolicFactorization,
 ) -> tuple[list[int], list[int]]:
@@ -790,6 +807,7 @@ def _factor_layout(
     return pointer, index
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _triangular_solve(
     size: int,
     permutation: Sequence[int],
@@ -843,6 +861,7 @@ def _triangular_solve(
     return result
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _lower_matrix(
     size: int,
     pointer: Sequence[int],
@@ -923,6 +942,7 @@ class SparseCholeskyFactorization:
     factor_indices: tuple[int, ...]
     factor_data: tuple[float, ...]
 
+    @_equation("EQ-LINALG-SPCHOL-002")
     def lower(self) -> CSCMatrix:
         """Return ``L`` (permuted ordering) as a :class:`CSCMatrix`.
 
@@ -938,6 +958,7 @@ class SparseCholeskyFactorization:
             self.size, self.factor_indptr, self.factor_indices, self.factor_data
         )
 
+    @_equation("EQ-LINALG-SPCHOL-002")
     def _require_converged(self) -> None:
         """Raise unless the factorization completed.
 
@@ -956,6 +977,7 @@ class SparseCholeskyFactorization:
                 "to the pivot tolerance"
             )
 
+    @_equation("EQ-LINALG-SPCHOL-002")
     def solve(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``A x = rhs`` by a forward and a back substitution.
 
@@ -984,6 +1006,7 @@ class SparseCholeskyFactorization:
             _check_rhs(rhs, self.size),
         )
 
+    @_equation("EQ-LINALG-SPCHOL-002")
     def solve_many(self, columns: Sequence[Sequence[float]]) -> list[list[float]]:
         """Solve for several right-hand sides, in the given order.
 
@@ -1004,6 +1027,7 @@ class SparseCholeskyFactorization:
         return [self.solve(column) for column in columns]
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _numeric_cholesky(
     symbolic: SymbolicFactorization,
     up_val: Sequence[float],
@@ -1086,6 +1110,7 @@ def _numeric_cholesky(
     )
 
 
+@_equation("EQ-LINALG-SPCHOL-002")
 def _check_tolerance(value: float) -> float:
     """Return ``value`` as a float in ``[0, 1)``.
 
@@ -1105,6 +1130,8 @@ def _check_tolerance(value: float) -> float:
     return tol
 
 
+@_equation("EQ-LINALG-SPCHOL-001")
+@_equation("EQ-LINALG-SPCHOL-002")
 def sparse_cholesky(
     matrix: CSRMatrix | CSCMatrix,
     ordering: OrderingSpec = "rcm",
@@ -1226,6 +1253,7 @@ class SparseLDLFactorization:
     factor_indices: tuple[int, ...]
     factor_data: tuple[float, ...]
 
+    @_equation("EQ-LINALG-SPCHOL-004")
     def lower(self) -> CSCMatrix:
         """Return the unit lower factor ``L`` (permuted ordering) as a CSC matrix.
 
@@ -1241,6 +1269,7 @@ class SparseLDLFactorization:
             self.size, self.factor_indptr, self.factor_indices, self.factor_data
         )
 
+    @_equation("EQ-LINALG-SPCHOL-004")
     def _require_converged(self) -> None:
         """Raise unless the factorization completed.
 
@@ -1257,6 +1286,7 @@ class SparseLDLFactorization:
                 f"{self.reason}"
             )
 
+    @_equation("EQ-LINALG-SPCHOL-004")
     def solve(self, rhs: Sequence[float]) -> list[float]:
         """Solve ``K z = rhs`` (``z = (x, lambda)`` for a KKT matrix).
 
@@ -1285,6 +1315,7 @@ class SparseLDLFactorization:
             _check_rhs(rhs, self.size),
         )
 
+    @_equation("EQ-LINALG-SPCHOL-004")
     def solve_many(self, columns: Sequence[Sequence[float]]) -> list[list[float]]:
         """Solve for several right-hand sides, in the given order.
 
@@ -1305,6 +1336,7 @@ class SparseLDLFactorization:
         return [self.solve(column) for column in columns]
 
 
+@_equation("EQ-LINALG-SPCHOL-004")
 def _restrict(permutation: Sequence[int], low: int, high: int) -> tuple[int, ...]:
     """Return the order of ``permutation`` restricted to ``[low, high)``, shifted.
 
@@ -1320,6 +1352,7 @@ def _restrict(permutation: Sequence[int], low: int, high: int) -> tuple[int, ...
     return tuple(p - low for p in permutation if low <= p < high)
 
 
+@_equation("EQ-LINALG-SPCHOL-004")
 def _refused(
     symbolic: SymbolicFactorization,
     primal_size: int,
@@ -1367,6 +1400,7 @@ def _refused(
     )
 
 
+@_equation("EQ-LINALG-SPCHOL-004")
 def sparse_ldl_quasidefinite(
     matrix: CSRMatrix | CSCMatrix,
     primal_size: int,
@@ -1472,6 +1506,7 @@ def sparse_ldl_quasidefinite(
     return _numeric_ldl(sym, up_val, primal_size, tol, certified)
 
 
+@_equation("EQ-LINALG-SPCHOL-004")
 def _numeric_ldl(
     symbolic: SymbolicFactorization,
     up_val: Sequence[float],

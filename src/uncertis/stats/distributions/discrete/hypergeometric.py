@@ -15,6 +15,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -55,6 +57,8 @@ class Hypergeometric(DiscreteDistribution):
     successes: int
     draws: int
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def __post_init__(self) -> None:
         """Validate the integer parameters.
 
@@ -73,6 +77,7 @@ class Hypergeometric(DiscreteDistribution):
             raise ValueError("successes and draws must not exceed population")
 
     @property
+    @_equation("EQ-DIST-HYPERGEOM-001")
     def support(self) -> IntegerSupport:
         """Return ``[max(0, n + K - N), min(n, K)]``.
 
@@ -83,6 +88,8 @@ class Hypergeometric(DiscreteDistribution):
         low = max(0, self.draws + self.successes - self.population)
         return IntegerSupport(low, min(self.draws, self.successes))
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def log_pmf(self, k: int) -> float:
         """Return ``log C(K, k) + log C(N - K, n - k) - log C(N, n)``.
 
@@ -122,6 +129,8 @@ class Hypergeometric(DiscreteDistribution):
             )
         )
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def pmf(self, k: int) -> float:
         """Return the hypergeometric mass.
 
@@ -145,6 +154,8 @@ class Hypergeometric(DiscreteDistribution):
         value = self.log_pmf(k)
         return math.exp(value) if value > -745.2 else 0.0
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def _tail(self, first: int, last: int) -> float:
         """Return ``sum_(k=first..last) p_k`` (empty sums are zero).
 
@@ -184,6 +195,8 @@ class Hypergeometric(DiscreteDistribution):
             previous = mass
         return math.fsum(terms)
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def _masses(self, points: range) -> Iterator[float]:
         """Yield the masses at consecutive ``points`` (step ``+1`` or ``-1``).
 
@@ -216,6 +229,7 @@ class Hypergeometric(DiscreteDistribution):
                 mass *= (j * (total - good - n + j)) / ((good - j + 1) * (n - j + 1))
             yield mass
 
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def _mode(self) -> int:
         """Return ``floor((n + 1)(K + 1) / (N + 2))``, the mode.
 
@@ -225,6 +239,8 @@ class Hypergeometric(DiscreteDistribution):
         """
         return (self.draws + 1) * (self.successes + 1) // (self.population + 2)
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(X <= x)`` by summing the smaller side of the mode.
 
@@ -246,6 +262,8 @@ class Hypergeometric(DiscreteDistribution):
             return min(1.0, self._tail(support.lower, point))
         return max(0.0, 1.0 - self._tail(point + 1, upper))
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def sf(self, x: float) -> float:
         """Return ``P(X > x)`` by summing the smaller side of the mode.
 
@@ -267,6 +285,8 @@ class Hypergeometric(DiscreteDistribution):
             return min(1.0, self._tail(point + 1, upper))
         return max(0.0, 1.0 - self._tail(support.lower, point))
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the smallest ``k`` with ``F(k) >= p`` by bisection.
 
@@ -298,6 +318,8 @@ class Hypergeometric(DiscreteDistribution):
         return float(high)
 
     @property
+    @_equation("EQ-DIST-HYPERGEOM-002")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def mean(self) -> float:
         """Return ``n K / N`` (``0`` for an empty population).
 
@@ -313,6 +335,8 @@ class Hypergeometric(DiscreteDistribution):
         return self.draws * self.successes / self.population
 
     @property
+    @_equation("EQ-DIST-HYPERGEOM-002")
+    @_source("REF-JKB-2005", where="Chapter 6", relation="background")
     def variance(self) -> float:
         """Return ``n K (N - K)(N - n) / (N^2 (N - 1))``.
 
@@ -329,6 +353,8 @@ class Hypergeometric(DiscreteDistribution):
         good, n = self.successes, self.draws
         return n * good * (total - good) * (total - n) / (total * total * (total - 1))
 
+    @_equation("EQ-DIST-HYPERGEOM-001")
+    @_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[int, ...]:

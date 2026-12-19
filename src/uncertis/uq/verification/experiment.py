@@ -16,6 +16,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.verification.solution import (
     DEFAULT_SAFETY_FACTOR,
@@ -29,6 +31,11 @@ from uncertis.uq.verification.vocabulary import (
 )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _freeze(values: Mapping[str, float], *, name: str) -> Mapping[str, float]:
     """Validate a name-to-number mapping and return a read-only copy.
 
@@ -88,6 +95,7 @@ class ComputationalExperiment:
     outputs: Mapping[str, float]
     purpose: str = "unspecified"
 
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 1-2", relation="background")
     def __post_init__(self) -> None:
         """Validate and freeze the record.
 
@@ -108,6 +116,7 @@ class ComputationalExperiment:
         object.__setattr__(self, "settings", settings)
         object.__setattr__(self, "outputs", _freeze(self.outputs, name="outputs"))
 
+    @_source("REF-OBERKAMPF-ROY-2025", where="Chapters 1-2", relation="background")
     def describe(self) -> str:
         """Return a one-line description of the run.
 
@@ -144,6 +153,9 @@ class ComputationalExperiment:
         )
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapters 1-2", relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
 def run_computational_experiment(
     model: ForwardModel,
     quantities: Iterable[QuantityOfInterest],
@@ -218,6 +230,7 @@ class RefinementStudy:
     verification: SolutionVerification
 
     @property
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
     def spacings(self) -> tuple[float, ...]:
         """Return the refined setting of every run.
 
@@ -228,6 +241,7 @@ class RefinementStudy:
         return tuple(run.settings[self.spacing_name] for run in self.experiments)
 
     @property
+    @_source("REF-CELIK-ETAL-2008", where=None, relation="background")
     def values(self) -> tuple[float, ...]:
         """Return the QoI of every run.
 
@@ -238,6 +252,12 @@ class RefinementStudy:
         return tuple(run.outputs[self.quantity] for run in self.experiments)
 
 
+@_equation("EQ-UQ-001")
+@_equation("EQ-VV-GCI-004")
+@_equation("EQ-VV-LSQ-002")
+@_source("REF-CELIK-ETAL-2008", where=None, relation="background")
+@_source("REF-OBERKAMPF-ROY-2025", where="Chapters 6-8", relation="background")
+@_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
 def refinement_study(
     model: ForwardModel,
     quantity: QuantityOfInterest,

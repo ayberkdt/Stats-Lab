@@ -65,6 +65,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+
 __all__ = [
     "HadamardSearch",
     "MixedWordLength",
@@ -84,6 +86,7 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-100")
 def orthonormal_contrasts(levels: int) -> tuple[tuple[float, ...], ...]:
     """Return orthonormal polynomial contrasts of a factor.
 
@@ -119,6 +122,7 @@ def orthonormal_contrasts(levels: int) -> tuple[tuple[float, ...], ...]:
     return tuple(tuple(row) for row in basis[1:])
 
 
+@_equation("EQ-MEAS-DOE-100")
 def _check_contrasts(
     contrasts: Sequence[Sequence[Sequence[float]]], levels: Sequence[int]
 ) -> list[list[list[float]]]:
@@ -158,6 +162,7 @@ def _check_contrasts(
     return out
 
 
+@_equation("EQ-MEAS-DOE-100")
 def _codes(
     design: Sequence[Sequence[int]], levels: Sequence[int] | None
 ) -> tuple[list[list[int]], list[int]]:
@@ -208,6 +213,8 @@ def _codes(
     return rows, lev
 
 
+@_equation("EQ-MEAS-DOE-100")
+@_equation("EQ-MEAS-DOE-101")
 def mixed_exact_pattern(
     design: Sequence[Sequence[int]], levels: Sequence[int] | None = None
 ) -> tuple[Fraction, ...]:
@@ -274,6 +281,9 @@ class MixedWordLength:
     strength: int
 
 
+@_equation("EQ-MEAS-DOE-084")
+@_equation("EQ-MEAS-DOE-100")
+@_equation("EQ-MEAS-DOE-101")
 def mixed_word_length_pattern(
     design: Sequence[Sequence[int]],
     levels: Sequence[int] | None = None,
@@ -345,6 +355,7 @@ def mixed_word_length_pattern(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-102")
 def _is_prime(q: int) -> bool:
     """Return whether ``q`` is prime by trial division.
 
@@ -363,6 +374,7 @@ def _is_prime(q: int) -> bool:
     return all(q % d for d in range(2, math.isqrt(q) + 1))
 
 
+@_equation("EQ-MEAS-DOE-102")
 def _jacobsthal(q: int) -> list[list[int]]:
     """Return the Jacobsthal matrix ``Q_ab = chi(a - b)`` of a prime field.
 
@@ -382,6 +394,7 @@ def _jacobsthal(q: int) -> list[list[int]]:
     return [[chi[(a - b) % q] for b in range(q)] for a in range(q)]
 
 
+@_equation("EQ-MEAS-DOE-102")
 def is_hadamard(matrix: Sequence[Sequence[int]]) -> bool:
     """Return whether a matrix of ``-1`` and ``+1`` satisfies ``H H' = N I``.
 
@@ -408,6 +421,7 @@ def is_hadamard(matrix: Sequence[Sequence[int]]) -> bool:
     )
 
 
+@_equation("EQ-MEAS-DOE-102")
 def hadamard_matrix(order: int, kind: str = "auto") -> tuple[tuple[int, ...], ...]:
     """Build a Hadamard matrix of a given order.
 
@@ -493,6 +507,7 @@ def hadamard_matrix(order: int, kind: str = "auto") -> tuple[tuple[int, ...], ..
     return tuple(tuple(r) for r in mat)
 
 
+@_equation("EQ-MEAS-DOE-102")
 def hadamard_columns(
     matrix: Sequence[Sequence[int]], base: int = 0
 ) -> tuple[tuple[int, ...], ...]:
@@ -532,6 +547,7 @@ def hadamard_columns(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DOE-103")
 def _masks(columns: Sequence[Sequence[int]]) -> list[int]:
     """Encode each ``-1/+1`` column as a bit mask (bit set where ``-1``).
 
@@ -548,6 +564,7 @@ def _masks(columns: Sequence[Sequence[int]]) -> list[int]:
     return [sum(1 << i for i, x in enumerate(col) if x == -1) for col in columns]
 
 
+@_equation("EQ-MEAS-DOE-103")
 def _j_square_sums(masks: Sequence[int], n: int) -> tuple[int, ...]:
     """Return ``sum_{|S| = s} J_S^2`` for ``s = 1 .. k`` from column masks.
 
@@ -576,6 +593,8 @@ def _j_square_sums(masks: Sequence[int], n: int) -> tuple[int, ...]:
     return tuple(sums[1:])
 
 
+@_equation("EQ-MEAS-DOE-084")
+@_equation("EQ-MEAS-DOE-103")
 def column_subset_pattern(
     columns: Sequence[Sequence[int]], subset: Sequence[int]
 ) -> tuple[Fraction, ...]:
@@ -652,6 +671,9 @@ class HadamardSearch:
     distinct_patterns: tuple[tuple[tuple[Fraction, ...], int], ...]
 
 
+@_equation("EQ-MEAS-DOE-084")
+@_equation("EQ-MEAS-DOE-103")
+@_equation("EQ-MEAS-DOE-104")
 def minimum_aberration_hadamard(
     matrix: Sequence[Sequence[int]],
     k: int,

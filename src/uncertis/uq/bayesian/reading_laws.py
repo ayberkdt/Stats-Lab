@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from statistics import median
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.uq.bayesian.nonnormal import ErrorLaw, LocationPrior
 from uncertis.uq.bayesian.scale_priors import gauss_legendre_rule
@@ -82,6 +83,7 @@ class ReadingLaw:
     kind: str
     df: float = math.nan
 
+    @_equation("EQ-MEAS-GUM-102")
     def __post_init__(self) -> None:
         """Validate the kind and the degrees of freedom.
 
@@ -101,6 +103,7 @@ class ReadingLaw:
             raise ValueError("df must be positive")
 
 
+@_equation("EQ-MEAS-GUM-100")
 def triangular_reading_law() -> ReadingLaw:
     """Return the symmetric triangular law ``1 - |e|`` on ``[-1, 1]``.
 
@@ -114,6 +117,7 @@ def triangular_reading_law() -> ReadingLaw:
     return ReadingLaw("triangular")
 
 
+@_equation("EQ-MEAS-GUM-101")
 def arcsine_reading_law() -> ReadingLaw:
     """Return the arcsine law ``1 / (pi sqrt(1 - e^2))`` on ``(-1, 1)``.
 
@@ -127,6 +131,7 @@ def arcsine_reading_law() -> ReadingLaw:
     return ReadingLaw("arcsine")
 
 
+@_equation("EQ-MEAS-GUM-102")
 def student_t_reading_law(df: float) -> ReadingLaw:
     """Return the Student ``t`` reading law with ``df`` degrees of freedom.
 
@@ -143,6 +148,7 @@ def student_t_reading_law(df: float) -> ReadingLaw:
     return ReadingLaw("student-t", df)
 
 
+@_equation("EQ-MEAS-GUM-102")
 def laplace_reading_law() -> ReadingLaw:
     """Return the Laplace reading law ``exp(-|e|) / 2``.
 
@@ -156,6 +162,7 @@ def laplace_reading_law() -> ReadingLaw:
     return ReadingLaw("laplace")
 
 
+@_equation("EQ-MEAS-GUM-102")
 def rectangular_reading_law() -> ReadingLaw:
     """Return the rectangular reading law on ``[-1, 1]``.
 
@@ -169,6 +176,7 @@ def rectangular_reading_law() -> ReadingLaw:
     return ReadingLaw("rectangular")
 
 
+@_equation("EQ-MEAS-GUM-102")
 def reading_law(law: ErrorLaw | ReadingLaw) -> ReadingLaw:
     """Convert a law of the existing module to a :class:`ReadingLaw`.
 
@@ -208,6 +216,7 @@ class StudentTLocationPrior:
     scale: float
     df: float
 
+    @_equation("EQ-MEAS-GUM-102")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -224,6 +233,7 @@ class StudentTLocationPrior:
         if not require_finite_real(self.df, name="df") > 0.0:
             raise ValueError("df must be positive")
 
+    @_equation("EQ-MEAS-GUM-102")
     def log_density(self, mu: float) -> float:
         """Return the log prior density at ``mu``, up to a constant.
 
@@ -241,6 +251,7 @@ class StudentTLocationPrior:
         return -0.5 * (self.df + 1.0) * math.log1p(z * z / self.df)
 
 
+@_equation("EQ-MEAS-GUM-102")
 def student_t_location_prior(
     mean: float, scale: float, df: float
 ) -> StudentTLocationPrior:
@@ -262,6 +273,7 @@ def student_t_location_prior(
 
 
 @lru_cache(maxsize=1)
+@_equation("EQ-MEAS-GUM-104")
 def _rule() -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the cached Gauss-Legendre rule of the module.
 
@@ -286,6 +298,9 @@ class _Model:
 
     """
 
+    @_equation("EQ-MEAS-GUM-100")
+    @_equation("EQ-MEAS-GUM-101")
+    @_equation("EQ-MEAS-GUM-102")
     def __init__(
         self,
         xs: tuple[float, ...],
@@ -349,6 +364,7 @@ class _Model:
         self.ncomp = 1 + (1 if self.tail > 2.0 else 0) + (1 if self.tail > 3.0 else 0)
         self.ref = 0.0
 
+    @_equation("EQ-MEAS-GUM-102")
     def _tail_exponent(self) -> float:
         """Return the exponent ``e`` of the tail ``|mu|^-e`` of the posterior.
 
@@ -372,6 +388,7 @@ class _Model:
             return self.n * (self.law.df + 1.0) + prior_part
         return prior_part if prior_part > 0.0 else math.inf
 
+    @_equation("EQ-MEAS-GUM-104")
     def mu_of(self, theta: float) -> float:
         """Return the location at the integration variable ``theta``.
 
@@ -391,6 +408,7 @@ class _Model:
             return self.lo + 2.0 * self.h * math.sin(0.5 * theta) ** 2
         return self.lo + 2.0 * self.h * theta
 
+    @_equation("EQ-MEAS-GUM-104")
     def theta_of(self, mu: float) -> float:
         """Return the integration variable of the location ``mu``.
 
@@ -411,6 +429,7 @@ class _Model:
             return 2.0 * math.asin(math.sqrt(tau))
         return tau
 
+    @_equation("EQ-MEAS-GUM-104")
     def jacobian(self, theta: float) -> float:
         """Return ``d mu / d theta``.
 
@@ -430,6 +449,8 @@ class _Model:
             return self.h * math.sin(theta)
         return 2.0 * self.h
 
+    @_equation("EQ-MEAS-GUM-101")
+    @_equation("EQ-MEAS-GUM-102")
     def log_g(self, theta: float) -> tuple[float, float]:
         """Return the log integrand and the offset ``mu - centre``.
 
@@ -490,6 +511,7 @@ class _Model:
                         total -= 0.5 * math.log(v)
         return total + self.prior.log_density(mu), offset
 
+    @_equation("EQ-MEAS-GUM-104")
     def breakpoints(self) -> list[float]:
         """Return the kinks of the integrand in the integration variable.
 
@@ -508,6 +530,7 @@ class _Model:
         a, b = self.window
         return sorted(p for p in points if a < p < b)
 
+    @_equation("EQ-MEAS-GUM-104")
     def fun(self, theta: float) -> Vector:
         """Return the integrand and its first two moment integrands.
 
@@ -528,6 +551,7 @@ class _Model:
         return out[: self.ncomp]
 
 
+@_equation("EQ-MEAS-GUM-104")
 def _split(
     fun: Callable[[float], Vector], a: float, b: float
 ) -> tuple[Vector, Vector, Vector]:
@@ -581,6 +605,7 @@ def _split(
     return rule(a, b), rule(a, mid), rule(mid, b)
 
 
+@_equation("EQ-MEAS-GUM-104")
 def _adaptive(
     fun: Callable[[float], Vector],
     segments: Sequence[tuple[float, float]],
@@ -641,6 +666,7 @@ def _adaptive(
     return out
 
 
+@_equation("EQ-MEAS-GUM-102")
 def _free_window(model: _Model) -> tuple[float, float]:
     """Find the window of ``w`` that carries the posterior of a free law.
 
@@ -679,6 +705,7 @@ def _free_window(model: _Model) -> tuple[float, float]:
     return min(-1.0, min(keep) - 1.5), max(1.0, max(keep) + 1.5)
 
 
+@_equation("EQ-MEAS-GUM-104")
 def _bounded_reference(model: _Model) -> None:
     """Set the reference level of a bounded model by a scan.
 
@@ -749,6 +776,7 @@ class ReadingPosterior:
     ends: tuple[float, ...] = field(repr=False, compare=False, default=())
     cumulative: tuple[float, ...] = field(repr=False, compare=False, default=())
 
+    @_equation("EQ-MEAS-GUM-104")
     def _total(self) -> float:
         """Return the total mass of the tabulated integrand.
 
@@ -761,6 +789,7 @@ class ReadingPosterior:
         """
         return self.cumulative[-1]
 
+    @_equation("EQ-MEAS-GUM-104")
     def _mass(self, a: float, b: float) -> float:
         """Return the integral of the integrand over ``[a, b]``.
 
@@ -785,6 +814,7 @@ class ReadingPosterior:
             for x, w in zip(nodes, weights, strict=True)
         )
 
+    @_equation("EQ-MEAS-GUM-104")
     def _locate(self, theta: float) -> int:
         """Return the index of the panel that contains ``theta``.
 
@@ -802,6 +832,7 @@ class ReadingPosterior:
             len(self.starts) - 1, max(0, bisect.bisect_right(self.starts, theta) - 1)
         )
 
+    @_equation("EQ-MEAS-GUM-104")
     def _cdf_theta(self, theta: float) -> float:
         """Return the distribution function at the variable ``theta``.
 
@@ -826,6 +857,7 @@ class ReadingPosterior:
         part = self.cumulative_before(k) + self._mass(self.starts[k], theta)
         return min(1.0, max(0.0, part / self._total()))
 
+    @_equation("EQ-MEAS-GUM-104")
     def cumulative_before(self, k: int) -> float:
         """Return the mass of the panels before panel ``k``.
 
@@ -841,6 +873,9 @@ class ReadingPosterior:
         """
         return self.cumulative[k - 1] if k > 0 else 0.0
 
+    @_equation("EQ-MEAS-GUM-100")
+    @_equation("EQ-MEAS-GUM-101")
+    @_equation("EQ-MEAS-GUM-102")
     def pdf(self, x: float) -> float:
         """Return the posterior density of the location at ``x``.
 
@@ -867,6 +902,7 @@ class ReadingPosterior:
         lg, _ = m.log_g(theta)
         return math.exp(lg - m.ref) / m.jacobian(theta) / self._total()
 
+    @_equation("EQ-MEAS-GUM-104")
     def cdf(self, x: float) -> float:
         """Return the posterior distribution function at ``x``.
 
@@ -891,6 +927,7 @@ class ReadingPosterior:
                 return 1.0
         return self._cdf_theta(m.theta_of(x))
 
+    @_equation("EQ-MEAS-GUM-104")
     def quantile(self, p: float) -> float:
         """Return the posterior quantile of level ``p``.
 
@@ -941,6 +978,7 @@ class ReadingPosterior:
             theta = step if lo < step < hi else 0.5 * (lo + hi)
         return m.mu_of(theta)
 
+    @_equation("EQ-MEAS-GUM-104")
     def interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return the shortest credible interval of the stated probability.
 
@@ -1013,6 +1051,10 @@ class ReadingPosterior:
         return self.quantile(alpha), self.quantile(alpha + probability)
 
 
+@_equation("EQ-MEAS-GUM-100")
+@_equation("EQ-MEAS-GUM-101")
+@_equation("EQ-MEAS-GUM-102")
+@_equation("EQ-MEAS-GUM-104")
 def reading_posterior(
     readings: Sequence[float],
     law: ErrorLaw | ReadingLaw,
@@ -1108,6 +1150,7 @@ def reading_posterior(
     )
 
 
+@_equation("EQ-MEAS-GUM-100")
 def triangular_posterior(
     readings: Sequence[float],
     half_width: float,
@@ -1133,6 +1176,7 @@ def triangular_posterior(
     return reading_posterior(readings, triangular_reading_law(), half_width, prior)
 
 
+@_equation("EQ-MEAS-GUM-101")
 def arcsine_posterior(
     readings: Sequence[float],
     half_width: float,

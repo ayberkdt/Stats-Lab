@@ -37,6 +37,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.covariance_operators import _CovarianceBase
 from uncertis.numerics.linalg.dense import Vector
 from uncertis.numerics.linalg.operators import OperatorBase, _vector
@@ -54,6 +56,11 @@ from uncertis.numerics.transforms.planning import BACKENDS, _check_choice
 _EPSILON = 2.220446049250313e-16
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _column(values: object, name: str) -> list[float]:
     """Return a non-empty finite real sequence as a list of ``float``.
 
@@ -83,6 +90,8 @@ def _column(values: object, name: str) -> list[float]:
     return list(_vector(entries, len(entries), name, allow_text=False))
 
 
+@_equation("EQ-NUM-CIRC-001")
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _eigenvalue_margin(column: Sequence[float]) -> float:
     """Return the level below which a computed eigenvalue is not resolved.
 
@@ -106,6 +115,7 @@ def _eigenvalue_margin(column: Sequence[float]) -> float:
     return 4.0 * _EPSILON * (len(column).bit_length() + 1) * weight
 
 
+@_equation("EQ-NUM-CIRC-001")
 def _half_spectrum(column: list[float], backend: str) -> tuple[list[complex], int]:
     """Return bins ``0 .. n // 2`` of the transform of a column, and its scale.
 
@@ -136,6 +146,7 @@ def _half_spectrum(column: list[float], backend: str) -> tuple[list[complex], in
     return spectrum, shift
 
 
+@_equation("EQ-NUM-CIRC-001")
 def _is_symmetric(column: Sequence[float]) -> bool:
     """Return whether a first column defines a symmetric circulant matrix.
 
@@ -152,6 +163,7 @@ def _is_symmetric(column: Sequence[float]) -> bool:
     return list(column[1:]) == list(column[:0:-1])
 
 
+@_equation("EQ-NUM-CIRC-001")
 def _filtered(
     vector: Sequence[float],
     weights: Sequence[Any],
@@ -215,6 +227,7 @@ class CirculantOperator(OperatorBase):
 
     __slots__ = ("_flipped", "_shift", "_spectrum", "backend", "first_column", "method")
 
+    @_equation("EQ-NUM-CIRC-001")
     def __init__(
         self,
         first_column: Sequence[float],
@@ -256,6 +269,7 @@ class CirculantOperator(OperatorBase):
         super().__init__(n, n, name="circulant")
 
     @property
+    @_equation("EQ-NUM-CIRC-001")
     def is_symmetric(self) -> bool:
         """Return whether ``c_j == c_(n-j)`` for every ``j``, exactly.
 
@@ -268,6 +282,7 @@ class CirculantOperator(OperatorBase):
         """
         return _is_symmetric(self.first_column)
 
+    @_equation("EQ-NUM-CIRC-001")
     def eigenvalues(self) -> tuple[complex, ...]:
         """Return ``lambda_k = sum_j c_j exp(-2 pi i j k / n)``, ``k = 0 .. n - 1``.
 
@@ -296,6 +311,7 @@ class CirculantOperator(OperatorBase):
         tail = [value.conjugate() for value in half[(n - 1) // 2 : 0 : -1]]
         return tuple(half + tail)
 
+    @_equation("EQ-NUM-CIRC-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``C x``.
 
@@ -307,6 +323,7 @@ class CirculantOperator(OperatorBase):
             return _direct_circular(list(self.first_column), list(vector), True)
         return _filtered(vector, self._spectrum, self.backend, self._shift)
 
+    @_equation("EQ-NUM-CIRC-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``C'y``, the product with the circulant of ``c_((-j) mod n)``.
 
@@ -319,6 +336,8 @@ class CirculantOperator(OperatorBase):
         conjugated = [value.conjugate() for value in self._spectrum]
         return _filtered(vector, conjugated, self.backend, self._shift)
 
+    @_equation("EQ-NUM-CIRC-001")
+    @_source("REF-HANSEN-2008", where=None, relation="background")
     def _solve_weights(self, regularization: float) -> tuple[list[complex], int]:
         """Return the spectral weights of a solve and the exponent they carry.
 
@@ -377,6 +396,7 @@ class CirculantOperator(OperatorBase):
             for value in self._spectrum
         ], -scale
 
+    @_equation("EQ-NUM-CIRC-001")
     def solve(self, vector: Sequence[float], *, regularization: float = 0.0) -> Vector:
         """Return the solution of ``C x = b``, or its Tikhonov regularization.
 
@@ -413,6 +433,7 @@ class CirculantOperator(OperatorBase):
         weights, shift = self._solve_weights(regularization)
         return tuple(_filtered(checked, weights, self.backend, shift))
 
+    @_equation("EQ-NUM-CIRC-001")
     def inverse(self, *, regularization: float = 0.0) -> CirculantOperator:
         """Return the inverse, itself a circulant matrix, as an operator.
 
@@ -473,6 +494,7 @@ class CirculantCovariance(_CovarianceBase):
 
     __slots__ = ("_half", "_root", "_shift", "backend", "first_column")
 
+    @_equation("EQ-NUM-CIRC-002")
     def __init__(
         self, first_column: Sequence[float], *, backend: str = "python"
     ) -> None:
@@ -521,6 +543,7 @@ class CirculantCovariance(_CovarianceBase):
         self._root = [math.sqrt(value) for value in half]
 
     @property
+    @_equation("EQ-NUM-CIRC-002")
     def dimension(self) -> int:
         """Return ``n``.
 
@@ -530,6 +553,8 @@ class CirculantCovariance(_CovarianceBase):
         """
         return len(self.first_column)
 
+    @_equation("EQ-NUM-CIRC-001")
+    @_equation("EQ-NUM-CIRC-002")
     def eigenvalues(self) -> Vector:
         """Return the ``n`` eigenvalues in the order of the transform bins.
 
@@ -552,6 +577,7 @@ class CirculantCovariance(_CovarianceBase):
         half = _restore_all(list(self._half), True, self._shift)
         return tuple(half + half[(n - 1) // 2 : 0 : -1])
 
+    @_equation("EQ-NUM-CIRC-002")
     def _root_shift(self) -> tuple[list[float], int]:
         """Return the weights of the factor with an even exponent removed.
 
@@ -572,6 +598,7 @@ class CirculantCovariance(_CovarianceBase):
         root_two = math.sqrt(2.0)
         return [value * root_two for value in self._root], (self._shift - 1) // 2
 
+    @_equation("EQ-NUM-CIRC-002")
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``C^-1 r = F^-1 diag(lambda^(-1/2)) F r``.
 
@@ -584,6 +611,7 @@ class CirculantCovariance(_CovarianceBase):
         inverse = [1.0 / value for value in weights]
         return tuple(_filtered(checked, inverse, self.backend, -shift))
 
+    @_equation("EQ-NUM-CIRC-002")
     def whiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``C^-T v``; the factor is symmetric.
 
@@ -593,6 +621,7 @@ class CirculantCovariance(_CovarianceBase):
         """
         return self.whiten(vector)
 
+    @_equation("EQ-NUM-CIRC-002")
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return ``C z = F^-1 diag(lambda^(1/2)) F z``.
 
@@ -604,6 +633,7 @@ class CirculantCovariance(_CovarianceBase):
         weights, shift = self._root_shift()
         return tuple(_filtered(checked, weights, self.backend, shift))
 
+    @_equation("EQ-NUM-CIRC-002")
     def unwhiten_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``C'v``; the factor is symmetric.
 
@@ -613,6 +643,7 @@ class CirculantCovariance(_CovarianceBase):
         """
         return self.unwhiten(vector)
 
+    @_equation("EQ-NUM-CIRC-002")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Gamma v`` by one pair of transforms.
 
@@ -629,6 +660,7 @@ class CirculantCovariance(_CovarianceBase):
         checked = _vector(vector, self.dimension, "vector")
         return tuple(_filtered(checked, self._half, self.backend, self._shift))
 
+    @_equation("EQ-NUM-CIRC-002")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Gamma^-1 v`` by one pair of transforms.
 
@@ -646,6 +678,7 @@ class CirculantCovariance(_CovarianceBase):
         inverse = [1.0 / value for value in self._half]
         return tuple(_filtered(checked, inverse, self.backend, -self._shift))
 
+    @_equation("EQ-NUM-CIRC-002")
     def log_det(self) -> float:
         """Return ``log det Gamma = sum_k log lambda_k``.
 

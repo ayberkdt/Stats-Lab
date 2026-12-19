@@ -25,6 +25,8 @@ from __future__ import annotations
 
 from contextvars import ContextVar
 
+from uncertis._scimeta import source as _source
+
 __all__: list[str] = []
 
 _STRICT_KINKS: ContextVar[bool] = ContextVar(
@@ -53,6 +55,7 @@ class NonDifferentiableError(ValueError):
 NonDifferentiableError.__module__ = "uncertis.numerics.autodiff.reverse"
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def strict_kinks_active() -> bool:
     """Return whether the strict kink policy is active in this context.
 
@@ -67,6 +70,7 @@ def strict_kinks_active() -> bool:
     return _STRICT_KINKS.get()
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
 def kink_refusal(operation: str, point: object) -> NonDifferentiableError:
     """Return the error raised by a kink primitive under the strict policy.
 

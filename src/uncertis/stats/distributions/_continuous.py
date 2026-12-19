@@ -18,6 +18,8 @@ import struct
 import sys
 from collections.abc import Callable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.special._double_double import (
     INV_SQRT_TWO,
     LOG_SQRT_TWO_PI,
@@ -47,6 +49,13 @@ SINH_LIMIT = 710.0
 LOGIT_LIMIT = 744.0
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def safe_log(value: float) -> float:
     """Return ``log(value)`` with ``log(0) = -inf``.
 
@@ -63,6 +72,8 @@ def safe_log(value: float) -> float:
     return math.log(value) if value > 0.0 else -math.inf
 
 
+@_equation("EQ-DIST-LOGIS-002")
+@_source("REF-JKB-1995", where="Chapter 23", relation="background")
 def expit(t: float) -> float:
     """Return the logistic function ``1/(1+exp(-t))`` without overflow.
 
@@ -85,6 +96,7 @@ def expit(t: float) -> float:
     return exponential / (1.0 + exponential)
 
 
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _clamped(value: float) -> float:
     """Map a possibly infinite residual into a large finite range.
 
@@ -103,6 +115,8 @@ def _clamped(value: float) -> float:
     return max(-_RESIDUAL_CLAMP, min(_RESIDUAL_CLAMP, value))
 
 
+@_equation("EQ-DIST-INV-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def brent_increasing(
     residual: Callable[[float], float],
     low: float,
@@ -183,6 +197,8 @@ def brent_increasing(
     return b
 
 
+@_equation("EQ-DIST-INV-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def invert_increasing(
     residual: Callable[[float], float],
     start: float,
@@ -245,6 +261,10 @@ def invert_increasing(
     return high
 
 
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-DIST-ISF-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 8.10", relation="background")
 def solve_tail_quantile(
     lower_probability: float,
     upper_probability: float,
@@ -322,6 +342,7 @@ def solve_tail_quantile(
     return to_x(invert_increasing(residual, start, minimum, maximum))
 
 
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _double_index(value: float) -> int:
     """Return the order-preserving integer index of a non-negative double.
 
@@ -340,6 +361,7 @@ def _double_index(value: float) -> int:
     return int(struct.unpack("<q", struct.pack("<d", value))[0])
 
 
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def _double_at(index: int) -> float:
     """Return the non-negative double whose index is ``index``.
 
@@ -356,6 +378,9 @@ def _double_at(index: int) -> float:
     return float(struct.unpack("<d", struct.pack("<q", index))[0])
 
 
+@_equation("EQ-DIST-INV-001")
+@_equation("EQ-DIST-ISF-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def snap_to_double_grid(
     point: float,
     lower_probability: float,
@@ -458,6 +483,15 @@ _LOG_FLOAT_MAX = math.log(sys.float_info.max)
 _LOG_DENSITY_UNDERFLOW = -745.2
 
 
+@_equation("EQ-DIST-BASE-005")
+@_source("REF-HIGHAM-2002", where="Section 2.1", relation="background")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def density_from_log(log_density: float) -> float:
     """Return ``exp(log f)`` saturating at the ends of the float range.
 
@@ -485,6 +519,13 @@ def density_from_log(log_density: float) -> float:
     return math.exp(log_density)
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def bounded_exp(t: float) -> float:
     """Return ``exp(t)`` for a coordinate limited to the finite float range.
 
@@ -507,6 +548,9 @@ def bounded_exp(t: float) -> float:
     return math.exp(min(max(t, LOG_MIN), LOG_MAX))
 
 
+@_equation("EQ-DIST-NORM-007")
+@_equation("EQ-NUM-DD-001")
+@_source("REF-DEKKER-1971", where=None, relation="background")
 def standardized_double_double(x: float, mu: float, sigma: float) -> DoubleDouble:
     """Return ``z = (x - mu)/sigma`` as a double-double ``hi + lo``.
 
@@ -553,6 +597,9 @@ def standardized_double_double(x: float, mu: float, sigma: float) -> DoubleDoubl
     return total, low - (total - high)
 
 
+@_equation("EQ-DIST-NORM-007")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.10", relation="background")
 def standard_normal_sf_dd(z: DoubleDouble) -> float:
     """Return ``1 - Phi(z) = erfc(z/sqrt 2)/2`` for a double-double ``z``.
 
@@ -593,6 +640,10 @@ def standard_normal_sf_dd(z: DoubleDouble) -> float:
     return 0.5 * erfc_double_double((argument, trailing))
 
 
+@_equation("EQ-DIST-NORM-007")
+@_equation("EQ-DIST-TN-004")
+@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def log_standard_normal_sf(z: float, z_low: float = 0.0) -> float:
     """Return ``log(1 - Phi(z))`` beyond the underflow point of ``erfc``.
 
@@ -641,6 +692,9 @@ def log_standard_normal_sf(z: float, z_low: float = 0.0) -> float:
     return -0.5 * square + tail
 
 
+@_equation("EQ-DIST-NORM-007")
+@_equation("EQ-DIST-TN-004")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def log_standard_normal_cdf(z: float, z_low: float = 0.0) -> float:
     """Return ``log Phi(z)`` with full accuracy in both tails.
 
@@ -661,6 +715,13 @@ def log_standard_normal_cdf(z: float, z_low: float = 0.0) -> float:
     return log_standard_normal_sf(-z, -z_low)
 
 
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp, math.expm1, math.log, math.log1p",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def log_diff_exp(larger: float, smaller: float) -> float:
     """Return ``log(exp(larger) - exp(smaller))`` for ``larger >= smaller``.
 
@@ -685,6 +746,9 @@ def log_diff_exp(larger: float, smaller: float) -> float:
     return larger + math.log1p(-math.exp(gap))
 
 
+@_equation("EQ-DIST-TN-002")
+@_equation("EQ-DIST-TN-004")
+@_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
 def log_normal_interval_mass(lower: float, upper: float) -> float:
     """Return ``log(Phi(upper) - Phi(lower))`` without tail cancellation.
 
@@ -720,6 +784,9 @@ def log_normal_interval_mass(lower: float, upper: float) -> float:
     return math.log(0.5 * (high - low))
 
 
+@_equation("EQ-DIST-TN-005")
+@_source("REF-JKB-1994", where="Chapter 13", relation="background")
+@_source("REF-NIST-DLMF", where="Section 7.2", relation="background")
 def log_normal_short_mass(anchor: float, width: float) -> float:
     """Return ``log(Phi(anchor + width) - Phi(anchor))`` for a short interval.
 
@@ -759,6 +826,8 @@ def log_normal_short_mass(anchor: float, width: float) -> float:
     return -0.5 * anchor * anchor - _LOG_SQRT_TWO_PI + math.log(total)
 
 
+@_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
+@_source("REF-MATSUMOTO-NISHIMURA-1998", where=None, relation="background")
 def open_unit(generator: random.Random) -> float:
     """Draw a uniform variate strictly inside ``(0, 1)``.
 
@@ -778,6 +847,8 @@ def open_unit(generator: random.Random) -> float:
             return value
 
 
+@_equation("EQ-DIST-GAM-005")
+@_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
 def log_standard_gamma_variate(shape: float, generator: random.Random) -> float:
     """Draw ``log G`` for ``G ~ Gamma(shape, 1)`` by Marsaglia-Tsang.
 

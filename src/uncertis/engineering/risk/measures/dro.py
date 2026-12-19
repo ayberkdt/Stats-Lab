@@ -32,6 +32,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.measures._shared import exact_fraction as _exact
 from uncertis.engineering.risk.measures.cvar_optimization import _scenarios
@@ -143,6 +144,7 @@ class KLWorstCase:
     dual_source: str
 
 
+@_equation("EQ-RISK-DRO-001")
 def worst_case_expectation_tv(
     losses: Iterable[float],
     weights: Iterable[float] | None,
@@ -238,6 +240,7 @@ def worst_case_expectation_tv(
     )
 
 
+@_equation("EQ-RISK-DRO-001")
 def _tv_dual_bound(
     values: tuple[float, ...], probabilities: tuple[float, ...], mass: float
 ) -> float:
@@ -270,6 +273,7 @@ def _tv_dual_bound(
     return mass * top + (1.0 - mass) * eta + excess
 
 
+@_equation("EQ-RISK-DRO-002")
 def _logsumexp(terms: list[float]) -> float:
     """Return ``log sum exp(terms)`` without overflow.
 
@@ -287,6 +291,7 @@ def _logsumexp(terms: list[float]) -> float:
     return peak + math.log(math.fsum(math.exp(t - peak) for t in terms))
 
 
+@_equation("EQ-RISK-DRO-002")
 def _expm1_minus_argument(u: float) -> float:
     """Return ``expm1(u) - u`` without cancellation for small ``u``.
 
@@ -312,6 +317,7 @@ def _expm1_minus_argument(u: float) -> float:
     return math.expm1(u) - u
 
 
+@_equation("EQ-RISK-DRO-002")
 def _kl_term(delta: float) -> float:
     """Return ``(1 + delta) log(1 + delta) - delta`` without cancellation.
 
@@ -342,6 +348,7 @@ def _kl_term(delta: float) -> float:
     return (1.0 + delta) * math.log1p(delta) - delta
 
 
+@_equation("EQ-RISK-DRO-002")
 def _kl_direct(q: list[float], p: list[float]) -> float:
     """Return ``KL(q || p)`` of two probability vectors, accurate for small gaps.
 
@@ -394,6 +401,7 @@ class _Support:
     largest: float
 
 
+@_equation("EQ-RISK-DRO-002")
 def _state(support: _Support, rho: float, s: float) -> tuple[list[float], float, float]:
     """Return the tilted law, its divergence and the dual value at strength ``s``.
 
@@ -449,6 +457,7 @@ def _state(support: _Support, rho: float, s: float) -> tuple[list[float], float,
     return q, max(kl, 0.0), dual
 
 
+@_equation("EQ-RISK-DRO-002")
 def kl_dual_objective(
     eta: float,
     losses: Iterable[float],
@@ -506,6 +515,7 @@ def kl_dual_objective(
     return scale * rho + top + scale * _logsumexp(terms)
 
 
+@_equation("EQ-RISK-DRO-002")
 def worst_case_expectation_kl(
     losses: Iterable[float],
     weights: Iterable[float] | None,
@@ -824,6 +834,7 @@ class SimplexProjection:
     method: str
 
     @property
+    @_equation("EQ-RISK-DRO-004")
     def optimal(self) -> bool:
         """Return ``True`` when the optimality conditions hold exactly.
 
@@ -837,6 +848,7 @@ class SimplexProjection:
         return self.kkt_violation == 0.0
 
 
+@_equation("EQ-RISK-DRO-004")
 def _simplex_kkt_violation(
     values: list[Fraction], point: list[Fraction], theta: Fraction, radius: Fraction
 ) -> Fraction:
@@ -864,6 +876,7 @@ def _simplex_kkt_violation(
     return worst
 
 
+@_equation("EQ-RISK-DRO-004")
 def project_onto_simplex(
     values: Iterable[float | Fraction], radius: float | Fraction = 1.0
 ) -> SimplexProjection:

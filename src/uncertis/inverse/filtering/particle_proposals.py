@@ -22,6 +22,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.filtering.kalman import (
@@ -53,6 +55,11 @@ from uncertis.numerics.linalg import (
 _LOG_TWO_PI = math.log(2.0 * math.pi)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_particles(particles: object) -> int:
     """Validate a particle count.
 
@@ -74,6 +81,7 @@ def _require_particles(particles: object) -> int:
     return particles
 
 
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
 def _gaussian_log_kernel(lower: Matrix) -> tuple[float, int]:
     """Return the log normalizer ``log((2 pi)^(m/2) |L|)`` and the dimension.
 
@@ -92,6 +100,7 @@ def _gaussian_log_kernel(lower: Matrix) -> tuple[float, int]:
     return normalizer + 0.5 * size * _LOG_TWO_PI, size
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _whitened_square(lower: Matrix, residual: Sequence[float]) -> float:
     """Return ``r' (L L')^-1 r`` by forward substitution in plain arithmetic.
 
@@ -120,6 +129,7 @@ def _whitened_square(lower: Matrix, residual: Sequence[float]) -> float:
     return total
 
 
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _log_normalize(log_terms: Sequence[float]) -> tuple[float, tuple[float, ...]]:
     """Return ``log sum_i exp(a_i)`` and the normalized weights ``exp(a_i - s)``.
 
@@ -144,6 +154,8 @@ def _log_normalize(log_terms: Sequence[float]) -> tuple[float, tuple[float, ...]
     return peak + math.log(total), tuple(value / total for value in scaled)
 
 
+@_equation("EQ-FILT-PF-003")
+@_source("REF-KITAGAWA-1996", where=None, relation="background")
 def _systematic(weights: Sequence[float], offset: float) -> list[int]:
     """Return systematic-resampling ancestors of internally normalized weights.
 
@@ -177,6 +189,8 @@ def _systematic(weights: Sequence[float], offset: float) -> list[int]:
     return indices
 
 
+@_equation("EQ-FILT-PF-002")
+@_source("REF-DOUCET-JOHANSEN-2011", where=None, relation="background")
 def _ess(weights: Sequence[float]) -> float:
     """Return ``1 / sum_i w_i^2`` for internally normalized weights.
 
@@ -196,6 +210,11 @@ def _ess(weights: Sequence[float]) -> float:
     return 1.0 / math.fsum(value * value for value in weights)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_run(
     particles: int,
     observations: Sequence[Observation],
@@ -225,6 +244,11 @@ def _validated_run(
     return count, data, _control_plan(controls, len(data))
 
 
+@_equation("EQ-FILT-APF-001")
+@_equation("EQ-FILT-PF-002")
+@_equation("EQ-FILT-PF-003")
+@_source("REF-DOUCET-JOHANSEN-2011", where="Section 4.2", relation="background")
+@_source("REF-PITT-SHEPHARD-1999", where=None, relation="background")
 def auxiliary_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -368,6 +392,7 @@ def auxiliary_particle_filter(
     )
 
 
+@_source("REF-DOUCET-GODSILL-ANDRIEU-2000", where=None, relation="background")
 def _linear_observation_operator(
     model: StateSpaceModel, observation_matrix: Sequence[Sequence[float]] | None
 ) -> Matrix:
@@ -427,6 +452,11 @@ def _linear_observation_operator(
     return matrix
 
 
+@_equation("EQ-FILT-OPT-001")
+@_equation("EQ-FILT-PF-002")
+@_equation("EQ-FILT-PF-003")
+@_source("REF-DOUCET-GODSILL-ANDRIEU-2000", where=None, relation="background")
+@_source("REF-DOUCET-JOHANSEN-2011", where="Section 4.1", relation="background")
 def optimal_proposal_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],

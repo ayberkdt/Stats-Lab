@@ -38,6 +38,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
     Matrix,
@@ -76,6 +78,12 @@ class HierarchyStructure:
     bottom_names: tuple[str, ...]
     matrix: Matrix
 
+    @_equation("EQ-TS-RECON-001")
+    @_source(
+        "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019",
+        where=None,
+        relation="background",
+    )
     def aggregate(self, bottom: Sequence[float]) -> Vector:
         """Return the coherent vector ``S b`` of all series.
 
@@ -103,6 +111,7 @@ class HierarchyStructure:
         return matvec(self.matrix, values)
 
 
+@_equation("EQ-TS-RECON-001")
 def _leaves(
     node: str,
     children: Mapping[str, tuple[str, ...]],
@@ -146,6 +155,10 @@ def _leaves(
     return cache[node]
 
 
+@_equation("EQ-TS-RECON-001")
+@_source(
+    "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
 def hierarchy_summing_matrix(
     hierarchy: Mapping[str, Sequence[str]],
 ) -> HierarchyStructure:
@@ -235,6 +248,11 @@ class ShrunkCovariance:
     sample_size: int
 
 
+@_equation("EQ-TS-RECON-003")
+@_source("REF-SCHAFER-STRIMMER-2005", where=None, relation="background")
+@_source(
+    "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
 def shrink_covariance(
     residuals: Sequence[Sequence[float]], *, intensity: float | None = None
 ) -> ShrunkCovariance:
@@ -373,6 +391,7 @@ class ReconciliationResult:
     base_incoherence: float
 
     @property
+    @_equation("EQ-TS-RECON-001")
     def adjustment(self) -> Vector:
         """Return ``y_tilde - y_hat``, the change made to each series.
 
@@ -384,6 +403,12 @@ class ReconciliationResult:
             new - old for new, old in zip(self.reconciled, self.base, strict=True)
         )
 
+    @_equation("EQ-TS-RECON-001")
+    @_source(
+        "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019",
+        where=None,
+        relation="background",
+    )
     def projection(self) -> Matrix:
         """Return the ``n x n`` matrix ``S G`` applied to the base forecasts.
 
@@ -399,6 +424,12 @@ class ReconciliationResult:
         """
         return matmul(self.summing, self.mapping)
 
+    @_equation("EQ-TS-RECON-002")
+    @_source(
+        "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019",
+        where=None,
+        relation="background",
+    )
     def error_covariance(self, covariance: Sequence[Sequence[float]]) -> Matrix:
         """Return ``S G W G' S'``, the covariance of the reconciled errors.
 
@@ -428,6 +459,12 @@ class ReconciliationResult:
         projector = self.projection()
         return matmul(matmul(projector, weights), transpose(projector))
 
+    @_equation("EQ-TS-RECON-002")
+    @_source(
+        "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019",
+        where=None,
+        relation="background",
+    )
     def total_error_variance(self, covariance: Sequence[Sequence[float]]) -> float:
         """Return ``tr(S G W G' S')``, the summed reconciled error variance.
 
@@ -453,6 +490,10 @@ class ReconciliationResult:
         return math.fsum(matrix[i][i] for i in range(len(matrix)))
 
 
+@_equation("EQ-TS-RECON-002")
+@_source(
+    "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
 def _generalized_mapping(summing: Matrix, weights: Matrix | None) -> Matrix:
     """Return ``G = (S' W^-1 S)^-1 S' W^-1`` (``W = I`` when omitted).
 
@@ -489,6 +530,7 @@ def _generalized_mapping(summing: Matrix, weights: Matrix | None) -> Matrix:
     return matmul(inverse, whitened)
 
 
+@_equation("EQ-TS-RECON-001")
 def _bottom_rows(summing: Matrix) -> tuple[int, ...]:
     """Return, for each bottom series, the row of ``S`` that equals its unit row.
 
@@ -519,6 +561,11 @@ def _bottom_rows(summing: Matrix) -> tuple[int, ...]:
     return tuple(found)
 
 
+@_equation("EQ-TS-RECON-001")
+@_equation("EQ-TS-RECON-002")
+@_source(
+    "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
 def reconcile_forecasts(
     base: Sequence[float],
     summing: Sequence[Sequence[float]] | HierarchyStructure,

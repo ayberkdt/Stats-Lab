@@ -48,6 +48,8 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -66,6 +68,7 @@ from uncertis.stats.inference.mcmc.core import (
 _GAIN_EXPONENT = 0.6
 
 
+@_equation("EQ-MCMC-PCN-001")
 def _identity_scaled(dimension: int, variance: float) -> Matrix:
     """Return ``variance * I``.
 
@@ -79,6 +82,14 @@ def _identity_scaled(dimension: int, variance: float) -> Matrix:
     )
 
 
+@_equation("EQ-MCMC-PCN-001")
+@_equation("EQ-MCMC-PCN-002")
+@_source("REF-ANDRIEU-THOMS-2008", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 5",
+    relation="background",
+)
 def _run_pcn_chain(
     log_likelihood: LogDensity,
     start: Vector,
@@ -147,6 +158,20 @@ def _run_pcn_chain(
     )
 
 
+@_equation("EQ-MCMC-PCN-001")
+@_equation("EQ-MCMC-PCN-002")
+@_source("REF-ANDRIEU-THOMS-2008", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="Section 4.2, Eqs. (4.8) and (4.11)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the Gaussian-reversible proposal and the likelihood-only "
+        "acceptance ratio. The beta adaptation and validation are local."
+    ),
+)
+@_source("REF-HAIRER-STUART-VOLLMER-2014", where=None, relation="background")
 def preconditioned_crank_nicolson(
     log_likelihood: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

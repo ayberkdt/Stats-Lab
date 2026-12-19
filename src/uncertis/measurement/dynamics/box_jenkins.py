@@ -104,6 +104,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import (
@@ -193,6 +194,7 @@ class BoxJenkinsFit:
     start: tuple[float, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-142")
     def theta(self) -> tuple[float, ...]:
         """Return the parameter vector ``(b, f, c, d)``.
 
@@ -206,6 +208,7 @@ class BoxJenkinsFit:
         return self.b + self.f + self.c + self.d
 
     @property
+    @_equation("EQ-MEAS-SIG-142")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard errors, the square roots of the diagonal.
 
@@ -218,6 +221,7 @@ class BoxJenkinsFit:
         """
         return _standard_errors(self.covariance)
 
+    @_equation("EQ-MEAS-SIG-142")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return Student-t confidence intervals of the parameters.
 
@@ -241,6 +245,7 @@ _ROUNDING_DECREASE = 16.0 * 2.0**-52
 """Relative decrease of the criterion below which a step is rounding noise."""
 
 
+@_equation("EQ-MEAS-SIG-142")
 def _split(
     theta: Sequence[float], orders: tuple[int, int, int, int]
 ) -> tuple[list[float], list[float], list[float], list[float]]:
@@ -267,6 +272,7 @@ def _split(
     )
 
 
+@_equation("EQ-MEAS-SIG-142")
 def _admissible(theta: Sequence[float], orders: tuple[int, int, int, int]) -> bool:
     """Return whether ``F`` and ``D`` are stable and ``C`` is minimum phase.
 
@@ -286,6 +292,8 @@ def _admissible(theta: Sequence[float], orders: tuple[int, int, int, int]) -> bo
     return all(_stable([-v for v in poly]) for poly in (f, c, d))
 
 
+@_equation("EQ-MEAS-SIG-140")
+@_equation("EQ-MEAS-SIG-141")
 def _run_inverse_c(source: Sequence[float], c: Sequence[float]) -> list[float]:
     """Return ``x`` with ``x_t = s_t - sum_i c_i x_(t-i)``, ``x`` zero before 0.
 
@@ -317,6 +325,7 @@ def _run_inverse_c(source: Sequence[float], c: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-SIG-140")
 def _times_d(series: Sequence[float], d: Sequence[float]) -> list[float]:
     """Return ``x_t + sum_j d_j x_(t-j)``, the series multiplied by ``D``.
 
@@ -339,6 +348,8 @@ def _times_d(series: Sequence[float], d: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-SIG-140")
+@_equation("EQ-MEAS-SIG-141")
 def _bj_evaluate(
     ys: Sequence[float],
     us: Sequence[float],
@@ -394,6 +405,7 @@ def _bj_evaluate(
     return v, e, rows
 
 
+@_equation("EQ-MEAS-SIG-140")
 def _check_series(
     y: Sequence[float], u: Sequence[float], delay: int
 ) -> tuple[list[float], list[float]]:
@@ -422,6 +434,7 @@ def _check_series(
     return ys, us
 
 
+@_equation("EQ-MEAS-SIG-140")
 def box_jenkins_prediction_errors(
     y: Sequence[float],
     u: Sequence[float],
@@ -467,6 +480,7 @@ def box_jenkins_prediction_errors(
     return tuple(_bj_evaluate(ys, us, theta, orders, delay, sensitivities=False)[1])
 
 
+@_equation("EQ-MEAS-SIG-141")
 def box_jenkins_sensitivities(
     y: Sequence[float],
     u: Sequence[float],
@@ -510,6 +524,7 @@ def box_jenkins_sensitivities(
     return tuple(tuple(row) for row in rows)
 
 
+@_equation("EQ-MEAS-SIG-142")
 def _ar_start(v: Sequence[float], nd: int, rank_tolerance: float) -> list[float]:
     """Return the least-squares AR(nd) coefficients ``d`` of a series.
 
@@ -542,6 +557,10 @@ def _ar_start(v: Sequence[float], nd: int, rank_tolerance: float) -> list[float]
     return list(qr.solve(tuple(v[nd:])))
 
 
+@_equation("EQ-MEAS-SIG-052")
+@_equation("EQ-MEAS-SIG-140")
+@_equation("EQ-MEAS-SIG-141")
+@_equation("EQ-MEAS-SIG-142")
 def box_jenkins_fit(
     y: Sequence[float],
     u: Sequence[float],
@@ -807,6 +826,7 @@ class BoxJenkinsOrderSelection:
     best_aicc: BoxJenkinsCandidate
     best_bic: BoxJenkinsCandidate
 
+    @_equation("EQ-MEAS-SIG-143")
     def selected(self, criterion: str) -> tuple[int, int, int, int]:
         """Return the orders ``(nb, nc, nd, nf)`` chosen by one criterion.
 
@@ -829,6 +849,7 @@ class BoxJenkinsOrderSelection:
         return best[criterion].orders
 
 
+@_equation("EQ-MEAS-SIG-143")
 def _pick(
     candidates: Sequence[BoxJenkinsCandidate], criterion: str
 ) -> BoxJenkinsCandidate:
@@ -851,6 +872,8 @@ def _pick(
     )
 
 
+@_equation("EQ-MEAS-SIG-133")
+@_equation("EQ-MEAS-SIG-143")
 def select_box_jenkins_order(
     y: Sequence[float],
     u: Sequence[float],

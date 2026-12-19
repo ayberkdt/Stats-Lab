@@ -23,6 +23,8 @@ import warnings
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -44,6 +46,9 @@ RULES = ("silverman", "scott", "likelihood")
 _LOG_2PI = math.log(2.0 * math.pi)
 
 
+@_equation("EQ-STAT-KDE-006")
+@_source("REF-SCOTT-2015", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
 def multivariate_kde_factor(
     size: int, dimension: int, *, rule: str = "silverman"
 ) -> float:
@@ -82,6 +87,11 @@ def multivariate_kde_factor(
     raise ValueError("rule must be 'silverman' or 'scott'")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _points(points: Iterable[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
     """Validate a sample of finite ``d``-vectors with more points than dimensions.
 
@@ -107,6 +117,7 @@ def _points(points: Iterable[Sequence[float]]) -> tuple[tuple[float, ...], ...]:
     return rows
 
 
+@_equation("EQ-STAT-KDE-006")
 def _unit_columns(
     rows: Sequence[Sequence[float]],
 ) -> tuple[tuple[tuple[float, ...], ...], tuple[int, ...]]:
@@ -137,6 +148,8 @@ def _unit_columns(
     return unit, tuple(shifts)
 
 
+@_source("REF-CHAN-GOLUB-LEVEQUE-1983", where=None, relation="background")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 1", relation="background")
 def _covariance(
     rows: Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
@@ -165,6 +178,7 @@ def _covariance(
     return mean, covariance
 
 
+@_equation("EQ-STAT-KDE-006")
 def _restore_covariance(
     covariance: Sequence[Sequence[float]], shifts: Sequence[int]
 ) -> tuple[tuple[float, ...], ...]:
@@ -227,6 +241,7 @@ class MultivariateKernelDensity:
     _log_det: float
     _shifts: tuple[int, ...] = ()
 
+    @_equation("EQ-STAT-KDE-006")
     def __post_init__(self) -> None:
         """Read an empty tuple of exponents as no scaling of any coordinate.
 
@@ -238,6 +253,7 @@ class MultivariateKernelDensity:
             object.__setattr__(self, "_shifts", (0,) * len(self.points[0]))
 
     @property
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def dimension(self) -> int:
         """Return the dimension ``d``.
 
@@ -248,6 +264,8 @@ class MultivariateKernelDensity:
         return len(self.points[0])
 
     @property
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def kernel_covariance(self) -> tuple[tuple[float, ...], ...]:
         """Return the kernel covariance ``h^2 R``.
 
@@ -261,6 +279,8 @@ class MultivariateKernelDensity:
         h2 = self.factor * self.factor
         return tuple(tuple(h2 * value for value in row) for row in self.covariance)
 
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def log_pdf(self, point: Sequence[float]) -> float:
         """Return ``log f_h(x)`` by a shifted log-sum-exp over the kernels.
 
@@ -306,6 +326,8 @@ class MultivariateKernelDensity:
         )
         return math.log(mass / len(squares)) - 0.5 * nearest * inverse - normalizer
 
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def pdf(self, point: Sequence[float]) -> float:
         """Return the density ``f_h(x)``.
 
@@ -332,6 +354,8 @@ class MultivariateKernelDensity:
             ) from None
 
     @property
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def mean(self) -> tuple[float, ...]:
         """Return the mean of the estimate, the sample mean.
 
@@ -348,6 +372,8 @@ class MultivariateKernelDensity:
         )
 
     @property
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
     def mixture_covariance(self) -> tuple[tuple[float, ...], ...]:
         """Return ``((N - 1)/N + h^2) R``, the covariance of the estimate.
 
@@ -362,6 +388,8 @@ class MultivariateKernelDensity:
         weight = (n - 1) / n + self.factor * self.factor
         return tuple(tuple(weight * value for value in row) for row in self.covariance)
 
+    @_equation("EQ-STAT-KDE-006")
+    @_source("REF-SILVERMAN-1986", where="Section 6.4", relation="background")
     def draw(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[float, ...], ...]:
@@ -404,6 +432,9 @@ class MultivariateKernelDensity:
         return tuple(draws)
 
 
+@_equation("EQ-STAT-KDE-006")
+@_source("REF-DUIN-1976", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Section 3.4", relation="background")
 def multivariate_kde_loo_log_likelihood(
     points: Iterable[Sequence[float]], factor: float, *, leave_one_out: bool = True
 ) -> float:
@@ -446,6 +477,7 @@ def multivariate_kde_loo_log_likelihood(
     return value - 0.5 * len(rows) * _log_det(lower, shifts)
 
 
+@_equation("EQ-LINALG-001")
 def _cholesky(
     covariance: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], ...]:
@@ -467,6 +499,7 @@ def _cholesky(
         ) from None
 
 
+@_equation("EQ-LINALG-001")
 def _log_det(lower: Sequence[Sequence[float]], shifts: Sequence[int]) -> float:
     """Return ``log det R`` of the original covariance.
 
@@ -482,6 +515,7 @@ def _log_det(lower: Sequence[Sequence[float]], shifts: Sequence[int]) -> float:
     return scaled + 2.0 * math.log(2.0) * sum(shifts)
 
 
+@_equation("EQ-STAT-KDE-006")
 def _whitened_rows(
     whitened: Sequence[Sequence[float]],
 ) -> tuple[tuple[float, ...], ...]:
@@ -501,6 +535,10 @@ def _whitened_rows(
     )
 
 
+@_equation("EQ-STAT-KDE-006")
+@_source("REF-DUIN-1976", where=None, relation="background")
+@_source("REF-SCOTT-2015", where=None, relation="background")
+@_source("REF-SILVERMAN-1986", where="Chapter 4", relation="background")
 def gaussian_kde_multivariate(
     points: Iterable[Sequence[float]],
     *,

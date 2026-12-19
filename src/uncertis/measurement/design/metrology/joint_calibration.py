@@ -117,6 +117,8 @@ from dataclasses import dataclass
 from itertools import combinations
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -197,6 +199,7 @@ _MAX_SUBSETS = 20000
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-018")
 def _positive(value: float, name: str) -> float:
     """Return a strictly positive finite real.
 
@@ -220,6 +223,7 @@ def _positive(value: float, name: str) -> float:
     return number
 
 
+@_equation("EQ-MEAS-DES-018")
 def _non_negative(value: float, name: str) -> float:
     """Return a non-negative finite real.
 
@@ -283,6 +287,7 @@ class SharedNuisanceModel:
     item_loading: float = 1.0
     calibration_loading: float = 1.0
 
+    @_equation("EQ-MEAS-DES-018")
     def __post_init__(self) -> None:
         """Validate the variances and loadings.
 
@@ -306,6 +311,7 @@ class SharedNuisanceModel:
                 raise ValueError(f"{name} must be nonzero")
 
     @property
+    @_equation("EQ-MEAS-DES-018")
     def floor_variance(self) -> float:
         """Return ``a^2 s``, the variance that repeats cannot remove.
 
@@ -319,6 +325,7 @@ class SharedNuisanceModel:
         return self.item_loading**2 * self.offset_variance
 
     @property
+    @_equation("EQ-MEAS-DES-018")
     def effective_calibration_variance(self) -> float | None:
         """Return the calibration variance seen on the scale of ``a b``.
 
@@ -335,6 +342,18 @@ class SharedNuisanceModel:
         return self.calibration_variance * ratio * ratio
 
 
+@_equation("EQ-MEAS-DES-018")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, Gaussian repeated readings, p. 102 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives scalar normal precision addition for identical independent "
+        "readings. Expressing the unknown as the projected calibration offset "
+        "and choosing its prior are local."
+    ),
+)
 def calibrated_offset_variance(model: SharedNuisanceModel, calibrations: int) -> float:
     """Return the variance of ``a b`` after ``k`` calibration readings.
 
@@ -372,6 +391,18 @@ def calibrated_offset_variance(model: SharedNuisanceModel, calibrations: int) ->
     return 1.0 / (1.0 / floor + k / scale)
 
 
+@_equation("EQ-MEAS-DES-018")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The Gaussian experiment examples do not compose a shared-offset "
+        "posterior variance with the variance of replicate means to obtain this "
+        "effective noise."
+    ),
+)
 def design_effective_variance(
     model: SharedNuisanceModel, repeats: int, calibrations: int = 0
 ) -> float:
@@ -436,6 +467,19 @@ class DesignInformation:
     saturation: float
 
 
+@_equation("EQ-MEAS-DES-018")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 6, Gaussians, pp. 99-102 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives scalar Gaussian information and posterior variance under known "
+        "noise. The library supplies the effective noise after separate offset "
+        "calibration."
+    ),
+)
 def design_information(
     model: SharedNuisanceModel, repeats: int, calibrations: int = 0
 ) -> DesignInformation:
@@ -521,6 +565,18 @@ class SaturationPoint:
     information_limit: float
 
 
+@_equation("EQ-MEAS-DES-018")
+@_source(
+    "REF-LINDLEY-1956",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The stopping example in Section 6 uses independent Gaussian "
+        "observations. It does not derive this calibrated shared-offset "
+        "saturation fraction and repeat count."
+    ),
+)
 def repeats_for_information_fraction(
     model: SharedNuisanceModel, calibrations: int, fraction: float
 ) -> SaturationPoint:
@@ -611,6 +667,17 @@ class MarginalPurchase:
     crossover_repeats: float
 
 
+@_equation("EQ-MEAS-DES-019")
+@_source(
+    "REF-LINDLEY-1956",
+    where="Section 4, Theorem 2; Section 6, p. 99 (1959 Russian translation)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports incremental expected information and comparison criteria. The "
+        "two marginal purchase choices and their variances and costs are local."
+    ),
+)
 def compare_marginal_purchase(
     model: SharedNuisanceModel,
     repeats: int,
@@ -732,6 +799,32 @@ class BudgetSplit:
     gain_over_standard: float
 
 
+@_equation("EQ-MEAS-DES-019")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where="Section 2.2, Eq. (3); Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the information-based objective used to compare designs. The "
+        "split between calibration and repeats is an application-specific "
+        "search."
+    ),
+)
+@_source(
+    "REF-LINDLEY-1956",
+    where=(
+        "Section 6, expected-information experiment selection, p. 99 (1959 "
+        "Russian translation)"
+    ),
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports maximizing expected information among candidate experiments. "
+        "The budget inequality, repeat/calibration enumeration and tie rules "
+        "are local."
+    ),
+)
 def optimal_budget_split(
     model: SharedNuisanceModel,
     budget: float,
@@ -832,6 +925,9 @@ def optimal_budget_split(
     )
 
 
+@_equation("EQ-MEAS-DES-020")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def normal_preposterior_evsi(
     prior_mean: float,
     prior_variance: float,
@@ -907,6 +1003,9 @@ class DesignValue:
     net_value: float
 
 
+@_equation("EQ-MEAS-DES-020")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def evaluate_design_value(
     model: SharedNuisanceModel,
     prior_mean: float,
@@ -987,6 +1086,9 @@ class NetValueSearch:
     evaluated: int
 
 
+@_equation("EQ-MEAS-DES-020")
+@_source("REF-HOWARD-1966", where=None, relation="background")
+@_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
 def optimal_net_value_design(
     model: SharedNuisanceModel,
     prior_mean: float,
@@ -1096,6 +1198,7 @@ class LinearStateSpaceModel:
     process_covariance: Matrix | None = None
     estimated_states: int | None = None
 
+    @_equation("EQ-MEAS-DES-021")
     def __post_init__(self) -> None:
         """Normalize and validate the matrices.
 
@@ -1130,6 +1233,7 @@ class LinearStateSpaceModel:
         object.__setattr__(self, "estimated_states", int(count))
 
     @property
+    @_equation("EQ-MEAS-DES-021")
     def size(self) -> int:
         """Return the number of states.
 
@@ -1143,6 +1247,8 @@ class LinearStateSpaceModel:
         return len(self.transition)
 
 
+@_equation("EQ-MEAS-DES-022")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def with_first_order_sensor(
     model: LinearStateSpaceModel, lag: float
 ) -> LinearStateSpaceModel:
@@ -1197,6 +1303,8 @@ def with_first_order_sensor(
     )
 
 
+@_equation("EQ-MEAS-DES-022")
+@_equation("EQ-MEAS-DES-023")
 def sensor_gain(lag: float, omega: float) -> float:
     """Return the amplitude gain of the first-order sensor at ``omega``.
 
@@ -1228,6 +1336,7 @@ def sensor_gain(lag: float, omega: float) -> float:
     return abs((1.0 - alpha) / (1.0 - alpha * cmath.exp(-1j * w)))
 
 
+@_equation("EQ-MEAS-DES-021")
 def _row_powers(model: LinearStateSpaceModel, horizon: int) -> list[Vector]:
     """Return the rows ``h A^t`` for ``t = 0, ..., horizon - 1``.
 
@@ -1252,6 +1361,8 @@ def _row_powers(model: LinearStateSpaceModel, horizon: int) -> list[Vector]:
     return rows
 
 
+@_equation("EQ-MEAS-DES-021")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def response_matrix(model: LinearStateSpaceModel, horizon: int) -> Matrix:
     """Return the response ``J`` of the readings to the unknown initial state.
 
@@ -1281,6 +1392,8 @@ def response_matrix(model: LinearStateSpaceModel, horizon: int) -> Matrix:
     return tuple(tuple(row[:p]) for row in _row_powers(model, t))
 
 
+@_equation("EQ-MEAS-DES-021")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def observation_covariance(model: LinearStateSpaceModel, horizon: int) -> Matrix:
     """Return the covariance of the stacked readings given the unknowns.
 
@@ -1366,6 +1479,7 @@ class StateSpaceFisher:
     observability_rank: int
 
 
+@_equation("EQ-MEAS-DES-022")
 def _times(horizon: int, times: Sequence[int] | None) -> tuple[int, ...]:
     """Return the validated sample indices.
 
@@ -1393,6 +1507,19 @@ def _times(horizon: int, times: Sequence[int] | None) -> tuple[int, ...]:
     return chosen
 
 
+@_equation("EQ-MEAS-DES-021")
+@_source(
+    "REF-CHALONER-VERDINELLI-1995",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The review uses information matrices for design but does not derive "
+        "Fisher information for an initial state with time-correlated "
+        "state-space observations."
+    ),
+)
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def state_space_fisher_information(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1488,6 +1615,9 @@ def state_space_fisher_information(
     )
 
 
+@_equation("EQ-MEAS-DES-022")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def sampling_loss(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1578,6 +1708,9 @@ class SamplingDesign:
     worst_loss: float
 
 
+@_equation("EQ-MEAS-DES-022")
+@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def best_sampling_times(
     model: LinearStateSpaceModel,
     horizon: int,
@@ -1647,6 +1780,9 @@ def best_sampling_times(
     return SamplingDesign(best[1], criterion, best[0], evaluated, worst)
 
 
+@_equation("EQ-MEAS-DES-021")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 def state_space_negative_log_likelihood(
     model: LinearStateSpaceModel,
     observations: Sequence[float],
@@ -1725,6 +1861,7 @@ def state_space_negative_log_likelihood(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-MEAS-DES-023")
 def _mode_arguments(mode_a: float, mode_b: float, lag: float, noise: float) -> float:
     """Validate the arguments of the modal information and return the variance.
 
@@ -1756,6 +1893,8 @@ def _mode_arguments(mode_a: float, mode_b: float, lag: float, noise: float) -> f
     return _positive(noise, "noise_variance")
 
 
+@_equation("EQ-MEAS-DES-023")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def lagged_modal_information(
     mode_a: float, mode_b: float, lag: float, noise_variance: float
 ) -> float:
@@ -1799,6 +1938,8 @@ def lagged_modal_information(
     return (1.0 - al) ** 2 / ((a - al) * (c - al)) * bracket / sigma2
 
 
+@_equation("EQ-MEAS-DES-023")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def lagged_modal_information_spectral(
     mode_a: float,
     mode_b: float,
@@ -1915,6 +2056,9 @@ class EigBudgetStudy:
     objective: str
 
 
+@_equation("EQ-MEAS-DES-024")
+@_source("REF-RAINFORTH-ETAL-2018", where="Theorems 1 and 3", relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def eig_budget_study(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -2044,6 +2188,8 @@ class LogLogSlope:
     points: int
 
 
+@_equation("EQ-MEAS-DES-026")
+@_source("REF-RAINFORTH-ETAL-2018", where="Page 4", relation="background")
 def log_log_slope(x: Sequence[float], y: Sequence[float]) -> LogLogSlope:
     """Fit ``log y = a + s log x`` by least squares and report ``s``.
 
@@ -2143,6 +2289,9 @@ class RankingStudy:
     model_evaluations: int
 
 
+@_equation("EQ-MEAS-DES-025")
+@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source("REF-RYAN-2003", where=None, relation="background")
 def design_ranking_probability(
     problem: MeasurementAwareDesignProblem,
     design_a: Sequence[object] | ExactDesign,

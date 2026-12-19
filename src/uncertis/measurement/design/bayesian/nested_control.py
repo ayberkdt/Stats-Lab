@@ -98,6 +98,8 @@ from dataclasses import dataclass
 from statistics import NormalDist
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.measurement.design._shared import log_mean_exp as _log_mean_exp
@@ -156,6 +158,7 @@ class LinearizedExperiment:
     log_det_ratio: float
     model_evaluations: int
 
+    @_equation("EQ-MEAS-DES-093")
     def predict(self, theta: Sequence[float]) -> Vector:
         """Return the linearized prediction at ``theta``.
 
@@ -176,6 +179,7 @@ class LinearizedExperiment:
             for c, row in zip(self.center, self.jacobian, strict=True)
         )
 
+    @_equation("EQ-MEAS-DES-093")
     def log_density_ratio(
         self, theta: Sequence[float], z_noise: Sequence[float]
     ) -> float:
@@ -248,6 +252,11 @@ class ReducedEigEstimate:
     bias: str
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_int(value: object, name: str, *, minimum: int) -> int:
     """Validate an integer count.
 
@@ -273,6 +282,7 @@ def _positive_int(value: object, name: str, *, minimum: int) -> int:
     return count
 
 
+@_equation("EQ-MEAS-DES-093")
 def linearize_experiment(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -369,6 +379,7 @@ def linearize_experiment(
 
 
 @functools.lru_cache(maxsize=32)
+@_equation("EQ-MEAS-DES-094")
 def _lattice_vector(size: int, dimension: int) -> tuple[int, ...]:
     """Return a cached constructed generating vector.
 
@@ -386,6 +397,7 @@ def _lattice_vector(size: int, dimension: int) -> tuple[int, ...]:
     return cbc_generating_vector(size, dimension).generating_vector
 
 
+@_equation("EQ-MEAS-DES-094")
 def _normal_points(
     rule: str, size: int, dimension: int, stream: RandomStream
 ) -> list[tuple[float, ...]]:
@@ -448,6 +460,8 @@ class _Setup:
     control: str
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-MEAS-DES-094")
 def _theta(setup: _Setup, z: Sequence[float]) -> Vector:
     """Map standard normal coordinates to a prior draw.
 
@@ -471,6 +485,7 @@ def _theta(setup: _Setup, z: Sequence[float]) -> Vector:
     )
 
 
+@_equation("EQ-DES-NOED-001")
 def _nested_term(
     contrast: Sequence[float], y: Vector, center: Vector, setup: _Setup
 ) -> float:
@@ -492,6 +507,9 @@ def _nested_term(
     return _log_kernel(y, center, setup.inverse) - _log_mean_exp(contrast)
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-MEAS-DES-093")
+@_equation("EQ-MEAS-DES-095")
 def _terms(
     setup: _Setup,
     outer_draws: Sequence[tuple[Sequence[float], Sequence[float]]],
@@ -545,6 +563,7 @@ def _terms(
     return out
 
 
+@_equation("EQ-MEAS-DES-094")
 def _draws(
     setup: _Setup, n: int, stream: RandomStream
 ) -> tuple[list[tuple[Sequence[float], Sequence[float]]], list[list[Sequence[float]]]]:
@@ -597,6 +616,7 @@ def _draws(
     return outer, inner
 
 
+@_equation("EQ-MEAS-DES-095")
 def _pilot_coefficient(setup: _Setup, pilot: int, stream: RandomStream) -> float:
     """Estimate the control coefficient on an independent plain sample.
 
@@ -640,6 +660,9 @@ def _pilot_coefficient(setup: _Setup, pilot: int, stream: RandomStream) -> float
     return cov / var_c
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-MEAS-DES-094")
+@_equation("EQ-MEAS-DES-095")
 def nested_eig_with_control(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -830,6 +853,7 @@ class VarianceReductionStudy:
     baseline: str
     exact: float | None
 
+    @_equation("EQ-MEAS-DES-096")
     def row(self, name: str) -> VarianceReductionRow:
         """Return the row of one configuration.
 
@@ -852,6 +876,7 @@ class VarianceReductionStudy:
         raise KeyError(name)
 
 
+@_equation("EQ-MEAS-DES-096")
 def _log_variance_se(values: Sequence[float]) -> float:
     """Return the standard error of the log of a sample variance.
 
@@ -874,6 +899,7 @@ def _log_variance_se(values: Sequence[float]) -> float:
     return math.sqrt(max(m4 / (m2 * m2) - 1.0, 0.0) / count)
 
 
+@_equation("EQ-MEAS-DES-096")
 def variance_reduction_study(
     model: NonlinearExperimentModel,
     design: Sequence[float],

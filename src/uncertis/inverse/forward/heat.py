@@ -53,6 +53,8 @@ from dataclasses import dataclass
 from itertools import islice
 from operator import add
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse._shared import int_at_least as _positive_int
 from uncertis.inverse.forward._shared import positive as _positive_real
 from uncertis.inverse.forward.elliptic import TridiagonalFactorization
@@ -82,6 +84,8 @@ class HeatSolveCounts:
     transpose_solves: int
 
 
+@_equation("EQ-INV-HEAT-001")
+@_equation("EQ-INV-HEAT-007")
 def _scheme(value: object) -> str:
     """Validate the time-stepping scheme name.
 
@@ -104,6 +108,7 @@ def _scheme(value: object) -> str:
     return str(value)
 
 
+@_equation("EQ-INV-HEAT-004")
 def _real_list(name: str, values: Sequence[float]) -> list[float]:
     """Validate a non-empty sequence of finite reals.
 
@@ -137,6 +142,7 @@ def _real_list(name: str, values: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-INV-HEAT-007")
 def heat_amplification(scheme: str, x: float) -> float:
     """Return the per-step amplification factor ``g(x)``, ``x = mu dt``.
 
@@ -172,6 +178,17 @@ def heat_amplification(scheme: str, x: float) -> float:
     return (1.0 - 0.5 * value) / (1.0 + 0.5 * value)
 
 
+@_equation("EQ-INV-HEAT-003")
+@_source(
+    "REF-HANSEN-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The manual's heat entry discretizes a Volterra kernel and supplies no "
+        "eigenvalue formula for this discrete final-time heat semigroup."
+    ),
+)
 def heat_semigroup_singular_values(
     cells: int,
     *,
@@ -256,6 +273,8 @@ class _HeatOperator(OperatorBase):
         "steps",
     )
 
+    @_equation("EQ-INV-HEAT-001")
+    @_equation("EQ-INV-HEAT-004")
     def __init__(
         self,
         cells: int,
@@ -379,6 +398,7 @@ class _HeatOperator(OperatorBase):
         self._counts = [0, 0, 0, 0]
 
     @property
+    @_equation("EQ-INV-HEAT-004")
     def observation_points(self) -> tuple[tuple[float, float], ...]:
         """Return the ``(time, position)`` pair of every sensor observation.
 
@@ -392,6 +412,7 @@ class _HeatOperator(OperatorBase):
         return self._points
 
     @property
+    @_equation("EQ-INV-HEAT-001")
     def time_step(self) -> float:
         """Return ``dt = T / N``.
 
@@ -405,6 +426,7 @@ class _HeatOperator(OperatorBase):
         return self._dt
 
     @property
+    @_equation("EQ-INV-HEAT-006")
     def counts(self) -> HeatSolveCounts:
         """Return a snapshot of the application and tridiagonal-solve counts.
 
@@ -418,6 +440,7 @@ class _HeatOperator(OperatorBase):
         c = self._counts
         return HeatSolveCounts(c[0], c[1], c[2], c[3])
 
+    @_equation("EQ-INV-HEAT-006")
     def reset_counts(self) -> None:
         """Set all counters to zero.
 
@@ -427,6 +450,7 @@ class _HeatOperator(OperatorBase):
         """
         self._counts = [0, 0, 0, 0]
 
+    @_equation("EQ-INV-HEAT-001")
     def _apply_b(self, u: list[float]) -> list[float]:
         """Apply the explicit half ``B`` of the step (``I`` or ``I - dt D / 2``).
 
@@ -451,6 +475,7 @@ class _HeatOperator(OperatorBase):
             )
         ]
 
+    @_equation("EQ-INV-HEAT-004")
     def _observe_add(self, step: int, u: Sequence[float], out: list[float]) -> None:
         """Add the contribution of the state at ``step`` to the observations.
 
@@ -471,6 +496,7 @@ class _HeatOperator(OperatorBase):
                 value += wb * u[b]
             out[row] += coefficient * value
 
+    @_equation("EQ-INV-HEAT-004")
     def _observe_transpose_add(
         self, step: int, y: Sequence[float], out: list[float]
     ) -> None:
@@ -491,6 +517,9 @@ class _HeatOperator(OperatorBase):
             if b >= 0:
                 out[b] += coefficient * wb * y[row]
 
+    @_equation("EQ-INV-HEAT-001")
+    @_equation("EQ-INV-HEAT-002")
+    @_equation("EQ-INV-HEAT-005")
     def _run_forward(
         self, initial: Sequence[float] | None, source: Sequence[float] | None
     ) -> list[float]:
@@ -522,6 +551,8 @@ class _HeatOperator(OperatorBase):
         self._counts[0] += 1
         return out
 
+    @_equation("EQ-INV-HEAT-002")
+    @_equation("EQ-INV-HEAT-005")
     def _run_transpose(self, y: Sequence[float], *, source: bool) -> list[float]:
         """Apply the exact transpose of :meth:`_run_forward`.
 
@@ -590,6 +621,8 @@ class HeatEquation1D(_HeatOperator):
 
     __slots__ = ()
 
+    @_equation("EQ-INV-HEAT-001")
+    @_equation("EQ-INV-HEAT-004")
     def __init__(
         self,
         cells: int,
@@ -642,6 +675,8 @@ class HeatEquation1D(_HeatOperator):
             name="heat initial-condition operator",
         )
 
+    @_equation("EQ-INV-HEAT-001")
+    @_equation("EQ-INV-HEAT-002")
     def _forward(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A`` by forward time stepping.
 
@@ -657,6 +692,7 @@ class HeatEquation1D(_HeatOperator):
         """
         return self._run_forward(vector, None)
 
+    @_equation("EQ-INV-HEAT-002")
     def _transpose(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A'`` by adjoint time stepping.
 
@@ -699,6 +735,7 @@ class HeatSource1D(_HeatOperator):
 
     __slots__ = ()
 
+    @_equation("EQ-INV-HEAT-005")
     def __init__(
         self,
         cells: int,
@@ -747,6 +784,7 @@ class HeatSource1D(_HeatOperator):
             name="heat source operator",
         )
 
+    @_equation("EQ-INV-HEAT-005")
     def _forward(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A`` by forward time stepping from zero with source ``q``.
 
@@ -762,6 +800,7 @@ class HeatSource1D(_HeatOperator):
         """
         return self._run_forward(None, vector)
 
+    @_equation("EQ-INV-HEAT-005")
     def _transpose(self, vector: tuple[float, ...]) -> Sequence[float]:
         """Apply ``A'`` by adjoint time stepping and one final solve.
 

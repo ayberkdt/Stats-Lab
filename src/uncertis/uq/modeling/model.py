@@ -34,6 +34,8 @@ from itertools import repeat
 from types import MappingProxyType
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.uq import (
@@ -87,6 +89,7 @@ class EvaluationCounter:
     _claimed: bool = field(default=False, init=False, repr=False, compare=False)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def spent(self) -> int:
         """Return completed plus failed evaluations (the budgeted cost).
 
@@ -96,6 +99,7 @@ class EvaluationCounter:
         """
         return self.count + self.failed
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def remaining(self) -> int | None:
         """Return the evaluations left under the tightest limit, or ``None``.
 
@@ -112,6 +116,7 @@ class EvaluationCounter:
             node = node.parent
         return left
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def check(self, amount: int = 1) -> None:
         """Raise before running ``amount`` evaluations that break a limit.
 
@@ -135,6 +140,7 @@ class EvaluationCounter:
                 )
             node = node.parent
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def add(self, amount: int = 1) -> None:
         """Record completed evaluations here and in every parent counter.
 
@@ -158,6 +164,7 @@ class EvaluationCounter:
             node.count += amount
             node = node.parent
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def add_failed(self, amount: int = 1) -> None:
         """Record failed evaluation attempts here and in every parent.
 
@@ -178,6 +185,7 @@ class EvaluationCounter:
             node.failed += amount
             node = node.parent
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def add_cache_hits(self, amount: int = 1) -> None:
         """Record requests served from a cache here and in every parent.
 
@@ -199,6 +207,7 @@ class EvaluationCounter:
             node = node.parent
 
     @contextmanager
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def limited(self, remaining: int | None) -> Iterator[EvaluationCounter]:
         """Temporarily allow at most ``remaining`` further evaluations.
 
@@ -241,6 +250,12 @@ class _EvaluationSettings:
 
     __slots__ = ("cache", "executor")
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(self) -> None:
         """Start without cache or executor.
 
@@ -251,6 +266,7 @@ class _EvaluationSettings:
         self.cache: EvaluationCache | None = None
         self.executor: Executor | None = None
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[Any, tuple[()]]:
         """Pickle as empty settings.
 
@@ -261,6 +277,8 @@ class _EvaluationSettings:
         return (_EvaluationSettings, ())
 
 
+@_equation("EQ-UQ-001")
+@_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
 def _run_job(
     model: Any, parameters: Sequence[Mapping[str, object]], vectorised: bool
 ) -> list[_Outcome]:
@@ -314,6 +332,7 @@ def _run_job(
     return outcomes
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _plain(output: object) -> object:
     """Return a plain dictionary copy of a mapping output (else the output).
 
@@ -362,6 +381,12 @@ class EvaluationBatch(FrozenMapping[str, tuple[float, ...]]):
     failed_evaluations: int
     cache_hits: int
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(
         self,
         outputs: Mapping[str, tuple[float, ...]],
@@ -387,6 +412,7 @@ class EvaluationBatch(FrozenMapping[str, tuple[float, ...]]):
         object.__setattr__(self, "cache_hits", cache_hits)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def failure_fraction(self) -> float:
         """Return the fraction of requested points without an output.
 
@@ -396,6 +422,7 @@ class EvaluationBatch(FrozenMapping[str, tuple[float, ...]]):
         """
         return len(self.failures) / self.size if self.size else 0.0
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __reduce__(self) -> tuple[Any, tuple[Any, ...]]:
         """Pickle through the constructor.
 
@@ -457,6 +484,7 @@ class ProbabilisticModel:
     _settings: _EvaluationSettings = field(init=False, compare=False, repr=False)
     _fixed_items: dict[str, Any] = field(init=False, compare=False, repr=False)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the model contract once at construction.
 
@@ -513,6 +541,7 @@ class ProbabilisticModel:
         object.__setattr__(self, "_settings", _EvaluationSettings())
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def dimension(self) -> int:
         """Return the number of random inputs.
 
@@ -523,6 +552,7 @@ class ProbabilisticModel:
         return self.inputs.dimension
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def quantity_names(self) -> tuple[str, ...]:
         """Return QoI names in declaration order.
 
@@ -533,6 +563,7 @@ class ProbabilisticModel:
         return tuple(quantity.name for quantity in self.quantities)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluations(self) -> int:
         """Return completed forward-model calls made through this object.
 
@@ -546,6 +577,7 @@ class ProbabilisticModel:
         return self.counter.count
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def failed_evaluations(self) -> int:
         """Return failed forward-model attempts made through this object.
 
@@ -556,6 +588,7 @@ class ProbabilisticModel:
         return self.counter.failed
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def cache_hits(self) -> int:
         """Return requests answered from a cache instead of the simulator.
 
@@ -565,6 +598,7 @@ class ProbabilisticModel:
         """
         return self.counter.cache_hits
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def quantity(self, name: str) -> QuantityOfInterest:
         """Return the declared quantity of interest with a given name.
 
@@ -587,6 +621,7 @@ class ProbabilisticModel:
         raise KeyError(f"unknown quantity of interest {name!r}")
 
     @contextmanager
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluation_context(
         self,
         *,
@@ -626,6 +661,7 @@ class ProbabilisticModel:
         finally:
             self._settings.cache, self._settings.executor = previous
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _parameters(self, x: Sequence[float] | Mapping[str, float]) -> dict[str, Any]:
         """Return the complete, validated parameter mapping of one call.
 
@@ -680,6 +716,7 @@ class ProbabilisticModel:
             values.update(self._fixed_items)
         return values
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _log_failure(
         self,
         parameters: Mapping[str, Any],
@@ -704,6 +741,8 @@ class ProbabilisticModel:
         self.failures.add(failure)
         return failure
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapters 1-3", relation="background")
     def evaluate(
         self,
         x: Sequence[float] | Mapping[str, float],
@@ -761,6 +800,8 @@ class ProbabilisticModel:
             store.put(key, selected)
         return selected
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluate_many(
         self,
         points: Iterable[Sequence[float] | Mapping[str, float]],
@@ -948,6 +989,8 @@ class ProbabilisticModel:
             hits,
         )
 
+    @_equation("EQ-UQ-001")
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def scalar_function(self, quantity: str) -> Callable[[Sequence[float]], float]:
         """Return ``x -> g_q(x)`` on physical input vectors.
 
@@ -980,6 +1023,9 @@ class ProbabilisticModel:
 
         return function
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def standard_space_function(
         self, quantity: str
     ) -> Callable[[Sequence[float]], float]:
@@ -1011,6 +1057,9 @@ class ProbabilisticModel:
 
         return function
 
+    @_equation("EQ-SAMP-INV-001")
+    @_equation("EQ-UQ-001")
+    @_source("REF-SALTELLI-2010", where=None, relation="background")
     def unit_function(self, quantity: str) -> Callable[[Sequence[float]], float]:
         """Return ``p -> g_q(F^-1(p))`` on the unit hypercube.
 
@@ -1040,6 +1089,7 @@ class ProbabilisticModel:
 
         return function
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def nominal(self) -> Vector:
         """Return the vector of marginal means.
 

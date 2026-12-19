@@ -50,6 +50,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability._shared import (
     two_sided_exceedance as _two_sided_exceedance,
@@ -70,6 +72,8 @@ __all__ = [
 ]
 
 
+@_equation("EQ-MEAS-TRC-005")
+@_equation("EQ-MEAS-TRC-006")
 def _check_fit(fit: LinearDriftFit, *, need_covariance: bool) -> None:
     """Refuse a fit that cannot support a risk statement.
 
@@ -95,6 +99,7 @@ def _check_fit(fit: LinearDriftFit, *, need_covariance: bool) -> None:
         )
 
 
+@_equation("EQ-MEAS-TRC-006")
 def _risk(
     fit: LinearDriftFit, t: float, tolerance: float, parameter_uncertainty: bool
 ) -> float:
@@ -117,6 +122,7 @@ def _risk(
     return _two_sided_exceedance(fit.intercept + fit.slope * t, sd, tolerance)
 
 
+@_equation("EQ-MEAS-TRC-006")
 def _check_times(times: Sequence[float]) -> tuple[float, ...]:
     """Validate non-negative times.
 
@@ -139,6 +145,7 @@ def _check_times(times: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
+@_equation("EQ-MEAS-TRC-006")
 def _check_tolerance(tolerance: float) -> float:
     """Validate a positive tolerance.
 
@@ -161,6 +168,9 @@ def _check_tolerance(tolerance: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-TRC-002")
+@_equation("EQ-MEAS-TRC-005")
+@_equation("EQ-MEAS-TRC-006")
 def fitted_drift_risks(
     fit: LinearDriftFit,
     tolerance: float,
@@ -230,6 +240,7 @@ class FittedIntervalRecommendation:
     warnings: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-TRC-005")
 def _warnings(fit: LinearDriftFit) -> tuple[str, ...]:
     """Return the identifiability warnings of a fit.
 
@@ -253,6 +264,9 @@ def _warnings(fit: LinearDriftFit) -> tuple[str, ...]:
     return tuple(out)
 
 
+@_equation("EQ-MEAS-TRC-003")
+@_equation("EQ-MEAS-TRC-006")
+@_source("REF-ILAC-G24-2022", where=None, relation="background")
 def recalibration_interval_from_fit(
     fit: LinearDriftFit,
     *,
@@ -375,6 +389,7 @@ class HoldoutDriftCheck:
     warnings: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-TRC-007")
 def _normal_cdf(z: float) -> float:
     """Return the standard normal distribution function.
 
@@ -395,6 +410,8 @@ def _normal_cdf(z: float) -> float:
     return 0.5 * math.erfc(-z / math.sqrt(2.0))
 
 
+@_equation("EQ-MEAS-TRC-005")
+@_equation("EQ-MEAS-TRC-007")
 def holdout_drift_check(
     observations: Sequence[DriftObservation],
     *,

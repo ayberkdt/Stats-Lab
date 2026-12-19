@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 from uncertis.numerics.linalg.covariance_like import LowRankPlusDiagonalCovariance
 from uncertis.uq.sources.graph import SourceGraph, SourceScope
 
@@ -46,6 +47,7 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
 
     """
 
+    @_equation("EQ-MEAS-OBS-001")
     def __init__(
         self,
         observation_ids: Sequence[str],
@@ -68,6 +70,7 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         self._ids = ids
 
     @property
+    @_equation("EQ-MEAS-SRC-001")
     def observation_ids(self) -> tuple[str, ...]:
         """Return the observation identifiers in component order.
 
@@ -78,6 +81,7 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         return self._ids
 
     @property
+    @_equation("EQ-MEAS-OBS-001")
     def independent_variances(self) -> tuple[float, ...]:
         """Return the diagonal ``D`` of the observation-scope sources.
 
@@ -95,6 +99,7 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         """
         return self._d
 
+    @_equation("EQ-MEAS-OBS-004")
     def subset(self, indices: Sequence[int]) -> SourceGraphCovariance:
         """Return the covariance of the listed components, ids included.
 
@@ -112,6 +117,7 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         chosen = tuple(self._ids[i] for i in indices)
         return SourceGraphCovariance(chosen, part._d, part._f, part._w)
 
+    @_equation("EQ-MEAS-OBS-004")
     def subset_by_ids(self, observation_ids: Sequence[str]) -> SourceGraphCovariance:
         """Return the covariance of the observations with the given IDs.
 
@@ -135,6 +141,8 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
         return self.subset([position[name] for name in observation_ids])
 
 
+@_equation("EQ-MEAS-OBS-001")
+@_equation("EQ-MEAS-SRC-001")
 def source_graph_covariance(graph: SourceGraph) -> SourceGraphCovariance:
     """Return the structured covariance of a source graph.
 

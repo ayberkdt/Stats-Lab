@@ -70,6 +70,8 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.reverse import reverse_value_and_gradient
 from uncertis.numerics.autodiff.sparse import (
     SparseHessian,
@@ -101,6 +103,11 @@ __all__ = [
 ]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
     """Return a finite point as a tuple of floats.
 
@@ -159,6 +166,7 @@ class SparseJacobianProvider:
 
     """
 
+    @_equation("EQ-OPT-SPD-001")
     def __init__(
         self,
         function: Callable[[tuple[Any, ...]], Sequence[Any]],
@@ -193,6 +201,7 @@ class SparseJacobianProvider:
         self.products = 0
 
     @property
+    @_equation("EQ-AD-SPARSITY-002")
     def pattern(self) -> SparsityPattern | None:
         """Return the pattern in use, or ``None`` before the first Jacobian.
 
@@ -203,6 +212,7 @@ class SparseJacobianProvider:
         return self._pattern
 
     @property
+    @_equation("EQ-OPT-SPD-001")
     def value_dependent(self) -> bool | None:
         """Return whether the last detection saw a data-dependent branch.
 
@@ -216,6 +226,7 @@ class SparseJacobianProvider:
         return self._value_dependent
 
     @property
+    @_equation("EQ-AD-COMPRESS-001")
     def last(self) -> SparseJacobian | None:
         """Return the record of the last assembled Jacobian.
 
@@ -225,6 +236,8 @@ class SparseJacobianProvider:
         """
         return self._last
 
+    @_equation("EQ-OPT-SPD-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def evaluate(self, x: Sequence[float]) -> SparseJacobian:
         """Return the Jacobian at ``x`` with its plan and counts.
 
@@ -282,6 +295,7 @@ class SparseJacobianProvider:
         )
         return self._store(point, result)
 
+    @_equation("EQ-OPT-SPD-001")
     def _store(
         self, point: tuple[float, ...], result: SparseJacobian
     ) -> SparseJacobian:
@@ -298,6 +312,8 @@ class SparseJacobianProvider:
         self.derivative_sweeps += result.forward_directions + result.reverse_sweeps
         return result
 
+    @_equation("EQ-AD-COMPRESS-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def matrix(self, x: Sequence[float]) -> CSRMatrix:
         """Return the Jacobian at ``x`` in compressed row storage.
 
@@ -310,6 +326,8 @@ class SparseJacobianProvider:
         """
         return self.evaluate(x).matrix
 
+    @_equation("EQ-AD-COMPRESS-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def dense(self, x: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         """Return the Jacobian at ``x`` as dense rows.
 
@@ -328,6 +346,7 @@ class SparseJacobianProvider:
         dense = matrix.to_dense(max_entries=rows * columns)
         return tuple(tuple(float(value) for value in row) for row in dense)
 
+    @_equation("EQ-OPT-SPD-002")
     def value(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return ``f(x)`` by a plain evaluation.
 
@@ -352,6 +371,8 @@ class SparseJacobianProvider:
             raise TypeError("function must return a sequence")
         return tuple(float(value) for value in output)
 
+    @_equation("EQ-OPT-SPD-002")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
     def jvp(self, x: Sequence[float], vector: Sequence[float]) -> tuple[float, ...]:
         """Return ``J(x) v`` as a product with the stored sparse matrix.
 
@@ -366,6 +387,8 @@ class SparseJacobianProvider:
         self.products += 1
         return tuple(matrix.matvec(vector))
 
+    @_equation("EQ-OPT-SPD-002")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
     def vjp(self, x: Sequence[float], vector: Sequence[float]) -> tuple[float, ...]:
         """Return ``J(x)' w`` as a product with the stored sparse matrix.
 
@@ -407,6 +430,7 @@ class SparseHessianProvider:
 
     """
 
+    @_equation("EQ-OPT-SPD-001")
     def __init__(
         self,
         function: Callable[[tuple[Any, ...]], Any],
@@ -439,6 +463,7 @@ class SparseHessianProvider:
         self.directions = 0
 
     @property
+    @_equation("EQ-AD-SPARSITY-003")
     def pattern(self) -> SparsityPattern | None:
         """Return the pattern in use, or ``None`` before the first Hessian.
 
@@ -449,6 +474,7 @@ class SparseHessianProvider:
         return self._pattern
 
     @property
+    @_equation("EQ-OPT-SPD-001")
     def value_dependent(self) -> bool | None:
         """Return whether the last detection saw a data-dependent branch.
 
@@ -459,6 +485,7 @@ class SparseHessianProvider:
         return self._value_dependent
 
     @property
+    @_equation("EQ-AD-COMPRESS-003")
     def last(self) -> SparseHessian | None:
         """Return the record of the last assembled Hessian.
 
@@ -468,6 +495,8 @@ class SparseHessianProvider:
         """
         return self._last
 
+    @_equation("EQ-OPT-SPD-001")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def evaluate(self, x: Sequence[float]) -> SparseHessian:
         """Return the Hessian at ``x`` with its coloring and counts.
 
@@ -521,6 +550,7 @@ class SparseHessianProvider:
         )
         return self._store(point, result)
 
+    @_equation("EQ-OPT-SPD-001")
     def _store(self, point: tuple[float, ...], result: SparseHessian) -> SparseHessian:
         """Record one assembled Hessian and its counts.
 
@@ -535,6 +565,8 @@ class SparseHessianProvider:
         self.directions += result.directions
         return result
 
+    @_equation("EQ-AD-COMPRESS-003")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def matrix(self, x: Sequence[float]) -> CSRMatrix:
         """Return the Hessian at ``x`` in compressed row storage.
 
@@ -547,6 +579,8 @@ class SparseHessianProvider:
         """
         return self.evaluate(x).matrix
 
+    @_equation("EQ-AD-COMPRESS-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
     def gradient(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the gradient at ``x``, a by-product of the Hessian sweep.
 
@@ -592,6 +626,7 @@ class SparseLeastSquaresResult:
     value_dependent: bool | None
 
     @property
+    @_equation("EQ-OPT-OLM-001")
     def x(self) -> tuple[float, ...]:
         """Return the final iterate.
 
@@ -602,6 +637,7 @@ class SparseLeastSquaresResult:
         return tuple(self.solver.x)
 
     @property
+    @_equation("EQ-OPT-OLM-002")
     def converged(self) -> bool:
         """Return the convergence flag of the solver.
 
@@ -612,6 +648,27 @@ class SparseLeastSquaresResult:
         return bool(self.solver.converged)
 
 
+@_equation("EQ-OPT-SPD-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.1, Problem 3.1 and Definition 3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the compressed Jacobian construction usable in residual "
+        "differentiation. The least-squares solver is separate."
+    ),
+)
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 8.1, pp. 197-200; Section 10.3, Eq. (10.31)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives sparse Jacobian compression via compatible column groups and the "
+        "nonlinear least-squares subproblem."
+    ),
+)
 def sparse_least_squares(
     residual: Callable[[tuple[Any, ...]], Sequence[Any]],
     x0: Sequence[float],
@@ -705,6 +762,7 @@ class SparseWeightedHessianProvider:
 
     """
 
+    @_equation("EQ-OPT-SPD-003")
     def __init__(
         self,
         function: Callable[[tuple[Any, ...]], Sequence[Any]],
@@ -731,6 +789,7 @@ class SparseWeightedHessianProvider:
         self.directions = 0
 
     @property
+    @_equation("EQ-AD-SPARSITY-003")
     def pattern(self) -> SparsityPattern | None:
         """Return the union pattern in use, or ``None`` before the first call.
 
@@ -741,6 +800,7 @@ class SparseWeightedHessianProvider:
         return self._pattern
 
     @property
+    @_equation("EQ-OPT-SPD-001")
     def value_dependent(self) -> bool | None:
         """Return whether the last detection saw a data-dependent branch.
 
@@ -750,6 +810,7 @@ class SparseWeightedHessianProvider:
         """
         return self._value_dependent
 
+    @_equation("EQ-OPT-SPD-003")
     def _weighted(self, weights: tuple[float, ...]) -> Callable[[tuple[Any, ...]], Any]:
         """Return ``x -> sum_i w_i c_i(x)`` for fixed weights.
 
@@ -780,6 +841,8 @@ class SparseWeightedHessianProvider:
 
         return scalar
 
+    @_equation("EQ-OPT-SPD-003")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def evaluate(self, x: Sequence[float], weights: Sequence[float]) -> SparseHessian:
         """Return ``sum_i w_i grad^2 c_i(x)`` with its coloring and counts.
 
@@ -825,6 +888,8 @@ class SparseWeightedHessianProvider:
         self.directions += result.directions
         return result
 
+    @_equation("EQ-OPT-SPD-003")
+    @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
     def matrix(self, x: Sequence[float], weights: Sequence[float]) -> CSRMatrix:
         """Return ``sum_i w_i grad^2 c_i(x)`` in compressed row storage.
 
@@ -869,6 +934,7 @@ class SparseDerivativeProblem:
     equality_hessian: SparseWeightedHessianProvider | None
     inequality_hessian: SparseWeightedHessianProvider | None
 
+    @_equation("EQ-OPT-SPD-001")
     def derivative_sweeps(self) -> int:
         """Return the derivative sweeps spent by all providers so far.
 
@@ -889,6 +955,7 @@ class SparseDerivativeProblem:
                 total += weighted.directions
         return total
 
+    @_equation("EQ-OPT-SPD-001")
     def detection_evaluations(self) -> int:
         """Return the evaluations spent on detecting patterns so far.
 
@@ -908,6 +975,11 @@ class SparseDerivativeProblem:
         return total
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _rows(
     function: Callable[[tuple[Any, ...]], Sequence[Any]],
     start: tuple[float, ...],
@@ -934,6 +1006,8 @@ def _rows(
     return len(output)
 
 
+@_equation("EQ-OPT-NLP-001")
+@_equation("EQ-OPT-SPD-003")
 def _block(
     kind: str,
     function: Callable[[tuple[Any, ...]], Sequence[Any]],
@@ -971,6 +1045,27 @@ def _block(
     return block, jacobian, weighted
 
 
+@_equation("EQ-OPT-SPD-003")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 3.1-3.3, Definition 3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the compressed Jacobian primitive used when structure is "
+        "provided. The nonlinear problem declaration is local."
+    ),
+)
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 12.1, Eq. (12.1); Section 8.1, pp. 197-200",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the nonlinear program formulation and sparse derivative setup. "
+        "The callable declaration interface is local."
+    ),
+)
 def sparse_derivative_problem(
     objective: Callable[[tuple[Any, ...]], Any],
     start: Sequence[float],

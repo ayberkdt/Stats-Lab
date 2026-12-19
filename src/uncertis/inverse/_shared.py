@@ -6,9 +6,12 @@ import math
 import random
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Vector
 
 
+@_equation("EQ-INV-PDE2-001")
 def int_at_least(name: str, value: object, minimum: int) -> int:
     """Validate an integer lower bound.
 
@@ -35,6 +38,11 @@ def int_at_least(name: str, value: object, minimum: int) -> int:
     return value
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def is_finite(values: Sequence[float]) -> bool:
     """Return whether every entry is finite.
 
@@ -45,6 +53,7 @@ def is_finite(values: Sequence[float]) -> bool:
     return all(math.isfinite(v) for v in values)
 
 
+@_equation("EQ-MEAS-DES-063")
 def matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[float]:
     """Return ``A x``.
 
@@ -64,6 +73,7 @@ def matvec(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> list[f
     ]
 
 
+@_equation("EQ-INV-LG-008")
 def normals(generator: random.Random, size: int) -> Vector:
     """Return ``size`` independent standard normal draws.
 

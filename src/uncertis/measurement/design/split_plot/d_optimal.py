@@ -45,6 +45,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import log_det_spd
 
@@ -63,6 +65,7 @@ _MIN_GAIN = 1e-12
 Plots = Sequence[Sequence[Sequence[float]]]
 
 
+@_equation("EQ-MEAS-DOE-080")
 def _model_row(point: Sequence[float], model: str) -> list[float]:
     """Expand one run into its model terms.
 
@@ -87,6 +90,7 @@ def _model_row(point: Sequence[float], model: str) -> list[float]:
     return row
 
 
+@_equation("EQ-MEAS-DOE-080")
 def _check_model(model: str) -> None:
     """Refuse an unknown model name.
 
@@ -104,6 +108,7 @@ def _check_model(model: str) -> None:
         raise ValueError(f"model must be one of {_MODELS}")
 
 
+@_equation("EQ-MEAS-DOE-080")
 def _check_plots(plots: Plots) -> int:
     """Validate the whole plots and return the number of factors.
 
@@ -136,6 +141,7 @@ def _check_plots(plots: Plots) -> int:
     return q
 
 
+@_equation("EQ-MEAS-DOE-080")
 def split_plot_model_matrix(
     runs: Sequence[Sequence[float]], model: str = "interactions"
 ) -> list[list[float]]:
@@ -163,6 +169,18 @@ def split_plot_model_matrix(
     return [_model_row(run, model) for run in runs]
 
 
+@_equation("EQ-MEAS-DOE-080")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eqs. (5)-(7), p. 349",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives GLS information with covariance I plus the whole-plot incidence "
+        "product scaled by the variance ratio. The code computes it without a "
+        "dense inverse."
+    ),
+)
 def split_plot_information(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> list[list[float]]:
@@ -216,6 +234,17 @@ def split_plot_information(
     return info
 
 
+@_equation("EQ-MEAS-DOE-081")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Split-Plot Designs for Response Surface Experiments, Eqs. (5)-(7), p. 349",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the determinant of the residual-variance-scaled GLS information. "
+        "The implementation computes its logarithm, preserving the ordering."
+    ),
+)
 def split_plot_d_criterion(
     plots: Plots, ratio: float, model: str = "interactions"
 ) -> float:
@@ -272,6 +301,8 @@ class SplitPlotExchangeResult:
     model: str
 
 
+@_equation("EQ-MEAS-DOE-081")
+@_equation("EQ-MEAS-DOE-082")
 def _exchange_once(
     plots: list[list[list[float]]],
     n_hard: int,
@@ -342,6 +373,20 @@ def _exchange_once(
     return best, evaluations
 
 
+@_equation("EQ-MEAS-DOE-080")
+@_equation("EQ-MEAS-DOE-081")
+@_equation("EQ-MEAS-DOE-082")
+@_source(
+    "REF-JONES-NACHTSHEIM-2009",
+    where="Optimal Split-Plot Designs, pp. 351-352; Eqs. (5)-(7)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies coordinate exchange as an approach to the split-plot D "
+        "criterion. The finite-level updates, initializations and stopping rule "
+        "are the package implementation."
+    ),
+)
 def split_plot_coordinate_exchange(
     plot_sizes: Sequence[int],
     n_hard: int,

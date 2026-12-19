@@ -32,6 +32,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.stats.distributions.location_scale.student_t import StudentT
 from uncertis.uq.sampling.designs import SamplingDesign, halton, sobol
@@ -109,6 +111,8 @@ class RQMCResult:
     generating_vectors: tuple[tuple[int, ...], ...]
     seed: int
 
+    @_equation("EQ-SAMP-RQMC-002")
+    @_equation("EQ-SAMP-RQMC-003")
     def summary(self) -> str:
         """Return a one-sentence description of the estimate and its error.
 
@@ -134,6 +138,7 @@ class RQMCResult:
         )
 
 
+@_equation("EQ-SAMP-RQMC-002")
 def _average(function: Integrand, design: SamplingDesign) -> float:
     """Return the equal-weight average of an integrand over a design.
 
@@ -153,6 +158,11 @@ def _average(function: Integrand, design: SamplingDesign) -> float:
     return math.fsum(values) / len(values)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_common(function: object, dimension: object, size: object) -> tuple[int, int]:
     """Validate the integrand, dimension, and points per replicate.
 
@@ -173,6 +183,8 @@ def _check_common(function: object, dimension: object, size: object) -> tuple[in
     return s, n
 
 
+@_equation("EQ-SAMP-LATTICE-001")
+@_equation("EQ-SAMP-RQMC-001")
 def _replicate_estimates(
     function: Integrand,
     dimension: int,
@@ -233,6 +245,7 @@ def _replicate_estimates(
     return tuple(estimates), vectors
 
 
+@_equation("EQ-SAMP-RQMC-002")
 def _sample_standard_deviation(values: Sequence[float]) -> float:
     """Return the sample standard deviation (divisor ``R - 1``).
 
@@ -243,6 +256,11 @@ def _sample_standard_deviation(values: Sequence[float]) -> float:
     return statistics.stdev(values) if len(values) > 1 else 0.0
 
 
+@_equation("EQ-SAMP-RQMC-001")
+@_equation("EQ-SAMP-RQMC-002")
+@_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
+@_source("REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023", where=None, relation="background")
+@_source("REF-OWEN-1995", where=None, relation="background")
 def rqmc_mean(
     function: Integrand,
     dimension: int,
@@ -344,6 +362,7 @@ def rqmc_mean(
     )
 
 
+@_equation("EQ-SAMP-RQMC-003")
 def _odd_replicates(replicates: object) -> int:
     """Validate an odd number of replicates of at least three.
 
@@ -364,6 +383,7 @@ def _odd_replicates(replicates: object) -> int:
     return count
 
 
+@_equation("EQ-SAMP-RQMC-003")
 def _median_result(
     estimates: tuple[float, ...],
     vectors: tuple[tuple[int, ...], ...],
@@ -397,6 +417,9 @@ def _median_result(
     )
 
 
+@_equation("EQ-SAMP-RQMC-003")
+@_source("REF-GODA-LECUYER-2022", where=None, relation="background")
+@_source("REF-PAN-OWEN-2023", where=None, relation="background")
 def rqmc_median(
     function: Integrand,
     dimension: int,
@@ -474,6 +497,9 @@ def rqmc_median(
     return _median_result(estimates, vectors, method, n, s, stream)
 
 
+@_equation("EQ-SAMP-RQMC-003")
+@_equation("EQ-SAMP-RQMC-004")
+@_source("REF-GODA-LECUYER-2022", where=None, relation="background")
 def median_random_lattice(
     function: Integrand,
     dimension: int,

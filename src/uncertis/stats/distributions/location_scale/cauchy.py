@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_non_negative_integer,
@@ -53,6 +55,8 @@ class Cauchy(ContinuousDistribution):
     loc: float = 0.0
     scale: float = 1.0
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def __post_init__(self) -> None:
         """Validate location and scale.
 
@@ -72,6 +76,7 @@ class Cauchy(ContinuousDistribution):
         )
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def support(self) -> RealSupport:
         """Return the real line.
 
@@ -81,6 +86,7 @@ class Cauchy(ContinuousDistribution):
         """
         return RealSupport()
 
+    @_equation("EQ-DIST-CAUCHY-001")
     def _z(self, x: float) -> float:
         """Return the validated standardized point.
 
@@ -90,6 +96,8 @@ class Cauchy(ContinuousDistribution):
         """
         return (real_argument(x, name="x") - self.loc) / self.scale
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return ``-log(pi s) - log(1 + z^2)``.
 
@@ -107,6 +115,8 @@ class Cauchy(ContinuousDistribution):
             tail = admath.log1p(z * z)
         return -admath.log(math.pi * self.scale) - tail
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def pdf(self, x: float) -> float:
         """Return the Cauchy density.
 
@@ -119,6 +129,8 @@ class Cauchy(ContinuousDistribution):
         """
         return density_from_log(self.log_pdf(x))
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F(x) = atan2(1, -z) / pi`` (accurate in the lower tail).
 
@@ -131,6 +143,8 @@ class Cauchy(ContinuousDistribution):
         """
         return math.atan2(1.0, -self._z(x)) / math.pi
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def sf(self, x: float) -> float:
         """Return ``S(x) = atan2(1, z) / pi`` (accurate in the upper tail).
 
@@ -143,6 +157,8 @@ class Cauchy(ContinuousDistribution):
         """
         return math.atan2(1.0, self._z(x)) / math.pi
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log F(x)`` from the asymptotic form of the lower tail.
 
@@ -171,6 +187,8 @@ class Cauchy(ContinuousDistribution):
             return safe_log(value)
         return -math.log(math.pi) - math.log(distance) + math.log(self.scale)
 
+    @_equation("EQ-DIST-BASE-006")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log S(x)`` from the asymptotic form of the upper tail.
 
@@ -195,6 +213,8 @@ class Cauchy(ContinuousDistribution):
             return safe_log(value)
         return -math.log(math.pi) - math.log(distance) + math.log(self.scale)
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def quantile(self, probability: float) -> float:
         """Return ``loc - s / tan(pi p)`` (``p < 1/2``) or ``loc + s / tan(pi (1-p))``.
 
@@ -216,6 +236,9 @@ class Cauchy(ContinuousDistribution):
             return self.loc - self.scale / math.tan(math.pi * p)
         return self.loc + self.scale / math.tan(math.pi * (1.0 - p))
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def isf(self, probability: float) -> float:
         """Return ``loc + s / tan(pi q)``.
 
@@ -238,6 +261,7 @@ class Cauchy(ContinuousDistribution):
         return self.loc - self.scale / math.tan(math.pi * (1.0 - q))
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def mean(self) -> float:
         """Return ``nan``: the Cauchy mean is undefined.
 
@@ -248,6 +272,7 @@ class Cauchy(ContinuousDistribution):
         return math.nan
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def variance(self) -> float:
         """Return ``nan``: the variance about an undefined mean is undefined.
 
@@ -258,6 +283,7 @@ class Cauchy(ContinuousDistribution):
         return math.nan
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def skewness(self) -> float:
         """Return ``nan`` (undefined).
 
@@ -268,6 +294,7 @@ class Cauchy(ContinuousDistribution):
         return math.nan
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def kurtosis(self) -> float:
         """Return ``nan`` (undefined).
 
@@ -278,6 +305,7 @@ class Cauchy(ContinuousDistribution):
         return math.nan
 
     @property
+    @_source("REF-JKB-1994", where="Chapter 16", relation="background")
     def median(self) -> float:
         """Return the median ``loc``.
 
@@ -288,6 +316,8 @@ class Cauchy(ContinuousDistribution):
         return self.loc
 
     @property
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
     def entropy(self) -> float:
         """Return ``log(4 pi s)``.
 
@@ -300,6 +330,8 @@ class Cauchy(ContinuousDistribution):
         """
         return math.log(4.0 * math.pi * self.scale)
 
+    @_equation("EQ-DIST-CAUCHY-001")
+    @_source("REF-DEVROYE-1986", where="Chapter II", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

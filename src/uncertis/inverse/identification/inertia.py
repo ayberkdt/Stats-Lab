@@ -92,6 +92,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -121,6 +123,7 @@ EXCITATION_KINDS = ("single_axis", "sequential", "multi_axis")
 _ENTRY_NAMES = ("Jxx", "Jyy", "Jzz", "Jxy", "Jxz", "Jyz")
 
 
+@_equation("EQ-INV-INERTIA-001")
 def _vec3(value: Sequence[float], name: str) -> Vector:
     """Return a finite 3-vector.
 
@@ -138,6 +141,7 @@ def _vec3(value: Sequence[float], name: str) -> Vector:
     return vector
 
 
+@_equation("EQ-INV-INERTIA-002")
 def _inertia_matrix(inertia: Sequence[Sequence[float]]) -> Matrix:
     """Return a validated symmetric positive-definite ``3 x 3`` inertia.
 
@@ -165,6 +169,7 @@ def _inertia_matrix(inertia: Sequence[Sequence[float]]) -> Matrix:
     return sym
 
 
+@_equation("EQ-INV-INERTIA-001")
 def _apply3(matrix: Matrix, v: Vector) -> Vector:
     """Return the product of a ``3 x 3`` matrix and a 3-vector.
 
@@ -179,6 +184,7 @@ def _apply3(matrix: Matrix, v: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INV-INERTIA-001")
 def _cross(a: Vector, b: Vector) -> Vector:
     """Return the cross product of two 3-vectors.
 
@@ -193,6 +199,7 @@ def _cross(a: Vector, b: Vector) -> Vector:
     )
 
 
+@_equation("EQ-INV-INERTIA-001")
 def _derivative(
     inertia: Matrix, inverse: Matrix, rate: Vector, torque: Vector
 ) -> Vector:
@@ -209,6 +216,8 @@ def _derivative(
     )
 
 
+@_equation("EQ-INV-INERTIA-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
 def _rk4(
     inertia: Matrix, inverse: Matrix, rate: Vector, torque: Vector, step: float
 ) -> Vector:
@@ -243,6 +252,8 @@ def _rk4(
     )
 
 
+@_equation("EQ-INV-INERTIA-009")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def rotational_energy(
     inertia: Sequence[Sequence[float]], rate: Sequence[float]
 ) -> float:
@@ -273,6 +284,8 @@ def rotational_energy(
     return 0.5 * math.fsum(w[i] * h[i] for i in range(3))
 
 
+@_equation("EQ-INV-INERTIA-009")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def angular_momentum(
     inertia: Sequence[Sequence[float]], rate: Sequence[float]
 ) -> Vector:
@@ -299,6 +312,9 @@ def angular_momentum(
     return _apply3(_inertia_matrix(inertia), _vec3(rate, "rate"))
 
 
+@_equation("EQ-INV-INERTIA-001")
+@_source("REF-HAIRER-NORSETT-WANNER-1993", where=None, relation="background")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def simulate_rates(
     inertia: Sequence[Sequence[float]],
     torques: Sequence[Sequence[float]],
@@ -379,6 +395,7 @@ class PrincipalAxes:
     moments: Vector
     axes: Matrix
 
+    @_equation("EQ-INV-INERTIA-002")
     def axis(self, index: int) -> Vector:
         """Return principal axis ``index`` (0-based, ascending moment).
 
@@ -400,6 +417,18 @@ class PrincipalAxes:
         return tuple(row[index] for row in self.axes)
 
 
+@_equation("EQ-INV-INERTIA-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.1, pp. 440-449",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the orthogonal eigendecomposition of a real symmetric matrix. "
+        "Interpreting eigenvectors as principal axes uses the inertia model."
+    ),
+)
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def principal_axes(inertia: Sequence[Sequence[float]]) -> PrincipalAxes:
     """Return the principal moments and axes by symmetric eigen-decomposition.
 
@@ -454,6 +483,8 @@ class RealizabilityCheck:
     realizable: bool
 
 
+@_equation("EQ-INV-INERTIA-002")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def check_realizable(inertia: Sequence[Sequence[float]]) -> RealizabilityCheck:
     """Check that a symmetric matrix can be the inertia of a rigid body.
 
@@ -504,6 +535,17 @@ def check_realizable(inertia: Sequence[Sequence[float]]) -> RealizabilityCheck:
     )
 
 
+@_equation("EQ-INV-INERTIA-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports positive definiteness from a nonsingular triangular square "
+        "root. The exponentiated inertia parameterization is local."
+    ),
+)
 def inertia_from_theta(theta: Sequence[float]) -> Matrix:
     """Return ``J = L L'`` for ``theta = (a_1, a_2, a_3, l_21, l_31, l_32)``.
 
@@ -544,6 +586,17 @@ def inertia_from_theta(theta: Sequence[float]) -> Matrix:
     return full
 
 
+@_equation("EQ-INV-INERTIA-002")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 4.2, Theorem 4.2.7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the unique positive-diagonal lower factor recovered from the "
+        "inertia matrix. The remaining parameter transformation is local."
+    ),
+)
 def theta_from_inertia(
     inertia: Sequence[Sequence[float]], disturbance: Sequence[float] | None = None
 ) -> Vector:
@@ -583,6 +636,8 @@ def theta_from_inertia(
     return theta + _vec3(disturbance, "disturbance")
 
 
+@_equation("EQ-INV-INERTIA-003")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def inertia_entries(inertia: Sequence[Sequence[float]]) -> Vector:
     """Return ``(J_xx, J_yy, J_zz, J_xy, J_xz, J_yz)``.
 
@@ -609,6 +664,7 @@ def inertia_entries(inertia: Sequence[Sequence[float]]) -> Vector:
     return (m[0][0], m[1][1], m[2][2], m[0][1], m[0][2], m[1][2])
 
 
+@_equation("EQ-INV-INERTIA-003")
 def _matrix_from_entries(entries: Vector) -> Matrix:
     """Return the symmetric matrix of ``(Jxx, Jyy, Jzz, Jxy, Jxz, Jyz)``.
 
@@ -620,6 +676,7 @@ def _matrix_from_entries(entries: Vector) -> Matrix:
     return ((xx, xy, xz), (xy, yy, yz), (xz, yz, zz))
 
 
+@_equation("EQ-INV-INERTIA-006")
 def _entry_jacobian(theta: Vector) -> Matrix:
     """Return ``d j / d theta`` (``6 x len(theta)``; zero in the ``d`` columns).
 
@@ -687,6 +744,7 @@ class InertiaData:
     noise_std: float
     substeps: int = 1
 
+    @_equation("EQ-INV-INERTIA-005")
     def __post_init__(self) -> None:
         """Validate the sample set.
 
@@ -715,6 +773,7 @@ class InertiaData:
             _vec3(row, "rate")
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def samples(self) -> int:
         """Return the number ``N`` of rate samples.
 
@@ -725,6 +784,8 @@ class InertiaData:
         return len(self.rates)
 
 
+@_equation("EQ-INV-INERTIA-005")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def simulate_inertia_data(
     inertia: Sequence[Sequence[float]],
     torques: Sequence[Sequence[float]],
@@ -792,6 +853,8 @@ def simulate_inertia_data(
     )
 
 
+@_equation("EQ-INV-INERTIA-008")
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def excitation_torques(
     kind: Literal["single_axis", "sequential", "multi_axis"],
     *,
@@ -859,6 +922,7 @@ def excitation_torques(
     return tuple(out)
 
 
+@_equation("EQ-INV-INERTIA-003")
 def _entry_matrix(vector: Vector) -> Matrix:
     """Return ``M(v)`` (``3 x 6``) with ``J v = M(v) j``.
 
@@ -874,6 +938,7 @@ def _entry_matrix(vector: Vector) -> Matrix:
     )
 
 
+@_equation("EQ-INV-INERTIA-003")
 def _skew_times(rate: Vector, block: Matrix) -> Matrix:
     """Return ``[w]x B`` for a ``3 x q`` matrix ``B``.
 
@@ -925,6 +990,19 @@ class RegressionEstimate:
     equations: int
 
 
+@_equation("EQ-INV-INERTIA-003")
+@_equation("EQ-INV-INERTIA-004")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the QR least-squares step. Euler's equations determine the "
+        "regression design."
+    ),
+)
+@_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
 def regression_estimate(
     data: InertiaData,
     *,
@@ -1072,6 +1150,7 @@ class InertiaProblem:
 
     __slots__ = ("_data", "_dist", "_mean", "_std")
 
+    @_equation("EQ-INV-INERTIA-005")
     def __init__(
         self,
         data: InertiaData,
@@ -1108,6 +1187,7 @@ class InertiaProblem:
         self._mean, self._std = mean, std
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def data(self) -> InertiaData:
         """Return the data set.
 
@@ -1118,6 +1198,7 @@ class InertiaProblem:
         return self._data
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def dimension(self) -> int:
         """Return the number of parameters (6, or 9 with the disturbance).
 
@@ -1128,6 +1209,7 @@ class InertiaProblem:
         return 9 if self._dist else 6
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def estimates_disturbance(self) -> bool:
         """Return whether ``d`` is a parameter.
 
@@ -1138,6 +1220,7 @@ class InertiaProblem:
         return self._dist
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def prior_mean(self) -> Vector | None:
         """Return the prior mean (``None`` without a prior).
 
@@ -1148,6 +1231,7 @@ class InertiaProblem:
         return self._mean
 
     @property
+    @_equation("EQ-INV-INERTIA-005")
     def prior_std(self) -> Vector | None:
         """Return the prior standard deviations (``None`` without a prior).
 
@@ -1157,6 +1241,8 @@ class InertiaProblem:
         """
         return self._std
 
+    @_equation("EQ-INV-INERTIA-001")
+    @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
     def predicted_rates(self, theta: Sequence[float]) -> tuple[Vector, ...]:
         """Return the integrated rates at ``t_1 .. t_N`` for ``theta``.
 
@@ -1191,6 +1277,8 @@ class InertiaProblem:
         )
         return path[1:]
 
+    @_equation("EQ-INV-INERTIA-005")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
     def data_residuals(self, theta: Sequence[float]) -> Vector:
         """Return the whitened data residuals ``(y - w(theta)) / sigma``.
 
@@ -1217,6 +1305,8 @@ class InertiaProblem:
             for i in range(3)
         )
 
+    @_equation("EQ-INV-INERTIA-005")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where=None, relation="background")
     def residuals(self, theta: Sequence[float]) -> Vector:
         """Return the data residuals followed by the whitened prior residuals.
 
@@ -1245,6 +1335,8 @@ class InertiaProblem:
         )
 
 
+@_equation("EQ-INV-INERTIA-005")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def weak_prior(
     nominal_inertia: Sequence[Sequence[float]],
     *,
@@ -1295,6 +1387,14 @@ def weak_prior(
     )
 
 
+@_equation("EQ-INV-INERTIA-008")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.23)–(10.24)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def fisher_information(problem: InertiaProblem, theta: Sequence[float]) -> Matrix:
     """Return the Gauss-Newton information ``F = J_r' J_r`` of the data only.
 
@@ -1358,6 +1458,8 @@ class InertiaLaplace:
     converged: bool
     message: str
 
+    @_equation("EQ-INV-INERTIA-006")
+    @_source("REF-TARANTOLA-2005", where=None, relation="background")
     def entry_covariance(self) -> Matrix:
         """Return the covariance of ``(Jxx, Jyy, Jzz, Jxy, Jxz, Jyz)``.
 
@@ -1382,6 +1484,8 @@ class InertiaLaplace:
         g = _entry_jacobian(self.theta_map)
         return matmul(matmul(g, self.covariance_theta), transpose(g))
 
+    @_equation("EQ-INV-INERTIA-006")
+    @_source("REF-TARANTOLA-2005", where=None, relation="background")
     def entry_std(self) -> dict[str, float]:
         """Return the posterior standard deviation of each distinct entry.
 
@@ -1401,6 +1505,9 @@ class InertiaLaplace:
         cov = self.entry_covariance()
         return {n: math.sqrt(cov[i][i]) for i, n in enumerate(_ENTRY_NAMES)}
 
+    @_equation("EQ-INV-INERTIA-007")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
     def sample_physical(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> InertiaPosterior:
@@ -1482,6 +1589,7 @@ class InertiaLaplace:
         return InertiaPosterior(tuple(moments), tuple(angles), len(moments), rejected)
 
 
+@_equation("EQ-INV-INERTIA-007")
 def _quantile(values: Sequence[float], q: float) -> float:
     """Return the linearly interpolated ``q``-quantile of a sample.
 
@@ -1521,6 +1629,7 @@ class InertiaPosterior:
     rejected: int
 
     @property
+    @_equation("EQ-INV-INERTIA-007")
     def rejection_rate(self) -> float:
         """Return the fraction of draws rejected as unrealizable.
 
@@ -1531,6 +1640,8 @@ class InertiaPosterior:
         total = self.accepted + self.rejected
         return self.rejected / total
 
+    @_equation("EQ-INV-INERTIA-007")
+    @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
     def moment_interval(self, index: int, level: float = 0.95) -> tuple[float, float]:
         """Return the equal-tailed interval of principal moment ``index``.
 
@@ -1553,6 +1664,8 @@ class InertiaPosterior:
         """
         return self._interval(self.moments, index, level)
 
+    @_equation("EQ-INV-INERTIA-007")
+    @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
     def angle_interval(self, index: int, level: float = 0.95) -> tuple[float, float]:
         """Return the equal-tailed interval of the angle of axis ``index``.
 
@@ -1579,6 +1692,7 @@ class InertiaPosterior:
         return self._interval(self.axis_angles, index, level)
 
     @staticmethod
+    @_equation("EQ-INV-INERTIA-007")
     def _interval(
         rows: tuple[Vector, ...], index: int, level: float
     ) -> tuple[float, float]:
@@ -1603,6 +1717,20 @@ class InertiaPosterior:
         return _quantile(column, tail), _quantile(column, 1.0 - tail)
 
 
+@_equation("EQ-INV-INERTIA-005")
+@_equation("EQ-INV-INERTIA-006")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 10.3, Eqs. (10.31)-(10.35)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the Levenberg-Marquardt step for the least-squares MAP "
+        "objective. The inertia observation model and Laplace covariance are "
+        "separate."
+    ),
+)
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def inertia_laplace(
     problem: InertiaProblem,
     initial: Sequence[float],
@@ -1699,6 +1827,7 @@ class ExcitationAssessment:
     prior_entry_std: Vector
 
     @property
+    @_equation("EQ-INV-INERTIA-008")
     def shrinkage(self) -> Vector:
         """Return posterior over prior standard deviation of each entry.
 
@@ -1714,6 +1843,18 @@ class ExcitationAssessment:
         )
 
 
+@_equation("EQ-INV-INERTIA-008")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No Bayesian D criterion or entry-specific precision objective for "
+        "experimental excitation was located in this optimization reference."
+    ),
+)
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def assess_excitation(
     kind: str,
     inertia: Sequence[Sequence[float]],

@@ -17,6 +17,8 @@ from concurrent.futures import Executor
 from datetime import UTC, datetime
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.uq import EvaluationCache, ForwardModel, QuantityOfInterest
 from uncertis.uq.modeling import JointInput, ProbabilisticModel
@@ -72,6 +74,7 @@ class UQStudy(
 
     """
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def __init__(
         self,
         model: ProbabilisticModel,
@@ -133,6 +136,7 @@ class UQStudy(
         self._law_changes = 0
         self._created = datetime.now(UTC).replace(microsecond=0).isoformat()
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def __getstate__(self) -> dict[str, Any]:
         """Return the picklable state (the executor is dropped).
 
@@ -146,6 +150,10 @@ class UQStudy(
         return state
 
     @classmethod
+    @_equation("EQ-INF-IC-001")
+    @_equation("EQ-MOD-COPULA-FIT-001")
+    @_source("REF-AKAIKE-1974", where=None, relation="background")
+    @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
     def from_data(
         cls,
         data: Mapping[str, Sequence[float]],
@@ -217,6 +225,7 @@ class UQStudy(
         return study
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def name(self) -> str:
         """Return the study label.
 
@@ -227,6 +236,7 @@ class UQStudy(
         return self._name
 
     @property
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def root_seed(self) -> int:
         """Return the seed of the root stream.
 
@@ -237,6 +247,7 @@ class UQStudy(
         return self._root.seed
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def evaluation_kind(self) -> str:
         """Return ``"forward-model"`` or ``"surrogate"``.
 
@@ -247,6 +258,7 @@ class UQStudy(
         return self._kind
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def evaluation_budget(self) -> int | None:
         """Return the evaluation budget, or ``None`` without one.
 
@@ -257,6 +269,7 @@ class UQStudy(
         return self._budget
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def input_law(self) -> tuple[str, str]:
         """Return ``(label, hash)`` of the current input law.
 
@@ -267,6 +280,7 @@ class UQStudy(
         return self._law_label, self._law_hash
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def records(self) -> tuple[StageRecord, ...]:
         """Return stage records (complete and aborted) in execution order.
 
@@ -277,6 +291,7 @@ class UQStudy(
         return tuple(self._records)
 
     @property
+    @_source("REF-SUDRET-2007", where="Chapter 4", relation="background")
     def children(self) -> tuple[tuple[int, UQStudy], ...]:
         """Return ``(stage number, study)`` of surrogate studies from emulate.
 
@@ -288,6 +303,7 @@ class UQStudy(
         """
         return tuple(self._children)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def latest(self, stage: str) -> StageRecord:
         """Return the most recent complete record of a stage kind.
 
@@ -309,6 +325,7 @@ class UQStudy(
                 return record
         raise KeyError(f"stage {stage!r} has not been run")
 
+    @_source("REF-SMITH-UQ-2024", where="Chapters 3 and 8", relation="background")
     def with_inputs(
         self, inputs: JointInput, *, label: str | None = None
     ) -> UQStudy:
@@ -347,6 +364,7 @@ class UQStudy(
         self._set_inputs(inputs, chosen, {"source": "with_inputs"}, None)
         return self
 
+    @_source("REF-SUDRET-2007", where="Chapter 4", relation="background")
     def _surrogate_study(
         self, model: ProbabilisticModel, *, seed: RandomStream, name: str
     ) -> UQStudy:

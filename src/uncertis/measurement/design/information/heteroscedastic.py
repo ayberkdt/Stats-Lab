@@ -89,6 +89,7 @@ import random
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -149,6 +150,7 @@ class HeteroscedasticModel:
     noise_gradient: GradientFunction | None = None
     step: float = 1e-3
 
+    @_equation("EQ-MEAS-DES-104")
     def __post_init__(self) -> None:
         """Validate the callables, the dimension and the step.
 
@@ -167,6 +169,7 @@ class HeteroscedasticModel:
         if require_finite_real(self.step, name="step") <= 0.0:
             raise ValueError("step must be positive")
 
+    @_equation("EQ-MEAS-DES-104")
     def _theta(self, theta: Sequence[float]) -> Vector:
         """Validate a parameter vector.
 
@@ -188,6 +191,7 @@ class HeteroscedasticModel:
             raise ValueError("theta must have length dimension")
         return vector
 
+    @_equation("EQ-MEAS-DES-104")
     def moments(self, theta: Sequence[float], d: float) -> tuple[float, float]:
         """Return the mean and the standard deviation of a reading.
 
@@ -212,6 +216,7 @@ class HeteroscedasticModel:
             raise ValueError("noise_sd must be positive")
         return mu, sigma
 
+    @_equation("EQ-MEAS-DES-104")
     def _derivative(
         self,
         function: Callable[[Vector, float], float],
@@ -265,6 +270,7 @@ class HeteroscedasticModel:
             )
         return tuple(values)
 
+    @_equation("EQ-MEAS-DES-104")
     def gradients(self, theta: Sequence[float], d: float) -> tuple[Vector, Vector]:
         """Return the gradients of the mean and of the standard deviation.
 
@@ -329,6 +335,7 @@ class HeteroscedasticDesign:
     evaluated: int
 
 
+@_equation("EQ-MEAS-DES-105")
 def noise_of_mean(
     mean: Callable[[Vector, float], float],
     noise: Callable[[float, Vector, float], float],
@@ -409,6 +416,7 @@ def noise_of_mean(
     )
 
 
+@_equation("EQ-MEAS-DES-104")
 def point_information(
     model: HeteroscedasticModel, theta: Sequence[float], d: float
 ) -> tuple[Matrix, Matrix]:
@@ -447,6 +455,7 @@ def point_information(
     return mean_part, variance_part
 
 
+@_equation("EQ-MEAS-DES-104")
 def heteroscedastic_information(
     model: HeteroscedasticModel, theta: Sequence[float], design: Sequence[float]
 ) -> HeteroscedasticInformation:
@@ -489,6 +498,7 @@ def heteroscedastic_information(
     )
 
 
+@_equation("EQ-MEAS-DES-106")
 def heteroscedastic_log_density(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -529,6 +539,7 @@ def heteroscedastic_log_density(
     return total
 
 
+@_equation("EQ-MEAS-DES-106")
 def heteroscedastic_score(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -572,6 +583,7 @@ def heteroscedastic_score(
     return tuple(total)
 
 
+@_equation("EQ-MEAS-DES-106")
 def simulate_readings(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -600,6 +612,7 @@ def simulate_readings(
     return tuple(out)
 
 
+@_equation("EQ-MEAS-DES-107")
 def _criterion_value(information: Matrix, criterion: str) -> float:
     """Return the criterion of an information matrix.
 
@@ -625,6 +638,7 @@ def _criterion_value(information: Matrix, criterion: str) -> float:
     return math.fsum(inverse[i][i] for i in range(len(inverse)))
 
 
+@_equation("EQ-MEAS-DES-107")
 def best_heteroscedastic_design(
     model: HeteroscedasticModel,
     theta: Sequence[float],

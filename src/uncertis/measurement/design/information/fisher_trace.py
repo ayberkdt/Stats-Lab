@@ -67,6 +67,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.measurement.design.metrology.gain import GaussianFisherInformation
 from uncertis.numerics.linalg import (
@@ -162,6 +164,7 @@ class MatrixFreeGaussianFisher:
     total_solves: int
 
 
+@_equation("EQ-LINALG-KRY-003")
 def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     """Return the sample mean and its standard error.
 
@@ -183,6 +186,11 @@ def _mean_and_error(values: Sequence[float]) -> tuple[float, float]:
     return mean, math.sqrt(variance / count)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_square(operator: LinearOperator, size: int, name: str) -> None:
     """Refuse an operator that is not ``size`` by ``size``.
 
@@ -195,6 +203,9 @@ def _require_square(operator: LinearOperator, size: int, name: str) -> None:
         raise ValueError(f"{name} must be {size} by {size}, got {operator.shape}")
 
 
+@_equation("EQ-LINALG-KRY-003")
+@_equation("EQ-MEAS-DES-140")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def gaussian_fisher_trace_term(
     covariance: LinearOperator,
     covariance_derivatives: Sequence[LinearOperator],
@@ -358,6 +369,10 @@ def gaussian_fisher_trace_term(
     )
 
 
+@_equation("EQ-MEAS-DES-002")
+@_equation("EQ-MEAS-DES-140")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def matrix_free_gaussian_fisher_information(
     mean_derivatives: Sequence[Sequence[float]],
     covariance: LinearOperator,

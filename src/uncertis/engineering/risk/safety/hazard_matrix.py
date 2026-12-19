@@ -34,6 +34,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.decision.analysis import RiskMatrix
 
 SEVERITY_CATEGORIES = MappingProxyType(
@@ -67,6 +69,7 @@ MIL_STD_882E_TABLE: Mapping[str, tuple[str, str, str, str]] = MappingProxyType(
 _LEVEL_ORDER = ("F", "E", "D", "C", "B", "A")
 
 
+@_source("REF-MIL-STD-882E-2012", where=None, relation="background")
 def _likelihood_score(level: str) -> float:
     """Return the numeric likelihood score of a probability level letter.
 
@@ -88,6 +91,7 @@ def _likelihood_score(level: str) -> float:
     return float(_LEVEL_ORDER.index(level))
 
 
+@_source("REF-MIL-STD-882E-2012", where=None, relation="background")
 def _severity_score(category: int) -> float:
     """Return the numeric severity score of a severity category.
 
@@ -109,6 +113,9 @@ def _severity_score(category: int) -> float:
     return float(4 - category)
 
 
+@_equation("EQ-RISK-MATRIX-001")
+@_source("REF-COX-2008", where=None, relation="background")
+@_source("REF-MIL-STD-882E-2012", where=None, relation="background")
 def mil_std_882e_risk_matrix(
     table: Mapping[str, Sequence[str]] | None = None,
 ) -> RiskMatrix:
@@ -148,6 +155,7 @@ def mil_std_882e_risk_matrix(
     return RiskMatrix((0.5, 1.5, 2.5, 3.5, 4.5), (0.5, 1.5, 2.5), tuple(categories))
 
 
+@_source("REF-MIL-STD-882E-2012", where=None, relation="background")
 def risk_assessment_code(severity_category: int, probability_level: str) -> str:
     """Return the RAC string, for example ``"1C"``.
 
@@ -167,6 +175,9 @@ def risk_assessment_code(severity_category: int, probability_level: str) -> str:
     return f"{severity_category}{probability_level}"
 
 
+@_equation("EQ-RISK-MATRIX-001")
+@_source("REF-COX-2008", where=None, relation="background")
+@_source("REF-MIL-STD-882E-2012", where=None, relation="background")
 def hazard_risk_level(
     matrix: RiskMatrix, severity_category: int, probability_level: str
 ) -> str:

@@ -122,6 +122,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.polyhedron import (
     Polyhedron,
     polyhedron_global_risks,
@@ -211,6 +213,7 @@ class SharedErrorPolytopeLotRisks:
     groups: int
 
 
+@_equation("EQ-MEAS-CONF-140")
 def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
     """Return a factor ``F`` with ``Sigma_u = F F'`` and ``r`` columns.
 
@@ -289,6 +292,8 @@ def _factor(matrix: Sequence[Sequence[float]], size: int) -> list[list[float]]:
     return [[v * root_big for v in col] for col in columns]
 
 
+@_equation("EQ-MEAS-CONF-141")
+@_equation("EQ-MOD-GH-001")
 def _nodes(
     columns: Sequence[Sequence[float]], order: int
 ) -> list[tuple[float, tuple[float, ...]]]:
@@ -321,6 +326,7 @@ def _nodes(
     return out
 
 
+@_equation("EQ-MEAS-CONF-140")
 def _moved(region: Polyhedron, shift: Sequence[float]) -> Polyhedron:
     """Return the polytope ``{x : A x <= c - A u}``, the region moved by ``-u``.
 
@@ -345,6 +351,9 @@ def _moved(region: Polyhedron, shift: Sequence[float]) -> Polyhedron:
     return Polyhedron(region.normals, offsets)
 
 
+@_equation("EQ-MEAS-CONF-131")
+@_equation("EQ-MEAS-CONF-140")
+@_equation("EQ-MEAS-CONF-141")
 def _evaluate(
     groups: Sequence[PolytopeLotItem],
     nodes: Sequence[tuple[float, tuple[float, ...]]],
@@ -411,6 +420,20 @@ def _evaluate(
     }
 
 
+@_equation("EQ-MEAS-CONF-082")
+@_equation("EQ-MEAS-CONF-131")
+@_equation("EQ-MEAS-CONF-140")
+@_equation("EQ-MEAS-CONF-141")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The source gives the global events; the common-error polytope model "
+        "extends them."
+    ),
+)
 def polytope_lot_risks_shared_error(
     items: Sequence[PolytopeLotItem],
     error_covariance_shared: Sequence[Sequence[float]],

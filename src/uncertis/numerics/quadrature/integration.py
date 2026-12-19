@@ -6,6 +6,8 @@ import math
 from collections.abc import Callable
 from dataclasses import replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.quadrature.gauss_kronrod import gauss_kronrod
 from uncertis.numerics.quadrature.result import IntegrationResult, check_limit
 from uncertis.numerics.quadrature.transforms import (
@@ -17,6 +19,12 @@ from uncertis.numerics.quadrature.transforms import (
 _METHODS = ("auto", "double-exponential", "gauss-kronrod")
 
 
+@_equation("EQ-NUM-DE-001")
+@_equation("EQ-NUM-GK15-001")
+@_equation("EQ-NUM-QAG-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-PIESSENS-QUADPACK-1983", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def integrate(
     function: Callable[[float], float],
     lower: float,

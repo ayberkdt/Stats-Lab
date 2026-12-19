@@ -80,6 +80,8 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.solver_status import (
     BREAKDOWN,
     CONVERGED,
@@ -155,6 +157,7 @@ class CapabilityError(ValueError):
 
     """
 
+    @_source("REF-PYTHON-EXCEPTIONS", where=None, relation="background")
     def __init__(self, capability: str, reason: str, message: str) -> None:
         """Store the capability, the reason code and the message.
 
@@ -210,6 +213,7 @@ class ProductEvaluation:
     from_cache: bool
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def ok(self) -> bool:
         """Whether the call succeeded (status ``"converged"``).
 
@@ -249,6 +253,7 @@ class ProductPairCheck:
     tolerance: float
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def passed(self) -> bool:
         """Whether the pair agrees (status ``"converged"``).
 
@@ -259,6 +264,7 @@ class ProductPairCheck:
         return is_success(self.status)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _floats(values: object, length: int, name: str) -> tuple[float, ...]:
     """Validate a finite real sequence of a given length (an input).
 
@@ -290,6 +296,7 @@ class _BadShape(Exception):
     """
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _real_entries(items: Iterable[object], who: str) -> tuple[float, ...]:
     """Convert the entries of a callback result to floats.
 
@@ -369,6 +376,12 @@ class ProductProvider:
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.1: object.__init__",
+        review="locator_checked",
+        relation="background",
+    )
     def __init__(
         self,
         dimension: int,
@@ -450,6 +463,7 @@ class ProductProvider:
         self._calls = {k: 0 for k in CAPABILITIES}
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def dimension(self) -> int:
         """Length of the input.
 
@@ -460,6 +474,7 @@ class ProductProvider:
         return self._n
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def outputs(self) -> int:
         """Number of outputs (``1`` for a scalar model).
 
@@ -470,6 +485,7 @@ class ProductProvider:
         return self._m
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def capabilities(self) -> frozenset[str]:
         """The declared capabilities.
 
@@ -480,6 +496,7 @@ class ProductProvider:
         return frozenset(self._callbacks)
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def second_derivative(self) -> str:
         """``"exact"``, ``"approximated"`` or ``"unavailable"``.
 
@@ -490,6 +507,7 @@ class ProductProvider:
         return self._second
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def sources(self) -> dict[str, str]:
         """The source label of each declared capability.
 
@@ -500,6 +518,7 @@ class ProductProvider:
         return dict(self._sources)
 
     @property
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def call_counts(self) -> dict[str, int]:
         """Actual callback invocations per capability (cache hits not counted).
 
@@ -509,6 +528,7 @@ class ProductProvider:
         """
         return dict(self._calls)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _refusal(self, capability: str) -> tuple[str, str] | None:
         """Return ``(reason, message)`` if the capability is refused, else None.
 
@@ -532,6 +552,7 @@ class ProductProvider:
             )
         return REASON_NOT_DECLARED, f"the provider declares no {capability} callback"
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def check(self, *required: str) -> CapabilityCheck:
         """List which of the required capabilities are refused, without raising.
 
@@ -552,6 +573,7 @@ class ProductProvider:
                 missing.append((capability, refusal[0]))
         return CapabilityCheck(not missing, tuple(missing))
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def require(self, *required: str) -> None:
         """Raise unless every required capability is declared.
 
@@ -570,6 +592,7 @@ class ProductProvider:
             if refusal is not None:
                 raise CapabilityError(capability, refusal[0], refusal[1])
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def _run(
         self,
         capability: str,
@@ -643,6 +666,7 @@ class ProductProvider:
             )
         return ProductEvaluation(capability, CONVERGED, values, "", source, from_cache)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def value(self, x: Sequence[float]) -> ProductEvaluation:
         """Evaluate the model value at ``x``.
 
@@ -662,6 +686,7 @@ class ProductProvider:
         """
         return self._run(VALUE, x, None, self._m)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def gradient(self, x: Sequence[float]) -> ProductEvaluation:
         """Evaluate the gradient of a scalar model at ``x``.
 
@@ -680,6 +705,7 @@ class ProductProvider:
         """
         return self._run(GRADIENT, x, None, self._n)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def jvp(self, x: Sequence[float], v: Sequence[float]) -> ProductEvaluation:
         """Evaluate ``J(x) v`` (``outputs`` entries).
 
@@ -699,6 +725,7 @@ class ProductProvider:
         """
         return self._run(JVP, x, v, self._m)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def vjp(self, x: Sequence[float], w: Sequence[float]) -> ProductEvaluation:
         """Evaluate ``J(x)' w`` (``dimension`` entries).
 
@@ -718,6 +745,7 @@ class ProductProvider:
         """
         return self._run(VJP, x, w, self._n)
 
+    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
     def hvp(self, x: Sequence[float], v: Sequence[float]) -> ProductEvaluation:
         """Evaluate ``H(x) v`` of a scalar model (``dimension`` entries).
 
@@ -740,6 +768,7 @@ class ProductProvider:
         return self._run(HVP, x, v, self._n)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _random_vector(rng: random.Random, length: int) -> tuple[float, ...]:
     """Draw a vector with entries in ``[-1, 1)`` from a seeded generator.
 
@@ -750,6 +779,7 @@ def _random_vector(rng: random.Random, length: int) -> tuple[float, ...]:
     return tuple(rng.uniform(-1.0, 1.0) for _ in range(length))
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _inner(a: Sequence[float], b: Sequence[float]) -> float:
     """Return the inner product with compensated summation.
 
@@ -760,6 +790,7 @@ def _inner(a: Sequence[float], b: Sequence[float]) -> float:
     return math.fsum(p * q for p, q in zip(a, b, strict=True))
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _check_tolerance(tolerance: float) -> float:
     """Validate a positive finite tolerance.
 
@@ -777,6 +808,7 @@ def _check_tolerance(tolerance: float) -> float:
     return float(tolerance)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _unit(vector: Sequence[float], name: str) -> tuple[float, ...]:
     """Scale a vector to unit 2-norm without overflow or underflow.
 
@@ -795,6 +827,7 @@ def _unit(vector: Sequence[float], name: str) -> tuple[float, ...]:
     return tuple(item / norm for item in scaled)
 
 
+@_equation("EQ-LINALG-OP-001")
 def _pair_check(
     kind: str,
     left_vector: Sequence[float],
@@ -830,6 +863,7 @@ def _pair_check(
     return ProductPairCheck(kind, status, left, right, error, scale, tol)
 
 
+@_equation("EQ-LINALG-OP-001")
 def dot_test(
     provider: ProductProvider,
     x: Sequence[float],
@@ -897,6 +931,7 @@ def dot_test(
     return _pair_check("adjoint", w, forward.values, backward.values, v, tol)
 
 
+@_equation("EQ-LINALG-OP-001")
 def symmetry_test(
     provider: ProductProvider,
     x: Sequence[float],
@@ -961,6 +996,7 @@ _DEFAULT_STEP = 6.0554544523933395e-06  # eps ** (1/3), the central-difference s
 _FD_PRODUCTS = (GRADIENT, JVP, VJP, HVP)
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _as_floats(result: object, length: int) -> list[float]:
     """Normalize a value callback result to ``length`` floats.
 
@@ -981,6 +1017,7 @@ def _as_floats(result: object, length: int) -> list[float]:
     return out
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def finite_difference_provider(
     value: Callable[[tuple[float, ...]], object],
     dimension: int,
@@ -1172,6 +1209,20 @@ def finite_difference_provider(
     )
 
 
+@_equation("EQ-AD-FOR-001")
+@_equation("EQ-AD-PROD-001")
+@_equation("EQ-AD-REVERSE-001")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives tangent and adjoint differentiation primitives. The provider "
+        "API, named math functions and fallback selection are implementation "
+        "details."
+    ),
+)
 def autodiff_provider(
     function: Callable[[tuple[float, ...]], object],
     dimension: int,

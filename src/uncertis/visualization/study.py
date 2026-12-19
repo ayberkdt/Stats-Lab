@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from uncertis._scimeta import source as _source
 from uncertis.core.messages import (
     check_locale,
     format_number,
@@ -40,6 +41,7 @@ from uncertis.visualization.uq import (
 from uncertis.workflow import UQStudy
 
 
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def _sobol_for(study: UQStudy | None, quantity: str) -> Any | None:
     """Return the latest Sobol result of ``quantity`` in a study, if any.
 
@@ -65,6 +67,7 @@ def _sobol_for(study: UQStudy | None, quantity: str) -> Any | None:
     return None
 
 
+@_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
 def _scalar_candidates(candidates: Any) -> tuple[str, list[float]] | None:
     """Return the factor name and values of one-factor increasing candidates.
 
@@ -97,6 +100,7 @@ _COVERAGE_TEXT = re.compile(
 )
 
 
+@_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
 def _coverage_from_summary(summary: Mapping[str, object]) -> list[CoverageAtLevel]:
     """Rebuild the coverage records that ``UQStudy.validate`` summarized.
 
@@ -138,6 +142,7 @@ def _coverage_from_summary(summary: Mapping[str, object]) -> list[CoverageAtLeve
     return records
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _figures_for(record: Any, study: UQStudy | None = None) -> list[tuple[str, Any]]:
     """Return ``(suffix, axes)`` pairs for one stage record.
 
@@ -306,6 +311,7 @@ def _figures_for(record: Any, study: UQStudy | None = None) -> list[tuple[str, A
     return []
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _safe_stem(text: str) -> str:
     """Return a file-name stem without path separators or leading dots.
 
@@ -328,6 +334,7 @@ def _safe_stem(text: str) -> str:
     return cleaned or "figure"
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def save_study_figures(study: UQStudy, directory: str | Path) -> tuple[Path, ...]:
     """Save one themed figure per supported stage of a study.
 
@@ -401,6 +408,9 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 """
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-PNG-SPEC-2003", where="Section 11.3.4", relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
 def _encode_figure(axes: Any) -> tuple[str, str]:
     """Return a PNG data URI and text alternative for a figure, then close it.
 
@@ -444,6 +454,8 @@ def _encode_figure(axes: Any) -> tuple[str, str]:
     return uri, description
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def _stage_sections(
     study: UQStudy,
     prefix: str,
@@ -564,6 +576,9 @@ def _stage_sections(
     return sections, navigation
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def _stage_figures(record: Any, study: UQStudy, locale: str = "en") -> list[str]:
     """Return light/dark ``<figure>`` elements for one stage record.
 
@@ -596,6 +611,10 @@ def _stage_figures(record: Any, study: UQStudy, locale: str = "en") -> list[str]
     ]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
+@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source("REF-WHATWG-HTML", where=None, relation="background")
 def study_html(study: UQStudy, *, locale: str = "en") -> str:
     """Return a self-contained HTML report of every stage of a study.
 
@@ -718,6 +737,8 @@ def study_html(study: UQStudy, *, locale: str = "en") -> str:
     )
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def _format_value(value: object, locale: str = "en") -> str:
     """Format a summary value for display.
 
@@ -734,6 +755,8 @@ def _format_value(value: object, locale: str = "en") -> str:
     return str(value)
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-UNICODE-CLDR", where=None, relation="background")
 def write_study_html(study: UQStudy, path: str | Path, *, locale: str = "en") -> Path:
     """Write :func:`study_html` to a file.
 

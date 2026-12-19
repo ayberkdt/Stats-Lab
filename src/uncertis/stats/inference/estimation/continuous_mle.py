@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.numerics import log_minus_digamma, trigamma
 from uncertis.numerics.linalg import as_matrix
@@ -15,6 +17,17 @@ _EPSILON = math.ulp(1.0)
 _MAX_NEWTON_ITERATIONS = 200
 
 
+@_equation("EQ-INF-MLE-NORM-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.2.2, Example 7.2.11, pp. 321-322",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the sample mean and the mean squared centred residual as the "
+        "joint normal maximum likelihood estimates."
+    ),
+)
 def fit_normal_mle(values: Iterable[object]) -> Normal:
     """Fit a non-degenerate normal law by maximum likelihood.
 
@@ -45,6 +58,22 @@ def fit_normal_mle(values: Iterable[object]) -> Normal:
     return Normal(location, scale)
 
 
+@_equation("EQ-INF-MLE-LN-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Eq. (3.3.21); Section 7.2.2, Example 7.2.11",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the lognormal transformation and the normal MLE on the log "
+        "scale. Covariance reporting is outside those results."
+    ),
+)
+@_source(
+    "REF-NIST-DISTRIBUTIONS",
+    where="Lognormal Distribution",
+    relation="background",
+)
 def fit_lognormal_mle(values: Iterable[object]) -> LogNormal:
     """Fit a two-parameter lognormal law by transformed normal MLE.
 
@@ -74,6 +103,7 @@ def fit_lognormal_mle(values: Iterable[object]) -> LogNormal:
     return LogNormal(fitted_logarithms.mu, fitted_logarithms.sigma)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 11", relation="background")
 def _safeguarded_step(
     shape: float, candidate: float, lower: float, upper: float
 ) -> float:
@@ -102,6 +132,19 @@ def _safeguarded_step(
     return math.sqrt(lower * upper)
 
 
+@_equation("EQ-INF-MLE-GAM-001")
+@_equation("EQ-NUM-DIGAMMA-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 3.3, Gamma Distribution; Section 7.2.2, Definition 7.2.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the gamma density and likelihood maximization. The shape "
+        "profiling, rate convention and numerical root solver are local."
+    ),
+)
+@_source("REF-JKB-1994", where="Chapter 17", relation="background")
 def fit_gamma_mle(values: Iterable[object]) -> Gamma:
     """Fit a shape-rate gamma law by maximum likelihood.
 
@@ -162,6 +205,8 @@ def fit_gamma_mle(values: Iterable[object]) -> Gamma:
     return Gamma(shape, shape / arithmetic_mean)
 
 
+@_equation("EQ-INF-MLE-WEIB-001")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_profile(
     centered_logs: tuple[float, ...], shape: float
 ) -> tuple[float, float, float]:
@@ -201,6 +246,9 @@ def _weibull_profile(
     return residual, slope, log_power_mean
 
 
+@_equation("EQ-INF-MLE-WEIB-001")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
+@_source("REF-NIST-DISTRIBUTIONS", where="Weibull Distribution", relation="background")
 def fit_weibull_mle(values: Iterable[object]) -> Weibull:
     """Fit a two-parameter Weibull law by maximum likelihood.
 
@@ -262,6 +310,8 @@ def fit_weibull_mle(values: Iterable[object]) -> Weibull:
     return Weibull(shape, math.exp(center + log_power_mean / shape))
 
 
+@_equation("EQ-INF-MLE-MVN-001")
+@_source("REF-MARDIA-KENT-BIBBY-1979", where="Chapter 4", relation="background")
 def fit_multivariate_normal_mle(
     rows: Iterable[Iterable[object]],
 ) -> MultivariateNormal:

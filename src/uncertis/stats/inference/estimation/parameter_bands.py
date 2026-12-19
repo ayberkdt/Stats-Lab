@@ -22,6 +22,8 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -105,6 +107,7 @@ class ParameterUncertaintyBand:
     )
 
     @property
+    @_equation("EQ-INF-BAND-001")
     def rejected_fraction(self) -> float:
         """Return the fraction of draws that fell outside the parameter space.
 
@@ -115,6 +118,11 @@ class ParameterUncertaintyBand:
         return self.rejected_draws / self.draws_requested
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _resolve_family(
     fit: FitResult | MomentFitResult, family: DistributionFamily | None
 ) -> DistributionFamily:
@@ -142,6 +150,11 @@ def _resolve_family(
     return family
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_covariance(fit: FitResult | MomentFitResult) -> Matrix:
     """Return the fit covariance when it is finite, square, and symmetric.
 
@@ -170,6 +183,8 @@ def _validated_covariance(fit: FitResult | MomentFitResult) -> Matrix:
     return rows
 
 
+@_equation("EQ-DIST-MVN-005")
+@_equation("EQ-LINALG-001")
 def _square_root(matrix: Matrix) -> Matrix:
     """Return a lower factor ``L`` with ``L L' = matrix``.
 
@@ -183,6 +198,11 @@ def _square_root(matrix: Matrix) -> Matrix:
         return cholesky_semidefinite(matrix)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _admissible(family: DistributionFamily, theta: Vector) -> bool:
     """Return whether ``theta`` lies in the parameter space of ``family``.
 
@@ -209,6 +229,7 @@ def _admissible(family: DistributionFamily, theta: Vector) -> bool:
     return True
 
 
+@_equation("EQ-INF-BAND-002")
 def _evaluator(
     family: DistributionFamily, point: float, *, quantile: bool
 ) -> Callable[[Vector], float]:
@@ -232,6 +253,8 @@ def _evaluator(
     return evaluate
 
 
+@_equation("EQ-INF-BAND-002")
+@_equation("EQ-OPT-FD-001")
 def _delta_error(
     function: Callable[[Vector], float],
     estimates: Vector,
@@ -253,6 +276,31 @@ def _delta_error(
     return math.sqrt(max(variance, 0.0))
 
 
+@_equation("EQ-INF-BAND-001")
+@_equation("EQ-INF-BAND-002")
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 5.5.4, Theorem 5.5.28; Section 10.1.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives multivariate delta-method propagation and asymptotic estimator "
+        "context. Applying it pointwise to the fitted CDF and clipping "
+        "intervals are local."
+    ),
+)
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Sections 1 and 3, Eq. (1) and Definition 7",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports empirical quantiles within the simulated CDF and quantile "
+        "bands. The delta and bootstrap uncertainty procedures are independent."
+    ),
+)
+@_source("REF-VAN-DER-VAART-1998", where="Chapter 3", relation="background")
 def parameter_uncertainty_band(
     fit: FitResult | MomentFitResult,
     grid: Iterable[float],

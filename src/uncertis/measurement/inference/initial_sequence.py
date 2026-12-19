@@ -64,6 +64,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.measurement.inference.sbc_thinning import ThinningRule, thin_chain
 
@@ -107,6 +109,7 @@ class InitialSequence:
     variance_monotone: float
     variance_convex: float
 
+    @_equation("EQ-MEAS-FUS-050")
     def variance(self, method: str) -> float:
         """Return the asymptotic variance estimate of one method.
 
@@ -131,6 +134,12 @@ class InitialSequence:
             "convex": self.variance_convex,
         }[method]
 
+    @_equation("EQ-MEAS-FUS-050")
+    @_source(
+        "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
+        where="Section 1.8.2",
+        relation="background",
+    )
     def effective_size(self, method: str = "convex") -> float:
         """Return ``n gamma^_0 / sigma^2`` for one method.
 
@@ -153,6 +162,12 @@ class InitialSequence:
         return self.length * self.gamma0 / self.variance(method)
 
 
+@_equation("EQ-MEAS-FUS-050")
+@_source(
+    "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
+    where="Section 1.10.2, p. 16",
+    relation="background",
+)
 def greatest_convex_minorant(values: Sequence[float]) -> list[float]:
     """Return the greatest convex minorant of a sequence on its indices.
 
@@ -201,6 +216,15 @@ def greatest_convex_minorant(values: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-050")
+@_source(
+    "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
+    where=(
+        "Section 1.8.2, Equation (1.10); Section 1.10.2, Equations (1.18)"
+        " and (1.19), p. 16"
+    ),
+    relation="background",
+)
 def initial_sequence_estimates(chain: Sequence[float]) -> InitialSequence:
     """Return the positive, monotone and convex sequence variance estimates.
 
@@ -282,6 +306,8 @@ def initial_sequence_estimates(chain: Sequence[float]) -> InitialSequence:
     )
 
 
+@_equation("EQ-MEAS-FUS-051")
+@_source("REF-TALTS-ETAL-2018", where="Section 5.1", relation="background")
 def _min_indicator_ess(chain: Sequence[float], quantiles: int, method: str) -> float:
     """Return the smallest effective size over the quantile indicators.
 
@@ -313,6 +339,23 @@ def _min_indicator_ess(chain: Sequence[float], quantiles: int, method: str) -> f
     return min(values) if values else float(n)
 
 
+@_equation("EQ-MEAS-FUS-051")
+@_source(
+    "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
+    where="Section 1.10.2, p. 16",
+    relation="background",
+)
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1, Autocorrelation in MCMC algorithms",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Recommends quantile-indicator ESS for rank calibration and a ceiling "
+        "stride. The implementation instead rounds and estimates ESS with a "
+        "separate Geyer rule."
+    ),
+)
 def initial_sequence_thinning_rule(
     chain: Sequence[float], *, method: str = "convex", quantiles: int = 19
 ) -> ThinningRule:
@@ -357,6 +400,22 @@ def initial_sequence_thinning_rule(
     return ThinningRule(neff, max(1, round(n / neff)), neff > n)
 
 
+@_equation("EQ-MEAS-FUS-051")
+@_source(
+    "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
+    where="Section 1.10.2",
+    relation="background",
+)
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the repeated-chain, ESS-based thinning and truncation workflow. "
+        "The Geyer initial sequence estimator and cap on stride are separate."
+    ),
+)
 def initial_sequence_thinned_sampler(
     chain_sampler: Callable[[object, RandomStream, int], Sequence[Sequence[float]]],
     draws: int,

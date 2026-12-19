@@ -83,6 +83,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core.validation import require_finite_real
 from uncertis.measurement.design.information.quantized import Quantizer, _bin_arrays
 from uncertis.stats.distributions._interval_mass import (
@@ -128,6 +129,7 @@ class LogBinMass:
     status: str
 
     @property
+    @_equation("EQ-MEAS-DES-137")
     def in_support(self) -> bool:
         """Return whether the interval carries a representable positive mass.
 
@@ -141,6 +143,7 @@ class LogBinMass:
         return self.status == INTERVAL_OK
 
     @property
+    @_equation("EQ-MEAS-DES-137")
     def mass(self) -> float:
         """Return the mass itself (zero outside the support or on underflow).
 
@@ -182,6 +185,7 @@ class IntervalLikelihood:
     status: str
 
 
+@_equation("EQ-MEAS-DES-137")
 def _wrap(result: IntervalMass) -> LogBinMass:
     """Convert a kernel result to the public record.
 
@@ -198,6 +202,7 @@ def _wrap(result: IntervalMass) -> LogBinMass:
     return LogBinMass(result.log_mass, result.d_mu, result.d_sigma, result.status)
 
 
+@_equation("EQ-MEAS-DES-137")
 def log_bin_mass(lower: float, upper: float, mu: float, sigma: float) -> LogBinMass:
     """Return ``log(Phi(b') - Phi(a'))`` and its derivatives in ``mu`` and ``sigma``.
 
@@ -222,6 +227,7 @@ def log_bin_mass(lower: float, upper: float, mu: float, sigma: float) -> LogBinM
     return _wrap(log_gaussian_interval_mass(lower, upper, mu, sigma))
 
 
+@_equation("EQ-MEAS-DES-137")
 def code_log_bin_mass(
     code: int,
     mu: float,
@@ -275,6 +281,9 @@ def code_log_bin_mass(
     return log_bin_mass(lower, upper, mu, sigma)
 
 
+@_equation("EQ-MEAS-DES-131")
+@_equation("EQ-MEAS-DES-137")
+@_equation("EQ-MEAS-DES-142")
 def quantizer_log_bin_mass(
     code: int, mu: float, sigma: float, quantizer: Quantizer
 ) -> LogBinMass:
@@ -332,6 +341,7 @@ def quantizer_log_bin_mass(
     return LogBinMass(math.log(p), law.d_mean[0] / p, law.d_sd[0] / p, INTERVAL_OK)
 
 
+@_equation("EQ-MEAS-DES-137")
 def _integer(value: int) -> int:
     """Return ``value`` if it is an integer.
 
@@ -353,6 +363,7 @@ def _integer(value: int) -> int:
     return value
 
 
+@_equation("EQ-MEAS-DES-138")
 def _pairs(
     observations: Sequence[tuple[float, float]],
 ) -> list[tuple[float, float]]:
@@ -385,6 +396,7 @@ def _pairs(
     return pairs
 
 
+@_equation("EQ-MEAS-DES-138")
 def _contribution(
     lower: float, upper: float, mu: float, sigma: float
 ) -> tuple[float, float, float, str]:
@@ -410,6 +422,7 @@ def _contribution(
     return res.log_mass, res.d_mu, res.d_sigma, res.status
 
 
+@_equation("EQ-MEAS-DES-138")
 def _total(
     terms: Sequence[tuple[float, float, float, str]],
     n_exact: int,
@@ -444,6 +457,7 @@ def _total(
     )
 
 
+@_equation("EQ-MEAS-DES-138")
 def censored_log_likelihood(
     observations: Sequence[tuple[float, float]], mu: float, sigma: float
 ) -> IntervalLikelihood:
@@ -477,6 +491,7 @@ def censored_log_likelihood(
     return _total(terms, n_exact, len(pairs) - n_exact)
 
 
+@_equation("EQ-MEAS-DES-138")
 def truncated_log_likelihood(
     observations: Sequence[tuple[float, float]],
     selection: tuple[float, float],

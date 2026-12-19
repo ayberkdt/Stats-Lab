@@ -60,6 +60,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _sigmoid
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector
@@ -113,6 +115,7 @@ _SPREAD_RANGE = (1e-140, 1e140)
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.1", relation="background")
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the compensated inner product of two equal-length sequences.
 
@@ -123,6 +126,7 @@ def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     return math.fsum(map(mul, left, right))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _cholesky(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     """Return the lower Cholesky factor as ragged rows (row ``i`` has ``i+1``).
 
@@ -146,6 +150,7 @@ def _cholesky(matrix: Sequence[Sequence[float]]) -> list[list[float]]:
     return lower
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _forward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L x = b`` for ragged lower-triangular ``L``.
 
@@ -159,6 +164,7 @@ def _forward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[flo
     return solution
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L' x = b`` for ragged lower-triangular ``L``.
 
@@ -174,6 +180,7 @@ def _backward(lower: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[fl
     return solution
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
 def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     """Return mean, sample standard deviation and the standardized values.
 
@@ -219,6 +226,7 @@ def _standardize(values: Sequence[float]) -> tuple[float, float, Vector]:
     return mean, spread, tuple((v - unit_mean) / unit_spread for v in unit)
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
 def _check_points(points: Sequence[Sequence[float]], count: int) -> tuple[Vector, ...]:
     """Validate training inputs and return them as vectors.
 
@@ -239,6 +247,7 @@ def _check_points(points: Sequence[Sequence[float]], count: int) -> tuple[Vector
     return x
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
 def _check_kernel(kernel: str) -> None:
     """Raise ``ValueError`` for an unknown kernel name.
 
@@ -281,6 +290,7 @@ class _Conditioned:
     quad: float
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
 def _condition(
     kernel: str,
     points: tuple[Vector, ...],
@@ -321,6 +331,7 @@ def _condition(
     )
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
 def _predict_point(core: _Conditioned, x: Sequence[float]) -> tuple[float, float]:
     """Return the latent predictive mean and variance in standardized units.
 
@@ -337,6 +348,7 @@ def _predict_point(core: _Conditioned, x: Sequence[float]) -> tuple[float, float
     return mean, max(core.signal - _dot(whitened, whitened), 0.0)
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Eq. 2.19", relation="background")
 def _predict_joint(
     core: _Conditioned, xs: Sequence[Vector], *, include_noise: bool
 ) -> tuple[list[float], list[list[float]]]:
@@ -369,6 +381,14 @@ def _predict_joint(
     return mean, covariance
 
 
+@_equation("EQ-SUR-GPB-001")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 2, Eq. (2.30)",
+    review="equation_read",
+    relation="background",
+    note="Conditional Gaussian likelihood at fixed hyperparameters.",
+)
 def _gp_log_likelihood(core: _Conditioned) -> float:
     """Return ``log N(y | 0, K)`` of a conditioned GP.
 
@@ -383,6 +403,7 @@ def _gp_log_likelihood(core: _Conditioned) -> float:
     return -0.5 * core.quad - core.half_log_det - 0.5 * count * _LOG_TWO_PI
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 3", relation="background")
 def _normal_cdf(z: float) -> float:
     """Return the standard normal CDF through ``erfc``.
 
@@ -393,6 +414,7 @@ def _normal_cdf(z: float) -> float:
     return 0.5 * math.erfc(-z / _SQRT2)
 
 
+@_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
 def _percentile(sorted_values: Sequence[float], probability: float) -> float:
     """Return the linearly interpolated percentile of sorted values.
 
@@ -443,6 +465,7 @@ class GPHyperPrior:
     log_noise_mean: float
     log_noise_sd: float
 
+    @_equation("EQ-SUR-GPB-001")
     def __post_init__(self) -> None:
         """Validate the prior parameters.
 
@@ -471,6 +494,7 @@ class GPHyperPrior:
         object.__setattr__(self, "log_length_sds", sds)
 
     @property
+    @_equation("EQ-SUR-GPB-001")
     def dimension(self) -> int:
         """Return the input dimension the prior was built for.
 
@@ -480,6 +504,7 @@ class GPHyperPrior:
         """
         return len(self.log_length_means)
 
+    @_equation("EQ-SUR-GPB-001")
     def mean_vector(self) -> Vector:
         """Return the prior mean of ``theta``.
 
@@ -492,6 +517,7 @@ class GPHyperPrior:
         """
         return (self.log_signal_mean, *self.log_length_means, self.log_noise_mean)
 
+    @_equation("EQ-SUR-GPB-001")
     def sd_vector(self) -> Vector:
         """Return the prior standard deviations of ``theta``.
 
@@ -504,6 +530,8 @@ class GPHyperPrior:
         """
         return (self.log_signal_sd, *self.log_length_sds, self.log_noise_sd)
 
+    @_equation("EQ-SUR-GPB-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.2", relation="background")
     def log_density(self, theta: Sequence[float]) -> float:
         """Return the log prior density of ``theta`` (with constants).
 
@@ -532,6 +560,8 @@ class GPHyperPrior:
             for t, m, s in zip(theta, mean, sd, strict=True)
         )
 
+    @_equation("EQ-SUR-GPB-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.2", relation="background")
     def sample(self, stream: RandomStream) -> Vector:
         """Draw one hyperparameter vector from the prior.
 
@@ -555,6 +585,17 @@ class GPHyperPrior:
         )
 
 
+@_equation("EQ-SUR-GPB-001")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.2",
+    review="pending",
+    relation="background",
+    note=(
+        "Section 5.2 explains Bayesian model selection. It does not define"
+        " the range-derived prior used by this function."
+    ),
+)
 def default_hyper_prior(
     points: Sequence[Sequence[float]],
     *,
@@ -629,6 +670,7 @@ class _LogPosterior:
 
     """
 
+    @_equation("EQ-SUR-GPB-001")
     def __init__(
         self,
         kernel: str,
@@ -651,6 +693,7 @@ class _LogPosterior:
         self.dimension = len(points[0])
         self.failures = 0
 
+    @_equation("EQ-SUR-GPB-001")
     def __call__(self, theta: Sequence[float]) -> float:
         """Return ``log p(y | theta) + log p(theta)`` or ``-inf`` outside the box.
 
@@ -744,6 +787,11 @@ class BayesianGPRegression:
     failed_factorizations: int
     _cores: tuple[_Conditioned, ...] = field(init=False, repr=False, compare=False)
 
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Condition one GP per posterior draw.
 
@@ -769,6 +817,12 @@ class BayesianGPRegression:
         )
         object.__setattr__(self, "_cores", cores)
 
+    @_equation("EQ-SUR-GPB-002")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def predict(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> BayesianGPPrediction:
@@ -819,6 +873,8 @@ class BayesianGPRegression:
             tuple(variances),
         )
 
+    @_equation("EQ-SUR-GPB-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def predictive_cdf(
         self, x: Sequence[float], value: float, *, include_noise: bool = False
     ) -> float:
@@ -843,6 +899,7 @@ class BayesianGPRegression:
         return self._cdf(prediction, value)
 
     @staticmethod
+    @_equation("EQ-SUR-GPB-002")
     def _cdf(prediction: BayesianGPPrediction, value: float) -> float:
         """Return the mixture CDF of a prediction at ``value``.
 
@@ -860,6 +917,8 @@ class BayesianGPRegression:
                 total += _normal_cdf((value - mean) / math.sqrt(variance))
         return total / len(prediction.component_means)
 
+    @_equation("EQ-SUR-GPB-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def predictive_quantile(
         self, x: Sequence[float], probability: float, *, include_noise: bool = False
     ) -> float:
@@ -916,6 +975,8 @@ class BayesianGPRegression:
                 break
         return 0.5 * (low + high)
 
+    @_equation("EQ-SUR-GPB-002")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
     def predictive_interval(
         self, x: Sequence[float], level: float = 0.95, *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -948,6 +1009,7 @@ class BayesianGPRegression:
         )
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.2", relation="background")
 def _require_start_in_box(
     prior: GPHyperPrior, points: tuple[Vector, ...], *, default: bool
 ) -> None:
@@ -986,6 +1048,19 @@ def _require_start_in_box(
         )
 
 
+@_equation("EQ-SUR-GPB-001")
+@_equation("EQ-SUR-GPB-002")
+@_source("REF-NEAL-2003", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.2; Section 5.4.1, Eq. (5.8)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the combination of parameter prior and marginal likelihood. "
+        "The chosen slice sampler is outside this attribution."
+    ),
+)
 def fit_bayesian_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1129,6 +1204,8 @@ class EmulatorValidation:
     passed: bool
 
 
+@_equation("EQ-SUR-GPB-004")
+@_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
 def _pivoted_errors(
     residual: Sequence[float], covariance: Sequence[Sequence[float]]
 ) -> tuple[tuple[int, ...], Vector, bool]:
@@ -1178,6 +1255,10 @@ def _pivoted_errors(
     return tuple(order), tuple(errors), True
 
 
+@_equation("EQ-SUR-GPB-003")
+@_equation("EQ-SUR-GPB-004")
+@_equation("EQ-SUR-GPB-005")
+@_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
 def validate_emulator_moments(
     observed: Sequence[float],
     mean: Sequence[float],
@@ -1319,6 +1400,7 @@ def validate_emulator_moments(
     )
 
 
+@_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
 def _error_flags(label: str, errors: Sequence[float]) -> list[str]:
     """Return the failure messages of a vector of standardized errors.
 
@@ -1342,6 +1424,17 @@ def _error_flags(label: str, errors: Sequence[float]) -> list[str]:
     return flags
 
 
+@_equation("EQ-SUR-GPB-003")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.22)-(2.24)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the conditional latent moments. Equation (2.19) is the preceding "
+        "joint distribution before conditioning."
+    ),
+)
 def gp_predictive_moments(
     gp: GaussianProcessRegression,
     points: Sequence[Sequence[float]],
@@ -1398,6 +1491,10 @@ def gp_predictive_moments(
     )
 
 
+@_equation("EQ-SUR-GPB-003")
+@_equation("EQ-SUR-GPB-004")
+@_equation("EQ-SUR-GPB-005")
+@_source("REF-BASTOS-OHAGAN-2009", where=None, relation="background")
 def validate_gp_emulator(
     gp: GaussianProcessRegression,
     points: Sequence[Sequence[float]],
@@ -1486,6 +1583,18 @@ class GPSobolResult:
     design: tuple[Vector, ...]
 
 
+@_equation("EQ-SUR-GPB-006")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Matches the Saltelli first-order and Jansen total-order estimators for "
+        "one function, normalized by its estimated output variance."
+    ),
+)
 def sobol_estimates(
     values: Sequence[float], count: int, dimension: int
 ) -> tuple[Vector, Vector]:
@@ -1538,6 +1647,7 @@ def sobol_estimates(
     return tuple(first), tuple(total)
 
 
+@_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
 def _summarize(
     samples: Sequence[Vector],
 ) -> tuple[Vector, Vector, tuple[tuple[float, float], ...]]:
@@ -1562,6 +1672,7 @@ def _summarize(
     return tuple(means), tuple(stds), tuple(intervals)
 
 
+@_source("REF-SALTELLI-2008", where="Chapter 4", relation="background")
 def _latin_hypercube(
     count: int, dimension: int, generator: random.Random
 ) -> list[list[float]]:
@@ -1579,6 +1690,21 @@ def _latin_hypercube(
     return [[column[i] for column in columns] for i in range(count)]
 
 
+@_equation("EQ-SUR-GPB-006")
+@_source("REF-JANSEN-1999", where=None, relation="background")
+@_source("REF-MARREL-ETAL-2009", where=None, relation="background")
+@_source("REF-OAKLEY-OHAGAN-2004", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Table 2(b) and (f), p. 262",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The pathwise index calculation reuses these point estimators. GP "
+        "posterior draws and emulator uncertainty intervals are outside the "
+        "article."
+    ),
+)
 def gp_sobol_posterior(
     gp: GaussianProcessRegression,
     lower: Sequence[float],
@@ -1711,6 +1837,7 @@ def gp_sobol_posterior(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 3.4", relation="background")
 def _log_sigmoid(value: float) -> float:
     """Return ``log(1 / (1 + exp(-value)))`` without overflow.
 
@@ -1741,6 +1868,8 @@ class _LaplaceMode:
     converged: bool
 
 
+@_equation("EQ-SUR-GPB-007")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 3.1", relation="background")
 def _laplace_mode(
     kernel_matrix: Sequence[Sequence[float]],
     signs: Sequence[float],
@@ -1815,6 +1944,7 @@ def _laplace_mode(
     )
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
 def _kernel_matrix(
     kernel: str,
     points: Sequence[Vector],
@@ -1839,6 +1969,7 @@ def _kernel_matrix(
     return matrix
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Eq. 3.25", relation="background")
 def _sigmoid_expectation_dual(mean: float, spread: float) -> float:
     """Return ``E[sigmoid(f)]`` for ``f ~ N(mean, spread^2)``, large ``spread``.
 
@@ -1897,6 +2028,12 @@ class LaplaceGPClassifier:
     _lower: list[list[float]] = field(init=False, repr=False, compare=False)
     _sqrt_weights: list[float] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-SUR-GPB-008")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 3.2",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Rebuild the factor ``B = I + W^1/2 K W^1/2`` at the stored mode.
 
@@ -1929,6 +2066,12 @@ class LaplaceGPClassifier:
         object.__setattr__(self, "_lower", _cholesky(system))
         object.__setattr__(self, "_sqrt_weights", roots)
 
+    @_equation("EQ-SUR-GPB-008")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 3.2",
+        relation="background",
+    )
     def predict_latent(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the Gaussian predictive mean and variance of the latent value.
 
@@ -1971,6 +2114,12 @@ class LaplaceGPClassifier:
         )
         return mean, max(self.signal_variance - _dot(whitened, whitened), 0.0)
 
+    @_equation("EQ-SUR-GPB-008")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 3.2",
+        relation="background",
+    )
     def predict_proba(self, x: Sequence[float]) -> float:
         """Return the predictive probability of class one at ``x``.
 
@@ -2012,6 +2161,8 @@ class LaplaceGPClassifier:
             total += weight * _sigmoid(mean + spread * z) * math.exp(-0.5 * z * z)
         return total * (step / spread) / 3.0 / math.sqrt(2.0 * math.pi)
 
+    @_equation("EQ-SUR-GPB-008")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 3.4", relation="background")
     def predict_class(self, x: Sequence[float], threshold: float = 0.5) -> int:
         """Return ``1`` when the predictive probability reaches ``threshold``.
 
@@ -2037,6 +2188,18 @@ class LaplaceGPClassifier:
         return 1 if self.predict_proba(x) >= threshold else 0
 
 
+@_equation("EQ-SUR-GPB-007")
+@_equation("EQ-SUR-GPB-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 3.4.3, Algorithms 3.1-3.2; Section 3.3, Eqs. (3.9)-(3.10)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives binary Laplace GP inference and its predictive integration. The "
+        "implementation selects a logistic response."
+    ),
+)
 def fit_laplace_gp_classifier(
     points: Sequence[Sequence[float]],
     labels: Sequence[int],
@@ -2159,6 +2322,7 @@ class _ClassifierObjective:
 
     """
 
+    @_equation("EQ-SUR-GPB-007")
     def __init__(
         self,
         kernel: str,
@@ -2183,6 +2347,7 @@ class _ClassifierObjective:
         self.tolerance = tolerance
         self.max_iterations = max_iterations
 
+    @_equation("EQ-SUR-GPB-007")
     def __call__(self, theta: Sequence[float]) -> float:
         """Return ``-log q(y | X, theta)``; ``+inf`` if the system fails.
 
@@ -2223,6 +2388,7 @@ _STIRLING_COEFFICIENTS = (
 )
 
 
+@_source("REF-NIST-DLMF-GAMMA", where="Eq. 5.11.1", relation="background")
 def _stirling_tail(z: float) -> float:
     """Return ``log Gamma(z) - ((z - 1/2) log z - z + (1/2) log(2 pi))``.
 
@@ -2241,6 +2407,7 @@ def _stirling_tail(z: float) -> float:
     return total * inverse
 
 
+@_source("REF-NIST-DLMF-GAMMA", where="Eq. 5.11.1", relation="background")
 def _student_t_normalizer(count: int, nu: float) -> float:
     """Return ``log Gamma((nu+n)/2) - log Gamma(nu/2) - n/2 log((nu-2) pi)``.
 
@@ -2276,6 +2443,8 @@ def _student_t_normalizer(count: int, nu: float) -> float:
     )
 
 
+@_equation("EQ-SUR-GPB-009")
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def _student_t_log_likelihood(
     count: int, half_log_det: float, quad: float, nu: float
 ) -> float:
@@ -2301,6 +2470,8 @@ def _student_t_log_likelihood(
     )
 
 
+@_equation("EQ-SUR-GPB-009")
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def student_t_process_log_marginal_likelihood(
     points: Sequence[Sequence[float]],
     targets: Sequence[float],
@@ -2398,6 +2569,7 @@ class StudentTProcessRegression:
     beta: float
     _core: _Conditioned = field(init=False, repr=False, compare=False)
 
+    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
     def __post_init__(self) -> None:
         """Condition the underlying Gaussian system at the stored parameters.
 
@@ -2421,6 +2593,8 @@ class StudentTProcessRegression:
         )
         object.__setattr__(self, "_core", core)
 
+    @_equation("EQ-SUR-GPB-010")
+    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
     def variance_scaling(self) -> float:
         """Return the data-dependent factor ``(nu + beta - 2) / (nu + n - 2)``.
 
@@ -2437,6 +2611,8 @@ class StudentTProcessRegression:
         count = len(self.points)
         return (self.nu + self.beta - 2.0) / (self.nu + count - 2.0)
 
+    @_equation("EQ-SUR-GPB-010")
+    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2474,6 +2650,8 @@ class StudentTProcessRegression:
             self.output_scale**2 * self.variance_scaling() * variance,
         )
 
+    @_equation("EQ-SUR-GPB-010")
+    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
     def predictive_interval(
         self, x: Sequence[float], level: float = 0.95, *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2509,6 +2687,9 @@ class StudentTProcessRegression:
         return mean - scale * quantile, mean + scale * quantile
 
 
+@_equation("EQ-SUR-GPB-009")
+@_equation("EQ-SUR-GPB-010")
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def fit_student_t_process(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -2608,6 +2789,9 @@ def fit_student_t_process(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-GPB-011")
+@_source("REF-BOX-COX-1964", where=None, relation="background")
+@_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
 def box_cox(value: float, warp_lambda: float) -> float:
     """Return the Box-Cox transform ``(y^lambda - 1) / lambda`` (``log y`` at 0).
 
@@ -2644,6 +2828,9 @@ def box_cox(value: float, warp_lambda: float) -> float:
         ) from None
 
 
+@_equation("EQ-SUR-GPB-012")
+@_source("REF-BOX-COX-1964", where=None, relation="background")
+@_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
 def inverse_box_cox(warped: float, warp_lambda: float) -> float:
     """Return the inverse Box-Cox transform ``(lambda z + 1)^(1/lambda)``.
 
@@ -2727,6 +2914,8 @@ class WarpedGPRegression:
     lambda_searched: bool
     scale_exponent: int = 0
 
+    @_equation("EQ-SUR-GPB-012")
+    @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
     def predict_latent(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2750,6 +2939,8 @@ class WarpedGPRegression:
         """
         return self.gp.predict_with_variance(x, include_noise=include_noise)
 
+    @_equation("EQ-SUR-GPB-012")
+    @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
     def quantile(
         self, x: Sequence[float], probability: float, *, include_noise: bool = False
     ) -> float:
@@ -2795,6 +2986,8 @@ class WarpedGPRegression:
             )
         return result
 
+    @_equation("EQ-SUR-GPB-012")
+    @_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
     def median(self, x: Sequence[float]) -> float:
         """Return the predictive median ``BC^-1(mu)``.
 
@@ -2814,6 +3007,7 @@ class WarpedGPRegression:
         return self.quantile(x, 0.5)
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 9.5", relation="background")
 def _golden_maximize(
     objective: _WarpObjective, low: float, high: float, iterations: int
 ) -> float:
@@ -2850,6 +3044,7 @@ class _WarpObjective:
 
     """
 
+    @_equation("EQ-SUR-GPB-011")
     def __init__(
         self,
         points: tuple[Vector, ...],
@@ -2877,6 +3072,7 @@ class _WarpObjective:
         self.values = tuple(math.ldexp(v, -self.exponent) for v in values)
         self.log_sum = math.fsum(math.log(v) for v in self.values)
 
+    @_equation("EQ-SUR-GPB-011")
     def fit(self, warp_lambda: float) -> GaussianProcessRegression:
         """Fit the GP to the warped outputs at a fixed exponent.
 
@@ -2895,6 +3091,7 @@ class _WarpObjective:
             seed=self.seed,
         )
 
+    @_equation("EQ-SUR-GPB-011")
     def total(self, warp_lambda: float, gp: GaussianProcessRegression) -> float:
         """Return GP log marginal likelihood plus the Jacobian term.
 
@@ -2908,6 +3105,7 @@ class _WarpObjective:
             - len(self.values) * self.exponent * math.log(2.0)
         )
 
+    @_equation("EQ-SUR-GPB-011")
     def __call__(self, warp_lambda: float) -> float:
         """Return the profile log-likelihood at ``warp_lambda``.
 
@@ -2918,6 +3116,10 @@ class _WarpObjective:
         return self.total(warp_lambda, self.fit(warp_lambda))
 
 
+@_equation("EQ-SUR-GPB-011")
+@_equation("EQ-SUR-GPB-012")
+@_source("REF-BOX-COX-1964", where=None, relation="background")
+@_source("REF-SNELSON-RASMUSSEN-GHAHRAMANI-2004", where=None, relation="background")
 def fit_warped_gp(
     points: Sequence[Sequence[float]],
     values: Sequence[float],

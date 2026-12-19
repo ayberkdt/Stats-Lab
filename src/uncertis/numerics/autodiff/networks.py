@@ -25,12 +25,20 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.autodiff.forward import admath
 
 ACTIVATIONS: tuple[str, ...] = ("tanh", "sigmoid", "softplus", "identity")
 
 
+@_equation("EQ-NN-MLP-001")
+@_source(
+    "REF-GOODFELLOW-BENGIO-COURVILLE-2016",
+    where="Section 6.3",
+    relation="background",
+)
 def _activate(name: str, value: Any) -> Any:
     """Apply the named activation to one scalar (float, dual, or tape variable).
 
@@ -82,6 +90,11 @@ class MLP:
     activation: str = "tanh"
     output_activation: str = "identity"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the architecture.
 
@@ -106,6 +119,11 @@ class MLP:
         object.__setattr__(self, "layer_sizes", sizes)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def input_dimension(self) -> int:
         """Return the input width.
 
@@ -116,6 +134,11 @@ class MLP:
         return self.layer_sizes[0]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def output_dimension(self) -> int:
         """Return the output width.
 
@@ -126,6 +149,7 @@ class MLP:
         return self.layer_sizes[-1]
 
     @property
+    @_equation("EQ-NN-MLP-001")
     def parameter_count(self) -> int:
         """Return the number of weights and biases.
 
@@ -140,6 +164,8 @@ class MLP:
             )
         )
 
+    @_equation("EQ-NN-GLOROT-001")
+    @_source("REF-GLOROT-BENGIO-2010", where="Equation 16", relation="background")
     def initial_parameters(
         self, seed: int | RandomStream, *, output_scale: float = 1.0
     ) -> tuple[float, ...]:
@@ -182,6 +208,7 @@ class MLP:
             parameters.extend(0.0 for _ in range(fan_out))
         return tuple(parameters)
 
+    @_equation("EQ-NN-MLP-001")
     def forward(self, parameters: Sequence[Any], inputs: Sequence[Any]) -> list[Any]:
         """Evaluate the network at one input vector.
 

@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.distributions._autodiff import admath
@@ -36,6 +38,8 @@ class Categorical(Generic[LabelT]):
     support: FiniteSupport[LabelT]
     _probabilities: Mapping[LabelT, float] = field(repr=False)
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def __init__(self, probabilities: Mapping[LabelT, float]) -> None:
         """Validate labels and freeze a normalized probability mapping.
 
@@ -63,6 +67,8 @@ class Categorical(Generic[LabelT]):
         object.__setattr__(self, "_probabilities", MappingProxyType(normalized))
 
     @property
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def probabilities(self) -> Mapping[LabelT, float]:
         """Return the read-only normalized label-to-mass mapping.
 
@@ -75,6 +81,8 @@ class Categorical(Generic[LabelT]):
         """
         return self._probabilities
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def pmf(self, label: LabelT) -> float:
         """Return probability mass at ``label``.
 
@@ -96,6 +104,8 @@ class Categorical(Generic[LabelT]):
         except TypeError:
             return 0.0
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def log_pmf(self, label: LabelT) -> float:
         """Return natural log probability mass at ``label``.
 
@@ -115,6 +125,8 @@ class Categorical(Generic[LabelT]):
         mass = self.pmf(label)
         return -math.inf if mass == 0.0 else admath.log(mass)
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def probability_of(self, labels: Iterable[LabelT]) -> float:
         """Return total mass of the union of supplied category labels.
 
@@ -143,6 +155,8 @@ class Categorical(Generic[LabelT]):
         return math.fsum(self.pmf(label) for label in unique)
 
     @property
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def mode(self) -> tuple[LabelT, ...]:
         """Return all labels tied for maximal probability mass.
 
@@ -159,6 +173,8 @@ class Categorical(Generic[LabelT]):
         )
 
     @property
+    @_equation("EQ-DIST-CAT-002")
+    @_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
     def entropy(self) -> float:
         """Return Shannon entropy in nats with ``0 log 0 = 0``.
 
@@ -175,6 +191,7 @@ class Categorical(Generic[LabelT]):
             if mass > 0.0
         )
 
+    @_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[LabelT, ...]:

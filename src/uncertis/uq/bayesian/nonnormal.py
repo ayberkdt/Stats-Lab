@@ -40,6 +40,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from statistics import NormalDist, median, stdev
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -92,6 +93,7 @@ class ErrorLaw:
     kind: str
     df: float = math.nan
 
+    @_equation("EQ-MEAS-GUM-070")
     def __post_init__(self) -> None:
         """Validate the kind and the degrees of freedom.
 
@@ -110,6 +112,7 @@ class ErrorLaw:
             if df <= 0.0:
                 raise ValueError("df must be positive")
 
+    @_equation("EQ-MEAS-GUM-070")
     def log_density(self, z: float) -> float:
         """Return the log density of the standardized error at ``z``.
 
@@ -140,6 +143,7 @@ class ErrorLaw:
         return -math.log(2.0) if abs(z) <= 1.0 else -math.inf
 
 
+@_equation("EQ-MEAS-GUM-070")
 def student_t_errors(df: float) -> ErrorLaw:
     """Return the Student ``t`` error law with ``df`` degrees of freedom.
 
@@ -156,6 +160,7 @@ def student_t_errors(df: float) -> ErrorLaw:
     return ErrorLaw("student-t", df)
 
 
+@_equation("EQ-MEAS-GUM-070")
 def laplace_errors() -> ErrorLaw:
     """Return the Laplace error law ``exp(-|e|) / 2``.
 
@@ -187,6 +192,7 @@ class LocationPrior:
     mean: float = 0.0
     sd: float = 1.0
 
+    @_equation("EQ-MEAS-GUM-070")
     def __post_init__(self) -> None:
         """Validate the kind and the normal parameters.
 
@@ -205,6 +211,7 @@ class LocationPrior:
             if require_finite_real(self.sd, name="sd") <= 0.0:
                 raise ValueError("sd must be positive")
 
+    @_equation("EQ-MEAS-GUM-070")
     def log_density(self, mu: float) -> float:
         """Return the log prior density at ``mu``, up to a constant.
 
@@ -224,6 +231,7 @@ class LocationPrior:
         return -0.5 * z * z
 
 
+@_equation("EQ-MEAS-GUM-070")
 def flat_location_prior() -> LocationPrior:
     """Return the flat prior on the location.
 
@@ -237,6 +245,7 @@ def flat_location_prior() -> LocationPrior:
     return LocationPrior("flat")
 
 
+@_equation("EQ-MEAS-GUM-070")
 def normal_location_prior(mean: float, sd: float) -> LocationPrior:
     """Return a normal prior on the location.
 
@@ -254,6 +263,7 @@ def normal_location_prior(mean: float, sd: float) -> LocationPrior:
     return LocationPrior("normal", mean, sd)
 
 
+@_equation("EQ-MEAS-GUM-070")
 def _clean(readings: Sequence[float]) -> tuple[float, ...]:
     """Validate the readings.
 
@@ -276,6 +286,7 @@ def _clean(readings: Sequence[float]) -> tuple[float, ...]:
     return xs
 
 
+@_equation("EQ-MEAS-GUM-070")
 def _composite(
     a: float, b: float, width: float = _PANEL, order: int = _ORDER
 ) -> list[tuple[float, float]]:
@@ -309,6 +320,7 @@ def _composite(
     return out
 
 
+@_equation("EQ-MEAS-GUM-070")
 def _scan_grid(start: float, end: float) -> list[float]:
     """Return the scan points of ``log sigma`` on ``[start, end]``.
 
@@ -332,6 +344,7 @@ def _scan_grid(start: float, end: float) -> list[float]:
     return [start + (end - start) * i / (count - 1) for i in range(count)]
 
 
+@_equation("EQ-MEAS-GUM-071")
 def _tail_exponent(
     law: ErrorLaw,
     count: int,
@@ -372,6 +385,7 @@ class _Joint:
 
     """
 
+    @_equation("EQ-MEAS-GUM-070")
     def __init__(
         self,
         xs: tuple[float, ...],
@@ -402,6 +416,7 @@ class _Joint:
         self.consts: tuple[float, ...] = ()
         self.sigmas: tuple[float, ...] = ()
 
+    @_equation("EQ-MEAS-GUM-070")
     def kernel(self, mu: float, sigma: float) -> float:
         """Return ``sum log f_kernel((x_i - mu) / sigma)``.
 
@@ -430,6 +445,7 @@ class _Joint:
             return -self.half * total
         return -math.fsum(abs(x - mu) / sigma for x in self.xs)
 
+    @_equation("EQ-MEAS-GUM-070")
     def sigma_part(self, u: float) -> float:
         """Return the part of the log joint that depends on ``u`` only.
 
@@ -451,6 +467,7 @@ class _Joint:
             return total + self.scale.log_density(self.sigma_of(u)) + u
         return total
 
+    @_equation("EQ-MEAS-GUM-070")
     def sigma_of(self, u: float) -> float:
         """Return the scale at the node ``u``.
 
@@ -472,6 +489,7 @@ class _Joint:
         except OverflowError:
             return math.inf
 
+    @_equation("EQ-MEAS-GUM-070")
     def log_joint(self, mu: float, u: float) -> float:
         """Return the log joint density of ``(mu, u)`` up to a constant.
 
@@ -494,6 +512,7 @@ class _Joint:
             return -math.inf
         return part + self.prior.log_density(mu) + self.kernel(mu, self.sigma_of(u))
 
+    @_equation("EQ-MEAS-GUM-070")
     def set_nodes(self, nodes: Sequence[tuple[float, float]], reference: float) -> None:
         """Store the quadrature nodes of ``u`` with their constants.
 
@@ -512,6 +531,7 @@ class _Joint:
         )
         self.sigmas = tuple(self.sigma_of(u) for u in self.points)
 
+    @_equation("EQ-MEAS-GUM-070")
     def marginal(self, mu: float) -> float:
         """Return the unnormalized marginal density of ``mu``.
 
@@ -535,6 +555,7 @@ class _Joint:
         return total
 
 
+@_equation("EQ-MEAS-GUM-070")
 def _scale_nodes(
     joint: _Joint, centre_candidates: Sequence[float], s_eff: float, variance: bool
 ) -> tuple[list[tuple[float, float]], float]:
@@ -599,6 +620,7 @@ def _scale_nodes(
     return _composite(a, b, width), peak
 
 
+@_equation("EQ-MEAS-GUM-071")
 def _hermite_cell(
     x0: float, x1: float, f0: float, f1: float, d0: float, d1: float
 ) -> Callable[[float], float]:
@@ -659,6 +681,7 @@ def _hermite_cell(
     return value
 
 
+@_equation("EQ-MEAS-GUM-071")
 def _shortest_level(quantile: Callable[[float], float], probability: float) -> float:
     """Return the lower probability level of the shortest interval.
 
@@ -727,6 +750,7 @@ def _shortest_level(quantile: Callable[[float], float], probability: float) -> f
     return a
 
 
+@_equation("EQ-MEAS-GUM-071")
 def _shortest(
     quantile: Callable[[float], float], probability: float
 ) -> tuple[float, float]:
@@ -795,6 +819,7 @@ class LocationPosterior:
     model: _Joint = field(repr=False, compare=False)
     total: float = field(repr=False, compare=False, default=1.0)
 
+    @_equation("EQ-MEAS-GUM-070")
     def pdf(self, x: float) -> float:
         """Return the posterior density of the location at ``x``.
 
@@ -813,6 +838,7 @@ class LocationPosterior:
         """
         return self.model.marginal(x) / self.total
 
+    @_equation("EQ-MEAS-GUM-071")
     def _cell(self, x: float) -> int:
         """Return the index of the grid cell that contains ``x``.
 
@@ -828,6 +854,7 @@ class LocationPosterior:
         """
         return min(len(self.edges) - 2, bisect.bisect_right(self.edges, x) - 1)
 
+    @_equation("EQ-MEAS-GUM-071")
     def _hermite(self, k: int) -> Callable[[float], float]:
         """Return the interpolant of the distribution function in cell ``k``.
 
@@ -853,6 +880,7 @@ class LocationPosterior:
             self.density[k + 1],
         )
 
+    @_equation("EQ-MEAS-GUM-071")
     def cdf(self, x: float) -> float:
         """Return ``P(mu <= x | readings)``.
 
@@ -887,6 +915,7 @@ class LocationPosterior:
         )
         return min(1.0, max(0.0, self.cumulative[k] + part / self.total))
 
+    @_equation("EQ-MEAS-GUM-071")
     def _fast_quantile(self, p: float) -> float:
         """Return the quantile of the Hermite interpolant of the table.
 
@@ -916,6 +945,7 @@ class LocationPosterior:
                 high = mid
         return 0.5 * (low + high)
 
+    @_equation("EQ-MEAS-GUM-071")
     def quantile(self, p: float) -> float:
         """Return the posterior quantile of probability ``p``.
 
@@ -950,6 +980,7 @@ class LocationPosterior:
             x = min(high, max(low, x - (self.cdf(x) - p) / slope))
         return x
 
+    @_equation("EQ-MEAS-GUM-071")
     def interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return the shortest interval with the given posterior probability.
 
@@ -1008,6 +1039,7 @@ class LocationPosterior:
         level_up = min(1.0 - _EDGE, self.cdf(x1) + probability)
         return x1, self.quantile(level_up)
 
+    @_equation("EQ-MEAS-GUM-071")
     def sample(
         self, size: int, seed: int | RandomStream, label: str = "nonnormal"
     ) -> tuple[float, ...]:
@@ -1041,6 +1073,8 @@ class LocationPosterior:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-070")
+@_equation("EQ-MEAS-GUM-071")
 def location_posterior(
     readings: Sequence[float],
     law: ErrorLaw,
@@ -1228,6 +1262,7 @@ def location_posterior(
     )
 
 
+@_equation("EQ-MEAS-GUM-072")
 def _phi_mass(zl: float, zu: float) -> float:
     """Return the standard normal mass of ``[zl, zu]`` without cancellation.
 
@@ -1301,6 +1336,7 @@ class RectangularPosterior:
     window: tuple[float, float] = (0.0, 0.0)
     t_support: tuple[float, float] = (0.0, math.inf)
 
+    @_equation("EQ-MEAS-GUM-072")
     def _integral(self, q: float, t0: float, t1: float) -> float:
         """Return ``int t^q h(R + t) dt`` over ``[t0, t1]`` (unknown width).
 
@@ -1342,6 +1378,7 @@ class RectangularPosterior:
             total += w * math.exp((q + 1.0) * v + log_h - self.reference)
         return total
 
+    @_equation("EQ-MEAS-GUM-072")
     def _half_mass(self, d: float) -> float:
         """Return ``P(c <= mu <= c + d)`` for an unknown half-width.
 
@@ -1362,6 +1399,7 @@ class RectangularPosterior:
         above = self._integral(0.0, d, math.inf)
         return (below + d * above) / (2.0 * self.normaliser)
 
+    @_equation("EQ-MEAS-GUM-072")
     def _bounds(self) -> tuple[float, float]:
         """Return the support of the known-width posterior.
 
@@ -1376,6 +1414,7 @@ class RectangularPosterior:
         t = self.half_width - self.radius
         return self.centre - t, self.centre + t
 
+    @_equation("EQ-MEAS-GUM-072")
     def pdf(self, x: float) -> float:
         """Return the posterior density at ``x``.
 
@@ -1405,6 +1444,7 @@ class RectangularPosterior:
         d = abs(x - self.centre)
         return self._integral(0.0, d, math.inf) / (2.0 * self.normaliser)
 
+    @_equation("EQ-MEAS-GUM-072")
     def cdf(self, x: float) -> float:
         """Return ``P(mu <= x | readings)``.
 
@@ -1436,6 +1476,7 @@ class RectangularPosterior:
         half = self._half_mass(abs(d))
         return 0.5 + half if d >= 0.0 else 0.5 - half
 
+    @_equation("EQ-MEAS-GUM-072")
     def quantile(self, p: float) -> float:
         """Return the posterior quantile of probability ``p``.
 
@@ -1486,6 +1527,7 @@ class RectangularPosterior:
         d = 0.5 * (low + high)
         return self.centre + d if p > 0.5 else self.centre - d
 
+    @_equation("EQ-MEAS-GUM-072")
     def interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return the shortest interval with the given posterior probability.
 
@@ -1519,6 +1561,7 @@ class RectangularPosterior:
             return self.centre - d, self.centre + d
         return _shortest(self.quantile, probability)
 
+    @_equation("EQ-MEAS-GUM-072")
     def sample(
         self, size: int, seed: int | RandomStream, label: str = "rectangular"
     ) -> tuple[float, ...]:
@@ -1552,6 +1595,7 @@ class RectangularPosterior:
             for _ in range(size)
         )
 
+    @_equation("EQ-MEAS-GUM-072")
     def _sample_mixture(self, size: int, gen: random.Random) -> tuple[float, ...]:
         """Draw ``t = a - R`` from its posterior, then ``mu`` uniformly.
 
@@ -1606,6 +1650,7 @@ class RectangularPosterior:
         return tuple(out)
 
 
+@_equation("EQ-MEAS-GUM-072")
 def _unknown_window(
     prior: ScalePrior,
     n: int,
@@ -1672,6 +1717,7 @@ def _unknown_window(
     return (grid[max(0, first - 1)], grid[min(count - 1, last + 1)]), ref
 
 
+@_equation("EQ-MEAS-GUM-072")
 def rectangular_posterior(
     readings: Sequence[float],
     half_width: float | ScalePrior,

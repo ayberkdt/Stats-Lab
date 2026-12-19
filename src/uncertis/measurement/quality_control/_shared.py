@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-MSA-061")
 def wald(value: float, se: float, z: float) -> tuple[float, float]:
     """Return the log-scale Wald interval ``value * exp(-+ z se)``.
 

@@ -5,7 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-PLAN-060")
 def raw_moments(previous: Sequence[float]) -> tuple[float, float]:
     """Return the empirical mean and variance (divisor ``t - 1``).
 

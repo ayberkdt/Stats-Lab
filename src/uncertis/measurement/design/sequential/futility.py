@@ -38,6 +38,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from itertools import product
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import (
@@ -82,6 +84,7 @@ _Density = tuple[list[float], list[float], list[float]]
 # ---------------------------------------------------------------- engine
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _origin() -> _Density:
     """Return the point mass of the score process at information zero.
 
@@ -96,6 +99,7 @@ def _origin() -> _Density:
     return [0.0], [1.0], [1.0]
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _tail_up(prev: _Density, level: float, dt: float, theta: float) -> float:
     """Return ``P(B(t) >= level)`` given the continuation density.
 
@@ -121,6 +125,7 @@ def _tail_up(prev: _Density, level: float, dt: float, theta: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _tail_down(prev: _Density, level: float, dt: float, theta: float) -> float:
     """Return ``P(B(t) <= level)`` given the continuation density.
 
@@ -146,6 +151,7 @@ def _tail_down(prev: _Density, level: float, dt: float, theta: float) -> float:
     )
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _between(
     prev: _Density, lower: float, upper: float, dt: float, theta: float
 ) -> float:
@@ -176,6 +182,7 @@ def _between(
     )
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _look_masses(
     prev: _Density,
     futility: float | None,
@@ -218,6 +225,7 @@ def _look_masses(
     return eff, fut
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _continuation(
     futility: float | None,
     efficacy: float,
@@ -255,6 +263,7 @@ def _continuation(
     return [(-up, -low), (low, up)] if up > low else []
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _advance(
     prev: _Density,
     intervals: list[tuple[float, float]],
@@ -302,6 +311,8 @@ def _advance(
     return pts, wts, dens
 
 
+@_equation("EQ-MEAS-PLAN-012")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def _solve_efficacy(
     prev: _Density, t: float, dt: float, increment: float, sides: int
 ) -> float:
@@ -346,6 +357,8 @@ def _solve_efficacy(
     return 0.5 * (low + high)
 
 
+@_equation("EQ-MEAS-PLAN-012")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def _solve_futility(
     prev: _Density,
     efficacy: float,
@@ -402,6 +415,8 @@ def _solve_futility(
     return 0.5 * (low + high), False
 
 
+@_equation("EQ-MEAS-PLAN-008")
+@_equation("EQ-MEAS-PLAN-012")
 def _efficacy_without_futility(
     t: tuple[float, ...], alpha_cum: list[float], sides: int, panels: int
 ) -> list[float]:
@@ -461,6 +476,8 @@ class _Solution:
     notes: list[str]
 
 
+@_equation("EQ-MEAS-PLAN-012")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def _solve_design(
     t: tuple[float, ...],
     alpha_cum: list[float],
@@ -577,6 +594,7 @@ class OperatingCharacteristics:
     expected_information_fraction: float
     total_probability: float
 
+    @_equation("EQ-MEAS-PLAN-012")
     def expected_sample_size(self, maximum_sample_size: float) -> float:
         """Return the expected sample size for a given maximum.
 
@@ -599,6 +617,7 @@ class OperatingCharacteristics:
         return n * self.expected_information_fraction
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _characteristics(
     efficacy: Sequence[float],
     futility: Sequence[float | None],
@@ -653,6 +672,7 @@ def _characteristics(
     )
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _check_sides(sides: int) -> int:
     """Validate the number of sides of the efficacy region.
 
@@ -674,6 +694,7 @@ def _check_sides(sides: int) -> int:
     return sides
 
 
+@_equation("EQ-MEAS-PLAN-012")
 def _fractions(values: Sequence[float]) -> tuple[float, ...]:
     """Validate increasing information fractions in ``(0, 1]``.
 
@@ -696,6 +717,8 @@ def _fractions(values: Sequence[float]) -> tuple[float, ...]:
     return t
 
 
+@_equation("EQ-MEAS-PLAN-005")
+@_equation("EQ-MEAS-PLAN-012")
 def group_sequential_operating_characteristics(
     efficacy_boundaries: Sequence[float],
     information_fractions: Sequence[float],
@@ -822,6 +845,8 @@ class FutilityDesign:
     warnings: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-PLAN-008")
+@_equation("EQ-MEAS-PLAN-012")
 def _spending(
     spec: str | Callable[[float], float], level: float, label: str
 ) -> Callable[[float], float]:
@@ -873,6 +898,8 @@ def _spending(
     )
 
 
+@_equation("EQ-MEAS-PLAN-012")
+@_source("REF-LAN-DEMETS-1983", where=None, relation="background")
 def futility_boundaries(
     information_fractions: Sequence[float],
     *,
@@ -1032,6 +1059,8 @@ def futility_boundaries(
 # ------------------------------------------------- confidence sequences
 
 
+@_equation("EQ-MEAS-PLAN-013")
+@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
 def normal_mixture_radius(
     n: int, sigma: float, alpha: float, prior_count: float
 ) -> float:
@@ -1072,6 +1101,7 @@ def normal_mixture_radius(
     )
 
 
+@_equation("EQ-MEAS-PLAN-013")
 def tune_prior_count(target_n: float, alpha: float) -> float:
     """Return the mixing count that minimizes the half-width at ``target_n``.
 
@@ -1147,6 +1177,8 @@ class ConfidenceSequence:
     intersect: bool
 
 
+@_equation("EQ-MEAS-PLAN-013")
+@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
 def normal_mixture_confidence_sequence(
     observations: Sequence[float],
     sigma: float,
@@ -1230,6 +1262,8 @@ def normal_mixture_confidence_sequence(
     )
 
 
+@_equation("EQ-MEAS-PLAN-005")
+@_equation("EQ-MEAS-PLAN-013")
 def confidence_sequence_horizon_miscoverage(
     horizon: int, *, alpha: float, prior_count: float, panels: int = 6
 ) -> float:
@@ -1305,6 +1339,8 @@ class ConfidenceSequenceCoverage:
     final_misses: int
 
 
+@_equation("EQ-MEAS-PLAN-010")
+@_equation("EQ-MEAS-PLAN-013")
 def simulate_confidence_sequence_coverage(
     horizon: int,
     *,
@@ -1402,6 +1438,7 @@ class DropoutPower:
     enumerated_probability: float
 
 
+@_equation("EQ-MEAS-PLAN-014")
 def _binomial_pmf(n: int, keep: float) -> list[float]:
     """Return the ``Binomial(n, keep)`` probabilities of ``0..n`` retained.
 
@@ -1433,6 +1470,7 @@ def _binomial_pmf(n: int, keep: float) -> list[float]:
     ]
 
 
+@_equation("EQ-MEAS-PLAN-014")
 def _check_rate(rate: float) -> float:
     """Validate a dropout rate in ``[0, 1)``.
 
@@ -1455,6 +1493,8 @@ def _check_rate(rate: float) -> float:
     return value
 
 
+@_equation("EQ-MEAS-PLAN-001")
+@_equation("EQ-MEAS-PLAN-014")
 def anova_power_with_dropout(
     means: Sequence[float],
     n_per_group: int,
@@ -1558,6 +1598,8 @@ def anova_power_with_dropout(
     )
 
 
+@_equation("EQ-MEAS-PLAN-009")
+@_equation("EQ-MEAS-PLAN-014")
 def cluster_power_with_dropout(
     clusters_per_arm: int,
     replicates: int,

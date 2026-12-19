@@ -42,6 +42,8 @@ import math
 from collections.abc import Callable
 from numbers import Real
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.quadrature.result import (
     ROUNDOFF_FACTOR,
@@ -68,6 +70,8 @@ _ROUNDING_ZONE = 1.0e-4
 NodeMap = Callable[[float], tuple[float, float, bool, float, float]]
 
 
+@_equation("EQ-NUM-DE-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
 def _rounding_shares(
     records: list[tuple[float, float, float, float]],
 ) -> float:
@@ -132,6 +136,9 @@ def _rounding_shares(
     return math.fsum(shares)
 
 
+@_equation("EQ-NUM-DE-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def _double_exponential(
     function: Callable[[float], float],
     node_map: NodeMap,
@@ -282,6 +289,7 @@ def _double_exponential(
     )
 
 
+@_source("REF-HIGHAM-2002", where=None, relation="background")
 def _check_common(
     function: Callable[[float], float],
     abs_tol: float,
@@ -317,6 +325,10 @@ def _check_common(
     return absolute_target, relative_target, max_level
 
 
+@_equation("EQ-NUM-DE-001")
+@_equation("EQ-VAL-QUAD-DE-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def tanh_sinh_interval(
     function: Callable[[float], float],
     lower: float,
@@ -408,6 +420,9 @@ def tanh_sinh_interval(
     )
 
 
+@_equation("EQ-NUM-DE-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def exp_sinh(
     function: Callable[[float], float],
     lower: float,
@@ -492,6 +507,9 @@ def exp_sinh(
     )
 
 
+@_equation("EQ-NUM-DE-001")
+@_source("REF-MORI-SUGIHARA-2001", where=None, relation="background")
+@_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
 def sinh_sinh(
     function: Callable[[float], float],
     *,

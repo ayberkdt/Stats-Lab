@@ -56,12 +56,19 @@ from itertools import islice, repeat
 from operator import add, mul, sub, truediv
 from typing import Protocol, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import Matrix, Vector
 
 _DEFAULT_MATERIALIZE_LIMIT = 1_000_000
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(
     values: Sequence[float], size: int, name: str, *, allow_text: bool = True
 ) -> Vector:
@@ -131,6 +138,11 @@ def _vector(
     return vector
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _reject_text_container(values: object, name: str) -> None:
     """Refuse a whole ``str``, ``bytes`` or ``bytearray`` given as numbers.
 
@@ -150,6 +162,11 @@ def _reject_text_container(values: object, name: str) -> None:
         raise TypeError(f"{name} must be a sequence of real numbers")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_dimension(value: object, name: str, *, allow_zero: bool = False) -> int:
     """Validate an operator dimension.
 
@@ -191,6 +208,7 @@ class LinearOperator(Protocol):
     """
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def shape(self) -> tuple[int, int]:
         """Return ``(m, n)``.
 
@@ -200,6 +218,7 @@ class LinearOperator(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-OP-001")
     def matvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A x`` for ``x`` of length ``n``.
 
@@ -209,6 +228,7 @@ class LinearOperator(Protocol):
         """
         ...
 
+    @_equation("EQ-LINALG-OP-001")
     def rmatvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A'y`` for ``y`` of length ``m``.
 
@@ -236,6 +256,11 @@ class OperatorBase:
 
     __slots__ = ("_shape", "name")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, rows: int, columns: int, *, name: str) -> None:
         """Store the validated shape.
 
@@ -260,6 +285,7 @@ class OperatorBase:
         self.name = name
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def shape(self) -> tuple[int, int]:
         """Return ``(m, n)``.
 
@@ -269,6 +295,7 @@ class OperatorBase:
         """
         return self._shape
 
+    @_equation("EQ-LINALG-OP-001")
     def matvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A x``.
 
@@ -291,6 +318,7 @@ class OperatorBase:
         checked = _vector(vector, columns, f"{self.name} input")
         return _vector(self._forward(checked), rows, f"{self.name} output")
 
+    @_equation("EQ-LINALG-OP-001")
     def rmatvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A'y``.
 
@@ -315,6 +343,7 @@ class OperatorBase:
             self._transpose(checked), columns, f"{self.name} transpose output"
         )
 
+    @_equation("EQ-LINALG-OP-001")
     def transpose(self) -> TransposedOperator:
         """Return the operator ``A'`` (swapping ``matvec`` and ``rmatvec``).
 
@@ -327,6 +356,7 @@ class OperatorBase:
         """
         return TransposedOperator(self)
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Apply ``A`` to a validated vector (implemented by subclasses).
 
@@ -339,6 +369,7 @@ class OperatorBase:
         """
         raise NotImplementedError
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Apply ``A'`` to a validated vector (implemented by subclasses).
 
@@ -351,6 +382,13 @@ class OperatorBase:
         """
         raise NotImplementedError
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a short description with the shape.
 
@@ -361,6 +399,7 @@ class OperatorBase:
         return f"{type(self).__name__}({self.name!r}, shape={self._shape})"
 
 
+@_equation("EQ-LINALG-OP-001")
 def _apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Apply any :class:`LinearOperator`, validating a foreign result.
 
@@ -380,6 +419,7 @@ def _apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     return _vector(operator.matvec(vector), operator.shape[0], "operator output")
 
 
+@_equation("EQ-LINALG-OP-001")
 def _apply_transpose(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Apply the transpose of any :class:`LinearOperator`, validating the result.
 
@@ -401,6 +441,7 @@ def _apply_transpose(operator: LinearOperator, vector: Sequence[float]) -> Vecto
     )
 
 
+@_equation("EQ-LINALG-OP-001")
 def require_operator(operator: object, *, name: str = "operator") -> LinearOperator:
     """Return ``operator`` after checking that it is a linear operator.
 
@@ -441,6 +482,11 @@ class DenseOperator(OperatorBase):
 
     __slots__ = ("_columns", "_rows")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self, matrix: Sequence[Sequence[float]], *, name: str = "dense"
     ) -> None:
@@ -476,6 +522,7 @@ class DenseOperator(OperatorBase):
         self._columns: Matrix = tuple(zip(*checked, strict=True))
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
     def matrix(self) -> Matrix:
         """Return the stored matrix as rows.
 
@@ -485,6 +532,7 @@ class DenseOperator(OperatorBase):
         """
         return self._rows
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``A x`` with compensated row sums.
 
@@ -496,6 +544,7 @@ class DenseOperator(OperatorBase):
         # entry (the former ``zip(strict=True)`` could not raise here).
         return tuple(math.fsum(map(mul, row, vector)) for row in self._rows)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``A'y`` with compensated column sums.
 
@@ -516,6 +565,11 @@ class IdentityOperator(OperatorBase):
 
     __slots__ = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, size: int) -> None:
         """Store ``n``.
 
@@ -529,6 +583,7 @@ class IdentityOperator(OperatorBase):
         _require_dimension(size, "size")
         super().__init__(size, size, name="identity")
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``x``.
 
@@ -538,6 +593,7 @@ class IdentityOperator(OperatorBase):
         """
         return vector
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``y``.
 
@@ -558,6 +614,11 @@ class ZeroOperator(OperatorBase):
 
     __slots__ = ()
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, rows: int, columns: int) -> None:
         """Store the shape.
 
@@ -571,6 +632,7 @@ class ZeroOperator(OperatorBase):
         """
         super().__init__(rows, columns, name="zero")
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return the zero vector of length ``m``.
 
@@ -580,6 +642,7 @@ class ZeroOperator(OperatorBase):
         """
         return (0.0,) * self._shape[0]
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return the zero vector of length ``n``.
 
@@ -600,6 +663,11 @@ class DiagonalOperator(OperatorBase):
 
     __slots__ = ("diagonal",)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, diagonal: Sequence[float], *, name: str = "diagonal") -> None:
         """Store the diagonal.
 
@@ -621,6 +689,7 @@ class DiagonalOperator(OperatorBase):
         self.diagonal = _vector(values, len(values), "diagonal", allow_text=False)
         super().__init__(len(values), len(values), name=name)
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``d * x`` elementwise.
 
@@ -630,6 +699,7 @@ class DiagonalOperator(OperatorBase):
         """
         return tuple(d * x for d, x in zip(self.diagonal, vector, strict=True))
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``d * y`` elementwise (a diagonal map is symmetric).
 
@@ -654,6 +724,11 @@ class CallbackOperator(OperatorBase):
 
     __slots__ = ("_forward_callback", "_transpose_callback")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self,
         shape: tuple[int, int],
@@ -685,6 +760,7 @@ class CallbackOperator(OperatorBase):
         self._forward_callback = matvec
         self._transpose_callback = rmatvec
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Call the forward callback.
 
@@ -694,6 +770,7 @@ class CallbackOperator(OperatorBase):
         """
         return self._forward_callback(vector)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Call the transpose callback.
 
@@ -717,6 +794,11 @@ class SelectionOperator(OperatorBase):
 
     __slots__ = ("indices",)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, size: int, indices: Sequence[int]) -> None:
         """Store the domain size and the indices.
 
@@ -743,6 +825,7 @@ class SelectionOperator(OperatorBase):
         self.indices = tuple(checked)
         super().__init__(len(checked), size, name="selection")
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``x[k]``.
 
@@ -752,6 +835,7 @@ class SelectionOperator(OperatorBase):
         """
         return tuple(vector[index] for index in self.indices)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Scatter-add ``y`` into a zero vector of length ``n``.
 
@@ -775,6 +859,11 @@ class PermutationOperator(OperatorBase):
 
     __slots__ = ("permutation",)
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, permutation: Sequence[int]) -> None:
         """Store a permutation of ``0, ..., n - 1``.
 
@@ -794,6 +883,7 @@ class PermutationOperator(OperatorBase):
         self.permutation = values
         super().__init__(len(values), len(values), name="permutation")
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``x[p]``.
 
@@ -803,6 +893,7 @@ class PermutationOperator(OperatorBase):
         """
         return tuple(vector[index] for index in self.permutation)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return the inverse permutation applied to ``y``.
 
@@ -837,6 +928,11 @@ class FirstDifferenceOperator(OperatorBase):
 
     __slots__ = ("boundary", "spacing")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self, size: int, *, spacing: float = 1.0, boundary: str = "none"
     ) -> None:
@@ -867,6 +963,7 @@ class FirstDifferenceOperator(OperatorBase):
         rows = {"none": size - 1, "periodic": size, "dirichlet": size + 1}[boundary]
         super().__init__(rows, size, name=f"first difference ({boundary})")
 
+    @_equation("EQ-LINALG-OP-003")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Apply the difference stencil.
 
@@ -885,6 +982,7 @@ class FirstDifferenceOperator(OperatorBase):
         padded = (0.0, *vector, 0.0)
         return tuple([(b - a) / h for a, b in zip(padded, padded[1:], strict=False)])
 
+    @_equation("EQ-LINALG-OP-003")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Apply the transposed stencil (a negative backward difference).
 
@@ -925,6 +1023,11 @@ class GridGradientOperator(OperatorBase):
 
     __slots__ = ("columns_count", "rows_count", "spacing")
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self, rows: int, columns: int, *, spacing: tuple[float, float] = (1.0, 1.0)
     ) -> None:
@@ -953,6 +1056,7 @@ class GridGradientOperator(OperatorBase):
         size = rows * columns
         super().__init__(2 * size, size, name="grid gradient")
 
+    @_equation("EQ-LINALG-OP-003")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``(D_x u, D_y u)``.
 
@@ -977,6 +1081,7 @@ class GridGradientOperator(OperatorBase):
         dy[: size - c] = map(truediv, map(sub, vector[c:size], vector), repeat(hy))
         return dx + dy
 
+    @_equation("EQ-LINALG-OP-003")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``D_x' p + D_y' q`` (minus the discrete divergence).
 
@@ -1014,6 +1119,7 @@ _MAX_FUSED_TAPS = 24
 
 
 @cache
+@_equation("EQ-LINALG-OP-004")
 def _fused_forward(taps: int) -> Callable[..., Callable[..., list[float]]]:
     """Return a builder of a one-pass ``fsum`` row kernel for ``taps`` taps.
 
@@ -1051,6 +1157,7 @@ def _fused_forward(taps: int) -> Callable[..., Callable[..., list[float]]]:
 
 
 @cache
+@_equation("EQ-LINALG-OP-004")
 def _fused_scatter(taps: int) -> Callable[..., Callable[..., list[float]]]:
     """Return a builder of a one-pass scatter-add kernel for ``taps`` taps.
 
@@ -1120,6 +1227,11 @@ class Convolution1DOperator(OperatorBase):
         "_taps",
     )
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(
         self, kernel: Sequence[float], size: int, *, boundary: str = "zero"
     ) -> None:
@@ -1164,6 +1276,7 @@ class Convolution1DOperator(OperatorBase):
         self._find_block(size)
         super().__init__(size, size, name=f"convolution ({boundary})")
 
+    @_equation("EQ-LINALG-OP-004")
     def _find_block(self, size: int) -> None:
         """Locate the run of rows that all apply the same shifted stencil.
 
@@ -1231,6 +1344,7 @@ class Convolution1DOperator(OperatorBase):
                     edges.append((first, last, first - d, w))
         self._edge_passes = tuple(edges)
 
+    @_equation("EQ-LINALG-OP-004")
     def _map(self, index: int, size: int) -> int | None:
         """Map a possibly out-of-range index by the boundary rule.
 
@@ -1248,6 +1362,7 @@ class Convolution1DOperator(OperatorBase):
         folded = index % period
         return folded if folded < size else period - 1 - folded
 
+    @_equation("EQ-LINALG-OP-004")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``K x``.
 
@@ -1287,6 +1402,7 @@ class Convolution1DOperator(OperatorBase):
         )
         return tuple(head)
 
+    @_equation("EQ-LINALG-OP-004")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``K'y`` by scatter-adding through the index map.
 
@@ -1333,6 +1449,7 @@ class TransposedOperator(OperatorBase):
 
     __slots__ = ("base",)
 
+    @_equation("EQ-LINALG-OP-001")
     def __init__(self, base: LinearOperator) -> None:
         """Wrap ``base``.
 
@@ -1349,6 +1466,7 @@ class TransposedOperator(OperatorBase):
             columns, rows, name=f"transpose of {getattr(base, 'name', 'operator')}"
         )
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``A'x``.
 
@@ -1358,6 +1476,7 @@ class TransposedOperator(OperatorBase):
         """
         return _apply_transpose(self.base, vector)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``A y``.
 
@@ -1378,6 +1497,7 @@ class ScaledOperator(OperatorBase):
 
     __slots__ = ("base", "factor")
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, base: LinearOperator, factor: float) -> None:
         """Store ``A`` and ``c``.
 
@@ -1393,6 +1513,7 @@ class ScaledOperator(OperatorBase):
         self.factor = _real(factor, "factor")
         super().__init__(*self.base.shape, name=f"{self.factor} * operator")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``c A x``.
 
@@ -1402,6 +1523,7 @@ class ScaledOperator(OperatorBase):
         """
         return tuple(self.factor * value for value in _apply(self.base, vector))
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``c A'y``.
 
@@ -1424,6 +1546,7 @@ class SumOperator(OperatorBase):
 
     __slots__ = ("terms",)
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, terms: Sequence[LinearOperator]) -> None:
         """Store the terms.
 
@@ -1446,6 +1569,7 @@ class SumOperator(OperatorBase):
         self.terms = checked
         super().__init__(*shape, name="sum")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``sum_k A_k x`` with compensated sums.
 
@@ -1456,6 +1580,7 @@ class SumOperator(OperatorBase):
         parts = [_apply(term, vector) for term in self.terms]
         return tuple(math.fsum(values) for values in zip(*parts, strict=True))
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``sum_k A_k'y`` with compensated sums.
 
@@ -1477,6 +1602,7 @@ class ComposedOperator(OperatorBase):
 
     __slots__ = ("factors",)
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, factors: Sequence[LinearOperator]) -> None:
         """Store the factors from left to right.
 
@@ -1501,6 +1627,7 @@ class ComposedOperator(OperatorBase):
         self.factors = checked
         super().__init__(checked[0].shape[0], checked[-1].shape[1], name="product")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Apply the factors right to left.
 
@@ -1513,6 +1640,7 @@ class ComposedOperator(OperatorBase):
             result = _apply(factor, result)
         return result
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Apply the transposed factors left to right.
 
@@ -1539,6 +1667,7 @@ class VStackOperator(OperatorBase):
 
     __slots__ = ("blocks", "offsets")
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, blocks: Sequence[LinearOperator]) -> None:
         """Store the blocks.
 
@@ -1565,6 +1694,7 @@ class VStackOperator(OperatorBase):
         self.offsets = tuple(offsets)
         super().__init__(offsets[-1], columns, name="vertical stack")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Concatenate ``A_k x``.
 
@@ -1577,6 +1707,7 @@ class VStackOperator(OperatorBase):
             result.extend(_apply(block, vector))
         return result
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Return ``sum_k A_k' y_k``.
 
@@ -1603,6 +1734,7 @@ class HStackOperator(OperatorBase):
 
     __slots__ = ("blocks", "offsets")
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, blocks: Sequence[LinearOperator]) -> None:
         """Store the blocks.
 
@@ -1629,6 +1761,7 @@ class HStackOperator(OperatorBase):
         self.offsets = tuple(offsets)
         super().__init__(rows, offsets[-1], name="horizontal stack")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return ``sum_k A_k x_k``.
 
@@ -1644,6 +1777,7 @@ class HStackOperator(OperatorBase):
         ]
         return tuple(math.fsum(values) for values in zip(*parts, strict=True))
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Concatenate ``A_k'y``.
 
@@ -1667,6 +1801,7 @@ class BlockDiagonalOperator(OperatorBase):
 
     __slots__ = ("blocks", "column_offsets", "row_offsets")
 
+    @_equation("EQ-LINALG-OP-002")
     def __init__(self, blocks: Sequence[LinearOperator]) -> None:
         """Store the diagonal blocks.
 
@@ -1692,6 +1827,7 @@ class BlockDiagonalOperator(OperatorBase):
         self.column_offsets = tuple(columns)
         super().__init__(rows[-1], columns[-1], name="block diagonal")
 
+    @_equation("EQ-LINALG-OP-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Concatenate ``A_k x_k``.
 
@@ -1706,6 +1842,7 @@ class BlockDiagonalOperator(OperatorBase):
             result.extend(_apply(block, vector[start:stop]))
         return result
 
+    @_equation("EQ-LINALG-OP-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Concatenate ``A_k'y_k``.
 
@@ -1753,6 +1890,7 @@ class CountingOperator(OperatorBase):
 
     __slots__ = ("base", "_forward_calls", "_transpose_calls")
 
+    @_equation("EQ-LINALG-OP-001")
     def __init__(self, base: LinearOperator) -> None:
         """Wrap ``base`` with zero counts.
 
@@ -1771,6 +1909,11 @@ class CountingOperator(OperatorBase):
         )
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def counts(self) -> OperatorCounts:
         """Return the current counts.
 
@@ -1780,6 +1923,7 @@ class CountingOperator(OperatorBase):
         """
         return OperatorCounts(self._forward_calls, self._transpose_calls)
 
+    @_equation("EQ-LINALG-OP-001")
     def _plain(self, name: str) -> OperatorBase | None:
         """Return the base when it validates exactly as :class:`OperatorBase`.
 
@@ -1803,6 +1947,7 @@ class CountingOperator(OperatorBase):
             return None
         return base
 
+    @_equation("EQ-LINALG-OP-001")
     def matvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A x`` and count the call.
 
@@ -1831,6 +1976,7 @@ class CountingOperator(OperatorBase):
         # this wrapper would re-check the base's validated output.
         return _vector(base._forward(checked), rows, f"{base.name} output")
 
+    @_equation("EQ-LINALG-OP-001")
     def rmatvec(self, vector: Sequence[float]) -> Vector:
         """Return ``A'y`` and count the call.
 
@@ -1859,6 +2005,7 @@ class CountingOperator(OperatorBase):
             base._transpose(checked), columns, f"{base.name} transpose output"
         )
 
+    @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Count and apply ``A``.
 
@@ -1869,6 +2016,7 @@ class CountingOperator(OperatorBase):
         self._forward_calls += 1
         return _apply(self.base, vector)
 
+    @_equation("EQ-LINALG-OP-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Count and apply ``A'``.
 
@@ -1880,6 +2028,7 @@ class CountingOperator(OperatorBase):
         return _apply_transpose(self.base, vector)
 
 
+@_equation("EQ-LINALG-OP-001")
 def materialize(
     operator: LinearOperator, *, max_entries: int = _DEFAULT_MATERIALIZE_LIMIT
 ) -> Matrix:
@@ -1943,6 +2092,8 @@ class AdjointTestResult:
     tolerance: float
 
 
+@_equation("EQ-LINALG-OP-001")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
 def adjoint_test(
     operator: LinearOperator,
     x: Sequence[float],
@@ -1992,6 +2143,7 @@ class SymmetricPositiveDefinite(Protocol):
     """
 
     @property
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def dimension(self) -> int:
         """Return the dimension of ``M``.
 
@@ -2001,6 +2153,7 @@ class SymmetricPositiveDefinite(Protocol):
         """
         ...
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``M v``.
 
@@ -2010,6 +2163,7 @@ class SymmetricPositiveDefinite(Protocol):
         """
         ...
 
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``M^-1 v``.
 
@@ -2020,6 +2174,8 @@ class SymmetricPositiveDefinite(Protocol):
         ...
 
 
+@_equation("EQ-LINALG-OP-005")
+@_source("REF-STUART-2010", where="Section 2", relation="background")
 def weighted_adjoint(
     operator: LinearOperator,
     *,
@@ -2076,6 +2232,7 @@ def weighted_adjoint(
     return CallbackOperator((columns, rows), forward, backward, name="weighted adjoint")
 
 
+@_equation("EQ-LINALG-OP-001")
 def apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Return ``A x`` for any :class:`LinearOperator`, validating the result.
 
@@ -2093,6 +2250,7 @@ def apply(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     return _apply(require_operator(operator), vector)
 
 
+@_equation("EQ-LINALG-OP-001")
 def apply_transpose(operator: LinearOperator, vector: Sequence[float]) -> Vector:
     """Return ``A'y`` for any :class:`LinearOperator`, validating the result.
 

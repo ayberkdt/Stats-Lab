@@ -26,6 +26,8 @@ import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
     require_finite_real,
@@ -84,6 +86,8 @@ class AdditiveTerm:
     smoothing: float
     edf: float
 
+    @_equation("EQ-GAM-001")
+    @_equation("EQ-SMOOTH-001")
     def evaluate(self, points: Iterable[float]) -> Vector:
         """Return ``f_j`` at points inside the knot domain.
 
@@ -104,6 +108,9 @@ class AdditiveTerm:
             bspline_design_matrix(points, self.knots, self.degree), self.coefficients
         )
 
+    @_equation("EQ-SMOOTH-006")
+    @_source("REF-NYCHKA-1988", where=None, relation="background")
+    @_source("REF-WOOD-2017", where="Chapter 6", relation="background")
     def band(self, points: Iterable[float], level: float = 0.95) -> SmoothBand:
         """Return the pointwise Bayesian band of the centred term.
 
@@ -161,6 +168,7 @@ class AdditiveModelFit:
     residuals: Vector
     iterations: int
 
+    @_equation("EQ-GAM-001")
     def term(self, name: str) -> AdditiveTerm:
         """Return the term of one predictor.
 
@@ -176,6 +184,8 @@ class AdditiveModelFit:
                 return item
         raise KeyError(name)
 
+    @_equation("EQ-GAM-001")
+    @_source("REF-HASTIE-TIBSHIRANI-1990", where=None, relation="background")
     def predict(self, data: Mapping[str, Iterable[float]]) -> Vector:
         """Return ``alpha + sum_j f_j(x_j)`` for new rows.
 
@@ -241,6 +251,11 @@ class _TermBasis:
     rank: int
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _columns(
     data: Mapping[str, Iterable[float]],
     y: Iterable[float],
@@ -270,6 +285,9 @@ def _columns(
     return columns, ys, ws
 
 
+@_equation("EQ-GAM-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.1", relation="background")
+@_source("REF-WOOD-2017", where="Chapter 4", relation="background")
 def _sum_to_zero_basis(design: Matrix) -> Matrix:
     """Return ``Z`` (``k x (k-1)``) with orthonormal columns orthogonal to ``1'B``.
 
@@ -294,6 +312,9 @@ def _sum_to_zero_basis(design: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-GAM-001")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_source("REF-WOOD-2017", where="Chapter 4", relation="background")
 def _bases(
     columns: Mapping[str, Vector],
     segments: int | Mapping[str, int],
@@ -347,6 +368,8 @@ def _bases(
     return bases
 
 
+@_equation("EQ-GAM-001")
+@_source("REF-WOOD-2017", where="Chapter 4", relation="background")
 def _joint_problem(
     bases: Sequence[_TermBasis], ys: Vector, ws: Vector
 ) -> PenalizedProblem:
@@ -382,6 +405,10 @@ def _joint_problem(
     )
 
 
+@_equation("EQ-GAM-001")
+@_equation("EQ-SMOOTH-003")
+@_equation("EQ-SMOOTH-006")
+@_source("REF-WOOD-2017", where="Chapter 6", relation="background")
 def _assemble(
     bases: Sequence[_TermBasis],
     problem: PenalizedProblem,
@@ -475,6 +502,7 @@ def _assemble(
     )
 
 
+@_equation("EQ-SMOOTH-002")
 def _smoothing_list(
     names: Sequence[str], smoothing: float | Mapping[str, float | None] | None
 ) -> list[float | None]:
@@ -502,6 +530,15 @@ def _smoothing_list(
     return [value] * len(names)
 
 
+@_equation("EQ-GAM-001")
+@_equation("EQ-SMOOTH-002")
+@_equation("EQ-SMOOTH-003")
+@_equation("EQ-SMOOTH-004")
+@_equation("EQ-SMOOTH-005")
+@_equation("EQ-SMOOTH-006")
+@_source("REF-EILERS-MARX-1996", where=None, relation="background")
+@_source("REF-WOOD-2011", where=None, relation="background")
+@_source("REF-WOOD-2017", where="Chapters 4 and 6", relation="background")
 def fit_additive_model(
     data: Mapping[str, Iterable[float]],
     y: Iterable[float],
@@ -562,6 +599,10 @@ def fit_additive_model(
     return _assemble(bases, problem, lambdas, label, value, p, int(penalty_order), 0)
 
 
+@_equation("EQ-GAM-001")
+@_equation("EQ-GAM-002")
+@_source("REF-BUJA-HASTIE-TIBSHIRANI-1989", where=None, relation="background")
+@_source("REF-HASTIE-TIBSHIRANI-1990", where=None, relation="background")
 def backfit_additive_model(
     data: Mapping[str, Iterable[float]],
     y: Iterable[float],
@@ -697,6 +738,13 @@ def backfit_additive_model(
     )
 
 
+@_equation("EQ-GAM-003")
+@_source("REF-FRIEDMAN-2001", where=None, relation="background")
+@_source(
+    "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
+    where="Section 10.13",
+    relation="background",
+)
 def partial_dependence(
     predict: Callable[[Mapping[str, Sequence[float]]], Sequence[float]],
     data: Mapping[str, Iterable[float]],

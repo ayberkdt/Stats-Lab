@@ -52,6 +52,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -121,6 +123,11 @@ class NonlinearBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real_positive(value: object, name: str) -> float:
     """Validate a finite positive real number.
 
@@ -136,6 +143,8 @@ def _real_positive(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-INV-BENCH2-006")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def _exponential_prior(
     points: Sequence[float], variance: float, length_scale: float
 ) -> DenseCovariance:
@@ -158,6 +167,7 @@ def _exponential_prior(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-001")
 def _correlate_line(
     line: Sequence[float], kernel: Sequence[float], *, transpose: bool
 ) -> list[float]:
@@ -208,6 +218,7 @@ class GaussianBlur2DOperator(OperatorBase):
 
     __slots__ = ("_col_kernel", "_row_kernel", "cols", "rows", "width")
 
+    @_equation("EQ-INV-BENCH2-001")
     def __init__(self, rows: int, cols: int, *, width: float = 0.05) -> None:
         """Build the operator.
 
@@ -236,6 +247,7 @@ class GaussianBlur2DOperator(OperatorBase):
         super().__init__(m * n, m * n, name="2D Gaussian blur")
 
     @property
+    @_equation("EQ-INV-BENCH2-001")
     def kernel_half_widths(self) -> tuple[int, int]:
         """Return the kernel half-widths ``(rows direction, columns direction)``.
 
@@ -250,6 +262,7 @@ class GaussianBlur2DOperator(OperatorBase):
         """
         return (len(self._row_kernel) - 1) // 2, (len(self._col_kernel) - 1) // 2
 
+    @_equation("EQ-INV-BENCH2-001")
     def _apply(self, vector: Vector, *, transpose: bool) -> list[float]:
         """Apply the two separable passes.
 
@@ -273,6 +286,7 @@ class GaussianBlur2DOperator(OperatorBase):
                 out[i * n + j] = column[i]
         return out
 
+    @_equation("EQ-INV-BENCH2-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Apply ``A`` (blur along rows, then columns).
 
@@ -282,6 +296,7 @@ class GaussianBlur2DOperator(OperatorBase):
         """
         return self._apply(vector, transpose=False)
 
+    @_equation("EQ-INV-BENCH2-001")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Apply ``A'`` (reversed kernels).
 
@@ -292,6 +307,7 @@ class GaussianBlur2DOperator(OperatorBase):
         return self._apply(vector, transpose=True)
 
 
+@_equation("EQ-INV-BENCH2-001")
 def _phantom_value(y: float, x: float) -> float:
     """Return the analytic phantom at ``(y, x)`` in the unit square.
 
@@ -312,6 +328,7 @@ def _phantom_value(y: float, x: float) -> float:
     return 0.0
 
 
+@_equation("EQ-INV-BENCH2-001")
 def _phantom_image(rows: int, cols: int) -> list[float]:
     """Sample the phantom at the pixel centres (row-major).
 
@@ -326,6 +343,7 @@ def _phantom_image(rows: int, cols: int) -> list[float]:
     ]
 
 
+@_equation("EQ-INV-BENCH2-001")
 def _block_average(
     fine: Sequence[float], rows: int, cols: int, factor: int
 ) -> tuple[float, ...]:
@@ -348,6 +366,19 @@ def _block_average(
     return tuple(out)
 
 
+@_equation("EQ-INV-BENCH2-001")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where="Chapter 4, entry blur",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives a Gaussian point-spread synthetic deblurring model. The manual's "
+        "test image and Toeplitz construction differ from the benchmark "
+        "realization."
+    ),
+)
 def image_deblur_benchmark(
     rows: int = 16,
     cols: int = 16,
@@ -427,6 +458,8 @@ def image_deblur_benchmark(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-002")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
 def ray_pixel_intersections(
     size: int, angle: float, offset: float
 ) -> tuple[tuple[int, float], ...]:
@@ -502,6 +535,8 @@ def ray_pixel_intersections(
     return tuple(segments)
 
 
+@_equation("EQ-INV-BENCH2-002")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
 def parallel_beam_rays(
     size: int,
     angles: int | Sequence[float],
@@ -577,6 +612,7 @@ class RayTransformOperator(OperatorBase):
 
     __slots__ = ("_segments", "rays", "size")
 
+    @_equation("EQ-INV-BENCH2-002")
     def __init__(self, size: int, rays: Sequence[tuple[float, float]]) -> None:
         """Trace every ray once and store the sparse rows.
 
@@ -610,6 +646,7 @@ class RayTransformOperator(OperatorBase):
         super().__init__(len(checked), n * n, name="ray transform")
 
     @property
+    @_equation("EQ-INV-BENCH2-002")
     def segments(self) -> tuple[tuple[tuple[int, float], ...], ...]:
         """Return the sparse rows: ``(pixel, length)`` pairs per ray.
 
@@ -622,6 +659,7 @@ class RayTransformOperator(OperatorBase):
         """
         return self._segments
 
+    @_equation("EQ-INV-BENCH2-002")
     def _forward(self, vector: Vector) -> Sequence[float]:
         """Return the line integrals of the pixel values.
 
@@ -634,6 +672,7 @@ class RayTransformOperator(OperatorBase):
             for row in self._segments
         ]
 
+    @_equation("EQ-INV-BENCH2-002")
     def _transpose(self, vector: Vector) -> Sequence[float]:
         """Scatter-add the same lengths (back-projection).
 
@@ -652,6 +691,7 @@ class RayTransformOperator(OperatorBase):
 _DISCS = ((0.35, 0.40, 0.20, 1.0), (0.65, 0.65, 0.15, 0.5), (0.70, 0.30, 0.08, 0.8))
 
 
+@_equation("EQ-INV-BENCH2-003")
 def _disc_phantom(size: int, subsamples: int = 4) -> tuple[float, ...]:
     """Return the pixel averages of the additive disc phantom (row-major).
 
@@ -676,6 +716,7 @@ def _disc_phantom(size: int, subsamples: int = 4) -> tuple[float, ...]:
     return tuple(values)
 
 
+@_equation("EQ-INV-BENCH2-003")
 def _analytic_line_integral(size: int, angle: float, offset: float) -> float:
     """Return the exact line integral of the disc phantom along one ray.
 
@@ -699,6 +740,19 @@ def _analytic_line_integral(size: int, angle: float, offset: float) -> float:
     return total
 
 
+@_equation("EQ-INV-BENCH2-002")
+@_equation("EQ-INV-BENCH2-003")
+@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-HANSEN-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No matching masked parallel-beam ray-pixel operator or synthetic "
+        "tomography benchmark was located in the manual."
+    ),
+)
 def masked_tomography_benchmark(
     size: int = 12,
     angles: int | Sequence[float] = 12,
@@ -785,6 +839,9 @@ def masked_tomography_benchmark(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-004")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-SEBER-WILD-2003", where=None, relation="background")
 def exponential_decay_benchmark(
     times: Sequence[float] | None = None,
     amplitude: float = 2.0,
@@ -916,6 +973,8 @@ def exponential_decay_benchmark(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-005")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def squared_map_benchmark(
     dimension: int = 2,
     *,
@@ -1034,6 +1093,7 @@ def squared_map_benchmark(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-006")
 def _log_conductivity(s: float) -> float:
     """Return the smooth true log-conductivity ``0.5 sin(2 pi s) + 0.3 s``.
 
@@ -1044,6 +1104,7 @@ def _log_conductivity(s: float) -> float:
     return 0.5 * math.sin(2.0 * math.pi * s) + 0.3 * s
 
 
+@_equation("EQ-INV-BENCH2-006")
 def _elliptic_source(s: float) -> float:
     """Return the smooth positive source ``1 + s``.
 
@@ -1054,6 +1115,9 @@ def _elliptic_source(s: float) -> float:
     return 1.0 + s
 
 
+@_equation("EQ-INV-BENCH2-006")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source("REF-STUART-2010", where=None, relation="background")
 def elliptic_benchmark(
     cells: int = 16,
     sensors: int | Sequence[float] = 8,
@@ -1141,6 +1205,7 @@ def elliptic_benchmark(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-BENCH2-007")
 def _initial_profile(s: float) -> float:
     """Return the smooth initial temperature ``exp(-60 (s-0.4)^2) + 0.5 s (1-s)``.
 
@@ -1151,6 +1216,19 @@ def _initial_profile(s: float) -> float:
     return math.exp(-60.0 * (s - 0.4) ** 2) + 0.5 * s * (1.0 - s)
 
 
+@_equation("EQ-INV-BENCH2-007")
+@_source(
+    "REF-HANSEN-2008",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The manual's heat example is a Volterra inverse heat equation with an "
+        "interior observation. It does not establish this final-time "
+        "initial-condition benchmark."
+    ),
+)
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def heat_initial_condition_benchmark(
     cells: int = 24,
     *,

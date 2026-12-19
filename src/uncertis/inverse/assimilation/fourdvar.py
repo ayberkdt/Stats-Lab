@@ -51,6 +51,8 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
 from uncertis.core._dense import symmetric_part as _symmetric
@@ -137,6 +139,9 @@ class FourDimensionalVariationalResult:
     message: str
 
 
+@_equation("EQ-LINALG-001")
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Sections 3.1 and 4.2", relation="background")
 def _inverse_cholesky(matrix: Matrix, name: str) -> Matrix:
     """Return ``L^-1`` (lower triangular) for ``C = L L'``.
 
@@ -163,6 +168,8 @@ def _inverse_cholesky(matrix: Matrix, name: str) -> Matrix:
     )
 
 
+@_equation("EQ-LINALG-002")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _whiten(inverse_factor: Matrix, vector: Sequence[Any]) -> tuple[Any, ...]:
     """Return ``L^-1 v`` for a lower-triangular ``L^-1``; ``v`` may hold variables.
 
@@ -176,6 +183,7 @@ def _whiten(inverse_factor: Matrix, vector: Sequence[Any]) -> tuple[Any, ...]:
     )
 
 
+@_equation("EQ-DA-4DVAR-001")
 def _half_square(vector: Sequence[Any]) -> Any:
     """Return ``1/2 ||v||^2``.
 
@@ -186,6 +194,8 @@ def _half_square(vector: Sequence[Any]) -> Any:
     return 0.5 * admath.fsum(tuple(value * value for value in vector))
 
 
+@_equation("EQ-LINALG-002")
+@_equation("EQ-LINALG-003")
 def _precision_apply(inverse_factor: Matrix, vector: Vector) -> Vector:
     """Return ``C^-1 v = L^-T (L^-1 v)`` for floats.
 
@@ -201,6 +211,7 @@ def _precision_apply(inverse_factor: Matrix, vector: Vector) -> Vector:
     )
 
 
+@_equation("EQ-DA-4DVAR-001")
 def _difference(left: Sequence[Any], right: Sequence[Any]) -> tuple[Any, ...]:
     """Return ``left - right`` entrywise.
 
@@ -211,6 +222,8 @@ def _difference(left: Sequence[Any], right: Sequence[Any]) -> tuple[Any, ...]:
     return tuple(a - b for a, b in zip(left, right, strict=True))
 
 
+@_equation("EQ-AD-REVERSE-001")
+@_equation("EQ-OPT-FD-001")
 def _method(value: str, name: str) -> str:
     """Validate a derivative mode.
 
@@ -228,6 +241,7 @@ def _method(value: str, name: str) -> str:
     return value
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def _not_differentiable(error: AutodiffUnsupportedError) -> AutodiffUnsupportedError:
     """Return the error raised when reverse mode cannot pass a model function.
 
@@ -282,6 +296,8 @@ class FourDimensionalVariationalCost:
         "window",
     )
 
+    @_equation("EQ-DA-4DVAR-001")
+    @_equation("EQ-DA-4DVAR-004")
     def __init__(
         self,
         background: Vector,
@@ -328,6 +344,7 @@ class FourDimensionalVariationalCost:
         )
 
     # ------------------------------------------------------------------ maps
+    @_equation("EQ-DA-4DVAR-001")
     def _step(self, state: Sequence[Any]) -> tuple[Any, ...]:
         """Apply ``M`` once with a length check.
 
@@ -340,6 +357,7 @@ class FourDimensionalVariationalCost:
             raise ValueError("transition must return a state of the same length")
         return image
 
+    @_equation("EQ-DA-4DVAR-001")
     def _observe(self, state: Sequence[Any]) -> tuple[Any, ...]:
         """Apply ``h`` with a length check.
 
@@ -352,6 +370,7 @@ class FourDimensionalVariationalCost:
             raise ValueError("h(x) length must equal the observation length")
         return image
 
+    @_equation("EQ-DA-4DVAR-002")
     def _h_jacobian(self, state: Vector) -> Matrix:
         """Return the user's ``dh/dx`` with a shape check.
 
@@ -367,6 +386,7 @@ class FourDimensionalVariationalCost:
             raise ValueError("observation Jacobian has the wrong shape")
         return matrix
 
+    @_equation("EQ-DA-4DVAR-001")
     def _propagate(self, initial: Sequence[Any]) -> list[tuple[Any, ...]]:
         """Return ``x_0..x_K`` with ``x_k = M(x_(k-1))``.
 
@@ -379,6 +399,7 @@ class FourDimensionalVariationalCost:
             states.append(self._step(states[-1]))
         return states
 
+    @_equation("EQ-DA-4DVAR-004")
     def _split(self, control: Sequence[Any]) -> list[tuple[Any, ...]]:
         """Return the states of a control vector (one state for the strong form).
 
@@ -391,6 +412,7 @@ class FourDimensionalVariationalCost:
         n = self.state_dimension
         return [tuple(control[k * n : (k + 1) * n]) for k in range(self.window + 1)]
 
+    @_equation("EQ-DA-4DVAR-001")
     def _check(self, control: Sequence[float]) -> Vector:
         """Validate a float control vector.
 
@@ -408,6 +430,8 @@ class FourDimensionalVariationalCost:
             )
         return vector
 
+    @_equation("EQ-DA-4DVAR-001")
+    @_equation("EQ-DA-4DVAR-004")
     def _terms(
         self, control: Sequence[Any], *, observations: bool = True
     ) -> tuple[Any, Any, Any]:
@@ -453,6 +477,10 @@ class FourDimensionalVariationalCost:
         return background, model, observation
 
     # ------------------------------------------------------------ public API
+    @_equation("EQ-DA-4DVAR-001")
+    @_equation("EQ-DA-4DVAR-004")
+    @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
+    @_source("REF-TREMOLET-2006", where=None, relation="background")
     def __call__(self, control: Sequence[float]) -> float:
         """Return ``J(control)``.
 
@@ -475,6 +503,10 @@ class FourDimensionalVariationalCost:
         """
         return math.fsum(self.terms(control))
 
+    @_equation("EQ-DA-4DVAR-001")
+    @_equation("EQ-DA-4DVAR-004")
+    @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
+    @_source("REF-TREMOLET-2006", where=None, relation="background")
     def terms(self, control: Sequence[float]) -> tuple[float, float, float]:
         """Return the background, model-error, and observation terms of ``J``.
 
@@ -497,6 +529,8 @@ class FourDimensionalVariationalCost:
         background, model, observation = self._terms(self._check(control))
         return float(background), float(model), float(observation)
 
+    @_equation("EQ-DA-4DVAR-001")
+    @_equation("EQ-DA-4DVAR-004")
     def trajectory(self, control: Sequence[float]) -> tuple[Vector, ...]:
         """Return the states ``x_0..x_K`` described by a control vector.
 
@@ -519,6 +553,12 @@ class FourDimensionalVariationalCost:
             for state in self._split(self._check(control))
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-DA-4DVAR-002")
+    @_equation("EQ-OPT-FD-001")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_gradient(
         self, control: Sequence[float], *, gradient: str = "reverse"
     ) -> tuple[float, Vector]:
@@ -565,6 +605,8 @@ class FourDimensionalVariationalCost:
         except AutodiffUnsupportedError as error:
             raise _not_differentiable(error) from error
 
+    @_equation("EQ-DA-4DVAR-002")
+    @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
     def gradient(
         self, control: Sequence[float], *, gradient: str = "reverse"
     ) -> Vector:
@@ -590,6 +632,9 @@ class FourDimensionalVariationalCost:
         """
         return self.value_and_gradient(control, gradient=gradient)[1]
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-DA-4DVAR-002")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     def _jacobian_gradient(self, point: Vector) -> tuple[float, Vector]:
         """Return ``J`` and ``grad J`` with an analytic observation Jacobian.
 
@@ -642,6 +687,9 @@ class FourDimensionalVariationalCost:
             a + b for a, b in zip(partial, flat, strict=True)
         )
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-DA-4DVAR-003")
+    @_equation("EQ-OPT-FD-001")
     def _residual_jacobian(self, point: Vector, mode: str) -> tuple[Matrix, Vector]:
         """Return the whitened residual ``r`` and its Jacobian, ``J = r'r / 2``.
 
@@ -703,6 +751,7 @@ class FourDimensionalVariationalCost:
             return matrix, values
         return self._attach_observation_rows(point, matrix, values)
 
+    @_equation("EQ-DA-4DVAR-003")
     def _attach_observation_rows(
         self, point: Vector, matrix: Matrix, values: Vector
     ) -> tuple[Matrix, Vector]:
@@ -751,6 +800,8 @@ class FourDimensionalVariationalCost:
             )
         return tuple(rows), tuple(float(v) for v in residual_values)
 
+    @_equation("EQ-AD-REVERSE-001")
+    @_equation("EQ-DA-4DVAR-002")
     def _tangent_propagators(self, point: Vector, mode: str) -> tuple[Matrix, ...]:
         """Return ``T_k = d x_k / d x_0`` for ``k = 0..K`` (strong form).
 
@@ -787,6 +838,11 @@ class FourDimensionalVariationalCost:
         )
 
 
+@_equation("EQ-DA-4DVAR-001")
+@_equation("EQ-DA-4DVAR-004")
+@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
+@_source("REF-TREMOLET-2006", where=None, relation="background")
 def four_dimensional_variational_cost(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -893,6 +949,7 @@ def four_dimensional_variational_cost(
     )
 
 
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 2", relation="background")
 def _tolerance(value: float, name: str) -> float:
     """Validate a non-negative finite tolerance.
 
@@ -909,6 +966,9 @@ def _tolerance(value: float, name: str) -> float:
     return number
 
 
+@_equation("EQ-DA-4DVAR-003")
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _gauss_newton_covariances(
     cost: FourDimensionalVariationalCost, point: Vector, mode: str
 ) -> tuple[Matrix, tuple[Matrix, ...], Matrix, Vector]:
@@ -946,6 +1006,7 @@ def _gauss_newton_covariances(
     return inverse, blocks, matrix, residual
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.2", relation="background")
 def _norm(vector: Sequence[float]) -> float:
     """Return the Euclidean norm.
 
@@ -956,6 +1017,10 @@ def _norm(vector: Sequence[float]) -> float:
     return _euclidean_norm(vector)
 
 
+@_equation("EQ-DA-4DVAR-001")
+@_equation("EQ-DA-4DVAR-004")
+@_equation("EQ-OPT-BFGS-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 6.1", relation="background")
 def _bfgs_result(
     cost: FourDimensionalVariationalCost,
     start: Vector,
@@ -1009,6 +1074,31 @@ def _bfgs_result(
     )
 
 
+@_equation("EQ-DA-4DVAR-001")
+@_equation("EQ-DA-4DVAR-002")
+@_equation("EQ-OPT-BFGS-001")
+@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the reverse accumulation used for the cost gradient. The "
+        "assimilation objective and BFGS optimizer have separate sources."
+    ),
+)
+@_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the BFGS minimizer for the strong-constraint objective. The "
+        "data-assimilation objective and adjoint are separately sourced."
+    ),
+)
 def four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1081,6 +1171,21 @@ def four_dimensional_variational(
     return _bfgs_result(cost, cost._background, mode, tolerance, limit)
 
 
+@_equation("EQ-DA-4DVAR-003")
+@_equation("EQ-LINALG-009")
+@_source("REF-CARRASSI-ETAL-2018", where="Appendix D", relation="background")
+@_source("REF-COURTIER-THEPAUT-HOLLINGSWORTH-1994", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the full-rank least-squares subproblem in an incremental "
+        "step. The 4D-Var linearization and outer iteration are separate."
+    ),
+)
+@_source("REF-LAWLESS-GRATTON-NICHOLS-2005", where=None, relation="background")
 def incremental_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1208,6 +1313,21 @@ def incremental_four_dimensional_variational(
     )
 
 
+@_equation("EQ-DA-4DVAR-004")
+@_equation("EQ-OPT-BFGS-001")
+@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for minimizing over the control trajectory. The "
+        "weak-constraint cost and its gradient are specific to data "
+        "assimilation."
+    ),
+)
+@_source("REF-TREMOLET-2006", where=None, relation="background")
 def weak_constraint_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],

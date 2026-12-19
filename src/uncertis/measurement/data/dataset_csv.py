@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import (
     ObservationBatch,
     canonical_json,
@@ -118,6 +120,7 @@ class CsvFormat:
     key_columns: tuple[str, ...] = ()
 
     @classmethod
+    @_equation("EQ-MEAS-QC-008")
     def tsv(
         cls,
         *,
@@ -150,6 +153,7 @@ class CsvFormat:
             raise ValueError("key_columns must be a tuple of names, not one text")
         return cls("\t", ".", units_row, id_column, tuple(key_columns))
 
+    @_equation("EQ-MEAS-QC-008")
     def as_dict(self) -> dict[str, Any]:
         """Return the format as plain data, for example for a cache key.
 
@@ -165,6 +169,7 @@ class CsvFormat:
             "key_columns": list(self.key_columns),
         }
 
+    @_equation("EQ-MEAS-QC-008")
     def __post_init__(self) -> None:
         """Validate the delimiter, decimal mark and key columns.
 
@@ -281,6 +286,7 @@ class IngestTable:
     rejected_rows: int
     duplicates: tuple[DuplicateGroup, ...]
 
+    @_equation("EQ-MEAS-QC-008")
     def column_index(self, name: str) -> int:
         """Return the position of a column.
 
@@ -299,6 +305,7 @@ class IngestTable:
                 return i
         raise ValueError(f"unknown column {name!r}")
 
+    @_equation("EQ-MEAS-QC-008")
     def column(self, name: str) -> tuple[Any, ...]:
         """Return the values of one column; missing and invalid are ``None``.
 
@@ -312,6 +319,7 @@ class IngestTable:
         i = self.column_index(name)
         return tuple(row.values[i] for row in self.rows)
 
+    @_equation("EQ-MEAS-QC-008")
     def count(self, name: str, state: str) -> int:
         """Count the cells of a column in a state.
 
@@ -326,6 +334,12 @@ class IngestTable:
         i = self.column_index(name)
         return sum(1 for row in self.rows if row.states[i] == state)
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def _row_digests(self) -> list[str]:
         """Return the digest of every row without its position.
 
@@ -338,6 +352,12 @@ class IngestTable:
             for r in self.rows
         ]
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def content_digest(self) -> str:
         """Return a digest of the rows in file order.
 
@@ -347,6 +367,12 @@ class IngestTable:
         """
         return sha256_digest(canonical_json(self._row_digests()))
 
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def order_free_digest(self) -> str:
         """Return a digest that does not depend on the order of the rows.
 
@@ -362,6 +388,8 @@ class IngestTable:
         """
         return sha256_digest(canonical_json(sorted(self._row_digests())))
 
+    @_equation("EQ-MEAS-OBS-004")
+    @_equation("EQ-MEAS-OBS-005")
     def to_observation_batch(
         self,
         value_column: str,
@@ -421,6 +449,7 @@ class IngestTable:
         )
 
 
+@_equation("EQ-MEAS-QC-008")
 def _parse_cell(
     text: str | None, spec: ColumnSpec, decimal: str
 ) -> tuple[Any, str, str]:
@@ -470,6 +499,7 @@ def _parse_cell(
     return value, OK, ""
 
 
+@_equation("EQ-MEAS-QC-008")
 def _duplicates(
     rows: Sequence[IngestRow],
     columns: Sequence[ColumnSpec],
@@ -533,6 +563,8 @@ class _Record:
     notes: tuple[tuple[str, str, str], ...] = ()
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
 def _assemble(
     manifest: DatasetManifest,
     file_path: str,
@@ -641,6 +673,7 @@ def _assemble(
     )
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_policies(on_invalid: str, on_duplicate: str) -> None:
     """Refuse an unknown invalid-cell or duplicate policy.
 
@@ -661,6 +694,7 @@ def _check_policies(on_invalid: str, on_duplicate: str) -> None:
         raise ValueError(f"on_duplicate must be one of {_DUPLICATE_POLICIES}")
 
 
+@_equation("EQ-MEAS-QC-008")
 def _check_named_columns(manifest: DatasetManifest, needed: Iterable[str]) -> None:
     """Refuse a format that names a column the manifest does not declare.
 
@@ -681,6 +715,9 @@ def _check_named_columns(manifest: DatasetManifest, needed: Iterable[str]) -> No
             raise ValueError(f"unknown column {name!r} in the format")
 
 
+@_equation("EQ-MEAS-OBS-005")
+@_equation("EQ-MEAS-QC-008")
+@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
 def read_dataset_csv(
     manifest: DatasetManifest,
     root: str | Path,

@@ -97,6 +97,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import require_finite_real
 
 __all__ = [
@@ -165,6 +166,7 @@ class PowerScalingQuantileSensitivity:
     likelihood: QuantileSensitivity
 
 
+@_equation("EQ-MEAS-FUS-150")
 def _level(probability: float) -> float:
     """Return a validated probability level.
 
@@ -187,6 +189,7 @@ def _level(probability: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-FUS-150")
 def _draws(points: Sequence[float]) -> list[float]:
     """Return the scalar draws as floats.
 
@@ -212,6 +215,7 @@ def _draws(points: Sequence[float]) -> list[float]:
     return out
 
 
+@_equation("EQ-MEAS-FUS-150")
 def _scaled(weights: Sequence[float] | None, count: int) -> tuple[list[float], float]:
     """Return weights rescaled by their maximum, and their sum.
 
@@ -247,6 +251,7 @@ def _scaled(weights: Sequence[float] | None, count: int) -> tuple[list[float], f
     return scaled, math.fsum(scaled)
 
 
+@_equation("EQ-MEAS-FUS-150")
 def _inverse_cdf(
     sorted_x: list[float], sorted_r: list[float], total: float, p: float
 ) -> float:
@@ -282,6 +287,7 @@ def _inverse_cdf(
     return sorted_x[-1]
 
 
+@_equation("EQ-MEAS-FUS-151")
 def _bandwidth(
     xs: list[float],
     w: list[float],
@@ -318,6 +324,7 @@ def _bandwidth(
     return 0.9 * spread * math.pow(ess, -0.2)
 
 
+@_equation("EQ-MEAS-FUS-150")
 def _sorted(
     xs: list[float], weights: Sequence[float] | None
 ) -> tuple[list[float], list[float], list[float], float]:
@@ -345,6 +352,7 @@ def _sorted(
     )
 
 
+@_equation("EQ-MEAS-FUS-151")
 def quantile_bandwidth(
     points: Sequence[float], weights: Sequence[float] | None = None
 ) -> float:
@@ -377,6 +385,7 @@ def quantile_bandwidth(
     return _bandwidth(xs, w, sx, sr, total)
 
 
+@_equation("EQ-MEAS-FUS-150")
 def weighted_quantile(
     points: Sequence[float], probability: float, weights: Sequence[float] | None = None
 ) -> float:
@@ -410,6 +419,8 @@ def weighted_quantile(
     return _inverse_cdf(sx, sr, total, p)
 
 
+@_equation("EQ-MEAS-FUS-150")
+@_equation("EQ-MEAS-FUS-151")
 def quantile_sensitivity(
     points: Sequence[float],
     direction: Sequence[float],
@@ -481,6 +492,8 @@ def quantile_sensitivity(
     return QuantileSensitivity(p, res[0], res[1], h, res[2], res[3], res[4], res[5])
 
 
+@_equation("EQ-MEAS-FUS-150")
+@_equation("EQ-MEAS-FUS-151")
 def _sensitivity(
     xs: list[float],
     u: list[float],
@@ -535,6 +548,8 @@ def _sensitivity(
     return q, dens, dcdf, -ratio, math.sqrt(var), ess
 
 
+@_equation("EQ-MEAS-FUS-019")
+@_equation("EQ-MEAS-FUS-150")
 def power_scaling_quantile_sensitivity(
     points: Sequence[float],
     log_prior: Sequence[float],
@@ -583,6 +598,7 @@ def power_scaling_quantile_sensitivity(
     )
 
 
+@_equation("EQ-MEAS-FUS-150")
 def perturbed_quantile(
     points: Sequence[float],
     factor: Sequence[float],

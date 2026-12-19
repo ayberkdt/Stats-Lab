@@ -23,6 +23,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+
 __all__ = ["RunLeakageReport", "check_run_leakage"]
 
 
@@ -53,6 +55,7 @@ class RunLeakageReport:
     n_validation_runs: int
 
     @property
+    @_equation("EQ-MEAS-QC-016")
     def clean(self) -> bool:
         """Return whether no run is shared and no run identifier is missing.
 
@@ -68,6 +71,7 @@ class RunLeakageReport:
         )
 
 
+@_equation("EQ-MEAS-QC-016")
 def _pairs(records: Iterable[Any]) -> list[tuple[str, str | None]]:
     """Return ``(record id, run id)`` pairs from records or 2-tuples.
 
@@ -93,6 +97,7 @@ def _pairs(records: Iterable[Any]) -> list[tuple[str, str | None]]:
     return out
 
 
+@_equation("EQ-MEAS-QC-016")
 def check_run_leakage(
     calibration: Sequence[Any], validation: Sequence[Any]
 ) -> RunLeakageReport:

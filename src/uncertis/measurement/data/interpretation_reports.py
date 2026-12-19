@@ -47,6 +47,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonempty_text as _text
 from uncertis.core.evidence_records import (
     RECORD_SCHEMA_VERSION,
@@ -83,6 +85,7 @@ _EFFECT_KINDS = ("physical", "standardized")
 _VALIDATION = ("none", "calibrated", "validated")
 
 
+@_equation("EQ-MEAS-INT-009")
 def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:
     """Return text items as a tuple, refusing a bare string.
 
@@ -108,6 +111,7 @@ def _texts(values: Sequence[str], name: str) -> tuple[str, ...]:
     return items
 
 
+@_equation("EQ-MEAS-INT-009")
 def _number(value: object, name: str) -> float:
     """Return a finite real number.
 
@@ -133,6 +137,7 @@ def _number(value: object, name: str) -> float:
     return number
 
 
+@_equation("EQ-MEAS-INT-009")
 def _choice(value: str, allowed: tuple[str, ...], name: str) -> str:
     """Return a value after checking that it is one of the allowed texts.
 
@@ -156,6 +161,7 @@ def _choice(value: str, allowed: tuple[str, ...], name: str) -> str:
     return value
 
 
+@_equation("EQ-MEAS-INT-009")
 def _check_kind(document: Mapping[str, Any], kind: str) -> None:
     """Refuse a document of another kind or schema version.
 
@@ -223,6 +229,7 @@ class ScientificObjective:
     prospective_plan: str = ""
     post_hoc: bool = False
 
+    @_equation("EQ-MEAS-INT-009")
     def __post_init__(self) -> None:
         """Validate the objective.
 
@@ -258,6 +265,7 @@ class ScientificObjective:
             raise ValueError("post_hoc must be a bool")
 
     @property
+    @_equation("EQ-MEAS-INT-009")
     def exploratory(self) -> bool:
         """Return whether the objective is post hoc or an exploratory endpoint.
 
@@ -267,6 +275,7 @@ class ScientificObjective:
         """
         return self.post_hoc or self.endpoint_role == "exploratory"
 
+    @_equation("EQ-MEAS-INT-009")
     def as_dict(self) -> dict[str, Any]:
         """Return the objective as plain data.
 
@@ -292,6 +301,7 @@ class ScientificObjective:
         }
 
     @classmethod
+    @_equation("EQ-MEAS-INT-009")
     def from_dict(cls, doc: Mapping[str, Any]) -> ScientificObjective:
         """Rebuild an objective from :meth:`as_dict` data.
 
@@ -388,6 +398,7 @@ class InterpretationRecord:
     leakage: RunLeakageReport | None = None
     alternatives: tuple[str, ...] = ()
 
+    @_equation("EQ-MEAS-INT-009")
     def __post_init__(self) -> None:
         """Validate and normalize every field.
 
@@ -467,6 +478,7 @@ class InterpretationRecord:
             self, "alternatives", _texts(self.alternatives, "alternatives")
         )
 
+    @_equation("EQ-MEAS-INT-009")
     def as_dict(self) -> dict[str, Any]:
         """Return the record as plain data with its kind and schema version.
 
@@ -511,6 +523,7 @@ class InterpretationRecord:
             "evidence": self.evidence.as_dict(),
         }
 
+    @_equation("EQ-MEAS-INT-009")
     def canonical_json(self) -> str:
         """Return the canonical JSON text of the record.
 
@@ -520,6 +533,13 @@ class InterpretationRecord:
         """
         return canonical_json(self.as_dict())
 
+    @_equation("EQ-MEAS-INT-009")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+    )
     def digest(self) -> str:
         """Return the SHA-256 digest of the canonical JSON.
 
@@ -531,6 +551,7 @@ class InterpretationRecord:
         return sha256_digest(self.canonical_json())
 
     @classmethod
+    @_equation("EQ-MEAS-INT-009")
     def from_json(cls, text: str) -> InterpretationRecord:
         """Rebuild a record from canonical JSON.
 
@@ -590,6 +611,7 @@ class InterpretationRecord:
         )
 
 
+@_equation("EQ-MEAS-INT-009")
 def _number_text(value: float | None) -> str:
     """Return a number with ten significant digits, or an open-end mark.
 
@@ -626,6 +648,7 @@ _GUIDANCE = {
 }
 
 
+@_equation("EQ-MEAS-INT-009")
 def interpretation_report(record: InterpretationRecord) -> str:
     """Return a Markdown report generated from an interpretation record.
 
@@ -726,6 +749,7 @@ def interpretation_report(record: InterpretationRecord) -> str:
     return "\n".join(lines)
 
 
+@_equation("EQ-MEAS-INT-009")
 def _evidence(
     record_id: str,
     method: str,
@@ -775,6 +799,8 @@ def _evidence(
     )
 
 
+@_equation("EQ-MEAS-INT-009")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def interpretation_from_equivalence(
     record_id: str,
     objective: ScientificObjective,
@@ -887,6 +913,8 @@ def interpretation_from_equivalence(
     )
 
 
+@_equation("EQ-MEAS-INT-009")
+@_source("REF-SCHUIRMANN-1987", where=None, relation="background")
 def interpretation_from_noninferiority(
     record_id: str,
     objective: ScientificObjective,

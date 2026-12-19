@@ -6,6 +6,8 @@ from collections.abc import Hashable, Iterable, Iterator
 from dataclasses import dataclass, field
 from typing import Generic, TypeVar
 
+from uncertis._scimeta import source as _source
+
 ValueT = TypeVar("ValueT", bound=Hashable)
 
 
@@ -25,6 +27,7 @@ class IntegerSupport:
     lower: int
     upper: int | None
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate support bounds.
 
@@ -44,6 +47,7 @@ class IntegerSupport:
             if self.upper < self.lower:
                 raise ValueError("upper must not be below lower")
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def contains(self, value: object) -> bool:
         """Return whether ``value`` is an integer in the support.
 
@@ -63,6 +67,7 @@ class IntegerSupport:
             return False
         return self.upper is None or value <= self.upper
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def finite_values(self) -> tuple[int, ...]:
         """Enumerate a bounded integer support.
 
@@ -96,6 +101,7 @@ class FiniteSupport(Generic[ValueT]):
     values: tuple[ValueT, ...]
     _members: frozenset[ValueT] = field(repr=False)
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def __init__(self, values: Iterable[ValueT]) -> None:
         """Materialize values and reject empty, repeated, or unhashable input.
 
@@ -126,6 +132,7 @@ class FiniteSupport(Generic[ValueT]):
         object.__setattr__(self, "values", tuple(ordered))
         object.__setattr__(self, "_members", frozenset(seen))
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def __iter__(self) -> Iterator[ValueT]:
         """Iterate through support values in declared order.
 
@@ -138,6 +145,7 @@ class FiniteSupport(Generic[ValueT]):
         """
         return iter(self.values)
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def __len__(self) -> int:
         """Return the number of distinct support values.
 
@@ -147,6 +155,7 @@ class FiniteSupport(Generic[ValueT]):
         """
         return len(self.values)
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def contains(self, value: object) -> bool:
         """Return whether ``value`` belongs to the finite support.
 
@@ -189,6 +198,7 @@ class RealSupport:
     lower_closed: bool = False
     upper_closed: bool = False
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize finite support endpoints.
 
@@ -221,6 +231,7 @@ class RealSupport:
         object.__setattr__(self, "lower", lower)
         object.__setattr__(self, "upper", upper)
 
+    @_source("REF-CASELLA-BERGER-2002", where="Chapter 3", relation="background")
     def contains(self, value: object) -> bool:
         """Return whether a finite real value belongs to this support.
 

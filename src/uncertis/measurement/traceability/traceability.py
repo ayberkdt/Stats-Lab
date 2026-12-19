@@ -52,6 +52,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability._shared import (
     two_sided_exceedance as _normal_two_sided_exceedance,
@@ -126,6 +128,7 @@ class TraceabilityNode:
     traced_to: str | None = None
     description: str = ""
 
+    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -202,6 +205,7 @@ class CalibrationCertificate:
     as_found: float | None = None
     as_left: float | None = None
 
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate identifiers, dates, range and uncertainty.
 
@@ -236,6 +240,12 @@ class CalibrationCertificate:
         object.__setattr__(self, "status", CertificateStatus(self.status))
 
     @property
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 6.2.1, Eq. (18)",
+        review="locator_checked",
+        relation="background",
+    )
     def expanded_uncertainty(self) -> float:
         """Return ``k u``, the expanded uncertainty with the stated factor.
 
@@ -246,6 +256,8 @@ class CalibrationCertificate:
         """
         return self.coverage_factor * self.standard_uncertainty
 
+    @_source("REF-EHRLICH-RASBERRY-1998", where=None, relation="background")
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
     def applies(self, when: date, value: float | None = None) -> bool:
         """Return whether the certificate applies on a date and at a value.
 
@@ -335,6 +347,7 @@ class TraceabilityGraph:
     nodes: Sequence[TraceabilityNode]
     certificates: Sequence[CalibrationCertificate] = ()
 
+    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
     def __post_init__(self) -> None:
         """Validate identifiers, cycles, units and certificate links.
 
@@ -380,6 +393,7 @@ class TraceabilityGraph:
         object.__setattr__(self, "nodes", nodes)
         object.__setattr__(self, "certificates", certs)
 
+    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
     def _node(self, node_id: str) -> TraceabilityNode:
         """Return a node by identifier.
 
@@ -402,6 +416,7 @@ class TraceabilityGraph:
                 return node
         raise ValueError(f"unknown node {node_id}")
 
+    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
     def missing_links(self) -> tuple[tuple[str, str], ...]:
         """Return ``(child, parent)`` pairs whose parent is not a node.
 
@@ -417,6 +432,7 @@ class TraceabilityGraph:
             if n.traced_to is not None and n.traced_to not in ids
         )
 
+    @_equation("EQ-MEAS-TRC-001")
     def path(self, node_id: str) -> tuple[str, ...]:
         """Return node IDs from ``node_id`` towards the root.
 
@@ -440,6 +456,8 @@ class TraceabilityGraph:
                 return tuple(out)
             cur = self._node(cur.traced_to)
 
+    @_source("REF-EHRLICH-RASBERRY-1998", where=None, relation="background")
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
     def select_certificate(
         self, instrument_id: str, when: date, value: float | None = None
     ) -> CalibrationCertificate | None:
@@ -471,6 +489,8 @@ class TraceabilityGraph:
             return None
         return max(found, key=lambda c: (c.issued, c.certificate_id))
 
+    @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
+    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
     def assess(
         self, instrument_id: str, when: date, value: float | None = None
     ) -> ValidityAssessment:
@@ -538,6 +558,9 @@ class TraceabilityGraph:
             (_STANDING_NOTE,),
         )
 
+    @_equation("EQ-MEAS-SRC-001")
+    @_equation("EQ-MEAS-TRC-001")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def source_graph(self, instrument_ids: Iterable[str]) -> SourceGraph:
         """Return the source graph of the instruments' calibration chains.
 
@@ -617,6 +640,7 @@ class LinearDriftModel:
     tolerance: float
     initial_mean: float = 0.0
 
+    @_source("REF-ILAC-G24-2022", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the parameters.
 
@@ -637,6 +661,7 @@ class LinearDriftModel:
         if self.tolerance <= 0.0:
             raise ValueError("tolerance must be positive")
 
+    @_equation("EQ-MEAS-TRC-002")
     def deviation_mean(self, t: float) -> float:
         """Return the mean deviation ``b0_mean + d_mean t``.
 
@@ -652,6 +677,7 @@ class LinearDriftModel:
         """
         return self.initial_mean + self.drift_mean * self._time(t)
 
+    @_equation("EQ-MEAS-TRC-002")
     def deviation_sd(self, t: float) -> float:
         """Return the standard deviation ``sqrt(s_b^2 + s_d^2 t^2)``.
 
@@ -668,6 +694,7 @@ class LinearDriftModel:
         return math.hypot(self.initial_sd, self.drift_sd * self._time(t))
 
     @staticmethod
+    @_equation("EQ-MEAS-TRC-002")
     def _time(t: float) -> float:
         """Validate a time since calibration.
 
@@ -686,6 +713,7 @@ class LinearDriftModel:
             raise ValueError("t must be non-negative")
         return value
 
+    @_equation("EQ-MEAS-TRC-002")
     def out_of_tolerance_probability(self, t: float) -> float:
         """Return ``P(|deviation| > tolerance)`` at time ``t``.
 
@@ -737,6 +765,8 @@ class IntervalRecommendation:
     requires_review: bool = True
 
 
+@_equation("EQ-MEAS-TRC-003")
+@_source("REF-ILAC-G24-2022", where=None, relation="background")
 def recalibration_interval(
     model: LinearDriftModel,
     *,

@@ -83,6 +83,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.polyhedron import polyhedron_global_risks
 from uncertis.engineering.risk.regions.polytope_lot import (
     PolytopeLotItem,
@@ -165,6 +167,8 @@ class ExchangeablePolytopeLotRisks:
     groups: int
 
 
+@_equation("EQ-MEAS-CONF-131")
+@_equation("EQ-MEAS-CONF-142")
 def _evaluate(
     groups: Sequence[PolytopeLotItem],
     nodes: Sequence[tuple[float, tuple[float, ...]]],
@@ -220,6 +224,19 @@ def _evaluate(
     return out
 
 
+@_equation("EQ-MEAS-CONF-082")
+@_equation("EQ-MEAS-CONF-131")
+@_equation("EQ-MEAS-CONF-142")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The event definitions carry over; the exchangeable normal lot effect "
+        "is a local model."
+    ),
+)
 def polytope_lot_risks_exchangeable(
     items: Sequence[PolytopeLotItem],
     lot_covariance: Sequence[Sequence[float]],

@@ -11,6 +11,8 @@ import math
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample, require_finite_real
 from uncertis.stats.descriptive import quantile
 from uncertis.visualization._layout import halo, keep_inside_axes
@@ -38,6 +40,7 @@ from uncertis.visualization.theme import (
 )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def _plain_log_axis(axis: Any, *, percent: bool = False) -> None:
     """Label a logarithmic axis with plain numbers instead of powers of ten.
 
@@ -59,6 +62,8 @@ def _plain_log_axis(axis: Any, *, percent: bool = False) -> None:
 
 
 @themed
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
 def plot_method_comparison(
     entries: Sequence[tuple[str, float, float | None, float | None]],
     *,
@@ -159,6 +164,10 @@ def plot_method_comparison(
 
 
 @themed
+@_equation("EQ-SENS-FIRST-001")
+@_equation("EQ-SENS-TOTAL-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SALTELLI-2010", where=None, relation="background")
 def plot_sobol_indices(
     names: Sequence[str],
     first_order: Sequence[float],
@@ -283,6 +292,9 @@ def plot_sobol_indices(
 
 
 @themed
+@_equation("EQ-BAYES-PRED-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_calibration_prediction(
     observed_x: Sequence[float],
     observed_y: Sequence[float],
@@ -398,6 +410,10 @@ def plot_calibration_prediction(
 
 
 @themed
+@_equation("EQ-PROP-THRESH-001")
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_output_distribution(
     values: Iterable[float],
     *,
@@ -523,6 +539,9 @@ def plot_output_distribution(
 
 
 @themed
+@_equation("EQ-SAMP-RQMC-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-OWEN-2013", where="Section 17.2", relation="background")
 def plot_design_comparison(
     summary: Mapping[str, tuple[float, float]],
     *,
@@ -607,6 +626,9 @@ def plot_design_comparison(
 
 
 @themed
+@_equation("EQ-PROP-THRESH-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SMITH-UQ-2024", where="Chapter 4", relation="background")
 def plot_exceedance_curves(
     curves: Mapping[str, Sequence[tuple[float, float]]],
     *,
@@ -673,6 +695,9 @@ def plot_exceedance_curves(
 
 
 @themed
+@_equation("EQ-PROP-THRESH-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def plot_loss_exceedance(
     losses: Sequence[float],
     value_at_risk: Mapping[float, float],
@@ -764,6 +789,9 @@ def plot_loss_exceedance(
 
 
 @themed
+@_equation("EQ-REL-FORM-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def plot_form_geometry(
     function: Any,
     design_point: Sequence[float],
@@ -906,6 +934,8 @@ def plot_form_geometry(
 
 
 @themed
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapters 3-5", relation="background")
 def plot_reliability_comparison(
     rows: Sequence[Any],
     *,
@@ -973,6 +1003,8 @@ def plot_reliability_comparison(
     return axes
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
 def credible_band(
     samples: Sequence[Sequence[float]], level: float = 0.95
 ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:

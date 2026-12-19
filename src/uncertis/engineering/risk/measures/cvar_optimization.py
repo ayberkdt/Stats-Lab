@@ -36,6 +36,8 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.engineering.risk.measures.loss_measures import (
     _require_level,
@@ -170,6 +172,7 @@ class MeanVarianceObjective:
     loss_gradient: tuple[float, ...]
 
 
+@_equation("EQ-RISK-CVAROPT-001")
 def _scenarios(
     losses: Iterable[float], weights: Iterable[float] | None
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -205,6 +208,9 @@ def _scenarios(
     return values, tuple(weight / total for weight in raw)
 
 
+@_equation("EQ-RISK-CVAROPT-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def cvar_ru_objective(
     eta: float,
     losses: Iterable[float],
@@ -245,6 +251,8 @@ def cvar_ru_objective(
     return center + excess / (1.0 - level)
 
 
+@_equation("EQ-RISK-CVAROPT-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def cvar_ru_derivative_interval(
     eta: float,
     losses: Iterable[float],
@@ -287,6 +295,7 @@ def cvar_ru_derivative_interval(
     return 1.0 - at_or_above / (1.0 - level), 1.0 - above / (1.0 - level)
 
 
+@_equation("EQ-RISK-CVAROPT-001")
 def _upper_quantile(
     values: Sequence[float], probabilities: Sequence[float], level: float
 ) -> float:
@@ -320,6 +329,9 @@ def _upper_quantile(
     return values[order[-1]]
 
 
+@_equation("EQ-RISK-CVAROPT-001")
+@_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def cvar_representation(
     losses: Iterable[float],
     alpha: float,
@@ -395,6 +407,7 @@ def cvar_representation(
     )
 
 
+@_equation("EQ-RISK-CVAROPT-002")
 def _softplus(argument: float) -> float:
     """Return ``log(1 + exp(argument))`` without overflow.
 
@@ -411,6 +424,7 @@ def _softplus(argument: float) -> float:
     return max(argument, 0.0) + math.log1p(math.exp(-abs(argument)))
 
 
+@_equation("EQ-RISK-CVAROPT-002")
 def _sigmoid(argument: float) -> float:
     """Return the logistic function ``1 / (1 + exp(-argument))`` stably.
 
@@ -430,6 +444,8 @@ def _sigmoid(argument: float) -> float:
     return shrink / (1.0 + shrink)
 
 
+@_equation("EQ-RISK-CVAROPT-002")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def smoothed_cvar_objective(
     eta: float,
     losses: Iterable[float],
@@ -474,6 +490,7 @@ def smoothed_cvar_objective(
     return center + smooth / (1.0 - level)
 
 
+@_equation("EQ-RISK-CVAROPT-002")
 def _require_tau(tau: object) -> float:
     """Validate the smoothing scale.
 
@@ -496,6 +513,8 @@ def _require_tau(tau: object) -> float:
     return scale
 
 
+@_equation("EQ-RISK-CVAROPT-002")
+@_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def smoothed_cvar(
     losses: Iterable[float],
     alpha: float,
@@ -617,6 +636,7 @@ def smoothed_cvar(
     )
 
 
+@_equation("EQ-RISK-CVAROPT-003")
 def mean_variance_objective(
     losses: Iterable[float],
     risk_aversion: float,
@@ -691,6 +711,7 @@ def mean_variance_objective(
     )
 
 
+@_equation("EQ-RISK-CVAROPT-003")
 def combine_scenario_gradients(
     coefficients: Sequence[float], gradients: Sequence[Sequence[float]]
 ) -> tuple[float, ...]:

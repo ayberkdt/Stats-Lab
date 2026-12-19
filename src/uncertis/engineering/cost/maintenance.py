@@ -35,6 +35,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.cost._scalar import brent_minimize
 from uncertis.numerics import integrate
@@ -48,6 +50,7 @@ class LifetimeLaw(Protocol):
 
     """
 
+    @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
     def cdf(self, x: float) -> float:
         """Return ``F(x) = P(lifetime <= x)``.
 
@@ -57,6 +60,7 @@ class LifetimeLaw(Protocol):
         """
         ...
 
+    @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
     def quantile(self, probability: float) -> float:
         """Return the inverse CDF.
 
@@ -67,6 +71,7 @@ class LifetimeLaw(Protocol):
         ...
 
     @property
+    @_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
     def mean(self) -> float:
         """Return the mean time to failure.
 
@@ -77,6 +82,11 @@ class LifetimeLaw(Protocol):
         ...
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, *, name: str) -> float:
     """Validate a finite positive real.
 
@@ -100,6 +110,7 @@ def _positive(value: object, *, name: str) -> float:
     return result
 
 
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 def _survival(law: LifetimeLaw) -> Callable[[float], float]:
     """Return ``R(t)``, using ``law.sf`` when available for tail accuracy.
 
@@ -119,6 +130,7 @@ def _survival(law: LifetimeLaw) -> Callable[[float], float]:
     return lambda t: 1.0 - float(law.cdf(t))
 
 
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 def _costs(preventive: float, failure: float, *, name: str) -> tuple[float, float]:
     """Validate ``0 < c_p < c_f``.
 
@@ -178,6 +190,9 @@ class ReplacementPolicyResult:
     message: str
 
 
+@_equation("EQ-COST-AGE-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def age_replacement_cost_rate(
     law: LifetimeLaw, interval: float, preventive_cost: float, failure_cost: float
 ) -> float:
@@ -207,6 +222,11 @@ def age_replacement_cost_rate(
     return (cp * r + cf * (1.0 - r)) / cycle
 
 
+@_equation("EQ-COST-AGE-001")
+@_equation("EQ-COST-BRENTMIN-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def optimize_age_replacement(
     law: LifetimeLaw,
     preventive_cost: float,
@@ -336,6 +356,7 @@ class RenewalFunction:
     error_estimate: float
     step: float
 
+    @_source("REF-XIE-1989", where=None, relation="background")
     def __call__(self, t: float) -> float:
         """Return ``M(t)`` by linear interpolation on the grid.
 
@@ -361,6 +382,8 @@ class RenewalFunction:
         return (1.0 - weight) * self.values[index] + weight * self.values[index + 1]
 
 
+@_equation("EQ-COST-RENEW-001")
+@_source("REF-XIE-1989", where=None, relation="background")
 def _renewal_rs(cdf_values: list[float]) -> list[float]:
     """Solve the discretized renewal equation by Xie's RS scheme.
 
@@ -390,6 +413,9 @@ def _renewal_rs(cdf_values: list[float]) -> list[float]:
     return m
 
 
+@_equation("EQ-COST-RENEW-001")
+@_source("REF-ROSS-1996", where="Chapter 3", relation="background")
+@_source("REF-XIE-1989", where=None, relation="background")
 def renewal_function(
     law: LifetimeLaw, horizon: float, *, steps: int = 400
 ) -> RenewalFunction:
@@ -428,6 +454,10 @@ def renewal_function(
     return RenewalFunction(tuple(times), tuple(fine_values), error, h)
 
 
+@_equation("EQ-COST-BLOCK-001")
+@_equation("EQ-COST-RENEW-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def optimize_block_replacement(
     law: LifetimeLaw,
     preventive_cost: float,
@@ -506,6 +536,9 @@ def optimize_block_replacement(
     )
 
 
+@_equation("EQ-COST-MINREP-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def minimal_repair_overhaul(
     beta: float, eta: float, overhaul_cost: float, repair_cost: float
 ) -> ReplacementPolicyResult:
@@ -568,6 +601,8 @@ def minimal_repair_overhaul(
     )
 
 
+@_equation("EQ-COST-MINREP-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
 def periodic_overhaul_cost_rate(
     cumulative_intensity: Callable[[float], float],
     interval: float,
@@ -599,6 +634,10 @@ def periodic_overhaul_cost_rate(
     return (cp + cm * expected) / t
 
 
+@_equation("EQ-COST-BRENTMIN-001")
+@_equation("EQ-COST-MINREP-001")
+@_source("REF-BARLOW-PROSCHAN-1965", where=None, relation="background")
+@_source("REF-BRENT-1973", where="Chapter 5", relation="background")
 def optimize_periodic_overhaul(
     cumulative_intensity: Callable[[float], float],
     overhaul_cost: float,
@@ -702,6 +741,9 @@ class CorrectiveCost:
     error_estimate: float
 
 
+@_equation("EQ-COST-CORR-001")
+@_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 def expected_corrective_cost(
     intensity: Callable[[float], float],
     horizon: float,

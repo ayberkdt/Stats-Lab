@@ -30,6 +30,8 @@ from collections import deque
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
 from uncertis.numerics.optimize._common import _EPS, ScalarFunction
@@ -97,6 +99,17 @@ class _BudgetExhausted(Exception):
     """
 
 
+@_equation("EQ-OPT-LBFGS-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.2, Algorithm 7.4",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the two-loop multiplication by the limited-memory "
+        "inverse-Hessian approximation."
+    ),
+)
 def two_loop_direction(
     vector: Sequence[float],
     pairs: Sequence[tuple[Sequence[float], Sequence[float]]],
@@ -149,6 +162,8 @@ def two_loop_direction(
     return _two_loop(q, records, gamma)
 
 
+@_equation("EQ-OPT-BFGS-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Equation 6.20", relation="background")
 def _scaling(records: Sequence[tuple[Vector, Vector, float]]) -> float:
     """Return ``gamma = s'y / y'y`` of the newest pair, ``1`` without pairs.
 
@@ -165,6 +180,8 @@ def _scaling(records: Sequence[tuple[Vector, Vector, float]]) -> float:
     return 1.0 / (rho * dot(y, y))
 
 
+@_equation("EQ-OPT-LBFGS-001")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 7.2", relation="background")
 def _two_loop(
     vector: Vector,
     records: Sequence[tuple[Vector, Vector, float]],
@@ -193,6 +210,8 @@ def _two_loop(
     return r
 
 
+@_equation("EQ-OPT-LBFGS-002")
+@_source("REF-NOCEDAL-WRIGHT-2006", where="Section 6.1", relation="background")
 def _safeguarded_pair(
     s: Vector, y: Vector, gamma: float, policy: str
 ) -> tuple[Vector, float, str] | None:
@@ -238,6 +257,20 @@ def _safeguarded_pair(
     return None
 
 
+@_equation("EQ-OPT-BFGS-002")
+@_equation("EQ-OPT-LBFGS-001")
+@_equation("EQ-OPT-LBFGS-002")
+@_equation("EQ-OPT-WOLFE-001")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.2, Algorithms 7.4-7.5; Section 3.5, Algorithms 3.5-3.6",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives limited-memory BFGS and the strong Wolfe search used to select "
+        "the step."
+    ),
+)
 def minimize_lbfgs(
     function: ScalarFunction,
     gradient: Callable[[Vector], Sequence[float]],

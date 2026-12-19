@@ -70,6 +70,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.inverse.nonlinear.gauss_newton import DifferentiableForward
 from uncertis.numerics.linalg import (
@@ -176,6 +178,11 @@ class NewtonTrustRegionResult:
     wall_time: float
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, size: int, name: str) -> Vector:
     """Validate a finite real vector of a given length.
 
@@ -209,6 +216,11 @@ def _vector(values: object, size: int, name: str) -> Vector:
     return tuple(out)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _raw_vector(values: Sequence[float], size: int, name: str) -> Vector:
     """Return a length-checked float tuple (entries may be non-finite).
 
@@ -233,6 +245,24 @@ def _raw_vector(values: Sequence[float], size: int, name: str) -> Vector:
     return out
 
 
+@_equation("EQ-INV-NLX-007")
+@_equation("EQ-INV-NTR-001")
+@_equation("EQ-INV-NTR-002")
+@_equation("EQ-INV-NTR-003")
+@_equation("EQ-INV-NTR-004")
+@_equation("EQ-INV-NTR-005")
+@_source("REF-MOROZOV-1966", where=None, relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 7.1, Algorithm 7.2; Chapter 4, Algorithm 4.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives truncated Newton-CG for a trust-region step and the model-based "
+        "acceptance and radius update."
+    ),
+)
+@_source("REF-STEIHAUG-1983", where=None, relation="background")
 def newton_trust_region_inversion(
     model: DifferentiableForward,
     data: Sequence[float],

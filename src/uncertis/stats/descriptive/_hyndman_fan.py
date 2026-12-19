@@ -21,6 +21,9 @@ import math
 from collections.abc import Sequence
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 # Plotting-position constants (alpha, beta) of the continuous types 4-9:
 # p_k = (k - alpha) / (n + 1 - alpha - beta), so that the position of p is
 # h = alpha + p (n + 1 - alpha - beta).
@@ -34,6 +37,13 @@ _CONTINUOUS: dict[int, tuple[Fraction, Fraction]] = {
 }
 
 
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 1, Eq. (1), p. 361",
+    review="locator_checked",
+    relation="background",
+)
 def _snapped_position(
     probability: float, offset: Fraction, scale: Fraction
 ) -> Fraction:
@@ -62,6 +72,13 @@ def _snapped_position(
     return position
 
 
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 1, Eq. (1), p. 361",
+    review="locator_checked",
+    relation="background",
+)
 def _order_statistic(ordered: Sequence[float], index: int) -> float:
     """Return ``x_(index)`` with the ends clamped to ``x_(1)`` and ``x_(n)``.
 
@@ -79,6 +96,13 @@ def _order_statistic(ordered: Sequence[float], index: int) -> float:
     return ordered[min(max(index, 1), len(ordered)) - 1]
 
 
+@_equation("EQ-STAT-QUANT-001")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 1, Eq. (1), p. 361",
+    review="locator_checked",
+    relation="background",
+)
 def _interpolate(lower: float, upper: float, fraction: float) -> float:
     """Return ``lower + fraction (upper - lower)`` without spurious overflow.
 
@@ -107,6 +131,13 @@ def _interpolate(lower: float, upper: float, fraction: float) -> float:
     return (lower + step) + step
 
 
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Section 2, Definition 2, p. 362",
+    review="locator_checked",
+    relation="background",
+)
 def _midpoint(lower: float, upper: float) -> float:
     """Return ``(lower + upper) / 2`` without spurious overflow.
 
@@ -131,6 +162,13 @@ def _midpoint(lower: float, upper: float) -> float:
     return 0.5 * lower + 0.5 * upper
 
 
+@_equation("EQ-STAT-QUANT-002")
+@_source(
+    "REF-HYNDMAN-FAN-1996",
+    where="Sections 1–3, Eq. (1) and Definitions 1–9",
+    review="locator_checked",
+    relation="background",
+)
 def hyndman_fan_quantile(
     ordered: Sequence[float], probability: float, kind: int
 ) -> float:

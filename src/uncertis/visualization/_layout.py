@@ -12,6 +12,7 @@ import textwrap
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import source as _source
 from uncertis.visualization.theme import TITLE_SIZE, active_palette, title_block
 
 _TITLE_CHARS_PER_INCH = 10.5
@@ -19,6 +20,7 @@ _SUBTITLE_CHARS_PER_INCH = 14.5
 _SUBTITLE_LINE_POINTS = 12.5
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def wrapped_title_block(
     axes: Any,
     title: str,
@@ -73,6 +75,7 @@ def wrapped_title_block(
         )
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def halo() -> list[Any]:
     """Return a canvas-coloured stroke that keeps labels legible over marks.
 
@@ -85,6 +88,7 @@ def halo() -> list[Any]:
     return [patheffects.withStroke(linewidth=3.0, foreground=active_palette().canvas)]
 
 
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def keep_inside_axes(axes: Any, texts: Sequence[Any]) -> None:
     """Re-anchor labels that stick out of the plotting area sideways.
 

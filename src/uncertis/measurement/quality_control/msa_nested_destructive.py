@@ -30,6 +30,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control.msa_intervals import (
     ComponentInterval,
@@ -53,6 +55,7 @@ __all__ = [
 _SCAN = 40
 
 
+@_equation("EQ-MEAS-MSA-030")
 def _level(level: float) -> float:
     """Validate a coverage probability strictly inside ``(0, 1)``.
 
@@ -75,6 +78,7 @@ def _level(level: float) -> float:
     return p
 
 
+@_equation("EQ-MEAS-MSA-030")
 def _checked_terms(
     mean_squares: Sequence[float], dof: Sequence[float]
 ) -> tuple[list[float], list[float]]:
@@ -106,6 +110,8 @@ def _checked_terms(
     return ms, nu
 
 
+@_equation("EQ-MEAS-MSA-030")
+@_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
 def _satterthwaite_dof(terms: Sequence[float], dof: Sequence[float]) -> float:
     """Return the Satterthwaite degrees of freedom of ``sum terms``.
 
@@ -125,6 +131,18 @@ def _satterthwaite_dof(terms: Sequence[float], dof: Sequence[float]) -> float:
     return total * total / denom
 
 
+@_equation("EQ-MEAS-MSA-030")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The exact location of the "
+        "moment-matched chi-square approximation and its conditions was not "
+        "verified."
+    ),
+)
 def satterthwaite_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -223,6 +241,18 @@ def satterthwaite_interval(
     )
 
 
+@_equation("EQ-MEAS-MSA-030")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. No primary passage was "
+        "verified for inverting intervals of signed combinations to bound a "
+        "variance ratio."
+    ),
+)
 def share_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -376,6 +406,7 @@ class NestedIntervals:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-030")
 def _nested_coefficients(
     r: int, b: int, repeat: float, part: float, operator: float
 ) -> list[float]:
@@ -404,6 +435,18 @@ def _nested_coefficients(
     ]
 
 
+@_equation("EQ-MEAS-MSA-030")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The nested gauge's signed "
+        "mean-square combinations and approximated degrees of freedom were not "
+        "checked against it."
+    ),
+)
 def nested_gauge_intervals(
     y: Sequence[Sequence[Sequence[float]]] | NestedGaugeStudy,
     *,
@@ -512,6 +555,7 @@ class DestructiveGaugeStudy:
     within_component: float
     grand_mean: float
 
+    @_equation("EQ-MEAS-MSA-031")
     def expected_mean_squares(
         self, batch: float, part: float, repeatability: float
     ) -> dict[str, float]:
@@ -537,6 +581,8 @@ class DestructiveGaugeStudy:
         return {"W": within, "B": within + self.parts_per_batch * batch}
 
 
+@_equation("EQ-MEAS-MSA-031")
+@_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
 def destructive_gauge_study(y: Sequence[Sequence[float]]) -> DestructiveGaugeStudy:
     """Fit the balanced one-way layout of a destructive study by ANOVA.
 
@@ -620,6 +666,19 @@ class DestructiveIntervals:
     notes: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MSA-031")
+@_equation("EQ-MEAS-MSA-032")
+@_source(
+    "REF-SATTERTHWAITE-1946",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "The JSTOR article text was unavailable. The original formula and its "
+        "applicability to this destructive design and its variance contrasts "
+        "could not be checked."
+    ),
+)
 def destructive_gauge_intervals(
     y: Sequence[Sequence[float]] | DestructiveGaugeStudy,
     *,

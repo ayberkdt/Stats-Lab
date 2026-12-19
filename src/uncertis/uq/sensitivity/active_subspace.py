@@ -43,6 +43,8 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import AutodiffUnsupportedError
@@ -112,6 +114,7 @@ class ActiveSubspaceResult:
     values: Vector | None = None
     gradient_fallback_reason: str | None = None
 
+    @_equation("EQ-SENS-ACTIVE-002")
     def as_mapping(self) -> Mapping[str, float]:
         """Return ``input -> activity score``.
 
@@ -121,6 +124,8 @@ class ActiveSubspaceResult:
         """
         return dict(zip(self.input_names, self.activity_scores, strict=True))
 
+    @_equation("EQ-SENS-ACTIVE-001")
+    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
     def active_directions(self) -> Matrix:
         """Return the ``k`` leading eigenvectors ``w_1, ..., w_k`` as rows.
 
@@ -130,6 +135,8 @@ class ActiveSubspaceResult:
         """
         return self.eigenvectors[: self.dimension]
 
+    @_equation("EQ-SENS-ACTIVE-001")
+    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
     def explained_fraction(self) -> float:
         """Return ``sum_{j <= k} lambda_j / trace(C)``.
 
@@ -146,6 +153,8 @@ class ActiveSubspaceResult:
             return math.nan
         return math.fsum(self.eigenvalues[: self.dimension]) / trace
 
+    @_equation("EQ-SENS-ACTIVE-001")
+    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
     def active_variables(self, point: Sequence[float]) -> Vector:
         """Return the active variables ``y = W_1' x`` of one point.
 
@@ -176,6 +185,8 @@ class ActiveSubspaceResult:
             for direction in self.active_directions()
         )
 
+    @_equation("EQ-SENS-ACTIVE-001")
+    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
     def sufficient_summary(self) -> tuple[tuple[float, float], ...]:
         """Return the pairs ``(w_1' x_m, f(x_m))`` of the gradient sample.
 
@@ -205,6 +216,8 @@ class ActiveSubspaceResult:
         )
 
 
+@_equation("EQ-SENS-ACTIVE-001")
+@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
 def _moment_matrix(
     outer: Sequence[Sequence[float]], rows: Sequence[int], size: int
 ) -> Matrix:
@@ -225,6 +238,8 @@ def _moment_matrix(
     return tuple(tuple(row) for row in matrix)
 
 
+@_equation("EQ-LINALG-005")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
 def _descending_eigen(matrix: Matrix) -> tuple[Vector, Matrix]:
     """Return eigenvalues in descending order and eigenvectors as rows.
 
@@ -246,6 +261,8 @@ def _descending_eigen(matrix: Matrix) -> tuple[Vector, Matrix]:
     return tuple(max(v, 0.0) for v in reversed(values)), tuple(vectors)
 
 
+@_equation("EQ-SENS-ACTIVE-003")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.5.3", relation="background")
 def _subspace_distance(first: Matrix, second: Matrix) -> float:
     """Return ``|P_1 - P_2|_2`` for two ``k``-dimensional subspaces.
 
@@ -275,6 +292,22 @@ def _subspace_distance(first: Matrix, second: Matrix) -> float:
     return math.sqrt(min(1.0, max(0.0, 1.0 - smallest)))
 
 
+@_equation("EQ-SENS-ACTIVE-001")
+@_equation("EQ-SENS-ACTIVE-002")
+@_equation("EQ-SENS-ACTIVE-003")
+@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+@_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, pp. 76-80; Section 2.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives matrix decomposition and subspace tools for the assembled "
+        "gradient matrix. It does not establish the statistical active-subspace "
+        "construction."
+    ),
+)
 def active_subspace_from_gradients(
     gradients: Sequence[Sequence[float]],
     *,
@@ -428,6 +461,25 @@ def active_subspace_from_gradients(
     )
 
 
+@_equation("EQ-AD-DUAL-001")
+@_equation("EQ-OPT-FD-001")
+@_equation("EQ-SENS-ACTIVE-001")
+@_equation("EQ-SENS-ACTIVE-002")
+@_equation("EQ-SENS-ACTIVE-003")
+@_equation("EQ-SENS-ACTIVE-004")
+@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1, Table 3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the differentiation primitive for computing model gradients. "
+        "Gradient covariance and active subspace identification are separately "
+        "sourced."
+    ),
+)
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def active_subspace(
     model: ProbabilisticModel,
     quantity: str,

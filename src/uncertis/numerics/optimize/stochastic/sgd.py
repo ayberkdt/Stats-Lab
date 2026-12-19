@@ -34,6 +34,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.optimize.convex.proximal import project_box
 from uncertis.numerics.optimize.stochastic.adam import StochasticObjective
@@ -92,6 +94,11 @@ class SGDResult:
     stop_reason: str
     converged: bool
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def smoothed_loss(self, window: int = 50) -> float:
         """Return the mean loss over the last ``window`` evaluated iterates.
 
@@ -142,6 +149,11 @@ class PowerDecayStep:
     offset: float = 0.0
     power: float = 1.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the three parameters.
 
@@ -160,6 +172,7 @@ class PowerDecayStep:
         if not math.isfinite(self.power) or not 0.0 <= self.power <= 1.0:
             raise ValueError("power must lie in [0, 1]")
 
+    @_equation("EQ-OPT-SGD-001")
     def __call__(self, k: int) -> float:
         """Return the step of iteration ``k`` (``k = 1, 2, ...``).
 
@@ -183,6 +196,11 @@ class PowerDecayStep:
         return float(self.scale / (k + self.offset) ** self.power)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: Sequence[float], name: str) -> list[float]:
     """Return a non-empty finite vector as a list of floats.
 
@@ -207,6 +225,7 @@ def _vector(values: Sequence[float], name: str) -> list[float]:
     return out
 
 
+@_equation("EQ-OPT-SGD-002")
 def box_gradient_mapping(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -254,6 +273,7 @@ def box_gradient_mapping(
     return tuple((a - b) / step for a, b in zip(point, moved, strict=True))
 
 
+@_equation("EQ-OPT-PROX-002")
 def _box_projection(
     lower: float | Sequence[float] | None, upper: float | Sequence[float] | None
 ) -> Projection:
@@ -283,6 +303,7 @@ def _box_projection(
     return project
 
 
+@_equation("EQ-OPT-SGD-001")
 def _step_function(step_size: StepSize) -> Callable[[int], float]:
     """Turn a step size or a schedule into a checked function of ``k``.
 
@@ -331,6 +352,8 @@ def _step_function(step_size: StepSize) -> Callable[[int], float]:
     return fixed
 
 
+@_equation("EQ-OPT-SGD-001")
+@_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
 def sgd_minimize(
     objective: StochasticObjective,
     x0: Sequence[float],

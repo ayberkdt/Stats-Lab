@@ -22,6 +22,8 @@ from concurrent.futures import Executor
 from contextlib import contextmanager
 from typing import Any, Concatenate, Literal, ParamSpec, Protocol, Self, TypeVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.inverse import CalibrationPosterior, CalibrationProblem
 from uncertis.uq import (
@@ -53,6 +55,12 @@ class _StageDecorator(Protocol):
 
     """
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model, Section 3.3.6: object.__call__",
+        review="locator_checked",
+        relation="background",
+    )
     def __call__(
         self, method: Callable[Concatenate[_S, _P], _R], /
     ) -> Callable[Concatenate[_S, _P], _R]:
@@ -65,6 +73,7 @@ class _StageDecorator(Protocol):
         ...
 
 
+@_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
 def _stage(
     kind: str,
     cost: Callable[[_StudyBase, Mapping[str, Any]], int | None] | None = None,
@@ -169,6 +178,7 @@ class _StudyBase:
     _created: str
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def model(self) -> ProbabilisticModel:
         """Return the model under study (with the current input law).
 
@@ -179,6 +189,7 @@ class _StudyBase:
         return self._model
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def total_evaluations(self) -> int:
         """Return the completed evaluations charged by all stages.
 
@@ -192,6 +203,7 @@ class _StudyBase:
         return sum(record.evaluations for record in self._records)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def total_failed_evaluations(self) -> int:
         """Return the failed simulator attempts charged by all stages.
 
@@ -202,6 +214,7 @@ class _StudyBase:
         return sum(record.failed_evaluations for record in self._records)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def remaining_budget(self) -> int | None:
         """Return the runs left under the budget, or ``None`` without one.
 
@@ -214,6 +227,8 @@ class _StudyBase:
         spent = self.total_evaluations + self.total_failed_evaluations
         return max(0, self._budget - spent)
 
+    @_equation("EQ-RNG-SPLITMIX-001")
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def stream(self, stage: str) -> RandomStream:
         """Return the child stream for the next run of a stage.
 
@@ -236,6 +251,7 @@ class _StudyBase:
         count = sum(record.stage == stage for record in self._records)
         return self._root.child(stage, count)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _require_budget(self, stage: str, cost: int) -> None:
         """Refuse a stage whose known cost exceeds the remaining budget.
 
@@ -255,6 +271,7 @@ class _StudyBase:
             )
 
     @contextmanager
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def _running(
         self, stage: str, settings: dict[str, object], cost: int | None
     ) -> Iterator[_StageContext]:
@@ -316,6 +333,11 @@ class _StudyBase:
         finally:
             self._contexts.pop()
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _warn(self, message: str) -> None:
         """Attach a warning to the running stage and emit it.
 
@@ -327,6 +349,7 @@ class _StudyBase:
             self._contexts[-1].warnings.append(message)
         warnings.warn(message, UserWarning, stacklevel=3)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 1", relation="background")
     def _record(
         self,
         stage: str,
@@ -387,6 +410,7 @@ class _StudyBase:
         if context is not None:
             context.recorded = True
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _fresh_cost(self, arguments: Mapping[str, Any], default: int) -> int | None:
         """Return the known cost of a stage that may draw a fresh sample.
 
@@ -399,6 +423,7 @@ class _StudyBase:
         size = arguments.get("size")
         return default if size is None else int(size)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _output_sample(
         self,
         stream: RandomStream,
@@ -463,6 +488,7 @@ class _StudyBase:
         source = "fresh mc sample" + (f" ({reason})" if reason else "")
         return sample, sample.model_evaluations, source
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def _set_inputs(
         self,
         inputs: JointInput,
@@ -503,6 +529,7 @@ class _StudyBase:
             settings=settings,
         )
 
+    @_source("REF-SUDRET-2007", where="Chapter 4", relation="background")
     def _surrogate_study(
         self, model: ProbabilisticModel, *, seed: RandomStream, name: str
     ) -> Self:

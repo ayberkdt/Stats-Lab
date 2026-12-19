@@ -49,6 +49,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.transforms.convolution import (
     _as_complex,
     _check_size,
@@ -76,6 +78,11 @@ CORRELATION_NORMALIZATIONS = ("none", "biased", "unbiased", "coefficient")
 _Samples = list[Any]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_max_lag(max_lag: object, limit: int) -> int:
     """Validate a largest lag against the lags that exist.
 
@@ -103,6 +110,7 @@ def _check_max_lag(max_lag: object, limit: int) -> int:
     return max_lag
 
 
+@_equation("EQ-NUM-CORR-001")
 def correlation_lags(
     first_length: int, second_length: int | None = None, *, max_lag: int | None = None
 ) -> range:
@@ -142,6 +150,8 @@ def correlation_lags(
     return range(-lag, lag + 1)
 
 
+@_equation("EQ-NUM-CONV-005")
+@_equation("EQ-NUM-CORR-003")
 def _choose(
     m: int, n: int, start: int, stop: int, real: bool, method: str, same: bool
 ) -> tuple[str, int]:
@@ -176,6 +186,8 @@ def _choose(
     return method, size
 
 
+@_equation("EQ-NUM-CONV-005")
+@_equation("EQ-NUM-CORR-003")
 def correlation_method(
     first_length: int,
     second_length: int | None = None,
@@ -222,6 +234,7 @@ def correlation_method(
     return _choose(m, n, start, stop, real, method, second_length is None)[0]
 
 
+@_equation("EQ-NUM-CORR-002")
 def _centred(data: _Samples, real: bool) -> _Samples:
     """Return a record with its sample mean subtracted.
 
@@ -250,6 +263,7 @@ def _centred(data: _Samples, real: bool) -> _Samples:
     return [value - centre for value in data]
 
 
+@_equation("EQ-NUM-CORR-002")
 def _energy(data: _Samples, real: bool) -> float:
     """Return ``sum_n |x_n|^2`` of a record in a safe range.
 
@@ -272,6 +286,7 @@ def _energy(data: _Samples, real: bool) -> float:
     return math.fsum(part * part for value in data for part in (value.real, value.imag))
 
 
+@_equation("EQ-NUM-CORR-003")
 def _auto_transform(
     data: _Samples, real: bool, lag: int, size: int, backend: str
 ) -> _Samples:
@@ -305,6 +320,8 @@ def _auto_transform(
     return [value / size for value in summed[: lag + 1]]
 
 
+@_equation("EQ-NUM-CORR-001")
+@_equation("EQ-NUM-CORR-003")
 def _sums(
     first: _Samples,
     second: _Samples | None,
@@ -354,6 +371,8 @@ def _sums(
     return _circular(first, flipped, real, size, backend)[start:stop]
 
 
+@_equation("EQ-NUM-CORR-001")
+@_equation("EQ-NUM-CORR-003")
 def _correlate(
     x: Sequence[complex],
     y: Sequence[complex] | None,
@@ -465,6 +484,9 @@ def _correlate(
     return tuple(_restore_all(values, real, shifts))
 
 
+@_equation("EQ-NUM-CORR-001")
+@_equation("EQ-NUM-CORR-002")
+@_source("REF-STOCKHAM-1966", where=None, relation="background")
 def cross_correlation(
     x: Sequence[complex],
     y: Sequence[complex],
@@ -513,6 +535,8 @@ def cross_correlation(
     return _correlate(x, y, max_lag, normalization, method, backend, False, False)
 
 
+@_equation("EQ-NUM-CORR-001")
+@_equation("EQ-NUM-CORR-003")
 def autocorrelation(
     x: Sequence[complex],
     *,
@@ -557,6 +581,9 @@ def autocorrelation(
     return _correlate(x, None, max_lag, normalization, method, backend, False, True)
 
 
+@_equation("EQ-NUM-CORR-001")
+@_equation("EQ-NUM-CORR-002")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 def cross_covariance(
     x: Sequence[complex],
     y: Sequence[complex],
@@ -605,6 +632,10 @@ def cross_covariance(
     return _correlate(x, y, max_lag, normalization, method, backend, True, False)
 
 
+@_equation("EQ-NUM-CORR-002")
+@_equation("EQ-NUM-CORR-003")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+@_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 def autocovariance(
     x: Sequence[complex],
     *,

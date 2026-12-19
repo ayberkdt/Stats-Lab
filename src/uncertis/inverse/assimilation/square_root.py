@@ -33,6 +33,8 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.inverse.assimilation.enkf import Ensemble, _mean
 from uncertis.numerics.linalg import (
     Matrix,
@@ -69,6 +71,7 @@ class EnsembleTransformAnalysis:
     transforms: tuple[Matrix, ...] | None
     method: str
 
+    @_equation("EQ-DA-ENKS-001")
     def transform_for(self, component: int) -> Matrix:
         """Return the transform that acts on one state component.
 
@@ -92,6 +95,8 @@ class EnsembleTransformAnalysis:
         return self.transforms[component]
 
 
+@_equation("EQ-FILT-SSM-002")
+@_source("REF-HUNT-KOSTELICH-SZUNYOGH-2007", where=None, relation="background")
 def _observation_images(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -129,6 +134,8 @@ def _observation_images(
     return y, noise, images, _mean(images)
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 3.1", relation="background")
 def _whiten(lower: Matrix, rows: Sequence[Sequence[float]]) -> list[list[float]]:
     """Solve ``L Z = A`` by forward substitution for every column of ``A``.
 
@@ -173,6 +180,12 @@ class _Weights:
     basis: tuple[tuple[float, ...], ...]
     corrections: tuple[float, ...]
 
+    @_equation("EQ-DA-ETKF-001")
+    @_source(
+        "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+        where="Sections 2.3 and 3",
+        relation="background",
+    )
     def apply(self, values: Sequence[float]) -> list[float]:
         """Return ``x_i^a = xbar + sum_k X_k (wbar_k + W_ki)`` for one component.
 
@@ -210,6 +223,8 @@ class _Weights:
             for i in range(count)
         ]
 
+    @_equation("EQ-DA-ENKS-001")
+    @_equation("EQ-DA-ETKF-001")
     def transform(self) -> Matrix:
         """Return ``T = 11'/N + (I - 11'/N)(wbar 1' + W)`` with ``E^a = E^f T``.
 
@@ -247,6 +262,7 @@ class _Weights:
         )
 
 
+@_equation("EQ-DA-ENKS-001")
 def _identity(count: int) -> Matrix:
     """Return the ``count`` by ``count`` identity.
 
@@ -259,6 +275,15 @@ def _identity(count: int) -> Matrix:
     )
 
 
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-LINALG-005")
+@_source("REF-BISHOP-ETHERTON-MAJUMDAR-2001", where=None, relation="background")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
 def _transform_weights(
     whitened: Sequence[Sequence[float]], innovation: Sequence[float], count: int
 ) -> _Weights:
@@ -369,6 +394,13 @@ def _transform_weights(
     return _Weights(mean, None, basis, corrections)
 
 
+@_equation("EQ-DA-ETKF-001")
+@_equation("EQ-DA-LETKF-001")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
 def _local_weights(
     anomalies: Sequence[Sequence[float]],
     innovation: Sequence[float],
@@ -425,6 +457,13 @@ def _local_weights(
     return _transform_weights(whitened_rows, whitened_innovation, count)
 
 
+@_equation("EQ-DA-ETKF-001")
+@_source("REF-BISHOP-ETHERTON-MAJUMDAR-2001", where=None, relation="background")
+@_source(
+    "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
+    where="Sections 2.3 and 3",
+    relation="background",
+)
 def etkf_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],
@@ -491,6 +530,9 @@ def etkf_analysis(
     )
 
 
+@_equation("EQ-DA-EAKF-001")
+@_source("REF-ANDERSON-2001", where=None, relation="background")
+@_source("REF-ANDERSON-JL-2003", where=None, relation="background")
 def eakf_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],

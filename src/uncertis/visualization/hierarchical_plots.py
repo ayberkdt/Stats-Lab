@@ -14,6 +14,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.distributions import Binomial
 from uncertis.stats.inference import (
@@ -46,6 +48,10 @@ from uncertis.visualization.theme import (
 )
 
 
+@_equation("EQ-HIER-001")
+@_equation("EQ-HIER-002")
+@_equation("EQ-VIZ-MIXQ-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
 def theta_intervals(
     posterior: HierarchicalNormalPosterior, probability: float = 0.95
 ) -> tuple[tuple[float, float], ...]:
@@ -89,6 +95,9 @@ def theta_intervals(
     )
 
 
+@_equation("EQ-HIER-002")
+@_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
 def tau_density(posterior: HierarchicalNormalPosterior) -> tuple[float, ...]:
     """Return the normalized marginal density of ``tau`` on its grid.
 
@@ -119,6 +128,12 @@ def tau_density(posterior: HierarchicalNormalPosterior) -> tuple[float, ...]:
 
 
 @themed
+@_equation("EQ-HIER-001")
+@_equation("EQ-HIER-004")
+@_equation("EQ-VIZ-MIXQ-001")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-RUBIN-1981", where=None, relation="background")
 def plot_shrinkage(
     posterior: HierarchicalNormalPosterior,
     *,
@@ -246,6 +261,11 @@ def plot_shrinkage(
 
 
 @themed
+@_equation("EQ-HIER-002")
+@_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
+@_source("REF-GELMAN-2006", where=None, relation="background")
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_tau_posterior(
     posterior: HierarchicalNormalPosterior,
     *,
@@ -335,6 +355,8 @@ def plot_tau_posterior(
     return axes
 
 
+@_equation("EQ-GMM-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _normal_pdf(x: float, mean: float, variance: float) -> float:
     """Return the normal density.
 
@@ -348,6 +370,9 @@ def _normal_pdf(x: float, mean: float, variance: float) -> float:
 
 
 @themed
+@_equation("EQ-GMM-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-MCLACHLAN-PEEL-2000", where=None, relation="background")
 def plot_mixture_fit(
     fit: GaussianMixtureFit,
     data: Sequence[float],
@@ -445,6 +470,11 @@ def plot_mixture_fit(
 
 
 @themed
+@_equation("EQ-GMM-004")
+@_source("REF-AKAIKE-1974", where=None, relation="background")
+@_source("REF-KASS-RAFTERY-1995", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SCHWARZ-1978", where=None, relation="background")
 def plot_mixture_selection(
     selection: MixtureSelection, *, ax: Any | None = None
 ) -> Any:
@@ -503,6 +533,10 @@ def plot_mixture_selection(
 
 
 @themed
+@_equation("EQ-PPC-001")
+@_source("REF-GELMAN-MENG-STERN-1996", where=None, relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-RUBIN-1984", where=None, relation="background")
 def plot_predictive_check(
     check: PredictiveStatisticCheck,
     *,
@@ -602,6 +636,9 @@ def plot_predictive_check(
     return axes
 
 
+@_equation("EQ-VIZ-PITBAND-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.2", relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def binomial_band(count: int, bins: int, confidence: float = 0.95) -> tuple[int, int]:
     """Return pointwise central limits of one bin count under uniformity.
 
@@ -645,6 +682,10 @@ def binomial_band(count: int, bins: int, confidence: float = 0.95) -> tuple[int,
     return (lower if lower is not None else count), count
 
 
+@_equation("EQ-INF-MT-001")
+@_equation("EQ-VIZ-PITBAND-002")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
 def simultaneous_binomial_band(
     count: int, bins: int, confidence: float = 0.95
 ) -> tuple[int, int]:
@@ -683,6 +724,7 @@ def simultaneous_binomial_band(
     return binomial_band(count, bins, 1.0 - (1.0 - confidence) / bins)
 
 
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def _pit_title(
     count: int,
     confidence: float,
@@ -738,6 +780,14 @@ def _pit_title(
 
 
 @themed
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-PPC-002")
+@_equation("EQ-VIZ-PITBAND-001")
+@_equation("EQ-VIZ-PITBAND-002")
+@_source("REF-DAWID-1984", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_pit_histogram(
     values: Sequence[float],
     *,

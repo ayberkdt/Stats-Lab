@@ -23,6 +23,8 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._dense import zeros as _zeros
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -129,6 +131,7 @@ class StateSpaceFit:
     message: str
 
     @property
+    @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
     def converged(self) -> bool:
         """Return whether the optimizer met a stopping tolerance.
 
@@ -139,6 +142,7 @@ class StateSpaceFit:
         return self.optimization.converged
 
 
+@_source("REF-SARKKA-2013", where="Chapters 4, 5, and 12", relation="background")
 def _run_gaussian_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -175,6 +179,31 @@ def _run_gaussian_filter(
     return unscented_kalman_filter(model, observations, controls=controls)
 
 
+@_equation("EQ-FILT-KF-004")
+@_equation("EQ-FILT-MLE-001")
+@_equation("EQ-OPT-FD-002")
+@_source("REF-DURBIN-KOOPMAN-2012", where="Chapter 7", relation="background")
+@_source(
+    "REF-NOCEDAL-WRIGHT-2006",
+    where="Section 6.1, Algorithm 6.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives BFGS for the optimization stage. The likelihood obtained from "
+        "state-space innovations is separately sourced."
+    ),
+)
+@_source(
+    "REF-SARKKA-2013",
+    where="Sections 12.1 and 12.3, Eqs. (12.5), (12.38)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives likelihood factorization and the Gaussian innovation objective. "
+        "The optimizer and parameter constraints are local to the "
+        "implementation."
+    ),
+)
 def fit_state_space_mle(
     builder: ModelBuilder,
     initial_parameters: Sequence[float],
@@ -336,6 +365,8 @@ class EMResult:
     estimated: tuple[str, ...]
 
     @property
+    @_equation("EQ-FILT-KF-004")
+    @_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
     def log_likelihood(self) -> float:
         """Return the log-likelihood of the returned model.
 
@@ -346,6 +377,18 @@ class EMResult:
         return self.log_likelihood_trace[-1]
 
 
+@_equation("EQ-FILT-EM-001")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 12.3, Theorem 12.4, Eq. (12.44)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The lag-one product uses the smoothed covariance times the transposed "
+        "preceding smoother gain, plus the mean outer product."
+    ),
+)
+@_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
 def smoothed_lag_one_covariances(smoother: SmootherResult) -> tuple[Matrix, ...]:
     """Return ``Cov(x_k, x_(k-1) | y_1:T)`` for ``k = 1..T``.
 
@@ -384,6 +427,7 @@ def smoothed_lag_one_covariances(smoother: SmootherResult) -> tuple[Matrix, ...]
     return tuple(result)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _accumulate(
     target: list[list[float]],
     left: Sequence[float],
@@ -402,6 +446,7 @@ def _accumulate(
             row[j] += a * b + (0.0 if extra is None else extra[i][j])
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 1.1", relation="background")
 def _scaled(matrix: Sequence[Sequence[float]], factor: float) -> Matrix:
     """Return ``factor * matrix`` as a tuple matrix.
 
@@ -412,6 +457,7 @@ def _scaled(matrix: Sequence[Sequence[float]], factor: float) -> Matrix:
     return tuple(tuple(factor * value for value in row) for row in matrix)
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _right_solve(numerator: Matrix, denominator: Matrix, name: str) -> Matrix:
     """Return ``A D^-1`` for symmetric positive-definite ``D`` by Cholesky solves.
 
@@ -431,6 +477,8 @@ def _right_solve(numerator: Matrix, denominator: Matrix, name: str) -> Matrix:
     return tuple(cholesky_solve(lower, row) for row in numerator)
 
 
+@_equation("EQ-FILT-EM-001")
+@_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
 def _residual_covariance(
     second: Matrix, cross: Matrix, previous: Matrix, operator: Matrix
 ) -> Matrix:
@@ -476,6 +524,9 @@ def _residual_covariance(
     )
 
 
+@_equation("EQ-FILT-EM-001")
+@_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
+@_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
 def _em_step(
     model: LinearGaussianStateSpace,
     data: tuple[Observation, ...],
@@ -570,6 +621,20 @@ def _em_step(
         raise ValueError(f"the M-step produced an invalid model: {error}") from error
 
 
+@_equation("EQ-FILT-EM-001")
+@_equation("EQ-FILT-KF-004")
+@_equation("EQ-FILT-RTS-001")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 12.2, Algorithm 12.4; Section 12.3, Theorems 12.4-12.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the EM expectation step through RTS moments and closed-form "
+        "Gaussian matrix updates."
+    ),
+)
+@_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
 def linear_gaussian_em(
     model: LinearGaussianStateSpace,
     observations: Sequence[Observation],
@@ -661,6 +726,7 @@ def linear_gaussian_em(
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-ANDRIEU-DOUCET-HOLENSTEIN-2010", where=None, relation="background")
 def _particle_filter(
     name: str,
     model: StateSpaceModel,
@@ -699,6 +765,11 @@ def _particle_filter(
     )
 
 
+@_equation("EQ-FILT-PF-001")
+@_equation("EQ-FILT-PMMH-001")
+@_source("REF-ANDRIEU-DOUCET-HOLENSTEIN-2010", where=None, relation="background")
+@_source("REF-HASTINGS-1970", where=None, relation="background")
+@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 def particle_marginal_metropolis_hastings(
     builder: ModelBuilder,
     log_prior: Callable[[Vector], float],

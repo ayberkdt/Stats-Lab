@@ -87,6 +87,8 @@ import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -154,6 +156,7 @@ class LaplaceProposal:
     converged: bool
     evaluations: int
 
+    @_equation("EQ-MEAS-DES-101")
     def log_density(self, theta: Sequence[float]) -> float:
         """Return the log density of the proposal at ``theta``.
 
@@ -175,6 +178,7 @@ class LaplaceProposal:
             - 0.5 * math.fsum(v * v for v in whitened)
         )
 
+    @_equation("EQ-MEAS-DES-101")
     def draw(self, z: Sequence[float]) -> Vector:
         """Map standard normal coordinates to a proposal draw.
 
@@ -309,6 +313,7 @@ class ImportanceReductionStudy:
     reference: float | None
 
 
+@_equation("EQ-MEAS-DES-100")
 def _gaussian_proposal(
     mean: Vector, covariance: Matrix, iterations: int, converged: bool, evaluations: int
 ) -> LaplaceProposal:
@@ -340,6 +345,7 @@ def _gaussian_proposal(
     )
 
 
+@_equation("EQ-MEAS-DES-102")
 def prior_proposal(model: NonlinearExperimentModel) -> LaplaceProposal:
     """Return the prior of ``model`` as a proposal.
 
@@ -377,6 +383,7 @@ class _Predictor:
 
     """
 
+    @_equation("EQ-MEAS-DES-100")
     def __init__(
         self,
         model: NonlinearExperimentModel,
@@ -402,6 +409,7 @@ class _Predictor:
         self.step = step
         self.count = 0
 
+    @_equation("EQ-MEAS-DES-100")
     def predict(self, theta: Vector) -> Vector:
         """Return the predictions of the design and count them.
 
@@ -418,6 +426,7 @@ class _Predictor:
         self.count += 1
         return self.model._predict(theta, self.points)
 
+    @_equation("EQ-MEAS-DES-100")
     def jacobian(self, theta: Vector) -> list[list[float]]:
         """Return the Jacobian of the design predictions.
 
@@ -460,6 +469,7 @@ class _Predictor:
         return jac
 
 
+@_equation("EQ-MEAS-DES-100")
 def _objective(
     theta: Vector,
     y: Vector,
@@ -495,6 +505,7 @@ def _objective(
     return fit + prior
 
 
+@_equation("EQ-MEAS-DES-100")
 def _gauss_newton_system(
     theta: Vector,
     y: Vector,
@@ -546,6 +557,8 @@ def _gauss_newton_system(
     return hessian, grad
 
 
+@_equation("EQ-MEAS-DES-100")
+@_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
 def laplace_proposal(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -662,6 +675,17 @@ def laplace_proposal(
     return _gaussian_proposal(theta, covariance, iterations, converged, predictor.count)
 
 
+@_equation("EQ-MEAS-DES-101")
+@_source(
+    "REF-OWEN-2013",
+    where="Section 9.1, Eqs. (9.1)-(9.3)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the importance integration identity underlying the evidence "
+        "estimate."
+    ),
+)
 def importance_evidence(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -712,6 +736,7 @@ def importance_evidence(
     return _evidence_from_logs(logs)
 
 
+@_equation("EQ-MEAS-DES-101")
 def _evidence_from_logs(logs: Sequence[float]) -> InnerEvidence:
     """Return the evidence and the effective sample size of log weights.
 
@@ -732,6 +757,8 @@ def _evidence_from_logs(logs: Sequence[float]) -> InnerEvidence:
     return InnerEvidence(_log_mean_exp(logs), ess, tuple(logs))
 
 
+@_equation("EQ-DES-NOED-001")
+@_equation("EQ-MEAS-DES-102")
 def nested_eig_importance(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -845,6 +872,8 @@ def nested_eig_importance(
     )
 
 
+@_equation("EQ-MEAS-DES-096")
+@_equation("EQ-MEAS-DES-103")
 def importance_reduction_study(
     model: NonlinearExperimentModel,
     design: Sequence[float],

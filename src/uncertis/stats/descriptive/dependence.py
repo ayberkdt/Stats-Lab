@@ -16,6 +16,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -51,6 +53,9 @@ class ChatterjeeResult:
     x_ties: int
 
 
+@_equation("EQ-STAT-DEP-001")
+@_equation("EQ-STAT-DEP-002")
+@_source("REF-CHATTERJEE-2021", where=None, relation="background")
 def chatterjee_correlation(
     x: Iterable[float],
     y: Iterable[float],
@@ -133,6 +138,7 @@ def chatterjee_correlation(
     )
 
 
+@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
 def _observations(values: Iterable[object], *, name: str) -> list[tuple[float, ...]]:
     """Validate scalar or vector observations of one common dimension.
 
@@ -168,6 +174,8 @@ def _observations(values: Iterable[object], *, name: str) -> list[tuple[float, .
     return points
 
 
+@_equation("EQ-STAT-DEP-003")
+@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
 def _centred_distances(
     points: list[tuple[float, ...]],
 ) -> tuple[list[list[float]], int]:
@@ -222,6 +230,7 @@ def _centred_distances(
     return centred, shift
 
 
+@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
 def _scaled_root(value: float, exponent: int, *, name: str) -> float:
     """Return ``sqrt(value) * 2**(exponent / 2)`` without an intermediate overflow.
 
@@ -283,6 +292,9 @@ class DistanceCorrelationResult:
     p_value: float | None
 
 
+@_equation("EQ-STAT-DEP-003")
+@_equation("EQ-STAT-DEP-004")
+@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
 def distance_correlation(
     x: Iterable[object],
     y: Iterable[object],
@@ -394,6 +406,8 @@ def distance_correlation(
     )
 
 
+@_equation("EQ-STAT-DEP-005")
+@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
 def distance_correlation_bivariate_normal(rho: float) -> float:
     """Return the population distance correlation of a bivariate normal pair.
 

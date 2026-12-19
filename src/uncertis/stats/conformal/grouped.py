@@ -23,6 +23,8 @@ import math
 from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.stats.conformal.quantile import (
     _alpha_fraction,
@@ -67,6 +69,8 @@ class MondrianGroup:
     scores: Vector
 
     @property
+    @_equation("EQ-CONF-001")
+    @_equation("EQ-CONF-011")
     def finite(self) -> bool:
         """Return whether the group has enough points for a finite quantile.
 
@@ -100,6 +104,7 @@ class MondrianConformalRegressor:
     lookup: dict[Hashable, int] = field(repr=False, compare=False)
 
     @property
+    @_equation("EQ-CONF-011")
     def group_sizes(self) -> dict[Hashable, int]:
         """Return the calibration count ``n_g`` of every group.
 
@@ -110,6 +115,8 @@ class MondrianConformalRegressor:
         return {group.label: group.size for group in self.groups}
 
     @property
+    @_equation("EQ-CONF-001")
+    @_equation("EQ-CONF-011")
     def infinite_groups(self) -> tuple[Hashable, ...]:
         """Return the labels whose quantile is ``+inf`` (too few points).
 
@@ -119,6 +126,8 @@ class MondrianConformalRegressor:
         """
         return tuple(group.label for group in self.groups if not group.finite)
 
+    @_equation("EQ-CONF-011")
+    @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
     def quantile(self, group: Hashable) -> float:
         """Return the calibration quantile ``q_g`` of one group.
 
@@ -139,6 +148,8 @@ class MondrianConformalRegressor:
         position = self.lookup.get(group)
         return math.inf if position is None else self.groups[position].quantile
 
+    @_equation("EQ-CONF-011")
+    @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
     def interval(self, x: Sequence[float], group: Hashable) -> PredictionInterval:
         """Return the interval at one input for a point of the given group.
 
@@ -169,6 +180,8 @@ class MondrianConformalRegressor:
         half = radius * spread
         return PredictionInterval(center - half, center + half, center)
 
+    @_equation("EQ-CONF-011")
+    @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
     def intervals(
         self, xs: Sequence[Sequence[float]], groups: Sequence[Hashable]
     ) -> tuple[PredictionInterval, ...]:
@@ -196,6 +209,9 @@ class MondrianConformalRegressor:
         return tuple(self.interval(x, g) for x, g in zip(xs, groups, strict=True))
 
 
+@_equation("EQ-CONF-001")
+@_equation("EQ-CONF-011")
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def mondrian_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],

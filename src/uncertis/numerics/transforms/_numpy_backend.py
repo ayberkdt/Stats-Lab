@@ -15,12 +15,16 @@ from __future__ import annotations
 import importlib
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 _NUMPY_HINT = (
     "the 'numpy' transform backend requires NumPy; install it with "
     "'pip install uncertis[numerics]' or keep the default 'python' backend"
 )
 
 
+@_source("REF-HARRIS-ETAL-2020", where=None, relation="background")
 def _numpy() -> Any:
     """Import NumPy or explain how to get it.
 
@@ -50,6 +54,7 @@ class NumpyComplexKernel:
 
     __slots__ = ("_numpy", "length")
 
+    @_source("REF-NUMPY-FFT", where=None, relation="background")
     def __init__(self, length: int) -> None:
         """Import NumPy and store the length.
 
@@ -66,6 +71,7 @@ class NumpyComplexKernel:
         self._numpy = _numpy()
         self.length = length
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of table entries held here.
 
@@ -78,6 +84,8 @@ class NumpyComplexKernel:
         """
         return 0
 
+    @_equation("EQ-NUM-FFT-001")
+    @_source("REF-NUMPY-FFT", where=None, relation="background")
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -110,6 +118,7 @@ class NumpyRealKernel:
 
     __slots__ = ("_numpy", "length")
 
+    @_source("REF-NUMPY-FFT", where=None, relation="background")
     def __init__(self, length: int) -> None:
         """Import NumPy and store the length.
 
@@ -126,6 +135,7 @@ class NumpyRealKernel:
         self._numpy = _numpy()
         self.length = length
 
+    @_equation("EQ-NUM-FFT-009")
     def table_entries(self) -> int:
         """Return the number of table entries held here.
 
@@ -138,6 +148,8 @@ class NumpyRealKernel:
         """
         return 0
 
+    @_equation("EQ-NUM-FFT-006")
+    @_source("REF-NUMPY-FFT", where=None, relation="background")
     def forward(self, data: list[float]) -> list[complex]:
         """Return bins ``0 .. N // 2`` of a real signal.
 
@@ -163,6 +175,8 @@ class NumpyRealKernel:
             out[-1] = complex(out[-1].real, 0.0)
         return out
 
+    @_equation("EQ-NUM-FFT-006")
+    @_source("REF-NUMPY-FFT", where=None, relation="background")
     def inverse_sum(self, spectrum: list[complex]) -> list[float]:
         """Return ``N`` times the real signal whose half spectrum is given.
 

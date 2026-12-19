@@ -26,6 +26,8 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import ScaleType, require_finite_real
 
 __all__ = [
@@ -67,6 +69,7 @@ class MeasurementProcedure:
     version: str
     definitional_source: str | None = None
 
+    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
     def __post_init__(self) -> None:
         """Require a name and a version.
 
@@ -111,6 +114,7 @@ class Measurand:
     frame: str | None = None
     time_scale: str | None = None
 
+    @_source("REF-JCGM-200-2012", where="entry 2.27", relation="background")
     def __post_init__(self) -> None:
         """Refuse an undefined measurand with an informative diagnostic.
 
@@ -134,6 +138,7 @@ class Measurand:
             )
 
     @property
+    @_source("REF-JCGM-200-2012", where="entries 1.30 and 2.1", relation="background")
     def is_measurement(self) -> bool:
         """Return whether a value of this quantity is a measurement result.
 
@@ -177,6 +182,7 @@ class VarianceShares:
     irreducible_by_repetition: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-MND-001")
 def variance_shares(
     variances: Mapping[str, float],
     *,

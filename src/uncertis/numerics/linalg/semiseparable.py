@@ -75,6 +75,9 @@ from fractions import Fraction
 from numbers import Real
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 __all__ = [
     "SemiseparableLDL",
     "SymmetricSemiseparable",
@@ -87,6 +90,11 @@ _Matrix = tuple[_Vector, ...]
 _EPSILON = sys.float_info.epsilon
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _number(value: object, exact: bool, name: str) -> Number:
     """Convert a real number to the arithmetic of the matrix.
 
@@ -116,6 +124,11 @@ def _number(value: object, exact: bool, name: str) -> Number:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _vector(values: object, size: int | None, exact: bool, name: str) -> _Vector:
     """Convert a sequence of real numbers, optionally of a required length.
 
@@ -135,6 +148,7 @@ def _vector(values: object, size: int | None, exact: bool, name: str) -> _Vector
     return tuple(_number(v, exact, f"{name}[{i}]") for i, v in enumerate(values))
 
 
+@_equation("EQ-LINALG-SEMISEP-002")
 def _dot(left: Sequence[Number], right: Sequence[Number], exact: bool) -> Number:
     """Return the inner product of two generator vectors.
 
@@ -149,6 +163,7 @@ def _dot(left: Sequence[Number], right: Sequence[Number], exact: bool) -> Number
     )
 
 
+@_equation("EQ-LINALG-SEMISEP-002")
 def _apply(matrix: _Matrix, vector: Sequence[Number], exact: bool) -> list[Number]:
     """Return ``matrix @ vector``.
 
@@ -159,6 +174,7 @@ def _apply(matrix: _Matrix, vector: Sequence[Number], exact: bool) -> list[Numbe
     return [_dot(row, vector, exact) for row in matrix]
 
 
+@_equation("EQ-LINALG-SEMISEP-002")
 def _apply_transpose(
     matrix: _Matrix, vector: Sequence[Number], exact: bool
 ) -> list[Number]:
@@ -206,6 +222,7 @@ class SemiseparableLDL:
     exact: bool
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-001")
     def size(self) -> int:
         """Return the order ``n`` of the matrix.
 
@@ -216,6 +233,8 @@ class SemiseparableLDL:
         return len(self.pivots)
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def positive_definite(self) -> bool:
         """Return whether every pivot is positive.
 
@@ -229,6 +248,8 @@ class SemiseparableLDL:
         """
         return all(pivot > 0 for pivot in self.pivots)
 
+    @_equation("EQ-LINALG-SEMISEP-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def inertia(self) -> tuple[int, int]:
         """Return the numbers of positive and of negative pivots.
 
@@ -242,6 +263,7 @@ class SemiseparableLDL:
         positive = sum(1 for pivot in self.pivots if pivot > 0)
         return positive, len(self.pivots) - positive
 
+    @_equation("EQ-LINALG-SEMISEP-004")
     def _forward(self, rhs: _Vector) -> list[Number]:
         """Solve ``L z = rhs`` by one forward sweep.
 
@@ -265,6 +287,7 @@ class SemiseparableLDL:
                     carry = _apply(self.transitions[index], carry, exact)
         return solution
 
+    @_equation("EQ-LINALG-SEMISEP-004")
     def _backward(self, rhs: Sequence[Number]) -> list[Number]:
         """Solve ``L' x = rhs`` by one backward sweep.
 
@@ -288,6 +311,8 @@ class SemiseparableLDL:
                     carry = _apply_transpose(self.transitions[index - 1], carry, exact)
         return solution
 
+    @_equation("EQ-LINALG-SEMISEP-004")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve_lower(self, rhs: Sequence[float | Fraction]) -> tuple[Number, ...]:
         """Return ``z`` with ``L z = rhs``.
 
@@ -313,6 +338,8 @@ class SemiseparableLDL:
         """
         return tuple(self._forward(_vector(rhs, self.size, self.exact, "rhs")))
 
+    @_equation("EQ-LINALG-SEMISEP-004")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def solve(self, rhs: Sequence[float | Fraction]) -> tuple[Number, ...]:
         """Return ``x`` with ``A x = rhs``.
 
@@ -340,6 +367,8 @@ class SemiseparableLDL:
         ]
         return tuple(self._backward(scaled))
 
+    @_equation("EQ-LINALG-SEMISEP-004")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def determinant(self) -> Number:
         """Return ``det A``, the product of the pivots.
 
@@ -360,6 +389,8 @@ class SemiseparableLDL:
             return product
         return math.prod(cast(tuple[float, ...], self.pivots))
 
+    @_equation("EQ-LINALG-SEMISEP-004")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def log_determinant(self) -> float:
         """Return ``log det A`` of a positive definite matrix.
 
@@ -385,6 +416,8 @@ class SemiseparableLDL:
                 )
         return math.fsum(math.log(pivot) for pivot in self.pivots)
 
+    @_equation("EQ-LINALG-SEMISEP-005")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def condition_lower_bound(self) -> float:
         """Return a lower bound of the 2-norm condition number.
 
@@ -440,6 +473,7 @@ class SymmetricSemiseparable:
 
     __slots__ = ("_diagonal", "_exact", "_left", "_right", "_transitions")
 
+    @_equation("EQ-LINALG-SEMISEP-001")
     def __init__(
         self,
         diagonal: Sequence[float | Fraction],
@@ -507,6 +541,7 @@ class SymmetricSemiseparable:
     # -- description -------------------------------------------------------
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-001")
     def size(self) -> int:
         """Return the order ``n`` of the matrix.
 
@@ -517,6 +552,7 @@ class SymmetricSemiseparable:
         return len(self._diagonal)
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-001")
     def shape(self) -> tuple[int, int]:
         """Return ``(n, n)``.
 
@@ -527,6 +563,7 @@ class SymmetricSemiseparable:
         return len(self._diagonal), len(self._diagonal)
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-001")
     def rank(self) -> int:
         """Return the length ``r`` of the generators.
 
@@ -537,6 +574,7 @@ class SymmetricSemiseparable:
         return len(self._left[0])
 
     @property
+    @_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
     def exact(self) -> bool:
         """Return whether the arithmetic is rational.
 
@@ -547,6 +585,7 @@ class SymmetricSemiseparable:
         return self._exact
 
     @property
+    @_equation("EQ-LINALG-SEMISEP-001")
     def diagonal(self) -> _Vector:
         """Return the diagonal ``a``.
 
@@ -556,6 +595,13 @@ class SymmetricSemiseparable:
         """
         return self._diagonal
 
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Python 3.12 data model: object.__repr__",
+        review="locator_checked",
+        relation="background",
+        note="Python special-method protocol for this definition.",
+    )
     def __repr__(self) -> str:
         """Return a short description.
 
@@ -568,6 +614,8 @@ class SymmetricSemiseparable:
 
     # -- entries -----------------------------------------------------------
 
+    @_equation("EQ-LINALG-SEMISEP-001")
+    @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
     def entry(self, row: int, column: int) -> Number:
         """Return one entry of the matrix from the generators.
 
@@ -603,6 +651,8 @@ class SymmetricSemiseparable:
                 state = _apply(self._transitions[k], state, self._exact)
         return _dot(self._left[high], state, self._exact)
 
+    @_equation("EQ-LINALG-SEMISEP-001")
+    @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
     def to_dense(self) -> tuple[tuple[Number, ...], ...]:
         """Return all ``n^2`` entries as rows.
 
@@ -633,6 +683,8 @@ class SymmetricSemiseparable:
 
     # -- products ----------------------------------------------------------
 
+    @_equation("EQ-LINALG-SEMISEP-002")
+    @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
     def matvec(self, vector: Sequence[float | Fraction]) -> tuple[Number, ...]:
         """Return ``A x`` without forming ``A``.
 
@@ -687,6 +739,8 @@ class SymmetricSemiseparable:
             self._diagonal[i] * x[i] + lower[i] + upper[i] for i in range(size)
         )
 
+    @_equation("EQ-LINALG-SEMISEP-002")
+    @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
     def rmatvec(self, vector: Sequence[float | Fraction]) -> tuple[Number, ...]:
         """Return ``A' x``, which equals ``A x`` for this symmetric class.
 
@@ -701,6 +755,9 @@ class SymmetricSemiseparable:
 
     # -- factorization -----------------------------------------------------
 
+    @_equation("EQ-LINALG-SEMISEP-003")
+    @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
+    @_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
     def factor(self, *, require_positive_definite: bool = True) -> SemiseparableLDL:
         """Return the factorization ``A = L D L'`` in ``O(n r^2)`` operations.
 

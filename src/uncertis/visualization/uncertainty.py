@@ -13,6 +13,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.descriptive import quantile
 from uncertis.visualization.theme import (
@@ -28,6 +30,9 @@ from uncertis.visualization.theme import (
 )
 
 
+@_equation("EQ-STAT-DKW-001")
+@_source("REF-DVORETZKY-KIEFER-WOLFOWITZ-1956", where=None, relation="background")
+@_source("REF-MASSART-1990", where=None, relation="background")
 def dkw_epsilon(size: int, confidence: float = 0.95) -> float:
     """Return the Dvoretzky-Kiefer-Wolfowitz band half-width.
 
@@ -60,6 +65,9 @@ def dkw_epsilon(size: int, confidence: float = 0.95) -> float:
 
 
 @themed
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SPIEGELHALTER-PEARSON-SHORT-2011", where=None, relation="background")
 def plot_fan_chart(
     times: Sequence[float],
     paths: Sequence[Sequence[float]],
@@ -129,6 +137,8 @@ def plot_fan_chart(
 
 
 @themed
+@_source("REF-MATPLOTLIB", where=None, relation="background")
+@_source("REF-SPIEGELHALTER-PEARSON-SHORT-2011", where=None, relation="background")
 def plot_spaghetti(
     times: Sequence[float],
     paths: Sequence[Sequence[float]],
@@ -169,6 +179,9 @@ def plot_spaghetti(
 
 
 @themed
+@_equation("EQ-STAT-QUANT-001")
+@_source("REF-HYNDMAN-FAN-1996", where=None, relation="background")
+@_source("REF-KAY-ETAL-2016", where=None, relation="background")
 def plot_quantile_dots(
     values: Sequence[float],
     *,
@@ -249,6 +262,10 @@ def plot_quantile_dots(
 
 
 @themed
+@_equation("EQ-STAT-005")
+@_equation("EQ-STAT-DKW-001")
+@_source("REF-MASSART-1990", where=None, relation="background")
+@_source("REF-WASSERMAN-2004", where="Section 7.1", relation="background")
 def plot_ecdf_band(
     values: Sequence[float],
     *,

@@ -19,9 +19,12 @@ import math
 from collections.abc import Iterable
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
 
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
 def _alpha_fraction(alpha: float) -> Fraction:
     """Validate ``alpha`` and return it as the rational its decimal text names.
 
@@ -45,6 +48,11 @@ def _alpha_fraction(alpha: float) -> Fraction:
     return Fraction(str(level))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_size(size: int) -> int:
     """Validate a positive calibration-set size.
 
@@ -59,6 +67,15 @@ def _check_size(size: int) -> int:
     return size
 
 
+@_equation("EQ-CONF-001")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def conformal_rank(size: int, alpha: float) -> int:
     """Return the conformal order-statistic index ``k = ceil((1-alpha)(n+1))``.
 
@@ -87,6 +104,8 @@ def conformal_rank(size: int, alpha: float) -> int:
     return max(1, min(rank, n + 1))
 
 
+@_equation("EQ-CONF-004")
+@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
 def lower_conformal_rank(size: int, alpha: float) -> int:
     """Return ``floor(alpha (n + 1))``, the lower jackknife+ order index.
 
@@ -113,6 +132,15 @@ def lower_conformal_rank(size: int, alpha: float) -> int:
     return max(0, min(math.floor(level * (n + 1)), n))
 
 
+@_equation("EQ-CONF-001")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def conformal_quantile(scores: Iterable[float], alpha: float) -> float:
     """Return the finite-sample conformal quantile of calibration scores.
 
@@ -146,6 +174,14 @@ def conformal_quantile(scores: Iterable[float], alpha: float) -> float:
     return math.inf if rank > len(ordered) else ordered[rank - 1]
 
 
+@_equation("EQ-CONF-005")
+@_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Theorem 2",
+    review="locator_checked",
+    relation="background",
+)
 def split_conformal_coverage(size: int, alpha: float) -> float:
     """Return the marginal coverage ``k / (n + 1)`` of split conformal sets.
 

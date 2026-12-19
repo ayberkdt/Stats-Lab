@@ -104,6 +104,8 @@ import random
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -146,6 +148,7 @@ _VARIANCE_ROUNDING = 1e-8
 _QUANTILE_ITERATIONS = 48
 
 
+@_equation("EQ-VAL-FUNCEM-003")
 def _rows(
     rows: Sequence[Sequence[float]], name: str, *, allow_empty_width: bool = False
 ) -> tuple[Vector, ...]:
@@ -178,6 +181,7 @@ def _rows(
     return checked
 
 
+@_equation("EQ-VAL-FUNCEM-001")
 def _locations(values: Sequence[float], name: str) -> Vector:
     """Validate strictly increasing finite grid locations.
 
@@ -203,6 +207,7 @@ def _locations(values: Sequence[float], name: str) -> Vector:
     return grid
 
 
+@_equation("EQ-VAL-FUNCEM-003")
 def _interpolation(source: Vector, target: Vector) -> tuple[tuple[int, float], ...]:
     """Return linear interpolation stencils from ``source`` to ``target``.
 
@@ -237,6 +242,7 @@ def _interpolation(source: Vector, target: Vector) -> tuple[tuple[int, float], .
     return tuple(stencils)
 
 
+@_equation("EQ-VAL-FUNCEM-003")
 def _interpolate(
     values: Sequence[float], stencils: tuple[tuple[int, float], ...]
 ) -> Vector:
@@ -256,6 +262,10 @@ def _interpolate(
     return tuple((1.0 - t) * values[i] + t * values[i + 1] for i, t in stencils)
 
 
+@_equation("EQ-VAL-FUNCEM-004")
+@_source(
+    "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+)
 def gaussian_bump_basis(
     locations: Sequence[float], centers: Sequence[float], width: float
 ) -> Matrix:
@@ -325,6 +335,7 @@ class FieldBasis:
     truncation_variance: Vector
     weights: tuple[Vector, ...]
 
+    @_equation("EQ-VAL-FUNCEM-001")
     def project(self, field: Sequence[float]) -> Vector:
         """Return the scaled weights ``Phi' (z - mu) / c`` of one field.
 
@@ -350,6 +361,7 @@ class FieldBasis:
             for mode in self.modes
         )
 
+    @_equation("EQ-VAL-FUNCEM-001")
     def reconstruct(self, weights: Sequence[float]) -> Vector:
         """Return the field ``mu + c Phi w`` of scaled weights.
 
@@ -377,6 +389,21 @@ class FieldBasis:
         )
 
 
+@_equation("EQ-VAL-FUNCEM-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.4, Theorem 2.4.8",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the truncated SVD construction underlying the "
+        "principal-component field basis. Centering and scale selection are "
+        "model choices."
+    ),
+)
+@_source(
+    "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+)
 def fit_field_basis(
     fields: Sequence[Sequence[float]],
     locations: Sequence[float] | None = None,
@@ -512,6 +539,7 @@ class _WeightProcess:
 
     """
 
+    @_equation("EQ-VAL-FUNCEM-002")
     def __init__(self, gp: GaussianProcessRegression) -> None:
         """Factorize the run covariance.
 
@@ -550,6 +578,7 @@ class _WeightProcess:
         centred = tuple(v - self.mean for v in gp.values)
         self.whitened = solve_lower(self.lower, centred)
 
+    @_equation("EQ-VAL-FUNCEM-002")
     def conditional(self, points: Sequence[Vector]) -> tuple[Vector, Matrix]:
         """Return the joint conditional mean and covariance at ``points``.
 
@@ -658,6 +687,7 @@ class EmulatorValidation:
     level: float
 
 
+@_equation("EQ-VAL-FUNCEM-007")
 def _normal_quantile(probability: float) -> float:
     """Return the standard normal quantile by bisection.
 
@@ -716,6 +746,13 @@ class FieldEmulator:
 
     """
 
+    @_equation("EQ-VAL-FUNCEM-001")
+    @_equation("EQ-VAL-FUNCEM-002")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008",
+        where=None,
+        relation="background",
+    )
     def __init__(
         self,
         controls: Sequence[Sequence[float]],
@@ -782,6 +819,7 @@ class FieldEmulator:
         self.gps: tuple[GaussianProcessRegression, ...] = tuple(gps)
         self._processes = tuple(_WeightProcess(gp) for gp in gps)
 
+    @_equation("EQ-VAL-FUNCEM-002")
     def weight_moments(
         self, points: Sequence[Vector]
     ) -> tuple[tuple[Vector, ...], tuple[Matrix, ...]]:
@@ -801,6 +839,10 @@ class FieldEmulator:
         moments = [process.conditional(points) for process in self._processes]
         return tuple(m for m, _ in moments), tuple(c for _, c in moments)
 
+    @_equation("EQ-VAL-FUNCEM-002")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+    )
     def predict(
         self,
         controls: Sequence[Sequence[float]],
@@ -869,6 +911,10 @@ class FieldEmulator:
             total_variance=total,
         )
 
+    @_equation("EQ-VAL-FUNCEM-007")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+    )
     def validate(
         self,
         controls: Sequence[Sequence[float]],
@@ -1009,6 +1055,7 @@ class FieldPrediction:
     draws: int
     includes_noise: bool
 
+    @_equation("EQ-VAL-FUNCEM-006")
     def component_sum(self) -> tuple[Vector, ...]:
         """Return the sum of the six variance parts per point and location.
 
@@ -1073,6 +1120,7 @@ class ScalarComparison:
     scalar_result: KOHResult
 
 
+@_equation("EQ-VAL-FUNCEM-006")
 def _mixture_quantile_fast(
     probability: float, means: Sequence[float], sds: Sequence[float]
 ) -> float:
@@ -1149,6 +1197,13 @@ class FunctionalCalibration:
 
     """
 
+    @_equation("EQ-VAL-FUNCEM-003")
+    @_equation("EQ-VAL-FUNCEM-004")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008",
+        where=None,
+        relation="background",
+    )
     def __init__(
         self,
         emulator: FieldEmulator,
@@ -1314,6 +1369,7 @@ class FunctionalCalibration:
         self._evaluations = 0
 
     @property
+    @_equation("EQ-VAL-FUNCEM-005")
     def dimension(self) -> int:
         """Return the length of the parameter vector.
 
@@ -1326,6 +1382,7 @@ class FunctionalCalibration:
         """
         return len(self.names)
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def unpack(self, phi: Sequence[float]) -> tuple[Vector, float, float]:
         """Split a parameter vector into natural-scale parts.
 
@@ -1359,6 +1416,7 @@ class FunctionalCalibration:
             noise = self.noise_sd
         return theta, sigma, noise
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def log_prior(self, phi: Sequence[float]) -> float:
         """Return the normalized log prior density [EQ-VAL-FUNCEM-005].
 
@@ -1391,6 +1449,7 @@ class FunctionalCalibration:
             total += self.noise_prior.log_density(vector[cursor])
         return total
 
+    @_equation("EQ-VAL-FUNCEM-003")
     def _joint_points(self, theta: Vector) -> tuple[Vector, ...]:
         """Return the emulator inputs ``(x_e, theta)`` of the experiments.
 
@@ -1406,6 +1465,7 @@ class FunctionalCalibration:
         """
         return tuple(x + theta for x in self.field_controls)
 
+    @_equation("EQ-VAL-FUNCEM-002")
     def _emulator_moments(
         self, theta: Vector
     ) -> tuple[tuple[Vector, ...], tuple[Matrix, ...]]:
@@ -1428,6 +1488,9 @@ class FunctionalCalibration:
         self._cache = (theta, means, covs)
         return means, covs
 
+    @_equation("EQ-VAL-FUNCEM-003")
+    @_equation("EQ-VAL-FUNCEM-004")
+    @_equation("EQ-VAL-FUNCEM-005")
     def _reduced_covariance(
         self, sigma: float, noise: float, covs: tuple[Matrix, ...]
     ) -> Matrix:
@@ -1480,6 +1543,10 @@ class FunctionalCalibration:
                             rows[e * p + i][f * p + j] += v2 * ppt[i][j]
         return tuple(tuple(row) for row in rows)
 
+    @_equation("EQ-VAL-FUNCEM-005")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+    )
     def log_likelihood(self, phi: Sequence[float]) -> float:
         """Return ``log p(a | runs, theta, psi)`` of the projected data.
 
@@ -1520,6 +1587,10 @@ class FunctionalCalibration:
         log_det = 2.0 * math.fsum(math.log(lower[k][k]) for k in range(size))
         return -0.5 * (size * _LOG_TWO_PI + log_det + math.fsum(v * v for v in white))
 
+    @_equation("EQ-VAL-FUNCEM-005")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+    )
     def log_posterior(self, phi: Sequence[float]) -> float:
         """Return the unnormalized log posterior [EQ-VAL-FUNCEM-005].
 
@@ -1545,6 +1616,7 @@ class FunctionalCalibration:
             return -math.inf
         return prior + self.log_likelihood(phi)
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def _guarded(self, function: str, phi: Sequence[float]) -> float:
         """Evaluate a density, counting numerical failures as zero density.
 
@@ -1568,6 +1640,7 @@ class FunctionalCalibration:
             self._failures += 1
             return -math.inf
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def _posterior_target(self, phi: Vector) -> float:
         """Sampler target: the log posterior with counted failures.
 
@@ -1583,6 +1656,7 @@ class FunctionalCalibration:
         """
         return self._guarded("posterior", phi)
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def _likelihood_target(self, phi: Vector) -> float:
         """TMCMC target: the log likelihood with counted failures.
 
@@ -1598,6 +1672,7 @@ class FunctionalCalibration:
         """
         return self._guarded("likelihood", phi)
 
+    @_equation("EQ-VAL-FUNCEM-005")
     def _prior_draw(self, rng: random.Random) -> Vector:
         """Draw one parameter vector from the prior.
 
@@ -1618,6 +1693,9 @@ class FunctionalCalibration:
             draw.append(rng.gauss(self.noise_prior.mean, self.noise_prior.sd))
         return tuple(draw)
 
+    @_equation("EQ-VAL-FUNCEM-005")
+    @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+    @_source("REF-NEAL-2003", where=None, relation="background")
     def sample(
         self,
         *,
@@ -1744,6 +1822,7 @@ class FunctionalCalibration:
             mcmc=mcmc,
         )
 
+    @_equation("EQ-VAL-FUNCEM-008")
     def contraction(self, result: KOHResult) -> Vector:
         """Return the posterior-to-prior variance contraction of ``theta``.
 
@@ -1769,6 +1848,9 @@ class FunctionalCalibration:
             for k, (low, high) in enumerate(self.theta_bounds)
         )
 
+    @_equation("EQ-VAL-FUNCEM-008")
+    @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
+    @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def compare_with_scalar(
         self,
         result: KOHResult,
@@ -1861,6 +1943,10 @@ class FunctionalCalibration:
             scalar_result=outcome,
         )
 
+    @_equation("EQ-VAL-FUNCEM-006")
+    @_source(
+        "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
+    )
     def predict(
         self,
         result: KOHResult,
@@ -1984,6 +2070,7 @@ class FunctionalCalibration:
             includes_noise=include_noise,
         )
 
+    @_equation("EQ-VAL-FUNCEM-006")
     def _draw_moments(
         self,
         theta: Vector,

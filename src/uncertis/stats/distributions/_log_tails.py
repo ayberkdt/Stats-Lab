@@ -38,6 +38,8 @@ import math
 from collections.abc import Callable
 from fractions import Fraction
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.stats.distributions._special import (
     LARGE_SHAPE,
     beta_continued_fraction,
@@ -74,6 +76,14 @@ smallest normal double for that reason.
 """
 
 
+@_equation("EQ-DIST-BASE-006")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp, math.log1p",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def log1pexp(t: float) -> float:
     """Return ``log(1 + exp(t))`` without overflow or cancellation.
 
@@ -96,6 +106,14 @@ def log1pexp(t: float) -> float:
     return math.log1p(math.exp(t))
 
 
+@_equation("EQ-DIST-BASE-006")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.exp, math.expm1, math.log",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def log_one_minus_exp_neg(log_h: float) -> float:
     """Return ``log(1 - exp(-h))`` for ``h = exp(log_h) > 0``.
 
@@ -123,6 +141,8 @@ def log_one_minus_exp_neg(log_h: float) -> float:
     return math.log(-math.expm1(-math.exp(log_h)))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-LOGTAIL-001")
 def log_gamma_lower_tail(a: float, x: float, rate: float = 1.0) -> float:
     """Return ``log P(a, y)`` with ``y = rate x``, for the small lower tail.
 
@@ -154,6 +174,8 @@ def log_gamma_lower_tail(a: float, x: float, rate: float = 1.0) -> float:
     return log_gamma_kernel(a, x, rate) + math.log(gamma_series_sum(a, rate * x))
 
 
+@_equation("EQ-NUM-GAMMA-001")
+@_equation("EQ-NUM-LOGTAIL-001")
 def log_gamma_upper_tail(a: float, x: float, rate: float = 1.0) -> float:
     """Return ``log Q(a, y)`` with ``y = rate x``, for the small upper tail.
 
@@ -187,6 +209,8 @@ def log_gamma_upper_tail(a: float, x: float, rate: float = 1.0) -> float:
     return log_gamma_kernel(a, x, rate) + math.log(gamma_continued_fraction(a, scaled))
 
 
+@_equation("EQ-NUM-BETA-001")
+@_equation("EQ-NUM-LOGTAIL-002")
 def log_beta_tail(
     a: float,
     b: float,
@@ -244,6 +268,14 @@ def log_beta_tail(
     return kernel + math.log(beta_continued_fraction(a, b, point, complement) / a)
 
 
+@_equation("EQ-DIST-BASE-007")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.isnan, math.log",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     """Return ``compute()``, or the old value ``log(value)`` if it is unusable.
 
@@ -285,6 +317,14 @@ def guarded_log_tail(compute: Callable[[], float], value: float) -> float:
     return result
 
 
+@_equation("EQ-NUM-LOGTAIL-002")
+@_source(
+    "REF-PYTHON-MATH",
+    where="Python 3.12 math: math.log, math.log1p",
+    review="locator_checked",
+    relation="background",
+    note="Documented behavior of directly called math primitives.",
+)
 def log_unit_pair(x: float) -> tuple[float, float]:
     """Return ``(log x, log(1 - x))`` for ``x`` strictly inside ``(0, 1)``.
 

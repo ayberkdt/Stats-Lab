@@ -35,6 +35,7 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
 from uncertis.core import (
     RandomStream,
     require_finite_real,
@@ -75,6 +76,7 @@ class PiecewiseLinearCdf:
 
     """
 
+    @_equation("EQ-MEAS-GUM-064")
     def __init__(self, cells: Sequence[tuple[float, float, float]]) -> None:
         """Build the distribution function from cells, normalised to one.
 
@@ -129,6 +131,7 @@ class PiecewiseLinearCdf:
         self._slopes = tuple(s / scale for s in slopes)
 
     @property
+    @_equation("EQ-MEAS-GUM-064")
     def support(self) -> tuple[float, float]:
         """Return the smallest and the largest breakpoint.
 
@@ -141,6 +144,7 @@ class PiecewiseLinearCdf:
         """
         return self._ys[0], self._ys[-1]
 
+    @_equation("EQ-MEAS-GUM-064")
     def cdf(self, y: float) -> float:
         """Return the distribution function at ``y``.
 
@@ -161,6 +165,7 @@ class PiecewiseLinearCdf:
             return 1.0
         return min(1.0, self._after[k] + self._slopes[k] * (y - self._ys[k]))
 
+    @_equation("EQ-MEAS-GUM-064")
     def quantile(self, p: float) -> float:
         """Return the smallest ``y`` with ``cdf(y) >= p``.
 
@@ -187,6 +192,7 @@ class PiecewiseLinearCdf:
         return self._ys[k]
 
 
+@_equation("EQ-MEAS-GUM-064")
 def shortest_interval(
     distribution: PiecewiseLinearCdf, probability: float
 ) -> tuple[float, float]:
@@ -315,6 +321,7 @@ class SampledOutput:
     interval_mcse: tuple[float, float]
 
 
+@_equation("EQ-MEAS-GUM-063")
 def _tail_extent(post: ScaleMixturePosterior, tolerance: float, second: bool) -> float:
     """Return ``W`` so that the grid ``xbar + s sinh(w)`` covers ``|w| <= W``.
 
@@ -353,6 +360,7 @@ def _tail_extent(post: ScaleMixturePosterior, tolerance: float, second: bool) ->
     return _W_MAX
 
 
+@_equation("EQ-MEAS-GUM-063")
 def _nodes(
     post: ScaleMixturePosterior, extent: float, panel_width: float, order: int
 ) -> tuple[list[float], list[float]]:
@@ -391,6 +399,7 @@ def _nodes(
     return xs, ws
 
 
+@_equation("EQ-MEAS-GUM-064")
 def _cells(
     post: ScaleMixturePosterior, extent: float, count: int
 ) -> tuple[list[float], list[float]]:
@@ -425,6 +434,7 @@ def _cells(
     return edges, masses
 
 
+@_equation("EQ-MEAS-GUM-063")
 def _check_inputs(
     inputs: Sequence[ScaleMixturePosterior], limit: int | None
 ) -> tuple[ScaleMixturePosterior, ...]:
@@ -452,6 +462,7 @@ def _check_inputs(
     return posts
 
 
+@_equation("EQ-MEAS-GUM-063")
 def _value(model: Callable[..., float], *args: float) -> float:
     """Evaluate the model and require a finite number.
 
@@ -472,6 +483,9 @@ def _value(model: Callable[..., float], *args: float) -> float:
     return require_finite_real(model(*args), name="model value")
 
 
+@_equation("EQ-MEAS-GUM-061")
+@_equation("EQ-MEAS-GUM-063")
+@_equation("EQ-MEAS-GUM-064")
 def propagate_quadrature(
     model: Callable[..., float],
     inputs: Sequence[ScaleMixturePosterior],
@@ -593,6 +607,7 @@ def propagate_quadrature(
     )
 
 
+@_equation("EQ-MEAS-GUM-065")
 def _batch_se(values: Sequence[float]) -> float:
     """Return the standard error of the mean of batch estimates.
 
@@ -614,6 +629,7 @@ def _batch_se(values: Sequence[float]) -> float:
     return math.sqrt(math.fsum((v - centre) ** 2 for v in values) / (b - 1) / b)
 
 
+@_equation("EQ-MEAS-GUM-065")
 def _shortest_of_draws(
     ordered: Sequence[float], probability: float
 ) -> tuple[float, float]:
@@ -639,6 +655,8 @@ def _shortest_of_draws(
     return ordered[best], ordered[best + width - 1]
 
 
+@_equation("EQ-MEAS-GUM-061")
+@_equation("EQ-MEAS-GUM-065")
 def propagate_sampling(
     model: Callable[..., float],
     inputs: Sequence[ScaleMixturePosterior],
@@ -729,6 +747,8 @@ class CoverageStudy:
     mean_width: float
 
 
+@_equation("EQ-MEAS-GUM-063")
+@_equation("EQ-MEAS-GUM-065")
 def coverage_study(
     model: Callable[..., float],
     true_means: Sequence[float],

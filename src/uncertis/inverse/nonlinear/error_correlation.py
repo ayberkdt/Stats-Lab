@@ -33,6 +33,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, as_matrix, cholesky
 from uncertis.stats.distributions._autodiff import admath
@@ -45,6 +47,17 @@ _SQRT3 = math.sqrt(3.0)
 _SQRT5 = math.sqrt(5.0)
 
 
+@_equation("EQ-CAL-CORR-001")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.1, Eqs. (4.9), (4.14)-(4.17)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the stationary squared-exponential and Mat\u00e9rn correlation "
+        "families. Other available families have separate sources."
+    ),
+)
 def error_correlation_kernel(kernel: str, scaled_distance: float) -> float:
     """Return the stationary correlation ``rho(h)`` at ``h = |c - c'| / ell``.
 
@@ -116,6 +129,8 @@ class ErrorCorrelation:
     length: float | None = None
     length_prior: ContinuousMarginal | None = None
 
+    @_equation("EQ-CAL-CORR-001")
+    @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
     def __post_init__(self) -> None:
         """Validate the declaration and freeze the matrix.
 
@@ -166,6 +181,7 @@ class ErrorCorrelation:
             RandomInput(f"length[{self.condition}]", self.length_prior)
 
     @property
+    @_equation("EQ-CAL-CORR-001")
     def is_known(self) -> bool:
         """Return whether the structure has no uncertain length.
 
@@ -175,6 +191,8 @@ class ErrorCorrelation:
         """
         return self.length_prior is None
 
+    @_equation("EQ-CAL-CORR-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def correlation_matrix(
         self, values: Sequence[float], length: float | None = None
     ) -> Matrix:

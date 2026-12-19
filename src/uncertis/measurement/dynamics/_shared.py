@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from uncertis._scimeta import equation as _equation
 
+
+@_equation("EQ-MEAS-SIG-074")
 def grid(low: int, high: int, name: str) -> range:
     """Return the integer range ``low .. high`` of one order.
 
@@ -31,6 +34,7 @@ def grid(low: int, high: int, name: str) -> range:
     return range(low, high + 1)
 
 
+@_equation("EQ-MEAS-SIG-023")
 def wrap(angle: float) -> float:
     """Wrap an angle to ``(-pi, pi]``.
 

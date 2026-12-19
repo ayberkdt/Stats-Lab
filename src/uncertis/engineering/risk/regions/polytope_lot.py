@@ -110,6 +110,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import _spd, _vector
 from uncertis.engineering.risk.regions.polyhedron import (
     Polyhedron,
@@ -131,6 +133,7 @@ _PIVOT = 1e-12
 _NEAR = 4.0
 
 
+@_equation("EQ-MEAS-CONF-130")
 def _simplex(
     units: Sequence[Sequence[float]], betas: Sequence[float], shift: float, cap: float
 ) -> tuple[float, list[float]]:
@@ -212,6 +215,7 @@ def _simplex(
     return obj[-1] - shift, centre
 
 
+@_equation("EQ-MEAS-CONF-130")
 def _has_interior(region: Polyhedron) -> bool:
     """Return whether a polytope has an interior that can be confirmed.
 
@@ -294,6 +298,7 @@ class PolytopeLotItem:
     error_covariance: Mat
     count: int = 1
 
+    @_equation("EQ-MEAS-CONF-130")
     def __post_init__(self) -> None:
         """Validate and normalise the fields.
 
@@ -389,6 +394,7 @@ class PolytopeLotRisks:
     groups: int
 
 
+@_equation("EQ-MEAS-CONF-130")
 def _groups(items: Sequence[PolytopeLotItem]) -> tuple[PolytopeLotItem, ...]:
     """Validate the groups of a lot.
 
@@ -413,6 +419,7 @@ def _groups(items: Sequence[PolytopeLotItem]) -> tuple[PolytopeLotItem, ...]:
     return groups
 
 
+@_equation("EQ-MEAS-CONF-131")
 def _lot_probability(
     probabilities: Sequence[float], counts: Sequence[int], errors: Sequence[float]
 ) -> tuple[float, float]:
@@ -445,6 +452,19 @@ def _lot_probability(
     return total, error
 
 
+@_equation("EQ-MEAS-CONF-082")
+@_equation("EQ-MEAS-CONF-130")
+@_equation("EQ-MEAS-CONF-131")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2, Eqs. (17)-(18)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Reuses the two global risk events, with polytope regions and a "
+        "multiple-item lot."
+    ),
+)
 def polytope_lot_risks(
     items: Sequence[PolytopeLotItem],
     *,

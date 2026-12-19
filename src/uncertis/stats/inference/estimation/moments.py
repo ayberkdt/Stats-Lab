@@ -22,6 +22,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, lu_solve, sandwich
 from uncertis.numerics.optimize import brent_root, central_jacobian
 from uncertis.numerics.special.polygamma import EULER_GAMMA
@@ -114,6 +116,7 @@ class MomentFitResult:
     method: str = "moments"
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 7.2.1", relation="background")
     def parameter_count(self) -> int:
         """Return the number of estimated parameters ``k``.
 
@@ -124,6 +127,7 @@ class MomentFitResult:
         return len(self.estimates)
 
     @property
+    @_source("REF-CASELLA-BERGER-2002", where="Section 7.2.1", relation="background")
     def params(self) -> dict[str, float]:
         """Return estimates keyed by parameter name.
 
@@ -134,6 +138,7 @@ class MomentFitResult:
         return dict(zip(self.parameter_names, self.estimates, strict=True))
 
     @property
+    @_equation("EQ-INF-MOM-004")
     def standard_error_map(self) -> dict[str, float]:
         """Return standard errors keyed by parameter name.
 
@@ -168,6 +173,7 @@ class _MomentRule:
 # ---------------------------------------------------------------------------
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 2.3", relation="background")
 def _central_from_cumulants(variance: float, k3: float, k4: float, order: int) -> float:
     """Return a central moment of order 2, 3, or 4 from cumulants.
 
@@ -186,6 +192,7 @@ def _central_from_cumulants(variance: float, k3: float, k4: float, order: int) -
     raise ValueError(f"central moment of order {order} is not provided")
 
 
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _phi(x: float) -> float:
     """Return ``exp(x) - 1 - x`` without cancellation for small ``|x|``.
 
@@ -203,6 +210,8 @@ def _phi(x: float) -> float:
     return total
 
 
+@_equation("EQ-INF-MOM-003")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _gev_shape_differences(xi: float) -> tuple[float, float, float]:
     """Return ``a = L2 - 2 L1``, ``b = L3 - 3 L1``, and ``d = b - 3a`` over ``xi^p``.
 
@@ -236,6 +245,9 @@ def _gev_shape_differences(xi: float) -> tuple[float, float, float]:
     return a / (xi * xi), b / (xi * xi), d / (xi * xi * xi)
 
 
+@_equation("EQ-INF-MOM-003")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
+@_source("REF-NIST-DLMF-GAMMA", where="Section 5.7", relation="background")
 def _gev_skewness(xi: float) -> float:
     """Return the skewness of the GEV law with shape ``xi``.
 
@@ -279,6 +291,8 @@ def _gev_skewness(xi: float) -> float:
     return third / math.pow(spread, 1.5)
 
 
+@_equation("EQ-NUM-TRAP-001")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def _gev_central_moments_quadrature(xi: float, orders: int) -> tuple[float, ...]:
     """Return central moments ``2..orders`` of the standard GEV by quadrature.
 
@@ -307,6 +321,8 @@ def _gev_central_moments_quadrature(xi: float, orders: int) -> tuple[float, ...]
     )
 
 
+@_equation("EQ-INF-MOM-004")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def _gev_central_moments(xi: float, orders: int) -> tuple[float, ...]:
     """Return central moments ``2..orders`` of the standard GEV law.
 
@@ -340,6 +356,11 @@ def _gev_central_moments(xi: float, orders: int) -> tuple[float, ...]:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_positive(value: float, message: str) -> float:
     """Return ``value`` when it is finite and positive.
 
@@ -355,6 +376,7 @@ def _require_positive(value: float, message: str) -> float:
     return value
 
 
+@_equation("EQ-INF-MOM-002")
 def _normal_inverse(moments: Vector) -> Vector:
     """Return ``(m, sqrt(v))``.
 
@@ -366,6 +388,7 @@ def _normal_inverse(moments: Vector) -> Vector:
     return (mean, math.sqrt(_require_positive(variance, "variance must be positive")))
 
 
+@_source("REF-JKB-1994", where="Chapter 13", relation="background")
 def _normal_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Normal(mu, sigma)``.
 
@@ -377,6 +400,7 @@ def _normal_central(theta: Vector, order: int) -> float:
     return _central_from_cumulants(variance, 0.0, 0.0, order)
 
 
+@_equation("EQ-DIST-LN-004")
 def _lognormal_forward(theta: Vector) -> Vector:
     """Return ``(exp(mu + s^2/2), mean^2 expm1(s^2))``.
 
@@ -389,6 +413,7 @@ def _lognormal_forward(theta: Vector) -> Vector:
     return (mean, mean * mean * math.expm1(sigma * sigma))
 
 
+@_equation("EQ-INF-MOM-002")
 def _lognormal_inverse(moments: Vector) -> Vector:
     """Return ``(log m - s2/2, sqrt(s2))`` with ``s2 = log(1 + v/m^2)``.
 
@@ -403,6 +428,7 @@ def _lognormal_inverse(moments: Vector) -> Vector:
     return (math.log(mean) - 0.5 * log_variance, math.sqrt(log_variance))
 
 
+@_source("REF-JKB-1994", where="Chapter 14", relation="background")
 def _lognormal_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``LogNormal(mu, sigma)``.
 
@@ -426,6 +452,7 @@ def _lognormal_central(theta: Vector, order: int) -> float:
     raise ValueError(f"central moment of order {order} is not provided")
 
 
+@_equation("EQ-INF-MOM-002")
 def _exponential_inverse(moments: Vector) -> Vector:
     """Return the rate ``1/m``.
 
@@ -439,6 +466,7 @@ def _exponential_inverse(moments: Vector) -> Vector:
     return (1.0 / mean,)
 
 
+@_source("REF-JKB-1994", where="Chapter 19", relation="background")
 def _exponential_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Exponential(rate)`` (``k2 = 1/l^2``).
 
@@ -450,6 +478,7 @@ def _exponential_central(theta: Vector, order: int) -> float:
     return _central_from_cumulants(scale**2, 2.0 * scale**3, 6.0 * scale**4, order)
 
 
+@_equation("EQ-INF-MOM-002")
 def _gamma_inverse(moments: Vector) -> Vector:
     """Return ``(m^2/v, m/v)``.
 
@@ -463,6 +492,7 @@ def _gamma_inverse(moments: Vector) -> Vector:
     return (mean * mean / variance, mean / variance)
 
 
+@_source("REF-JKB-1994", where="Chapter 17", relation="background")
 def _gamma_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Gamma(shape, rate)`` (``k_r = a (r-1)!/b^r``).
 
@@ -476,6 +506,8 @@ def _gamma_central(theta: Vector, order: int) -> float:
     )
 
 
+@_equation("EQ-DIST-WEIB-004")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_raw(theta: Vector, order: int) -> float:
     """Return ``E[X^r] = scale^r Gamma(1 + r/shape)``.
 
@@ -487,6 +519,8 @@ def _weibull_raw(theta: Vector, order: int) -> float:
     return scale**order * math.gamma(1.0 + order / shape)
 
 
+@_equation("EQ-DIST-WEIB-004")
+@_equation("EQ-DIST-WEIB-005")
 def _weibull_forward(theta: Vector) -> Vector:
     """Return the Weibull mean and variance.
 
@@ -501,6 +535,8 @@ def _weibull_forward(theta: Vector) -> Vector:
     return (mean, mean * mean * ratio)
 
 
+@_equation("EQ-INF-MOM-003")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_inverse(moments: Vector) -> Vector:
     """Solve ``Gamma(1+2/k)/Gamma(1+1/k)^2 - 1 = v/m^2`` for ``k``, then ``scale``.
 
@@ -538,6 +574,8 @@ def _weibull_inverse(moments: Vector) -> Vector:
     return (shape, mean / math.exp(math.lgamma(1.0 + 1.0 / shape)))
 
 
+@_equation("EQ-DIST-WEIB-004")
+@_source("REF-JKB-1994", where="Chapter 21", relation="background")
 def _weibull_central(theta: Vector, order: int) -> float:
     """Return a central moment of the Weibull law from its raw moments.
 
@@ -552,6 +590,7 @@ def _weibull_central(theta: Vector, order: int) -> float:
     )
 
 
+@_equation("EQ-INF-MOM-002")
 def _gumbel_inverse(moments: Vector) -> Vector:
     """Return ``(m - gamma_E beta, beta)`` with ``beta = sqrt(6 v)/pi``.
 
@@ -565,6 +604,7 @@ def _gumbel_inverse(moments: Vector) -> Vector:
     return (mean - EULER_GAMMA * beta, beta)
 
 
+@_source("REF-JKB-1995", where="Chapter 22", relation="background")
 def _gumbel_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Gumbel(mu, beta)``.
 
@@ -584,6 +624,7 @@ def _gumbel_central(theta: Vector, order: int) -> float:
     )
 
 
+@_equation("EQ-INF-MOM-002")
 def _logistic_inverse(moments: Vector) -> Vector:
     """Return ``(m, sqrt(3 v)/pi)``.
 
@@ -596,6 +637,7 @@ def _logistic_inverse(moments: Vector) -> Vector:
     return (mean, scale / math.pi)
 
 
+@_source("REF-JKB-1995", where="Chapter 23", relation="background")
 def _logistic_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Logistic(mu, s)``.
 
@@ -611,6 +653,7 @@ def _logistic_central(theta: Vector, order: int) -> float:
     )
 
 
+@_source("REF-JKB-1995", where="Chapter 25", relation="background")
 def _beta_forward(theta: Vector) -> Vector:
     """Return the beta mean ``a/(a+b)`` and variance ``ab/((a+b)^2 (a+b+1))``.
 
@@ -623,6 +666,7 @@ def _beta_forward(theta: Vector) -> Vector:
     return (a / total, a * b / (total * total * (total + 1.0)))
 
 
+@_equation("EQ-INF-MOM-002")
 def _beta_inverse(moments: Vector) -> Vector:
     """Return ``(m c, (1 - m) c)`` with ``c = m (1 - m)/v - 1``.
 
@@ -644,6 +688,7 @@ def _beta_inverse(moments: Vector) -> Vector:
     return (mean * common, (1.0 - mean) * common)
 
 
+@_source("REF-JKB-1995", where="Chapter 25", relation="background")
 def _beta_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``Beta(a, b)`` from its raw moments.
 
@@ -663,6 +708,7 @@ def _beta_central(theta: Vector, order: int) -> float:
     )
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _uniform_forward(theta: Vector) -> Vector:
     """Return ``((a + b)/2, (b - a)^2/12)``.
 
@@ -674,6 +720,7 @@ def _uniform_forward(theta: Vector) -> Vector:
     return (0.5 * (lower + upper), (upper - lower) ** 2 / 12.0)
 
 
+@_equation("EQ-INF-MOM-002")
 def _uniform_inverse(moments: Vector) -> Vector:
     """Return ``(m - sqrt(3 v), m + sqrt(3 v))``.
 
@@ -686,6 +733,7 @@ def _uniform_inverse(moments: Vector) -> Vector:
     return (mean - half, mean + half)
 
 
+@_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
 def _uniform_central(theta: Vector, order: int) -> float:
     """Return the central moment ``w^r / (2^r (r + 1))`` (even ``r``) of a uniform law.
 
@@ -699,6 +747,8 @@ def _uniform_central(theta: Vector, order: int) -> float:
     return width**order / (2.0**order * (order + 1))
 
 
+@_equation("EQ-DIST-GEV-003")
+@_equation("EQ-INF-MOM-003")
 def _gev_forward(theta: Vector) -> Vector:
     """Return the GEV mean, variance, and third central moment.
 
@@ -712,6 +762,8 @@ def _gev_forward(theta: Vector) -> Vector:
     return (law.mean, variance, _gev_skewness(xi) * variance**1.5)
 
 
+@_equation("EQ-INF-MOM-003")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def _gev_inverse(moments: Vector) -> Vector:
     """Solve the GEV skewness equation for ``xi``, then scale and location.
 
@@ -746,6 +798,8 @@ def _gev_inverse(moments: Vector) -> Vector:
     return (mean - sigma * standard.mean, sigma, xi)
 
 
+@_equation("EQ-INF-MOM-004")
+@_source("REF-COLES-2001", where="Section 3.1", relation="background")
 def _gev_central(theta: Vector, order: int) -> float:
     """Return a central moment of ``GEV(mu, sigma, xi)`` (``inf`` if absent).
 
@@ -814,6 +868,11 @@ MOMENT_FAMILIES: tuple[DistributionFamily, ...] = tuple(
 """Ready-made families supported by :func:`fit_distribution_moments`."""
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _rule_for(family: DistributionFamily) -> _MomentRule:
     """Return the moment rule of a ready-made family.
 
@@ -848,6 +907,9 @@ def _rule_for(family: DistributionFamily) -> _MomentRule:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INF-MOM-001")
+@_source("REF-CASELLA-BERGER-2002", where="Section 7.2.1", relation="background")
+@_source("REF-DELIGNETTE-MULLER-DUTANG-2015", where=None, relation="background")
 def _sample_moments(values: Iterable[float], count: int) -> Vector:
     """Return the first ``count`` matched sample moments with divisor ``n``.
 
@@ -886,6 +948,7 @@ def _sample_moments(values: Iterable[float], count: int) -> Vector:
     return tuple(moments)
 
 
+@_equation("EQ-INF-MOM-004")
 def _shifted_raw(rule: _MomentRule, theta: Vector, center: float) -> Vector:
     """Return the raw moments about ``center`` implied by ``theta``.
 
@@ -905,6 +968,8 @@ def _shifted_raw(rule: _MomentRule, theta: Vector, center: float) -> Vector:
     return tuple(raw)
 
 
+@_equation("EQ-INF-MOM-004")
+@_source("REF-DELIGNETTE-MULLER-DUTANG-2015", where=None, relation="background")
 def _moment_covariance(
     rule: _MomentRule,
     sample: Vector,
@@ -952,6 +1017,9 @@ def _moment_covariance(
     return tuple(rows), "model-based moment covariance"
 
 
+@_equation("EQ-INF-MOM-004")
+@_source("REF-CASELLA-BERGER-2002", where="Section 5.5.4", relation="background")
+@_source("REF-VAN-DER-VAART-1998", where="Chapter 4", relation="background")
 def _delta_covariance(
     rule: _MomentRule,
     kinds: tuple[str, ...],
@@ -1008,6 +1076,22 @@ def _delta_covariance(
     return errors, matrix, f"delta-method standard errors, {label}"
 
 
+@_equation("EQ-INF-MOM-001")
+@_equation("EQ-INF-MOM-002")
+@_equation("EQ-INF-MOM-003")
+@_equation("EQ-INF-MOM-004")
+@_source(
+    "REF-CASELLA-BERGER-2002",
+    where="Section 7.2.1, pp. 310-315",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines estimation by equating the first sample moments to the "
+        "corresponding population moments."
+    ),
+)
+@_source("REF-DELIGNETTE-MULLER-DUTANG-2015", where=None, relation="background")
+@_source("REF-VAN-DER-VAART-1998", where="Chapter 4", relation="background")
 def fit_distribution_moments(
     values: Iterable[object],
     family: DistributionFamily,

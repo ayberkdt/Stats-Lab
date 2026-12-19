@@ -58,6 +58,8 @@ import math
 from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.design.blocking._shared import is_prime as _is_prime
 from uncertis.numerics.linalg import inverse_spd, log_det_spd, numerical_rank, solve_spd
@@ -98,6 +100,7 @@ _GRID = (
 # ======================================================================
 
 
+@_equation("EQ-MEAS-DOE-070")
 def _incidence(
     blocks: Sequence[Sequence[Hashable]],
     treatments: Sequence[Hashable] | None = None,
@@ -149,6 +152,7 @@ def _incidence(
     return tuple(order), idx
 
 
+@_equation("EQ-MEAS-DOE-070")
 def ibd_concurrence_matrix(
     blocks: Sequence[Sequence[Hashable]],
     treatments: Sequence[Hashable] | None = None,
@@ -183,6 +187,8 @@ def ibd_concurrence_matrix(
     return tuple(tuple(row) for row in counts)
 
 
+@_equation("EQ-MEAS-DOE-070")
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def ibd_information_matrix(
     blocks: Sequence[Sequence[Hashable]],
     treatments: Sequence[Hashable] | None = None,
@@ -275,6 +281,7 @@ class GroupDivisibleCheck:
     violations: tuple[str, ...]
 
 
+@_equation("EQ-MEAS-DOE-070")
 def check_group_divisible(
     blocks: Sequence[Sequence[int]], groups: Sequence[int]
 ) -> GroupDivisibleCheck:
@@ -401,6 +408,7 @@ class GroupDivisibleDesign:
     blocks: tuple[tuple[int, ...], ...]
     name: str = ""
 
+    @_equation("EQ-MEAS-DOE-070")
     def __post_init__(self) -> None:
         """Validate and normalise the design.
 
@@ -423,6 +431,7 @@ class GroupDivisibleDesign:
         object.__setattr__(self, "blocks", blocks)
 
     @property
+    @_equation("EQ-MEAS-DOE-070")
     def parameters(self) -> GroupDivisibleParameters:
         """Return ``(v, b, r, k, m, n, lambda_1, lambda_2)``.
 
@@ -439,6 +448,7 @@ class GroupDivisibleDesign:
         return found
 
     @property
+    @_equation("EQ-MEAS-DOE-071")
     def is_balanced(self) -> bool:
         """Return whether ``lambda_1 = lambda_2`` (a balanced design).
 
@@ -453,6 +463,7 @@ class GroupDivisibleDesign:
         return p.lambda1 == p.lambda2
 
     @property
+    @_equation("EQ-MEAS-DOE-070")
     def concurrence_matrix(self) -> tuple[tuple[int, ...], ...]:
         """Return the concurrence matrix ``N N'``.
 
@@ -466,6 +477,7 @@ class GroupDivisibleDesign:
         return ibd_concurrence_matrix(self.blocks, range(self.v))
 
     @property
+    @_equation("EQ-MEAS-DOE-070")
     def information_matrix(self) -> tuple[tuple[float, ...], ...]:
         """Return the information matrix ``C = r I - N N' / k``.
 
@@ -479,6 +491,7 @@ class GroupDivisibleDesign:
         return ibd_information_matrix(self.blocks, range(self.v))
 
     @property
+    @_equation("EQ-MEAS-DOE-071")
     def efficiency(self) -> GroupDivisibleEfficiency:
         """Return the two efficiency factors and their harmonic mean.
 
@@ -505,6 +518,7 @@ class GroupDivisibleDesign:
         return GroupDivisibleEfficiency(within, between, average, mw, mb)
 
 
+@_equation("EQ-MEAS-DOE-072")
 def transversal_group_divisible(n: int, m: int) -> GroupDivisibleDesign:
     """Build the transversal group divisible design of a prime order.
 
@@ -544,6 +558,7 @@ def transversal_group_divisible(n: int, m: int) -> GroupDivisibleDesign:
     return GroupDivisibleDesign(m * n, groups, blocks, f"transversal n={n} m={m}")
 
 
+@_equation("EQ-MEAS-DOE-072")
 def cyclic_group_divisible(
     m: int, n: int, base_blocks: Sequence[Sequence[int]]
 ) -> GroupDivisibleDesign:
@@ -640,6 +655,7 @@ class IntrablockFit:
     f_treatments: float
     p_value: float
 
+    @_equation("EQ-MEAS-DOE-073")
     def variance_factor(self, first: Hashable, second: Hashable) -> float:
         """Return ``(e_i - e_j)' C^+ (e_i - e_j)`` for two treatments.
 
@@ -658,6 +674,7 @@ class IntrablockFit:
         cp = self.covariance_factor
         return cp[i][i] + cp[j][j] - 2.0 * cp[i][j]
 
+    @_equation("EQ-MEAS-DOE-073")
     def se_difference(self, first: Hashable, second: Hashable) -> float:
         """Return the standard error of ``tau_i - tau_j``.
 
@@ -675,6 +692,7 @@ class IntrablockFit:
         return math.sqrt(self.ms_error * self.variance_factor(first, second))
 
 
+@_equation("EQ-MEAS-DOE-073")
 def _checked_response(
     idx: Sequence[Sequence[int]], response: Sequence[Sequence[float]]
 ) -> list[list[float]]:
@@ -701,6 +719,7 @@ def _checked_response(
     return [[require_finite_real(v, name="response") for v in row] for row in response]
 
 
+@_equation("EQ-MEAS-DOE-073")
 def _connected(idx: Sequence[Sequence[int]], v: int) -> bool:
     """Return whether the blocks connect all treatments.
 
@@ -742,6 +761,7 @@ def _connected(idx: Sequence[Sequence[int]], v: int) -> bool:
     return len({find(t) for t in range(v)}) == 1
 
 
+@_equation("EQ-MEAS-DOE-073")
 def _pseudo_inverse_information(
     c: Sequence[Sequence[float]],
 ) -> list[list[float]]:
@@ -763,6 +783,8 @@ def _pseudo_inverse_information(
     return [[inv[i][j] - 1.0 / v for j in range(v)] for i in range(v)]
 
 
+@_equation("EQ-MEAS-DOE-073")
+@_source("REF-MONTGOMERY-2017", where=None, relation="background")
 def analyze_ibd_intrablock(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -909,6 +931,7 @@ class CombinedIncompleteBlockFit:
     covariance_factor: tuple[tuple[float, ...], ...]
     df_residual: int
 
+    @_equation("EQ-MEAS-DOE-074")
     def variance_factor(self, first: Hashable, second: Hashable) -> float:
         """Return the variance of ``tau_i - tau_j`` divided by ``sigma^2``.
 
@@ -927,6 +950,7 @@ class CombinedIncompleteBlockFit:
         cf = self.covariance_factor
         return cf[i][i] + cf[j][j] - 2.0 * cf[i][j]
 
+    @_equation("EQ-MEAS-DOE-074")
     def se_difference(self, first: Hashable, second: Hashable) -> float:
         """Return the standard error of ``tau_i - tau_j`` given ``rho``.
 
@@ -1000,6 +1024,7 @@ class _BlockModel:
 
     """
 
+    @_equation("EQ-MEAS-DOE-074")
     def __init__(self, idx: Sequence[Sequence[int]], v: int) -> None:
         """Precompute the block means and the within-block scatter.
 
@@ -1039,6 +1064,7 @@ class _BlockModel:
                             self.within[a][c] += d[a] * d[c]
         self.between_rank = numerical_rank(tuple(tuple(x) for x in self.xbar))
 
+    @_equation("EQ-MEAS-DOE-074")
     def _row(self, t: int) -> list[float]:
         """Return the design row of treatment ``t``.
 
@@ -1058,6 +1084,7 @@ class _BlockModel:
             row[1 + t] = 1.0
         return row
 
+    @_equation("EQ-MEAS-DOE-074")
     def precision(self, rho: float) -> list[list[float]]:
         """Return ``M = W + sum_j omega_j xbar_j xbar_j'`` at ``rho``.
 
@@ -1081,6 +1108,7 @@ class _BlockModel:
                     m[a][c] += omega * xb[a] * xb[c]
         return m
 
+    @_equation("EQ-MEAS-DOE-074")
     def stats(self, y: Sequence[float]) -> _ResponseStats:
         """Summarise a response by its block means and within-block sums.
 
@@ -1112,6 +1140,8 @@ class _BlockModel:
                     wy[a] += d[a] * dyi
         return _ResponseStats(ybar, wy, syy)
 
+    @_equation("EQ-MEAS-DOE-074")
+    @_equation("EQ-MEAS-DOE-075")
     def solve(self, stats: _ResponseStats, rho: float) -> _Solution:
         """Solve the generalized least-squares problem at ``rho``.
 
@@ -1172,6 +1202,7 @@ class _BlockModel:
         objective = dof * math.log(r2 / dof) + log_v + log_det
         return _Solution(rho, beta, r2, log_det, objective, m)
 
+    @_equation("EQ-MEAS-DOE-075")
     def estimate(self, stats: _ResponseStats) -> tuple[_Solution, str]:
         """Estimate the block variance ratio by REML.
 
@@ -1237,6 +1268,7 @@ class _BlockModel:
         return chosen, label
 
 
+@_equation("EQ-MEAS-DOE-075")
 def _golden(
     function: Callable[[float], float], lower: float, upper: float
 ) -> float | None:
@@ -1278,6 +1310,7 @@ def _golden(
     return min(ends, key=lambda t: ends[t])
 
 
+@_equation("EQ-MEAS-DOE-074")
 def _centred_effects(beta: Sequence[float], v: int) -> list[float]:
     """Return the effects centred to sum to zero from the coefficients.
 
@@ -1298,6 +1331,7 @@ def _centred_effects(beta: Sequence[float], v: int) -> list[float]:
     return [bt - mean_beta for bt in beta_t] + [-mean_beta]
 
 
+@_equation("EQ-MEAS-DOE-074")
 def _effects_from(
     model: _BlockModel, beta: Sequence[float], precision: Sequence[Sequence[float]]
 ) -> tuple[float, list[float], list[list[float]]]:
@@ -1335,6 +1369,7 @@ def _effects_from(
     return beta[0], effects, cov
 
 
+@_equation("EQ-MEAS-DOE-074")
 def _build_model(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1367,6 +1402,8 @@ def _build_model(
     return order, model, flat
 
 
+@_equation("EQ-LMM-004")
+@_equation("EQ-MEAS-DOE-075")
 def ibd_reml_objective(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1405,6 +1442,10 @@ def ibd_reml_objective(
     return model.solve(model.stats(y), rho).objective
 
 
+@_equation("EQ-LMM-004")
+@_equation("EQ-MEAS-DOE-074")
+@_equation("EQ-MEAS-DOE-075")
+@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
 def analyze_ibd_combined(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1523,6 +1564,9 @@ class IncompleteBlockStudy:
     zero_ratio_count: int
 
 
+@_equation("EQ-MEAS-DOE-074")
+@_equation("EQ-MEAS-DOE-075")
+@_equation("EQ-MEAS-DOE-076")
 def ibd_recovery_study(
     blocks: Sequence[Sequence[Hashable]],
     effects: Sequence[float],

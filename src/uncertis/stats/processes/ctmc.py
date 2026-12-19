@@ -40,6 +40,8 @@ from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
@@ -80,6 +82,11 @@ class BoundedValue:
     value: float
     error_bound: float
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __float__(self) -> float:
         """Return the computed value.
 
@@ -91,6 +98,7 @@ class BoundedValue:
         return self.value
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 3", relation="background")
 def _subset_bound(
     value: float, truncation: float, rounding: float, fallback: float
 ) -> float:
@@ -118,6 +126,7 @@ def _subset_bound(
     return truncation + rounding * abs(value) / (1.0 - rounding)
 
 
+@_source("REF-HIGHAM-2002", where="Chapter 3", relation="background")
 def _weighted_bound(
     components: Sequence[float],
     values: Sequence[float],
@@ -196,6 +205,11 @@ class TransientSolution:
     method: str
     terms: int
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def probability(self, state: State) -> float:
         """Return ``pi_state(t)``.
 
@@ -217,6 +231,7 @@ class TransientSolution:
             raise ValueError(f"unknown state {state!r}")
         return self.probabilities[self.states.index(state)]
 
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def total(self, states: Iterable[State]) -> BoundedValue:
         """Return ``sum_(i in states) pi_i(t)`` with its error bound.
 
@@ -253,6 +268,7 @@ class TransientSolution:
         )
         return BoundedValue(value, bound)
 
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def weighted(self, values: Sequence[float]) -> BoundedValue:
         """Return ``sum_i pi_i(t) r_i`` for per-state values ``r`` with a bound.
 
@@ -313,6 +329,7 @@ class OccupancySolution:
     method: str
     terms: int
 
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def time_in(self, state: State) -> float:
         """Return the expected time spent in ``state`` over ``[0, t]``.
 
@@ -333,6 +350,7 @@ class OccupancySolution:
             raise ValueError(f"unknown state {state!r}")
         return self.occupancy[self.states.index(state)]
 
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def total(self, states: Iterable[State]) -> BoundedValue:
         """Return the expected time spent in a set of states.
 
@@ -357,6 +375,8 @@ class OccupancySolution:
             tuple(1.0 if label in chosen else 0.0 for label in self.states)
         )
 
+    @_equation("EQ-PROC-CTMC-004")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def weighted(self, values: Sequence[float]) -> BoundedValue:
         """Return ``sum_i L_i r_i`` for per-state values ``r`` with a bound.
 
@@ -417,6 +437,8 @@ class CTMCAbsorption:
     initial_absorption: Vector
     initial_mean_time: float
 
+    @_equation("EQ-PROC-CTMC-006")
+    @_source("REF-NORRIS-1997", where="Section 3.3", relation="background")
     def probability(self, start: State, target: State) -> float:
         """Return the probability of absorption in ``target`` from ``start``.
 
@@ -446,6 +468,8 @@ class CTMCAbsorption:
         row = self.transient_states.index(start)
         return self.absorption_probabilities[row][self.absorbing_states.index(target)]
 
+    @_equation("EQ-PROC-CTMC-006")
+    @_source("REF-NORRIS-1997", where="Section 3.3", relation="background")
     def mean_time(self, start: State) -> float:
         """Return the mean time to absorption from ``start``.
 
@@ -491,6 +515,7 @@ class CTMCPath:
     times: tuple[float, ...]
     horizon: float
 
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def state_at(self, time: float) -> State:
         """Return the state occupied at ``time``.
 
@@ -512,6 +537,7 @@ class CTMCPath:
             raise ValueError("time must lie in [0, horizon]")
         return self.states[bisect.bisect_right(self.times, moment) - 1]
 
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def time_in(self, state: State) -> float:
         """Return the total time the path spends in ``state``.
 
@@ -533,6 +559,12 @@ class CTMCPath:
         )
 
 
+@_equation("EQ-PROC-CTMC-003")
+@_source(
+    "REF-BOUCHERON-LUGOSI-MASSART-2013",
+    where="Section 2.2",
+    relation="background",
+)
 def _log_poisson_tail_bound(count: int, mean: float) -> float:
     """Return the log of the Cramer-Chernoff bound on a Poisson tail.
 
@@ -562,6 +594,13 @@ def _log_poisson_tail_bound(count: int, mean: float) -> float:
     return min(0.0, gap - count * math.log1p(gap / mean))
 
 
+@_equation("EQ-PROC-CTMC-003")
+@_source(
+    "REF-BOUCHERON-LUGOSI-MASSART-2013",
+    where="Section 2.2",
+    relation="background",
+)
+@_source("REF-FOX-GLYNN-1988", where=None, relation="background")
 def _poisson_window(
     mean: float, lower_tail: float, upper_tail: float
 ) -> tuple[int, int, float, float]:
@@ -621,6 +660,8 @@ def _poisson_window(
     return left, right, tau_lower, tau_upper
 
 
+@_equation("EQ-PROC-CTMC-003")
+@_source("REF-FOX-GLYNN-1988", where=None, relation="background")
 def _poisson_weights(mean: float, left: int, right: int) -> tuple[list[float], int]:
     """Return normalized Poisson weights on ``[left, right]`` (Fox-Glynn).
 
@@ -656,6 +697,9 @@ def _poisson_weights(mean: float, left: int, right: int) -> tuple[list[float], i
     return [w / total for w in weights], max(right - mode, mode - left)
 
 
+@_equation("EQ-PROC-CTMC-006")
+@_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+@_source("REF-STEWART-1994", where="Chapter 2", relation="background")
 def _solve_exit_system(
     rates: list[list[float]], exits: list[float], rhs: list[list[float]]
 ) -> list[list[float]]:
@@ -731,6 +775,9 @@ def _solve_exit_system(
     return solution
 
 
+@_equation("EQ-PROC-CTMC-005")
+@_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+@_source("REF-STEWART-1994", where="Section 2.7", relation="background")
 def _gth_stationary(rates: list[list[float]]) -> list[float]:
     """Return the stationary law of an irreducible generator by GTH.
 
@@ -773,6 +820,7 @@ def _gth_stationary(rates: list[list[float]]) -> list[float]:
     return [w / total for w in weights]
 
 
+@_source("REF-STEWART-1994", where="Chapter 1", relation="background")
 def _rescaled(row: list[float]) -> list[float]:
     """Return a non-negative row rescaled to sum to one.
 
@@ -792,6 +840,11 @@ def _rescaled(row: list[float]) -> list[float]:
     return [value / total for value in row]
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_tolerance(value: object) -> float:
     """Validate a series tolerance.
 
@@ -815,6 +868,11 @@ def _require_tolerance(value: object) -> float:
     return tolerance
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_time(value: object, *, name: str = "t") -> float:
     """Validate a non-negative finite time.
 
@@ -877,6 +935,8 @@ class ContinuousTimeMarkovChain:
     )
     _reach: tuple[tuple[bool, ...], ...] = field(init=False, repr=False)
 
+    @_equation("EQ-PROC-CTMC-001")
+    @_source("REF-NORRIS-1997", where="Section 2.1", relation="background")
     def __post_init__(self) -> None:
         """Validate the states and rates and cache the generator.
 
@@ -968,6 +1028,7 @@ class ContinuousTimeMarkovChain:
     # ------------------------------------------------------------------
 
     @property
+    @_source("REF-NORRIS-1997", where="Section 2.1", relation="background")
     def size(self) -> int:
         """Return the number of states.
 
@@ -978,6 +1039,8 @@ class ContinuousTimeMarkovChain:
         return len(self.states)
 
     @property
+    @_equation("EQ-PROC-CTMC-001")
+    @_source("REF-NORRIS-1997", where="Section 2.1", relation="background")
     def generator(self) -> Matrix:
         """Return the generator matrix ``Q`` in state order.
 
@@ -990,6 +1053,11 @@ class ContinuousTimeMarkovChain:
         """
         return self._generator
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def index(self, state: State) -> int:
         """Return the position of a state label.
 
@@ -1012,6 +1080,7 @@ class ContinuousTimeMarkovChain:
         except (KeyError, TypeError) as error:
             raise ValueError(f"unknown state {state!r}") from error
 
+    @_source("REF-NORRIS-1997", where="Section 2.1", relation="background")
     def rate(self, source: State, target: State) -> float:
         """Return the transition rate ``q_ij`` (``q_ii`` on the diagonal).
 
@@ -1031,6 +1100,7 @@ class ContinuousTimeMarkovChain:
         """
         return self._generator[self.index(source)][self.index(target)]
 
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def exit_rate(self, state: State) -> float:
         """Return the total exit rate ``-q_ii`` of a state.
 
@@ -1050,6 +1120,7 @@ class ContinuousTimeMarkovChain:
         i = self.index(state)
         return -self._generator[i][i]
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def absorbing_states(self) -> tuple[State, ...]:
         """Return the labels of states with zero exit rate.
 
@@ -1063,6 +1134,7 @@ class ContinuousTimeMarkovChain:
             if not successors
         )
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def communicating_classes(self) -> tuple[tuple[State, ...], ...]:
         """Return the communicating classes ordered by first member.
 
@@ -1077,6 +1149,7 @@ class ContinuousTimeMarkovChain:
             tuple(self.states[i] for i in members) for members in self._classes()
         )
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def closed_classes(self) -> tuple[tuple[State, ...], ...]:
         """Return the closed communicating classes (recurrent classes).
 
@@ -1088,6 +1161,7 @@ class ContinuousTimeMarkovChain:
             tuple(self.states[i] for i in members) for members in self._closed()
         )
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def is_irreducible(self) -> bool:
         """Return whether all states communicate.
 
@@ -1097,6 +1171,7 @@ class ContinuousTimeMarkovChain:
         """
         return len(self._classes()) == 1
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def _classes(self) -> tuple[tuple[int, ...], ...]:
         """Return communicating classes as index tuples.
 
@@ -1116,6 +1191,7 @@ class ContinuousTimeMarkovChain:
             classes.append(members)
         return tuple(classes)
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def _closed(self) -> tuple[tuple[int, ...], ...]:
         """Return closed classes as index tuples.
 
@@ -1130,6 +1206,7 @@ class ContinuousTimeMarkovChain:
                 closed.append(members)
         return tuple(closed)
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def can_reach(self, source: State, targets: Iterable[State]) -> bool:
         """Return whether some target is reachable from ``source``.
 
@@ -1151,6 +1228,7 @@ class ContinuousTimeMarkovChain:
         i = self.index(source)
         return any(self._reach[i][self.index(target)] for target in targets)
 
+    @_source("REF-NORRIS-1997", where="Section 3.2", relation="background")
     def make_absorbing(self, states: Iterable[State]) -> ContinuousTimeMarkovChain:
         """Return a copy in which the given states have no outgoing rates.
 
@@ -1183,6 +1261,11 @@ class ContinuousTimeMarkovChain:
     # Input normalization
     # ------------------------------------------------------------------
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def distribution(self, initial: object) -> Vector:
         """Normalize an initial law to a probability vector in state order.
 
@@ -1232,6 +1315,11 @@ class ContinuousTimeMarkovChain:
             raise ValueError("initial probabilities must sum to one")
         return values
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def state_values(self, values: object, *, name: str = "rewards") -> Vector:
         """Normalize per-state values (rewards) to a vector in state order.
 
@@ -1273,6 +1361,7 @@ class ContinuousTimeMarkovChain:
     # Uniformization engine
     # ------------------------------------------------------------------
 
+    @_source("REF-JENSEN-1953", where=None, relation="background")
     def _uniformization_rate(self) -> float:
         """Return ``q = max_i |q_ii|``.
 
@@ -1282,6 +1371,9 @@ class ContinuousTimeMarkovChain:
         """
         return max(-self._generator[i][i] for i in range(self.size))
 
+    @_equation("EQ-PROC-CTMC-002")
+    @_source("REF-JENSEN-1953", where=None, relation="background")
+    @_source("REF-STEWART-1994", where="Section 8.4", relation="background")
     def _uniformized_rows(
         self, rate: float
     ) -> tuple[tuple[tuple[int, float], ...], ...]:
@@ -1309,6 +1401,8 @@ class ContinuousTimeMarkovChain:
             rows.append(tuple(entries))
         return tuple(rows)
 
+    @_equation("EQ-PROC-CTMC-002")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def _series(
         self,
         vector: Sequence[float],
@@ -1392,6 +1486,8 @@ class ContinuousTimeMarkovChain:
                 return sums, k
             current = following
 
+    @_equation("EQ-PROC-CTMC-003")
+    @_source("REF-FOX-GLYNN-1988", where=None, relation="background")
     def _transient_window(
         self, rate: float, time: float, tolerance: float
     ) -> tuple[tuple[int, list[float]], float, int, int, int]:
@@ -1420,6 +1516,8 @@ class ContinuousTimeMarkovChain:
         truncation = 2.0 * (tau_lower + tau_upper) * _BOUND_SAFETY
         return (left, weights), truncation, span, left, right
 
+    @_equation("EQ-PROC-CTMC-004")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def _occupancy_window(
         self, rate: float, horizon: float, tolerance: float
     ) -> tuple[tuple[int, list[float]], float, int, int, int]:
@@ -1470,6 +1568,8 @@ class ContinuousTimeMarkovChain:
             coefficients[k] = running / rate
         return (0, coefficients), truncation, span, left, right
 
+    @_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def _plan(self, rate: float, horizon: float, method: str) -> int:
         """Return the number of squarings ``s`` (0 means the direct series).
 
@@ -1509,6 +1609,9 @@ class ContinuousTimeMarkovChain:
         )
         return squarings if squarings > 0 and squaring_cost < series_cost else 0
 
+    @_equation("EQ-PROC-CTMC-008")
+    @_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def _squared(
         self,
         rate: float,
@@ -1612,6 +1715,13 @@ class ContinuousTimeMarkovChain:
     # Transient analysis
     # ------------------------------------------------------------------
 
+    @_equation("EQ-PROC-CTMC-002")
+    @_equation("EQ-PROC-CTMC-003")
+    @_equation("EQ-PROC-CTMC-008")
+    @_source("REF-FOX-GLYNN-1988", where=None, relation="background")
+    @_source("REF-GRASSMANN-1977", where=None, relation="background")
+    @_source("REF-JENSEN-1953", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def transient(
         self,
         initial: object,
@@ -1667,6 +1777,11 @@ class ContinuousTimeMarkovChain:
             initial, (t,), tolerance, method=method, max_terms=max_terms
         )[0]
 
+    @_equation("EQ-PROC-CTMC-002")
+    @_equation("EQ-PROC-CTMC-003")
+    @_equation("EQ-PROC-CTMC-008")
+    @_source("REF-FOX-GLYNN-1988", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def transient_many(
         self,
         initial: object,
@@ -1769,6 +1884,10 @@ class ContinuousTimeMarkovChain:
                 )
         return tuple(result for result in results if result is not None)
 
+    @_equation("EQ-PROC-CTMC-004")
+    @_equation("EQ-PROC-CTMC-008")
+    @_source("REF-GRASSMANN-1977", where=None, relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def expected_time_in_states(
         self,
         initial: object,
@@ -1860,6 +1979,8 @@ class ContinuousTimeMarkovChain:
             terms,
         )
 
+    @_equation("EQ-PROC-CTMC-004")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def expected_accumulated_reward(
         self,
         initial: object,
@@ -1904,6 +2025,9 @@ class ContinuousTimeMarkovChain:
         )
         return occupancy.weighted(reward)
 
+    @_equation("EQ-PROC-CTMC-004")
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
+    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
     def expected_transition_count(
         self,
         initial: object,
@@ -1956,6 +2080,7 @@ class ContinuousTimeMarkovChain:
     # Long-run and absorption analysis
     # ------------------------------------------------------------------
 
+    @_source("REF-NORRIS-1997", where="Section 2.1", relation="background")
     def _off_diagonal(self, members: Sequence[int]) -> list[list[float]]:
         """Return the off-diagonal rates restricted to ``members``.
 
@@ -1974,6 +2099,9 @@ class ContinuousTimeMarkovChain:
             for a, i in enumerate(members)
         ]
 
+    @_equation("EQ-PROC-CTMC-005")
+    @_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+    @_source("REF-NORRIS-1997", where="Section 3.5", relation="background")
     def steady_state(self) -> Vector:
         """Return the unique stationary law ``pi Q = 0``, ``sum(pi) = 1``.
 
@@ -2004,6 +2132,7 @@ class ContinuousTimeMarkovChain:
             )
         return self._class_law(closed[0])
 
+    @_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
     def _class_law(self, members: Sequence[int]) -> Vector:
         """Return the stationary law of one closed class embedded in all states.
 
@@ -2023,6 +2152,8 @@ class ContinuousTimeMarkovChain:
             vector[i] = value
         return tuple(vector)
 
+    @_equation("EQ-PROC-CTMC-006")
+    @_source("REF-NORRIS-1997", where="Section 3.3", relation="background")
     def _hitting(self, start: Vector) -> list[float]:
         """Return the probability of eventually entering each closed class.
 
@@ -2060,6 +2191,9 @@ class ContinuousTimeMarkovChain:
                         result[c] += start[i] * solution[a][c]
         return result
 
+    @_equation("EQ-PROC-CTMC-005")
+    @_equation("EQ-PROC-CTMC-006")
+    @_source("REF-NORRIS-1997", where="Sections 3.3-3.6", relation="background")
     def limiting_distribution(self, initial: object) -> Vector:
         """Return ``lim_(t -> inf) pi(t)`` for the given initial law.
 
@@ -2093,6 +2227,10 @@ class ContinuousTimeMarkovChain:
                     vector[i] += weight * law[i]
         return tuple(vector)
 
+    @_equation("EQ-PROC-CTMC-006")
+    @_source("REF-GRASSMANN-TAKSAR-HEYMAN-1985", where=None, relation="background")
+    @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 3.3", relation="background")
     def absorption(self, initial: object) -> CTMCAbsorption:
         """Return absorption probabilities and mean times to absorption.
 
@@ -2166,6 +2304,8 @@ class ContinuousTimeMarkovChain:
             initial_mean,
         )
 
+    @_equation("EQ-PROC-CTMC-007")
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def embedded_chain(self) -> MarkovChain:
         """Return the embedded jump chain as a discrete-time :class:`MarkovChain`.
 
@@ -2200,6 +2340,9 @@ class ContinuousTimeMarkovChain:
                 )
         return MarkovChain(tuple(rows), tuple(str(label) for label in self.states))
 
+    @_equation("EQ-PROC-CTMC-007")
+    @_source("REF-DEVROYE-1986", where="Chapter III", relation="background")
+    @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
     def simulate(
         self,
         initial: object,

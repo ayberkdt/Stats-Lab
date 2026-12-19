@@ -27,6 +27,8 @@ import math
 from collections.abc import Callable, Iterable
 from typing import cast
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics import Dual, ReverseVariable
 from uncertis.numerics import admath as _admath
@@ -64,6 +66,7 @@ class admath:  # noqa: N801 - mirrors the name of uncertis.numerics.admath
     isfinite = staticmethod(cast(Callable[[float], bool], _admath.isfinite))
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def is_variable(value: object) -> bool:
     """Return whether ``value`` is a dual number or a reverse-mode variable.
 
@@ -74,6 +77,7 @@ def is_variable(value: object) -> bool:
     return isinstance(value, VARIABLE_TYPES)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def primal(value: object) -> float:
     """Return the innermost float of a float, dual, or reverse-mode variable.
 
@@ -84,6 +88,12 @@ def primal(value: object) -> float:
     return cast(float, _primal(value))
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def real_argument(value: object, *, name: str) -> float:
     """Validate a finite real argument that may be a variable.
 
@@ -114,6 +124,8 @@ def real_argument(value: object, *, name: str) -> float:
     return require_finite_real(value, name=name)
 
 
+@_equation("EQ-DIST-AD-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def with_value(value: float, expression: float) -> float:
     """Return ``value`` carrying the derivatives of ``expression``.
 
@@ -140,6 +152,7 @@ def with_value(value: float, expression: float) -> float:
     return cast(float, (expression - primal(expression)) + value)
 
 
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def any_variable(*values: object) -> bool:
     """Return whether any of ``values`` is a dual or reverse-mode variable.
 
@@ -150,6 +163,8 @@ def any_variable(*values: object) -> bool:
     return any(isinstance(value, VARIABLE_TYPES) for value in values)
 
 
+@_equation("EQ-DIST-AD-001")
+@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
 def transfer_derivatives(accurate: float, closed_form: Callable[[], float]) -> float:
     """Combine an accurate float log-density with closed-form derivatives.
 

@@ -48,6 +48,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, ClassVar, Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics import MLP, admath, reverse_value_and_gradient
@@ -66,6 +68,8 @@ from uncertis.stats.generative._common import (
 LayerOutput = tuple[list[Any], Any]
 
 
+@_equation("EQ-GEN-FLOW-002")
+@_source("REF-REZENDE-MOHAMED-2015", where="Appendix A", relation="background")
 def _softplus(value: Any) -> Any:
     """Return ``log(1 + exp(value))`` without overflow, for any numeric kind.
 
@@ -78,6 +82,7 @@ def _softplus(value: Any) -> Any:
     return admath.log1p(admath.exp(value))
 
 
+@_equation("EQ-GEN-FLOW-002")
 def _dot(left: Sequence[Any], right: Sequence[Any]) -> Any:
     """Return the inner product of two vectors of any numeric kind.
 
@@ -91,6 +96,11 @@ def _dot(left: Sequence[Any], right: Sequence[Any]) -> Any:
     return total
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_length(parameters: Sequence[Any], expected: int, owner: str) -> None:
     """Raise unless ``parameters`` has the expected length.
 
@@ -108,6 +118,11 @@ def _check_length(parameters: Sequence[Any], expected: int, owner: str) -> None:
         )
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_point(point: Sequence[Any], dimension: int, owner: str) -> None:
     """Raise unless ``point`` has the layer dimension.
 
@@ -138,6 +153,11 @@ class FlowLayer(Protocol):
     closed_form_inverse: ClassVar[bool]
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the dimension the layer acts on.
 
@@ -148,6 +168,11 @@ class FlowLayer(Protocol):
         ...
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def parameter_count(self) -> int:
         """Return the number of trainable parameters.
 
@@ -157,6 +182,11 @@ class FlowLayer(Protocol):
         """
         ...
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Return reproducible starting parameters.
 
@@ -166,6 +196,7 @@ class FlowLayer(Protocol):
         """
         ...
 
+    @_equation("EQ-GEN-FLOW-001")
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``(x, log |det dx/dz|)``.
 
@@ -175,6 +206,7 @@ class FlowLayer(Protocol):
         """
         ...
 
+    @_equation("EQ-GEN-FLOW-001")
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``(z, log |det dz/dx|)``.
 
@@ -185,6 +217,11 @@ class FlowLayer(Protocol):
         ...
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive_dimension(value: object) -> int:
     """Validate a layer dimension.
 
@@ -222,6 +259,11 @@ class PlanarFlow:
     dimension: int
     closed_form_inverse: ClassVar[bool] = False
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension.
 
@@ -236,6 +278,7 @@ class PlanarFlow:
         _positive_dimension(self.dimension)
 
     @property
+    @_equation("EQ-GEN-FLOW-002")
     def parameter_count(self) -> int:
         """Return ``2 d + 1``.
 
@@ -245,6 +288,8 @@ class PlanarFlow:
         """
         return 2 * self.dimension + 1
 
+    @_equation("EQ-GEN-FLOW-002")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Section 4.1", relation="background")
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Draw ``u ~ N(0, 0.1^2 I)``, ``w ~ N(0, I / d)``, and ``b = 0``.
 
@@ -264,6 +309,9 @@ class PlanarFlow:
         w = [generator.gauss(0.0, 1.0 / math.sqrt(d)) for _ in range(d)]
         return (*u, *w, 0.0)
 
+    @_equation("EQ-GEN-FLOW-002")
+    @_equation("EQ-GEN-FLOW-008")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.1", relation="background")
     def _constrained(
         self, parameters: Sequence[Any]
     ) -> tuple[list[Any], list[Any], Any, Any, Any]:
@@ -297,6 +345,8 @@ class PlanarFlow:
         u_hat = [ui + correction * wi for ui, wi in zip(u, w, strict=True)]
         return u_hat, w, b, projected, margin
 
+    @_equation("EQ-GEN-FLOW-002")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 10-12", relation="background")
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``x = z + u_hat tanh(w'z + b)`` and its log-determinant.
 
@@ -320,6 +370,9 @@ class PlanarFlow:
         x = [zi + ui * t for zi, ui in zip(z, u_hat, strict=True)]
         return x, admath.log(t * t + margin * sech_squared)
 
+    @_equation("EQ-GEN-FLOW-003")
+    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 15", relation="background")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 21-23", relation="background")
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``z = T^{-1}(x)`` and ``log |det dz/dx|``.
 
@@ -359,6 +412,8 @@ class PlanarFlow:
         return z, -admath.log(t * t + margin * sech_squared)
 
 
+@_equation("EQ-GEN-FLOW-008")
+@_source("REF-REZENDE-MOHAMED-2015", where="Equation 12", relation="background")
 def _tanh_and_sech_squared(value: Any) -> tuple[Any, Any]:
     """Return ``tanh(s)`` and ``1 - tanh(s)^2 = sech(s)^2`` without cancellation.
 
@@ -375,6 +430,9 @@ def _tanh_and_sech_squared(value: Any) -> tuple[Any, Any]:
     return admath.tanh(value), 4.0 * e / ((1.0 + e) * (1.0 + e))
 
 
+@_equation("EQ-GEN-FLOW-003")
+@_equation("EQ-GEN-FLOW-008")
+@_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.1", relation="background")
 def _planar_root(c: float, b: float, target: float, margin: float) -> float:
     """Solve ``a + c tanh(a + b) = target`` for ``c > -1`` in floating point.
 
@@ -441,6 +499,11 @@ class RadialFlow:
     dimension: int
     closed_form_inverse: ClassVar[bool] = True
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension.
 
@@ -455,6 +518,7 @@ class RadialFlow:
         _positive_dimension(self.dimension)
 
     @property
+    @_equation("EQ-GEN-FLOW-004")
     def parameter_count(self) -> int:
         """Return ``d + 2``.
 
@@ -464,6 +528,8 @@ class RadialFlow:
         """
         return self.dimension + 2
 
+    @_equation("EQ-GEN-FLOW-004")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.2", relation="background")
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Draw ``z0 ~ N(0, I)``, ``alpha_raw = 0``, ``beta_raw ~ N(0, 0.1^2)``.
 
@@ -483,6 +549,9 @@ class RadialFlow:
         z0 = [generator.gauss(0.0, 1.0) for _ in range(self.dimension)]
         return (*z0, 0.0, generator.gauss(0.0, 0.1))
 
+    @_equation("EQ-GEN-FLOW-004")
+    @_equation("EQ-GEN-FLOW-008")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.2", relation="background")
     def _constrained(
         self, parameters: Sequence[Any]
     ) -> tuple[list[Any], Any, Any, Any]:
@@ -508,6 +577,9 @@ class RadialFlow:
         beta = -alpha + margin
         return list(parameters[:d]), alpha, beta, margin
 
+    @_equation("EQ-GEN-FLOW-004")
+    @_equation("EQ-GEN-FLOW-008")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Section 4.1", relation="background")
     def _log_determinant(self, alpha: Any, margin: Any, radius: Any) -> Any:
         """Return ``log |det dx/dz|`` at base-side radius ``r``.
 
@@ -533,6 +605,8 @@ class RadialFlow:
             )
         return total
 
+    @_equation("EQ-GEN-FLOW-004")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Equation 14", relation="background")
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return the radial map of ``z`` and its log-determinant.
 
@@ -558,6 +632,8 @@ class RadialFlow:
         x = [zi + factor * di for zi, di in zip(z, difference, strict=True)]
         return x, self._log_determinant(alpha, margin, radius)
 
+    @_equation("EQ-GEN-FLOW-004")
+    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 24-26", relation="background")
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return the closed-form inverse and ``log |det dz/dx|``.
 
@@ -627,6 +703,12 @@ class AffineCoupling:
     network: MLP = field(init=False, repr=False)
     closed_form_inverse: ClassVar[bool] = True
 
+    @_equation("EQ-NN-MLP-001")
+    @_source(
+        "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
+        where="Section 3.2",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the settings and build the conditioner network.
 
@@ -654,6 +736,7 @@ class AffineCoupling:
         object.__setattr__(self, "network", network)
 
     @property
+    @_equation("EQ-GEN-FLOW-005")
     def _split(self) -> int:
         """Return the resolved number of conditioning coordinates.
 
@@ -665,6 +748,7 @@ class AffineCoupling:
         return self.split
 
     @property
+    @_equation("EQ-NN-MLP-001")
     def parameter_count(self) -> int:
         """Return the conditioner network's parameter count.
 
@@ -674,6 +758,8 @@ class AffineCoupling:
         """
         return self.network.parameter_count
 
+    @_equation("EQ-NN-GLOROT-001")
+    @_source("REF-GLOROT-BENGIO-2010", where="Equation 16", relation="background")
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Return Glorot-initialized hidden layers and a zero output layer.
 
@@ -691,6 +777,8 @@ class AffineCoupling:
             stream.child("coupling"), output_scale=0.0
         )
 
+    @_equation("EQ-GEN-FLOW-005")
+    @_equation("EQ-NN-MLP-001")
     def _scale_and_shift(
         self, parameters: Sequence[Any], condition: Sequence[Any]
     ) -> tuple[list[Any], list[Any]]:
@@ -710,6 +798,12 @@ class AffineCoupling:
         scales = [bound * admath.tanh(raw / bound) for raw in outputs[:width]]
         return scales, list(outputs[width:])
 
+    @_equation("EQ-GEN-FLOW-005")
+    @_source(
+        "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
+        where="Equations 4-6",
+        relation="background",
+    )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``x`` with ``x_j = z_j exp(s_j) + t_j`` and ``sum_j s_j``.
 
@@ -741,6 +835,12 @@ class AffineCoupling:
             total = total + s
         return condition + transformed, total
 
+    @_equation("EQ-GEN-FLOW-005")
+    @_source(
+        "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
+        where="Equations 7-8",
+        relation="background",
+    )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``z`` with ``z_j = (x_j - t_j) exp(-s_j)`` and ``-sum_j s_j``.
 
@@ -794,6 +894,11 @@ class ActNorm:
     dimension: int
     closed_form_inverse: ClassVar[bool] = True
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension.
 
@@ -808,6 +913,7 @@ class ActNorm:
         _positive_dimension(self.dimension)
 
     @property
+    @_equation("EQ-GEN-FLOW-006")
     def parameter_count(self) -> int:
         """Return ``2 d``.
 
@@ -817,6 +923,7 @@ class ActNorm:
         """
         return 2 * self.dimension
 
+    @_equation("EQ-GEN-FLOW-006")
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Return the identity parameters (zero shifts and log-scales).
 
@@ -833,6 +940,8 @@ class ActNorm:
         del stream
         return (0.0,) * self.parameter_count
 
+    @_equation("EQ-GEN-FLOW-006")
+    @_source("REF-KINGMA-DHARIWAL-2018", where="Table 1", relation="background")
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``b + exp(l) * z`` and ``sum_i l_i``.
 
@@ -852,6 +961,8 @@ class ActNorm:
             total = total + parameters[d + i]
         return x, total
 
+    @_equation("EQ-GEN-FLOW-006")
+    @_source("REF-KINGMA-DHARIWAL-2018", where="Table 1", relation="background")
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``(x - b) * exp(-l)`` and ``-sum_i l_i``.
 
@@ -887,6 +998,11 @@ class Permutation:
     order: tuple[int, ...]
     closed_form_inverse: ClassVar[bool] = True
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the permutation.
 
@@ -904,6 +1020,11 @@ class Permutation:
         object.__setattr__(self, "order", order)
 
     @classmethod
+    @_source(
+        "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
+        where="Section 3.5",
+        relation="background",
+    )
     def reverse(cls, dimension: int) -> Permutation:
         """Return the coordinate reversal of ``dimension`` coordinates.
 
@@ -919,6 +1040,11 @@ class Permutation:
         return cls(tuple(range(d - 1, -1, -1)))
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the number of coordinates.
 
@@ -929,6 +1055,7 @@ class Permutation:
         return len(self.order)
 
     @property
+    @_equation("EQ-GEN-FLOW-001")
     def parameter_count(self) -> int:
         """Return zero (no trainable parameters).
 
@@ -938,6 +1065,11 @@ class Permutation:
         """
         return 0
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def initial_parameters(self, stream: RandomStream) -> tuple[float, ...]:
         """Return the empty parameter vector.
 
@@ -948,6 +1080,7 @@ class Permutation:
         del stream
         return ()
 
+    @_equation("EQ-GEN-FLOW-001")
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return the permuted point and log-determinant ``0``.
 
@@ -962,6 +1095,7 @@ class Permutation:
         _check_length(parameters, 0, "Permutation")
         return [z[index] for index in self.order], 0.0
 
+    @_equation("EQ-GEN-FLOW-001")
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return the un-permuted point and log-determinant ``0``.
 
@@ -998,6 +1132,11 @@ class NormalizingFlow:
 
     layers: tuple[FlowLayer, ...]
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the layers.
 
@@ -1017,6 +1156,11 @@ class NormalizingFlow:
         object.__setattr__(self, "layers", layers)
 
     @property
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def dimension(self) -> int:
         """Return the dimension of the base and data spaces.
 
@@ -1027,6 +1171,7 @@ class NormalizingFlow:
         return self.layers[0].dimension
 
     @property
+    @_equation("EQ-GEN-FLOW-001")
     def parameter_count(self) -> int:
         """Return the total number of parameters.
 
@@ -1037,6 +1182,7 @@ class NormalizingFlow:
         return sum(layer.parameter_count for layer in self.layers)
 
     @property
+    @_equation("EQ-GEN-FLOW-003")
     def closed_form_inverse(self) -> bool:
         """Return whether every layer inverts in closed form.
 
@@ -1046,6 +1192,7 @@ class NormalizingFlow:
         """
         return all(layer.closed_form_inverse for layer in self.layers)
 
+    @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
     def initial_parameters(self, seed: int | RandomStream = 0) -> tuple[float, ...]:
         """Return reproducible starting parameters of every layer.
 
@@ -1065,6 +1212,7 @@ class NormalizingFlow:
             parameters.extend(layer.initial_parameters(stream.child("layer", index)))
         return tuple(parameters)
 
+    @_equation("EQ-GEN-FLOW-001")
     def _slices(self, parameters: Sequence[Any]) -> list[Sequence[Any]]:
         """Split the flat vector into per-layer parameter vectors.
 
@@ -1083,6 +1231,12 @@ class NormalizingFlow:
             offset += layer.parameter_count
         return slices
 
+    @_equation("EQ-GEN-FLOW-001")
+    @_source(
+        "REF-PAPAMAKARIOS-ETAL-2021",
+        where="Equations 26 and 28",
+        relation="background",
+    )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Map a base point to the data side.
 
@@ -1108,6 +1262,12 @@ class NormalizingFlow:
             total = total + log_det
         return point, total
 
+    @_equation("EQ-GEN-FLOW-001")
+    @_source(
+        "REF-PAPAMAKARIOS-ETAL-2021",
+        where="Equations 5 and 27",
+        relation="background",
+    )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Map a data point to the base side.
 
@@ -1134,6 +1294,8 @@ class NormalizingFlow:
             total = total + log_det
         return point, total
 
+    @_equation("EQ-GEN-FLOW-001")
+    @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Equation 3", relation="background")
     def log_density(self, parameters: Sequence[Any], x: Sequence[Any]) -> Any:
         """Return the exact log-density ``log N(T^{-1}(x)) + log |det J_{T^{-1}}|``.
 
@@ -1154,6 +1316,8 @@ class NormalizingFlow:
         z, log_det = self.inverse(parameters, x)
         return standard_normal_log_density(z) + log_det
 
+    @_equation("EQ-GEN-FLOW-001")
+    @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Equation 2", relation="background")
     def sample_with_log_density(
         self, parameters: Sequence[float], n: int, seed: int | RandomStream = 0
     ) -> tuple[tuple[Point, ...], tuple[float, ...]]:
@@ -1189,6 +1353,8 @@ class NormalizingFlow:
             log_densities.append(float(standard_normal_log_density(z)) - float(log_det))
         return tuple(points), tuple(log_densities)
 
+    @_equation("EQ-GEN-FLOW-001")
+    @_source("REF-PAPAMAKARIOS-ETAL-2021", where="Equation 1", relation="background")
     def sample(
         self, parameters: Sequence[float], n: int, seed: int | RandomStream = 0
     ) -> tuple[Point, ...]:
@@ -1211,6 +1377,8 @@ class NormalizingFlow:
         """
         return self.sample_with_log_density(parameters, n, seed)[0]
 
+    @_equation("EQ-GEN-FLOW-006")
+    @_source("REF-KINGMA-DHARIWAL-2018", where="Section 3.1", relation="background")
     def data_initialization(
         self, parameters: Sequence[float], data: object
     ) -> tuple[float, ...]:
@@ -1269,6 +1437,12 @@ class NormalizingFlow:
         return tuple(value for values in slices for value in values)
 
 
+@_source(
+    "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
+    where="Section 3.5",
+    relation="background",
+)
+@_source("REF-KINGMA-DHARIWAL-2018", where="Section 3.1", relation="background")
 def real_nvp_flow(
     dimension: int,
     *,
@@ -1340,6 +1514,7 @@ class FlowFit:
     iterations: int
     batch_size: int
 
+    @_equation("EQ-GEN-FLOW-001")
     def log_density(self, x: object) -> float:
         """Return the fitted log-density at one point.
 
@@ -1353,6 +1528,7 @@ class FlowFit:
         point = as_point(x, self.flow.dimension)
         return float(self.flow.log_density(self.parameters, point))
 
+    @_equation("EQ-GEN-FLOW-001")
     def sample(self, n: int, seed: int | RandomStream = 0) -> tuple[Point, ...]:
         """Draw ``n`` points from the fitted flow.
 
@@ -1366,6 +1542,8 @@ class FlowFit:
         return self.flow.sample(self.parameters, n, seed)
 
 
+@_equation("EQ-GEN-DIAG-002")
+@_equation("EQ-GEN-FLOW-001")
 def _mean_log_likelihood(
     flow: NormalizingFlow, parameters: Sequence[float], points: Sequence[Point]
 ) -> tuple[float, float]:
@@ -1379,6 +1557,9 @@ def _mean_log_likelihood(
     return mean_and_standard_error(values)
 
 
+@_equation("EQ-GEN-FLOW-007")
+@_equation("EQ-OPT-ADAM-002")
+@_source("REF-PAPAMAKARIOS-ETAL-2021", where="Equations 13-15", relation="background")
 def fit_flow(
     data: object,
     flow: NormalizingFlow | None = None,

@@ -1,0 +1,81 @@
+[
+  {
+    "id": "uncertis.orbit.gaussian_state",
+    "kind": "axiom",
+    "rev": 1,
+    "basis": "assumption",
+    "statement": "The propagation starts from a Gaussian state model in consistent Cartesian coordinates."
+  },
+  {
+    "id": "uncertis.orbital_cubature_transform",
+    "kind": "method",
+    "rev": 1,
+    "statement": "Directional orbital cubature uses the semi-major-axis gradient and the caller’s propagation map.",
+    "uses": [
+      "uncertis.orbit.gaussian_state@1"
+    ]
+  },
+  {
+    "id": "uncertis.orbit.collision_question",
+    "kind": "question",
+    "rev": 1,
+    "statement": "Does direct Gauss–Hermite slicing resolve the collision-probability peak in the existing orbital study?",
+    "uses": [
+      "uncertis.orbital_cubature_transform@1"
+    ]
+  },
+  {
+    "id": "uncertis.orbit.collision_slicing",
+    "kind": "attempt",
+    "rev": 1,
+    "statement": "Direct slicing missed the narrow probability peak in the documented scratch run. See the orbital study, section 6.",
+    "goal": "uncertis.orbit.collision_question@1",
+    "outcome": "fail"
+  },
+  {
+    "id": "uncertis.orbit.long_horizon_question",
+    "kind": "question",
+    "rev": 1,
+    "statement": "How should drift beyond one revolution be handled? The orbital research register leaves this open."
+  },
+  {
+    "id": "uncertis.orbit.wrapped_drift",
+    "kind": "attempt",
+    "rev": 1,
+    "statement": "The one-line rules and the reference rule failed in the documented wrapped-drift scratch case. See the orbital study, section 6.",
+    "goal": "uncertis.orbit.long_horizon_question@1",
+    "outcome": "fail"
+  },
+  {
+    "id": "uncertis.orbit.drift_dominant",
+    "kind": "conjecture",
+    "rev": 1,
+    "statement": "The choice of one drift direction will remain adequate outside the validated set of orbital examples.",
+    "uses": [
+      "uncertis.orbital_cubature_transform@1"
+    ],
+    "gaps": [
+      "The existing two-body regression covers one nominal 100-period case and does not establish adequacy beyond it."
+    ]
+  },
+  {
+    "id": "uncertis.orbit.tensor_reference_hypothesis",
+    "kind": "conjecture",
+    "rev": 1,
+    "statement": "For the existing nominal 100-period two-body fixture, the directional mean error is less than 1% of the positive degree-seven mean error against an unrotated Gaussian product reference.",
+    "uses": [
+      "uncertis.orbital_cubature_transform@1"
+    ],
+    "gaps": [
+      "A comparison in one fixture does not establish applicability to other orbits. Agreement between product orders is a convergence diagnostic."
+    ]
+  },
+  {
+    "id": "uncertis.orbit.tensor_reference_attempt",
+    "kind": "attempt",
+    "rev": 1,
+    "goal": "uncertis.orbit.tensor_reference_hypothesis@1",
+    "outcome": "pass",
+    "statement": "The independent quadrature in science/ykn/test_orbital_reference.py passed the decision criterion for the registered nominal fixture. The scope and shared orbit model are recorded by the two_body_tensor_reference evidence case."
+  }
+]

@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.workflow.campaign import (
     CampaignBudget,
     CampaignBudgetError,
@@ -97,6 +99,11 @@ class _StudyBase:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __init__(self, campaign: ExperimentCampaign) -> None:
         """Wrap a campaign.
 
@@ -107,6 +114,11 @@ class _StudyBase:
         self._campaign = campaign
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def campaign(self) -> ExperimentCampaign:
         """Return the campaign that holds the record.
 
@@ -117,6 +129,11 @@ class _StudyBase:
         return self._campaign
 
     @property
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def state(self) -> CampaignState:
         """Return the current state of the record.
 
@@ -126,6 +143,8 @@ class _StudyBase:
         """
         return self._campaign.state
 
+    @_equation("EQ-MEAS-PLAN-002")
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
     def assess_feasibility(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.assess_feasibility`.
 
@@ -141,6 +160,12 @@ class _StudyBase:
         """
         return self._campaign.assess_feasibility(**kwargs)
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def register_protocol(
         self, *, approved_by: str, description: str
     ) -> dict[str, Any]:
@@ -161,6 +186,7 @@ class _StudyBase:
             approved_by=approved_by, description=description
         )
 
+    @_source("REF-JCGM-200-2012", where=None, relation="background")
     def ingest(self, raw_csv: str, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.ingest`.
 
@@ -178,6 +204,11 @@ class _StudyBase:
         """
         return self._campaign.ingest(raw_csv, **kwargs)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def review_quality(self, policy: Any, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.review_quality`.
 
@@ -194,6 +225,8 @@ class _StudyBase:
         """
         return self._campaign.review_quality(policy, **kwargs)
 
+    @_equation("EQ-MEAS-CAL-001")
+    @_equation("EQ-MEAS-CAL-003")
     def calibrate(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.calibrate`.
 
@@ -209,6 +242,8 @@ class _StudyBase:
         """
         return self._campaign.calibrate(**kwargs)
 
+    @_equation("EQ-MEAS-CAL-004")
+    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
     def infer(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.infer`.
 
@@ -224,6 +259,7 @@ class _StudyBase:
         """
         return self._campaign.infer(**kwargs)
 
+    @_equation("EQ-MEAS-HOLD-001")
     def validate(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.validate`.
 
@@ -239,6 +275,8 @@ class _StudyBase:
         """
         return self._campaign.validate(**kwargs)
 
+    @_equation("EQ-MEAS-CONF-001")
+    @_source("REF-JCGM-106-2012", where=None, relation="background")
     def assess_conformity(self, **kwargs: Any) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.assess_conformity`.
 
@@ -254,6 +292,11 @@ class _StudyBase:
         """
         return self._campaign.assess_conformity(**kwargs)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def record_decision(self, *, decided_by: str, text: str) -> dict[str, Any]:
         """Run :meth:`ExperimentCampaign.record_decision`.
 
@@ -270,6 +313,11 @@ class _StudyBase:
         """
         return self._campaign.record_decision(decided_by=decided_by, text=text)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def close(self, reason: str) -> None:
         """Run :meth:`ExperimentCampaign.close`.
 
@@ -282,6 +330,11 @@ class _StudyBase:
         """
         self._campaign.close(reason)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_json(self) -> str:
         """Return the record as deterministic JSON.
 
@@ -291,6 +344,11 @@ class _StudyBase:
         """
         return self._campaign.to_json()
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def to_markdown(self) -> str:
         """Return the Markdown report of the record.
 
@@ -300,6 +358,11 @@ class _StudyBase:
         """
         return self._campaign.to_markdown()
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def export_record(self, path: str | Path) -> Path:
         """Write the JSON record to a file.
 
@@ -315,6 +378,11 @@ class _StudyBase:
         """
         return self._campaign.export_record(path)
 
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def export_report(self, path: str | Path) -> Path:
         """Write the Markdown report to a file.
 
@@ -331,6 +399,11 @@ class _StudyBase:
         return self._campaign.export_report(path)
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def from_json(cls, text: str, *, registry: ModelRegistry | None = None) -> Self:
         """Resume a study from its saved record, verifying every hash.
 
@@ -351,6 +424,11 @@ class _StudyBase:
         return cls._wrap(ExperimentCampaign.from_json(text, registry=registry))
 
     @classmethod
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def _wrap(cls, campaign: ExperimentCampaign) -> Self:
         """Build a study around an existing campaign.
 
@@ -383,6 +461,12 @@ class MeasurementStudy(_StudyBase):
 
     """
 
+    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __init__(
         self,
         name: str,
@@ -418,6 +502,8 @@ class MeasurementStudy(_StudyBase):
             )
         )
 
+    @_equation("EQ-STAT-007")
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def sequence(
         self,
         levels: Sequence[float],
@@ -486,6 +572,12 @@ class ExperimentalStudy(_StudyBase):
 
     """
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
+    @_source(
+        "REF-UNCERTIS-REPORTING",
+        where="docs/references.md#ref-uncertis-reporting",
+        relation="background",
+    )
     def __init__(
         self,
         name: str,
@@ -521,6 +613,7 @@ class ExperimentalStudy(_StudyBase):
             )
         )
 
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def design(
         self,
         levels: Sequence[float],
@@ -597,6 +690,8 @@ class ExperimentalStudy(_StudyBase):
             remaining,
         )
 
+    @_equation("EQ-STAT-007")
+    @_source("REF-MONTGOMERY-2017", where=None, relation="background")
     def randomize(
         self, design: ExperimentalDesign, *, label: str = ""
     ) -> dict[str, Any]:

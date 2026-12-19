@@ -6,6 +6,8 @@ import math
 from dataclasses import dataclass
 from statistics import NormalDist
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
     require_finite_real,
@@ -46,6 +48,8 @@ class Normal(ContinuousDistribution):
     mu: float = 0.0
     sigma: float = 1.0
 
+    @_equation("EQ-DIST-NORM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def __post_init__(self) -> None:
         """Validate and normalize the location and scale parameters.
 
@@ -63,6 +67,8 @@ class Normal(ContinuousDistribution):
         object.__setattr__(self, "sigma", scale)
 
     @property
+    @_equation("EQ-DIST-NORM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def support(self) -> RealSupport:
         """Return support over the entire real line.
 
@@ -72,6 +78,8 @@ class Normal(ContinuousDistribution):
         """
         return RealSupport()
 
+    @_equation("EQ-DIST-NORM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def log_pdf(self, x: float) -> float:
         """Evaluate the natural logarithm of the normal density.
 
@@ -96,6 +104,8 @@ class Normal(ContinuousDistribution):
         z = (point - self.mu) / self.sigma
         return -0.5 * z * z - admath.log(self.sigma) - 0.5 * math.log(2.0 * math.pi)
 
+    @_equation("EQ-DIST-NORM-001")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def pdf(self, x: float) -> float:
         """Evaluate the normal probability density function at ``x``.
 
@@ -118,6 +128,10 @@ class Normal(ContinuousDistribution):
         """
         return density_from_log(self.log_pdf(x))
 
+    @_equation("EQ-DIST-NORM-002")
+    @_equation("EQ-DIST-NORM-007")
+    @_source("REF-DEKKER-1971", where=None, relation="background")
+    @_source("REF-NIST-DLMF", where="Equation 7.2.1", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the normal cumulative distribution function at ``x``.
 
@@ -147,6 +161,9 @@ class Normal(ContinuousDistribution):
         # relative accuracy in the lower tail, where 1 + erf cancels.
         return standard_normal_sf_dd((-high, -low))
 
+    @_equation("EQ-DIST-NORM-007")
+    @_equation("EQ-DIST-TN-004")
+    @_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
     def log_cdf(self, x: float) -> float:
         """Return ``log Phi((x - mu)/sigma)``, finite far beyond ``erfc`` underflow.
 
@@ -162,6 +179,9 @@ class Normal(ContinuousDistribution):
             *standardized_double_double(point, self.mu, self.sigma)
         )
 
+    @_equation("EQ-DIST-NORM-007")
+    @_equation("EQ-DIST-TN-004")
+    @_source("REF-NIST-DLMF", where="Sections 7.2 and 7.9", relation="background")
     def log_sf(self, x: float) -> float:
         """Return ``log(1 - Phi((x - mu)/sigma))`` without underflow.
 
@@ -177,6 +197,10 @@ class Normal(ContinuousDistribution):
             *standardized_double_double(point, self.mu, self.sigma)
         )
 
+    @_equation("EQ-DIST-NORM-005")
+    @_equation("EQ-DIST-NORM-007")
+    @_source("REF-DEKKER-1971", where=None, relation="background")
+    @_source("REF-NIST-DLMF", where="Equation 7.2.2", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the normal survival function through ``erfc``.
 
@@ -203,6 +227,14 @@ class Normal(ContinuousDistribution):
             standardized_double_double(point, self.mu, self.sigma)
         )
 
+    @_equation("EQ-DIST-NORM-006")
+    @_source(
+        "REF-PYTHON-STATISTICS",
+        where="Python 3.12 statistics: statistics.NormalDist",
+        review="locator_checked",
+        relation="background",
+        note="Statistics primitives used directly by the implementation.",
+    )
     def quantile(self, probability: float) -> float:
         """Return the normal generalized inverse CDF.
 
@@ -234,6 +266,9 @@ class Normal(ContinuousDistribution):
             return math.inf
         return NormalDist(mu=self.mu, sigma=self.sigma).inv_cdf(target)
 
+    @_equation("EQ-DIST-ISF-001")
+    @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
+    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -269,6 +304,8 @@ class Normal(ContinuousDistribution):
         return self.mu - self.sigma * _STANDARD_NORMAL.inv_cdf(q)
 
     @property
+    @_equation("EQ-DIST-NORM-003")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def mean(self) -> float:
         """Return expected value ``E[X]``.
 
@@ -282,6 +319,8 @@ class Normal(ContinuousDistribution):
         return self.mu
 
     @property
+    @_equation("EQ-DIST-NORM-004")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def variance(self) -> float:
         """Return variance ``Var(X)``.
 
@@ -300,6 +339,8 @@ class Normal(ContinuousDistribution):
         return finite_or_overflow(self.sigma * self.sigma, "Normal", "variance")
 
     @property
+    @_equation("EQ-DIST-NORM-004")
+    @_source("REF-CASELLA-BERGER-2002", where="Section 3.3", relation="background")
     def std(self) -> float:
         """Return the standard deviation ``sigma``, read from the parameter.
 
@@ -312,6 +353,7 @@ class Normal(ContinuousDistribution):
         """
         return self.sigma
 
+    @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

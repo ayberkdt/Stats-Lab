@@ -11,6 +11,8 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.stats.inference.bayesian.conjugate import student_t_quantile
 from uncertis.stats.inference.testing.sampling_distributions import (
@@ -28,6 +30,7 @@ P_VALUE_MEANING = (
 )
 
 
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
 def check_alternative(alternative: object) -> Alternative:
     """Validate an alternative-hypothesis label.
 
@@ -56,6 +59,7 @@ def check_alternative(alternative: object) -> Alternative:
     raise ValueError("alternative must be 'two-sided', 'greater', or 'less'")
 
 
+@_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
 def check_level(value: object, *, name: str) -> float:
     """Validate a significance or confidence level strictly inside ``(0, 1)``.
 
@@ -80,6 +84,8 @@ def check_level(value: object, *, name: str) -> float:
     return level
 
 
+@_equation("EQ-DIST-T-001")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
 def t_p_value(statistic: float, df: float, alternative: Alternative) -> float:
     """Return the Student-t p-value for an observed statistic.
 
@@ -103,6 +109,8 @@ def t_p_value(statistic: float, df: float, alternative: Alternative) -> float:
     return student_t_sf(-statistic, df)
 
 
+@_equation("EQ-INF-DIST-NORM-001")
+@_source("REF-CASELLA-BERGER-2002", where="Chapter 8", relation="background")
 def normal_p_value(statistic: float, alternative: Alternative) -> float:
     """Return the standard-normal p-value for an observed z statistic.
 
@@ -127,6 +135,8 @@ def normal_p_value(statistic: float, alternative: Alternative) -> float:
 
 
 @lru_cache(maxsize=512)
+@_equation("EQ-DIST-T-001")
+@_source("REF-BRENT-1973", where="Chapter 4", relation="background")
 def t_critical(probability: float, df: float) -> float:
     """Return a cached Student-t quantile used as a critical value.
 

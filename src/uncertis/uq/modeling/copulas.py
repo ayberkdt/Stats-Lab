@@ -43,6 +43,8 @@ from fractions import Fraction
 from statistics import NormalDist
 from typing import ClassVar
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _log_sum_exp
 from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -75,6 +77,8 @@ _MAX_ARCHIMEDEAN_DIMENSION = 100
 _FRANK_THETA_LIMIT = 700.0
 
 
+@_equation("EQ-DIST-NORM-006")
+@_source("REF-PYTHON-STATISTICS", where=None, relation="background")
 def _normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``p`` clamped into the open unit interval.
 
@@ -88,6 +92,11 @@ def _normal_quantile(probability: float) -> float:
     return _NORMAL.inv_cdf(min(max(probability, _TINY), _ONE_MINUS))
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _open(probability: float) -> float:
     """Clamp a probability into ``[1e-300, 1 - 2^-53]``.
 
@@ -98,6 +107,11 @@ def _open(probability: float) -> float:
     return min(max(probability, _TINY), _ONE_MINUS)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _require_dimension(value: object, *, minimum: int) -> int:
     """Validate an integer dimension of at least ``minimum``.
 
@@ -115,6 +129,11 @@ def _require_dimension(value: object, *, minimum: int) -> int:
     return size
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _unit_point(u: Sequence[float], dimension: int, *, closed: bool = False) -> Vector:
     """Validate a point of the open (or closed) unit cube.
 
@@ -136,6 +155,11 @@ def _unit_point(u: Sequence[float], dimension: int, *, closed: bool = False) -> 
     return point
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _pair(i: int, j: int, dimension: int) -> tuple[int, int]:
     """Validate a pair of distinct coordinate indices.
 
@@ -153,6 +177,8 @@ def _pair(i: int, j: int, dimension: int) -> tuple[int, int]:
     return first, second
 
 
+@_equation("EQ-LINALG-001")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _validated_correlation(matrix: Matrix) -> tuple[Matrix, Matrix]:
     """Validate a correlation matrix and return it with its Cholesky factor.
 
@@ -181,6 +207,7 @@ def _validated_correlation(matrix: Matrix) -> tuple[Matrix, Matrix]:
     return checked, lower
 
 
+@_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
 def _positive_uniform(generator: random.Random) -> float:
     """Return a uniform variate strictly inside ``(0, 1)``.
 
@@ -212,6 +239,8 @@ class Copula(ABC):
     dimension: int
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return the log copula density at a point of the open unit cube.
 
@@ -229,6 +258,8 @@ class Copula(ABC):
 
         """
 
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def density(self, u: Sequence[float]) -> float:
         """Return the copula density ``c(u)``.
 
@@ -247,6 +278,8 @@ class Copula(ABC):
         """
         return math.exp(self.log_density(u))
 
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def cdf(self, u: Sequence[float]) -> float:
         """Return ``C(u)`` on the closed unit cube.
 
@@ -282,6 +315,7 @@ class Copula(ABC):
         sub = self if len(keep) == self.dimension else self.marginal(keep)
         return min(1.0, max(0.0, sub._interior_cdf(tuple(point[i] for i in keep))))
 
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return ``C(u)`` for ``u`` in the open cube (override when tractable).
 
@@ -297,6 +331,7 @@ class Copula(ABC):
         )
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def has_cdf(self) -> bool:
         """Return whether :meth:`cdf` is available in every dimension.
 
@@ -307,6 +342,8 @@ class Copula(ABC):
         return False
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return Kendall's tau of coordinates ``i`` and ``j`` in closed form.
 
@@ -326,6 +363,8 @@ class Copula(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return the lower and upper tail-dependence coefficients of a pair.
 
@@ -348,6 +387,9 @@ class Copula(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-HOHENBICHLER-RACKWITZ-1981", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Map a copula point to independent uniforms (Rosenblatt transform).
 
@@ -369,6 +411,9 @@ class Copula(ABC):
         """
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Map independent uniforms to a copula point (conditional inverse).
 
@@ -388,6 +433,7 @@ class Copula(ABC):
         """
 
     @abstractmethod
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the copula of the coordinates ``indices`` (in that order).
 
@@ -402,6 +448,7 @@ class Copula(ABC):
 
         """
 
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
     def _draw(self, generator: random.Random) -> Vector:
         """Draw one copula point by the conditional-inverse method.
 
@@ -413,6 +460,11 @@ class Copula(ABC):
             tuple(_positive_uniform(generator) for _ in range(self.dimension))
         )
 
+    @_equation("EQ-MOD-COP-ARCH-003")
+    @_equation("EQ-MOD-COP-T-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -458,6 +510,11 @@ class IndependenceCopula(Copula):
     dimension: int
     family: ClassVar[str] = "independence"
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the dimension.
 
@@ -473,6 +530,8 @@ class IndependenceCopula(Copula):
             self, "dimension", _require_dimension(self.dimension, minimum=1)
         )
 
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return ``log c(u) = 0`` on the open cube.
 
@@ -492,6 +551,7 @@ class IndependenceCopula(Copula):
         _unit_point(u, self.dimension)
         return 0.0
 
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return ``prod_i u_i``.
 
@@ -502,6 +562,7 @@ class IndependenceCopula(Copula):
         return math.prod(u)
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def has_cdf(self) -> bool:
         """Return ``True``: the CDF is the product of the coordinates.
 
@@ -511,6 +572,8 @@ class IndependenceCopula(Copula):
         """
         return True
 
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return zero.
 
@@ -531,6 +594,8 @@ class IndependenceCopula(Copula):
         _pair(i, j, self.dimension)
         return 0.0
 
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return ``(0, 0)``.
 
@@ -551,6 +616,8 @@ class IndependenceCopula(Copula):
         _pair(i, j, self.dimension)
         return 0.0, 0.0
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return ``u`` unchanged.
 
@@ -569,6 +636,8 @@ class IndependenceCopula(Copula):
         """
         return _unit_point(u, self.dimension)
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Return ``w`` unchanged.
 
@@ -587,6 +656,7 @@ class IndependenceCopula(Copula):
         """
         return _unit_point(w, self.dimension)
 
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the independence copula of the selected dimension.
 
@@ -603,6 +673,9 @@ class IndependenceCopula(Copula):
         return IndependenceCopula(len(_indices(indices, self.dimension)))
 
 
+@_equation("EQ-MOD-COP-GAUSS-001")
+@_source("REF-PIESSENS-QUADPACK-1983", where="Section 2.2", relation="background")
+@_source("REF-PLACKETT-1954", where=None, relation="background")
 def _bivariate_normal_cdf(a: float, b: float, rho: float) -> float:
     """Return ``P(Z_1 <= a, Z_2 <= b)`` for a standard bivariate normal pair.
 
@@ -665,6 +738,8 @@ class GaussianCopula(Copula):
     _log_det: float = field(init=False, repr=False, compare=False)
     family: ClassVar[str] = "gaussian"
 
+    @_equation("EQ-LINALG-001")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def __post_init__(self) -> None:
         """Validate the correlation matrix and cache its factors.
 
@@ -694,6 +769,8 @@ class GaussianCopula(Copula):
         )
         object.__setattr__(self, "_log_det", log_det_spd(matrix))
 
+    @_equation("EQ-MOD-COPULA-001")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return the Gaussian-copula log-density.
 
@@ -715,6 +792,8 @@ class GaussianCopula(Copula):
         quadratic = dot(z, matvec(self._precision_minus_identity, z))
         return -0.5 * quadratic - 0.5 * self._log_det
 
+    @_equation("EQ-MOD-COP-GAUSS-001")
+    @_source("REF-PLACKETT-1954", where=None, relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return the bivariate Gaussian-copula CDF by Plackett's identity.
 
@@ -736,6 +815,9 @@ class GaussianCopula(Copula):
             _normal_quantile(u[0]), _normal_quantile(u[1]), self.correlation[0][1]
         )
 
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_source("REF-JOE-2014", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return ``tau = (2 / pi) arcsin(rho_ij)``.
 
@@ -756,6 +838,8 @@ class GaussianCopula(Copula):
         a, b = _pair(i, j, self.dimension)
         return 2.0 / math.pi * math.asin(self.correlation[a][b])
 
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return ``(0, 0)``: the Gaussian copula is tail independent for ``|rho| < 1``.
 
@@ -776,6 +860,10 @@ class GaussianCopula(Copula):
         _pair(i, j, self.dimension)
         return 0.0, 0.0
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LEBRUN-DUTFOY-2009", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return ``w = Phi(L^-1 Phi^-1(u))``.
 
@@ -796,6 +884,10 @@ class GaussianCopula(Copula):
         latent = tuple(_normal_quantile(value) for value in point)
         return tuple(_normal_cdf(y) for y in solve_lower(self._lower, latent))
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LEBRUN-DUTFOY-2009", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Return ``u = Phi(L Phi^-1(w))``.
 
@@ -816,6 +908,7 @@ class GaussianCopula(Copula):
         latent = matvec(self._lower, tuple(_normal_quantile(value) for value in point))
         return tuple(_open(_normal_cdf(z)) for z in latent)
 
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the Gaussian copula of a coordinate subset (sub-matrix of ``R``).
 
@@ -863,6 +956,8 @@ class StudentTCopula(Copula):
     _laws: tuple[StudentT, ...] = field(init=False, repr=False, compare=False)
     family: ClassVar[str] = "student-t"
 
+    @_equation("EQ-LINALG-001")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate parameters and cache the factor and conditional laws.
 
@@ -890,6 +985,7 @@ class StudentTCopula(Copula):
             self, "_laws", tuple(StudentT(nu + k) for k in range(len(matrix)))
         )
 
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     def _scores(self, point: Vector) -> Vector:
         """Return ``x_i = T_nu^-1(u_i)``.
 
@@ -900,6 +996,8 @@ class StudentTCopula(Copula):
         law = self._laws[0]
         return tuple(float(law.quantile(value)) for value in point)
 
+    @_equation("EQ-MOD-COP-T-001")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return the t-copula log-density.
 
@@ -935,6 +1033,9 @@ class StudentTCopula(Copula):
             + 0.5 * (nu + 1.0) * marginal
         )
 
+    @_equation("EQ-MOD-COP-TAU-001")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return ``tau = (2 / pi) arcsin(rho_ij)`` (any elliptical copula).
 
@@ -955,6 +1056,9 @@ class StudentTCopula(Copula):
         a, b = _pair(i, j, self.dimension)
         return 2.0 / math.pi * math.asin(self.correlation[a][b])
 
+    @_equation("EQ-MOD-COP-T-003")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return the symmetric t-copula tail-dependence coefficient twice.
 
@@ -978,6 +1082,10 @@ class StudentTCopula(Copula):
         value = 2.0 * float(StudentT(self.nu + 1.0).cdf(-argument))
         return value, value
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-COP-T-002")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return the sequential conditional-t Rosenblatt transform.
 
@@ -1012,6 +1120,10 @@ class StudentTCopula(Copula):
             accumulated += value * value
         return tuple(result)
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-COP-T-002")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Invert the sequential conditional-t transform.
 
@@ -1039,6 +1151,9 @@ class StudentTCopula(Copula):
         x = matvec(self._lower, tuple(y))
         return tuple(_open(float(self._laws[0].cdf(value))) for value in x)
 
+    @_equation("EQ-MOD-COP-T-001")
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def _draw(self, generator: random.Random) -> Vector:
         """Draw ``U = T_nu(L Z / sqrt(W / nu))`` with ``W ~ chi^2_nu``.
 
@@ -1059,6 +1174,7 @@ class StudentTCopula(Copula):
             _open(float(law.cdf(value * factor))) for value in matvec(self._lower, z)
         )
 
+    @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the t copula of a coordinate subset (same ``nu``).
 
@@ -1102,6 +1218,8 @@ class ArchimedeanCopula(Copula):
     dimension: int
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-ARCH-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def psi(self, t: float) -> float:
         """Return the generator ``psi(t)`` for ``t >= 0``.
 
@@ -1120,6 +1238,8 @@ class ArchimedeanCopula(Copula):
         """
 
     @abstractmethod
+    @_equation("EQ-MOD-COP-ARCH-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def phi(self, u: float) -> float:
         """Return the inverse generator ``phi(u)`` for ``u`` in ``(0, 1]``.
 
@@ -1138,6 +1258,7 @@ class ArchimedeanCopula(Copula):
         """
 
     @abstractmethod
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _log_abs_psi_derivative(self, order: int, t: float) -> float:
         """Return ``log |psi^(order)(t)|`` for ``order >= 1``.
 
@@ -1147,6 +1268,7 @@ class ArchimedeanCopula(Copula):
         """
 
     @abstractmethod
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _log_abs_phi_prime(self, u: float) -> float:
         """Return ``log |phi'(u)|``.
 
@@ -1156,6 +1278,8 @@ class ArchimedeanCopula(Copula):
         """
 
     @abstractmethod
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
     def _frailty(self, generator: random.Random) -> float:
         """Draw the frailty ``V`` whose Laplace transform is ``psi``.
 
@@ -1164,6 +1288,7 @@ class ArchimedeanCopula(Copula):
 
         """
 
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _phi_checked(self, u: float) -> float:
         """Return ``phi(u)`` and reject arguments that underflow to zero.
 
@@ -1181,6 +1306,9 @@ class ArchimedeanCopula(Copula):
             )
         return value
 
+    @_equation("EQ-MOD-COP-ARCH-001")
+    @_source("REF-JOE-2014", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def log_density(self, u: Sequence[float]) -> float:
         """Return ``log |psi^(d)(t)| + sum_i log |phi'(u_i)|``, ``t = sum phi(u_i)``.
 
@@ -1203,6 +1331,7 @@ class ArchimedeanCopula(Copula):
             self._log_abs_phi_prime(value) for value in point
         )
 
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _interior_cdf(self, u: Vector) -> float:
         """Return ``psi(sum_i phi(u_i))``.
 
@@ -1213,6 +1342,7 @@ class ArchimedeanCopula(Copula):
         return self.psi(math.fsum(self.phi(value) for value in u))
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def has_cdf(self) -> bool:
         """Return ``True``: the Archimedean CDF is closed form.
 
@@ -1222,6 +1352,10 @@ class ArchimedeanCopula(Copula):
         """
         return True
 
+    @_equation("EQ-MOD-COP-ARCH-002")
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def rosenblatt(self, u: Sequence[float]) -> Vector:
         """Return ``w_k = psi^(k-1)(t_k) / psi^(k-1)(t_{k-1})``.
 
@@ -1250,6 +1384,9 @@ class ArchimedeanCopula(Copula):
             previous = current
         return tuple(result)
 
+    @_equation("EQ-MOD-COP-ARCH-002")
+    @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
     def _conditional_step(self, order: int, previous: float, log_w: float) -> float:
         """Solve ``log|psi^(order)(t + s)| - log|psi^(order)(t)| = log w`` for ``s``.
 
@@ -1293,6 +1430,10 @@ class ArchimedeanCopula(Copula):
                 raise ArithmeticError("conditional inverse has no bracket")
         return math.exp(brent_root(residual, low, high, tolerance=1e-15).root)
 
+    @_equation("EQ-MOD-COP-ARCH-002")
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse_rosenblatt(self, w: Sequence[float]) -> Vector:
         """Invert the Archimedean Rosenblatt transform coordinate by coordinate.
 
@@ -1318,6 +1459,9 @@ class ArchimedeanCopula(Copula):
             previous += step
         return tuple(result)
 
+    @_equation("EQ-MOD-COP-ARCH-003")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
     def _draw(self, generator: random.Random) -> Vector:
         """Draw ``U_i = psi(E_i / V)`` (Marshall-Olkin frailty construction).
 
@@ -1334,6 +1478,7 @@ class ArchimedeanCopula(Copula):
             for _ in range(self.dimension)
         )
 
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def marginal(self, indices: Sequence[int]) -> Copula:
         """Return the same family and parameter in the selected dimension.
 
@@ -1374,6 +1519,7 @@ class ClaytonCopula(ArchimedeanCopula):
     dimension: int = 2
     family: ClassVar[str] = "clayton"
 
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate ``theta > 0`` and the dimension.
 
@@ -1397,6 +1543,8 @@ class ClaytonCopula(ArchimedeanCopula):
         if self.dimension > _MAX_ARCHIMEDEAN_DIMENSION:
             raise ValueError("Archimedean dimension is limited to 100")
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def psi(self, t: float) -> float:
         """Return ``(1 + t)^(-1/theta)``.
 
@@ -1415,6 +1563,8 @@ class ClaytonCopula(ArchimedeanCopula):
         """
         return math.exp(-math.log1p(t) / self.theta)
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def phi(self, u: float) -> float:
         """Return ``u^(-theta) - 1``.
 
@@ -1433,6 +1583,8 @@ class ClaytonCopula(ArchimedeanCopula):
         """
         return math.expm1(-self.theta * math.log(u))
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
     def _log_abs_psi_derivative(self, order: int, t: float) -> float:
         """Return ``sum_{j<k} log(1/theta + j) - (1/theta + k) log(1 + t)``.
 
@@ -1448,6 +1600,8 @@ class ClaytonCopula(ArchimedeanCopula):
             alpha + order
         ) * math.log1p(t)
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _log_abs_phi_prime(self, u: float) -> float:
         """Return ``log theta - (theta + 1) log u``.
 
@@ -1460,6 +1614,9 @@ class ClaytonCopula(ArchimedeanCopula):
         """
         return math.log(self.theta) - (self.theta + 1.0) * math.log(u)
 
+    @_equation("EQ-MOD-COP-ARCH-002")
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
     def _conditional_step(self, order: int, previous: float, log_w: float) -> float:
         """Solve the Clayton conditional equation in closed form.
 
@@ -1474,6 +1631,9 @@ class ClaytonCopula(ArchimedeanCopula):
         """
         return (1.0 + previous) * math.expm1(-log_w / (1.0 / self.theta + order))
 
+    @_equation("EQ-MOD-COP-ARCH-003")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
     def _frailty(self, generator: random.Random) -> float:
         """Draw ``V ~ Gamma(1/theta, 1)``.
 
@@ -1489,6 +1649,8 @@ class ClaytonCopula(ArchimedeanCopula):
             value = generator.gammavariate(1.0 / self.theta, 1.0)
         return value
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return ``theta / (theta + 2)``.
 
@@ -1509,6 +1671,8 @@ class ClaytonCopula(ArchimedeanCopula):
         _pair(i, j, self.dimension)
         return self.theta / (self.theta + 2.0)
 
+    @_equation("EQ-MOD-COP-CLAYTON-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return ``(2^(-1/theta), 0)``.
 
@@ -1530,6 +1694,8 @@ class ClaytonCopula(ArchimedeanCopula):
         return 2.0 ** (-1.0 / self.theta), 0.0
 
 
+@_equation("EQ-MOD-COP-GUMBEL-001")
+@_source("REF-HOFERT-MACHLER-MCNEIL-2012", where=None, relation="background")
 def _gumbel_coefficients(alpha: float, order: int) -> tuple[tuple[int, float], ...]:
     """Return ``(m, a_km)`` with ``|psi^(k)(t)| = e^(-t^a) sum_m a_km t^(m a - k)``.
 
@@ -1580,6 +1746,8 @@ class GumbelCopula(ArchimedeanCopula):
     )
     family: ClassVar[str] = "gumbel"
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate ``theta >= 1`` and cache derivative coefficients.
 
@@ -1608,6 +1776,8 @@ class GumbelCopula(ArchimedeanCopula):
             tuple(_gumbel_coefficients(1.0 / theta, k) for k in range(dimension + 1)),
         )
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def psi(self, t: float) -> float:
         """Return ``exp(-t^(1/theta))``.
 
@@ -1626,6 +1796,8 @@ class GumbelCopula(ArchimedeanCopula):
         """
         return math.exp(-(t ** (1.0 / self.theta)))
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def phi(self, u: float) -> float:
         """Return ``(-log u)^theta``.
 
@@ -1644,6 +1816,8 @@ class GumbelCopula(ArchimedeanCopula):
         """
         return float((-math.log(u)) ** self.theta)
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-HOFERT-MACHLER-MCNEIL-2012", where=None, relation="background")
     def _log_abs_psi_derivative(self, order: int, t: float) -> float:
         """Return ``-t^a + log sum_m a_{k,m} t^{m a - k}`` with ``a = 1/theta``.
 
@@ -1662,6 +1836,8 @@ class GumbelCopula(ArchimedeanCopula):
         ]
         return -math.exp(alpha * log_t) + _log_sum_exp(terms)
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _log_abs_phi_prime(self, u: float) -> float:
         """Return ``log theta + (theta - 1) log(-log u) - log u``.
 
@@ -1679,6 +1855,10 @@ class GumbelCopula(ArchimedeanCopula):
             - math.log(u)
         )
 
+    @_equation("EQ-MOD-COP-GUMBEL-002")
+    @_source("REF-CHAMBERS-MALLOWS-STUCK-1976", where=None, relation="background")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-KANTER-1975", where=None, relation="background")
     def _frailty(self, generator: random.Random) -> float:
         """Draw a positive stable variate with Laplace transform ``exp(-t^a)``.
 
@@ -1708,6 +1888,8 @@ class GumbelCopula(ArchimedeanCopula):
         )
         return math.exp(log_value)
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return ``1 - 1/theta``.
 
@@ -1728,6 +1910,8 @@ class GumbelCopula(ArchimedeanCopula):
         _pair(i, j, self.dimension)
         return 1.0 - 1.0 / self.theta
 
+    @_equation("EQ-MOD-COP-GUMBEL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return ``(0, 2 - 2^(1/theta))``.
 
@@ -1749,6 +1933,8 @@ class GumbelCopula(ArchimedeanCopula):
         return 0.0, 2.0 - 2.0 ** (1.0 / self.theta)
 
 
+@_equation("EQ-MOD-COP-DEBYE-001")
+@_source("REF-NIST-DLMF", where="Section 24.5", relation="background")
 def _bernoulli_numbers(count: int) -> tuple[Fraction, ...]:
     """Return ``B_0, ..., B_{count-1}`` (``B_1 = -1/2``) as exact fractions.
 
@@ -1778,6 +1964,9 @@ _DEBYE_SERIES = tuple(
 )
 
 
+@_equation("EQ-MOD-COP-DEBYE-001")
+@_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
+@_source("REF-NIST-DLMF", where="Section 24.2", relation="background")
 def _debye_minus_one_over_x(x: float) -> float:
     """Return ``(D_1(x) - 1) / x`` without cancellation near ``x = 0``.
 
@@ -1814,6 +2003,8 @@ def _debye_minus_one_over_x(x: float) -> float:
     return (debye - 1.0) / x
 
 
+@_equation("EQ-MOD-COP-FRANK-001")
+@_source("REF-NIST-DLMF", where="Section 26.14", relation="background")
 def _eulerian_rows(count: int) -> tuple[tuple[int, ...], ...]:
     """Return Eulerian-number rows ``A(n, j)`` for ``n = 0, ..., count - 1``.
 
@@ -1866,6 +2057,9 @@ class FrankCopula(ArchimedeanCopula):
     )
     family: ClassVar[str] = "frank"
 
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def __post_init__(self) -> None:
         """Validate the parameter range for the dimension.
 
@@ -1893,6 +2087,8 @@ class FrankCopula(ArchimedeanCopula):
         object.__setattr__(self, "dimension", dimension)
         object.__setattr__(self, "_eulerian", _eulerian_rows(dimension))
 
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def psi(self, t: float) -> float:
         """Return ``-log1p(-(1 - e^-theta) e^-t) / theta``.
 
@@ -1911,6 +2107,8 @@ class FrankCopula(ArchimedeanCopula):
         """
         return -math.log1p(math.expm1(-self.theta) * math.exp(-t)) / self.theta
 
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def phi(self, u: float) -> float:
         """Return ``-log(expm1(-theta u) / expm1(-theta))``.
 
@@ -1937,6 +2135,9 @@ class FrankCopula(ArchimedeanCopula):
             )
         return -math.log(math.expm1(-theta * u) / math.expm1(-theta))
 
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-HOFERT-2008", where=None, relation="background")
+    @_source("REF-NIST-DLMF", where="Sections 25.12 and 26.14", relation="background")
     def _log_abs_psi_derivative(self, order: int, t: float) -> float:
         """Return ``log |Li_{1-k}(x)| - log |theta|`` with ``x = (1 - e^-theta) e^-t``.
 
@@ -1966,6 +2167,8 @@ class FrankCopula(ArchimedeanCopula):
             - math.log(abs(theta))
         )
 
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-NELSEN-2006", where="Chapter 4", relation="background")
     def _log_abs_phi_prime(self, u: float) -> float:
         """Return ``log |theta| - log |expm1(theta u)|``.
 
@@ -1978,6 +2181,9 @@ class FrankCopula(ArchimedeanCopula):
         """
         return math.log(abs(self.theta)) - math.log(abs(math.expm1(self.theta * u)))
 
+    @_equation("EQ-MOD-COP-FRANK-002")
+    @_source("REF-DEVROYE-1986", where="Chapter X", relation="background")
+    @_source("REF-KEMP-1981", where=None, relation="background")
     def _frailty(self, generator: random.Random) -> float:
         """Draw a logarithmic variate with parameter ``p = 1 - e^-theta``.
 
@@ -2011,6 +2217,10 @@ class FrankCopula(ArchimedeanCopula):
             return 1.0
         return 2.0
 
+    @_equation("EQ-MOD-COP-ARCH-003")
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_source("REF-DEVROYE-1986", where="Chapter XI", relation="background")
+    @_source("REF-MARSHALL-OLKIN-1988", where=None, relation="background")
     def _draw(self, generator: random.Random) -> Vector:
         """Draw by frailty for ``theta > 0`` and by conditional inversion otherwise.
 
@@ -2025,6 +2235,9 @@ class FrankCopula(ArchimedeanCopula):
             return Copula._draw(self, generator)
         return ArchimedeanCopula._draw(self, generator)
 
+    @_equation("EQ-MOD-COP-DEBYE-001")
+    @_equation("EQ-MOD-COP-FRANK-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def kendall_tau(self, i: int = 0, j: int = 1) -> float:
         """Return ``1 + 4 (D_1(theta) - 1) / theta``.
 
@@ -2045,6 +2258,8 @@ class FrankCopula(ArchimedeanCopula):
         _pair(i, j, self.dimension)
         return 1.0 + 4.0 * _debye_minus_one_over_x(self.theta)
 
+    @_equation("EQ-MOD-COP-TAIL-001")
+    @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
     def tail_dependence(self, i: int = 0, j: int = 1) -> tuple[float, float]:
         """Return ``(0, 0)``.
 
@@ -2066,6 +2281,9 @@ class FrankCopula(ArchimedeanCopula):
         return 0.0, 0.0
 
 
+@_equation("EQ-MOD-COP-DEBYE-001")
+@_equation("EQ-MOD-COP-FRANK-001")
+@_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
 def frank_tau(theta: float) -> float:
     """Return Kendall's tau of the Frank copula with parameter ``theta``.
 
@@ -2118,6 +2336,7 @@ class NearestCorrelation:
     repaired: bool
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 2.3", relation="background")
 def _frobenius(first: Matrix, second: Matrix) -> float:
     """Return the Frobenius norm of ``first - second``.
 
@@ -2134,6 +2353,8 @@ def _frobenius(first: Matrix, second: Matrix) -> float:
     )
 
 
+@_equation("EQ-MOD-COP-NCM-001")
+@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
 def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float]:
     """Project a symmetric matrix onto ``{X : lambda_min(X) >= floor}``.
 
@@ -2160,6 +2381,8 @@ def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float
     return projected, min(values)
 
 
+@_equation("EQ-MOD-COP-NCM-001")
+@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
 def nearest_correlation_matrix(
     matrix: Sequence[Sequence[float]],
     *,

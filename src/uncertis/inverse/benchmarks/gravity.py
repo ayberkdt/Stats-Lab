@@ -55,6 +55,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -74,6 +76,11 @@ from uncertis.numerics.linalg import (
 _TRUTHS = ("two_bodies", "deep_block", "smooth_anomaly")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _positive(value: object, name: str) -> float:
     """Validate a finite strictly positive real number.
 
@@ -87,6 +94,11 @@ def _positive(value: object, name: str) -> float:
     return number
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _real_sequence(values: object, name: str) -> tuple[float, ...]:
     """Return a non-empty tuple of finite reals from a (non-string) sequence.
 
@@ -102,6 +114,11 @@ def _real_sequence(values: object, name: str) -> tuple[float, ...]:
     return out
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _edges(values: object, name: str) -> tuple[float, ...]:
     """Validate strictly increasing cell edges with a non-negative start.
 
@@ -115,6 +132,7 @@ def _edges(values: object, name: str) -> tuple[float, ...]:
     return edges
 
 
+@_equation("EQ-INV-APP-GRAV-001")
 def _primitive(a: float, b: float) -> float:
     """Return ``F(a, b) = b atan(a / b) + (a / 2) ln(a^2 + b^2)``.
 
@@ -130,6 +148,8 @@ def _primitive(a: float, b: float) -> float:
     return b * math.atan(a / b) + 0.5 * a * math.log(a * a + b * b)
 
 
+@_equation("EQ-INV-APP-GRAV-001")
+@_source("REF-BLAKELY-1995", where=None, relation="background")
 def prism_attraction(
     x_obs: float,
     height: float,
@@ -183,6 +203,7 @@ def prism_attraction(
     )
 
 
+@_equation("EQ-INV-APP-GRAV-001")
 def gravity_kernel_matrix(
     stations: Sequence[float],
     x_edges: Sequence[float],
@@ -240,6 +261,8 @@ def gravity_kernel_matrix(
     return tuple(rows)
 
 
+@_equation("EQ-INV-APP-GRAV-003")
+@_source("REF-LI-OLDENBURG-1998", where=None, relation="background")
 def depth_weights(
     depth_centers: Sequence[float], *, beta: float = 3.0, z0: float = 0.1
 ) -> Vector:
@@ -279,6 +302,7 @@ def depth_weights(
     return tuple((z + offset) ** (-0.5 * b) for z in zs)
 
 
+@_equation("EQ-INV-APP-GRAV-003")
 def sensitivity_depth_exponent(matrix: Matrix, depth_centers: Sequence[float]) -> float:
     """Return the log-log slope of the column norms of ``A`` against depth.
 
@@ -322,6 +346,8 @@ def sensitivity_depth_exponent(matrix: Matrix, depth_centers: Sequence[float]) -
     return math.fsum((p[0] - mx) * (p[1] - my) for p in points) / sxx
 
 
+@_equation("EQ-INV-APP-GRAV-003")
+@_source("REF-TIKHONOV-1963", where=None, relation="background")
 def depth_weighted_tikhonov(
     matrix: Matrix,
     data: Sequence[float],
@@ -362,6 +388,7 @@ def depth_weighted_tikhonov(
     ).solution
 
 
+@_equation("EQ-INV-APP-GRAV-003")
 def centroid_depth(density: Sequence[float], depth_centers: Sequence[float]) -> float:
     """Return the ``|density|``-weighted mean depth of a density vector.
 
@@ -422,6 +449,7 @@ class GravitySpectrum:
     condition_number: float
 
 
+@_equation("EQ-INV-APP-GRAV-004")
 def _svd_of_transpose(matrix: Matrix) -> tuple[Vector, Matrix]:
     """Return ``(s, V)`` of ``A`` from the tall SVD of ``A'``.
 
@@ -435,6 +463,7 @@ def _svd_of_transpose(matrix: Matrix) -> tuple[Vector, Matrix]:
     return tuple(svd.singular_values), svd.u
 
 
+@_equation("EQ-INV-APP-GRAV-004")
 def gravity_spectrum(
     matrix: Matrix,
     noise_sd: float,
@@ -478,6 +507,7 @@ def gravity_spectrum(
     )
 
 
+@_equation("EQ-INV-APP-GRAV-004")
 def null_space_element(
     matrix: Matrix, vector: Sequence[float], *, rank_tolerance: float = 1e-12
 ) -> Vector:
@@ -519,6 +549,7 @@ def null_space_element(
     return tuple(out)
 
 
+@_equation("EQ-INV-APP-GRAV-004")
 def distinguishability(
     matrix: Matrix,
     noise_sd: float,
@@ -556,6 +587,8 @@ def distinguishability(
     return math.hypot(*diff) / _positive(noise_sd, "noise_sd")
 
 
+@_equation("EQ-INV-APP-GRAV-005")
+@_source("REF-BLAKELY-1995", where=None, relation="background")
 def single_layer_fit(
     matrix: Matrix,
     data: Sequence[float],
@@ -675,6 +708,7 @@ class GravityBenchmark:
     seeds: Mapping[str, str] = field(default_factory=dict)
 
 
+@_equation("EQ-INV-APP-GRAV-002")
 def _truth_density(name: str, x: float, z: float, width: float, depth: float) -> float:
     """Return the named synthetic density at a point.
 
@@ -692,6 +726,7 @@ def _truth_density(name: str, x: float, z: float, width: float, depth: float) ->
     return math.exp(-(((u - 0.5) / 0.15) ** 2 + ((v - 0.45) / 0.2) ** 2))
 
 
+@_equation("EQ-INV-APP-GRAV-002")
 def _centers(edges: Sequence[float]) -> tuple[float, ...]:
     """Return the midpoints of consecutive edges.
 
@@ -702,6 +737,9 @@ def _centers(edges: Sequence[float]) -> tuple[float, ...]:
     return tuple(0.5 * (a + b) for a, b in zip(edges, edges[1:], strict=False))
 
 
+@_equation("EQ-INV-APP-GRAV-002")
+@_source("REF-BLAKELY-1995", where=None, relation="background")
+@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 def gravity_inversion_benchmark(
     *,
     x_cells: int = 12,

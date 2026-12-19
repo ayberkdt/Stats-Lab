@@ -57,6 +57,8 @@ from dataclasses import dataclass
 from functools import cache
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import _legendre_rule
 from uncertis.engineering.risk.regions.bivariate import (
@@ -128,6 +130,7 @@ class RegionRetestRisks:
     accept_after_retest: float
 
 
+@_equation("EQ-MEAS-CONF-090")
 def _half(m: Matrix) -> Matrix:
     """Return half of a two by two matrix.
 
@@ -147,6 +150,7 @@ def _half(m: Matrix) -> Matrix:
     )
 
 
+@_equation("EQ-MEAS-CONF-091")
 def _over_region(
     region: Region,
     mean: Point,
@@ -235,6 +239,7 @@ def _over_region(
     )
 
 
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _composite_pair(
     f: Callable[[float], tuple[float, float]],
     a: float,
@@ -275,6 +280,7 @@ def _composite_pair(
     return (half * math.fsum(first), half * math.fsum(second))
 
 
+@_equation("EQ-MEAS-CONF-090")
 def _scaled(region: Region, factor: float, about: Point | None) -> Region:
     """Return a region shrunk or stretched about a point.
 
@@ -295,6 +301,8 @@ def _scaled(region: Region, factor: float, about: Point | None) -> Region:
     return region.scaled(factor, about)
 
 
+@_equation("EQ-MEAS-CONF-090")
+@_equation("EQ-MEAS-CONF-091")
 def region_retest_risks(
     tolerance: Region,
     acceptance: Region,
@@ -439,6 +447,7 @@ class SimulatedRegionRetest:
     n: int
 
 
+@_equation("EQ-MEAS-CONF-090")
 def _draw_pair(rng: random.Random, mean: Point, cov: Matrix) -> Point:
     """Draw one bivariate normal vector.
 
@@ -461,6 +470,7 @@ def _draw_pair(rng: random.Random, mean: Point, cov: Matrix) -> Point:
     return (mean[0] + l11 * z1, mean[1] + l21 * z1 + l22 * z2)
 
 
+@_equation("EQ-MEAS-CONF-090")
 def _mean_se(total: float, total_sq: float, n: int) -> tuple[float, float]:
     """Return a mean and its standard error from two sums.
 
@@ -481,6 +491,7 @@ def _mean_se(total: float, total_sq: float, n: int) -> tuple[float, float]:
     return mean, math.sqrt(var / n)
 
 
+@_equation("EQ-MEAS-CONF-090")
 def simulate_region_retest(
     tolerance: Region,
     acceptance: Region,
@@ -601,6 +612,7 @@ class ReadingErrorLaw:
     sd: float
     dof: float | None = None
 
+    @_equation("EQ-MEAS-CONF-092")
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -620,6 +632,8 @@ class ReadingErrorLaw:
         ):
             raise ValueError("student_t needs dof above 2")
 
+    @_equation("EQ-MEAS-CONF-092")
+    @_source("REF-JKB-1995", where="Chapter 28", relation="background")
     def pdf(self, x: float) -> float:
         """Return the density of the error.
 
@@ -650,6 +664,7 @@ class ReadingErrorLaw:
         z = x / s
         return math.exp(log_c - 0.5 * (nu + 1.0) * math.log1p(z * z / nu))
 
+    @_equation("EQ-MEAS-CONF-092")
     def draw(self, rng: random.Random) -> float:
         """Draw one error.
 
@@ -673,6 +688,7 @@ class ReadingErrorLaw:
         return s * rng.gauss(0.0, 1.0) / math.sqrt(rng.gammavariate(0.5 * nu, 2.0) / nu)
 
 
+@_equation("EQ-MEAS-CONF-092")
 def normal_reading_error(sd: float) -> ReadingErrorLaw:
     """Return the normal error law with standard deviation ``sd``.
 
@@ -689,6 +705,7 @@ def normal_reading_error(sd: float) -> ReadingErrorLaw:
     return ReadingErrorLaw("normal", sd)
 
 
+@_equation("EQ-MEAS-CONF-092")
 def student_t_reading_error(sd: float, dof: float) -> ReadingErrorLaw:
     """Return the Student-t error law with standard deviation ``sd``.
 
@@ -706,6 +723,7 @@ def student_t_reading_error(sd: float, dof: float) -> ReadingErrorLaw:
     return ReadingErrorLaw("student_t", sd, dof)
 
 
+@_equation("EQ-MEAS-CONF-092")
 def laplace_reading_error(sd: float) -> ReadingErrorLaw:
     """Return the Laplace error law with standard deviation ``sd``.
 
@@ -796,6 +814,7 @@ class _Rule:
     grid_order: int
 
 
+@_equation("EQ-MEAS-CONF-092")
 def _check_rule(
     prior_mean: float,
     prior_sd: float,
@@ -866,6 +885,7 @@ def _check_rule(
     )
 
 
+@_equation("EQ-MEAS-CONF-092")
 def _grid(rule: _Rule, refine: int = 1) -> tuple[list[float], list[float], int, int]:
     """Return the nodes and prior weights of the grid of the true value.
 
@@ -907,6 +927,7 @@ def _grid(rule: _Rule, refine: int = 1) -> tuple[list[float], list[float], int, 
 
 
 @cache
+@_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
 def _rule_nodes(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     """Return the cached Gauss-Legendre rule.
 
@@ -924,6 +945,7 @@ def _rule_nodes(order: int) -> tuple[tuple[float, ...], tuple[float, ...]]:
     return _legendre_rule(order)
 
 
+@_equation("EQ-MEAS-CONF-092")
 def _angle_nodes(
     center: float, scale: float, panels: int, order: int
 ) -> tuple[list[float], list[float]]:
@@ -956,6 +978,8 @@ def _angle_nodes(
     return ys, wy
 
 
+@_equation("EQ-MEAS-CONF-092")
+@_equation("EQ-MEAS-CONF-093")
 def _run(
     rule: _Rule,
     grid: tuple[list[float], list[float], int, int],
@@ -1033,6 +1057,17 @@ def _run(
     return acc[0], acc[1], out_n, acc[2], acc[3]
 
 
+@_equation("EQ-MEAS-CONF-092")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5",
+    review="pending",
+    relation="background",
+    note=(
+        "Sections 9.3 and 9.5 concern a binary decision on a measured"
+        " item; a matching repeated-readings stopping rule was not located."
+    ),
+)
 def stopping_rule_risks(
     prior_mean: float,
     prior_sd: float,
@@ -1117,6 +1152,7 @@ def stopping_rule_risks(
     )
 
 
+@_equation("EQ-MEAS-CONF-093")
 def stopping_operating_characteristic(
     true_value: float,
     prior_mean: float,
@@ -1220,6 +1256,8 @@ class SimulatedStopping:
     n: int
 
 
+@_equation("EQ-MEAS-CONF-092")
+@_equation("EQ-MEAS-CONF-093")
 def simulate_stopping_rule(
     prior_mean: float,
     prior_sd: float,

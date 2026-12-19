@@ -34,6 +34,8 @@ import heapq
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.sparse.pattern import Graph, SparsityPattern
 
 __all__ = [
@@ -81,6 +83,7 @@ class Coloring:
     kind: str
     order: str
 
+    @_equation("EQ-AD-COLOR-001")
     def groups(self) -> tuple[tuple[int, ...], ...]:
         """Return the vertices of each color, in increasing order.
 
@@ -99,6 +102,11 @@ class Coloring:
 # ---------------------------------------------------------------------------
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_order(order: str) -> None:
     """Refuse an unknown order name.
 
@@ -111,6 +119,11 @@ def _check_order(order: str) -> None:
         raise ValueError(f"order must be one of {ORDERINGS}, got {order!r}")
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_graph(graph: Graph) -> None:
     """Refuse a graph that is not symmetric or has a loop.
 
@@ -134,6 +147,17 @@ def _check_graph(graph: Graph) -> None:
                 )
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 11.1, pp. 690-693",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the largest-first and smallest-last policies and discusses "
+        "alternatives. Deterministic tie and natural order handling are local."
+    ),
+)
 def static_order(graph: Graph, order: str) -> tuple[int, ...]:
     """Return the vertices in one of the three static orders.
 
@@ -180,6 +204,7 @@ def static_order(graph: Graph, order: str) -> tuple[int, ...]:
     return tuple(sequence)
 
 
+@_equation("EQ-AD-COLOR-001")
 def _smallest_free(forbidden: set[int]) -> int:
     """Return the smallest non-negative integer that is not forbidden.
 
@@ -198,6 +223,17 @@ def _smallest_free(forbidden: set[int]) -> int:
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Sections 2.2 and 3.5.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives proper distance-one coloring and assignment of the first color "
+        "not used by already colored neighbors."
+    ),
+)
 def greedy_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph greedily so that adjacent vertices differ.
 
@@ -236,6 +272,8 @@ def greedy_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     return Coloring(tuple(colors), max(colors, default=-1) + 1, "proper", order)
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
 def _dynamic(graph: Graph, colors: list[int], *, saturation: bool) -> None:
     """Color in incidence-degree or saturation-degree order, in place.
 
@@ -272,6 +310,17 @@ def _dynamic(graph: Graph, colors: list[int], *, saturation: bool) -> None:
             heapq.heappush(heap, (-key[other], -len(graph[other]), other))
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.1, Definition 3.2; Section 3.3, Lemma 3.7",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives structural column orthogonality and the equivalence to proper "
+        "coloring of the column intersection graph."
+    ),
+)
 def column_coloring(
     pattern: SparsityPattern, *, order: str = "largest_first"
 ) -> Coloring:
@@ -325,6 +374,17 @@ def column_coloring(
     return Coloring(tuple(colors), max(colors, default=-1) + 1, "proper", order)
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.2, text after Problem 3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Identifies the analogous row partition by exchanging sides of the "
+        "bipartite graph, as the implementation does by transposition."
+    ),
+)
 def row_coloring(pattern: SparsityPattern, *, order: str = "largest_first") -> Coloring:
     """Partition the rows of a pattern into structurally orthogonal groups.
 
@@ -346,6 +406,17 @@ def row_coloring(pattern: SparsityPattern, *, order: str = "largest_first") -> C
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-COLOR-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 4.2, Definition 4.5; Section 4.3.1, Algorithm 4.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the star constraint and a greedy construction. The library uses "
+        "its own ordering and conflict checks."
+    ),
+)
 def star_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph so that every path on four vertices has three colors.
 
@@ -405,6 +476,18 @@ def star_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     return Coloring(tuple(colors), max(colors, default=-1) + 1, "star", order)
 
 
+@_equation("EQ-AD-COLOR-003")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 6.1.2, Definition 6.3; Section 6.1.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the proper coloring and no-two-colored-cycle requirements and a "
+        "greedy construction. The implementation checks them with its own data "
+        "structures."
+    ),
+)
 def acyclic_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph so that every cycle has at least three colors.
 
@@ -451,6 +534,8 @@ def acyclic_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     return Coloring(tuple(colors), max(colors, default=-1) + 1, "acyclic", order)
 
 
+@_equation("EQ-AD-COLOR-003")
+@_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
 def _closes_cycle(
     graph: Graph, colors: Sequence[int], group: Sequence[int], candidate: int
 ) -> bool:
@@ -493,6 +578,7 @@ def _closes_cycle(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-AD-COLOR-001")
 def _complete(graph: Graph, colors: Sequence[int]) -> bool:
     """Tell whether every vertex has a non-negative integer color.
 
@@ -505,6 +591,14 @@ def _complete(graph: Graph, colors: Sequence[int]) -> bool:
     )
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 2.2, definition of distance-one coloring",
+    review="equation_read",
+    relation="background",
+    note="Gives the adjacent-vertex color inequality checked by the function.",
+)
 def is_proper_coloring(graph: Graph, colors: Sequence[int]) -> bool:
     """Tell whether adjacent vertices have different colors.
 
@@ -522,6 +616,17 @@ def is_proper_coloring(graph: Graph, colors: Sequence[int]) -> bool:
     )
 
 
+@_equation("EQ-AD-COLOR-001")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 3.1, Definition 3.2",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the structural orthogonality condition of at most one entry per "
+        "group in every row."
+    ),
+)
 def is_column_partition(pattern: SparsityPattern, colors: Sequence[int]) -> bool:
     """Tell whether no row has two structural nonzeros in columns of one color.
 
@@ -543,6 +648,17 @@ def is_column_partition(pattern: SparsityPattern, colors: Sequence[int]) -> bool
     return True
 
 
+@_equation("EQ-AD-COLOR-002")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 4.2, Definition 4.5",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the proper coloring and four-vertex path conditions tested by "
+        "the function."
+    ),
+)
 def is_star_coloring(graph: Graph, colors: Sequence[int]) -> bool:
     """Tell whether the coloring is proper and no path on four vertices has two colors.
 
@@ -568,6 +684,17 @@ def is_star_coloring(graph: Graph, colors: Sequence[int]) -> bool:
     return True
 
 
+@_equation("EQ-AD-COLOR-003")
+@_source(
+    "REF-GEBREMEDHIN-MANNE-POTHEN-2005",
+    where="Section 6.1.2, Definition 6.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Defines acyclic coloring as proper coloring with every two-color "
+        "induced subgraph a forest."
+    ),
+)
 def is_acyclic_coloring(graph: Graph, colors: Sequence[int]) -> bool:
     """Tell whether the coloring is proper and every two colors induce a forest.
 

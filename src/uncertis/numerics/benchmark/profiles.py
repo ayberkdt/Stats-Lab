@@ -21,9 +21,14 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
+
 Cost = float | int | None
 
 
+@_equation("EQ-NUM-PROFILE-001")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def _failure(value: Cost) -> bool:
     """Return whether a cost entry marks a failure.
 
@@ -40,6 +45,8 @@ def _failure(value: Cost) -> bool:
     return value is None or math.isnan(value) or value == math.inf
 
 
+@_equation("EQ-NUM-PROFILE-001")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def _cost_table(
     costs: Mapping[str, Sequence[Cost]], *, name: str
 ) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...], int]:
@@ -95,6 +102,8 @@ def _cost_table(
     return solvers, tuple(rows), width
 
 
+@_equation("EQ-NUM-PROFILE-001")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def performance_ratios(
     costs: Mapping[str, Sequence[Cost]],
 ) -> dict[str, tuple[float, ...]]:
@@ -130,6 +139,7 @@ def performance_ratios(
     }
 
 
+@_equation("EQ-NUM-PROFILE-002")
 def _require_fraction(fraction: float) -> float:
     """Validate a target fraction in ``(0, 1]``.
 
@@ -154,6 +164,7 @@ def _require_fraction(fraction: float) -> float:
     return float(fraction)
 
 
+@_equation("EQ-NUM-PROFILE-002")
 def _required_count(fraction: float, problems: int) -> int:
     """Return the number of problems a fraction of ``problems`` requires.
 
@@ -174,6 +185,8 @@ def _required_count(fraction: float, problems: int) -> int:
     return max(1, math.ceil(fraction * problems - 1e-9))
 
 
+@_equation("EQ-NUM-PROFILE-002")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def _step_value(sorted_values: Sequence[float], threshold: float, total: int) -> float:
     """Return the fraction of sorted values at or below ``threshold``.
 
@@ -192,6 +205,8 @@ def _step_value(sorted_values: Sequence[float], threshold: float, total: int) ->
     return bisect.bisect_right(sorted_values, threshold) / total
 
 
+@_equation("EQ-NUM-PROFILE-002")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def _breakpoints(
     sorted_values: Sequence[float], total: int
 ) -> tuple[tuple[float, float], ...]:
@@ -237,6 +252,7 @@ class PerformanceProfile:
     ratios: tuple[tuple[float, ...], ...]
     problems: int
 
+    @_equation("EQ-NUM-PROFILE-002")
     def _sorted(self, solver: str) -> list[float]:
         """Return the ascending ratios of one solver.
 
@@ -258,6 +274,7 @@ class PerformanceProfile:
         return sorted(self.ratios[self.solvers.index(solver)])
 
     @property
+    @_equation("EQ-NUM-PROFILE-001")
     def max_ratio(self) -> float:
         """Return the largest finite ratio over all solvers (at least 1).
 
@@ -268,6 +285,8 @@ class PerformanceProfile:
         finite = [r for row in self.ratios for r in row if math.isfinite(r)]
         return max(finite, default=1.0)
 
+    @_equation("EQ-NUM-PROFILE-002")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def value(self, solver: str, tau: float) -> float:
         """Return ``rho_s(tau)``, the fraction of problems with ``r <= tau``.
 
@@ -290,6 +309,8 @@ class PerformanceProfile:
         """
         return _step_value(self._sorted(solver), tau, self.problems)
 
+    @_equation("EQ-NUM-PROFILE-002")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def wins(self, solver: str) -> float:
         """Return ``rho_s(1)``: the fraction of problems the solver is best on.
 
@@ -310,6 +331,8 @@ class PerformanceProfile:
         """
         return self.value(solver, 1.0)
 
+    @_equation("EQ-NUM-PROFILE-002")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def solved_fraction(self, solver: str) -> float:
         """Return ``rho_s*``, the fraction of problems the solver solves at all.
 
@@ -329,6 +352,8 @@ class PerformanceProfile:
         solved = sum(1 for r in self._sorted(solver) if math.isfinite(r))
         return solved / self.problems
 
+    @_equation("EQ-NUM-PROFILE-002")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def tau_at(self, solver: str, fraction: float) -> float:
         """Return the smallest ``tau`` with ``rho_s(tau) >= fraction``.
 
@@ -355,6 +380,8 @@ class PerformanceProfile:
         target = _required_count(_require_fraction(fraction), self.problems)
         return self._sorted(solver)[target - 1]
 
+    @_equation("EQ-NUM-PROFILE-003")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def area(self, solver: str, tau_max: float | None = None) -> float:
         """Return the normalized area under ``rho_s`` on a ``log2 tau`` axis.
 
@@ -393,6 +420,8 @@ class PerformanceProfile:
         total = math.fsum(span - math.log2(r) for r in ratios if r <= upper)
         return total / (self.problems * span)
 
+    @_equation("EQ-NUM-PROFILE-002")
+    @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
     def breakpoints(self, solver: str) -> tuple[tuple[float, float], ...]:
         """Return the jumps ``(tau, rho_s(tau))`` of the step profile.
 
@@ -415,6 +444,9 @@ class PerformanceProfile:
         return _breakpoints(self._sorted(solver), self.problems)
 
 
+@_equation("EQ-NUM-PROFILE-001")
+@_equation("EQ-NUM-PROFILE-002")
+@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
 def performance_profile(costs: Mapping[str, Sequence[Cost]]) -> PerformanceProfile:
     """Build Dolan-Moré performance profiles from a cost table.
 
@@ -464,6 +496,7 @@ class DataProfile:
     budgets: tuple[tuple[float, ...], ...]
     problems: int
 
+    @_equation("EQ-NUM-PROFILE-004")
     def _sorted(self, solver: str) -> list[float]:
         """Return the ascending budgets of one solver.
 
@@ -484,6 +517,8 @@ class DataProfile:
             raise KeyError(f"unknown solver {solver!r}")
         return sorted(self.budgets[self.solvers.index(solver)])
 
+    @_equation("EQ-NUM-PROFILE-004")
+    @_source("REF-MORE-WILD-2009", where=None, relation="background")
     def value(self, solver: str, kappa: float) -> float:
         """Return ``d_s(kappa)``: the fraction solved within ``kappa`` gradients.
 
@@ -506,6 +541,8 @@ class DataProfile:
         """
         return _step_value(self._sorted(solver), kappa, self.problems)
 
+    @_equation("EQ-NUM-PROFILE-004")
+    @_source("REF-MORE-WILD-2009", where=None, relation="background")
     def kappa_at(self, solver: str, fraction: float) -> float:
         """Return the smallest budget with ``d_s(kappa) >= fraction``.
 
@@ -531,6 +568,8 @@ class DataProfile:
         target = _required_count(_require_fraction(fraction), self.problems)
         return self._sorted(solver)[target - 1]
 
+    @_equation("EQ-NUM-PROFILE-004")
+    @_source("REF-MORE-WILD-2009", where=None, relation="background")
     def breakpoints(self, solver: str) -> tuple[tuple[float, float], ...]:
         """Return the jumps ``(kappa, d_s(kappa))`` of the step profile.
 
@@ -553,6 +592,8 @@ class DataProfile:
         return _breakpoints(self._sorted(solver), self.problems)
 
 
+@_equation("EQ-NUM-PROFILE-004")
+@_source("REF-MORE-WILD-2009", where=None, relation="background")
 def data_profile(
     evaluations: Mapping[str, Sequence[Cost]],
     dimensions: Sequence[int] | None = None,
@@ -601,6 +642,8 @@ def data_profile(
     return DataProfile(solvers=solvers, budgets=budgets, problems=count)
 
 
+@_equation("EQ-NUM-PROFILE-004")
+@_source("REF-MORE-WILD-2009", where=None, relation="background")
 def first_converged_evaluation(
     values: Sequence[float], *, best: float, tolerance: float
 ) -> int | None:

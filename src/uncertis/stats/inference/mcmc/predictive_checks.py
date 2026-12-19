@@ -40,6 +40,8 @@ import random
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -86,6 +88,8 @@ class PredictiveStatisticCheck:
     parameter_dependent: bool
 
     @property
+    @_equation("EQ-PPC-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
     def two_sided_p_value(self) -> float:
         """Return ``min(1, 2 min(upper, lower))``.
 
@@ -116,6 +120,11 @@ class PosteriorPredictivePValues:
     chains: int
     replicates: tuple[Vector, ...]
 
+    @_source(
+        "REF-UNCERTIS-API",
+        where="docs/references.md#ref-uncertis-api",
+        relation="background",
+    )
     def __getitem__(self, name: str) -> PredictiveStatisticCheck:
         """Return the check named ``name``.
 
@@ -131,6 +140,8 @@ class PosteriorPredictivePValues:
                 return check
         raise KeyError(name)
 
+    @_equation("EQ-PPC-001")
+    @_source("REF-GELMAN-MENG-STERN-1996", where=None, relation="background")
     def p_values(self) -> dict[str, float]:
         """Return ``{name: upper-tail p-value}``.
 
@@ -141,6 +152,11 @@ class PosteriorPredictivePValues:
         return {check.name: check.p_value for check in self.checks}
 
 
+@_source(
+    "REF-UNCERTIS-API",
+    where="docs/references.md#ref-uncertis-api",
+    relation="background",
+)
 def _draw_chains(draws: DrawSource) -> tuple[tuple[tuple[Vector, ...], ...], bool]:
     """Return draws grouped by chain and whether they form Markov chains.
 
@@ -158,6 +174,7 @@ def _draw_chains(draws: DrawSource) -> tuple[tuple[tuple[Vector, ...], ...], boo
     return (vectors,), False
 
 
+@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
 def _thinned(
     chains: tuple[tuple[Vector, ...], ...], max_draws: int | None
 ) -> tuple[tuple[Vector, ...], ...]:
@@ -178,6 +195,14 @@ def _thinned(
     return tuple(chain[::stride] for chain in chains)
 
 
+@_equation("EQ-MCMC-MCSE-001")
+@_source("REF-GEYER-1992", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Sections 4.3–4.4 (author manuscript)",
+    review="locator_checked",
+    relation="background",
+)
 def _tail_mcse(indicators: Sequence[Sequence[float]], markov: bool) -> float:
     """Return the Monte Carlo standard error of an indicator mean.
 
@@ -200,6 +225,21 @@ def _tail_mcse(indicators: Sequence[Sequence[float]], markov: bool) -> float:
     return math.sqrt(variance / count)
 
 
+@_equation("EQ-MCMC-MCSE-001")
+@_equation("EQ-PPC-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3, Posterior predictive p-values, pp. 146-147",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives tail probability from comparing discrepancies for paired "
+        "simulated replications and observed data at shared posterior draws. "
+        "MCSE calculations are separate."
+    ),
+)
+@_source("REF-GELMAN-MENG-STERN-1996", where=None, relation="background")
+@_source("REF-RUBIN-1984", where=None, relation="background")
 def posterior_predictive_pvalues(
     draws: DrawSource,
     simulate: Simulator,
@@ -320,6 +360,9 @@ def posterior_predictive_pvalues(
     )
 
 
+@_equation("EQ-PPC-002")
+@_source("REF-DAWID-1984", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def pit_values(
     observed: Iterable[object],
     replicates: Sequence[Sequence[float]],
@@ -368,6 +411,10 @@ def pit_values(
     return tuple(values)
 
 
+@_equation("EQ-INF-GOF-KS-001")
+@_equation("EQ-PPC-002")
+@_source("REF-DAWID-1984", where=None, relation="background")
+@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
 def pit_uniformity(values: Iterable[object]) -> KolmogorovSmirnovResult:
     """Return the KS distance of PIT values from ``Uniform(0, 1)``.
 

@@ -52,6 +52,8 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import _stable
 from uncertis.numerics.linalg import householder_qr
@@ -107,6 +109,7 @@ class ArxFit:
     names: tuple[str, ...]
 
     @property
+    @_equation("EQ-MEAS-SIG-029")
     def theta(self) -> tuple[float, ...]:
         """Return the parameter vector ``(a_1 .. a_na, b_1 .. b_nb)``.
 
@@ -120,6 +123,7 @@ class ArxFit:
         return self.a + self.b
 
     @property
+    @_equation("EQ-MEAS-SIG-029")
     def standard_errors(self) -> tuple[float, ...]:
         """Return the standard errors, the square roots of the diagonal.
 
@@ -134,6 +138,7 @@ class ArxFit:
             math.sqrt(max(self.covariance[i][i], 0.0)) for i in range(len(self.names))
         )
 
+    @_equation("EQ-MEAS-SIG-029")
     def intervals(self, level: float = 0.95) -> tuple[tuple[float, float], ...]:
         """Return Student-t confidence intervals of the parameters.
 
@@ -159,6 +164,7 @@ class ArxFit:
         )
 
 
+@_equation("EQ-MEAS-SIG-029")
 def _check_orders(na: int, nb: int, delay: int) -> None:
     """Validate the model orders and the delay.
 
@@ -179,6 +185,17 @@ def _check_orders(na: int, nb: int, delay: int) -> None:
             raise ValueError(f"{name} must be an integer of at least {low}")
 
 
+@_equation("EQ-MEAS-SIG-029")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "No ARX lag convention or regression-matrix construction was located in "
+        "the matrix-computations text."
+    ),
+)
 def arx_regression(
     y: Sequence[float],
     u: Sequence[float],
@@ -232,6 +249,8 @@ def arx_regression(
     return tuple(rows), tuple(target)
 
 
+@_equation("EQ-MEAS-SIG-031")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
 def arx_denominator_stable(a: Sequence[float]) -> bool:
     """Return whether ``z^na + a_1 z^(na-1) + .. + a_na`` is Schur stable.
 
@@ -255,6 +274,16 @@ def arx_denominator_stable(a: Sequence[float]) -> bool:
     return _stable(coefs)
 
 
+@_equation("EQ-MEAS-SIG-029")
+@_equation("EQ-MEAS-SIG-030")
+@_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 5.3, Algorithm 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Supports the linear fit after lagged regressors have been built.",
+)
 def arx_fit(
     y: Sequence[float],
     u: Sequence[float],

@@ -8,6 +8,8 @@ import statistics
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
     require_finite_real,
@@ -51,6 +53,9 @@ class MonteCarloEstimate:
     sample_size: int
     evaluations: int
 
+    @_equation("EQ-MC-MEAN-001")
+    @_equation("EQ-MC-SE-001")
+    @_source("REF-ROBERT-CASELLA-2004", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate estimate, uncertainty, sample-size, and cost invariants.
 
@@ -112,6 +117,8 @@ class ProbabilityEstimate:
     trials: int
     evaluations: int
 
+    @_equation("EQ-MC-PROB-001")
+    @_source("REF-WILSON-1927", where=None, relation="background")
     def __post_init__(self) -> None:
         """Validate the probability estimate and count invariants.
 
@@ -147,6 +154,10 @@ class ProbabilityEstimate:
         object.__setattr__(self, "evaluations", evaluations)
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-MC-VAR-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 def estimate_mean(
     values: Iterable[object], *, confidence: float = 0.95
 ) -> MonteCarloEstimate:
@@ -202,6 +213,14 @@ def estimate_mean(
     )
 
 
+@_equation("EQ-MC-PROB-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_source(
+    "REF-WILSON-1927",
+    where="pp. 209–210 (improved probable inference)",
+    review="locator_checked",
+    relation="background",
+)
 def estimate_probability(
     events: Iterable[bool], *, confidence: float = 0.95
 ) -> ProbabilityEstimate:
@@ -249,6 +268,12 @@ def estimate_probability(
     )
 
 
+@_equation("EQ-MC-MEAN-001")
+@_equation("EQ-MC-SE-001")
+@_equation("EQ-STAT-STREAM-001")
+@_equation("EQ-STAT-STREAM-007")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
+@_source("REF-WELFORD-1962", where=None, relation="background")
 def estimate_mean_streaming(
     source: Iterable[float] | Callable[[], float],
     *,
@@ -338,6 +363,8 @@ def estimate_mean_streaming(
     )
 
 
+@_equation("EQ-MC-INT-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
 def estimate_uniform_integral(
     function: Callable[[float], float],
     lower: float,
@@ -393,6 +420,8 @@ def estimate_uniform_integral(
     return estimate_mean(contributions, confidence=confidence)
 
 
+@_equation("EQ-MC-ROOTN-001")
+@_source("REF-ROBERT-CASELLA-2004", where="Chapters 3-4", relation="background")
 def convergence_trace(
     values: Iterable[object],
     checkpoints: Iterable[int],

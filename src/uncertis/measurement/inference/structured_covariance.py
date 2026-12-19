@@ -65,6 +65,8 @@ import math
 from collections.abc import Sequence
 from typing import Protocol
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg import (
     CallbackOperator,
@@ -101,6 +103,7 @@ class StructuredCovariance(Protocol):
     """
 
     @property
+    @_equation("EQ-MEAS-COV-001")
     def dimension(self) -> int:
         """Return the order ``n`` of the matrix.
 
@@ -110,6 +113,7 @@ class StructuredCovariance(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-COV-001")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v``.
 
@@ -119,6 +123,7 @@ class StructuredCovariance(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-COV-001")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v``.
 
@@ -128,6 +133,7 @@ class StructuredCovariance(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-COV-001")
     def log_det(self) -> float:
         """Return ``log det Sigma``.
 
@@ -137,6 +143,7 @@ class StructuredCovariance(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-COV-001")
     def diagonal(self) -> Vector:
         """Return the diagonal of ``Sigma``.
 
@@ -146,6 +153,7 @@ class StructuredCovariance(Protocol):
         """
         ...
 
+    @_equation("EQ-MEAS-COV-001")
     def to_dense(self) -> Matrix:
         """Return the dense matrix.
 
@@ -156,6 +164,7 @@ class StructuredCovariance(Protocol):
         ...
 
 
+@_equation("EQ-MEAS-COV-001")
 def _vector(vector: Sequence[float], size: int, name: str) -> Vector:
     """Return a finite vector of the stated length.
 
@@ -182,6 +191,19 @@ def _vector(vector: Sequence[float], size: int, name: str) -> Vector:
     return values
 
 
+@_equation("EQ-MEAS-COV-001")
+@_equation("EQ-MEAS-OBS-002")
+@_equation("EQ-MEAS-OBS-003")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 2.1.4, p. 65",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives Sherman-Morrison-Woodbury applied to the diagonal base and "
+        "low-rank covariance update."
+    ),
+)
 def diagonal_plus_low_rank(
     diagonal: Sequence[float],
     factor: Sequence[Sequence[float]],
@@ -238,6 +260,7 @@ class BlockDiagonalMatrix:
 
     """
 
+    @_equation("EQ-MEAS-COV-002")
     def __init__(self, blocks: Sequence[Sequence[Sequence[float]]]) -> None:
         """Validate and factor the blocks.
 
@@ -272,6 +295,7 @@ class BlockDiagonalMatrix:
         self._offsets = tuple(offsets)
 
     @property
+    @_equation("EQ-MEAS-COV-002")
     def dimension(self) -> int:
         """Return the order ``n`` (the sum of the block orders).
 
@@ -281,6 +305,7 @@ class BlockDiagonalMatrix:
         """
         return self._offsets[-1]
 
+    @_equation("EQ-MEAS-COV-002")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma v`` blockwise.
 
@@ -303,6 +328,7 @@ class BlockDiagonalMatrix:
             )
         return tuple(out)
 
+    @_equation("EQ-MEAS-COV-002")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``Sigma^-1 v`` blockwise by the Cholesky factors.
 
@@ -322,6 +348,7 @@ class BlockDiagonalMatrix:
             out.extend(cholesky_solve(lower, v[start : start + len(lower)]))
         return tuple(out)
 
+    @_equation("EQ-MEAS-COV-002")
     def log_det(self) -> float:
         """Return ``log det Sigma = sum_k log det B_k``.
 
@@ -335,6 +362,7 @@ class BlockDiagonalMatrix:
             for i in range(len(lower))
         )
 
+    @_equation("EQ-MEAS-COV-002")
     def diagonal(self) -> Vector:
         """Return the diagonal of ``Sigma``.
 
@@ -344,6 +372,7 @@ class BlockDiagonalMatrix:
         """
         return tuple(block[i][i] for block in self._blocks for i in range(len(block)))
 
+    @_equation("EQ-MEAS-COV-002")
     def to_dense(self) -> Matrix:
         """Return the dense block-diagonal matrix.
 
@@ -385,6 +414,7 @@ class SymmetricToeplitz:
 
     """
 
+    @_equation("EQ-MEAS-COV-003")
     def __init__(self, first_column: Sequence[float]) -> None:
         """Validate the first column.
 
@@ -404,6 +434,7 @@ class SymmetricToeplitz:
         self._operator: ToeplitzOperator | None = None
 
     @property
+    @_equation("EQ-MEAS-COV-003")
     def dimension(self) -> int:
         """Return the order ``n``.
 
@@ -413,6 +444,8 @@ class SymmetricToeplitz:
         """
         return len(self._t)
 
+    @_equation("EQ-MEAS-COV-003")
+    @_equation("EQ-NUM-TOEP-001")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``T v`` without forming ``T``.
 
@@ -445,6 +478,8 @@ class SymmetricToeplitz:
             self._operator = ToeplitzOperator(self._t)
         return tuple(self._operator.matvec(v))
 
+    @_equation("EQ-MEAS-COV-003")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
     def _levinson(self, b: Vector) -> tuple[Vector, float]:
         """Run the Levinson recursion for ``T x = b``.
 
@@ -489,6 +524,7 @@ class SymmetricToeplitz:
                 y = [y[j] + alpha * y[k - 1 - j] for j in range(k)] + [alpha]
         return tuple(x), log_v
 
+    @_equation("EQ-MEAS-COV-003")
     def solve(self, vector: Sequence[float]) -> Vector:
         """Return ``T^-1 v`` by the Levinson recursion.
 
@@ -507,6 +543,7 @@ class SymmetricToeplitz:
         """
         return self._levinson(_vector(vector, self.dimension, "vector"))[0]
 
+    @_equation("EQ-MEAS-COV-003")
     def log_det(self) -> float:
         """Return ``log det T`` from the Levinson prediction-error variances.
 
@@ -523,6 +560,7 @@ class SymmetricToeplitz:
             self._cache = n * math.log(self._t[0]) + log_v
         return self._cache
 
+    @_equation("EQ-MEAS-COV-003")
     def diagonal(self) -> Vector:
         """Return the diagonal of ``T`` (``t_0`` repeated).
 
@@ -532,6 +570,7 @@ class SymmetricToeplitz:
         """
         return (self._t[0],) * self.dimension
 
+    @_equation("EQ-MEAS-COV-003")
     def to_dense(self) -> Matrix:
         """Return the dense Toeplitz matrix.
 
@@ -543,6 +582,17 @@ class SymmetricToeplitz:
         return tuple(tuple(self._t[abs(i - j)] for j in range(n)) for i in range(n))
 
 
+@_equation("EQ-MEAS-COV-004")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2, Eq. (16)",
+    review="equation_read",
+    relation="background",
+    note=(
+        "The linear goal variance is the correlated-input uncertainty sum in "
+        "quadratic-form notation."
+    ),
+)
 def goal_variance(covariance: StructuredCovariance, goal: Sequence[float]) -> float:
     """Return the variance ``g' Sigma g`` of the linear goal ``g' theta``.
 
@@ -573,6 +623,8 @@ def goal_variance(covariance: StructuredCovariance, goal: Sequence[float]) -> fl
     return math.fsum(a * b for a, b in zip(g, product, strict=True))
 
 
+@_equation("EQ-MEAS-COV-004")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def covariance_trace_estimate(
     covariance: StructuredCovariance,
     *,
@@ -618,6 +670,8 @@ def covariance_trace_estimate(
     return hutchinson_trace(operator, probes=probes, seed=seed)
 
 
+@_equation("EQ-MEAS-COV-004")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def exact_trace(covariance: StructuredCovariance, *, kind: str = "covariance") -> float:
     """Return ``tr(Sigma)`` from the diagonal or ``tr(Sigma^-1)`` by ``n`` solves.
 

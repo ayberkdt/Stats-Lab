@@ -43,6 +43,8 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Any, Protocol, cast, runtime_checkable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -80,6 +82,11 @@ _FLOAT_ONLY = frozenset((float,))
 _UPPER_CLAMP = 1.0 - 2.0**-53
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _checked_vector(values: Iterable[object], name: str) -> Vector:
     """Return.
 
@@ -118,6 +125,7 @@ class ContinuousMarginal(Protocol):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def pdf(self, x: float) -> float:
         """Return the density at ``x``.
 
@@ -127,6 +135,7 @@ class ContinuousMarginal(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(X <= x)``.
 
@@ -136,6 +145,7 @@ class ContinuousMarginal(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF.
 
@@ -146,6 +156,7 @@ class ContinuousMarginal(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def mean(self) -> float:
         """Return the expectation.
 
@@ -156,6 +167,7 @@ class ContinuousMarginal(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def variance(self) -> float:
         """Return the variance.
 
@@ -178,6 +190,7 @@ class DiscreteMarginal(Protocol):
 
     """
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def pmf(self, k: int) -> float:
         """Return ``P(X = k)``.
 
@@ -187,6 +200,7 @@ class DiscreteMarginal(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(X <= x)``.
 
@@ -196,6 +210,7 @@ class DiscreteMarginal(Protocol):
         """
         ...
 
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF.
 
@@ -206,6 +221,7 @@ class DiscreteMarginal(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def mean(self) -> float:
         """Return the expectation.
 
@@ -216,6 +232,7 @@ class DiscreteMarginal(Protocol):
         ...
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def variance(self) -> float:
         """Return the variance.
 
@@ -229,6 +246,7 @@ class DiscreteMarginal(Protocol):
 Marginal = ContinuousMarginal | DiscreteMarginal
 
 
+@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
 def _has_static(law: object, attribute: str) -> bool:
     """Return whether ``law`` defines ``attribute`` without evaluating it.
 
@@ -247,6 +265,7 @@ def _has_static(law: object, attribute: str) -> bool:
     return True
 
 
+@_source("REF-ROSS-2019", where="Chapter 4", relation="background")
 def is_discrete_law(law: object) -> bool:
     """Return whether a marginal law is discrete (has ``pmf`` and no ``pdf``).
 
@@ -288,6 +307,8 @@ class IntegerCodedCategorical:
     masses: tuple[float, ...]
     _cumulative: tuple[float, ...]
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def __init__(self, categorical: Categorical[Any]) -> None:
         """Freeze the coding and cumulative masses.
 
@@ -319,6 +340,7 @@ class IntegerCodedCategorical:
         object.__setattr__(self, "masses", masses)
         object.__setattr__(self, "_cumulative", tuple(cumulative))
 
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def label(self, code: float) -> Any:
         """Return the label of an integer code.
 
@@ -340,6 +362,7 @@ class IntegerCodedCategorical:
             raise ValueError("code must be an integer between 0 and K - 1")
         return self.labels[int(value)]
 
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def code(self, label: Any) -> int:
         """Return the integer code of a label.
 
@@ -361,6 +384,8 @@ class IntegerCodedCategorical:
                 return index
         raise KeyError(f"unsupported label {label!r}")
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def pmf(self, k: int) -> float:
         """Return the mass of code ``k`` (zero off the codes).
 
@@ -382,6 +407,8 @@ class IntegerCodedCategorical:
             return 0.0
         return self.masses[int(value)]
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def log_pmf(self, k: int) -> float:
         """Return the log-mass of code ``k`` (``-inf`` off the codes).
 
@@ -401,6 +428,8 @@ class IntegerCodedCategorical:
         mass = self.pmf(k)
         return math.log(mass) if mass > 0.0 else -math.inf
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def cdf(self, x: float) -> float:
         """Return ``P(code <= x)``.
 
@@ -423,6 +452,8 @@ class IntegerCodedCategorical:
         index = min(int(math.floor(point)), len(self.labels) - 1)
         return self._cumulative[index]
 
+    @_equation("EQ-DIST-CAT-001")
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def sf(self, x: float) -> float:
         """Return ``P(code > x)`` by summing the upper masses.
 
@@ -443,6 +474,8 @@ class IntegerCodedCategorical:
         start = 0 if point < 0.0 else int(math.floor(point)) + 1
         return math.fsum(self.masses[start:])
 
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-DEVROYE-1986", where="Section III.2", relation="background")
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse ``min{k : F(k) >= p}``.
 
@@ -471,6 +504,7 @@ class IntegerCodedCategorical:
         return float(len(self.labels) - 1)
 
     @property
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def mean(self) -> float:
         """Return the mean code.
 
@@ -481,6 +515,7 @@ class IntegerCodedCategorical:
         return math.fsum(k * mass for k, mass in enumerate(self.masses))
 
     @property
+    @_source("REF-ROSS-2019", where="Section 4.6", relation="background")
     def variance(self) -> float:
         """Return the variance of the code.
 
@@ -492,6 +527,17 @@ class IntegerCodedCategorical:
         return math.fsum((k - centre) ** 2 * mass for k, mass in enumerate(self.masses))
 
 
+@_equation("EQ-DIST-NORM-002")
+@_source(
+    "REF-NIST-DLMF",
+    where="Section 7.2(i), Eq. (7.2.2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "The erfc integral gives the CDF after rescaling and reflecting the "
+        "normal variable. Relative accuracy depends on the library evaluation."
+    ),
+)
 def standard_normal_cdf(z: float) -> float:
     """Return ``Phi(z)`` with full relative accuracy in both tails.
 
@@ -511,6 +557,8 @@ def standard_normal_cdf(z: float) -> float:
     return 0.5 * math.erfc(-z / _SQRT2)
 
 
+@_equation("EQ-DIST-NORM-006")
+@_source("REF-PYTHON-STATISTICS", where=None, relation="background")
 def standard_normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``0 < p < 1``.
 
@@ -535,6 +583,8 @@ def standard_normal_quantile(probability: float) -> float:
     return _STANDARD_NORMAL.inv_cdf(probability)
 
 
+@_equation("EQ-MOD-GH-001")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _hermite_orthonormal_values(x: float, degree: int) -> list[float]:
     """Return ``p_0(x), ..., p_degree(x)`` of the orthonormal Hermite family.
 
@@ -565,6 +615,8 @@ def _hermite_orthonormal_values(x: float, degree: int) -> list[float]:
     return values
 
 
+@_equation("EQ-MOD-GH-001")
+@_source("REF-GOLUB-WELSCH-1969", where=None, relation="background")
 def _hermite_polish(x: float, order: int) -> float:
     """Return the root of ``p_order`` nearest the start ``x`` by Newton steps.
 
@@ -594,6 +646,30 @@ def _hermite_polish(x: float, order: int) -> float:
     raise ValueError("Gauss-Hermite node refinement did not converge")
 
 
+@_equation("EQ-LINALG-005")
+@_equation("EQ-MOD-GH-001")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 8.5, Algorithm 8.5.3; Section 10.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports symmetric eigenvalue computation and the relation of Jacobi "
+        "tridiagonals to quadrature. The probabilists' Hermite recurrence is "
+        "separate."
+    ),
+)
+@_source(
+    "REF-GOLUB-WELSCH-1969",
+    where="Section 2, Eqs. (2.2)-(2.6), p. 223",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives eigenvalue-based initial nodes from the Hermite Jacobi matrix. "
+        "Newton refinement and final weight evaluation add separate numerical "
+        "steps."
+    ),
+)
 def gauss_hermite(order: int) -> tuple[Vector, Vector]:
     """Return probabilists' Gauss-Hermite nodes and weights.
 
@@ -652,6 +728,9 @@ def gauss_hermite(order: int) -> tuple[Vector, Vector]:
     )
 
 
+@_equation("EQ-DIST-ISF-001")
+@_equation("EQ-MOD-NATAF-001")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def _marginal_from_latent(law: Marginal, z: float) -> float:
     """Return ``F^-1(Phi(z))`` with full accuracy in both tails.
 
@@ -678,6 +757,9 @@ def _marginal_from_latent(law: Marginal, z: float) -> float:
     return _latent_value(law, is_discrete_law(law), z)
 
 
+@_equation("EQ-DIST-ISF-001")
+@_equation("EQ-MOD-NATAF-001")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
 def _latent_value(law: Marginal, discrete: bool, z: float) -> float:
     """Return ``F^-1(Phi(z))`` for a law whose discreteness is already known.
 
@@ -725,6 +807,7 @@ class RandomInput:
     unit: str | None = None
     nature: UncertaintyNature = UncertaintyNature.ALEATORY
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def __post_init__(self) -> None:
         """Validate the name, the structural marginal interface, and the nature.
 
@@ -763,6 +846,7 @@ class RandomInput:
         object.__setattr__(self, "nature", nature)
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def is_discrete(self) -> bool:
         """Return whether the marginal law is discrete.
 
@@ -773,6 +857,7 @@ class RandomInput:
         return is_discrete_law(self.distribution)
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
     def is_epistemic(self) -> bool:
         """Return whether the input represents epistemic uncertainty.
 
@@ -783,6 +868,7 @@ class RandomInput:
         return self.nature is UncertaintyNature.EPISTEMIC
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def mean(self) -> float:
         """Return the marginal expectation.
 
@@ -793,6 +879,7 @@ class RandomInput:
         return float(self.distribution.mean)
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def standard_deviation(self) -> float:
         """Return the marginal standard deviation.
 
@@ -802,6 +889,7 @@ class RandomInput:
         """
         return math.sqrt(float(self.distribution.variance))
 
+    @_source("REF-ROSS-2019", where="Chapters 4-5", relation="background")
     def log_pdf(self, x: float) -> float:
         """Return the marginal log-density (log-mass for a discrete law).
 
@@ -864,6 +952,11 @@ class IntervalInput:
     description: str = ""
     unit: str | None = None
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the name and bounds.
 
@@ -888,6 +981,7 @@ class IntervalInput:
         object.__setattr__(self, "upper", upper)
 
     @property
+    @_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
     def nature(self) -> UncertaintyNature:
         """Return :attr:`~uncertis.uq.UncertaintyNature.EPISTEMIC`.
 
@@ -898,6 +992,11 @@ class IntervalInput:
         return UncertaintyNature.EPISTEMIC
 
     @property
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def width(self) -> float:
         """Return ``upper - lower``.
 
@@ -908,6 +1007,11 @@ class IntervalInput:
         """
         return self.upper - self.lower
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def from_unit(self, value: float) -> float:
         """Map ``t`` in ``[0, 1]`` linearly onto the interval.
 
@@ -931,6 +1035,10 @@ class IntervalInput:
         return self.lower + t * (self.upper - self.lower)
 
 
+@_equation("EQ-MOD-GH-001")
+@_equation("EQ-MOD-NATAF-002")
+@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def nataf_correlation(
     first: ContinuousMarginal,
     second: ContinuousMarginal,
@@ -1011,6 +1119,8 @@ def nataf_correlation(
     return brent_root(implied, -limit, limit, tolerance=1e-10).root
 
 
+@_equation("EQ-MOD-DISC-001")
+@_source("REF-RUSCHENDORF-2009", where=None, relation="background")
 def _uniform_from_discrete(
     law: Any, value: float, jitter: float, *, name: str
 ) -> tuple[float, float]:
@@ -1045,6 +1155,11 @@ def _uniform_from_discrete(
     return min(max(lower_value, 1e-300), 1.0), min(max(upper_value, 1e-300), 1.0)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _validated_names(inputs: tuple[RandomInput, ...]) -> None:
     """Reject non-:class:`RandomInput` items and repeated names.
 
@@ -1066,6 +1181,8 @@ def _validated_names(inputs: tuple[RandomInput, ...]) -> None:
         raise ValueError("input names must be distinct")
 
 
+@_equation("EQ-MOD-COP-NCM-001")
+@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
 def _latent_matrix_or_repair(latent: Matrix, *, repair: bool, source: str) -> Matrix:
     """Return a positive-definite latent matrix, repairing it when allowed.
 
@@ -1155,6 +1272,9 @@ class JointInput:
     _copula: Copula = field(init=False, repr=False, compare=False)
     _names: tuple[str, ...] = field(init=False, repr=False, compare=False)
 
+    @_equation("EQ-LINALG-001")
+    @_equation("EQ-MOD-COPULA-001")
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def __post_init__(self) -> None:
         """Validate names and the copula; cache the Nataf factors.
 
@@ -1232,6 +1352,7 @@ class JointInput:
         object.__setattr__(self, "_copula", GaussianCopula(matrix))
 
     @classmethod
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def independent(cls, *inputs: RandomInput) -> JointInput:
         """Build a joint law of mutually independent inputs.
 
@@ -1248,6 +1369,10 @@ class JointInput:
         return cls(tuple(inputs))
 
     @classmethod
+    @_equation("EQ-MOD-COP-NCM-001")
+    @_equation("EQ-MOD-NATAF-002")
+    @_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def from_pearson(
         cls,
         inputs: Sequence[RandomInput],
@@ -1313,6 +1438,10 @@ class JointInput:
         return cls(materialized, matrix)
 
     @classmethod
+    @_equation("EQ-MOD-COP-NCM-001")
+    @_equation("EQ-MOD-COPULA-FIT-001")
+    @_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+    @_source("REF-KRUSKAL-1958", where=None, relation="background")
     def from_spearman(
         cls,
         inputs: Sequence[RandomInput],
@@ -1353,6 +1482,11 @@ class JointInput:
         )
 
     @classmethod
+    @_equation("EQ-MOD-COP-NCM-001")
+    @_equation("EQ-MOD-COPULA-FIT-005")
+    @_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+    @_source("REF-KRUSKAL-1958", where=None, relation="background")
+    @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
     def from_kendall(
         cls,
         inputs: Sequence[RandomInput],
@@ -1391,6 +1525,10 @@ class JointInput:
         )
 
     @classmethod
+    @_equation("EQ-MOD-COPULA-FIT-001")
+    @_equation("EQ-MOD-COPULA-FIT-005")
+    @_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+    @_source("REF-KRUSKAL-1958", where=None, relation="background")
     def _from_rank_targets(
         cls,
         inputs: Sequence[RandomInput],
@@ -1435,6 +1573,7 @@ class JointInput:
         return cls(materialized, matrix)
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def names(self) -> tuple[str, ...]:
         """Return input names in model order.
 
@@ -1445,6 +1584,7 @@ class JointInput:
         return self._names
 
     @property
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def dimension(self) -> int:
         """Return the number of inputs.
 
@@ -1455,6 +1595,7 @@ class JointInput:
         return len(self.inputs)
 
     @property
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def is_independent(self) -> bool:
         """Return whether the copula is the independence copula.
 
@@ -1465,6 +1606,7 @@ class JointInput:
         return self.correlation is None and not self._rosenblatt
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def copula_family(self) -> str:
         """Return the copula family name (``"independence"``, ``"gaussian"``, ...).
 
@@ -1475,6 +1617,7 @@ class JointInput:
         return self._copula.family
 
     @property
+    @_source("REF-NELSEN-2006", where="Chapter 2", relation="background")
     def dependence(self) -> Copula:
         """Return the copula in use (independence, Gaussian, or the given one).
 
@@ -1485,6 +1628,7 @@ class JointInput:
         return self._copula
 
     @property
+    @_source("REF-LEBRUN-DUTFOY-2009", where=None, relation="background")
     def uses_rosenblatt(self) -> bool:
         """Return whether the standard space is defined by the Rosenblatt map.
 
@@ -1498,6 +1642,7 @@ class JointInput:
         return self._rosenblatt
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def has_discrete(self) -> bool:
         """Return whether any marginal law is discrete.
 
@@ -1508,6 +1653,7 @@ class JointInput:
         return any(self._discrete)
 
     @property
+    @_source("REF-ROSS-2019", where="Chapter 4", relation="background")
     def discrete_names(self) -> tuple[str, ...]:
         """Return the names of discrete inputs in model order.
 
@@ -1521,6 +1667,7 @@ class JointInput:
             if flag
         )
 
+    @_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
     def require_continuous(self, method: str = "FORM") -> None:
         """Raise when a gradient-based method meets a discrete input.
 
@@ -1547,6 +1694,7 @@ class JointInput:
                 "simulation, importance sampling) instead."
             )
 
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def subset(self, names: Sequence[str]) -> JointInput:
         """Return the exact joint law of a subset of the inputs.
 
@@ -1586,6 +1734,7 @@ class JointInput:
             )
         return JointInput(inputs, copula=self._copula.marginal(indices))
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def means(self) -> Vector:
         """Return marginal means in model order.
 
@@ -1595,6 +1744,7 @@ class JointInput:
         """
         return tuple(item.mean for item in self.inputs)
 
+    @_source("REF-ROSS-2019", where="Chapter 5", relation="background")
     def standard_deviations(self) -> Vector:
         """Return marginal standard deviations in model order.
 
@@ -1604,6 +1754,7 @@ class JointInput:
         """
         return tuple(item.standard_deviation for item in self.inputs)
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def as_mapping(self, x: Sequence[float]) -> Mapping[str, float]:
         """Label a physical input vector with input names.
 
@@ -1625,6 +1776,7 @@ class JointInput:
             raise ValueError("input vector length must equal the dimension")
         return dict(zip(self.names, vector, strict=True))
 
+    @_source("REF-SMITH-UQ-2024", where="Chapter 3", relation="background")
     def as_vector(self, values: Mapping[str, float]) -> Vector:
         """Order a name-to-value mapping into a physical vector.
 
@@ -1645,6 +1797,7 @@ class JointInput:
             require_finite_real(values[name], name=name) for name in self.names
         )
 
+    @_source("REF-RUSCHENDORF-2009", where=None, relation="background")
     def _jitter_source(self, seed: int | RandomStream | None) -> random.Random | None:
         """Return the generator for distributional-transform jitter, if any.
 
@@ -1656,6 +1809,10 @@ class JointInput:
             return None
         return resolve_stream(seed).child("distributional-transform").generator()
 
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_equation("EQ-MOD-DISC-001")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
+    @_source("REF-RUSCHENDORF-2009", where=None, relation="background")
     def _unit_values(
         self, vector: Vector, seed: int | RandomStream | None
     ) -> tuple[tuple[float, float], ...]:
@@ -1695,6 +1852,10 @@ class JointInput:
             result.append((probability, upper))
         return tuple(result)
 
+    @_equation("EQ-MOD-DISC-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-RUSCHENDORF-2009", where=None, relation="background")
     def to_latent(
         self, x: Sequence[float], *, seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1760,6 +1921,13 @@ class JointInput:
             latent.append(standard_normal_quantile(probability))
         return tuple(latent)
 
+    @_equation("EQ-LINALG-002")
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-HOHENBICHLER-RACKWITZ-1981", where=None, relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def to_standard_normal(
         self, x: Sequence[float], *, seed: int | RandomStream | None = None
     ) -> Vector:
@@ -1804,6 +1972,8 @@ class JointInput:
             for w in self._copula.rosenblatt(unit)
         )
 
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
     def _from_copula_point(self, point: Sequence[float]) -> Vector:
         """Map a copula point to physical inputs by generalized inverses.
 
@@ -1819,6 +1989,10 @@ class JointInput:
             for item, value in zip(self.inputs, point, strict=True)
         )
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def from_standard_normal(self, u: Sequence[float]) -> Vector:
         """Map independent standard normals ``u`` to physical inputs.
 
@@ -1862,6 +2036,12 @@ class JointInput:
             ]
         )
 
+    @_equation("EQ-MOD-COP-ROSEN-001")
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def from_unit(self, point: Sequence[float]) -> Vector:
         """Map a unit-hypercube design point to a physical input vector.
 
@@ -1909,6 +2089,8 @@ class JointInput:
             tuple(standard_normal_quantile(value) for value in coordinates)
         )
 
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-OWEN-2013", where="Chapter 10", relation="background")
     def sample_design(self, design: SamplingDesign) -> tuple[Vector, ...]:
         """Map every point of a unit-hypercube design to physical inputs.
 
@@ -1932,6 +2114,9 @@ class JointInput:
             raise ValueError("design dimension must equal the input dimension")
         return tuple(self.from_unit(point) for point in design.points)
 
+    @_equation("EQ-MOD-NATAF-001")
+    @_equation("EQ-SAMP-INV-001")
+    @_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -1954,6 +2139,9 @@ class JointInput:
         stream = resolve_stream(seed)
         return self.sample_design(monte_carlo_design(size, self.dimension, seed=stream))
 
+    @_equation("EQ-MOD-DISC-002")
+    @_source("REF-GENEST-NESLEHOVA-2007", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.10", relation="background")
     def _discrete_log_pmf(self, vector: Vector) -> float:
         """Return the joint log-mass or mixed log-density with discrete inputs.
 
@@ -2007,6 +2195,11 @@ class JointInput:
         mass = math.fsum(terms)
         return math.log(mass) if mass > 0.0 else -math.inf
 
+    @_equation("EQ-MOD-COP-SKLAR-001")
+    @_equation("EQ-MOD-COPULA-001")
+    @_equation("EQ-MOD-DISC-002")
+    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the joint log-density of physical inputs.
 
@@ -2059,6 +2252,8 @@ class JointInput:
         quadratic = dot(latent, matvec(self._precision_minus_identity, latent))
         return marginal - 0.5 * quadratic - 0.5 * self._log_det
 
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def standard_normal_log_pdf(self, u: Sequence[float]) -> float:
         """Return the independent standard-normal log-density of ``u``.
 
@@ -2079,6 +2274,8 @@ class JointInput:
         return -0.5 * dot(vector, vector) - len(vector) * _LOG_SQRT_TWO_PI
 
 
+@_equation("EQ-MOD-COPULA-FIT-001")
+@_source("REF-KRUSKAL-1958", where=None, relation="background")
 def _spearman_to_latent(value: float) -> float:
     """Return ``2 sin(pi rho_S / 6)``.
 
@@ -2092,6 +2289,9 @@ def _spearman_to_latent(value: float) -> float:
     return 2.0 * math.sin(math.pi * value / 6.0)
 
 
+@_equation("EQ-MOD-COPULA-FIT-005")
+@_source("REF-KRUSKAL-1958", where=None, relation="background")
+@_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
 def _kendall_to_latent(value: float) -> float:
     """Return ``sin(pi tau / 2)``.
 
@@ -2105,6 +2305,11 @@ def _kendall_to_latent(value: float) -> float:
     return math.sin(math.pi * value / 2.0)
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _continuous(law: Marginal) -> ContinuousMarginal:
     """Narrow a marginal law to the continuous protocol.
 

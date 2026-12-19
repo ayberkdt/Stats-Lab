@@ -19,6 +19,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, log_det_spd
@@ -60,6 +62,8 @@ class DirichletPosterior:
     log_marginal_likelihood: float
 
     @property
+    @_equation("EQ-CONJ-DIR-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.4", relation="background")
     def total(self) -> int:
         """Return the number of observations ``n = sum_i counts_i``.
 
@@ -70,6 +74,8 @@ class DirichletPosterior:
         return sum(self.counts)
 
     @property
+    @_equation("EQ-CONJ-DIR-002")
+    @_source("REF-MURPHY-2012", where="Section 3.4", relation="background")
     def predictive_probabilities(self) -> Vector:
         """Return ``P(next category = i | data) = (alpha_i + x_i) / (A + n)``.
 
@@ -79,6 +85,9 @@ class DirichletPosterior:
         """
         return self.posterior.mean
 
+    @_equation("EQ-CONJ-DIR-002")
+    @_source("REF-MOSIMANN-1962", where=None, relation="background")
+    @_source("REF-MURPHY-2012", where="Section 3.4", relation="background")
     def predictive(self, trials: int) -> DirichletMultinomial:
         """Return the posterior predictive law of counts in ``trials`` new draws.
 
@@ -102,6 +111,30 @@ class DirichletPosterior:
         return DirichletMultinomial(trials, self.posterior.alpha)
 
 
+@_equation("EQ-CONJ-DIR-001")
+@_equation("EQ-NUM-STIRLING-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 3.4, Dirichlet posterior, p. 69",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives componentwise addition of observed category counts to the "
+        "Dirichlet parameters."
+    ),
+)
+@_source("REF-MURPHY-2012", where="Section 3.4", relation="background")
+@_source(
+    "REF-NIST-DLMF-GAMMA",
+    where="Section 5.2(i), Eq. (5.2.1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the gamma function appearing in the ratio of Dirichlet "
+        "normalizations. The Dirichlet posterior update and likelihood identity "
+        "are statistical results."
+    ),
+)
 def dirichlet_posterior(prior: Dirichlet, counts: Iterable[int]) -> DirichletPosterior:
     """Update a Dirichlet prior with observed category counts.
 
@@ -171,6 +204,8 @@ class NormalInverseWishart:
     scale: Matrix
     dof: float
 
+    @_equation("EQ-CONJ-NIW-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -197,6 +232,8 @@ class NormalInverseWishart:
         object.__setattr__(self, "dof", dof)
 
     @property
+    @_equation("EQ-CONJ-NIW-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
     def dimension(self) -> int:
         """Return the vector dimension ``p``.
 
@@ -207,6 +244,8 @@ class NormalInverseWishart:
         return len(self.location)
 
     @property
+    @_equation("EQ-CONJ-NIW-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
     def covariance_marginal(self) -> InverseWishart:
         """Return the marginal law ``Sigma ~ InverseWishart_p(Psi, nu)``.
 
@@ -217,6 +256,9 @@ class NormalInverseWishart:
         return InverseWishart(self.scale, self.dof)
 
     @property
+    @_equation("EQ-CONJ-NIW-003")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source("REF-MURPHY-2012", where="Section 4.6.3", relation="background")
     def mean_marginal(self) -> MultivariateStudentT:
         """Return the marginal law of ``mu``, ``t_(nu-p+1)(m, Psi / (kappa (nu-p+1)))``.
 
@@ -231,6 +273,13 @@ class NormalInverseWishart:
         )
 
     @property
+    @_equation("EQ-CONJ-NIW-003")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-MURPHY-2007",
+        where="Section \"Normal-inverse-Wishart prior\"",
+        relation="background",
+    )
     def predictive(self) -> MultivariateStudentT:
         """Return the predictive law of one new observation ``x ~ N(mu, Sigma)``.
 
@@ -245,6 +294,15 @@ class NormalInverseWishart:
         factor = (self.kappa + 1.0) / (self.kappa * dof)
         return MultivariateStudentT(self.location, scaled(self.scale, factor), dof)
 
+    @_equation("EQ-CONJ-NIW-001")
+    @_equation("EQ-DIST-IWISH-001")
+    @_equation("EQ-DIST-MVN-001")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-MURPHY-2007",
+        where="Section \"Normal-inverse-Wishart prior\"",
+        relation="background",
+    )
     def log_pdf(
         self, mean: Iterable[float], covariance: Iterable[Iterable[object]]
     ) -> float:
@@ -283,6 +341,11 @@ class NormalInverseWishart:
         )
         return conditional.log_pdf(mean) + log_covariance
 
+    @_equation("EQ-CONJ-NIW-001")
+    @_equation("EQ-DIST-IWISH-003")
+    @_equation("EQ-DIST-MVN-005")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[Vector, Matrix], ...]:
@@ -352,6 +415,8 @@ class NormalInverseWishartPosterior:
     log_marginal_likelihood: float
 
     @property
+    @_equation("EQ-CONJ-NIW-003")
+    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
     def predictive(self) -> MultivariateStudentT:
         """Return the posterior predictive law of one new observation.
 
@@ -362,6 +427,28 @@ class NormalInverseWishartPosterior:
         return self.posterior.predictive
 
 
+@_equation("EQ-CONJ-NIW-002")
+@_equation("EQ-CONJ-NIW-004")
+@_equation("EQ-NUM-MVLGAMMA-001")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where=(
+        "Section 3.6, Conjugate inverse-Wishart family of prior distributions, "
+        "pp. 72-73"
+    ),
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the mean, strength, degrees-of-freedom and scale updates using "
+        "the sample scatter and the prior-to-sample mean displacement."
+    ),
+)
+@_source(
+    "REF-MURPHY-2007",
+    where="Section \"Normal-inverse-Wishart prior\"",
+    relation="background",
+)
+@_source("REF-MURPHY-2012", where="Section 4.6.3", relation="background")
 def normal_inverse_wishart_posterior(
     prior: NormalInverseWishart, observations: Iterable[Iterable[float]]
 ) -> NormalInverseWishartPosterior:

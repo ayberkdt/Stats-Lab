@@ -28,6 +28,8 @@ from dataclasses import dataclass, replace
 from statistics import NormalDist
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     DEFAULT_RANK_TOLERANCE,
     HouseholderQR,
@@ -116,6 +118,7 @@ class GLMFamily:
     name: str
     link_name: str
 
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 2", relation="background")
     def __post_init__(self) -> None:
         """Reject unsupported family/link combinations.
 
@@ -137,6 +140,7 @@ class GLMFamily:
             )
 
     @property
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def fixed_dispersion(self) -> bool:
         """Return whether the dispersion is known to be one.
 
@@ -149,6 +153,8 @@ class GLMFamily:
         """
         return self.name in ("binomial", "poisson")
 
+    @_equation("EQ-GLM-FAM-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def link(self, mu: float) -> float:
         """Return ``eta = g(mu)``.
 
@@ -175,6 +181,8 @@ class GLMFamily:
             return math.log(mu)
         return 1.0 / mu
 
+    @_equation("EQ-GLM-FAM-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def inverse_link(self, eta: float) -> float:
         """Return ``mu = g^-1(eta)``; logit and probit predictors are clamped.
 
@@ -209,6 +217,8 @@ class GLMFamily:
             return math.exp(eta) if eta <= _LOG_CLAMP else math.inf
         return 1.0 / eta if eta != 0.0 else math.inf
 
+    @_equation("EQ-GLM-FAM-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.5", relation="background")
     def mu_eta(self, eta: float) -> float:
         """Return the derivative ``d mu / d eta`` at ``eta``.
 
@@ -239,6 +249,8 @@ class GLMFamily:
             return math.exp(min(eta, _LOG_CLAMP))
         return -1.0 / (eta * eta)
 
+    @_equation("EQ-GLM-FAM-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def variance(self, mu: float) -> float:
         """Return the variance function ``V(mu)``.
 
@@ -263,6 +275,7 @@ class GLMFamily:
             return mu
         return mu * mu
 
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def valid_mean(self, mu: float) -> bool:
         """Return whether ``mu`` lies in the family's mean space.
 
@@ -285,6 +298,8 @@ class GLMFamily:
             return mu > 0.0
         return True
 
+    @_equation("EQ-GLM-DEV-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.3", relation="background")
     def unit_deviance(self, y: float, mu: float) -> float:
         """Return the unit deviance ``d(y, mu)``.
 
@@ -310,6 +325,7 @@ class GLMFamily:
             return 2.0 * (_xlogy_ratio(y, mu) - (y - mu))
         return 2.0 * (-math.log(y / mu) + (y - mu) / mu)
 
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.5", relation="background")
     def initial_mean(self, y: float, weight: float) -> float:
         """Return the IRLS starting mean for one observation.
 
@@ -331,6 +347,7 @@ class GLMFamily:
         return y
 
 
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.3", relation="background")
 def _xlogy_ratio(x: float, y: float) -> float:
     """Return ``x log(x / y)`` with the convention ``0 log 0 = 0``.
 
@@ -341,6 +358,8 @@ def _xlogy_ratio(x: float, y: float) -> float:
     return 0.0 if x == 0.0 else x * math.log(x / y)
 
 
+@_equation("EQ-GLM-FAM-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
 def glm_family(
     family: FamilyName | str, link: LinkName | str | None = None
 ) -> GLMFamily:
@@ -453,6 +472,8 @@ class GLMResult:
     n_observations: int
     n_parameters: int
 
+    @_equation("EQ-GLM-WALD-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.5", relation="background")
     def coefficient_intervals(
         self, level: float = 0.95
     ) -> tuple[tuple[float, float], ...]:
@@ -487,6 +508,8 @@ class GLMResult:
             for b, s in zip(self.coefficients, self.standard_errors, strict=True)
         )
 
+    @_equation("EQ-GLM-FAM-001")
+    @_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
     def predict(
         self,
         rows: Iterable[Iterable[object]],
@@ -554,6 +577,8 @@ class _IRLSState:
     history: tuple[Vector, ...]
 
 
+@_equation("EQ-GLM-DEV-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.3", relation="background")
 def _deviance(family: GLMFamily, y: Vector, mu: Vector, w: Vector) -> float:
     """Return ``sum_i w_i d(y_i, mu_i)``.
 
@@ -566,6 +591,8 @@ def _deviance(family: GLMFamily, y: Vector, mu: Vector, w: Vector) -> float:
     )
 
 
+@_equation("EQ-GLM-FAM-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.2", relation="background")
 def _evaluate(
     family: GLMFamily, rows: Matrix, beta: Vector, offset: Vector
 ) -> tuple[Vector, Vector, bool]:
@@ -586,6 +613,8 @@ def _evaluate(
     return eta, mu, valid
 
 
+@_equation("EQ-GLM-IRLS-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.5", relation="background")
 def _working_system(
     family: GLMFamily, y: Vector, w: Vector, eta: Vector, mu: Vector, offset: Vector
 ) -> tuple[Vector, Vector]:
@@ -604,6 +633,8 @@ def _working_system(
     return tuple(weights), tuple(responses)
 
 
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
 def _weighted_factor(
     rows: Matrix, weights: Vector, names: tuple[str, ...], rank_tolerance: float
 ) -> HouseholderQR:
@@ -623,6 +654,8 @@ def _weighted_factor(
 _ILL_CONDITIONED_RATIO = 1e-6
 
 
+@_equation("EQ-LINALG-009")
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 5.4", relation="background")
 def _halving_failure_message(factor: HouseholderQR) -> str:
     """Return the step-halving refusal, naming a near-singular working design.
 
@@ -649,6 +682,9 @@ def _halving_failure_message(factor: HouseholderQR) -> str:
     return message
 
 
+@_equation("EQ-GLM-AIC-001")
+@_equation("EQ-GLM-DEV-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 2", relation="background")
 def _restore_gaussian_scale(result: GLMResult, exponent: int) -> GLMResult:
     """Map a Gaussian fit of the ``2**-exponent`` scaled response back to its units.
 
@@ -706,6 +742,8 @@ def _restore_gaussian_scale(result: GLMResult, exponent: int) -> GLMResult:
     )
 
 
+@_equation("EQ-GLM-IRLS-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Section 2.5", relation="background")
 def _irls(
     family: GLMFamily,
     rows: Matrix,
@@ -793,6 +831,8 @@ def _irls(
     )
 
 
+@_equation("EQ-GLM-SEP-001")
+@_source("REF-ALBERT-ANDERSON-1984", where=None, relation="background")
 def _separation_certificate(
     rows: Matrix, y: Vector, history: tuple[Vector, ...]
 ) -> tuple[int, ...] | None:
@@ -839,6 +879,8 @@ def _separation_certificate(
     return None
 
 
+@_equation("EQ-GLM-AIC-001")
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 2", relation="background")
 def _log_likelihood(
     family: GLMFamily, y: Vector, mu: Vector, w: Vector, deviance: float
 ) -> float:
@@ -890,6 +932,7 @@ def _log_likelihood(
     return math.fsum(terms)
 
 
+@_source("REF-MCCULLAGH-NELDER-1989", where="Chapter 2", relation="background")
 def _validate_response(family: GLMFamily, y: Vector) -> None:
     """Check that responses lie in the family's support.
 
@@ -905,6 +948,20 @@ def _validate_response(family: GLMFamily, y: Vector) -> None:
         raise ValueError("Gamma responses must be strictly positive")
 
 
+@_equation("EQ-GLM-AIC-001")
+@_equation("EQ-GLM-DEV-001")
+@_equation("EQ-GLM-FAM-001")
+@_equation("EQ-GLM-IRLS-001")
+@_equation("EQ-GLM-PEARSON-001")
+@_equation("EQ-GLM-SEP-001")
+@_equation("EQ-GLM-WALD-001")
+@_source("REF-ALBERT-ANDERSON-1984", where=None, relation="background")
+@_source(
+    "REF-MCCULLAGH-NELDER-1989",
+    where="Chapters 2, 4, 6, and 8",
+    relation="background",
+)
+@_source("REF-NELDER-WEDDERBURN-1972", where=None, relation="background")
 def fit_glm(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],

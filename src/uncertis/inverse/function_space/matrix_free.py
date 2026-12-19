@@ -76,6 +76,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
 from uncertis.core._dense import dot as _dot
@@ -125,6 +127,7 @@ TraceMethod = Literal["whitened", "coefficient"]
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-INV-LIS-014")
 def jvp_vjp_operator(
     jvp: Callable[[Vector], Sequence[float]],
     vjp: Callable[[Vector], Sequence[float]],
@@ -152,6 +155,7 @@ def jvp_vjp_operator(
     return CallbackOperator(shape, jvp, vjp, name="jvp/vjp Jacobian")
 
 
+@_equation("EQ-INV-LIS-014")
 def _total(counts: Sequence[OperatorCounts]) -> OperatorCounts:
     """Return the sum of operator counts.
 
@@ -252,6 +256,7 @@ class MatrixFreeLIS:
     prior_factor: LinearOperator
 
 
+@_equation("EQ-INV-LIS-014")
 def _hessian_operator(
     jacobians: Sequence[LinearOperator],
     weights: Sequence[float],
@@ -299,6 +304,8 @@ def _hessian_operator(
     return CallbackOperator((r, r), apply, apply, name="prior-preconditioned Hessian")
 
 
+@_equation("EQ-INV-LIS-015")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
 def _orthonormalize(columns: list[list[float]]) -> tuple[list[list[float]], bool]:
     """Return an orthonormal basis of the span of ``columns`` (twice-MGS).
 
@@ -331,6 +338,8 @@ def _orthonormalize(columns: list[list[float]]) -> tuple[list[list[float]], bool
     return basis, deficient
 
 
+@_equation("EQ-INV-LIS-015")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def _restarted_lanczos(
     operator: LinearOperator,
     size: int,
@@ -414,6 +423,7 @@ def _restarted_lanczos(
             return found, False, True
 
 
+@_equation("EQ-INV-LIS-015")
 def _project_out(
     vector: Sequence[float], basis: Sequence[Sequence[float]]
 ) -> list[float]:
@@ -438,6 +448,8 @@ def _project_out(
     return v
 
 
+@_equation("EQ-INV-LIS-015")
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
 def _randomized_ritz(
     operator: LinearOperator,
     size: int,
@@ -500,6 +512,7 @@ def _randomized_ritz(
     return ritz, deficient
 
 
+@_equation("EQ-INV-LIS-015")
 def _rayleigh_pairs(
     operator: LinearOperator, vectors: Sequence[Sequence[float]]
 ) -> tuple[list[float], list[list[float]], list[float]]:
@@ -533,6 +546,13 @@ def _rayleigh_pairs(
     )
 
 
+@_equation("EQ-INV-LIS-014")
+@_equation("EQ-INV-LIS-015")
+@_source(
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+)
+@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source("REF-LANCZOS-1950", where=None, relation="background")
 def matrix_free_lis(
     jacobians: Sequence[object],
     *,
@@ -711,6 +731,17 @@ def matrix_free_lis(
     )
 
 
+@_equation("EQ-INV-LIS-016")
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 6.4.3, Algorithm 6.4.3",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives principal angles using singular values of the cross product of "
+        "orthonormal subspace bases."
+    ),
+)
 def subspace_angles(
     basis_a: Sequence[Sequence[float]], basis_b: Sequence[Sequence[float]]
 ) -> Vector:
@@ -811,6 +842,7 @@ class MatrixFreeResolution:
 
     """
 
+    @_equation("EQ-INV-LIS-017")
     def __init__(
         self,
         forward: object,
@@ -851,6 +883,7 @@ class MatrixFreeResolution:
         self.precision = self._precision_operator()
 
     @property
+    @_equation("EQ-INV-LIS-017")
     def dimension(self) -> int:
         """Return ``n``, the coefficient dimension.
 
@@ -861,6 +894,7 @@ class MatrixFreeResolution:
         return self._g.shape[1]
 
     @property
+    @_equation("EQ-INV-LIS-017")
     def whitened_dimension(self) -> int:
         """Return ``r``, the number of columns of the prior factor.
 
@@ -871,6 +905,7 @@ class MatrixFreeResolution:
         return self._p.shape[1]
 
     @property
+    @_equation("EQ-INV-LIS-017")
     def forward_counts(self) -> OperatorCounts:
         """Return the applications of ``G`` so far.
 
@@ -881,6 +916,7 @@ class MatrixFreeResolution:
         return self._g.counts
 
     @property
+    @_equation("EQ-INV-LIS-017")
     def factor_counts(self) -> OperatorCounts:
         """Return the applications of ``P`` so far.
 
@@ -890,6 +926,7 @@ class MatrixFreeResolution:
         """
         return self._p.counts
 
+    @_equation("EQ-INV-LIS-014")
     def _gram(self, point: Vector) -> Vector:
         """Return ``G' Gamma^-1 G point``.
 
@@ -905,6 +942,7 @@ class MatrixFreeResolution:
         """
         return self._g.rmatvec(self._noise.solve(self._g.matvec(point)))
 
+    @_equation("EQ-INV-LIS-017")
     def _precision_operator(self) -> LinearOperator:
         """Return ``I + H`` on the whitened space.
 
@@ -929,6 +967,8 @@ class MatrixFreeResolution:
 
         return CallbackOperator((r, r), apply, apply, name="whitened precision")
 
+    @_equation("EQ-INV-LIS-017")
+    @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
     def solve_precision(self, rhs: Sequence[float]) -> Vector:
         """Solve ``(I + H) z = rhs`` by CG and record the outcome.
 
@@ -962,6 +1002,7 @@ class MatrixFreeResolution:
         )
         return result.solution
 
+    @_equation("EQ-INV-LIS-017")
     def apply(self, vector: Sequence[float]) -> Vector:
         """Return ``R x``: how the estimate responds to a true coefficient ``x``.
 
@@ -984,6 +1025,7 @@ class MatrixFreeResolution:
         z = self.solve_precision(self._p.rmatvec(self._gram(x)))
         return self._p.matvec(z)
 
+    @_equation("EQ-INV-LIS-017")
     def apply_transpose(self, vector: Sequence[float]) -> Vector:
         """Return ``R' l = G' Gamma^-1 G P (I + H)^-1 P' l``.
 
@@ -1006,6 +1048,7 @@ class MatrixFreeResolution:
         z = self.solve_precision(self._p.rmatvec(ell))
         return self._gram(self._p.matvec(z))
 
+    @_equation("EQ-INV-LIS-017")
     def as_operator(self) -> LinearOperator:
         """Return ``R`` as an ``n x n`` operator (each action runs a CG solve).
 
@@ -1021,6 +1064,7 @@ class MatrixFreeResolution:
             (n, n), self.apply, self.apply_transpose, name="resolution operator"
         )
 
+    @_equation("EQ-INV-LIS-019")
     def whitened_trace_operator(self) -> LinearOperator:
         """Return the symmetric operator ``(I + H)^-1 H`` on the whitened space.
 
@@ -1129,6 +1173,7 @@ class ResolutionProbe:
     seconds: float
 
 
+@_equation("EQ-INV-LIS-017")
 def _indices(values: Sequence[int], size: int, name: str) -> tuple[int, ...]:
     """Validate a sequence of coefficient indices.
 
@@ -1158,6 +1203,11 @@ def _indices(values: Sequence[int], size: int, name: str) -> tuple[int, ...]:
     return tuple(out)
 
 
+@_equation("EQ-INV-LIS-017")
+@_equation("EQ-INV-LIS-018")
+@_equation("EQ-INV-LIS-019")
+@_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_source("REF-TARANTOLA-2005", where=None, relation="background")
 def probe_resolution(
     forward: object,
     *,

@@ -59,6 +59,8 @@ from dataclasses import dataclass, replace
 from fractions import Fraction
 from operator import mul
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector, cholesky, solve_spd
 from uncertis.stats.distributions import Normal, StudentT
@@ -104,6 +106,12 @@ _PERIOD_GRID = 24
 _METHODS = ("gp_abs_z", "gp_cusum", "baseline_abs_z", "baseline_cusum")
 
 
+@_source(
+    "REF-GOLUB-VANLOAN-2013",
+    where="Section 1.1.5, Algorithm 1.1.1",
+    review="locator_checked",
+    relation="background",
+)
 def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     """Return the inner product of two equal-length sequences.
 
@@ -114,6 +122,8 @@ def _dot(left: Sequence[float], right: Sequence[float]) -> float:
     return float(sum(map(mul, left, right)))
 
 
+@_equation("EQ-SUR-GPANOM-007")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _forward(rows: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[float]:
     """Solve ``L w = b`` for a ragged lower-triangular factor.
 
@@ -130,6 +140,8 @@ def _forward(rows: Sequence[Sequence[float]], rhs: Sequence[float]) -> list[floa
     return out
 
 
+@_equation("EQ-SUR-GPANOM-007")
+@_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
 def _chol_update(rows: list[list[float]], x: list[float]) -> None:
     """Replace ``L`` by the factor of ``L L' + x x'`` in place.
 
@@ -153,6 +165,11 @@ def _chol_update(rows: list[list[float]], x: list[float]) -> None:
             rows[i][k] = updated
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_series(
     times: Sequence[float], values: Sequence[float], *, minimum: int = 1
 ) -> tuple[Vector, Vector]:
@@ -176,6 +193,11 @@ def _check_series(
     return t, y
 
 
+@_source(
+    "REF-UNCERTIS-VALIDATION",
+    where="docs/references.md#ref-uncertis-validation",
+    relation="background",
+)
 def _check_alpha(alpha: float) -> float:
     """Return ``alpha`` after checking ``0 < alpha < 1``.
 
@@ -235,6 +257,11 @@ class ChannelSpec:
     noise: str = "gaussian"
     noise_df: float = 3.0
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __post_init__(self) -> None:
         """Validate the specification.
 
@@ -282,6 +309,19 @@ class SyntheticChannel:
     spec: ChannelSpec
 
 
+@_equation("EQ-SUR-GPANOM-008")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Chapter 4",
+    review="pending",
+    relation="background",
+    note=(
+        "The covariance chapter does not establish this synthetic"
+        " telemetry model, its signal and anomaly patterns, or its orbital"
+        " scenario."
+    ),
+)
+@_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
 def simulate_telemetry(
     count: int,
     spec: ChannelSpec | None = None,
@@ -363,6 +403,7 @@ def simulate_telemetry(
     return SyntheticChannel(times, values, signal, chan)
 
 
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
 def contaminate_values(
     values: Sequence[float],
     fraction: float,
@@ -407,6 +448,18 @@ def contaminate_values(
 # ---------------------------------------------------------------------------
 
 
+@_equation("EQ-SUR-GPANOM-001")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2.4; Section 5.4.3, pp. 118-120",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the addition of covariance terms and an example combining "
+        "periodic, trend and noise components. Orbital parameter choices are "
+        "local."
+    ),
+)
 def orbital_kernel(
     period: float,
     *,
@@ -495,6 +548,7 @@ class NominalModel:
     stop_reason: str
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
 def _replace_period(kernel: Kernel, period: float) -> Kernel:
     """Return the orbital kernel with its periodic period replaced.
 
@@ -509,6 +563,7 @@ def _replace_period(kernel: Kernel, period: float) -> Kernel:
     return SumKernel(SumKernel(core.left, swapped), WhiteKernel(white))
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
 def _log_bound(value: float) -> float:
     """Return ``log(value)`` clipped into the optimizer box ``|theta| < 15``.
 
@@ -519,6 +574,7 @@ def _log_bound(value: float) -> float:
     return min(max(math.log(value), -14.9), 14.9)
 
 
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
 def _split_fitted(kernel: Kernel) -> tuple[Kernel, float, float]:
     """Return ``(trend + periodic, white variance, period)`` of a fitted kernel.
 
@@ -539,6 +595,20 @@ def _split_fitted(kernel: Kernel) -> tuple[Kernel, float, float]:
     raise RuntimeError("unexpected kernel layout")  # pragma: no cover
 
 
+@_equation("EQ-SUR-GPANOM-001")
+@_equation("EQ-SUR-GPANOM-006")
+@_source("REF-DEMPSTER-LAIRD-RUBIN-1977", where=None, relation="background")
+@_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.1, Eqs. (5.8)-(5.9); Section 5.4.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Gives the training objective and an example of a composite periodic "
+        "covariance. The orbital channel model is an application choice."
+    ),
+)
 def fit_nominal_model(
     times: Sequence[float],
     values: Sequence[float],
@@ -804,6 +874,11 @@ class SlidingWindowGP:
 
     """
 
+    @_source(
+        "REF-UNCERTIS-VALIDATION",
+        where="docs/references.md#ref-uncertis-validation",
+        relation="background",
+    )
     def __init__(self, kernel: Kernel, output_mean: float, window: int) -> None:
         """Create an empty window.
 
@@ -828,6 +903,7 @@ class SlidingWindowGP:
         self._pending: tuple[float, list[float]] | None = None
 
     @property
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def size(self) -> int:
         """Return the number of samples currently in the window.
 
@@ -838,6 +914,7 @@ class SlidingWindowGP:
         return len(self._times)
 
     @property
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def times(self) -> Vector:
         """Return the window times.
 
@@ -848,6 +925,7 @@ class SlidingWindowGP:
         return tuple(self._times)
 
     @property
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def values(self) -> Vector:
         """Return the window observations.
 
@@ -857,6 +935,13 @@ class SlidingWindowGP:
         """
         return tuple(self._values)
 
+    @_equation("EQ-SUR-GPANOM-001")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eqs. (2.22)–(2.24)",
+        review="locator_checked",
+        relation="background",
+    )
     def _cross(self, t: float) -> list[float]:
         """Return ``k(t, t_i)`` over the window.
 
@@ -866,6 +951,12 @@ class SlidingWindowGP:
         """
         return [self._kernel.evaluate((t,), (s,)) for s in self._times]
 
+    @_equation("EQ-SUR-GPANOM-001")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Algorithm 2.1",
+        relation="background",
+    )
     def predict(self, t: float) -> tuple[float, float]:
         """Return the predictive mean and latent variance at time ``t``.
 
@@ -901,6 +992,14 @@ class SlidingWindowGP:
         z = _forward(self._rows, [y - self._mean for y in self._values])
         return self._mean + _dot(v, z), max(prior - _dot(v, v), 0.0)
 
+    @_equation("EQ-SUR-GPANOM-007")
+    @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Algorithm 2.1 (GP regression factorization)",
+        review="locator_checked",
+        relation="background",
+    )
     def update(self, t: float, y: float, noise_variance: float) -> None:
         """Append the sample ``(t, y)``, dropping the oldest if the window is full.
 
@@ -950,6 +1049,17 @@ class SlidingWindowGP:
         self._noise = [*noise, noise_variance]
 
 
+@_equation("EQ-SUR-GPANOM-001")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.25)-(2.26), Algorithm 2.1",
+    review="equation_read",
+    relation="background",
+    note=(
+        "Gives the batch GP latent prediction formula used on the selected "
+        "window."
+    ),
+)
 def batch_window_predict(
     kernel: Kernel,
     output_mean: float,
@@ -1042,6 +1152,8 @@ class ScoreSeries:
     nu: float
 
     @property
+    @_equation("EQ-SUR-GPANOM-001")
+    @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
     def abs_z(self) -> Vector:
         """Return ``|z_t|``.
 
@@ -1052,6 +1164,14 @@ class ScoreSeries:
         return tuple(abs(v) for v in self.z)
 
 
+@_equation("EQ-SUR-GPANOM-002")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4.2, Eq. (5.10)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def _nlpd(z: float, variance: float, nu: float) -> float:
     """Return the negative log predictive density at standardized residual ``z``.
 
@@ -1073,6 +1193,20 @@ def _nlpd(z: float, variance: float, nu: float) -> float:
     )
 
 
+@_equation("EQ-SUR-GPANOM-001")
+@_equation("EQ-SUR-GPANOM-002")
+@_equation("EQ-SUR-GPANOM-007")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eqs. (2.25)-(2.26)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Supports the one-step predictive GP moments. The selected window and "
+        "standardized anomaly score are local."
+    ),
+)
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def sliding_window_scores(
     model: NominalModel,
     times: Sequence[float],
@@ -1156,6 +1290,8 @@ def sliding_window_scores(
     )
 
 
+@_equation("EQ-SUR-GPANOM-008")
+@_source("REF-PAGE-1954", where=None, relation="background")
 def rolling_zscore(
     values: Sequence[float],
     window: int,
@@ -1231,6 +1367,8 @@ class CusumResult:
     alarms: tuple[int, ...]
 
 
+@_equation("EQ-SUR-GPANOM-003")
+@_source("REF-PAGE-1954", where=None, relation="background")
 def cusum(z: Sequence[float], *, k: float = 0.5, h: float | None = None) -> CusumResult:
     """Return the two-sided CUSUM of standardized residuals.
 
@@ -1276,6 +1414,18 @@ def cusum(z: Sequence[float], *, k: float = 0.5, h: float | None = None) -> Cusu
     return CusumResult(tuple(stat), tuple(alarms))
 
 
+@_equation("EQ-SUR-GPANOM-003")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. No original "
+        "passage was verified for the empirical threshold search with a fixed "
+        "retrospective alarm budget."
+    ),
+)
 def calibrate_cusum_threshold(
     z: Sequence[float], alarm_rate: float, *, k: float = 0.5
 ) -> float:
@@ -1320,6 +1470,8 @@ def calibrate_cusum_threshold(
     return high
 
 
+@_equation("EQ-SUR-GPANOM-005")
+@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
 def gaussian_threshold(alpha: float) -> float:
     """Return the two-sided Gaussian threshold for ``|z|`` at rate ``alpha``.
 
@@ -1345,6 +1497,8 @@ def gaussian_threshold(alpha: float) -> float:
     return Normal().quantile(1.0 - 0.5 * _check_alpha(alpha))
 
 
+@_equation("EQ-SUR-GPANOM-005")
+@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
 def student_t_threshold(alpha: float, nu: float) -> float:
     """Return the two-sided Student-t threshold for ``|z|`` at rate ``alpha``.
 
@@ -1374,6 +1528,14 @@ def student_t_threshold(alpha: float, nu: float) -> float:
     return StudentT(nu).quantile(1.0 - 0.5 * _check_alpha(alpha))
 
 
+@_equation("EQ-SUR-GPANOM-004")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="Section 2.2, Algorithm 2 (order-statistic step)",
+    review="locator_checked",
+    relation="background",
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def conformal_threshold(scores: Sequence[float], alpha: float) -> float:
     """Return the split-conformal threshold of a nonconformity score.
 
@@ -1414,6 +1576,8 @@ def conformal_threshold(scores: Sequence[float], alpha: float) -> float:
     return s[rank - 1]
 
 
+@_equation("EQ-SUR-GPANOM-004")
+@_source("REF-LEI-ETAL-2018", where=None, relation="background")
 def false_alarm_rate(statistic: Sequence[float], threshold: float) -> float:
     """Return the share of samples with ``statistic > threshold``.
 
@@ -1471,6 +1635,18 @@ class FaultedSeries:
     affected: tuple[bool, ...]
 
 
+@_equation("EQ-SUR-GPANOM-008")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. There is no "
+        "verified match for the package's simulated step, drift and noise fault "
+        "families."
+    ),
+)
 def inject_fault(
     values: Sequence[float],
     kind: str,
@@ -1598,6 +1774,7 @@ class DetectionStudy:
     alpha: float
     thresholds: dict[str, float]
 
+    @_equation("EQ-SUR-GPANOM-008")
     def get(self, fault: str, size: float, method: str) -> OperatingPoint:
         """Return the row for ``(fault, size, method)``.
 
@@ -1622,6 +1799,7 @@ class DetectionStudy:
         raise KeyError((fault, size, method))
 
 
+@_equation("EQ-SUR-GPANOM-008")
 def _first_in(indices: Sequence[int], start: int, stop: int) -> int | None:
     """Return the first index in ``[start, stop)`` or ``None``.
 
@@ -1632,6 +1810,22 @@ def _first_in(indices: Sequence[int], start: int, stop: int) -> int | None:
     return next((i for i in indices if start <= i < stop), None)
 
 
+@_equation("EQ-SUR-GPANOM-003")
+@_equation("EQ-SUR-GPANOM-004")
+@_equation("EQ-SUR-GPANOM-008")
+@_source("REF-LEI-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-PAGE-1954",
+    where=None,
+    review="pending",
+    relation="background",
+    note=(
+        "Oxford's full text and the JSTOR scan were inaccessible. The original "
+        "source location for the CUSUM component of the comparison could not be "
+        "confirmed."
+    ),
+)
+@_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def detection_study(
     model: NominalModel,
     spec: ChannelSpec,

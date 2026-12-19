@@ -23,6 +23,8 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable
 
+from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
 from uncertis.numerics.linalg import as_vector, cholesky, cholesky_solve, solve_lower
@@ -36,6 +38,7 @@ _SQRT_TWO = math.sqrt(2.0)
 _LOG_MAX = 709.0
 
 
+@_source("REF-COVER-THOMAS-2006", where="Section 2.1", relation="background")
 def _pair(
     p: Iterable[object], q: Iterable[object]
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -62,6 +65,8 @@ def _pair(
     return first, second
 
 
+@_equation("EQ-DIV-TV-001")
+@_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
 def total_variation_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``TV(p, q) = sum_i |p_i - q_i| / 2 = max_A |P(A) - Q(A)|``.
 
@@ -88,6 +93,8 @@ def total_variation_distance(p: Iterable[object], q: Iterable[object]) -> float:
     )
 
 
+@_equation("EQ-DIV-HELL-001")
+@_source("REF-KAILATH-1967", where=None, relation="background")
 def bhattacharyya_coefficient(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``BC(p, q) = sum_i sqrt(p_i q_i)`` in ``[0, 1]``.
 
@@ -114,6 +121,8 @@ def bhattacharyya_coefficient(p: Iterable[object], q: Iterable[object]) -> float
     )
 
 
+@_equation("EQ-DIV-HELL-001")
+@_source("REF-KAILATH-1967", where=None, relation="background")
 def bhattacharyya_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``D_B(p, q) = -log BC(p, q)`` (``inf`` for disjoint supports).
 
@@ -138,6 +147,8 @@ def bhattacharyya_distance(p: Iterable[object], q: Iterable[object]) -> float:
     return math.inf if coefficient == 0.0 else max(0.0, -math.log(coefficient))
 
 
+@_equation("EQ-DIV-HELL-001")
+@_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
 def hellinger_distance(p: Iterable[object], q: Iterable[object]) -> float:
     """Return ``H(p, q) = sqrt(sum_i (sqrt p_i - sqrt q_i)^2 / 2)`` in ``[0, 1]``.
 
@@ -165,6 +176,7 @@ def hellinger_distance(p: Iterable[object], q: Iterable[object]) -> float:
     return math.sqrt(min(1.0, squared))
 
 
+@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
 def _order(alpha: float, *, allow_infinity: bool) -> float:
     """Validate a divergence order.
 
@@ -193,6 +205,9 @@ def _order(alpha: float, *, allow_infinity: bool) -> float:
     return value
 
 
+@_equation("EQ-DIV-RENYI-001")
+@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where=None, relation="background")
+@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
 def _log_power_sum(
     first: tuple[float, ...], second: tuple[float, ...], alpha: float
 ) -> float:
@@ -241,6 +256,8 @@ def _log_power_sum(
     return top + math.log(math.fsum(math.exp(t - top) for t in terms))
 
 
+@_equation("EQ-DIV-RENYI-001")
+@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
 def renyi_divergence(
     p: Iterable[object],
     q: Iterable[object],
@@ -298,6 +315,8 @@ def renyi_divergence(
     return max(0.0, log_affinity / (order - 1.0)) * factor
 
 
+@_equation("EQ-DIV-ALPHA-001")
+@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
 def alpha_divergence(p: Iterable[object], q: Iterable[object], alpha: float) -> float:
     """Return the alpha-divergence ``D_A^(alpha)(p || q)`` for PMFs.
 
@@ -337,6 +356,7 @@ def alpha_divergence(p: Iterable[object], q: Iterable[object], alpha: float) -> 
     return max(0.0, math.expm1(log_affinity) / (order * (order - 1.0)))
 
 
+@_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 def _gaussian_inputs(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -375,6 +395,9 @@ def _gaussian_inputs(
     return m0, s0, m1, s1
 
 
+@_equation("EQ-DIV-GAUSS-001")
+@_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
+@_source("REF-KAILATH-1967", where=None, relation="background")
 def _gaussian_log_affinity(
     m0: tuple[float, ...],
     s0: tuple[tuple[float, ...], ...],
@@ -427,6 +450,9 @@ def _gaussian_log_affinity(
     return -0.5 * alpha * (1.0 - alpha) * mahalanobis - 0.5 * log_det
 
 
+@_equation("EQ-DIV-GAUSS-001")
+@_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
+@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
 def renyi_divergence_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -478,6 +504,10 @@ def renyi_divergence_gaussian(
     return max(0.0, log_affinity / (order - 1.0)) * factor
 
 
+@_equation("EQ-DIV-ALPHA-001")
+@_equation("EQ-DIV-GAUSS-001")
+@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
 def alpha_divergence_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -524,6 +554,8 @@ def alpha_divergence_gaussian(
     return max(0.0, math.expm1(log_affinity) / (order * (order - 1.0)))
 
 
+@_equation("EQ-DIV-GAUSS-001")
+@_source("REF-KAILATH-1967", where=None, relation="background")
 def bhattacharyya_distance_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -558,6 +590,9 @@ def bhattacharyya_distance_gaussian(
     return max(0.0, -_gaussian_log_affinity(m0, s0, m1, s1, 0.5))
 
 
+@_equation("EQ-DIV-GAUSS-001")
+@_source("REF-KAILATH-1967", where=None, relation="background")
+@_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
 def hellinger_distance_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -589,6 +624,7 @@ def hellinger_distance_gaussian(
     return math.sqrt(max(0.0, -math.expm1(-distance)))
 
 
+@_source("REF-NIST-DLMF", where="Section 7.2", relation="background")
 def _phi(x: float) -> float:
     """Return the standard normal CDF ``erfc(-x/sqrt 2)/2``.
 
@@ -605,6 +641,8 @@ def _phi(x: float) -> float:
     return 0.5 * math.erfc(-x / _SQRT_TWO)
 
 
+@_equation("EQ-DIV-GAUSS-002")
+@_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
 def total_variation_normal(
     mu0: float, sigma0: float, mu1: float, sigma1: float
 ) -> float:
@@ -656,6 +694,8 @@ def total_variation_normal(
     return min(1.0, abs(mass0 - mass1))
 
 
+@_equation("EQ-DIV-GAUSS-002")
+@_source("REF-TSYBAKOV-2009", where="Chapter 2", relation="background")
 def total_variation_gaussian_shared_covariance(
     mean0: Iterable[object],
     mean1: Iterable[object],
