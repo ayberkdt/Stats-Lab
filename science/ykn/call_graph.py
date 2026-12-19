@@ -8,8 +8,26 @@ from dataclasses import dataclass, field
 from importlib.util import resolve_name
 
 if __package__:
+    from .call_protocols import (
+        BUILTIN_ITERABLES,
+        BUILTINS,
+        SUBSCRIPT,
+        UNARY,
+        ProtocolSite,
+        binary_sites,
+        comparison_sites,
+    )
     from .call_types import ReceiverTypes, Value
 else:
+    from call_protocols import (
+        BUILTIN_ITERABLES,
+        BUILTINS,
+        SUBSCRIPT,
+        UNARY,
+        ProtocolSite,
+        binary_sites,
+        comparison_sites,
+    )
     from call_types import ReceiverTypes, Value
 
 Definition = ast.FunctionDef | ast.AsyncFunctionDef
@@ -78,6 +96,7 @@ class _Collect(ast.NodeVisitor):
         self.scope = _Scope(module)
         self.package = package
         self.receiver_class: str | None = None
+        self.guards: dict[tuple[Location | None, str], tuple[_Scope, ast.expr]] = {}
         graph.namespaces[module] = self.scope
         graph.modules.add(module)
 
@@ -99,6 +118,43 @@ class _Collect(ast.NodeVisitor):
     def visit_Name(self, node: ast.Name) -> None:
         if isinstance(node.ctx, (ast.Store, ast.Del)):
             self.scope.bind(node.id)
+        elif isinstance(node.ctx, ast.Load) and (
+            guard := self.guards.get((self.scope.owner, node.id))
+        ):
+            self.graph.types.guards[node] = guard
+
+    def visit_If(self, node: ast.If) -> None:
+        self.visit(node.test)
+        guard = node.test
+        inverted = isinstance(guard, ast.UnaryOp) and isinstance(guard.op, ast.Not)
+        if inverted:
+            guard = guard.operand
+        if (
+            isinstance(guard, ast.Call)
+            and isinstance(guard.func, ast.Name)
+            and guard.func.id == "isinstance"
+            and len(guard.args) == 2
+            and not guard.keywords
+            and isinstance(guard.args[0], ast.Name)
+            and dotted_name(guard.args[1])
+        ):
+            guarded_branch, other_branch = (
+                (node.orelse, node.body) if inverted else (node.body, node.orelse)
+            )
+            key = self.scope.owner, guard.args[0].id
+            previous = self.guards.get(key)
+            self.guards[key] = self.scope, guard.args[1]
+            for statement in guarded_branch:
+                self.visit(statement)
+            if previous is None:
+                del self.guards[key]
+            else:
+                self.guards[key] = previous
+            for statement in other_branch:
+                self.visit(statement)
+        else:
+            for statement in [*node.body, *node.orelse]:
+                self.visit(statement)
 
     def _assignment(
         self,
@@ -282,7 +338,18 @@ class _Collect(ast.NodeVisitor):
         self, node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
     ) -> None:
         outer = self.scope
-        self.visit(node.generators[0].iter)
+        first = node.generators[0]
+        self.visit(first.iter)
+        self._protocols(
+            [
+                ProtocolSite(
+                    first.iter,
+                    ("__aiter__",) if first.is_async else ("__iter__",),
+                    first.iter.lineno,
+                    "iteration",
+                )
+            ]
+        )
         self.scope = _Scope(
             outer.prefix,
             outer,
@@ -295,7 +362,21 @@ class _Collect(ast.NodeVisitor):
         for index, part in enumerate(node.generators):
             if index:
                 self.visit(part.iter)
-            self._assign_target(part.target, Value(part.iter, iterated=True), None)
+                self._protocols(
+                    [
+                        ProtocolSite(
+                            part.iter,
+                            ("__aiter__",) if part.is_async else ("__iter__",),
+                            part.iter.lineno,
+                            "iteration",
+                        )
+                    ]
+                )
+            self._assign_target(
+                part.target,
+                None if part.is_async else Value(part.iter, iterated=True),
+                None,
+            )
             for condition in part.ifs:
                 self.visit(condition)
         if isinstance(node, ast.DictComp):
@@ -311,7 +392,12 @@ class _Collect(ast.NodeVisitor):
 
     def visit_For(self, node: ast.For | ast.AsyncFor) -> None:
         self.visit(node.iter)
-        self._assign_target(node.target, Value(node.iter, iterated=True), None)
+        asynchronous = isinstance(node, ast.AsyncFor)
+        methods = ("__aiter__",) if asynchronous else ("__iter__",)
+        self._protocols([ProtocolSite(node.iter, methods, node.lineno, "iteration")])
+        self._assign_target(
+            node.target, None if asynchronous else Value(node.iter, iterated=True), None
+        )
         for statement in [*node.body, *node.orelse]:
             self.visit(statement)
 
@@ -320,6 +406,31 @@ class _Collect(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         if self.scope.owner is not None:
             self.graph.call_sites[self.scope.owner].append((self.scope, node))
+        self.generic_visit(node)
+
+    def _protocols(self, sites: list[ProtocolSite] | tuple[ProtocolSite, ...]) -> None:
+        if self.scope.owner is not None:
+            self.graph.protocol_sites[self.scope.owner].extend(
+                (self.scope, site) for site in sites
+            )
+
+    def visit_Subscript(self, node: ast.Subscript) -> None:
+        method = SUBSCRIPT.get(type(node.ctx))
+        if method:
+            self._protocols(
+                [ProtocolSite(node.value, (method,), node.lineno, "subscript")]
+            )
+        self.generic_visit(node)
+
+    def visit_UnaryOp(self, node: ast.UnaryOp) -> None:
+        if methods := UNARY.get(type(node.op)):
+            self._protocols(
+                [ProtocolSite(node.operand, methods, node.lineno, "operator")]
+            )
+        self.generic_visit(node)
+
+    def visit_Compare(self, node: ast.Compare) -> None:
+        self._protocols(comparison_sites(node))
         self.generic_visit(node)
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
@@ -334,6 +445,7 @@ class _Collect(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        self._protocols(binary_sites(node))
         if self.scope.owner is not None and isinstance(node.target, ast.Attribute):
             self.graph.attribute_sites[self.scope.owner].append(
                 (self.scope, node.target, "getter")
@@ -346,9 +458,12 @@ class _Collect(ast.NodeVisitor):
             value, (ast.Call, ast.Attribute)
         ):
             self.graph.returned_calls.add(value)
+        elif self.scope.owner is not None and isinstance(value, ast.Name):
+            self.graph.returned_names.append((self.scope, value))
         self.generic_visit(node)
 
     def visit_BinOp(self, node: ast.BinOp) -> None:
+        self._protocols(binary_sites(node))
         if self.scope.owner is not None and isinstance(
             node.op, (ast.Add, ast.Sub, ast.Mult, ast.MatMult, ast.Div, ast.Pow)
         ):
@@ -368,7 +483,11 @@ class CallGraph:
         self.attribute_sites: dict[
             Location, list[tuple[_Scope, ast.Attribute, str]]
         ] = defaultdict(list)
+        self.protocol_sites: dict[Location, list[tuple[_Scope, ProtocolSite]]] = (
+            defaultdict(list)
+        )
         self.returned_calls: set[ast.Call | ast.Attribute] = set()
+        self.returned_names: list[tuple[_Scope, ast.Name]] = []
         self.delegated_returns: set[tuple[Location, Location]] = set()
         self.docstrings: dict[Location, str] = {}
         self.bodies: dict[Location, list[ast.stmt]] = {}
@@ -553,6 +672,7 @@ class CallGraph:
         self, definitions: dict[str, list[dict]]
     ) -> tuple[dict[Location, dict[Location, set[int]]], dict[Location, int]]:
         """Return resolved targets and the number of other call sites per definition."""
+        self._trace_return_aliases()
         executable: dict[str, Location] = {}
         for symbol, records in definitions.items():
             bodies = [record for record in records if record["role"] == "definition"]
@@ -636,7 +756,97 @@ class CallGraph:
                     (origin, site, parameter) for origin, site in origins
                 )
         self._property_edges(definitions, outgoing)
+        self._protocol_edges(executable, outgoing)
         return outgoing, unresolved
+
+    def _trace_return_aliases(self) -> None:
+        for scope, name in self.returned_names:
+            node: ast.expr = name
+            visited = set()
+            while isinstance(node, ast.Name) and node.id not in visited:
+                binding, _ = scope.lookup(node.id)
+                values = binding.values.get(node.id, ())
+                if (
+                    binding.owner != scope.owner
+                    or len(values) != 1
+                    or node.id in binding.unknown_values
+                ):
+                    break
+                value = values[0]
+                if value.annotation or value.element is not None or value.iterated:
+                    break
+                visited.add(node.id)
+                node = value.node
+            if isinstance(node, (ast.Call, ast.Attribute)):
+                self.returned_calls.add(node)
+
+    def _protocol_edges(
+        self,
+        executable: dict[str, Location],
+        outgoing: dict[Location, dict[Location, set[int]]],
+    ) -> None:
+        # The built-in forms are ordinary AST calls. Check name shadowing only
+        # after all of each function's lexical bindings have been collected.
+        for caller, calls in self.call_sites.items():
+            for scope, call in calls:
+                if not isinstance(call.func, ast.Name) or not call.args:
+                    continue
+                name = call.func.id
+                binding, imported = scope.lookup(name)
+                if isinstance(imported, str) and imported.startswith("builtins."):
+                    name = imported.split(".", 1)[1]
+                elif name in binding.bindings:
+                    continue
+                methods = BUILTINS.get(name, ())
+                if name in BUILTIN_ITERABLES and len(call.args) == 1:
+                    methods = ("__iter__",)
+                if (
+                    methods
+                    and not isinstance(call.args[0], ast.Starred)
+                    and (
+                        len(call.args) == 1
+                        or name in {"next", "round"}
+                        and len(call.args) == 2
+                    )
+                ):
+                    self.protocol_sites[caller].append(
+                        (
+                            scope,
+                            ProtocolSite(
+                                call.args[0], methods, call.lineno, "builtin_protocol"
+                            ),
+                        )
+                    )
+        for caller, sites in self.protocol_sites.items():
+            for scope, site in sites:
+                receiver = self.types.type_of(scope, Value(site.receiver))
+                if not isinstance(receiver, str) or receiver not in self.namespaces:
+                    continue
+                if (
+                    site.left_operand is not None
+                    and self.types.type_of(scope, Value(site.left_operand)) == receiver
+                ):
+                    continue
+                for method in site.methods:
+                    symbol = self.canonical(f"{receiver}.{method}")
+                    if symbol not in executable:
+                        continue
+                    callee = executable[symbol]
+                    body = self.bodies[callee]
+                    if not any(
+                        not isinstance(statement, ast.Pass | ast.Raise)
+                        and not (
+                            isinstance(statement, ast.Expr)
+                            and isinstance(statement.value, ast.Constant)
+                        )
+                        for statement in body
+                    ):
+                        break
+                    outgoing.setdefault(caller, {}).setdefault(callee, set()).add(
+                        site.line
+                    )
+                    self.call_resolution[caller, callee][site.resolution].add(site.line)
+                    break
 
     def _property_edges(
         self,

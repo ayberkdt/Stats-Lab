@@ -57,6 +57,7 @@ class ReceiverTypes:
         self.returns: dict[str, list[tuple[_Scope, Value]]] = defaultdict(list)
         self.properties: set[str] = set()
         self.comprehensions: dict[ast.expr, _Scope] = {}
+        self.guards: dict[ast.Name, tuple[_Scope, ast.expr]] = {}
         self._cache: dict[tuple[int, Value], Type] = {}
         self._active: set[tuple[int, Value]] = set()
 
@@ -72,6 +73,12 @@ class ReceiverTypes:
                 else self._assigned(scope, value.node)
             )
             if value.iterated:
+                if (
+                    isinstance(kind, str)
+                    and kind in self.graph.namespaces
+                    and kind not in self.graph.modules
+                ):
+                    kind = self._member_return(kind, "__iter__")
                 kind = _item_type(kind)
             if value.element is not None:
                 kind = (
@@ -134,6 +141,15 @@ class ReceiverTypes:
     def _assigned(self, scope: _Scope, node: ast.expr) -> Type:
         if isinstance(node, ast.Name):
             binding_scope, target = scope.lookup(node.id)
+            if node in self.guards and node.id not in binding_scope.rebound:
+                origin, annotation = self.guards[node]
+                if (
+                    origin.lookup(node.id)[0] is binding_scope
+                    and "isinstance" not in origin.lookup("isinstance")[0].bindings
+                ):
+                    narrowed = self.type_of(origin, Value(annotation, annotation=True))
+                    if isinstance(narrowed, str):
+                        return narrowed
             if target is not None and target == binding_scope.receiver:
                 return None if binding_scope.class_receiver else binding_scope.receiver
             if node.id in binding_scope.unknown_values:
@@ -176,6 +192,12 @@ class ReceiverTypes:
                 and type(node.slice.value) is int
             ):
                 return source.item
+            if (
+                isinstance(source, str)
+                and source in self.graph.namespaces
+                and source not in self.graph.modules
+            ):
+                return self._member_return(source, "__getitem__")
         if isinstance(node, ast.Await):
             return self.type_of(scope, Value(node.value))
         if isinstance(node, ast.Call):
@@ -202,6 +224,10 @@ class ReceiverTypes:
         return _compatible(
             [self.type_of(scope, item) for scope, item in self.returns[target]]
         )
+
+    def _member_return(self, receiver: str, member: str) -> Type:
+        symbol = self.graph.canonical(f"{receiver}.{member}")
+        return self._return_type(symbol) if symbol in self.returns else None
 
     def _field_type(self, receiver: str, name: str) -> Type:
         visited = set()

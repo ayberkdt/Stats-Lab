@@ -75,7 +75,9 @@ roles inferred from the equation registry, operations in the function body,
 rendering and delegation. Each role includes its basis. A role inferred through
 a call can point to the next definition in the chain through `via`.
 When a function repeats its documented formula, `formula_lines` identifies the
-matching expressions.
+matching expressions. A registered implementation that returns the result of
+a formula in a helper can identify that helper's arithmetic lines and the
+delegating definition through `registry_delegate`.
 `classification: context_only` identifies overload signatures and docstrings
 that explicitly describe the equation as background. A link with an empty role
 list and no classification awaits review. The bibliographic review status is
@@ -89,12 +91,18 @@ call-site lines resolved by name, receiver type, literal `getattr`, callable
 alias, callable instance, property access or callback argument. Property edges
 identify the individual getter, setter or deleter. Receiver inference follows
 annotations and compatible assignments through fields, return values and
-iterable items.
+iterable items. It can also narrow a local receiver inside a matching
+`isinstance` branch.
 Callback edges follow forwarded arguments and captured parameters. They
 identify the binding parameter and the internal call sites that supplied or
 forwarded the callback. External calls and unresolved targets contribute to
 `other_call_sites`. The graph describes possible source paths. Runtime
 overrides and callbacks supplied at execution time can leave gaps.
+
+Implicit protocol edges cover arithmetic and comparisons, indexing, iteration,
+and built-ins such as `len` and `abs` when a concrete receiver type is known.
+Reflected operator edges identify candidates when Python can try the
+right-hand operand's method.
 
 ## Querying validity and research
 

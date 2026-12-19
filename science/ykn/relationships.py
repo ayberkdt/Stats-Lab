@@ -7,10 +7,10 @@ from collections import Counter, defaultdict, deque
 
 if __package__:
     from .call_graph import CallGraph, Location, dotted_name
-    from .equation_evidence import documented_formula_lines
+    from .equation_evidence import arithmetic_result_lines, documented_formula_lines
 else:
     from call_graph import CallGraph, Location, dotted_name
-    from equation_evidence import documented_formula_lines
+    from equation_evidence import arithmetic_result_lines, documented_formula_lines
 
 ROLES = frozenset({"computes", "uses", "displays"})
 RENDER_OPERATIONS = frozenset(
@@ -98,6 +98,52 @@ def _documented_operations(docstring: str) -> dict[str, set[str]]:
         for equation in EQ_ID.findall(match[2]):
             operations[equation].add(role)
     return operations
+
+
+def _returned_calculators(
+    linked: dict[Location, dict],
+    registry_symbols: set[str | None],
+    returned: dict[Location, set[Location]],
+    equation_counts: Counter,
+    context_only: set[Location],
+    graph: CallGraph,
+) -> None:
+    roots = deque(
+        (location, location)
+        for location in sorted(linked)
+        if location[0] in registry_symbols
+        and not any(role["role"] == "displays" for role in linked[location]["roles"])
+    )
+    visited = set()
+    while roots:
+        caller, root = roots.popleft()
+        if caller in visited:
+            continue
+        visited.add(caller)
+        candidates = returned.get(caller, set())
+        if len(candidates) != 1:
+            continue
+        callee = next(iter(candidates))
+        link = linked.get(callee)
+        if link is None or callee in context_only:
+            continue
+        if not link["roles"] and equation_counts[callee] == 1:
+            lines = arithmetic_result_lines(graph.bodies[callee])
+            if lines:
+                link["roles"].append(
+                    {
+                        "role": "computes",
+                        "basis": "registry_returned_calculation",
+                        "arithmetic_lines": lines,
+                        "registry_delegate": {
+                            "symbol": caller[0],
+                            "line": caller[1],
+                            "registered_symbol": root[0],
+                            "registered_line": root[1],
+                        },
+                    }
+                )
+        roots.append((callee, root))
 
 
 def relationship_index(
@@ -188,6 +234,10 @@ def relationship_index(
     equation_counts = Counter(
         location for linked in links.values() for location in linked
     )
+    returned: dict[Location, set[Location]] = defaultdict(set)
+    for caller, callee in graph.delegated_returns:
+        returned[caller].add(callee)
+    context_or_signature = context_only | overloads
 
     by_equation = {}
     for equation, linked in sorted(links.items()):
@@ -247,6 +297,14 @@ def relationship_index(
                     role["formula_lines"] = formula_lines
                 link["roles"].append(role)
 
+        _returned_calculators(
+            linked,
+            registry_symbols,
+            returned,
+            equation_counts,
+            context_or_signature,
+            graph,
+        )
         delegates = deque(
             location
             for location, link in sorted(linked.items())
