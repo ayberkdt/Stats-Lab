@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import re
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 
 if __package__:
     from .call_graph import CallGraph, Location, dotted_name
+    from .equation_evidence import documented_formula_lines
 else:
     from call_graph import CallGraph, Location, dotted_name
+    from equation_evidence import documented_formula_lines
 
 ROLES = frozenset({"computes", "uses", "displays"})
 RENDER_OPERATIONS = frozenset(
@@ -183,6 +185,9 @@ def relationship_index(
         location: _documented_operations(doc) for location, doc in documentation.items()
     }
     direct_computations = graph.arithmetic | numeric
+    equation_counts = Counter(
+        location for linked in links.values() for location in linked
+    )
 
     by_equation = {}
     for equation, linked in sorted(links.items()):
@@ -213,8 +218,16 @@ def relationship_index(
                 link["roles"].append({"role": "uses", "basis": "documented_operation"})
             elif location in direct_computations and not delegates_equation:
                 doc = documentation.get(location, "")
+                formula_lines = (
+                    documented_formula_lines(graph.bodies[location], doc)
+                    if equation_counts[location] == 1
+                    and set(EQ_ID.findall(doc)) == {equation}
+                    else ()
+                )
                 if "computes" in mentioned_roles:
                     basis = "documented_operation_and_arithmetic"
+                elif formula_lines:
+                    basis = "documented_formula_in_body"
                 elif symbol in registry_symbols:
                     basis = (
                         "registry_code_and_arithmetic"
@@ -229,7 +242,10 @@ def relationship_index(
                     basis = "registry_class_and_documented_computation"
                 else:
                     continue
-                link["roles"].append({"role": "computes", "basis": basis})
+                role = {"role": "computes", "basis": basis}
+                if basis == "documented_formula_in_body":
+                    role["formula_lines"] = formula_lines
+                link["roles"].append(role)
 
         delegates = deque(
             location
@@ -324,8 +340,17 @@ def relationship_index(
                 **(
                     {
                         "callback_arguments": [
-                            {"symbol": origin[0], "line": origin[1], "call_site": site}
-                            for origin, site in sorted(
+                            {
+                                "symbol": origin[0],
+                                "line": origin[1],
+                                "call_site": site,
+                                "parameter": {
+                                    "symbol": parameter[0][0],
+                                    "line": parameter[0][1],
+                                    "name": parameter[1],
+                                },
+                            }
+                            for origin, site, parameter in sorted(
                                 graph.callback_origins[caller, callee]
                             )
                         ]

@@ -22,7 +22,7 @@ OUTPUT = ROOT / ".science" / "uncertis-pilot"
 HEADING = re.compile(r"(?m)^### (EQ-[A-Z0-9-]+)\b.*$")
 SOURCE = re.compile(r"(?m)^- Source: ([^\n]*(?:\n  [^\n]+)*)")
 CODE = re.compile(r"(?m)^- Code: ([^\n]*(?:\n  [^\n]+)*)")
-CODE_SYMBOL = re.compile(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)`")
+CODE_SYMBOL = re.compile(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:\([^`\n]*\))?`")
 
 
 def _read(name: str) -> Any:

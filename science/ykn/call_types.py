@@ -135,7 +135,7 @@ class ReceiverTypes:
         if isinstance(node, ast.Name):
             binding_scope, target = scope.lookup(node.id)
             if target is not None and target == binding_scope.receiver:
-                return binding_scope.receiver
+                return None if binding_scope.class_receiver else binding_scope.receiver
             if node.id in binding_scope.unknown_values:
                 return None
             return _compatible(

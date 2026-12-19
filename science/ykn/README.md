@@ -74,6 +74,8 @@ The equation query finds definitions by canonical equation ID and includes their
 roles inferred from the equation registry, operations in the function body,
 rendering and delegation. Each role includes its basis. A role inferred through
 a call can point to the next definition in the chain through `via`.
+When a function repeats its documented formula, `formula_lines` identifies the
+matching expressions.
 `classification: context_only` identifies overload signatures and docstrings
 that explicitly describe the equation as background. A link with an empty role
 list and no classification awaits review. The bibliographic review status is
@@ -84,10 +86,13 @@ the caller, the callee and the call-site lines. The source scan follows named
 functions, imports and re-exports, statically identified receivers and
 unambiguous single-base inheritance. The `resolution` field identifies the
 call-site lines resolved by name, receiver type, literal `getattr`, callable
-alias or callback argument. Receiver inference follows annotations and
-compatible assignments through fields, return values and iterable items.
-Callback edges include the internal call sites that supplied the named
-callback. External calls and unresolved targets contribute to
+alias, callable instance, property access or callback argument. Property edges
+identify the individual getter, setter or deleter. Receiver inference follows
+annotations and compatible assignments through fields, return values and
+iterable items.
+Callback edges follow forwarded arguments and captured parameters. They
+identify the binding parameter and the internal call sites that supplied or
+forwarded the callback. External calls and unresolved targets contribute to
 `other_call_sites`. The graph describes possible source paths. Runtime
 overrides and callbacks supplied at execution time can leave gaps.
 

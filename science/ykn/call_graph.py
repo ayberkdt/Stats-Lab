@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from importlib.util import resolve_name
 
@@ -14,6 +14,7 @@ else:
 
 Definition = ast.FunctionDef | ast.AsyncFunctionDef
 Location = tuple[str, int]
+Parameter = tuple[Location, str]
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ class _Scope:
     owner: Location | None = None
     comprehension: bool = False
     receiver: str | None = None
+    class_receiver: bool = False
     bindings: dict[str, set[str | _Constructed | None]] = field(default_factory=dict)
     values: dict[str, list[Value]] = field(default_factory=dict)
     unknown_values: set[str] = field(default_factory=set)
@@ -215,14 +217,37 @@ class _Collect(ast.NodeVisitor):
         positional = [*arguments.posonlyargs, *arguments.args]
         decorators = {dotted_name(item) for item in node.decorator_list}
         self.graph.docstrings[location] = ast.get_docstring(node) or ""
+        self.graph.bodies[location] = node.body
+        if node.name == "__call__" and not decorators & {
+            "abstractmethod",
+            "abc.abstractmethod",
+        }:
+            body = node.body[1:] if ast.get_docstring(node) is not None else node.body
+            if any(
+                not isinstance(statement, ast.Pass | ast.Raise)
+                and not (
+                    isinstance(statement, ast.Expr)
+                    and isinstance(statement.value, ast.Constant)
+                )
+                for statement in body
+            ):
+                self.graph.implemented_calls.add(symbol)
         if node.returns is not None:
             self.graph.types.returns[symbol].append(
                 (outer, Value(node.returns, annotation=True))
             )
-            if decorators & {"property", "builtins.property", "cached_property"}:
+            if decorators & {
+                "property",
+                "builtins.property",
+                "cached_property",
+                "functools.cached_property",
+            }:
                 self.graph.types.properties.add(symbol)
         if positional and not decorators & {"staticmethod", "builtins.staticmethod"}:
             self.scope.receiver = receiver
+            self.scope.class_receiver = bool(
+                decorators & {"classmethod", "builtins.classmethod"}
+            )
         self.graph.parameters[location] = (
             self.scope,
             tuple(argument.arg for argument in positional),
@@ -264,6 +289,7 @@ class _Collect(ast.NodeVisitor):
             outer.owner,
             comprehension=True,
             receiver=outer.receiver,
+            class_receiver=outer.class_receiver,
         )
         self.graph.types.comprehensions[node] = self.scope
         for index, part in enumerate(node.generators):
@@ -296,9 +322,29 @@ class _Collect(ast.NodeVisitor):
             self.graph.call_sites[self.scope.owner].append((self.scope, node))
         self.generic_visit(node)
 
+    def visit_Attribute(self, node: ast.Attribute) -> None:
+        if self.scope.owner is not None:
+            role = {ast.Load: "getter", ast.Store: "setter", ast.Del: "deleter"}.get(
+                type(node.ctx)
+            )
+            if role:
+                self.graph.attribute_sites[self.scope.owner].append(
+                    (self.scope, node, role)
+                )
+        self.generic_visit(node)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if self.scope.owner is not None and isinstance(node.target, ast.Attribute):
+            self.graph.attribute_sites[self.scope.owner].append(
+                (self.scope, node.target, "getter")
+            )
+        self.generic_visit(node)
+
     def visit_Return(self, node: ast.Return) -> None:
         value = node.value.value if isinstance(node.value, ast.Await) else node.value
-        if self.scope.owner is not None and isinstance(value, ast.Call):
+        if self.scope.owner is not None and isinstance(
+            value, (ast.Call, ast.Attribute)
+        ):
             self.graph.returned_calls.add(value)
         self.generic_visit(node)
 
@@ -319,15 +365,20 @@ class CallGraph:
         self.call_sites: dict[Location, list[tuple[_Scope, ast.Call]]] = defaultdict(
             list
         )
-        self.returned_calls: set[ast.Call] = set()
+        self.attribute_sites: dict[
+            Location, list[tuple[_Scope, ast.Attribute, str]]
+        ] = defaultdict(list)
+        self.returned_calls: set[ast.Call | ast.Attribute] = set()
         self.delegated_returns: set[tuple[Location, Location]] = set()
         self.docstrings: dict[Location, str] = {}
+        self.bodies: dict[Location, list[ast.stmt]] = {}
+        self.implemented_calls: set[str] = set()
         self.call_resolution: dict[tuple[Location, Location], dict[str, set[int]]] = (
             defaultdict(lambda: defaultdict(set))
         )
         self.parameters: dict[Location, tuple[_Scope, tuple[str, ...], set[str]]] = {}
         self.callback_origins: dict[
-            tuple[Location, Location], set[tuple[Location, int]]
+            tuple[Location, Location], set[tuple[Location, int, Parameter]]
         ] = defaultdict(set)
         self.types = ReceiverTypes(self)
         self._resolved: dict[str, str | None] = {}
@@ -411,12 +462,14 @@ class CallGraph:
 
     def resolve_callee(self, scope: _Scope, node: ast.expr) -> tuple[str | None, str]:
         target = self._callee(scope, node)
-        if target:
+        if target and target not in self.types.properties:
             return target, "direct"
         if isinstance(node, ast.Attribute):
             receiver = self.types.type_of(scope, Value(node.value))
             if isinstance(receiver, str):
-                return self.canonical(f"{receiver}.{node.attr}"), "receiver_type"
+                member = self.canonical(f"{receiver}.{node.attr}")
+                if member and member not in self.types.properties:
+                    return member, "receiver_type"
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Name)
@@ -450,6 +503,12 @@ class CallGraph:
                 }
                 if len(choices) == 1 and None not in choices:
                     return choices.pop(), "callable_alias"
+        if isinstance(node, (ast.Attribute, ast.Name, ast.Subscript)):
+            receiver = self.types.type_of(scope, Value(node))
+            if isinstance(receiver, str) and receiver in self.namespaces:
+                method = self.canonical(f"{receiver}.__call__")
+                if method in self.implemented_calls:
+                    return method, "callable_instance"
         return None, "unresolved"
 
     def _callback_arguments(
@@ -457,15 +516,15 @@ class CallGraph:
         scope: _Scope,
         call: ast.Call,
         callee: Location,
-        executable: dict[str, Location],
-    ) -> list[tuple[str, Location]]:
+    ) -> list[tuple[str, ast.expr]]:
         signature, positionals, keywords = self.parameters[callee]
         if signature.receiver:
-            if not (
-                isinstance(call.func, ast.Attribute)
-                and isinstance(call.func.value, ast.Name)
-                and scope.receiver
-                and scope.lookup(call.func.value.id)[1] == scope.receiver
+            if not isinstance(call.func, ast.Attribute):
+                return []
+            receiver = self.types.type_of(scope, Value(call.func.value))
+            owner = self._callee(scope, call.func.value)
+            if not isinstance(receiver, str) and not (
+                signature.class_receiver and owner in self.namespaces
             ):
                 return []
             positionals = positionals[1:]
@@ -475,12 +534,20 @@ class CallGraph:
         arguments.extend(
             (item.arg, item.value) for item in call.keywords if item.arg in keywords
         )
-        return [
-            (name, executable[target])
-            for name, value in arguments
-            if isinstance(value, (ast.Name, ast.Attribute))
-            and (target := self._callee(scope, value)) in executable
-        ]
+        return arguments
+
+    def _callback_parameter(self, scope: _Scope, name: str) -> Parameter | None:
+        binding, _ = scope.lookup(name)
+        if binding.owner is None or binding.owner not in self.parameters:
+            return None
+        signature, positionals, keywords = self.parameters[binding.owner]
+        if (
+            binding is signature
+            and name not in signature.rebound
+            and (name in positionals or name in keywords)
+        ):
+            return binding.owner, name
+        return None
 
     def edges(
         self, definitions: dict[str, list[dict]]
@@ -494,10 +561,13 @@ class CallGraph:
 
         outgoing: dict[Location, dict[Location, set[int]]] = {}
         unresolved: dict[Location, int] = {}
-        callbacks: dict[
-            tuple[Location, str], dict[Location, set[tuple[Location, int]]]
-        ] = defaultdict(lambda: defaultdict(set))
-        callback_calls: list[tuple[Location, str, ast.Call]] = []
+        callbacks: dict[Parameter, dict[Location, set[tuple[Location, int]]]] = (
+            defaultdict(lambda: defaultdict(set))
+        )
+        forwarding: dict[Parameter, set[tuple[Parameter, Location, int]]] = defaultdict(
+            set
+        )
+        callback_calls: list[tuple[Location, Parameter, ast.Call]] = []
         for caller, sites in self.call_sites.items():
             targets: dict[Location, set[int]] = defaultdict(set)
             missed = 0
@@ -513,27 +583,45 @@ class CallGraph:
                     if node in self.returned_calls:
                         self.delegated_returns.add((caller, callee))
                     if not constructor:
-                        for name, callback in self._callback_arguments(
-                            scope, node, callee, executable
+                        for name, value in self._callback_arguments(
+                            scope, node, callee
                         ):
-                            callbacks[callee, name][callback].add((caller, node.lineno))
+                            if not isinstance(value, (ast.Name, ast.Attribute)):
+                                continue
+                            target, _ = self.resolve_callee(scope, value)
+                            if target in executable:
+                                callbacks[callee, name][executable[target]].add(
+                                    (caller, node.lineno)
+                                )
+                            elif isinstance(value, ast.Name) and (
+                                parameter := self._callback_parameter(scope, value.id)
+                            ):
+                                forwarding[parameter].add(
+                                    ((callee, name), caller, node.lineno)
+                                )
                     continue
-                if isinstance(node.func, ast.Name):
-                    signature, positionals, keywords = self.parameters[caller]
-                    name = node.func.id
-                    if (
-                        scope.lookup(name)[0] is signature
-                        and name not in signature.rebound
-                        and (name in keywords or name in positionals)
-                    ):
-                        callback_calls.append((caller, name, node))
+                if isinstance(node.func, ast.Name) and (
+                    parameter := self._callback_parameter(scope, node.func.id)
+                ):
+                    callback_calls.append((caller, parameter, node))
                 missed += 1
             if targets:
                 outgoing[caller] = dict(targets)
             if missed:
                 unresolved[caller] = missed
-        for caller, name, call in callback_calls:
-            possible_targets = callbacks.get((caller, name))
+        discovered = deque(
+            (parameter, target)
+            for parameter, targets in callbacks.items()
+            for target in targets
+        )
+        while discovered:
+            source, target = discovered.popleft()
+            for destination, origin, line in forwarding[source]:
+                if target not in callbacks[destination]:
+                    discovered.append((destination, target))
+                callbacks[destination][target].add((origin, line))
+        for caller, parameter, call in callback_calls:
+            possible_targets = callbacks.get(parameter)
             if not possible_targets:
                 continue
             unresolved[caller] -= 1
@@ -544,5 +632,41 @@ class CallGraph:
                 self.call_resolution[caller, callee]["callback_argument"].add(
                     call.lineno
                 )
-                self.callback_origins[caller, callee].update(origins)
+                self.callback_origins[caller, callee].update(
+                    (origin, site, parameter) for origin, site in origins
+                )
+        self._property_edges(definitions, outgoing)
         return outgoing, unresolved
+
+    def _property_edges(
+        self,
+        definitions: dict[str, list[dict]],
+        outgoing: dict[Location, dict[Location, set[int]]],
+    ) -> None:
+        accessors: dict[tuple[str, str], Location] = {}
+        by_attribute = set()
+        for symbol, records in definitions.items():
+            for role in ("getter", "setter", "deleter"):
+                lines = [record["line"] for record in records if record["role"] == role]
+                if len(lines) == 1:
+                    accessors[symbol, role] = symbol, lines[0]
+                    by_attribute.add((symbol.rsplit(".", 1)[-1], role))
+        for caller, sites in self.attribute_sites.items():
+            for scope, node, role in sites:
+                if (node.attr, role) not in by_attribute:
+                    continue
+                receiver = self.types.type_of(scope, Value(node.value))
+                if not isinstance(receiver, str) or receiver not in self.namespaces:
+                    continue
+                symbol = self.canonical(f"{receiver}.{node.attr}")
+                callee = accessors.get((symbol, role))
+                if callee is None:
+                    continue
+                outgoing.setdefault(caller, {}).setdefault(callee, set()).add(
+                    node.lineno
+                )
+                self.call_resolution[caller, callee][f"property_{role}"].add(
+                    node.lineno
+                )
+                if role == "getter" and node in self.returned_calls:
+                    self.delegated_returns.add((caller, callee))
