@@ -9,14 +9,20 @@ from typing import Any
 
 if __package__:
     from .attributions import attribution_index, documented_citations
+    from .call_graph import CallGraph
+    from .relationships import relationship_index
 else:
     from attributions import attribution_index, documented_citations
+    from call_graph import CallGraph
+    from relationships import relationship_index
 
 REGISTERS = Path(__file__).resolve().parent
 ROOT = REGISTERS.parents[1]
 OUTPUT = ROOT / ".science" / "uncertis-pilot"
 HEADING = re.compile(r"(?m)^### (EQ-[A-Z0-9-]+)\b.*$")
 SOURCE = re.compile(r"(?m)^- Source: ([^\n]*(?:\n  [^\n]+)*)")
+CODE = re.compile(r"(?m)^- Code: ([^\n]*(?:\n  [^\n]+)*)")
+CODE_SYMBOL = re.compile(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)`")
 
 
 def _read(name: str) -> Any:
@@ -59,9 +65,9 @@ def _equation_index() -> dict[str, dict[str, object]]:
         equation = start[1]
         if equation in records:
             raise ValueError(f"duplicate equation heading: {equation}")
-        source = SOURCE.search(
-            content[start.end() : end.start() if end else len(content)]
-        )
+        section = content[start.end() : end.start() if end else len(content)]
+        source = SOURCE.search(section)
+        code = CODE.search(section)
         source_citations = (
             {
                 key: locations
@@ -72,6 +78,7 @@ def _equation_index() -> dict[str, dict[str, object]]:
             else {}
         )
         records[equation] = {
+            "code_symbols": sorted(set(CODE_SYMBOL.findall(code[1]))) if code else [],
             "heading": start[0].removeprefix("### "),
             "line": content.count("\n", 0, start.start()) + 1,
             "path": register.relative_to(ROOT).as_posix(),
@@ -84,7 +91,11 @@ def _equation_index() -> dict[str, dict[str, object]]:
 def main() -> None:
     """Write current method, claim, note and equation inputs."""
     equations = _equation_index()
-    attributions = attribution_index(ROOT, Path("src"), equations)
+    calls = CallGraph()
+    attributions = attribution_index(ROOT, Path("src"), equations, calls=calls)
+    relationships = relationship_index(
+        attributions["definitions"], equations, calls, _read("equation_roles.json")
+    )
     contracts = _read("contracts.json")
     cases = {record["claim_id"]: record for record in _read("cases.json")}
     for method_id, record in contracts.items():
@@ -140,6 +151,7 @@ def main() -> None:
         _write(f"notes/{note['id']}@{note['rev']}.md", "---\n" + _json(note) + "---\n")
     _write("equations.json", _json(equations))
     _write("attributions.json", _json(attributions))
+    _write("relationships.json", _json(relationships))
 
 
 if __name__ == "__main__":

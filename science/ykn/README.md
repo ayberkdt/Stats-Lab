@@ -60,6 +60,30 @@ qualified name. The generated attribution index retains each definition's source
 line and role. `prepare.py` reports definitions without a citation and IDs
 without a registry entry.
 
+## Equation roles and call chains
+
+```powershell
+python -X utf8 -B science/ykn/prepare.py
+python -X utf8 -B science/ykn/equation_links.py --equation EQ-INF-CI-WILSON-001
+python -X utf8 -B science/ykn/equation_links.py --calls uncertis.uq.propagation.study.OutputDistribution.exceedance_interval --depth 3
+```
+
+The equation query finds definitions by canonical equation ID and includes their
+`computes`, `uses`, or `displays` roles. A definition can have several roles.
+`equation_roles.json` holds reviewed assignments. The generated index also records
+roles inferred from the equation registry, arithmetic, rendering calls or
+delegation. Each role includes its basis. A `uses` role can point to the next
+definition in the chain through `via`. An empty role list awaits classification.
+These roles are independent of the bibliographic source review status.
+
+The call query walks callers and callees to the requested depth. Edges carry
+the caller, the callee and the call-site lines. The source scan follows named
+functions, imports and re-exports, statically identified receivers and
+unambiguous single-base inheritance. External calls and calls with unresolved
+targets contribute to `other_call_sites`. Dynamic dispatch and anonymous
+callbacks can leave gaps. The output describes possible paths through the
+source, and does not record execution.
+
 ## Querying validity and research
 
 ```powershell

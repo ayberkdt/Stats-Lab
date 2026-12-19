@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 
 if __package__:
     from .prepare import OUTPUT, ROOT
@@ -11,10 +12,86 @@ else:
     from prepare import OUTPUT, ROOT
 
 
+def _artifact(name: str) -> dict:
+    return json.loads((OUTPUT / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _symbol_equations(graph: dict, symbol: str) -> dict[str, list[dict]]:
+    return {
+        equation: matches
+        for equation, links in graph["equation_links"].items()
+        if (matches := [link for link in links if link["symbol"] == symbol])
+    }
+
+
+def _call_chains(index: dict, symbol: str, depth: int) -> dict:
+    """Traverse caller and callee edges without revisiting recursive components."""
+    directions: dict[str, dict[tuple[str, int], list[dict]]] = {
+        "callees": defaultdict(list),
+        "callers": defaultdict(list),
+    }
+    roots: set[tuple[str, int]] = set()
+    for edge in index["calls"]:
+        caller = edge["caller"]["symbol"], edge["caller"]["line"]
+        callee = edge["callee"]["symbol"], edge["callee"]["line"]
+        directions["callees"][caller].append(edge)
+        directions["callers"][callee].append(edge)
+        roots.update(node for node in (caller, callee) if node[0] == symbol)
+
+    results = {}
+    endpoints = {"callees": "callee", "callers": "caller"}
+    for direction, grouped in directions.items():
+        frontier = roots
+        visited = set(roots)
+        found = []
+        for level in range(1, depth + 1):
+            following = set()
+            for node in sorted(frontier):
+                for edge in grouped[node]:
+                    found.append({"distance": level, **edge})
+                    target = edge[endpoints[direction]]
+                    following.add((target["symbol"], target["line"]))
+            frontier = following - visited
+            if not frontier:
+                break
+            visited.update(frontier)
+        results[direction] = found
+    results["other_call_sites"] = [
+        row for row in index["other_call_sites"] if row["symbol"] == symbol
+    ]
+    return results
+
+
+def resolve_calls(symbol: str, *, depth: int = 2) -> dict:
+    """Return bounded incoming and outgoing static call chains."""
+    if depth < 1:
+        raise ValueError("call depth must be at least one")
+    if symbol not in _artifact("attributions")["definitions"]:
+        raise ValueError(f"unknown Python definition: {symbol}")
+    return {
+        "subject": symbol,
+        "depth": depth,
+        **_call_chains(_artifact("relationships"), symbol, depth),
+    }
+
+
+def resolve_equation(equation: str) -> dict:
+    """Find the definitions linked to a canonical equation and their roles."""
+    try:
+        location = _artifact("equations")[equation]
+    except KeyError as exc:
+        raise ValueError(f"unknown equation: {equation}") from exc
+    return {
+        "subject": equation,
+        "equation": location,
+        "links": _artifact("relationships")["equation_links"].get(equation, []),
+    }
+
+
 def resolve_attributions(symbol: str) -> dict:
     """Locate the bibliography and equations for every definition of a symbol."""
-    index = json.loads((OUTPUT / "attributions.json").read_text(encoding="utf-8"))
-    equations = json.loads((OUTPUT / "equations.json").read_text(encoding="utf-8"))
+    index = _artifact("attributions")
+    equations = _artifact("equations")
     try:
         definitions = index["definitions"][symbol]
     except KeyError as exc:
@@ -28,6 +105,15 @@ def resolve_attributions(symbol: str) -> dict:
             for declaration in definition["declarations"]
             if declaration["decorator"] in {"equation", "source"}
         )
+    relationships = {}
+    if (OUTPUT / "relationships.json").is_file():
+        graph = _artifact("relationships")
+        by_equation = _symbol_equations(graph, symbol)
+        keys.update(by_equation)
+        relationships = {
+            "equation_relationships": by_equation,
+            "calls": _call_chains(graph, symbol, 1),
+        }
     linked_equations = {key: equations[key] for key in sorted(keys & equations.keys())}
     reference_ids = keys & index["references"].keys()
     for equation in linked_equations.values():
@@ -37,6 +123,7 @@ def resolve_attributions(symbol: str) -> dict:
         "definitions": definitions,
         "equations": linked_equations,
         "references": {key: index["references"][key] for key in sorted(reference_ids)},
+        **relationships,
     }
 
 
@@ -76,6 +163,10 @@ def resolve(name: str, *, audit: bool = False) -> dict:
             for key in sorted(declared | documented)
         ],
     }
+    if (OUTPUT / "relationships.json").is_file():
+        result["equation_relationships"] = _symbol_equations(
+            _artifact("relationships"), target["symbol"]
+        )
     if audit:
         if method is None:
             raise ValueError("evidence audit requires a method ID")
@@ -103,9 +194,23 @@ if __name__ == "__main__":
         action="store_true",
         help="look up every definition by Python symbol",
     )
+    mode.add_argument(
+        "--equation", action="store_true", help="look up function roles by equation ID"
+    )
+    mode.add_argument(
+        "--calls", action="store_true", help="look up call chains by Python symbol"
+    )
+    parser.add_argument("--depth", type=int, default=2, help="call chain depth")
     args = parser.parse_args()
-    if args.attributions:
-        report = resolve_attributions(args.name)
-    else:
-        report = resolve(args.name, audit=args.audit)
+    try:
+        if args.attributions:
+            report = resolve_attributions(args.name)
+        elif args.equation:
+            report = resolve_equation(args.name)
+        elif args.calls:
+            report = resolve_calls(args.name, depth=args.depth)
+        else:
+            report = resolve(args.name, audit=args.audit)
+    except (ValueError, FileNotFoundError) as exc:
+        parser.error(str(exc))
     print(json.dumps(report, ensure_ascii=False, indent=2))
