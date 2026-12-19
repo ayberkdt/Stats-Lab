@@ -1,4 +1,12 @@
 {
+  "EQ-AD-REVERSE-001": {
+    "uncertis.numerics.autodiff.reverse._Tape.sweep": ["computes"],
+    "uncertis.numerics.autodiff.reverse._input_adjoints": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_gradient": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_jacobian": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_value_and_gradient": ["uses"],
+    "uncertis.numerics.autodiff.reverse.vector_jacobian_product": ["uses"]
+  },
   "EQ-INF-CI-WILSON-001": {
     "uncertis.stats.descriptive.streaming.ExceedanceCounter.wilson_interval": ["computes"],
     "uncertis.stats.inference.testing.confidence.wilson_score_interval": ["computes"],
@@ -12,8 +20,95 @@
     "uncertis.visualization.scoring_plots.plot_coverage": ["displays"],
     "uncertis.workflow.study._propagation._PropagationStages.propagate_until": ["uses"]
   },
+  "EQ-INF-T-002": {
+    "uncertis.stats.inference.testing.parametric._two_sample_parts": ["computes"]
+  },
   "EQ-MC-PROB-001": {
     "uncertis.uq.monte_carlo.estimation.estimate_probability": ["computes"],
     "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"]
+  },
+  "EQ-MEAS-CAL-017": {
+    "uncertis.measurement.calibration.calibration_nonlinear.calibration_inverse_interval": ["computes"]
+  },
+  "EQ-MEAS-DOE-018": {
+    "uncertis.measurement.design.blocking.incomplete_blocks.is_graeco_latin_square": ["uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.orthogonal_latin_squares": ["computes", "uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.randomized_graeco_latin": ["computes", "uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.reproduce_blocks_ext_randomization": ["uses"],
+    "uncertis.measurement.design.blocking.mixture_crossover.graeco_latin_direct_product": ["uses"]
+  },
+  "EQ-MEAS-SIG-142": {
+    "uncertis.measurement.dynamics.box_jenkins.box_jenkins_fit": ["computes"]
+  },
+  "EQ-MEAS-TIME-003": {
+    "uncertis.measurement.frames.time_frames.LeapSecondTable.tai_to_utc_offset": ["computes"],
+    "uncertis.measurement.frames.time_frames.LeapSecondTable.utc_to_tai_offset": ["computes"]
+  },
+  "EQ-MEAS-TIME-010": {
+    "uncertis.measurement.frames.leap_seconds.tai_minus_utc": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.tai_to_utc_calendar": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.utc_calendar_to_tai": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.utc_text_to_tai": ["uses"]
+  },
+  "EQ-OPT-FD-001": {
+    "uncertis.numerics.optimize.finite_differences._difference_columns": ["computes"],
+    "uncertis.numerics.optimize.finite_differences._difference_level": ["computes"],
+    "uncertis.numerics.optimize.finite_differences.central_gradient": ["uses"],
+    "uncertis.numerics.optimize.finite_differences.central_jacobian": ["uses"],
+    "uncertis.numerics.optimize.finite_differences.checked_central_jacobian": ["uses"]
+  },
+  "EQ-OT-UB-002": {
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn": ["computes", "uses"],
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn.<locals>.transform_f": ["computes"],
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn.<locals>.transform_g": ["computes"]
+  },
+  "EQ-PROP-THRESH-001": {
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance_curve": ["computes"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance_interval": ["uses"]
+  },
+  "EQ-STAT-STREAM-001": {
+    "uncertis.stats.descriptive.streaming.RunningCovariance.mean": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.mean": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.sum_of_squared_deviations": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.variance": ["uses"]
+  },
+  "EQ-STAT-STREAM-002": {
+    "uncertis.stats.descriptive.streaming.RunningCovariance.covariance": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.merge": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.merge": ["computes"]
+  },
+  "EQ-STAT-STREAM-003": {
+    "uncertis.stats.descriptive.streaming.RunningMoments.excess_kurtosis": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.merge": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.skewness": ["uses"]
+  },
+  "EQ-STAT-STREAM-005": {
+    "uncertis.stats.descriptive.streaming.P2Quantile._parabolic": ["computes"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.estimate": ["uses"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.push": ["computes", "uses"],
+    "uncertis.workflow.study._context._Accumulators.push": ["uses"],
+    "uncertis.workflow.study._context._Accumulators.quantiles": ["uses"]
+  },
+  "EQ-STAT-STREAM-007": {
+    "uncertis.stats.descriptive.streaming.RunningMoments.relative_standard_error": ["computes"],
+    "uncertis.workflow.study._context._Accumulators.relative_error": ["computes", "uses"],
+    "uncertis.workflow.study._propagation._PropagationStages._sequential_sample": ["uses"],
+    "uncertis.workflow.study._propagation._PropagationStages.propagate_until": ["uses"],
+    "uncertis.workflow.study._propagation._PropagationStages.propagate_until.<locals>.stop": ["uses"]
+  },
+  "EQ-VIZ-MIXQ-001": {
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval": ["computes"],
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval.<locals>.cdf": ["computes"],
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval.<locals>.invert": ["computes", "uses"],
+    "uncertis.visualization.hierarchical_plots.plot_shrinkage": ["displays", "uses"],
+    "uncertis.visualization.hierarchical_plots.theta_intervals": ["uses"]
   }
 }

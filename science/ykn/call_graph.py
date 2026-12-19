@@ -7,6 +7,11 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from importlib.util import resolve_name
 
+if __package__:
+    from .call_types import ReceiverTypes, Value
+else:
+    from call_types import ReceiverTypes, Value
+
 Definition = ast.FunctionDef | ast.AsyncFunctionDef
 Location = tuple[str, int]
 
@@ -24,9 +29,23 @@ class _Scope:
     comprehension: bool = False
     receiver: str | None = None
     bindings: dict[str, set[str | _Constructed | None]] = field(default_factory=dict)
+    values: dict[str, list[Value]] = field(default_factory=dict)
+    unknown_values: set[str] = field(default_factory=set)
+    rebound: set[str] = field(default_factory=set)
 
-    def bind(self, name: str, target: str | _Constructed | None = None) -> None:
+    def bind(
+        self,
+        name: str,
+        target: str | _Constructed | None = None,
+        value: Value | None = None,
+    ) -> None:
+        if name in self.bindings:
+            self.rebound.add(name)
         self.bindings.setdefault(name, set()).add(target)
+        if value is not None:
+            self.values.setdefault(name, []).append(value)
+        else:
+            self.unknown_values.add(name)
 
     def lookup(self, name: str) -> tuple[_Scope, str | _Constructed | None]:
         scope: _Scope | None = self
@@ -79,25 +98,66 @@ class _Collect(ast.NodeVisitor):
         if isinstance(node.ctx, (ast.Store, ast.Del)):
             self.scope.bind(node.id)
 
-    def _assignment(self, targets: list[ast.expr], value: ast.expr | None) -> None:
+    def _assignment(
+        self,
+        targets: list[ast.expr],
+        value: ast.expr | None,
+        annotation: ast.expr | None = None,
+    ) -> None:
         constructor = dotted_name(value.func) if isinstance(value, ast.Call) else None
+        evidence = (
+            Value(annotation, annotation=True)
+            if annotation is not None
+            else (Value(value) if value is not None else None)
+        )
         for target in targets:
-            if (
-                self.scope.owner is not None
-                and constructor
-                and isinstance(target, ast.Name)
-            ):
-                self.scope.bind(target.id, _Constructed(constructor))
-            else:
-                self.visit(target)
+            self._assign_target(target, evidence, constructor)
         if value is not None:
             self.visit(value)
+
+    def _assign_target(
+        self, target: ast.expr, evidence: Value | None, constructor: str | None
+    ) -> None:
+        if isinstance(target, ast.Name):
+            reference = (
+                _Constructed(constructor)
+                if self.scope.owner is not None and constructor
+                else None
+            )
+            self.scope.bind(target.id, reference, evidence)
+            if self.receiver_class and evidence is not None:
+                self.graph.types.fields[self.receiver_class, target.id].append(
+                    (self.scope, evidence)
+                )
+            return
+        if isinstance(target, (ast.Tuple, ast.List)) and evidence is not None:
+            if all(isinstance(item, ast.Name) for item in target.elts):
+                for index, item in enumerate(target.elts):
+                    self.scope.bind(
+                        item.id,
+                        value=Value(
+                            evidence.node, evidence.annotation, index, evidence.iterated
+                        ),
+                    )
+                return
+        if (
+            isinstance(target, ast.Attribute)
+            and isinstance(target.value, ast.Name)
+            and self.scope.receiver
+            and self.scope.lookup(target.value.id)[1] == self.scope.receiver
+        ):
+            field = self.scope.receiver, target.attr
+            if evidence is not None:
+                self.graph.types.fields[field].append((self.scope, evidence))
+            else:
+                self.graph.types.unknown_fields.add(field)
+        self.visit(target)
 
     def visit_Assign(self, node: ast.Assign) -> None:
         self._assignment(node.targets, node.value)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
-        self._assignment([node.target], node.value)
+        self._assignment([node.target], node.value, node.annotation)
 
     def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
         scope = self.scope
@@ -154,15 +214,32 @@ class _Collect(ast.NodeVisitor):
         arguments = node.args
         positional = [*arguments.posonlyargs, *arguments.args]
         decorators = {dotted_name(item) for item in node.decorator_list}
+        self.graph.docstrings[location] = ast.get_docstring(node) or ""
+        if node.returns is not None:
+            self.graph.types.returns[symbol].append(
+                (outer, Value(node.returns, annotation=True))
+            )
+            if decorators & {"property", "builtins.property", "cached_property"}:
+                self.graph.types.properties.add(symbol)
         if positional and not decorators & {"staticmethod", "builtins.staticmethod"}:
             self.scope.receiver = receiver
+        self.graph.parameters[location] = (
+            self.scope,
+            tuple(argument.arg for argument in positional),
+            {argument.arg for argument in [*arguments.args, *arguments.kwonlyargs]},
+        )
         for argument in [*positional, *arguments.kwonlyargs]:
             receiver_binding = (
                 self.scope.receiver
                 if positional and argument is positional[0]
                 else None
             )
-            self.scope.bind(argument.arg, receiver_binding)
+            evidence = (
+                Value(argument.annotation, annotation=True)
+                if argument.annotation is not None
+                else None
+            )
+            self.scope.bind(argument.arg, receiver_binding, evidence)
         for argument in (arguments.vararg, arguments.kwarg):
             if argument is not None:
                 self.scope.bind(argument.arg)
@@ -188,10 +265,11 @@ class _Collect(ast.NodeVisitor):
             comprehension=True,
             receiver=outer.receiver,
         )
+        self.graph.types.comprehensions[node] = self.scope
         for index, part in enumerate(node.generators):
             if index:
                 self.visit(part.iter)
-            self.visit(part.target)
+            self._assign_target(part.target, Value(part.iter, iterated=True), None)
             for condition in part.ifs:
                 self.visit(condition)
         if isinstance(node, ast.DictComp):
@@ -204,6 +282,14 @@ class _Collect(ast.NodeVisitor):
     visit_SetComp = visit_ListComp
     visit_DictComp = visit_ListComp
     visit_GeneratorExp = visit_ListComp
+
+    def visit_For(self, node: ast.For | ast.AsyncFor) -> None:
+        self.visit(node.iter)
+        self._assign_target(node.target, Value(node.iter, iterated=True), None)
+        for statement in [*node.body, *node.orelse]:
+            self.visit(statement)
+
+    visit_AsyncFor = visit_For
 
     def visit_Call(self, node: ast.Call) -> None:
         if self.scope.owner is not None:
@@ -235,6 +321,15 @@ class CallGraph:
         )
         self.returned_calls: set[ast.Call] = set()
         self.delegated_returns: set[tuple[Location, Location]] = set()
+        self.docstrings: dict[Location, str] = {}
+        self.call_resolution: dict[tuple[Location, Location], dict[str, set[int]]] = (
+            defaultdict(lambda: defaultdict(set))
+        )
+        self.parameters: dict[Location, tuple[_Scope, tuple[str, ...], set[str]]] = {}
+        self.callback_origins: dict[
+            tuple[Location, Location], set[tuple[Location, int]]
+        ] = defaultdict(set)
+        self.types = ReceiverTypes(self)
         self._resolved: dict[str, str | None] = {}
         self._resolving: set[str] = set()
 
@@ -278,6 +373,8 @@ class CallGraph:
             else None
         )
 
+    base_of = _base
+
     def _expression(
         self, scope: _Scope, expression: str, *, instance_members: bool = True
     ) -> str | None:
@@ -309,6 +406,82 @@ class CallGraph:
             return self.canonical(f"{base}.{node.attr}") if base else None
         return None
 
+    expression_name = staticmethod(dotted_name)
+    named_target = _callee
+
+    def resolve_callee(self, scope: _Scope, node: ast.expr) -> tuple[str | None, str]:
+        target = self._callee(scope, node)
+        if target:
+            return target, "direct"
+        if isinstance(node, ast.Attribute):
+            receiver = self.types.type_of(scope, Value(node.value))
+            if isinstance(receiver, str):
+                return self.canonical(f"{receiver}.{node.attr}"), "receiver_type"
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "getattr"
+            and "getattr" not in scope.lookup("getattr")[0].bindings
+            and len(node.args) == 2
+            and not node.keywords
+            and isinstance(node.args[1], ast.Constant)
+            and isinstance(node.args[1].value, str)
+            and node.args[1].value.isidentifier()
+        ):
+            receiver = self._callee(scope, node.args[0]) or self.types.type_of(
+                scope, Value(node.args[0])
+            )
+            if isinstance(receiver, str):
+                return self.canonical(
+                    f"{receiver}.{node.args[1].value}"
+                ), "literal_getattr"
+        if isinstance(node, ast.Name):
+            binding_scope, _ = scope.lookup(node.id)
+            if node.id not in binding_scope.unknown_values:
+                choices = {
+                    (
+                        self._callee(binding_scope, value.node)
+                        if not value.annotation
+                        and value.element is None
+                        and not value.iterated
+                        else None
+                    )
+                    for value in binding_scope.values.get(node.id, ())
+                }
+                if len(choices) == 1 and None not in choices:
+                    return choices.pop(), "callable_alias"
+        return None, "unresolved"
+
+    def _callback_arguments(
+        self,
+        scope: _Scope,
+        call: ast.Call,
+        callee: Location,
+        executable: dict[str, Location],
+    ) -> list[tuple[str, Location]]:
+        signature, positionals, keywords = self.parameters[callee]
+        if signature.receiver:
+            if not (
+                isinstance(call.func, ast.Attribute)
+                and isinstance(call.func.value, ast.Name)
+                and scope.receiver
+                and scope.lookup(call.func.value.id)[1] == scope.receiver
+            ):
+                return []
+            positionals = positionals[1:]
+        arguments = []
+        if not any(isinstance(value, ast.Starred) for value in call.args):
+            arguments.extend(zip(positionals, call.args))
+        arguments.extend(
+            (item.arg, item.value) for item in call.keywords if item.arg in keywords
+        )
+        return [
+            (name, executable[target])
+            for name, value in arguments
+            if isinstance(value, (ast.Name, ast.Attribute))
+            and (target := self._callee(scope, value)) in executable
+        ]
+
     def edges(
         self, definitions: dict[str, list[dict]]
     ) -> tuple[dict[Location, dict[Location, set[int]]], dict[Location, int]]:
@@ -321,22 +494,55 @@ class CallGraph:
 
         outgoing: dict[Location, dict[Location, set[int]]] = {}
         unresolved: dict[Location, int] = {}
+        callbacks: dict[
+            tuple[Location, str], dict[Location, set[tuple[Location, int]]]
+        ] = defaultdict(lambda: defaultdict(set))
+        callback_calls: list[tuple[Location, str, ast.Call]] = []
         for caller, sites in self.call_sites.items():
             targets: dict[Location, set[int]] = defaultdict(set)
             missed = 0
             for scope, node in sites:
-                path = self._callee(scope, node.func)
-                if path in self.namespaces and path not in self.modules:
+                path, evidence = self.resolve_callee(scope, node.func)
+                constructor = path in self.namespaces and path not in self.modules
+                if constructor:
                     path = self.canonical(f"{path}.__init__")
                 if path in executable:
                     callee = executable[path]
                     targets[callee].add(node.lineno)
+                    self.call_resolution[caller, callee][evidence].add(node.lineno)
                     if node in self.returned_calls:
                         self.delegated_returns.add((caller, callee))
+                    if not constructor:
+                        for name, callback in self._callback_arguments(
+                            scope, node, callee, executable
+                        ):
+                            callbacks[callee, name][callback].add((caller, node.lineno))
                     continue
+                if isinstance(node.func, ast.Name):
+                    signature, positionals, keywords = self.parameters[caller]
+                    name = node.func.id
+                    if (
+                        scope.lookup(name)[0] is signature
+                        and name not in signature.rebound
+                        and (name in keywords or name in positionals)
+                    ):
+                        callback_calls.append((caller, name, node))
                 missed += 1
             if targets:
                 outgoing[caller] = dict(targets)
             if missed:
                 unresolved[caller] = missed
+        for caller, name, call in callback_calls:
+            possible_targets = callbacks.get((caller, name))
+            if not possible_targets:
+                continue
+            unresolved[caller] -= 1
+            for callee, origins in possible_targets.items():
+                outgoing.setdefault(caller, {}).setdefault(callee, set()).add(
+                    call.lineno
+                )
+                self.call_resolution[caller, callee]["callback_argument"].add(
+                    call.lineno
+                )
+                self.callback_origins[caller, callee].update(origins)
         return outgoing, unresolved

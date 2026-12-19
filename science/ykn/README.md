@@ -71,18 +71,25 @@ python -X utf8 -B science/ykn/equation_links.py --calls uncertis.uq.propagation.
 The equation query finds definitions by canonical equation ID and includes their
 `computes`, `uses`, or `displays` roles. A definition can have several roles.
 `equation_roles.json` holds reviewed assignments. The generated index also records
-roles inferred from the equation registry, arithmetic, rendering calls or
-delegation. Each role includes its basis. A `uses` role can point to the next
-definition in the chain through `via`. An empty role list awaits classification.
-These roles are independent of the bibliographic source review status.
+roles inferred from the equation registry, operations in the function body,
+rendering and delegation. Each role includes its basis. A role inferred through
+a call can point to the next definition in the chain through `via`.
+`classification: context_only` identifies overload signatures and docstrings
+that explicitly describe the equation as background. A link with an empty role
+list and no classification awaits review. The bibliographic review status is
+recorded independently.
 
 The call query walks callers and callees to the requested depth. Edges carry
 the caller, the callee and the call-site lines. The source scan follows named
 functions, imports and re-exports, statically identified receivers and
-unambiguous single-base inheritance. External calls and calls with unresolved
-targets contribute to `other_call_sites`. Dynamic dispatch and anonymous
-callbacks can leave gaps. The output describes possible paths through the
-source, and does not record execution.
+unambiguous single-base inheritance. The `resolution` field identifies the
+call-site lines resolved by name, receiver type, literal `getattr`, callable
+alias or callback argument. Receiver inference follows annotations and
+compatible assignments through fields, return values and iterable items.
+Callback edges include the internal call sites that supplied the named
+callback. External calls and unresolved targets contribute to
+`other_call_sites`. The graph describes possible source paths. Runtime
+overrides and callbacks supplied at execution time can leave gaps.
 
 ## Querying validity and research
 
