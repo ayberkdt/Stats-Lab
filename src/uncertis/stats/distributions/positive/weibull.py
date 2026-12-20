@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -315,6 +316,9 @@ class Weibull(ContinuousDistribution):
         where="Weibull Distribution",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.weibull.quantile", operation="stats.distribution.inverse_cdf"
+    )
     def quantile(self, probability: float) -> float:
         """Return the Weibull generalized inverse CDF.
 
@@ -495,6 +499,9 @@ class Weibull(ContinuousDistribution):
         "REF-NIST-DISTRIBUTIONS",
         where="Weibull Distribution",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.weibull.hazard", operation="stats.distribution.hazard_rate"
     )
     def hazard(self, x: float) -> float:
         """Evaluate the Weibull hazard rate, including its zero limit.

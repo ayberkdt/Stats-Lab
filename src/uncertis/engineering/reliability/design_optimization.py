@@ -129,6 +129,10 @@ class ConstrainedResult:
         "convention."
     ),
 )
+@_scientific_method(
+    "uncertis.minimize_constrained",
+    operation="numerics.optimization.constrained_minimization",
+)
 def minimize_constrained(
     objective: Callable[[Vector], float],
     constraints: Callable[[Vector], Sequence[float]],
@@ -823,6 +827,10 @@ class DesignVerification:
 @_equation("EQ-REL-BETA-001")
 @_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.verify_design_reliability",
+    operation="engineering.reliability.design_verification",
+)
 def verify_design_reliability(
     design: Sequence[float],
     limit_states: Sequence[LimitStateFactory],

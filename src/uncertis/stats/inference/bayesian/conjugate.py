@@ -933,6 +933,10 @@ class NormalInverseGamma:
             "Earlier locator: Appendix A."
         ),
     )
+    @_scientific_method(
+        "uncertis.normal_inverse_gamma.noise_variance_interval",
+        operation="stats.inference.credible_interval",
+    )
     def noise_variance_interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return an equal-tailed credible interval for ``sigma^2``.
 
@@ -968,6 +972,10 @@ class NormalInverseGamma:
         note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
     )
     @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
+    @_scientific_method(
+        "uncertis.normal_inverse_gamma.predictive",
+        operation="stats.inference.posterior_predictive",
+    )
     def predictive(
         self, design_matrix: Iterable[Iterable[object]]
     ) -> StudentTPredictive:
@@ -1007,6 +1015,10 @@ class NormalInverseGamma:
     @_equation("EQ-BAYES-NIG-002")
     @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
+    @_scientific_method(
+        "uncertis.normal_inverse_gamma.sample",
+        operation="stats.inference.posterior_draws",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[Vector, float], ...]:

@@ -516,6 +516,10 @@ class SolarActivity:
 
 @_equation("EQ-AERO-DECAY-003")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.demonstration_solar_activity",
+    operation="engineering.orbital.solar_activity_model",
+)
 def demonstration_solar_activity(
     *,
     phase: float = 0.0,
@@ -556,6 +560,9 @@ def demonstration_solar_activity(
 
 @_equation("EQ-AERO-DECAY-003")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.synthetic_noise_values", operation="stats.sampling.standard_normal_draws"
+)
 def synthetic_noise_values(
     count: int, seed: int | RandomStream | None = 0
 ) -> tuple[float, ...]:
@@ -776,6 +783,9 @@ def _rk4_eccentric(
 @_equation("EQ-AERO-DECAY-006")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orbital_decay", operation="engineering.orbital.lifetime_decay"
+)
 def orbital_decay(
     initial_altitude: float,
     ballistic: float,

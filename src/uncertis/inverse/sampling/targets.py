@@ -412,6 +412,10 @@ class WhitenedGaussianPriorTarget:
         return self.log_likelihood(z) + self.log_prior(z)
 
     @_equation("EQ-INV-TGT-002")
+    @_scientific_method(
+        "uncertis.whitened_gaussian_prior_target.gradient",
+        operation="stats.sampling.log_density_gradient",
+    )
     def gradient(self, z: Sequence[float]) -> Vector:
         """Return ``-P' J' W' W (G(x) - y) - z`` for ``x = mu + P z``.
 
@@ -495,6 +499,7 @@ def _check_target(target: object) -> WhitenedGaussianPriorTarget:
         "Gaussian-reference likelihood used by the delegated sampler."
     ),
 )
+@_scientific_method("uncertis.sample_pcn", operation="inverse.posterior.sample")
 def sample_pcn(
     target: WhitenedGaussianPriorTarget,
     initial: Sequence[float] | Sequence[Sequence[float]] | None = None,
@@ -567,6 +572,7 @@ def sample_pcn(
 @_equation("EQ-INV-TGT-001")
 @_equation("EQ-INV-TGT-002")
 @_source("REF-STUART-2010", where=None, relation="background")
+@_scientific_method("uncertis.sample_hmc", operation="inverse.posterior.sample")
 def sample_hmc(
     target: WhitenedGaussianPriorTarget,
     initial: Sequence[float] | Sequence[Sequence[float]] | None = None,
@@ -659,6 +665,9 @@ def sample_hmc(
 
 
 @_equation("EQ-INV-TGT-001")
+@_scientific_method(
+    "uncertis.physical_posterior", operation="inverse.posterior.physical_coordinates"
+)
 def physical_posterior(
     target: WhitenedGaussianPriorTarget,
     result: MCMCResult | HamiltonianResult,

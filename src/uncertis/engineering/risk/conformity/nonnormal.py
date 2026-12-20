@@ -515,6 +515,10 @@ def specific_risks_nonnormal(
         "conditional measurement law."
     ),
 )
+@_scientific_method(
+    "uncertis.global_risks_nonnormal",
+    operation="engineering.risk.global_conformity_risks",
+)
 def global_risks_nonnormal(
     process_mean: float,
     process_sd: float,
@@ -734,6 +738,10 @@ class GaussianItems:
 
 
 @_equation("EQ-MEAS-CONF-022")
+@_scientific_method(
+    "uncertis.items_posterior",
+    operation="measurement.uncertainty.multivariate_posterior",
+)
 def items_posterior(
     prior_mean: Sequence[float],
     prior_covariance: Sequence[Sequence[float]],
@@ -1096,6 +1104,10 @@ class AllConformance:
         "The source supplies scalar tolerance probability; the joint-normal "
         "intersection is an extension."
     ),
+)
+@_scientific_method(
+    "uncertis.all_conform_probability",
+    operation="engineering.risk.conformance_probability",
 )
 def all_conform_probability(
     items: GaussianItems,
@@ -1673,6 +1685,9 @@ def _best_choice(
 
 
 @_equation("EQ-MEAS-CONF-023")
+@_scientific_method(
+    "uncertis.vector_best_retest", operation="engineering.risk.retest_decision"
+)
 def vector_best_retest(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1723,6 +1738,9 @@ def vector_best_retest(
 
 
 @_equation("EQ-MEAS-CONF-023")
+@_scientific_method(
+    "uncertis.vector_retest_gain", operation="engineering.risk.retest_decision"
+)
 def vector_retest_gain(
     means: Sequence[float],
     sds: Sequence[float],
@@ -1809,6 +1827,9 @@ class VectorRetestValue:
 
 @_equation("EQ-MEAS-CONF-023")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.vector_retest_value", operation="engineering.risk.retest_value"
+)
 def vector_retest_value(
     prior_means: Sequence[float],
     prior_sds: Sequence[float],
@@ -2032,6 +2053,10 @@ class SequentialConformityPlan:
 
 @_equation("EQ-MEAS-CONF-024")
 @_equation("EQ-MEAS-VOI-009")
+@_scientific_method(
+    "uncertis.sequential_conformity_plan",
+    operation="engineering.risk.sequential_retest_plan",
+)
 def sequential_conformity_plan(
     prior_mean: float,
     prior_sd: float,

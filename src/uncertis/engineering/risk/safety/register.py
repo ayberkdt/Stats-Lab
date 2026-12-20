@@ -40,6 +40,7 @@ from types import MappingProxyType
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -631,6 +632,10 @@ class RiskRegister:
     @_equation("EQ-RISK-REG-001")
     @_equation("EQ-RISK-REG-002")
     @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
+    @_scientific_method(
+        "uncertis.risk_register.expected_exposure",
+        operation="engineering.risk.register_exposure_moments",
+    )
     def expected_exposure(self, *, mitigated: bool = False) -> float:
         """Return ``E[T] = sum p_i E[I_i]``.
 
@@ -648,6 +653,10 @@ class RiskRegister:
 
     @_equation("EQ-RISK-REG-002")
     @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
+    @_scientific_method(
+        "uncertis.risk_register.exposure_variance",
+        operation="engineering.risk.register_exposure_moments",
+    )
     def exposure_variance(self, *, mitigated: bool = False) -> float:
         """Return ``Var[T] = sum Var[X_i]`` (independent risks).
 
@@ -743,6 +752,10 @@ class RiskRegister:
 
     @_equation("EQ-RISK-REG-004")
     @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
+    @_scientific_method(
+        "uncertis.risk_register.exposure_distribution",
+        operation="engineering.risk.total_exposure_distribution",
+    )
     def exposure_distribution(
         self, *, mitigated: bool = False, max_support: int = 200_000
     ) -> ExposureDistribution:
@@ -907,6 +920,9 @@ class RiskRegister:
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.register_from_rows", operation="engineering.risk.register_construction"
 )
 def register_from_rows(rows: Iterable[Mapping[str, object]]) -> RiskRegister:
     """Build a register from dictionaries (for example parsed CSV rows).

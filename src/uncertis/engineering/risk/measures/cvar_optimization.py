@@ -340,6 +340,9 @@ def _upper_quantile(
 @_equation("EQ-RISK-CVAROPT-001")
 @_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cvar_representation", operation="uq.risk.conditional_value_at_risk"
+)
 def cvar_representation(
     losses: Iterable[float],
     alpha: float,
@@ -526,6 +529,9 @@ def _require_tau(tau: object) -> float:
 
 @_equation("EQ-RISK-CVAROPT-002")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smoothed_cvar", operation="uq.risk.conditional_value_at_risk"
+)
 def smoothed_cvar(
     losses: Iterable[float],
     alpha: float,

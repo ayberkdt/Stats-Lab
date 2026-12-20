@@ -919,6 +919,9 @@ def sampling_schedules(steps: int, count: int) -> tuple[tuple[int, ...], ...]:
 
 @_equation("EQ-MEAS-DES-064")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rank_state_space_designs", operation="measurement.design.rank_candidates"
+)
 def rank_state_space_designs(
     candidates: dict[str, StateSpaceDesign],
     theta: Sequence[float],

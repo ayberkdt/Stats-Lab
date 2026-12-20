@@ -969,6 +969,10 @@ class SlidingWindowGP:
         relation="background",
         note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
+    @_scientific_method(
+        "uncertis.sliding_window_gp.predict",
+        operation="uq.surrogate.one_step_prediction",
+    )
     def predict(self, t: float) -> tuple[float, float]:
         """Return the predictive mean and latent variance at time ``t``.
 

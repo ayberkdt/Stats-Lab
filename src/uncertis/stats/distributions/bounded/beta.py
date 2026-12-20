@@ -7,6 +7,7 @@ import sys
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -642,6 +643,9 @@ class Beta(ContinuousDistribution):
     @_equation("EQ-DIST-GAM-005")
     @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.beta.sample", operation="stats.distributions.random_variates"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

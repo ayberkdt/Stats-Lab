@@ -115,6 +115,10 @@ class GeneralizedParetoFit:
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
+    @_scientific_method(
+        "uncertis.generalized_pareto_fit.quantile",
+        operation="stats.distribution.inverse_cdf",
+    )
     def quantile(self, probability: float) -> float:
         """Return ``F^-1(p) = sigma ((1 - p)^(-k) - 1) / k``.
 

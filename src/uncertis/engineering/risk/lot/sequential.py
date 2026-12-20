@@ -320,6 +320,9 @@ def _tables(model: LotInspectionModel, n_max: int) -> _Tables:
 
 
 @_equation("EQ-MEAS-CONF-083")
+@_scientific_method(
+    "uncertis.lot_conformance_probability", operation="uq.lot.sequential_inspection"
+)
 def lot_conformance_probability(
     model: LotInspectionModel, items: int, flagged: int
 ) -> float:
@@ -371,6 +374,9 @@ class LotStoppingTable:
 
 @_equation("EQ-MEAS-CONF-083")
 @_equation("EQ-MEAS-CONF-084")
+@_scientific_method(
+    "uncertis.lot_stopping_table", operation="uq.lot.sequential_inspection"
+)
 def lot_stopping_table(plan: LotStoppingPlan) -> LotStoppingTable:
     """Return the posterior probability and the action for every state.
 

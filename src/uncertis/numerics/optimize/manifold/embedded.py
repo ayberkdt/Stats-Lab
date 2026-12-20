@@ -1099,6 +1099,9 @@ class Stiefel(_EmbeddedBase):
 
     @_equation("EQ-OPT-RIEM-011")
     @_source("REF-GOLUB-VANLOAN-2013", where="Section 8.5", relation="background")
+    @_scientific_method(
+        "uncertis.stiefel.polar_retract", operation="numerics.manifold.retraction"
+    )
     def polar_retract(self, x: Sequence[float], v: Sequence[float]) -> Vector:
         """Return the orthogonal polar factor of ``X + V``.
 

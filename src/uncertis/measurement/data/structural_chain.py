@@ -321,6 +321,10 @@ class ThreeDofChain:
 
     @_equation("EQ-MEAS-LAB-002")
     @_equation("EQ-MEAS-LAB-122")
+    @_scientific_method(
+        "uncertis.three_dof_chain.two_mass_limit",
+        operation="measurement.structure.rigid_limit_chain",
+    )
     def two_mass_limit(self) -> TwoDofChain:
         """Return the two-mass chain that ``k3 -> infinity`` approaches.
 

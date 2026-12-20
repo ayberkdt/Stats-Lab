@@ -35,6 +35,7 @@ from enum import StrEnum
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RECORD_SCHEMA_VERSION,
@@ -522,6 +523,10 @@ class SourceGraph:
         where="Section 5.2.2, Note 2; Annex H.2.3, Eq. (H.9)",
         review="equation_read",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.source_graph.covariance",
+        operation="uq.sources.observation_covariance",
     )
     def covariance(self) -> tuple[tuple[float, ...], ...]:
         """Return the observation covariance ``A Sigma_s A^T``.

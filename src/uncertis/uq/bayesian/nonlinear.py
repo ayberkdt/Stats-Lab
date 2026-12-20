@@ -167,6 +167,10 @@ class PiecewiseLinearCdf:
         return min(1.0, self._after[k] + self._slopes[k] * (y - self._ys[k]))
 
     @_equation("EQ-MEAS-GUM-064")
+    @_scientific_method(
+        "uncertis.piecewise_linear_cdf.quantile",
+        operation="uq.distribution.inverse_cdf_evaluation",
+    )
     def quantile(self, p: float) -> float:
         """Return the smallest ``y`` with ``cdf(y) >= p``.
 

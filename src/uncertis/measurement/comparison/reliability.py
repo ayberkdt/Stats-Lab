@@ -970,6 +970,10 @@ class GeneralizabilityStudy:
     @_source(
         "REF-CRONBACH-GLESER-NANDA-RAJARATNAM-1972", where=None, relation="background"
     )
+    @_scientific_method(
+        "uncertis.generalizability_study.d_study",
+        operation="measurement.reliability.decision_study",
+    )
     def d_study(self, n_prime: float) -> DStudy:
         """Evaluate the coefficients for ``n_prime`` conditions of the facet.
 

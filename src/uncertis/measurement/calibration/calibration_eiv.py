@@ -342,6 +342,10 @@ class RegressionModel:
 
 @_equation("EQ-MEAS-CAL-019")
 @_equation("EQ-MEAS-INST-003")
+@_scientific_method(
+    "uncertis.polynomial_model",
+    operation="measurement.calibration.polynomial_regression_model",
+)
 def polynomial_model(degree: int) -> RegressionModel:
     """Return ``f(x, beta) = sum_j beta_j x^j`` with exact derivatives.
 
@@ -589,6 +593,10 @@ def _point_covariances(
 @_source("REF-FULLER-1987", where=None, relation="background")
 @_source("REF-MORE-1978", where=None, relation="background")
 @_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orthogonal_distance_regression",
+    operation="measurement.calibration.errors_in_variables_regression",
+)
 def orthogonal_distance_regression(
     model: RegressionModel,
     x: Sequence[float],
@@ -893,6 +901,10 @@ class MultichannelCalibrationFit:
 @_equation("EQ-MEAS-CAL-021")
 @_source("REF-CARROLL-ET-AL-2006", where=None, relation="background")
 @_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multichannel_line_fit",
+    operation="measurement.calibration.multichannel_calibration",
+)
 def multichannel_line_fit(
     reference: Sequence[float],
     readings: Sequence[Sequence[float | None]],
@@ -1117,6 +1129,10 @@ def multichannel_line_fit(
 
 @_equation("EQ-MEAS-CAL-004")
 @_equation("EQ-MEAS-CAL-022")
+@_scientific_method(
+    "uncertis.multichannel_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction",
+)
 def multichannel_inverse_prediction(
     fit: MultichannelCalibrationFit,
     channel: str,
@@ -1386,6 +1402,10 @@ def _polynomial_start(
 @_equation("EQ-MEAS-CAL-020")
 @_equation("EQ-MEAS-CAL-023")
 @_equation("EQ-MEAS-INST-003")
+@_scientific_method(
+    "uncertis.calibrate_chain_response",
+    operation="measurement.calibration.chain_response_calibration",
+)
 def calibrate_chain_response(
     chain: MeasurementChain,
     reference: Sequence[float],

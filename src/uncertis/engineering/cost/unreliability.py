@@ -197,6 +197,10 @@ class UnreliabilityCost:
 @_equation("EQ-COST-UNREL-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cost_of_unreliability",
+    operation="engineering.cost.failure_cost_expectation",
+)
 def cost_of_unreliability(
     items: Iterable[FailureCostItem], horizon: float, *, discount_rate: float = 0.0
 ) -> UnreliabilityCost:
@@ -390,6 +394,9 @@ class AlternativeEvaluation:
 @_equation("EQ-COST-UNREL-001")
 @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_alternatives", operation="engineering.cost.alternative_ranking"
+)
 def compare_alternatives(
     alternatives: Iterable[DesignAlternative],
     horizon: float,
@@ -444,6 +451,10 @@ def compare_alternatives(
 @_equation("EQ-RISK-DEC-EVPI-001")
 @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.reliability_decision_problem",
+    operation="engineering.risk.scenario_loss_decision",
+)
 def reliability_decision_problem(
     alternatives: Sequence[DesignAlternative],
     scenarios: Sequence[str],

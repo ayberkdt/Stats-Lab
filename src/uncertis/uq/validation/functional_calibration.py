@@ -1856,6 +1856,10 @@ class FunctionalCalibration:
     @_equation("EQ-VAL-FUNCEM-008")
     @_source("REF-HIGDON-ETAL-2004", where=None, relation="background")
     @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.functional_calibration.compare_with_scalar",
+        operation="uq.validation.scalar_comparison",
+    )
     def compare_with_scalar(
         self,
         result: KOHResult,

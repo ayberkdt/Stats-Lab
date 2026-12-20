@@ -218,6 +218,10 @@ class AgeDetection:
         )
 
     @_equation("EQ-MEAS-TRC-090")
+    @_scientific_method(
+        "uncertis.age_detection.probability",
+        operation="measurement.traceability.detection_probability",
+    )
     def probability(self, age: float) -> float:
         """Return the detection probability for a failure of a given age.
 

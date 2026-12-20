@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -713,6 +714,9 @@ class StudentT(ContinuousDistribution):
     @_equation("EQ-DIST-STT-004")
     @_source("REF-DEVROYE-1986", where="Chapter IX", relation="background")
     @_source("REF-MARSAGLIA-TSANG-2000", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.student_t.sample", operation="stats.distributions.random_draws"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

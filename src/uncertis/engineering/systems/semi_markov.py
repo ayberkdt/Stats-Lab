@@ -27,6 +27,7 @@ import math
 from collections.abc import Hashable, Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.processes.semi_markov import (
     RenewalCurve,
@@ -353,6 +354,10 @@ class SemiMarkovReliabilityModel:
     @_equation("EQ-PROC-SMP-005")
     @_equation("EQ-SYS-SMP-001")
     @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
+    @_scientific_method(
+        "uncertis.semi_markov_reliability_model.steady_state_availability",
+        operation="engineering.reliability.availability",
+    )
     def steady_state_availability(self) -> float:
         """Return ``lim A(t) = sum_(j in U) pi_j`` from the limiting law.
 
@@ -395,6 +400,10 @@ class SemiMarkovReliabilityModel:
 @_equation("EQ-SYS-SMP-001")
 @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
 @_source("REF-LIMNIOS-OPRISAN-2001", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.alternating_renewal_unit",
+    operation="engineering.reliability.alternating_renewal_model",
+)
 def alternating_renewal_unit(
     up_time: object, down_time: object, *, steps: int = _DEFAULT_STEPS
 ) -> SemiMarkovReliabilityModel:

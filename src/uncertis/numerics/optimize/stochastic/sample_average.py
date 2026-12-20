@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.evidence_records import canonical_json, sha256_digest
 from uncertis.core.parallel_executor import (
@@ -433,6 +434,9 @@ class ScenarioProvider:
 
     @_equation("EQ-OPT-SAA-002")
     @_equation("EQ-RNG-BLOCK-001")
+    @_scientific_method(
+        "uncertis.scenario_provider.draw", operation="uq.sampling.scenario_draw"
+    )
     def draw(
         self,
         n: int,
@@ -981,6 +985,10 @@ class SampleAverageObjective:
         return tuple(out)
 
     @_equation("EQ-OPT-SAA-001")
+    @_scientific_method(
+        "uncertis.sample_average_objective.batch_value_and_gradient",
+        operation="stats.optimization.sample_average_objective",
+    )
     def batch_value_and_gradient(
         self, x: Sequence[float], indices: Sequence[int]
     ) -> tuple[float, tuple[float, ...]]:

@@ -1165,6 +1165,10 @@ class UncertaintyBudget:
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
     )
+    @_scientific_method(
+        "uncertis.uncertainty_budget.combined_variance",
+        operation="uq.budget.uncertainty_combination",
+    )
     def combined_variance(self) -> float:
         """Return ``u_c^2`` of the law of propagation with correlation terms.
 
@@ -1187,6 +1191,10 @@ class UncertaintyBudget:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
+    @_scientific_method(
+        "uncertis.uncertainty_budget.combined_standard_uncertainty",
+        operation="uq.budget.uncertainty_combination",
     )
     def combined_standard_uncertainty(self) -> float:
         """Return ``u_c`` of the law of propagation, correlations included.
@@ -1239,6 +1247,10 @@ class UncertaintyBudget:
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
     )
+    @_scientific_method(
+        "uncertis.uncertainty_budget.root_sum_square",
+        operation="uq.budget.uncertainty_combination",
+    )
     def root_sum_square(self) -> CombinedUncertainty:
         """Combine as ``sqrt(sum (c_i u_i)^2)``, ignoring any correlation.
 
@@ -1272,6 +1284,10 @@ class UncertaintyBudget:
 
     @_equation("EQ-UQ-BUDGET-004")
     @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+    @_scientific_method(
+        "uncertis.uncertainty_budget.worst_case_sum",
+        operation="uq.budget.uncertainty_combination",
+    )
     def worst_case_sum(self, basis: str = HALF_WIDTH_BASIS) -> CombinedUncertainty:
         """Combine as the linear sum of absolute contributions.
 
@@ -1314,6 +1330,10 @@ class UncertaintyBudget:
 
     @_equation("EQ-UQ-BUDGET-004")
     @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+    @_scientific_method(
+        "uncertis.uncertainty_budget.mixed_rule",
+        operation="uq.budget.uncertainty_combination",
+    )
     def mixed_rule(
         self, *, level: str = "standard", random_coverage_factor: float | None = None
     ) -> CombinedUncertainty:
@@ -1399,6 +1419,10 @@ class UncertaintyBudget:
     )
     @_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
     @_source("REF-WELCH-1947", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.uncertainty_budget.effective_degrees_of_freedom",
+        operation="uq.budget.degrees_of_freedom_estimate",
+    )
     def effective_degrees_of_freedom(self, *, correlated: str = "approximate") -> float:
         """Return the Welch-Satterthwaite effective degrees of freedom.
 
@@ -1571,6 +1595,10 @@ class UncertaintyBudget:
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
     )
+    @_scientific_method(
+        "uncertis.uncertainty_budget.contributions",
+        operation="uq.budget.contribution_table",
+    )
     def contributions(self) -> tuple[Contribution, ...]:
         """Return the contribution table, one :class:`Contribution` per entry.
 
@@ -1740,6 +1768,9 @@ class UncertaintyBudget:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
+    @_scientific_method(
+        "uncertis.uncertainty_budget.to_rows", operation="uq.budget.contribution_table"
     )
     def to_rows(self, precision: int = 4) -> tuple[tuple[str, ...], ...]:
         """Return the contribution table as text cells, header row first.

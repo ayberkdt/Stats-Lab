@@ -523,6 +523,9 @@ def constant_power(power: Sequence[float]) -> Callable[[float], Vector]:
 
 
 @_equation("EQ-INV-THERM-003")
+@_scientific_method(
+    "uncertis.step_power", operation="engineering.thermal.power_schedule"
+)
 def step_power(
     before: Sequence[float], after: Sequence[float], switch_time: float
 ) -> Callable[[float], Vector]:
@@ -762,6 +765,9 @@ def _newton(
         "residual equations and damping policy are application-specific."
     ),
 )
+@_scientific_method(
+    "uncertis.solve_steady_state", operation="engineering.thermal.steady_state"
+)
 def solve_steady_state(
     network: ThermalNetwork,
     power: Sequence[float],
@@ -849,6 +855,9 @@ def solve_steady_state(
 
 @_equation("EQ-INV-THERM-003")
 @_equation("EQ-INV-THERM-004")
+@_scientific_method(
+    "uncertis.simulate_transient", operation="engineering.thermal.transient_response"
+)
 def simulate_transient(
     network: ThermalNetwork,
     test: TransientTest,
@@ -1432,6 +1441,9 @@ def _sensor_indices(sensors: Sequence[int], n_free: int) -> tuple[int, ...]:
 
 
 @_equation("EQ-INV-THERM-005")
+@_scientific_method(
+    "uncertis.simulate_thermal_data", operation="inverse.identification.synthetic_data"
+)
 def simulate_thermal_data(
     model: ThermalModel,
     theta: Sequence[float],
@@ -1997,6 +2009,9 @@ class DerivativeCheck:
 
 @_equation("EQ-INV-THERM-002")
 @_equation("EQ-INV-THERM-003")
+@_scientific_method(
+    "uncertis.check_thermal_jacobian", operation="numerics.derivative.jacobian_check"
+)
 def check_thermal_jacobian(
     problem: ThermalCorrelationProblem, u: Sequence[float], *, step: float = 1e-6
 ) -> DerivativeCheck:
@@ -2282,6 +2297,9 @@ def _laplace_at(
         "MAP objective. The Laplace approximation is separate."
     ),
 )
+@_scientific_method(
+    "uncertis.thermal_laplace", operation="inverse.identification.laplace_posterior"
+)
 def thermal_laplace(
     problem: ThermalCorrelationProblem,
     initial: Sequence[float] | None = None,
@@ -2517,6 +2535,9 @@ class ThermalPosterior:
 
 @_equation("EQ-INV-THERM-006")
 @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.thermal_tmcmc", operation="inverse.identification.tmcmc_posterior"
+)
 def thermal_tmcmc(
     problem: ThermalCorrelationProblem,
     *,
@@ -2668,6 +2689,10 @@ def identifiability_report(laplace: ThermalLaplace) -> IdentifiabilityReport:
 
 @_equation("EQ-INV-THERM-007")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_log_parameter",
+    operation="inverse.identification.profile_likelihood",
+)
 def profile_log_parameter(
     problem: ThermalCorrelationProblem,
     estimate: Sequence[float],
@@ -2799,6 +2824,9 @@ def _quantile(sorted_values: Sequence[float], probability: float) -> float:
 
 @_equation("EQ-INV-THERM-008")
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.predict_flight", operation="inverse.thermal.flight_predictive_band"
+)
 def predict_flight(
     posterior: ThermalPosterior,
     flight: SteadyTest,

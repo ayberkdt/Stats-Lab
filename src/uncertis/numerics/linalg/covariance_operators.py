@@ -33,6 +33,7 @@ from collections.abc import Sequence
 from operator import mul, truediv
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import (
     Matrix,
@@ -301,6 +302,10 @@ class DiagonalCovariance(_CovarianceBase):
         return len(self.standard_deviations)
 
     @_equation("EQ-LINALG-COV-001")
+    @_scientific_method(
+        "uncertis.diagonal_covariance.whiten",
+        operation="measurement.covariance.factor_transform",
+    )
     def whiten(self, vector: Sequence[float]) -> Vector:
         """Return ``r_i / s_i``.
 
@@ -343,6 +348,10 @@ class DiagonalCovariance(_CovarianceBase):
         return self.unwhiten(vector)
 
     @_equation("EQ-LINALG-COV-001")
+    @_scientific_method(
+        "uncertis.diagonal_covariance.log_det",
+        operation="measurement.covariance.log_determinant",
+    )
     def log_det(self) -> float:
         """Return ``sum_i log s_i^2``.
 
@@ -512,6 +521,10 @@ class DenseCovariance(_CovarianceBase):
         return tuple(values)
 
     @_equation("EQ-LINALG-COV-001")
+    @_scientific_method(
+        "uncertis.dense_covariance.unwhiten",
+        operation="measurement.covariance.factor_transform",
+    )
     def unwhiten(self, vector: Sequence[float]) -> Vector:
         """Return ``L z``.
 
@@ -541,6 +554,10 @@ class DenseCovariance(_CovarianceBase):
         )
 
     @_equation("EQ-LINALG-COV-001")
+    @_scientific_method(
+        "uncertis.dense_covariance.log_det",
+        operation="measurement.covariance.log_determinant",
+    )
     def log_det(self) -> float:
         """Return ``2 sum_i log L_ii``.
 
@@ -657,6 +674,10 @@ class BlockDiagonalCovariance(_CovarianceBase):
         return self._blockwise(vector, "unwhiten_transpose")
 
     @_equation("EQ-LINALG-COV-001")
+    @_scientific_method(
+        "uncertis.block_diagonal_covariance.log_det",
+        operation="measurement.covariance.log_determinant",
+    )
     def log_det(self) -> float:
         """Return ``sum_k log det Gamma_k``.
 

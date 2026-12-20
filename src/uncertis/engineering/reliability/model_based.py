@@ -146,6 +146,10 @@ class ModelLimitState:
 
     @_equation("EQ-REL-MLS-001")
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.model_limit_state.margin",
+        operation="engineering.reliability.limit_state_evaluation",
+    )
     def margin(self, output: float) -> float:
         """Convert a quantity value ``y`` into the limit-state value ``g``.
 
@@ -172,6 +176,10 @@ class ModelLimitState:
 
     @_equation("EQ-REL-MLS-001")
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.model_limit_state.output_from_margin",
+        operation="engineering.reliability.limit_state_inverse_map",
+    )
     def output_from_margin(self, margin: float) -> float:
         """Invert :meth:`margin`: recover ``y`` from a limit-state value ``g``.
 
@@ -1033,6 +1041,10 @@ class SORMResult:
 
 @_equation("EQ-REL-BETA-001")
 @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.generalized_reliability_index",
+    operation="engineering.reliability.index_probability_conversion",
+)
 def generalized_reliability_index(probability: float) -> float:
     """Return the equivalent index ``beta = -Phi^-1(p)`` of a probability.
 
@@ -1210,6 +1222,9 @@ def principal_curvatures(gradient: Vector, hessian: Matrix) -> Vector:
 @_source("REF-BREITUNG-1984", where=None, relation="background")
 @_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 @_source("REF-HOHENBICHLER-RACKWITZ-1988", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sorm", operation="engineering.reliability.failure_probability"
+)
 def sorm(
     limit_state: ModelLimitState,
     *,

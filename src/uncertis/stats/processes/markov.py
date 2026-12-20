@@ -21,6 +21,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -309,6 +310,10 @@ class MarkovChain:
 
     @_equation("EQ-PROC-MC-002")
     @_source("REF-NORRIS-1997", where="Section 1.1", relation="background")
+    @_scientific_method(
+        "uncertis.markov_chain.distribution_after",
+        operation="stats.processes.markov_distribution_propagation",
+    )
     def distribution_after(self, initial: Sequence[float], steps: int) -> Vector:
         """Return the law of ``X_n`` given the law of ``X_0``.
 
@@ -453,6 +458,9 @@ class MarkovChain:
 
     @_equation("EQ-PROC-MC-004")
     @_source("REF-NORRIS-1997", where="Section 1.8", relation="background")
+    @_scientific_method(
+        "uncertis.markov_chain.period", operation="stats.processes.markov_state_period"
+    )
     def period(self, state: int | str) -> int:
         """Return the period of a state.
 
@@ -508,6 +516,10 @@ class MarkovChain:
 
     @_equation("EQ-PROC-MC-003")
     @_source("REF-NORRIS-1997", where="Section 1.7", relation="background")
+    @_scientific_method(
+        "uncertis.markov_chain.stationary_distribution",
+        operation="stats.processes.markov_stationary_distribution",
+    )
     def stationary_distribution(self) -> Vector:
         """Return the unique stationary distribution ``pi = pi P``.
 
@@ -551,6 +563,10 @@ class MarkovChain:
     @_equation("EQ-PROC-MC-005")
     @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
     @_source("REF-NORRIS-1997", where="Section 1.3", relation="background")
+    @_scientific_method(
+        "uncertis.markov_chain.absorption",
+        operation="stats.processes.markov_absorption_analysis",
+    )
     def absorption(self) -> AbsorptionAnalysis:
         """Analyze absorption through the fundamental matrix.
 
@@ -622,6 +638,10 @@ class MarkovChain:
 
     @_equation("EQ-PROC-MC-006")
     @_source("REF-NORRIS-1997", where="Sections 1.3 and 1.7", relation="background")
+    @_scientific_method(
+        "uncertis.markov_chain.mean_first_passage_times",
+        operation="stats.processes.markov_passage_time",
+    )
     def mean_first_passage_times(self) -> Matrix:
         """Return the matrix of mean first passage times.
 

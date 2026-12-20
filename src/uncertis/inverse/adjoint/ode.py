@@ -71,6 +71,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -2191,6 +2192,9 @@ def _default_initial_condition(s: float) -> float:
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
+@_scientific_method(
+    "uncertis.heat_coefficient_benchmark", operation="inverse.benchmark.generate_case"
+)
 def heat_coefficient_benchmark(
     *,
     interior_nodes: int = 15,
@@ -2334,6 +2338,9 @@ class OscillatorBenchmark(NonlinearBenchmark):
 @_equation("EQ-INV-ODE-008")
 @_equation("EQ-INV-ODE-009")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.damped_oscillator_benchmark", operation="inverse.benchmark.generate_case"
+)
 def damped_oscillator_benchmark(
     *,
     omega: float = 3.0,

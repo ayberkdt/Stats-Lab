@@ -394,6 +394,10 @@ def _max_failures(size: int, alpha: float, beta: float, rule: str) -> int:
         "certification threshold and its power calculation are local."
     ),
 )
+@_scientific_method(
+    "uncertis.certification_probability",
+    operation="engineering.reliability.certification_assessment",
+)
 def certification_probability(
     size: int,
     failure_probability: float,
@@ -463,6 +467,10 @@ def certification_probability(
         "Gives the binomial tail used at each candidate sample size. Searching "
         "for the first acceptable design is outside the identity."
     ),
+)
+@_scientific_method(
+    "uncertis.certification_sample_size",
+    operation="engineering.reliability.certification_assessment",
 )
 def certification_sample_size(
     failure_probability: float,

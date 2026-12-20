@@ -57,6 +57,10 @@ _STANDARD = NormalDist()
         "standardized CDFs."
     ),
 )
+@_scientific_method(
+    "uncertis.conformance_probability",
+    operation="engineering.conformity.tolerance_coverage_probability",
+)
 def conformance_probability(
     mean: float,
     standard_deviation: float,
@@ -232,6 +236,9 @@ class ConformityResult:
         "probability thresholds are local."
     ),
 )
+@_scientific_method(
+    "uncertis.decide_conformity", operation="engineering.conformity.conformity_decision"
+)
 def decide_conformity(
     mean: float,
     standard_deviation: float,
@@ -352,6 +359,10 @@ def _expected_positive_part(mean: float, sd: float) -> float:
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_value_of_information",
+    operation="engineering.decision.value_of_information",
+)
 def normal_value_of_information(
     prior_mean: float,
     prior_variance: float,
@@ -884,6 +895,9 @@ def _direct_global_risks(
         "rejection."
     ),
 )
+@_scientific_method(
+    "uncertis.global_conformity_risks", operation="engineering.conformity.global_risks"
+)
 def global_conformity_risks(
     process_mean: float,
     process_sd: float,
@@ -1209,6 +1223,10 @@ class PriorSpecificRisks:
         "for the local relative-noise kernel was not located."
     ),
 )
+@_scientific_method(
+    "uncertis.specific_conformity_risks_relative_noise",
+    operation="engineering.conformity.specific_risks",
+)
 def specific_conformity_risks_relative_noise(
     prior_density: Callable[[float], float],
     relative_sd: float,
@@ -1285,6 +1303,10 @@ def specific_conformity_risks_relative_noise(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.acceptance_limit_for_producer_risk",
+    operation="engineering.conformity.acceptance_limit",
 )
 def acceptance_limit_for_producer_risk(
     prior_density: Callable[[float], float],

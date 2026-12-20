@@ -764,6 +764,9 @@ def _tv_of_gradient(
 
 @_equation("EQ-INV-SPARSE-003")
 @_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.total_variation_value", operation="inverse.sparse.total_variation"
+)
 def total_variation_value(
     values: Sequence[float],
     gradient: LinearOperator | None = None,

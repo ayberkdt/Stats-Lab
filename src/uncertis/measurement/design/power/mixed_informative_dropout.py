@@ -139,6 +139,10 @@ class InformativeDropout:
         return self.current_slope != 0.0
 
     @_equation("EQ-MEAS-PLAN-080")
+    @_scientific_method(
+        "uncertis.informative_dropout.probability",
+        operation="stats.inference.dropout_probability",
+    )
     def probability(
         self, last_response: float, current_response: float, arm: int
     ) -> float:

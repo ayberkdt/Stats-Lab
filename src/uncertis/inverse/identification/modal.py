@@ -145,6 +145,9 @@ def _lower_solve_columns(lower: Matrix, matrix: Matrix) -> Matrix:
 
 @_equation("EQ-INV-MODAL-001")
 @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.generalized_eigen", operation="inverse.modal.generalized_eigenproblem"
+)
 def generalized_eigen(stiffness: Matrix, mass: Matrix) -> tuple[Vector, Matrix]:
     """Solve ``K phi = lambda M phi`` for symmetric ``K`` and SPD ``M``.
 
@@ -274,6 +277,7 @@ class ModeMatch:
 
 @_equation("EQ-INV-MODAL-003")
 @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
+@_scientific_method("uncertis.match_modes", operation="inverse.modal.mode_matching")
 def match_modes(
     model_shapes: Matrix, data_shapes: Sequence[Sequence[float]], dofs: Sequence[int]
 ) -> ModeMatch:
@@ -659,6 +663,10 @@ class ModalStructure:
     @_equation("EQ-INV-MODAL-002")
     @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
     @_source("REF-GOLUB-VANLOAN-2013", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.modal_structure.eigenvalue_sensitivities",
+        operation="inverse.identification.eigenvalue_sensitivity",
+    )
     def eigenvalue_sensitivities(
         self, theta: Sequence[float], mode_indices: Sequence[int] | None = None
     ) -> Matrix:
@@ -799,6 +807,9 @@ class ModalData:
 @_equation("EQ-INV-MODAL-004")
 @_equation("EQ-INV-MODAL-005")
 @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_modal_data", operation="inverse.modal.synthetic_data_generation"
+)
 def simulate_modal_data(
     structure: ModalStructure,
     theta: Sequence[float],
@@ -1588,6 +1599,9 @@ class ModalTMCMC:
 
 @_equation("EQ-INV-MODAL-006")
 @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.modal_tmcmc", operation="inverse.modal.posterior_sampling"
+)
 def modal_tmcmc(
     problem: ModalUpdatingProblem,
     *,
@@ -1700,6 +1714,9 @@ class DamageClassSelection:
 @_equation("EQ-INV-MODAL-009")
 @_source("REF-BECK-YUEN-2004", where=None, relation="background")
 @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.damage_class_selection", operation="inverse.damage.class_selection"
+)
 def damage_class_selection(
     structure: ModalStructure,
     data: ModalData,

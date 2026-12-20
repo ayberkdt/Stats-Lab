@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
@@ -1467,6 +1468,10 @@ class NormalizingFlow:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.normalizing_flow.data_initialization",
+        operation="stats.generative.flow_parameter_setup",
     )
     def data_initialization(
         self, parameters: Sequence[float], data: object

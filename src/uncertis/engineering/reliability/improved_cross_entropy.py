@@ -29,6 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -150,6 +151,10 @@ def _scale_cv(values: Sequence[float], base: Sequence[float], sigma: float) -> f
 @_equation("EQ-REL-ICE-002")
 @_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
 @_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smoothing_scale",
+    operation="engineering.reliability.smoothing_level_selection",
+)
 def smoothing_scale(
     values: Sequence[float],
     log_base_weights: Sequence[float] | None = None,
@@ -618,6 +623,10 @@ class ImprovedCrossEntropyResult:
 @_equation("EQ-REL-ICE-004")
 @_equation("EQ-REL-ICE-005")
 @_source("REF-PAPAIOANNOU-GEYER-STRAUB-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.improved_cross_entropy",
+    operation="engineering.reliability.failure_probability",
+)
 def improved_cross_entropy(
     limit_state: ModelLimitState,
     *,

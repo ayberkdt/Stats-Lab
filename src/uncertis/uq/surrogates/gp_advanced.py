@@ -993,6 +993,9 @@ class PeriodicKernel(Kernel):
             "Earlier locator: Chapter 4."
         ),
     )
+    @_scientific_method(
+        "uncertis.periodic_kernel.evaluate", operation="uq.surrogate.kernel_covariance"
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -1013,6 +1016,10 @@ class PeriodicKernel(Kernel):
         )
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.periodic_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log p)``.
 
@@ -1165,6 +1172,10 @@ class RationalQuadraticKernel(Kernel):
         relation="background",
         note="Rational-quadratic covariance shape.",
     )
+    @_scientific_method(
+        "uncertis.rational_quadratic_kernel.evaluate",
+        operation="uq.surrogate.kernel_covariance",
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -1183,6 +1194,10 @@ class RationalQuadraticKernel(Kernel):
         return self.signal_variance * math.exp(-self.alpha * math.log1p(w))
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.rational_quadratic_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log sigma^2, log ell, log alpha)``.
 
@@ -1329,6 +1344,9 @@ class LinearKernel(Kernel):
             "Earlier locator: Chapter 4."
         ),
     )
+    @_scientific_method(
+        "uncertis.linear_kernel.evaluate", operation="uq.surrogate.kernel_covariance"
+    )
     def evaluate(self, x: Sequence[float], y: Sequence[float]) -> float:
         """Return ``k(x, y)``.
 
@@ -1352,6 +1370,10 @@ class LinearKernel(Kernel):
         return self.bias_variance + self.slope_variance * dot
 
     @_equation("EQ-SUR-GPX-002")
+    @_scientific_method(
+        "uncertis.linear_kernel.gradient",
+        operation="uq.surrogate.kernel_hyperparameter_gradient",
+    )
     def gradient(self, x: Sequence[float], y: Sequence[float]) -> Vector:
         """Return ``dk/d(log b, log v)``.
 

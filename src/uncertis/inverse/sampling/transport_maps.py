@@ -1160,6 +1160,10 @@ def _fit_component(
         "triangular transport objective or monotonicity construction."
     ),
 )
+@_scientific_method(
+    "uncertis.fit_triangular_map_from_samples",
+    operation="inverse.transport.fit_triangular_map",
+)
 def fit_triangular_map_from_samples(
     samples: Sequence[Sequence[float]],
     *,
@@ -1484,6 +1488,10 @@ def _reference_rule(
         "The numerical optimization text does not specify the monotone "
         "transport map parameterization or its density-based objective."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_triangular_map_from_density",
+    operation="inverse.transport.fit_triangular_map",
 )
 def fit_triangular_map_from_density(
     log_density: LogDensity,

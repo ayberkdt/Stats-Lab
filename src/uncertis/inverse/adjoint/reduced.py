@@ -735,6 +735,9 @@ def _term_sizes(op: Any, absolute: Any, vector: Sequence[Number]) -> list[Number
 
 @_equation("EQ-INV-REDUCED-001")
 @_equation("EQ-LINALG-OP-001")
+@_scientific_method(
+    "uncertis.affine_residual_model", operation="inverse.reduced.build_residual_model"
+)
 def affine_residual_model(
     a: Any,
     b: Any,
@@ -1409,6 +1412,10 @@ class ReducedFunctional:
 
     @_equation("EQ-INV-REDUCED-001")
     @_equation("EQ-INV-REDUCED-002")
+    @_scientific_method(
+        "uncertis.reduced_functional.gradient",
+        operation="inverse.sensitivity.reduced_goal_derivative",
+    )
     def gradient(self, m: Sequence[Number]) -> ReducedGradient:
         """Return the value, adjoint and gradient at ``m``.
 
@@ -1493,6 +1500,10 @@ class ReducedFunctional:
         return record
 
     @_equation("EQ-INV-REDUCED-001")
+    @_scientific_method(
+        "uncertis.reduced_functional.directional_derivative",
+        operation="inverse.sensitivity.reduced_goal_derivative",
+    )
     def directional_derivative(
         self, m: Sequence[Number], direction: Sequence[Number]
     ) -> DirectionalDerivative:

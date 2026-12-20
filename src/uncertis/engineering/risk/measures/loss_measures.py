@@ -206,6 +206,9 @@ def expected_loss(
     ),
 )
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.value_at_risk", operation="engineering.risk.loss_quantile"
+)
 def value_at_risk(
     losses: Iterable[float],
     alpha: float,
@@ -249,6 +252,9 @@ def value_at_risk(
 @_source("REF-ARTZNER-ETAL-1999", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conditional_value_at_risk", operation="engineering.risk.tail_loss_average"
+)
 def conditional_value_at_risk(
     losses: Iterable[float],
     alpha: float,
@@ -296,6 +302,9 @@ def conditional_value_at_risk(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_shortfall", operation="engineering.risk.tail_loss_average"
+)
 def expected_shortfall(
     losses: Iterable[float],
     alpha: float,

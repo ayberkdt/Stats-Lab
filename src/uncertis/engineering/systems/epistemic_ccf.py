@@ -43,6 +43,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_probability
@@ -1055,6 +1056,9 @@ def _monte_carlo_analysis(
         "CCF moments are local."
     ),
 )
+@_scientific_method(
+    "uncertis.ccf_parameter_uncertainty", operation="uq.propagation.reliability_moments"
+)
 def ccf_parameter_uncertainty(
     system: SystemModel,
     t: float,
@@ -1198,6 +1202,9 @@ def _direction(values: Sequence[float]) -> str:
 @_equation("EQ-SYS-ECCF-004")
 @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
 @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ccf_interval_bounds", operation="uq.bounds.interval_system_unreliability"
+)
 def ccf_interval_bounds(
     system: SystemModel,
     t: float,

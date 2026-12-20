@@ -292,6 +292,9 @@ def nees(error: Iterable[float], covariance: Iterable[Iterable[float]]) -> float
 
 @_equation("EQ-FILT-NEES-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees_series", operation="inverse.filtering.consistency_statistic"
+)
 def nees_series(
     errors: Sequence[Iterable[float]],
     covariances: Sequence[Iterable[Iterable[float]]],
@@ -325,6 +328,9 @@ def nees_series(
 
 @_equation("EQ-FILT-NEES-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees_from_filter", operation="inverse.filtering.consistency_statistic"
+)
 def nees_from_filter(
     result: KalmanFilterResult,
     truth: Sequence[Iterable[float]],
@@ -469,6 +475,9 @@ def nees_test(
 
 @_equation("EQ-FILT-NEES-002")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees_test_from_filters", operation="inverse.filtering.consistency_test"
+)
 def nees_test_from_filters(
     results: Sequence[KalmanFilterResult],
     truths: Sequence[Sequence[Iterable[float]]],
@@ -514,6 +523,9 @@ def nees_test_from_filters(
 
 @_equation("EQ-FILT-NEES-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nis_series", operation="inverse.filtering.consistency_statistic"
+)
 def nis_series(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -611,6 +623,9 @@ def nis_test(
 
 @_equation("EQ-FILT-NIS-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nis_test_from_filter", operation="inverse.filtering.consistency_test"
+)
 def nis_test_from_filter(
     result: KalmanFilterResult, *, confidence: float = 0.95, burn_in: int = 0
 ) -> NisResult:

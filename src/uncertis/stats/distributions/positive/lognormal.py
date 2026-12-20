@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -282,6 +283,9 @@ class LogNormal(ContinuousDistribution):
         review="locator_checked",
         relation="background",
         note="Statistics primitives used directly by the implementation.",
+    )
+    @_scientific_method(
+        "uncertis.log_normal.quantile", operation="stats.distribution.inverse_cdf"
     )
     def quantile(self, probability: float) -> float:
         """Return the lognormal generalized inverse CDF.

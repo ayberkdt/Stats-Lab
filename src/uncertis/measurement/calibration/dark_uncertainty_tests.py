@@ -180,6 +180,10 @@ def effective_uncertainties(
 
 
 @_equation("EQ-MEAS-CAL-041")
+@_scientific_method(
+    "uncertis.consensus_with_reference_uncertainty",
+    operation="measurement.comparison.consensus_value",
+)
 def consensus_with_reference_uncertainty(
     x: Sequence[float],
     u: Sequence[float],
@@ -289,6 +293,10 @@ def _lr_statistic(
 
 @_equation("EQ-MEAS-CAL-040")
 @_equation("EQ-MEAS-CAL-041")
+@_scientific_method(
+    "uncertis.dark_uncertainty_lr_test",
+    operation="measurement.calibration.dark_uncertainty_test",
+)
 def dark_uncertainty_lr_test(
     x: Sequence[float],
     u: Sequence[float],
@@ -430,6 +438,10 @@ class BoundaryNullStudy:
 
 
 @_equation("EQ-MEAS-CAL-040")
+@_scientific_method(
+    "uncertis.boundary_lr_null_study",
+    operation="measurement.calibration.dark_uncertainty_null_study",
+)
 def boundary_lr_null_study(
     u: Sequence[float],
     *,

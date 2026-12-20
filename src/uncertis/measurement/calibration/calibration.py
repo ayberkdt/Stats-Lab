@@ -643,6 +643,9 @@ def deming_slope(sxx: float, szz: float, sxz: float, variance_ratio: float) -> f
 
 @_equation("EQ-MEAS-CAL-002")
 @_source("REF-CANTRELL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.deming_line", operation="measurement.calibration.straight_line_fit"
+)
 def deming_line(
     x: Sequence[float], z: Sequence[float], variance_ratio: float
 ) -> StraightLineFit:
@@ -703,6 +706,9 @@ def deming_line(
 @_source("REF-WILLIAMSON-1968", where=None, relation="background")
 @_source("REF-YORK-1966", where=None, relation="background")
 @_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.york_line", operation="measurement.calibration.straight_line_fit"
+)
 def york_line(
     x: Sequence[float],
     z: Sequence[float],

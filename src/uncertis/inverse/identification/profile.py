@@ -288,6 +288,9 @@ def _bounds_vector(
     ),
 )
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_likelihood", operation="stats.inference.likelihood_profile_curve"
+)
 def profile_likelihood(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -507,6 +510,9 @@ def profile_likelihood(
 @_equation("EQ-INV-PROF-003")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_interval", operation="stats.inference.profile_likelihood_interval"
+)
 def profile_interval(
     result: ProfileLikelihoodResult, level: float = 0.95
 ) -> ProfileInterval:
@@ -625,6 +631,10 @@ def _symmetric_matrix(values: Sequence[Sequence[float]], name: str) -> Matrix:
     ),
 )
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.efficient_information",
+    operation="stats.information.nuisance_corrected_information",
+)
 def efficient_information(
     fisher: Sequence[Sequence[float]], target_indices: Sequence[int]
 ) -> Matrix:

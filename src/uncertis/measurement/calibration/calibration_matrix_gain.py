@@ -923,6 +923,10 @@ class MatrixGainCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-062")
+@_scientific_method(
+    "uncertis.matrix_gain_coverage_study",
+    operation="measurement.calibration.gain_coverage_study",
+)
 def matrix_gain_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

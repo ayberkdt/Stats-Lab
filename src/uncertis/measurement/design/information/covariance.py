@@ -385,6 +385,10 @@ class ParameterGaussianModel:
 
     @_equation("EQ-MEAS-SRC-020")
     @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.parameter_gaussian_model.log_likelihood",
+        operation="measurement.design.gaussian_log_likelihood",
+    )
     def log_likelihood(self, theta: Sequence[float], data: Sequence[float]) -> float:
         """Return the log-density of ``data`` at ``theta``.
 

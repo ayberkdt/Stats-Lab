@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Any, Generic, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 Point = tuple[float, ...]
@@ -370,6 +371,9 @@ class AskTellSession(Generic[ResultT]):
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (peps.python.org).",
+    )
+    @_scientific_method(
+        "uncertis.ask_tell_session.tell", operation="core.batch.ask_tell_evaluation"
     )
     def tell(self, values: Iterable[Any]) -> None:
         """Answer the pending request and advance the procedure.

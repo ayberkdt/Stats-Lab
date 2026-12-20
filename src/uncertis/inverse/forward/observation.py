@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
@@ -115,6 +116,10 @@ class GaussianObservationModel:
 
     @_equation("EQ-INV-RESID-001")
     @_source("REF-SMITH-UQ-2024", where="Chapter 8", relation="background")
+    @_scientific_method(
+        "uncertis.gaussian_observation_model.residuals",
+        operation="inverse.observation.calibration_residuals",
+    )
     def residuals(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> tuple[float, ...]:

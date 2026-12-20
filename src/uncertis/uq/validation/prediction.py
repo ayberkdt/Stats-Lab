@@ -272,6 +272,10 @@ class DiscrepancyExtrapolation:
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
+    @_scientific_method(
+        "uncertis.discrepancy_extrapolation.at",
+        operation="uq.validation.discrepancy_extrapolation",
+    )
     def at(self, condition: Mapping[str, float]) -> DiscrepancyAtCondition:
         """Evaluate the extrapolated discrepancy at one condition.
 

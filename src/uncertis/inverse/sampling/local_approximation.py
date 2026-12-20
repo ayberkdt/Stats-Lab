@@ -383,6 +383,9 @@ def _vector(values: Sequence[float], name: str) -> Vector:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.local_weighted_fit", operation="inverse.sampling.local_surrogate_fit"
+)
 def local_weighted_fit(
     points: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],

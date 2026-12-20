@@ -148,6 +148,10 @@ def _entropy(mean: float, std: float) -> float:
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.learning_value",
+    operation="engineering.reliability.learning_function_value",
+)
 def learning_value(name: str, mean: float, std: float) -> float:
     """Return a learning function at one candidate with ``G ~ N(mean, std^2)``.
 
@@ -313,6 +317,10 @@ def select_learning_point(
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stopping_satisfied",
+    operation="engineering.reliability.learning_stopping_rule",
+)
 def stopping_satisfied(name: str, value: float, threshold: float | None = None) -> bool:
     """Return whether the best learning value allows learning to stop.
 

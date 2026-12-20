@@ -167,6 +167,9 @@ class Dirichlet:
         where="Chapter 49",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.dirichlet.log_pdf", operation="stats.distribution.log_density"
+    )
     def log_pdf(self, value: Iterable[float]) -> float:
         """Evaluate the Dirichlet log-density at a point of the simplex.
 
@@ -338,6 +341,9 @@ class Dirichlet:
         where="Chapter 49",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.dirichlet.marginal", operation="stats.multivariate.category_reduction"
+    )
     def marginal(self, index: int) -> Beta:
         """Return the marginal law ``X_i ~ Beta(alpha_i, alpha_0 - alpha_i)``.
 
@@ -372,6 +378,10 @@ class Dirichlet:
         "REF-KOTZ-BALAKRISHNAN-JOHNSON-2000",
         where="Chapter 49",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.dirichlet.aggregate",
+        operation="stats.multivariate.category_reduction",
     )
     def aggregate(self, groups: Iterable[Iterable[int]]) -> Dirichlet:
         """Merge categories: sums over a partition are again Dirichlet.

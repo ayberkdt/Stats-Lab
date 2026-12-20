@@ -665,6 +665,10 @@ def _em_step(
     ),
 )
 @_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_em",
+    operation="inverse.filtering.state_space_parameter_estimation",
+)
 def linear_gaussian_em(
     model: LinearGaussianStateSpace,
     observations: Sequence[Observation],
@@ -800,6 +804,10 @@ def _particle_filter(
 @_source("REF-ANDRIEU-DOUCET-HOLENSTEIN-2010", where=None, relation="background")
 @_source("REF-HASTINGS-1970", where=None, relation="background")
 @_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_scientific_method(
+    "uncertis.particle_marginal_metropolis_hastings",
+    operation="inverse.filtering.state_space_posterior_sampling",
+)
 def particle_marginal_metropolis_hastings(
     builder: ModelBuilder,
     log_prior: Callable[[Vector], float],

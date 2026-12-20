@@ -115,6 +115,9 @@ def _harmonic_table(
 @_source("REF-CRAMER-LEADBETTER-1967", where=None, relation="background")
 @_source("REF-RICE-1944", where=None, relation="background")
 @_source("REF-RICE-1945", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rice_upcrossing_rate", operation="engineering.reliability.upcrossing_rate"
+)
 def rice_upcrossing_rate(
     *,
     sigma: float,
@@ -301,6 +304,10 @@ class PHI2Result:
 @_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-RICE-1944", where=None, relation="background")
+@_scientific_method(
+    "uncertis.phi2_time_variant",
+    operation="engineering.reliability.first_passage_probability",
+)
 def phi2_time_variant(
     limit_state: TimeVariantLimitState,
     dimension: int,
@@ -1186,6 +1193,10 @@ class FirstPassageRow:
     ),
 )
 @_source("REF-RICE-1944", where=None, relation="background")
+@_scientific_method(
+    "uncertis.first_passage_comparison",
+    operation="engineering.reliability.first_passage_probability",
+)
 def first_passage_comparison(
     process: GaussianProcessModel,
     thresholds: Sequence[float],

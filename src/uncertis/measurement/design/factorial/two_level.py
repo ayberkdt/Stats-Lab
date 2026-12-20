@@ -914,6 +914,9 @@ class Factor:
         review="locator_checked",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.factor.decode", operation="measurement.design.decode_coded_level"
+    )
     def decode(self, coded: float) -> float:
         """Return the physical setting of a coded level.
 

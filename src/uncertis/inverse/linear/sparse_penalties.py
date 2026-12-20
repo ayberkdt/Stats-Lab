@@ -609,6 +609,10 @@ def _huber_points(
 
 @_equation("EQ-INV-SPX-004")
 @_source("REF-HUBER-1964", where=None, relation="background")
+@_scientific_method(
+    "uncertis.huber_total_variation_value",
+    operation="inverse.sparse.penalty_evaluation",
+)
 def huber_total_variation_value(
     values: Sequence[float],
     delta: float,
@@ -1712,6 +1716,9 @@ def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> floa
 
 @_equation("EQ-INV-SPX-010")
 @_source("REF-FAN-LI-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.scad_penalty", operation="inverse.sparse.penalty_evaluation"
+)
 def scad_penalty(values: Sequence[float], lam: float, a: float = 3.7) -> float:
     """Return ``sum_i p(x_i)`` for the SCAD penalty.
 

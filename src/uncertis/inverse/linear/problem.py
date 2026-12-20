@@ -422,6 +422,9 @@ _METHODS = ("qr", "svd", "lsqr", "lsmr", "cgls")
     ),
 )
 @_source("REF-PAIGE-SAUNDERS-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_regularized", operation="inverse.linear.affine_tikhonov"
+)
 def solve_regularized(
     problem: LinearInverseProblem,
     regularization: float,
@@ -1197,6 +1200,9 @@ def equality_constrained_least_squares(
 
 @_equation("EQ-INV-LIN-004")
 @_source("REF-LAWSON-HANSON-1995", where="Chapter 23", relation="background")
+@_scientific_method(
+    "uncertis.nonnegative_least_squares", operation="inverse.linear.nonnegative_fit"
+)
 def nonnegative_least_squares(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],
@@ -1349,6 +1355,9 @@ def nonnegative_least_squares(
         "Gives projection and descent for bound-constrained quadratic programs, "
         "which cover the linear least-squares box objective."
     ),
+)
+@_scientific_method(
+    "uncertis.bounded_least_squares", operation="inverse.linear.box_constrained_fit"
 )
 def bounded_least_squares(
     problem: LinearInverseProblem,

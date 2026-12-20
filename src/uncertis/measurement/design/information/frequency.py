@@ -348,6 +348,10 @@ class ArmaNoise:
 
     @_equation("EQ-MEAS-DES-070")
     @_source("REF-BROCKWELL-DAVIS-2016", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.arma_noise.autocovariance",
+        operation="measurement.design.stationary_autocovariance",
+    )
     def autocovariance(self, lags: int) -> tuple[float, ...]:
         """Return the autocovariances at lags ``0, ..., lags - 1``.
 

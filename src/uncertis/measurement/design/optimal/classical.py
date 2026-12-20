@@ -584,6 +584,10 @@ class ExactDesign:
 
     @_equation("EQ-OED-INFO-001")
     @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.exact_design.as_approximate",
+        operation="measurement.design.exact_to_approximate",
+    )
     def as_approximate(self) -> ApproximateDesign:
         """Return the approximate design with weights ``n_i / n``.
 

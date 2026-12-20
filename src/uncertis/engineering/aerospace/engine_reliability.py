@@ -390,6 +390,10 @@ def demonstration_plan(
         "producer-risk threshold and minimum-plan search are local."
     ),
 )
+@_scientific_method(
+    "uncertis.smallest_plan_for_producer_risk",
+    operation="engineering.aerospace.demonstration.producer_risk_plan",
+)
 def smallest_plan_for_producer_risk(
     reliability: float,
     confidence: float,
@@ -704,6 +708,10 @@ def bayesian_demonstration_confidence(
     ),
 )
 @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bayesian_demonstration_size",
+    operation="engineering.aerospace.reliability_demonstration.test_count",
+)
 def bayesian_demonstration_size(
     prior: Beta,
     required_reliability: float,
@@ -1052,6 +1060,10 @@ def nhpp_mission_reliability(
 @_equation("EQ-AERO-REL-007")
 @_source("REF-CROW-1974", where=None, relation="background")
 @_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.assess_test_campaign",
+    operation="engineering.aerospace.test_campaign.growth_assessment",
+)
 def assess_test_campaign(
     failure_times: Iterable[float],
     end_time: float | None,
@@ -1899,6 +1911,10 @@ def _success_polynomial(engines: int, required: int, *, with_ccf: bool) -> _Poly
     ),
 )
 @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cluster_reliability_moments",
+    operation="engineering.aerospace.cluster_reliability.success_moments",
+)
 def cluster_reliability_moments(uncertainty: ClusterUncertainty) -> tuple[float, float]:
     """Return the exact mean and variance of the cluster success probability.
 
@@ -2164,6 +2180,10 @@ def propagate_reliability(
         "local."
     ),
 )
+@_scientific_method(
+    "uncertis.cluster_reliability_distribution",
+    operation="engineering.aerospace.cluster_reliability.success_distribution",
+)
 def cluster_reliability_distribution(
     uncertainty: ClusterUncertainty,
     *,
@@ -2306,6 +2326,10 @@ def _stage_heading(
         "particular stages and dependencies are locally defined."
     ),
 )
+@_scientific_method(
+    "uncertis.launch_event_tree",
+    operation="engineering.aerospace.launch_reliability.event_tree",
+)
 def launch_event_tree(design: LaunchVehicleDesign) -> EventTree:
     """Build the launch event tree of the vehicle.
 
@@ -2369,6 +2393,10 @@ def launch_event_tree(design: LaunchVehicleDesign) -> EventTree:
         "particular vehicle branch probabilities are model inputs."
     ),
 )
+@_scientific_method(
+    "uncertis.vehicle_outcome_probabilities",
+    operation="engineering.aerospace.launch_reliability.end_state_probabilities",
+)
 def vehicle_outcome_probabilities(design: LaunchVehicleDesign) -> Mapping[str, float]:
     """Return the probability of each end state from the event tree.
 
@@ -2400,6 +2428,10 @@ def vehicle_outcome_probabilities(design: LaunchVehicleDesign) -> Mapping[str, f
         "Provides the path and end-state calculation in an event tree. The rule "
         "identifying this vehicle's mission success is local."
     ),
+)
+@_scientific_method(
+    "uncertis.vehicle_reliability",
+    operation="engineering.aerospace.launch_reliability.mission_success_probability",
 )
 def vehicle_reliability(design: LaunchVehicleDesign) -> float:
     """Return the probability of mission success from the event tree.
@@ -2491,6 +2523,10 @@ class VehicleUncertainty:
         "fault-tree composition and the distribution of success probability are "
         "local."
     ),
+)
+@_scientific_method(
+    "uncertis.vehicle_reliability_distribution",
+    operation="uq.reliability.success_distribution",
 )
 def vehicle_reliability_distribution(
     uncertainty: VehicleUncertainty,

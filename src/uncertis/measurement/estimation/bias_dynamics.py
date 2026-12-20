@@ -383,6 +383,10 @@ class MeanRevertingBiasModel:
         return replace(self, reversion_time=reversion_time)
 
     @_equation("EQ-MEAS-FUS-082")
+    @_scientific_method(
+        "uncertis.mean_reverting_bias_model.transition_factor",
+        operation="stats.dynamics.decay_factor",
+    )
     def transition_factor(self, dt: float) -> float:
         """Return ``phi = exp(-dt / tau)``.
 
@@ -407,6 +411,10 @@ class MeanRevertingBiasModel:
         return math.exp(-h / self.reversion_time)
 
     @_equation("EQ-MEAS-FUS-082")
+    @_scientific_method(
+        "uncertis.mean_reverting_bias_model.innovation_variance",
+        operation="stats.dynamics.process_noise_variance",
+    )
     def innovation_variance(self, dt: float) -> float:
         """Return ``Var w = (q_b tau / 2) (1 - phi^2)`` over ``dt``.
 
@@ -457,6 +465,10 @@ class MeanRevertingBiasModel:
 
     @_equation("EQ-MEAS-FUS-014")
     @_equation("EQ-MEAS-FUS-082")
+    @_scientific_method(
+        "uncertis.mean_reverting_bias_model.fuse",
+        operation="measurement.estimation.fuse_drifting_bias",
+    )
     def fuse(
         self,
         fast_times: Sequence[float],

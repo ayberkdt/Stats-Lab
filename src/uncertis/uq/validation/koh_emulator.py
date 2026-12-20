@@ -94,6 +94,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -154,6 +155,9 @@ class LogNormalPrior:
             raise ValueError("sd must be positive")
 
     @_equation("EQ-VAL-KOHEM-004")
+    @_scientific_method(
+        "uncertis.log_normal_prior.log_density", operation="uq.prior.log_normal_density"
+    )
     def log_density(self, log_value: float) -> float:
         """Return the normal log density of the logarithm.
 
@@ -1405,6 +1409,10 @@ class KOHEmulatorCalibration:
         where="Section 4.6",
         review="locator_checked",
         relation="background",
+    )
+    @_scientific_method(
+        "uncertis.koh_emulator_calibration.predict",
+        operation="uq.validation.reality_prediction",
     )
     def predict(
         self,

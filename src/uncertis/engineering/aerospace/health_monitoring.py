@@ -519,6 +519,9 @@ class PlantSimulation:
 @_equation("EQ-AERO-PHM-002")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_plant", operation="engineering.health.plant_simulation"
+)
 def simulate_plant(
     spec: EnginePhmSpec,
     steps: int,
@@ -598,6 +601,10 @@ def simulate_plant(
 @_equation("EQ-AERO-PHM-002")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.augmented_model",
+    operation="inverse.filtering.joint_state_parameter_model",
+)
 def augmented_model(spec: EnginePhmSpec) -> NonlinearStateSpace:
     """Return the augmented joint state-parameter model ``[p, m, eta, r]``.
 
@@ -765,6 +772,10 @@ def linear_special_case(spec: EnginePhmSpec) -> LinearGaussianStateSpace:
 @_equation("EQ-AERO-PHM-002")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 @_source("REF-KALMAN-1960", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_as_nonlinear",
+    operation="inverse.filtering.linear_special_case_wrapper",
+)
 def linear_as_nonlinear(model: LinearGaussianStateSpace) -> NonlinearStateSpace:
     """Wrap a linear-Gaussian model as a nonlinear model (same ``f``, ``h``).
 
@@ -839,6 +850,9 @@ def linear_as_nonlinear(model: LinearGaussianStateSpace) -> NonlinearStateSpace:
         "nonlinear approximations and the engine health model are separately "
         "sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.estimate_health", operation="inverse.filtering.engine_state_estimation"
 )
 def estimate_health(
     spec: EnginePhmSpec,
@@ -1000,6 +1014,7 @@ class CusumResult:
         "cited paper."
     ),
 )
+@_scientific_method("uncertis.cusum_monitor", operation="stats.detection.cusum_alarm")
 def cusum_monitor(
     z: Sequence[float], *, reference: float = 0.5, threshold: float = 5.0
 ) -> CusumResult:
@@ -1280,6 +1295,9 @@ class GlrResult:
     ),
 )
 @_source("REF-WILLSKY-JONES-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.glr_mean_shift", operation="stats.detection.mean_step_change"
+)
 def glr_mean_shift(
     z: Sequence[float], *, threshold: float, window: int = 40
 ) -> GlrResult:
@@ -1457,6 +1475,9 @@ def inverse_gaussian_cdf(t: float, mean: float, shape: float) -> float:
 @_equation("EQ-AERO-PHM-006")
 @_source("REF-CHHIKARA-FOLKS-1989", where=None, relation="background")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wiener_first_passage_cdf", operation="stats.process.first_passage_cdf"
+)
 def wiener_first_passage_cdf(
     t: float, distance: float, drift: float, volatility: float
 ) -> float:
@@ -1495,6 +1516,10 @@ def wiener_first_passage_cdf(
 
 @_equation("EQ-AERO-PHM-006")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wiener_first_passage_quantile",
+    operation="stats.process.first_passage_quantile",
+)
 def wiener_first_passage_quantile(
     probability: float, distance: float, drift: float, volatility: float
 ) -> float:
@@ -2018,6 +2043,9 @@ class ConsistencyStudy:
 @_equation("EQ-AERO-PHM-002")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.filter_consistency_study", operation="inverse.filtering.consistency_check"
+)
 def filter_consistency_study(
     spec: EnginePhmSpec,
     *,
@@ -2156,6 +2184,10 @@ class DetectionStudy:
         "support for the function's simulated false-alarm and detection-delay "
         "comparison could not be established."
     ),
+)
+@_scientific_method(
+    "uncertis.detection_operating_characteristic",
+    operation="stats.detection.operating_characteristic",
 )
 def detection_operating_characteristic(
     spec: EnginePhmSpec,
@@ -2328,6 +2360,9 @@ class RulStudy:
 
 @_equation("EQ-AERO-PHM-007")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rul_coverage_study", operation="uq.calibration.rul_coverage"
+)
 def rul_coverage_study(
     spec: EnginePhmSpec,
     *,
@@ -2474,6 +2509,9 @@ class HealthAssessment:
     ),
 )
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.assess_engine_health", operation="engineering.health.engine_assessment"
+)
 def assess_engine_health(
     spec: EnginePhmSpec,
     observations: Sequence[Sequence[float]],

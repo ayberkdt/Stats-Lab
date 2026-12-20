@@ -276,6 +276,10 @@ class NoiseModel:
         note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
     )
     @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.noise_model.log_density",
+        operation="inverse.calibration.noise_log_density",
+    )
     def log_density(self, residual: float, sigma: float) -> float:
         """Return the log-density of one residual under this noise law.
 
@@ -1849,6 +1853,10 @@ class CalibrationProblem:
     @_equation("EQ-MOD-NATAF-001")
     @_source("REF-CASELLA-BERGER-2002", where="Section 4.3", relation="background")
     @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.calibration_problem.standard_log_posterior",
+        operation="inverse.calibration.unnormalized_log_posterior",
+    )
     def standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return the unnormalized log posterior in sampling coordinates.
 

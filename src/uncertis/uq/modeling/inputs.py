@@ -1992,6 +1992,10 @@ class JointInput:
     )
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.to_standard_normal",
+        operation="uq.input.standard_normal_transform",
+    )
     def to_standard_normal(
         self, x: Sequence[float], *, seed: int | RandomStream | None = None
     ) -> Vector:
@@ -2064,6 +2068,10 @@ class JointInput:
         note="Locator read in the archived copy saved by hand.",
     )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.from_standard_normal",
+        operation="uq.input.standard_normal_transform",
+    )
     def from_standard_normal(self, u: Sequence[float]) -> Vector:
         """Map independent standard normals ``u`` to physical inputs.
 
@@ -2284,6 +2292,9 @@ class JointInput:
         note="Locator read in the archived copy saved by hand.",
     )
     @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
+    @_scientific_method(
+        "uncertis.joint_input.log_pdf", operation="uq.input.joint_log_density"
+    )
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the joint log-density of physical inputs.
 

@@ -471,6 +471,10 @@ def _regression_value(
 
 @_equation("EQ-MEAS-VOI-010")
 @_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multi_parameter_partial_evpi",
+    operation="engineering.decision.value_of_information",
+)
 def multi_parameter_partial_evpi(
     parameters: Sequence[Sequence[float]],
     net_benefit: Sequence[Sequence[float]],
@@ -540,6 +544,9 @@ def multi_parameter_partial_evpi(
 @_equation("EQ-MEAS-VOI-011")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 @_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.regression_evsi", operation="engineering.decision.value_of_information"
+)
 def regression_evsi(
     summaries: Sequence[Sequence[float]],
     net_benefit: Sequence[Sequence[float]],
@@ -882,6 +889,9 @@ class ConformityRetestValue:
         "The guide's binary decision analysis does not supply the discretized "
         "retest value computation used here."
     ),
+)
+@_scientific_method(
+    "uncertis.conformity_retest_value", operation="engineering.risk.retest_value"
 )
 def conformity_retest_value(
     posterior_mean: float,

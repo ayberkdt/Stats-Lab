@@ -222,6 +222,10 @@ class TwoDofChain:
                 raise ValueError(f"{name} must be positive")
 
     @_equation("EQ-MEAS-LAB-002")
+    @_scientific_method(
+        "uncertis.two_dof_chain.modes",
+        operation="measurement.structure.two_dof_modal_solution",
+    )
     def modes(self) -> TwoDofModes:
         """Return eigenvalues, frequencies and mass-normalised shapes.
 

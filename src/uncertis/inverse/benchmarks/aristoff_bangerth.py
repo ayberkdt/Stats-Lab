@@ -1263,6 +1263,10 @@ def theta_from_standard_normal(u: Sequence[float]) -> Vector:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.standardized_log_likelihood",
+    operation="inverse.likelihood.log_likelihood_evaluation",
+)
 def standardized_log_likelihood(
     u: Sequence[float],
     *,
@@ -1339,6 +1343,10 @@ class BenchmarkChain:
 )
 @_source("REF-HASTINGS-1970", where=None, relation="background")
 @_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_scientific_method(
+    "uncertis.metropolis_hastings",
+    operation="inverse.sampling.markov_chain_monte_carlo",
+)
 def metropolis_hastings(
     *,
     steps: int,

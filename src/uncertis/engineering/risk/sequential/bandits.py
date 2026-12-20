@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -100,6 +101,10 @@ class BanditRun:
 
     @_equation("EQ-RISK-BANDIT-002")
     @_source("REF-RUSSO-ETAL-2018", where="Chapter 3", relation="background")
+    @_scientific_method(
+        "uncertis.bandit_run.probability_optimal",
+        operation="stats.decision.probability_action_optimal",
+    )
     def probability_optimal(
         self, draws: int = 4000, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:

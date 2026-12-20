@@ -204,6 +204,10 @@ def classical_buckling_stress(
 
 @_equation("EQ-AERO-BUCK-001")
 @_source("REF-NASA-SP-8007-2020", where="Eq. 7", relation="background")
+@_scientific_method(
+    "uncertis.classical_buckling_load",
+    operation="engineering.shell.axial_buckling_load",
+)
 def classical_buckling_load(
     youngs_modulus: float,
     thickness: float,
@@ -355,6 +359,10 @@ def koiter_imperfection_for_knockdown(knockdown: float, coefficient: float) -> f
 
 @_equation("EQ-AERO-BUCK-003")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 138-139", relation="background")
+@_scientific_method(
+    "uncertis.koiter_knockdown_derivative",
+    operation="engineering.shell.knockdown_factor",
+)
 def koiter_knockdown_derivative(imperfection_ratio: float, coefficient: float) -> float:
     """Return ``d lambda / d d`` of the Koiter law (implicit differentiation).
 
@@ -476,6 +484,9 @@ def sp8007_buckling_load(
 @_equation("EQ-AERO-BUCK-004")
 @_source("REF-BRENT-1973", where=None, relation="background")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 7 and 9", relation="background")
+@_scientific_method(
+    "uncertis.sp8007_design_thickness", operation="engineering.shell.design_thickness"
+)
 def sp8007_design_thickness(
     applied_load: float,
     youngs_modulus: float,
@@ -738,6 +749,9 @@ class KnockdownComparison:
 
 @_equation("EQ-AERO-BUCK-005")
 @_source("REF-NASA-SP-8007-2020", where="Eqs. 9-10", relation="background")
+@_scientific_method(
+    "uncertis.compare_knockdowns", operation="engineering.shell.knockdown_comparison"
+)
 def compare_knockdowns(
     imperfection: ContinuousMarginal,
     radius: float,
@@ -861,6 +875,10 @@ class _BucklingForward:
 
 @_equation("EQ-AERO-BUCK-006")
 @_source("REF-NASA-SP-8007-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shell_buckling_model",
+    operation="engineering.shell.axial_buckling_reliability",
+)
 def shell_buckling_model(
     *,
     youngs_modulus: Marginal | float,
@@ -981,6 +999,10 @@ class ThicknessDesign:
 @_equation("EQ-AERO-BUCK-007")
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.design_thickness_for_reliability",
+    operation="engineering.shell.design_thickness",
+)
 def design_thickness_for_reliability(
     *,
     target_probability: float,

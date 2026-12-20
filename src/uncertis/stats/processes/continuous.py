@@ -163,6 +163,10 @@ class PoissonProcess:
 
     @_equation("EQ-PROC-POIS-001")
     @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
+    @_scientific_method(
+        "uncertis.poisson_process.mean_count",
+        operation="stats.processes.poisson_count_moment",
+    )
     def mean_count(self, time: float) -> float:
         """Return ``E[N(t)] = lambda t``.
 
@@ -183,6 +187,10 @@ class PoissonProcess:
 
     @_equation("EQ-PROC-POIS-001")
     @_source("REF-NORRIS-1997", where="Section 2.4", relation="background")
+    @_scientific_method(
+        "uncertis.poisson_process.variance_count",
+        operation="stats.processes.poisson_count_moment",
+    )
     def variance_count(self, time: float) -> float:
         """Return ``Var[N(t)] = lambda t``.
 
@@ -372,6 +380,10 @@ class CompoundPoissonProcess:
 
     @_equation("EQ-PROC-CPOIS-001")
     @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
+    @_scientific_method(
+        "uncertis.compound_poisson_process.mean",
+        operation="stats.processes.compound_poisson_moment",
+    )
     def mean(self, time: float) -> float:
         """Return ``E[S(t)] = lambda t E[J]``.
 
@@ -392,6 +404,10 @@ class CompoundPoissonProcess:
 
     @_equation("EQ-PROC-CPOIS-001")
     @_source("REF-ROSS-2019", where="Chapter 7", relation="background")
+    @_scientific_method(
+        "uncertis.compound_poisson_process.variance",
+        operation="stats.processes.compound_poisson_moment",
+    )
     def variance(self, time: float) -> float:
         """Return ``Var[S(t)] = lambda t E[J^2]``.
 
@@ -731,6 +747,10 @@ class GeometricBrownianMotion:
 
     @_equation("EQ-PROC-GBM-002")
     @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
+    @_scientific_method(
+        "uncertis.geometric_brownian_motion.mean",
+        operation="stats.processes.geometric_brownian_motion_moment",
+    )
     def mean(self, initial: float, time: float) -> float:
         """Return ``E[S_t] = S_0 e^(mu t)``.
 
@@ -754,6 +774,10 @@ class GeometricBrownianMotion:
 
     @_equation("EQ-PROC-GBM-002")
     @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
+    @_scientific_method(
+        "uncertis.geometric_brownian_motion.variance",
+        operation="stats.processes.geometric_brownian_motion_moment",
+    )
     def variance(self, initial: float, time: float) -> float:
         """Return ``Var[S_t] = S_0^2 e^(2 mu t) (e^(sigma^2 t) - 1)``.
 
@@ -782,6 +806,10 @@ class GeometricBrownianMotion:
 
     @_equation("EQ-PROC-GBM-001")
     @_source("REF-GLASSERMAN-2003", where="Section 3.2", relation="background")
+    @_scientific_method(
+        "uncertis.geometric_brownian_motion.path",
+        operation="stats.processes.geometric_brownian_motion_path",
+    )
     def path(
         self,
         horizon: float,
@@ -931,6 +959,10 @@ class OrnsteinUhlenbeck:
         relation="background",
         note="Locator read in the archived open-access copy (zenodo.org).",
     )
+    @_scientific_method(
+        "uncertis.ornstein_uhlenbeck.variance",
+        operation="stats.processes.ornstein_uhlenbeck_moment",
+    )
     def variance(self, time: float) -> float:
         """Return ``Var[X_t | X_0] = sigma^2 (1 - e^(-2 theta t)) / (2 theta)``.
 
@@ -989,6 +1021,10 @@ class OrnsteinUhlenbeck:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
+    @_scientific_method(
+        "uncertis.ornstein_uhlenbeck.stationary_covariance",
+        operation="stats.processes.ornstein_uhlenbeck_moment",
     )
     def stationary_covariance(self, lag: float) -> float:
         """Return ``Cov(X_t, X_(t+s)) = sigma^2 e^(-theta |s|) / (2 theta)``.

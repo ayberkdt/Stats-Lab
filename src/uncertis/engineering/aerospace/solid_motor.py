@@ -510,6 +510,9 @@ def _log_area_ratio(mach: float, gamma: float) -> float:
 
 @_equation("EQ-AERO-SRM-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exit_mach_number", operation="engineering.rocket.nozzle_exit_state"
+)
 def exit_mach_number(gamma: float, expansion_ratio: float) -> float:
     """Return the supersonic exit Mach number of a nozzle of area ratio ``eps``.
 
@@ -583,6 +586,9 @@ def _exit_mach(gamma: float, eps: float) -> float:
 
 @_equation("EQ-AERO-SRM-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exit_pressure_ratio", operation="engineering.rocket.nozzle_exit_state"
+)
 def exit_pressure_ratio(gamma: float, expansion_ratio: float) -> float:
     """Return ``p_e / p_c`` of the isentropic nozzle of area ratio ``eps``.
 
@@ -663,6 +669,10 @@ def _nozzle_terms(gamma: float, eps: float) -> tuple[float, float]:
 
 @_equation("EQ-AERO-SRM-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ideal_thrust_coefficient",
+    operation="engineering.rocket.thrust_coefficient",
+)
 def ideal_thrust_coefficient(
     gamma: float,
     expansion_ratio: float,
@@ -1833,6 +1843,10 @@ def _flow_warnings(
 @_equation("EQ-NUM-ODE-001")
 @_equation("EQ-NUM-ODE-002")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_solid_motor",
+    operation="engineering.rocket.motor_burn_simulation",
+)
 def simulate_solid_motor(
     grain: GrainGeometry,
     parameters: SolidMotorParameters,

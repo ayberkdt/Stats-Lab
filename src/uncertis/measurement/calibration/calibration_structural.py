@@ -275,6 +275,10 @@ class StructuralStandardErrors:
 @_equation("EQ-MEAS-CAL-024")
 @_equation("EQ-MEAS-CAL-030")
 @_source("REF-FULLER-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.structural_standard_errors",
+    operation="measurement.calibration.structural_line_uncertainty",
+)
 def structural_standard_errors(
     x: Sequence[float],
     z: Sequence[float],
@@ -693,6 +697,10 @@ def _binomial_row(
 
 @_equation("EQ-MEAS-CAL-030")
 @_equation("EQ-MEAS-CAL-031")
+@_scientific_method(
+    "uncertis.structural_se_study",
+    operation="measurement.calibration.structural_se_coverage_study",
+)
 def structural_se_study(
     n: int,
     *,
@@ -1097,6 +1105,9 @@ def _xi_moments(
 
 
 @_equation("EQ-MEAS-CAL-032")
+@_scientific_method(
+    "uncertis.eiv_full_conditional", operation="stats.bayes.gibbs_full_conditional"
+)
 def eiv_full_conditional(
     x: Sequence[float],
     z: Sequence[float],
@@ -1591,6 +1602,10 @@ class EivCoverageStudy:
 
 @_equation("EQ-MEAS-CAL-032")
 @_equation("EQ-MEAS-CAL-033")
+@_scientific_method(
+    "uncertis.bayesian_eiv_coverage_study",
+    operation="stats.bayes.credible_interval_coverage",
+)
 def bayesian_eiv_coverage_study(
     n: int,
     *,

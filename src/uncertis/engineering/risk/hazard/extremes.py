@@ -801,6 +801,7 @@ def _profile_endpoint(
 @_equation("EQ-INF-MLE-GEN-001")
 @_equation("EQ-INF-MLE-GEN-002")
 @_source("REF-COLES-2001", where="Section 3.3", relation="background")
+@_scientific_method("uncertis.fit_gev", operation="stats.extremes.fit_block_maxima")
 def fit_gev(maxima: Iterable[float]) -> GEVFit:
     """Fit a GEV law to block maxima by maximum likelihood.
 
@@ -1555,6 +1556,9 @@ class ExceedanceRate:
 
 @_equation("EQ-EVA-RATE-001")
 @_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_scientific_method(
+    "uncertis.exceedance_rate", operation="stats.extremes.threshold_exceedance_model"
+)
 def exceedance_rate(
     values: Iterable[float], threshold: float, *, observations_per_year: float = 1.0
 ) -> ExceedanceRate:
@@ -1661,6 +1665,9 @@ class DeclusteredExceedances:
 
 @_equation("EQ-EVA-DECL-001")
 @_source("REF-COLES-2001", where="Section 5.3", relation="background")
+@_scientific_method(
+    "uncertis.decluster_runs", operation="stats.extremes.decluster_exceedances"
+)
 def decluster_runs(
     values: Iterable[float], threshold: float, run_length: int
 ) -> DeclusteredExceedances:
@@ -1942,6 +1949,9 @@ class PeaksOverThresholdFit:
 @_equation("EQ-EVA-GPD-001")
 @_equation("EQ-EVA-RATE-001")
 @_source("REF-COLES-2001", where="Sections 4.3 and 5.3", relation="background")
+@_scientific_method(
+    "uncertis.fit_pot", operation="stats.extremes.fit_peaks_over_threshold"
+)
 def fit_pot(
     values: Iterable[float],
     threshold: float,

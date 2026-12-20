@@ -709,6 +709,10 @@ class NonlinearBayesProblem:
         return point
 
     @_equation("EQ-INV-LAPX-001")
+    @_scientific_method(
+        "uncertis.nonlinear_bayes_problem.to_physical",
+        operation="inverse.sampling.whitened_to_physical",
+    )
     def to_physical(self, z: Sequence[float]) -> Vector:
         """Return ``x = mu + P z``.
 
@@ -1040,6 +1044,7 @@ class MapEstimate:
         "by the available solvers. The posterior model is separate."
     ),
 )
+@_scientific_method("uncertis.compute_map", operation="inverse.sampling.map_estimation")
 def compute_map(
     problem: NonlinearBayesProblem,
     *,
@@ -2371,6 +2376,9 @@ def _run_chain(
         "ratio from likelihood differences."
     ),
 )
+@_scientific_method(
+    "uncertis.pcn_chain", operation="inverse.sampling.posterior_mcmc_chain"
+)
 def pcn_chain(
     problem: NonlinearBayesProblem,
     *,
@@ -2465,6 +2473,9 @@ def pcn_chain(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.gpcn_chain", operation="inverse.sampling.posterior_mcmc_chain"
 )
 def gpcn_chain(
     problem: NonlinearBayesProblem,
@@ -2572,6 +2583,9 @@ def gpcn_chain(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.dili_chain", operation="inverse.sampling.posterior_mcmc_chain"
 )
 def dili_chain(
     problem: NonlinearBayesProblem,

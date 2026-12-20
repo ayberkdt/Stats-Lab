@@ -41,6 +41,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import (
     Matrix,
@@ -288,6 +289,10 @@ class SourceLikelihood:
 
     @_equation("EQ-MEAS-SRC-012")
     @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.source_likelihood.log_likelihood",
+        operation="uq.likelihood.gaussian_log_density",
+    )
     def log_likelihood(self, theta: Sequence[float], data: Sequence[float]) -> float:
         """Return the log-density of the data at ``theta``.
 
@@ -330,6 +335,10 @@ class SourceLikelihood:
         return matvec(transpose(self.jacobian(theta)), w)
 
     @_equation("EQ-MEAS-SRC-012")
+    @_scientific_method(
+        "uncertis.source_likelihood.information",
+        operation="uq.likelihood.fisher_information",
+    )
     def information(self, theta: Sequence[float]) -> Matrix:
         """Return the Fisher information ``J^T Sigma^-1 J``.
 

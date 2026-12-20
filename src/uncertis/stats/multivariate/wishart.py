@@ -241,6 +241,9 @@ class Wishart:
             "Earlier locator: Appendix A."
         ),
     )
+    @_scientific_method(
+        "uncertis.wishart.log_pdf", operation="stats.density.log_evaluation"
+    )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the Wishart log-density at a symmetric matrix.
 
@@ -448,6 +451,9 @@ class InverseWishart:
             "Earlier locator: Appendix A."
         ),
     )
+    @_scientific_method(
+        "uncertis.inverse_wishart.log_pdf", operation="stats.density.log_evaluation"
+    )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the inverse-Wishart log-density at a symmetric matrix.
 
@@ -555,6 +561,9 @@ class InverseWishart:
     @_equation("EQ-DIST-WISH-003")
     @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
     @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.inverse_wishart.sample", operation="stats.sampling.draw_reproducible"
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Matrix, ...]:

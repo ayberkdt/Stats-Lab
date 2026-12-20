@@ -349,6 +349,10 @@ class NormalInverseWishart:
         where="Section \"Normal-inverse-Wishart prior\"",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.normal_inverse_wishart.log_pdf",
+        operation="stats.multivariate.joint_log_density",
+    )
     def log_pdf(
         self, mean: Iterable[float], covariance: Iterable[Iterable[object]]
     ) -> float:
@@ -398,6 +402,10 @@ class NormalInverseWishart:
         note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
     )
     @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.normal_inverse_wishart.sample",
+        operation="stats.multivariate.posterior_draws",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[tuple[Vector, Matrix], ...]:

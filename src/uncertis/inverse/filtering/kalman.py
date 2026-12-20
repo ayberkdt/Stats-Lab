@@ -573,6 +573,9 @@ def linear_gaussian_update(
         "state update."
     ),
 )
+@_scientific_method(
+    "uncertis.kalman_predict", operation="inverse.filtering.gaussian_prediction"
+)
 def kalman_predict(
     model: LinearGaussianStateSpace,
     state: GaussianState,
@@ -625,6 +628,9 @@ def kalman_predict(
     ),
 )
 @_source("REF-SIMON-2006", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.kalman_update", operation="inverse.filtering.measurement_update"
+)
 def kalman_update(
     model: LinearGaussianStateSpace,
     predicted: GaussianState,
@@ -1071,6 +1077,10 @@ def _range_gain(cross: Matrix, covariance: Matrix, step: int) -> Matrix:
         "Gives the smoother gain and the backward conditional mean and "
         "covariance recursion."
     ),
+)
+@_scientific_method(
+    "uncertis.kalman.rts_smoother",
+    operation="inverse.filtering.fixed_interval_smoothing",
 )
 def rts_smoother(result: KalmanFilterResult) -> SmootherResult:
     """Run the Rauch-Tung-Striebel backward pass on a filter result.

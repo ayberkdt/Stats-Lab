@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import nonblank_string as _require_label
@@ -344,6 +345,10 @@ class EventTree:
     @_equation("EQ-RISK-DEF-001")
     @_equation("EQ-RISK-ET-001")
     @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.event_tree.total_risk",
+        operation="engineering.risk.expected_consequence_rate",
+    )
     def total_risk(self) -> float:
         """Return expected consequence per unit time ``sum_i f_i c_i``.
 

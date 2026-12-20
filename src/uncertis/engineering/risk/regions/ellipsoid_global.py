@@ -1238,6 +1238,9 @@ def _inverse_lower(lower: Mat) -> Mat:
         "ellipsoids."
     ),
 )
+@_scientific_method(
+    "uncertis.ellipsoid_global_risks", operation="engineering.conformity.global_risks"
+)
 def ellipsoid_global_risks(
     tolerance: Ellipsoid,
     acceptance: Ellipsoid,
@@ -1570,6 +1573,9 @@ class EllipsoidGuardBand:
         "The source supports narrowing acceptance to control risk; the "
         "ellipsoid scaling rule is local."
     ),
+)
+@_scientific_method(
+    "uncertis.ellipsoid_guard_band", operation="engineering.conformity.guard_band"
 )
 def ellipsoid_guard_band(
     tolerance: Ellipsoid,

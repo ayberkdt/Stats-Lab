@@ -784,6 +784,9 @@ class _WindLoadsForward:
 @_equation("EQ-AERO-WIND-005")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-GHANEM-SPANOS-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.wind_loads_model", operation="engineering.wind.load_reliability_model"
+)
 def wind_loads_model(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,

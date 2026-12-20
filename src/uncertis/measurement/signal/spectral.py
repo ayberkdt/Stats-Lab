@@ -1323,6 +1323,10 @@ class SecondOrderSensor:
         return "critical"
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.overshoot",
+        operation="measurement.dynamics.step_overshoot",
+    )
     def overshoot(self) -> float:
         """Return the fractional step overshoot ``exp(-pi zeta / sqrt(1 - zeta^2))``.
 
@@ -1342,6 +1346,10 @@ class SecondOrderSensor:
         return math.exp(-math.pi * self.zeta / math.sqrt(1.0 - self.zeta**2))
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.step_response",
+        operation="measurement.dynamics.step_output",
+    )
     def step_response(self, t: float, level: float = 1.0) -> float:
         """Return the response at time ``t`` to a step of height ``level``.
 
@@ -1393,6 +1401,10 @@ class SecondOrderSensor:
         return self.gain * lvl * core
 
     @_equation("EQ-MEAS-SIG-015")
+    @_scientific_method(
+        "uncertis.second_order_sensor.frequency_response",
+        operation="measurement.dynamics.transfer_evaluation",
+    )
     def frequency_response(self, f_hz: float) -> complex:
         """Return ``H(j omega) = K wn^2 / (wn^2 - omega^2 + 2 j zeta wn omega)``.
 
@@ -1421,6 +1433,10 @@ class SecondOrderSensor:
 
     @_equation("EQ-MEAS-SIG-015")
     @_equation("EQ-MEAS-SIG-016")
+    @_scientific_method(
+        "uncertis.second_order_sensor.sinusoid_error",
+        operation="measurement.dynamics.sinusoid_tracking_error",
+    )
     def sinusoid_error(
         self, f_hz: float, amplitude: float = 1.0
     ) -> SinusoidDynamicError:

@@ -240,6 +240,9 @@ def _failed_result(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tempered_smc_posterior", operation="inverse.sampling.tempered_smc"
+)
 def tempered_smc_posterior(
     prior_sampler: PriorSampler,
     log_likelihood: LogFunction,
@@ -355,6 +358,9 @@ def tempered_smc_posterior(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.tempered_smc_from_target", operation="inverse.sampling.tempered_smc"
 )
 def tempered_smc_from_target(
     target: WhitenedGaussianPriorTarget,
@@ -565,6 +571,9 @@ def repeat_tempered_smc(
 
 @_equation("EQ-INV-SMP-004")
 @_source("REF-STUART-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.square_bimodal_target", operation="inverse.posterior.reference_target"
+)
 def square_bimodal_target(
     data: float = 4.0, noise_sd: float = 0.5, prior_sd: float = 2.0
 ) -> WhitenedGaussianPriorTarget:
@@ -818,6 +827,9 @@ def _discretised_target(
     ),
 )
 @_source("REF-ROBERTS-ROSENTHAL-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pcn_dimension_study", operation="inverse.sampling.dimension_scaling_study"
+)
 def pcn_dimension_study(
     dimensions: Sequence[int] = (8, 32, 128),
     *,
@@ -1447,6 +1459,10 @@ def quadrature_reference(
 
 
 @_equation("EQ-INV-SMP-004")
+@_scientific_method(
+    "uncertis.reference_for_target",
+    operation="inverse.sampling.posterior_quadrature_reference",
+)
 def reference_for_target(
     target: WhitenedGaussianPriorTarget,
     bounds: Sequence[tuple[float, float]],

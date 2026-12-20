@@ -34,6 +34,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import (
@@ -217,6 +218,10 @@ class AdaptiveConformalPredictor:
             "and Section 4.1."
         ),
     )
+    @_scientific_method(
+        "uncertis.adaptive_conformal_predictor.radius",
+        operation="stats.conformal.score_threshold",
+    )
     def radius(self) -> float:
         """Return the score threshold ``q_t``, the ``(1 - alpha_t)`` quantile.
 
@@ -296,6 +301,10 @@ class AdaptiveConformalPredictor:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.adaptive_conformal_predictor.update",
+        operation="stats.conformal.sequential_update",
     )
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score one revealed response, record the miss, and step ``alpha_t``.

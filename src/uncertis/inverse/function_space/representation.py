@@ -55,6 +55,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive_real
@@ -718,6 +719,10 @@ class SpectralGaussianPrior:
         return math.fsum(self.eigenvalue(k) for k in range(1, count + 1))
 
     @_equation("EQ-INV-FS-005")
+    @_scientific_method(
+        "uncertis.spectral_gaussian_prior.remaining_trace_bound",
+        operation="inverse.function_space.truncation_error_bound",
+    )
     def remaining_trace_bound(self, modes: int | None = None) -> float:
         """Return an upper bound on ``sum_{k>modes} lambda_k``.
 
@@ -789,6 +794,10 @@ class SpectralGaussianPrior:
             "Locator read in the archived open-access copy "
             "(authors.library.caltech.edu)."
         ),
+    )
+    @_scientific_method(
+        "uncertis.spectral_gaussian_prior.sample",
+        operation="inverse.function_space.gaussian_field_sampling",
     )
     def sample(
         self,
@@ -896,6 +905,7 @@ def _quantile(sorted_values: Sequence[float], p: float) -> float:
 
 @_equation("EQ-INV-FS-007")
 @_source("REF-STUART-2010", where=None, relation="background")
+@_scientific_method("uncertis.credible_bands", operation="uq.posterior.credible_band")
 def credible_bands(samples: Sequence[Sequence[float]], level: float) -> CredibleBands:
     """Compute pointwise and simultaneous empirical bands from field samples.
 

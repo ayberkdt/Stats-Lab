@@ -200,6 +200,10 @@ class NormalMeanPriors:
         return prior + n / self.sigma**2
 
     @_equation("EQ-MEAS-PLAN-018")
+    @_scientific_method(
+        "uncertis.normal_mean_priors.posterior_mean_law",
+        operation="stats.posterior.posterior_mean_distribution",
+    )
     def posterior_mean_law(self, n: int) -> tuple[float, float]:
         """Return mean and variance of the posterior mean under the design prior.
 

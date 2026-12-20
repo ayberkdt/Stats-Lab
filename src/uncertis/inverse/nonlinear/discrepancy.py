@@ -1554,6 +1554,10 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
     )
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.log_prior",
+        operation="inverse.calibration.prior_log_density",
+    )
     def log_prior(self, parameters: Sequence[float]) -> float:
         """Return the prior log-density of ``(theta, log psi, a, b)``.
 
@@ -1613,6 +1617,10 @@ class DiscrepancyCalibration:
         relation="background",
     )
     @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.standard_log_posterior",
+        operation="inverse.calibration.unnormalized_log_posterior",
+    )
     def standard_log_posterior(self, coordinates: Sequence[float]) -> float:
         """Return the log posterior in sampling coordinates ``(u, log psi, a, b)``.
 
@@ -1720,6 +1728,10 @@ class DiscrepancyCalibration:
         relation="background",
     )
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Chapter 6", relation="background")
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.fit",
+        operation="inverse.calibration.point_estimate_fit",
+    )
     def fit(
         self,
         *,
@@ -1984,6 +1996,10 @@ class DiscrepancyCalibration:
         review="locator_checked",
         relation="background",
         note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
+    @_scientific_method(
+        "uncertis.discrepancy_calibration.predict",
+        operation="inverse.calibration.discrepancy_prediction",
     )
     def predict(
         self,

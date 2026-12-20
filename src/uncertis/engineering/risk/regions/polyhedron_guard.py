@@ -753,6 +753,9 @@ class PolyhedronSpecificGuardBand:
         "the worst-boundary search is local."
     ),
 )
+@_scientific_method(
+    "uncertis.polyhedron_specific_guard_band", operation="engineering.risk.guard_band"
+)
 def polyhedron_specific_guard_band(
     tolerance: Polyhedron,
     error_covariance: Sequence[Sequence[float]],

@@ -612,6 +612,10 @@ def _eiv_slope(
         "proportional line is local."
     ),
 )
+@_scientific_method(
+    "uncertis.proportional_eiv_fit",
+    operation="measurement.calibration.errors_in_variables_slope",
+)
 def proportional_eiv_fit(
     x: Sequence[float],
     u_x: Sequence[float],
@@ -753,6 +757,10 @@ class SlopeMonteCarlo:
         "Its quadratic calibration and multiple error components differ from "
         "the proportional model."
     ),
+)
+@_scientific_method(
+    "uncertis.proportional_eiv_monte_carlo",
+    operation="measurement.calibration.slope_uncertainty_by_simulation",
 )
 def proportional_eiv_monte_carlo(
     fit: ProportionalEIVFit,
@@ -1128,6 +1136,10 @@ class CalibrationInversionError(ValueError):
 
 
 @_equation("EQ-MEAS-CAL-009")
+@_scientific_method(
+    "uncertis.invert_polynomial_in_range",
+    operation="measurement.calibration.inverse_prediction",
+)
 def invert_polynomial_in_range(
     fit: PolynomialCalibration,
     indication: float,
@@ -1812,6 +1824,10 @@ class LogisticRatioFit:
 @_equation("EQ-MEAS-CAL-011")
 @_source("REF-FIELLER-1954", where=None, relation="background")
 @_source("REF-MCCULLAGH-NELDER-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.logistic_ratio_fit",
+    operation="measurement.calibration.logistic_ratio_estimation",
+)
 def logistic_ratio_fit(x: Sequence[float], y: Sequence[int]) -> LogisticRatioFit:
     """Fit a logistic regression and report the ratio ``-a / b``.
 
@@ -2237,6 +2253,10 @@ class GuentherPossoloMonteCarlo:
         "refits. The implementation multiplies by sqrt(W/nu) and refits with "
         "the original ratio uncertainties."
     ),
+)
+@_scientific_method(
+    "uncertis.guenther_possolo_monte_carlo",
+    operation="measurement.calibration.monte_carlo_uncertainty",
 )
 def guenther_possolo_monte_carlo(
     fit: GuentherPossoloFit,
@@ -2719,6 +2739,10 @@ def _below(log_density: Callable[[float], float], t: float, floor: float) -> boo
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.origin_line_posterior",
+    operation="measurement.calibration.slope_posterior",
 )
 def origin_line_posterior(
     x: Sequence[float],

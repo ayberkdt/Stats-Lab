@@ -60,6 +60,10 @@ from uncertis.numerics.linalg import (
     ),
 )
 @_source("REF-SIMON-2006", where="Chapter 13", relation="background")
+@_scientific_method(
+    "uncertis.extended_kalman_filter",
+    operation="inverse.filtering.gaussian_recursive_estimate",
+)
 def extended_kalman_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -391,6 +395,10 @@ def unscented_transform(
         "Gives the additive, non-augmented unscented Kalman filter. Chapter 9 "
         "is for smoothing."
     ),
+)
+@_scientific_method(
+    "uncertis.unscented_kalman_filter",
+    operation="inverse.filtering.gaussian_recursive_estimate",
 )
 def unscented_kalman_filter(
     model: StateSpaceModel,

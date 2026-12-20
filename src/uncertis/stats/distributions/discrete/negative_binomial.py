@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -322,6 +323,10 @@ class NegativeBinomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-NBIN-005")
     @_source("REF-CASELLA-BERGER-2002", where="Chapter 2", relation="background")
+    @_scientific_method(
+        "uncertis.negative_binomial.quantile",
+        operation="stats.distribution.inverse_cdf",
+    )
     def quantile(self, probability: float) -> float:
         """Return the generalized inverse CDF by bracketing and bisection.
 

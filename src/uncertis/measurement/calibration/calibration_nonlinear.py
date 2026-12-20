@@ -703,6 +703,10 @@ def _invert_curve(
         "open-access copy (www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.nonlinear_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction",
+)
 def nonlinear_inverse_prediction(
     fit: NonlinearCalibrationFit,
     z: float,
@@ -1192,6 +1196,10 @@ class CorrelatedStandardsStudy:
         "propagated uncertainty."
     ),
 )
+@_scientific_method(
+    "uncertis.correlated_standards_study",
+    operation="measurement.calibration.inverse_uncertainty_comparison",
+)
 def correlated_standards_study(
     x: Sequence[float],
     z: Sequence[float],
@@ -1651,6 +1659,10 @@ class LineCalibrationDesign:
 
 @_equation("EQ-MEAS-CAL-018")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.line_calibration_design",
+    operation="measurement.calibration.design_for_inverse_prediction",
+)
 def line_calibration_design(
     x0: float,
     lower: float,

@@ -322,6 +322,9 @@ class Quantizer:
         return self.offset + code * self.step
 
     @_equation("EQ-MEAS-INST-001")
+    @_scientific_method(
+        "uncertis.quantizer.edges", operation="measurement.quantization.code_interval"
+    )
     def edges(self, code: int) -> tuple[float, float]:
         """Return the analog interval that produces ``code``.
 
@@ -492,6 +495,10 @@ class Quantizer:
         return _log_bin_probability(zl, zh)
 
     @_equation("EQ-MEAS-INST-001")
+    @_scientific_method(
+        "uncertis.quantizer.code_probabilities",
+        operation="measurement.quantization.code_distribution",
+    )
     def code_probabilities(self, mu: float, sigma: float) -> dict[int, float]:
         """Return ``P(code = k)`` for a Gaussian analog value.
 
@@ -586,6 +593,10 @@ class Quantizer:
         return math.fsum(terms)
 
     @_equation("EQ-MEAS-INST-002")
+    @_scientific_method(
+        "uncertis.quantizer.reading_moments",
+        operation="measurement.quantization.reading_statistics",
+    )
     def reading_moments(self, mu: float, sigma: float) -> ReadingMoments:
         """Return the mean and variance of one quantized reading.
 

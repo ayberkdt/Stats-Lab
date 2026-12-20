@@ -119,6 +119,7 @@ class LossFunction:
 
 @_equation("EQ-RISK-LOSS-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method("uncertis.step_loss", operation="uq.risk.loss_function")
 def step_loss(
     threshold: float, consequence: float, *, inclusive: bool = False
 ) -> LossFunction:
@@ -158,6 +159,7 @@ def step_loss(
 
 @_equation("EQ-RISK-LOSS-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method("uncertis.linear_loss", operation="uq.risk.loss_function")
 def linear_loss(
     threshold: float, rate: float, *, cap: float | None = None
 ) -> LossFunction:
@@ -205,6 +207,7 @@ def linear_loss(
 
 @_equation("EQ-RISK-LOSS-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method("uncertis.piecewise_linear_loss", operation="uq.risk.loss_function")
 def piecewise_linear_loss(knots: Sequence[tuple[float, float]]) -> LossFunction:
     """Return a loss interpolated linearly between ``(y_i, loss_i)`` knots.
 
@@ -263,6 +266,7 @@ def piecewise_linear_loss(knots: Sequence[tuple[float, float]]) -> LossFunction:
 
 @_equation("EQ-RISK-LOSS-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method("uncertis.custom_loss", operation="uq.risk.loss_function")
 def custom_loss(
     function: Callable[[float], float], description: str = ""
 ) -> LossFunction:

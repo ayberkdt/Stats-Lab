@@ -829,6 +829,9 @@ def _critical_paths(
 
 @_equation("EQ-COST-CPM-001")
 @_source("REF-KELLEY-WALKER-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.critical_path", operation="engineering.schedule.schedule_dates_and_float"
+)
 def critical_path(
     network: ActivityNetwork,
     durations: Mapping[str, float] | None = None,
@@ -1853,6 +1856,10 @@ def cost_schedule_samples(
     relation="background",
     note="Locator read in the archived open-access copy (www.nasa.gov).",
 )
+@_scientific_method(
+    "uncertis.joint_cost_schedule_confidence",
+    operation="engineering.cost.joint_confidence",
+)
 def joint_cost_schedule_confidence(
     samples: ScheduleCostSamples, cost_target: float, deadline: float
 ) -> JointConfidenceLevel:
@@ -1958,6 +1965,10 @@ class IsoConfidenceFrontier:
         "Locator read in the archived open-access copy (www.nasa.gov). Earlier "
         "locator: Appendix J, Section J.1."
     ),
+)
+@_scientific_method(
+    "uncertis.cost_schedule_frontier",
+    operation="engineering.cost.joint_confidence_frontier",
 )
 def cost_schedule_frontier(
     samples: ScheduleCostSamples,

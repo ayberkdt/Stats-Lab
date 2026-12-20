@@ -1293,6 +1293,9 @@ def _check_beck_operator(operator: SlabFluxOperator, future_steps: int) -> int:
 
 @_equation("EQ-INV-IHCP-007")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.beck_sequential_estimate", operation="inverse.heat_flux.flux_estimate"
+)
 def beck_sequential_estimate(
     operator: SlabFluxOperator,
     data: Sequence[float],
@@ -1385,6 +1388,9 @@ def beck_linear_map(operator: SlabFluxOperator, *, future_steps: int = 3) -> Mat
 
 @_equation("EQ-INV-IHCP-008")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.beck_noise_gain", operation="inverse.heat_flux.noise_gain"
+)
 def beck_noise_gain(operator: SlabFluxOperator, *, future_steps: int = 3) -> float:
     """Return the RMS standard deviation of ``q_hat`` for unit noise.
 
@@ -1489,6 +1495,10 @@ def _dense_operator(operator: object) -> tuple[DenseOperator, Matrix]:
         "Gives the Tikhonov stacked objective. The heat-flux operator and the "
         "selected difference penalty are application-specific."
     ),
+)
+@_scientific_method(
+    "uncertis.tikhonov_flux_estimate",
+    operation="inverse.heat_flux.regularized_estimate",
 )
 def tikhonov_flux_estimate(
     operator: object,
@@ -1949,6 +1959,9 @@ def bayesian_flux_posterior(
         "grid and heat-flux model are specific to this implementation."
     ),
 )
+@_scientific_method(
+    "uncertis.select_gp_hyperparameters", operation="inverse.heat_flux.gp_posterior"
+)
 def select_gp_hyperparameters(
     operator: object,
     data: Sequence[float],
@@ -2226,6 +2239,10 @@ class EqualNoiseResolution:
         "sensor comparison or the resolution measure used here."
     ),
 )
+@_scientific_method(
+    "uncertis.resolution_at_noise_level",
+    operation="inverse.heat_flux.equal_noise_resolution",
+)
 def resolution_at_noise_level(
     operator: object,
     noise_std: float,
@@ -2339,6 +2356,9 @@ class SensitivityRow:
 @_equation("EQ-INV-IHCP-006")
 @_equation("EQ-INV-IHCP-011")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sensitivity_summary", operation="inverse.heat_flux.sensitivity_table"
+)
 def sensitivity_summary(
     slab: SlabProperties,
     depths: Sequence[float],

@@ -480,6 +480,10 @@ def _pooled(
 
 @_equation("EQ-MEAS-CAL-110")
 @_equation("EQ-MEAS-CAL-111")
+@_scientific_method(
+    "uncertis.separate_covariance_fit",
+    operation="measurement.calibration.separate_weights_gls_fit",
+)
 def separate_covariance_fit(
     x: Sequence[object],
     readings: Sequence[Sequence[object]],
@@ -760,6 +764,9 @@ def _lr_statistic(scatters: Sequence[Matrix], nus: Sequence[int], p: int) -> flo
 
 
 @_equation("EQ-MEAS-CAL-113")
+@_scientific_method(
+    "uncertis.equal_covariance_test", operation="stats.inference.covariance_homogeneity"
+)
 def equal_covariance_test(
     readings: Sequence[Sequence[object]],
     *,
@@ -1006,6 +1013,10 @@ class SeparateCovarianceCoverageStudy:
 
 
 @_equation("EQ-MEAS-CAL-114")
+@_scientific_method(
+    "uncertis.separate_covariance_coverage_study",
+    operation="measurement.calibration.coverage_study_for_stated_covariances",
+)
 def separate_covariance_coverage_study(
     gain: Sequence[Sequence[float]],
     offset: Sequence[float],

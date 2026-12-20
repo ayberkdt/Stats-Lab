@@ -65,6 +65,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -448,6 +449,10 @@ def _box_support(a: float, b: Vector, region: BoxUncertainty) -> RobustSupport:
 
 @_equation("EQ-REL-ROBUST-001")
 @_equation("EQ-REL-ROBUST-002")
+@_scientific_method(
+    "uncertis.robust_affine_support",
+    operation="engineering.reliability.robust_affine_worst_case",
+)
 def robust_affine_support(
     a: float, b: Sequence[float], uncertainty: Uncertainty
 ) -> RobustSupport:
@@ -495,6 +500,10 @@ def robust_affine_support(
 
 @_equation("EQ-REL-ROBUST-001")
 @_equation("EQ-REL-ROBUST-002")
+@_scientific_method(
+    "uncertis.robust_affine_constraint",
+    operation="engineering.reliability.robust_affine_worst_case",
+)
 def robust_affine_constraint(
     a: Callable[[Vector], float],
     b: Callable[[Vector], Sequence[float]],
@@ -577,6 +586,10 @@ class SampledWorstCase:
 
 
 @_equation("EQ-REL-ROBUST-001")
+@_scientific_method(
+    "uncertis.sampled_worst_case",
+    operation="engineering.reliability.robust_worst_case_search",
+)
 def sampled_worst_case(
     g: Callable[[Vector], float],
     uncertainty: Uncertainty,
@@ -742,6 +755,9 @@ class ScenarioMinimaxResult:
         "Supports the constrained solve on the epigraph after scenario "
         "inequalities have been formed. The scenario model is local."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_scenario_maximum", operation="numerics.optimization.minimax"
 )
 def minimize_scenario_maximum(
     objectives: Sequence[Callable[[Vector], float]],

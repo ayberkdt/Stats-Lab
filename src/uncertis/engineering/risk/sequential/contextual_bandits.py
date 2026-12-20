@@ -36,6 +36,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core._dense import dot as _dot
@@ -353,6 +354,10 @@ class LinUCB:
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
+    @_scientific_method(
+        "uncertis.lin_ucb.scores",
+        operation="stats.sequential.arm_upper_confidence_scores",
+    )
     def scores(self, contexts: Iterable[Iterable[object]]) -> tuple[float, ...]:
         """Return ``theta_a' x_a + alpha sqrt(x_a' A_a^-1 x_a)`` per arm.
 
@@ -412,6 +417,10 @@ class LinUCB:
         review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.lin_ucb.update",
+        operation="stats.sequential.linear_bandit_posterior_update",
     )
     def update(self, arm: int, context: Iterable[object], reward: float) -> None:
         """Add one observation ``(x, r)`` to the model of ``arm``.
@@ -536,6 +545,10 @@ class LinearThompsonSampling:
 
     @_equation("EQ-RISK-LINTS-001")
     @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.linear_thompson_sampling.posterior_covariance",
+        operation="stats.sequential.posterior_parameter_covariance",
+    )
     def posterior_covariance(self) -> Matrix:
         """Return the sampling covariance ``v^2 B^-1``.
 
@@ -553,6 +566,10 @@ class LinearThompsonSampling:
 
     @_equation("EQ-RISK-LINTS-001")
     @_source("REF-AGRAWAL-GOYAL-2013", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.linear_thompson_sampling.sample_parameter",
+        operation="stats.sequential.parameter_sampling",
+    )
     def sample_parameter(self) -> Vector:
         """Draw ``theta_tilde ~ N(B^-1 f, v^2 B^-1)``.
 

@@ -140,6 +140,10 @@ def _noise(
         "diagonal benchmark. The selected spectrum and truth are local."
     ),
 )
+@_scientific_method(
+    "uncertis.diagonal_spectrum_benchmark",
+    operation="inverse.benchmark.generate_problem",
+)
 def diagonal_spectrum_benchmark(
     size: int = 32,
     *,
@@ -265,6 +269,9 @@ def _smooth_truth(s: float) -> float:
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
+@_scientific_method(
+    "uncertis.deconvolution_benchmark", operation="inverse.benchmark.generate_problem"
+)
 def deconvolution_benchmark(
     size: int = 64,
     *,
@@ -348,6 +355,9 @@ def deconvolution_benchmark(
 
 @_equation("EQ-INV-BENCH-001")
 @_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sparse_sensing_benchmark", operation="inverse.benchmark.generate_problem"
+)
 def sparse_sensing_benchmark(
     observations: int = 20,
     unknowns: int = 50,

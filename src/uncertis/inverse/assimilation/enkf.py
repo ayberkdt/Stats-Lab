@@ -503,6 +503,9 @@ def ensemble_forecast(
 @_equation("EQ-DA-ENKF-002")
 @_source("REF-BURGERS-VANLEEUWEN-EVENSEN-1998", where=None, relation="background")
 @_source("REF-EVENSEN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ensemble_analysis", operation="inverse.assimilation.ensemble_update"
+)
 def ensemble_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],

@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -281,6 +282,10 @@ class EnsembleInversionResult:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ensemble_kalman_inversion",
+    operation="inverse.ensemble.misfit_minimization",
+)
 def ensemble_kalman_inversion(
     problem: CalibrationProblem,
     *,
@@ -392,6 +397,9 @@ def ensemble_kalman_inversion(
 @_equation("EQ-INV-ESMDA-001")
 @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
 @_source("REF-EVENSEN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ensemble_smoother_mda", operation="inverse.posterior.ensemble_sampling"
+)
 def ensemble_smoother_mda(
     problem: CalibrationProblem,
     *,

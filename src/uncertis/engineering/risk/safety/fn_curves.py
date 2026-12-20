@@ -247,6 +247,9 @@ def fn_curve(
 @_equation("EQ-RISK-FN-001")
 @_source("REF-JONKMAN-VANGELDER-VRIJLING-2003", where=None, relation="background")
 @_source("REF-RAUSAND-HOYLAND-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fn_curve_from_event_trees", operation="engineering.risk.fn_curve"
+)
 def fn_curve_from_event_trees(
     trees: Iterable[EventTree],
     criterion: FNCriterion | Callable[[float], float] | None = None,

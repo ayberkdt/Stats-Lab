@@ -23,6 +23,7 @@ from collections.abc import Iterable, Sequence
 from typing import TypeAlias
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix
 
@@ -399,6 +400,9 @@ class SparsityPattern:
         return SparsityPattern((self._shape[1], self._shape[0]), self.columns)
 
     @_equation("EQ-AD-SPARSITY-001")
+    @_scientific_method(
+        "uncertis.sparsity_pattern.union", operation="numerics.sparsity_pattern.combine"
+    )
     def union(self, other: SparsityPattern) -> SparsityPattern:
         """Return the entries that are in either pattern.
 
@@ -577,6 +581,10 @@ class SparsityPattern:
 
     @_equation("EQ-AD-SPARSITY-001")
     @_source("REF-GEBREMEDHIN-MANNE-POTHEN-2005", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.sparsity_pattern.adjacency_graph",
+        operation="numerics.sparsity_pattern.graph_construction",
+    )
     def adjacency_graph(self) -> Graph:
         """Return the graph of a symmetric pattern, without its diagonal.
 

@@ -453,6 +453,10 @@ class NozzleContour:
         return self.x[self.throat_index]
 
     @_equation("EQ-AERO-COOL-007")
+    @_scientific_method(
+        "uncertis.nozzle_contour.radius_at",
+        operation="engineering.nozzle.contour_radius_lookup",
+    )
     def radius_at(self, position: float) -> float:
         """Return the radius at an axial position by linear interpolation.
 
@@ -510,6 +514,9 @@ class NozzleContour:
 
 @_equation("EQ-AERO-COOL-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conical_contour", operation="engineering.propulsion.nozzle_geometry"
+)
 def conical_contour(
     *,
     throat_radius: float,
@@ -742,6 +749,9 @@ class StationProfile:
 
 @_equation("EQ-AERO-COOL-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.station_profile", operation="engineering.propulsion.station_mach_profile"
+)
 def station_profile(
     contour: NozzleContour, gamma: float, count: int = 81
 ) -> StationProfile:
@@ -943,6 +953,10 @@ def bartz_property_correction(
 @_equation("EQ-AERO-COOL-001")
 @_equation("EQ-AERO-COOL-002")
 @_source("REF-BARTZ-1957", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bartz_heat_transfer_coefficient",
+    operation="engineering.propulsion.gas_side_heat_transfer",
+)
 def bartz_heat_transfer_coefficient(
     *,
     gas: GasProperties,
@@ -1148,6 +1162,9 @@ def _network_residual(
 @_equation("EQ-AERO-COOL-004")
 @_source("REF-BARTZ-1957", where=None, relation="background")
 @_source("REF-BERGMAN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_wall_network", operation="engineering.propulsion.wall_heat_balance"
+)
 def solve_wall_network(
     *,
     recovery_temperature: float,
@@ -1694,6 +1711,9 @@ class _CoolingForward:
 @_equation("EQ-AERO-COOL-009")
 @_source("REF-BARTZ-1957", where=None, relation="background")
 @_source("REF-BERGMAN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nozzle_cooling_model", operation="uq.model.regenerative_cooling"
+)
 def nozzle_cooling_model(
     *,
     profile: StationProfile,

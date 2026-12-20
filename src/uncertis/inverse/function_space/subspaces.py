@@ -554,6 +554,9 @@ def likelihood_informed_subspace(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.nonlinear_lis", operation="inverse.subspace.likelihood_informed_subspace"
+)
 def nonlinear_lis(
     jacobian: Callable[[Vector], object],
     points: Sequence[Sequence[float]],
@@ -787,6 +790,10 @@ def _projected_moments(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.lis_linear_posterior",
+    operation="inverse.posterior.subspace_projected_linear",
 )
 def lis_linear_posterior(
     operator: object,
@@ -1196,6 +1203,10 @@ def point_functional(basis: _IntervalBasis, point: float) -> Vector:
 
 @_equation("EQ-INV-LIS-006")
 @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.local_average_functional",
+    operation="numerics.functional.integral_functional_coefficients",
+)
 def local_average_functional(
     basis: _IntervalBasis,
     weight: Callable[[float], float],
@@ -1356,6 +1367,10 @@ def averaging_kernel(
 
 
 @_equation("EQ-INV-LIS-006")
+@_scientific_method(
+    "uncertis.resolution_kernel_surface",
+    operation="inverse.resolution.averaging_kernel",
+)
 def resolution_kernel_surface(
     resolution: ResolutionOperator,
     basis: _IntervalBasis,

@@ -198,6 +198,9 @@ class TikhonovEnsembleResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.ensemble_kalman_update", operation="inverse.ensemble.kalman_update"
+)
 def ensemble_kalman_update(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],

@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from typing import TypeAlias
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.engineering.risk.safety.fault_tree import BasicEvent, FaultTree, Gate
@@ -282,6 +283,9 @@ def parallel(*items: Expression | str) -> Parallel:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.k_out_of_n", operation="engineering.reliability.network_structure"
+)
 def k_out_of_n(k: int, *items: Expression | str) -> KOutOfN:
     """Return a k-out-of-n:G structure (at least ``k`` items must work).
 
@@ -314,6 +318,9 @@ def k_out_of_n(k: int, *items: Expression | str) -> KOutOfN:
     where="Example 3.5, Fig. 3.43",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.bridge", operation="engineering.reliability.network_structure"
 )
 def bridge(
     a: Expression | str,
@@ -360,6 +367,10 @@ def bridge(
 @_equation("EQ-SYS-STRUCT-004")
 @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
 @_source("REF-VESELY-ETAL-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.from_fault_tree",
+    operation="engineering.reliability.fault_tree_to_structure",
+)
 def from_fault_tree(tree: FaultTree) -> Expression:
     """Return the success-space structure of a static fault tree.
 
@@ -990,6 +1001,10 @@ class SystemStructure:
     @_source("REF-BARLOW-PROSCHAN-1975", where=None, relation="background")
     @_source("REF-ESARY-PROSCHAN-1963", where=None, relation="background")
     @_source("REF-ESARY-PROSCHAN-WALKUP-1967", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.system_structure.bounds",
+        operation="engineering.reliability.system_bounds",
+    )
     def bounds(
         self,
         reliabilities: Mapping[str, float],

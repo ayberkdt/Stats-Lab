@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -1824,6 +1825,10 @@ class ContinuousTimeMarkovChain:
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
+    @_scientific_method(
+        "uncertis.continuous_time_markov_chain.transient_many",
+        operation="stats.processes.ctmc_transient_distribution",
+    )
     def transient_many(
         self,
         initial: object,
@@ -2348,6 +2353,10 @@ class ContinuousTimeMarkovChain:
 
     @_equation("EQ-PROC-CTMC-007")
     @_source("REF-NORRIS-1997", where="Section 2.6", relation="background")
+    @_scientific_method(
+        "uncertis.continuous_time_markov_chain.embedded_chain",
+        operation="stats.processes.ctmc_jump_chain",
+    )
     def embedded_chain(self) -> MarkovChain:
         """Return the embedded jump chain as a discrete-time :class:`MarkovChain`.
 

@@ -271,6 +271,10 @@ class EnergyModel:
 
     @_equation("EQ-GEN-EBM-001")
     @_equation("EQ-GEN-EBM-003")
+    @_scientific_method(
+        "uncertis.energy_model.precision",
+        operation="stats.generative.energy_quadratic_form",
+    )
     def precision(self, parameters: Sequence[float]) -> tuple[tuple[float, ...], ...]:
         """Return the precision ``L L'`` of the quadratic part.
 
@@ -338,6 +342,10 @@ class EnergyModel:
 
     @_equation("EQ-AD-FOR-001")
     @_equation("EQ-GEN-EBM-002")
+    @_scientific_method(
+        "uncertis.energy_model.energy_laplacian",
+        operation="stats.generative.energy_derivatives",
+    )
     def energy_laplacian(self, parameters: Sequence[float], x: object) -> float:
         """Return ``Laplacian_x E(x)`` from the exact forward-over-reverse Hessian.
 
@@ -397,6 +405,9 @@ class EnergyModel:
             "Locator read in the archived copy saved by hand. Earlier locator: "
             "Chapter 13."
         ),
+    )
+    @_scientific_method(
+        "uncertis.energy_model.jet", operation="stats.generative.energy_derivatives"
     )
     def jet(
         self,

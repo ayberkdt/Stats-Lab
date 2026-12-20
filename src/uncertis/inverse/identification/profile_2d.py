@@ -379,6 +379,10 @@ class ProfileRegion2D:
     ),
 )
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_likelihood_2d",
+    operation="stats.inference.two_parameter_profile_surface",
+)
 def profile_likelihood_2d(
     negative_log_likelihood: Callable[[Vector], float],
     estimate: Sequence[float],
@@ -595,6 +599,9 @@ def _uniform_step(grid: Vector) -> float | None:
 @_equation("EQ-INV-PLX-002")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_region_2d", operation="stats.inference.joint_likelihood_region"
+)
 def profile_region_2d(result: Profile2DResult, level: float = 0.95) -> ProfileRegion2D:
     """Threshold a 2D profile at the ``chi2(2)`` quantile.
 

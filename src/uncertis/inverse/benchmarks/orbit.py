@@ -1128,6 +1128,10 @@ def _range_noise_matrix(
 
 
 @_equation("EQ-INV-APP-ORBIT-003")
+@_scientific_method(
+    "uncertis.range_noise_covariance",
+    operation="inverse.benchmark.range_noise_structure",
+)
 def range_noise_covariance(
     times: Sequence[float],
     stations: int,

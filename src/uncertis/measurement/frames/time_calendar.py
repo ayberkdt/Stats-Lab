@@ -438,6 +438,10 @@ class OffsetReading:
 
     @_equation("EQ-MEAS-TIME-041")
     @_equation("EQ-MEAS-TIME-042")
+    @_scientific_method(
+        "uncertis.offset_reading.isoformat",
+        operation="measurement.time.format_timestamp",
+    )
     def isoformat(self, *, basic: bool = False, week: bool = False) -> str:
         """Write the reading with its offset.
 

@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import euclidean_norm as _euclidean_norm
@@ -867,6 +868,10 @@ class FourDimensionalVariationalCost:
 )
 @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
 @_source("REF-TREMOLET-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.four_dimensional_variational_cost",
+    operation="inverse.assimilation.variational_cost",
+)
 def four_dimensional_variational_cost(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1129,6 +1134,10 @@ def _bfgs_result(
         "data-assimilation objective and adjoint are separately sourced."
     ),
 )
+@_scientific_method(
+    "uncertis.four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
+)
 def four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1222,6 +1231,10 @@ def four_dimensional_variational(
     ),
 )
 @_source("REF-LAWLESS-GRATTON-NICHOLS-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.incremental_four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
+)
 def incremental_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],
@@ -1370,6 +1383,10 @@ def incremental_four_dimensional_variational(
     ),
 )
 @_source("REF-TREMOLET-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.weak_constraint_four_dimensional_variational",
+    operation="inverse.assimilation.variational_analysis",
+)
 def weak_constraint_four_dimensional_variational(
     background: Sequence[float],
     background_covariance: Iterable[Iterable[object]],

@@ -242,6 +242,9 @@ class RegressionEvpi:
 
 @_equation("EQ-MEAS-VOI-007")
 @_source("REF-STRONG-OAKLEY-BRENNAN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.regression_partial_evpi", operation="uq.value_of_information.partial_evpi"
+)
 def regression_partial_evpi(
     parameter: Sequence[float],
     net_benefit: Sequence[Sequence[float]],
@@ -693,6 +696,10 @@ class NestedEvsiBiasRow:
 
 @_equation("EQ-MEAS-VOI-008")
 @_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_evsi_bias_study",
+    operation="engineering.decision.value_of_information",
+)
 def nested_evsi_bias_study(
     prior_mean: float,
     prior_variance: float,
@@ -1087,6 +1094,9 @@ def three_action_decision(
 
 @_equation("EQ-MEAS-VOI-009")
 @_source("REF-BRENT-1973", where=None, relation="background")
+@_scientific_method(
+    "uncertis.three_action_regions", operation="uq.decision.action_regions"
+)
 def three_action_regions(
     posterior_sd: float,
     spec: ThreeActionSpec,

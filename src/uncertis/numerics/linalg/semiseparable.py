@@ -76,6 +76,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -653,6 +654,10 @@ class SymmetricSemiseparable:
 
     @_equation("EQ-LINALG-SEMISEP-001")
     @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.symmetric_semiseparable.to_dense",
+        operation="numerics.semiseparable.dense_expansion",
+    )
     def to_dense(self) -> tuple[tuple[Number, ...], ...]:
         """Return all ``n^2`` entries as rows.
 
@@ -685,6 +690,10 @@ class SymmetricSemiseparable:
 
     @_equation("EQ-LINALG-SEMISEP-002")
     @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
+    @_scientific_method(
+        "uncertis.symmetric_semiseparable.matvec",
+        operation="numerics.semiseparable.matrix_vector_product",
+    )
     def matvec(self, vector: Sequence[float | Fraction]) -> tuple[Number, ...]:
         """Return ``A x`` without forming ``A``.
 
@@ -763,6 +772,10 @@ class SymmetricSemiseparable:
         review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
+    )
+    @_scientific_method(
+        "uncertis.symmetric_semiseparable.factor",
+        operation="numerics.semiseparable.ldl_factorization",
     )
     def factor(self, *, require_positive_definite: bool = True) -> SemiseparableLDL:
         """Return the factorization ``A = L D L'`` in ``O(n r^2)`` operations.

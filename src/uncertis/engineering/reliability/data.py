@@ -455,6 +455,10 @@ def failure_rate_estimate(
 @_equation("EQ-REL-DATA-004")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.success_run_sample_size",
+    operation="engineering.reliability.demonstration_sample_size",
+)
 def success_run_sample_size(
     reliability: float, confidence: float, *, allowed_failures: int = 0
 ) -> int:

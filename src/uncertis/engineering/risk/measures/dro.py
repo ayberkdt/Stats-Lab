@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.measures._shared import exact_fraction as _exact
 from uncertis.engineering.risk.measures.cvar_optimization import _scenarios
@@ -145,6 +146,10 @@ class KLWorstCase:
 
 
 @_equation("EQ-RISK-DRO-001")
+@_scientific_method(
+    "uncertis.worst_case_expectation_tv",
+    operation="engineering.risk.worst_case_expectation",
+)
 def worst_case_expectation_tv(
     losses: Iterable[float],
     weights: Iterable[float] | None,
@@ -458,6 +463,9 @@ def _state(support: _Support, rho: float, s: float) -> tuple[list[float], float,
 
 
 @_equation("EQ-RISK-DRO-002")
+@_scientific_method(
+    "uncertis.kl_dual_objective", operation="engineering.risk.worst_case_expectation"
+)
 def kl_dual_objective(
     eta: float,
     losses: Iterable[float],
@@ -516,6 +524,10 @@ def kl_dual_objective(
 
 
 @_equation("EQ-RISK-DRO-002")
+@_scientific_method(
+    "uncertis.worst_case_expectation_kl",
+    operation="engineering.risk.worst_case_expectation",
+)
 def worst_case_expectation_kl(
     losses: Iterable[float],
     weights: Iterable[float] | None,
@@ -877,6 +889,9 @@ def _simplex_kkt_violation(
 
 
 @_equation("EQ-RISK-DRO-004")
+@_scientific_method(
+    "uncertis.project_onto_simplex", operation="engineering.risk.simplex_projection"
+)
 def project_onto_simplex(
     values: Iterable[float | Fraction], radius: float | Fraction = 1.0
 ) -> SimplexProjection:

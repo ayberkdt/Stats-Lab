@@ -600,6 +600,9 @@ class EntryTruth:
         "the atmospheric perturbation model or entry trajectory simulator."
     ),
 )
+@_scientific_method(
+    "uncertis.synthesize_entry_truth", operation="engineering.entry.synthetic_truth"
+)
 def synthesize_entry_truth(
     setup: EntryReconstructionSetup,
     *,
@@ -699,6 +702,10 @@ class EntryMeasurements:
 @_equation("EQ-AERO-RECON-001")
 @_source(
     "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.simulate_entry_measurements",
+    operation="engineering.entry.measurement_simulation",
 )
 def simulate_entry_measurements(
     setup: EntryReconstructionSetup,

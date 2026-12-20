@@ -590,6 +590,10 @@ def _check_normal_inputs(
 @_equation("EQ-REL-RSENS-004")
 @_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.score_function_monte_carlo",
+    operation="engineering.reliability.failure_probability_gradient",
+)
 def score_function_monte_carlo(
     limit_state: ScalarLimitState,
     mean: Sequence[float],

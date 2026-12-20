@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.nonnormal import _cholesky
@@ -564,6 +565,9 @@ def _box_probability(
 
 
 @_equation("EQ-MEAS-CONF-040")
+@_scientific_method(
+    "uncertis.normal_box_probability", operation="stats.distribution.box_probability"
+)
 def normal_box_probability(
     mean: Sequence[float],
     covariance: Sequence[Sequence[float]],
@@ -1440,6 +1444,7 @@ def _plain_lot_risks(
         "lot items is a local extension."
     ),
 )
+@_scientific_method("uncertis.lot_global_risks", operation="uq.lot.acceptance_risks")
 def lot_global_risks(
     model: LotModel,
     *,

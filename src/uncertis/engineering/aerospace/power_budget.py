@@ -309,6 +309,9 @@ def eclipse_fraction(altitude: float, beta: float) -> float:
 
 @_equation("EQ-AERO-POWER-001")
 @_equation("EQ-AERO-POWER-002")
+@_scientific_method(
+    "uncertis.eclipse_duration", operation="engineering.orbital.eclipse_timing"
+)
 def eclipse_duration(altitude: float, beta: float) -> float:
     """Return the eclipse duration per orbit, ``f T`` (s).
 
@@ -514,6 +517,7 @@ def _fade_factor(law: str, rate: float, cycles: float) -> float:
 
 
 @_equation("EQ-AERO-POWER-003")
+@_scientific_method("uncertis.array_power", operation="engineering.power.array_output")
 def array_power(
     design: PowerDesign,
     bol_power: float,
@@ -577,6 +581,9 @@ def array_power(
 
 
 @_equation("EQ-AERO-POWER-004")
+@_scientific_method(
+    "uncertis.battery_capacity", operation="engineering.power.battery_energy_fade"
+)
 def battery_capacity(design: PowerDesign, years: float, *, fade_rate: float) -> float:
     """Return the battery capacity at year ``t`` after ``n`` cycles (Wh).
 
@@ -775,6 +782,9 @@ class PowerLifetime:
 
 
 @_equation("EQ-AERO-POWER-006")
+@_scientific_method(
+    "uncertis.power_lifetime", operation="engineering.power.margin_depletion_time"
+)
 def power_lifetime(
     design: PowerDesign,
     horizon_years: float,
@@ -1240,6 +1250,9 @@ class ComponentBounds:
 
 @_equation("EQ-AERO-POWER-008")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.component_form_bounds", operation="uq.reliability.series_failure_bounds"
+)
 def component_form_bounds(
     model: ProbabilisticModel, *, form_relative_step: float = 1.0e-6
 ) -> ComponentBounds:
@@ -1344,6 +1357,10 @@ class BinomialMixture:
 
 
 @_equation("EQ-AERO-POWER-009")
+@_scientific_method(
+    "uncertis.binomial_mixture_probability",
+    operation="uq.reliability.string_failure_mixture",
+)
 def binomial_mixture_probability(
     probability_given_failures: Callable[[int], float],
     total_strings: int,

@@ -271,6 +271,9 @@ def _atmosphere_raw(altitude: float) -> tuple[float, float, float]:
 
 @_equation("EQ-AERO-ASC-001")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.atmosphere", operation="engineering.atmosphere.standard_state"
+)
 def atmosphere(altitude: float) -> AtmosphereState:
     """Evaluate the U.S. Standard Atmosphere 1976 at a geometric altitude.
 
@@ -874,6 +877,9 @@ def specific_energy(altitude: float, speed: float) -> float:
 
 @_equation("EQ-AERO-ASC-005")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orbital_elements", operation="measurement.orbit.osculating_elements"
+)
 def orbital_elements(
     altitude: float, speed: float, flight_path_angle: float
 ) -> OrbitalElements:
@@ -997,6 +1003,10 @@ def rocket_equation_delta_v(
 
 @_equation("EQ-AERO-ASC-006")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.vertical_burn_closed_form",
+    operation="engineering.ascent.vacuum_vertical_burn",
+)
 def vertical_burn_closed_form(
     specific_impulse: float,
     initial_mass: float,
@@ -1492,6 +1502,9 @@ def _was_turning(phases: Sequence[_Phase], position: int) -> bool:
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
 @_source("REF-US-STANDARD-ATMOSPHERE-1976", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_ascent", operation="engineering.ascent.powered_trajectory"
+)
 def simulate_ascent(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -1629,6 +1642,9 @@ def simulate_ascent(
 
 @_equation("EQ-AERO-ASC-002")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.coast_arc", operation="engineering.ascent.ballistic_coast"
+)
 def coast_arc(
     altitude: float,
     speed: float,
@@ -1870,6 +1886,9 @@ _QUANTITY_TABLE = (
 @_equation("EQ-AERO-ASC-007")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ascent_model", operation="engineering.ascent.dispersion_model"
+)
 def ascent_model(
     vehicle: VehicleSpec,
     guidance: GuidanceSpec,
@@ -2170,6 +2189,9 @@ def _run_samples(
 
 @_equation("EQ-AERO-ASC-008")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dispersion_intervals", operation="uq.propagation.coverage_intervals"
+)
 def dispersion_intervals(
     model: ProbabilisticModel,
     quantities: Sequence[str],
@@ -2437,6 +2459,9 @@ class DispersionBudget:
 
 @_equation("EQ-AERO-ASC-008")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dispersion_budget", operation="uq.propagation.output_dispersion"
+)
 def dispersion_budget(
     model: ProbabilisticModel,
     quantity: str,

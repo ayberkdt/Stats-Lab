@@ -599,6 +599,10 @@ def _evaluate(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dispersion_function",
+    operation="engineering.combustion.stability_dispersion",
+)
 def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
     """Evaluate the complex dispersion function ``F(omega)`` of the chamber.
 
@@ -751,6 +755,9 @@ def acoustic_mode_guess(config: ChamberConfig, mode: int) -> complex:
 @_equation("EQ-AERO-CI-003")
 @_source("REF-CROCCO-1951", where=None, relation="background")
 @_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_mode", operation="engineering.combustion.thermoacoustic_eigenmode"
+)
 def solve_mode(
     config: ChamberConfig,
     initial_omega: complex | None = None,
@@ -846,6 +853,10 @@ def solve_mode(
 
 @_equation("EQ-AERO-CI-003")
 @_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.thermoacoustic_modes",
+    operation="engineering.aerospace.combustion_instability.mode_spectrum",
+)
 def thermoacoustic_modes(
     config: ChamberConfig,
     count: int = 3,
@@ -934,6 +945,10 @@ class EigenvalueSensitivities:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.eigenvalue_sensitivities",
+    operation="engineering.combustion.eigenvalue_derivatives",
+)
 def eigenvalue_sensitivities(
     config: ChamberConfig, omega: complex
 ) -> EigenvalueSensitivities:
@@ -990,6 +1005,9 @@ def eigenvalue_sensitivities(
 @_equation("EQ-AERO-CI-001")
 @_source("REF-CROCCO-1951", where=None, relation="background")
 @_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mode_shape", operation="engineering.combustion.acoustic_mode_profile"
+)
 def mode_shape(
     config: ChamberConfig, omega: complex, positions: Sequence[float]
 ) -> tuple[tuple[complex, complex], ...]:
@@ -1123,6 +1141,10 @@ def _simpson(values: Sequence[float], step: float) -> float:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rayleigh_index",
+    operation="engineering.combustion.stability_energy_balance",
+)
 def rayleigh_index(config: ChamberConfig, omega: complex) -> RayleighIndex:
     """Compute the Rayleigh index of a mode and the acoustic-energy balance.
 

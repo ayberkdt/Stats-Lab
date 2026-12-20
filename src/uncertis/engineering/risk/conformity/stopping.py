@@ -254,6 +254,10 @@ class DiscreteStoppingPlan:
 
 @_equation("EQ-MEAS-CONF-030")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_stopping_discrete",
+    operation="engineering.decision.optimal_stopping_policy",
+)
 def optimal_stopping_discrete(
     problem: DiscreteConformityProblem,
 ) -> DiscreteStoppingPlan:
@@ -324,6 +328,10 @@ def optimal_stopping_discrete(
 
 
 @_equation("EQ-MEAS-CONF-030")
+@_scientific_method(
+    "uncertis.evaluate_discrete_policy",
+    operation="engineering.decision.stopping_rule_cost",
+)
 def evaluate_discrete_policy(
     problem: DiscreteConformityProblem,
     rule: Callable[[tuple[int, ...]], str],
@@ -828,6 +836,10 @@ def _stop_now(state: NormalInverseGamma, spec: TwoSidedSpec) -> tuple[str, float
 
 @_equation("EQ-MEAS-CONF-032")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.unknown_variance_stopping",
+    operation="engineering.decision.optimal_stopping_policy",
+)
 def unknown_variance_stopping(
     state: NormalInverseGamma,
     spec: TwoSidedSpec,
@@ -916,6 +928,9 @@ def unknown_variance_stopping(
 
 
 @_equation("EQ-MEAS-CONF-032")
+@_scientific_method(
+    "uncertis.simulate_unknown_variance_policy", operation="uq.simulation.policy_cost"
+)
 def simulate_unknown_variance_policy(
     state: NormalInverseGamma,
     spec: TwoSidedSpec,
@@ -1258,6 +1273,9 @@ def specific_risks_skew_normal(
         "The published global-risk integrals accept a general conditional "
         "density; the skew-normal specialization is local."
     ),
+)
+@_scientific_method(
+    "uncertis.global_risks_skew_normal", operation="engineering.conformity.global_risks"
 )
 def global_risks_skew_normal(
     process_mean: float,

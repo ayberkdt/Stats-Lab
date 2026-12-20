@@ -96,6 +96,7 @@ def discount_factor(
 
 @_equation("EQ-COST-DISC-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
+@_scientific_method("uncertis.present_value", operation="engineering.cost.discounting")
 def present_value(
     amount: float, rate: float, time: float, *, compounding: str = "discrete"
 ) -> float:
@@ -236,6 +237,9 @@ def capital_recovery_factor(rate: float, periods: int) -> float:
 @_equation("EQ-COST-ANN-001")
 @_source("REF-BLANK-TARQUIN-2012", where=None, relation="background")
 @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.equivalent_annual_cost", operation="engineering.cost.annualized_cost"
+)
 def equivalent_annual_cost(present_cost: float, rate: float, periods: int) -> float:
     """Return the equivalent uniform annual cost of a present cost.
 

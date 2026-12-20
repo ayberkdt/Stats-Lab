@@ -40,6 +40,7 @@ from collections.abc import Callable, Sequence
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics import Dual
 from uncertis.numerics.linalg import as_vector
@@ -133,6 +134,10 @@ def _tangent(entry: object, count: int, name: str) -> tuple[float, ...]:
         "the individual matrix entries."
     ),
 )
+@_scientific_method(
+    "uncertis.dual_matrix_derivatives",
+    operation="numerics.autodiff.forward_derivatives",
+)
 def dual_matrix_derivatives(
     function: MatrixFunction, n_parameters: int
 ) -> Callable[[Sequence[float]], tuple[tuple[tuple[float, ...], ...], ...]]:
@@ -218,6 +223,10 @@ def dual_matrix_derivatives(
         "Gives forward propagation of a seed through a vector-valued output to "
         "compute its derivative."
     ),
+)
+@_scientific_method(
+    "uncertis.dual_vector_derivatives",
+    operation="numerics.autodiff.forward_derivatives",
 )
 def dual_vector_derivatives(
     function: VectorFunction, n_parameters: int
