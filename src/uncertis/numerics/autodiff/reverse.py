@@ -572,7 +572,7 @@ class ReverseVariable(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __lt__(self, other: float | ReverseVariable) -> bool:  # type: ignore[has-type]
+    def __lt__(self, other: float | ReverseVariable) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare innermost values.
 
         References:
@@ -587,7 +587,7 @@ class ReverseVariable(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __le__(self, other: float | ReverseVariable) -> bool:  # type: ignore[has-type]
+    def __le__(self, other: float | ReverseVariable) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare innermost values.
 
         References:

@@ -402,7 +402,7 @@ def _exact_key(value: object) -> Hashable:
         [REF-PYTHON-DATAMODEL]. No equation is evaluated.
 
     """
-    kind = type(value)
+    kind: type = type(value)
     if isinstance(value, float):
         if math.isnan(value):
             raise ValueError("NaN is never cached")
