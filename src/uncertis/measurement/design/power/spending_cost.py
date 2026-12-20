@@ -700,10 +700,6 @@ def simulate_variance_component_power(
 
 @_equation("EQ-MEAS-PLAN-002")
 @_equation("EQ-MEAS-PLAN-011")
-@_scientific_method(
-    "uncertis.cluster_mean_variance",
-    operation="measurement.design.nested_mean_variance",
-)
 def cluster_mean_variance(
     units: int,
     replicates: int,

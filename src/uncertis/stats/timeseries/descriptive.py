@@ -121,10 +121,6 @@ def _level(level: float) -> float:
 @_equation("EQ-TS-ACF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
-@_scientific_method(
-    "uncertis.descriptive.autocovariance",
-    operation="stats.timeseries.sample_correlation_structure",
-)
 def autocovariance(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample autocovariances ``gamma_hat(0..max_lag)``.
 
