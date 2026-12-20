@@ -55,6 +55,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BIBLIOGRAPHY = ROOT / "docs" / "references.md"
 ARCHIVE = ROOT / "literature"
 MANIFEST = ARCHIVE / "manifest.json"
+REVIEWED = ARCHIVE / "reviewed.json"
 SCHEMA = "uncertis-literature/1"
 
 AGENT = "literature-archive/1.0"
@@ -79,8 +80,8 @@ ARXIV = re.compile(
 )
 ISBN = re.compile(r"ISBN(?:-1[03])?:?\s*((?:97[89][- ]?)?(?:\d[- ]?){9}[\dXx])")
 URL = re.compile(r"https://[^\s\)\]>]+")
-YEAR = re.compile(r"(?<![\d./:–-])(1[5-9]\d\d|20\d\d)(?![\d/–-])")
-CITATION_YEAR = re.compile(r"(?<![\d./:–-])(1[5-9]\d\d|20\d\d)[a-z]?\)?\.(?:\s|$)")
+YEAR = re.compile(r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)(?![\d/–-])")
+CITATION_YEAR = re.compile(r"(?<![\w./:–-])(1[5-9]\d\d|20\d\d)[a-z]?\)?\.(?:\s|$)")
 QUOTED = re.compile(r"[\"“]([^\"”]{3,})[\"”]")
 ITALIC = re.compile(r"(?<!\*)\*([^*\n][^*]*?)\*(?!\*)")
 
@@ -260,6 +261,9 @@ def titles_agree(local: str, external: str) -> bool:
 def _family_names(authors: Iterable[str]) -> list[set[str]]:
     names = []
     for author in authors:
+        # A parenthesised qualifier such as "(US)" after a corporate author
+        # is not a family name.
+        author = re.sub(r"\([^)]*\)", " ", author)
         parts = re.sub(r"[^\w\s'-]", " ", author).split()
         if parts:
             names.append(_spellings(parts[-1].lower()))
@@ -279,7 +283,8 @@ def check_record(
 
     ``other_years`` are further dates of the same record (print and online
     publication); the entry may give any of them. For a ``preprint`` the entry
-    may give the later year of the published version.
+    may give the later year of the published version. An external year that
+    the entry text names (a reissue or republication) also agrees.
     """
     problems = []
     external = normalize_title(title)
@@ -292,6 +297,9 @@ def check_record(
             agrees = entry["year"] >= year - 1
         else:
             agrees = any(abs(entry["year"] - other) <= 1 for other in candidates)
+        # An entry may name the external date itself, as a reissue or a
+        # republication ("Reissued by Routledge, 2017").
+        agrees = agrees or year in {int(y) for y in YEAR.findall(entry.get("text", ""))}
         if not agrees:
             problems.append(f"year: {year}")
     families = _family_names(authors[:1])
@@ -751,9 +759,31 @@ def _check(entry: dict[str, Any], external: dict | None, source: str) -> dict:
     }
     if external.get("alias_of"):
         check["alias_of"] = external["alias_of"]
+    accepted = set(load_reviewed().get(entry["key"], {}).get("accepted", ()))
+    reviewed = [problem for problem in problems if problem in accepted]
+    problems = [problem for problem in problems if problem not in accepted]
+    if reviewed:
+        check["reviewed_mismatches"] = reviewed
+        if not problems:
+            check["status"] = "confirmed"
     if problems:
         check["mismatches"] = problems
     return check
+
+
+def load_reviewed() -> dict[str, dict[str, Any]]:
+    """Return the mismatches a person reviewed and accepted, by bibliography key.
+
+    ``literature/reviewed.json`` lists, for each key, the exact mismatch strings
+    that were read against the source and found to be the catalogue's own
+    convention rather than an error in the entry, with the reason. A mismatch
+    whose text changes (a different external title or year) is not covered.
+    """
+    if not REVIEWED.exists():
+        return {}
+    data: dict[str, Any] = json.loads(REVIEWED.read_text(encoding="utf-8"))
+    entries: dict[str, dict[str, Any]] = data["entries"]
+    return entries
 
 
 def _unavailable(source: str, reason: str) -> dict:

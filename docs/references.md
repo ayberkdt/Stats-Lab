@@ -5954,7 +5954,10 @@ DOI: [10.1007/s10851-014-0506-3](https://doi.org/10.1007/s10851-014-0506-3).
 
 Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier
 Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems."
-*Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+*Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where
+the preprint is titled "Scaling Algorithms for Unbalanced Transport
+Problems." Metadata checked against Crossref (2026-12-20).
+DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 
 ## REF-PAPAIOANNOU-GEYER-STRAUB-2019
 
@@ -6039,7 +6042,10 @@ Begy, and Gilles Louppe. "A Crisis In Simulation-Based Inference? Beware,
 Your Posterior Approximations Can Be Unfaithful." *Transactions on Machine
 Learning Research*, 2022. Empirical evidence that neural posterior and
 ratio estimators can produce overconfident posteriors, and coverage checks
-to detect it. Preprint arXiv:2110.06581.
+to detect it. The title is the one TMLR published
+([OpenReview LHAbHkt6Aq](https://openreview.net/forum?id=LHAbHkt6Aq)); later
+versions of the preprint arXiv:2110.06581 are titled "A Trust Crisis In
+Simulation-Based Inference? Your Posterior Approximations Can Be Unfaithful."
 [https://arxiv.org/abs/2110.06581](https://arxiv.org/abs/2110.06581).
 
 ## REF-GARBUNO-INIGO-ETAL-2020
@@ -6942,8 +6948,8 @@ DOI: [10.1080/00401706.1973.10489103](https://doi.org/10.1080/00401706.1973.1048
 ## REF-LAWSON-HANSON-1995
 
 Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*.
-SIAM, Philadelphia, 1995 (republication of the Prentice-Hall edition of
-1974). Cited for the active-set non-negative least-squares algorithm (NNLS)
+SIAM, Philadelphia, 1995. A republication of the Prentice-Hall edition of
+1974. Cited for the active-set non-negative least-squares algorithm (NNLS)
 and least squares with linear equality constraints. Metadata checked
 against Crossref (2026-11-26).
 DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
@@ -7391,8 +7397,10 @@ DOI: [10.2514/2.4611](https://doi.org/10.2514/2.4611).
 
 ## REF-RAYLEIGH-1878
 
-Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it.
- Metadata checked against Crossref (2026-11-26).
+Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical
+Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion:
+heat added in phase with the pressure oscillation drives it. Metadata checked
+against Crossref (2026-12-20).
 DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
 
 ## REF-CROCCO-1951

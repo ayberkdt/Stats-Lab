@@ -73,6 +73,15 @@ class EntryParsingTests(unittest.TestCase):
         )
         self.assertEqual(entry["year"], 2021)
 
+    def test_digits_inside_a_name_are_not_years(self) -> None:
+        """Do not read a year out of an identifier such as ``sobol2002``."""
+        entry = TOOL.parse_entry(  # type: ignore[attr-defined]
+            "REF-X",
+            "Bertrand Iooss. *sensitivity: Global Sensitivity Analysis*. R "
+            "package. The estimators `sobol2002` and `sobol2007`.",
+        )
+        self.assertIsNone(entry["year"])
+
     def test_book_title_arxiv_and_isbn(self) -> None:
         """Read an italic book title, an ISBN and an arXiv identifier."""
         book = TOOL.parse_entry(  # type: ignore[attr-defined]
@@ -197,6 +206,73 @@ class RecordMatchingTests(unittest.TestCase):
         self.assertEqual(preprint, ("confirmed", []))
         self.assertEqual(printed, ("confirmed", []))
         self.assertEqual(neither[0], "conflict")
+
+    def test_reissue_year_named_in_the_entry(self) -> None:
+        """Accept the date of a reissue that the entry itself names."""
+        entry = dict(
+            self.ENTRY,
+            year=1986,
+            text="Total Generalized Variation. Reissued by Routledge, 2017.",
+        )
+        reissue = TOOL.check_record(  # type: ignore[attr-defined]
+            entry, entry["title"], 2017, ["Kristian Bredies"]
+        )
+        other = TOOL.check_record(  # type: ignore[attr-defined]
+            entry, entry["title"], 2005, ["Kristian Bredies"]
+        )
+        self.assertEqual(reissue, ("confirmed", []))
+        self.assertEqual(other[0], "conflict")
+
+    def test_qualifier_of_a_corporate_author_is_ignored(self) -> None:
+        """Read "(US)" after an agency name as a qualifier, not a family name."""
+        entry = dict(
+            self.ENTRY, authors="National Institute of Standards and Technology"
+        )
+        status, problems = TOOL.check_record(  # type: ignore[attr-defined]
+            entry,
+            entry["title"],
+            2010,
+            ["National Institute of Standards and Technology (US)"],
+        )
+        self.assertEqual((status, problems), ("confirmed", []))
+
+    def test_reviewed_mismatch_is_accepted_only_verbatim(self) -> None:
+        """A listed mismatch is accepted; any other text stays a conflict."""
+        entry = dict(self.ENTRY, key="REF-X", text="")
+        reviewed = {"REF-X": {"accepted": ["year: 2005"]}}
+        with mock.patch.object(TOOL, "load_reviewed", return_value=reviewed):
+            listed = TOOL._check(  # type: ignore[attr-defined]
+                entry,
+                {
+                    "title": entry["title"],
+                    "year": 2005,
+                    "authors": ["Kristian Bredies"],
+                    "source": "api.crossref.org",
+                },
+                "api.crossref.org",
+            )
+            unlisted = TOOL._check(  # type: ignore[attr-defined]
+                entry,
+                {
+                    "title": entry["title"],
+                    "year": 2004,
+                    "authors": ["Kristian Bredies"],
+                    "source": "api.crossref.org",
+                },
+                "api.crossref.org",
+            )
+        self.assertEqual(listed["status"], "confirmed")
+        self.assertEqual(listed["reviewed_mismatches"], ["year: 2005"])
+        self.assertEqual(unlisted["status"], "conflict")
+
+    def test_reviewed_file_names_bibliography_keys(self) -> None:
+        """Every reviewed entry is a bibliography key with a reason."""
+        keys = set(TOOL.read_bibliography())  # type: ignore[attr-defined]
+        for key, review in TOOL.load_reviewed().items():  # type: ignore[attr-defined]
+            with self.subTest(key=key):
+                self.assertIn(key, keys)
+                self.assertTrue(review["accepted"])
+                self.assertTrue(review["reason"])
 
     def test_venue_must_be_written_in_the_entry(self) -> None:
         """Tell a proceedings paper from the journal paper of the same title."""
