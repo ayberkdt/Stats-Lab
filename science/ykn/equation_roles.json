@@ -1,4 +1,240 @@
 {
+  "EQ-DIST-ISF-001": {
+    "uncertis.stats.distributions._base.ContinuousDistribution.isf": ["uses"],
+    "uncertis.stats.distributions._continuous.snap_to_double_grid": ["computes"],
+    "uncertis.stats.distributions._continuous.solve_tail_quantile": ["computes", "uses"],
+    "uncertis.stats.distributions.bounded.beta.Beta.isf": ["uses"],
+    "uncertis.stats.distributions.bounded.pert.PERT.isf": ["computes", "uses"],
+    "uncertis.stats.distributions.bounded.triangular.Triangular.isf": ["uses"],
+    "uncertis.stats.distributions.bounded.truncated_normal.TruncatedNormal.isf": ["uses"],
+    "uncertis.stats.distributions.derived.affine.Affine.isf": ["computes", "uses"],
+    "uncertis.stats.distributions.derived.mixture.Mixture.isf": ["uses"],
+    "uncertis.stats.distributions.derived.truncated.Truncated.isf": ["uses"],
+    "uncertis.stats.distributions.extreme.gev.GeneralizedExtremeValue.isf": ["uses"],
+    "uncertis.stats.distributions.extreme.gpd.GeneralizedPareto.isf": ["uses"],
+    "uncertis.stats.distributions.extreme.gumbel.Gumbel.isf": ["uses"],
+    "uncertis.stats.distributions.location_scale.cauchy.Cauchy.isf": ["computes"],
+    "uncertis.stats.distributions.location_scale.laplace.Laplace.isf": ["computes"],
+    "uncertis.stats.distributions.location_scale.logistic.Logistic.isf": ["computes"],
+    "uncertis.stats.distributions.location_scale.student_t.StudentT.isf": ["uses"],
+    "uncertis.stats.distributions.positive.chi_square.ChiSquare.isf": ["uses"],
+    "uncertis.stats.distributions.positive.fisher_f.FisherF.isf": ["uses"],
+    "uncertis.stats.distributions.positive.gamma.Gamma.isf": ["uses"],
+    "uncertis.stats.distributions.positive.pareto.Pareto.isf": ["computes"],
+    "uncertis.stats.distributions.positive.rayleigh.Rayleigh.isf": ["computes"]
+  },
+  "EQ-NUM-ODE-001": {
+    "uncertis.numerics.ode.adjoint._forward_step": ["computes", "uses"],
+    "uncertis.numerics.ode.adjoint._stage_points": ["computes"],
+    "uncertis.numerics.ode.adjoint.rk4_adjoint_gradient": ["uses"],
+    "uncertis.numerics.ode.event_adjoint.rk4_event_adjoint_gradient": ["uses"],
+    "uncertis.numerics.ode.event_sensitivity.rk4_state_sensitivity": ["uses"],
+    "uncertis.numerics.ode.fixed_step._advance": ["computes"],
+    "uncertis.numerics.ode.fixed_step.integrate_fixed_step": ["uses"],
+    "uncertis.numerics.ode.fixed_step.integrate_to_event": ["uses"]
+  },
+  "EQ-AD-SPARSITY-002": {
+    "uncertis.numerics.autodiff.sparse.detection.DependencyTracer.__add__": ["uses"],
+    "uncertis.numerics.autodiff.sparse.detection.DependencyTracer.__radd__": ["uses"],
+    "uncertis.numerics.autodiff.sparse.detection.DependencyTracer.__rsub__": ["uses"],
+    "uncertis.numerics.autodiff.sparse.detection.DependencyTracer.__sub__": ["uses"],
+    "uncertis.numerics.autodiff.sparse.detection.DependencyTracer._sum": ["computes"],
+    "uncertis.numerics.autodiff.sparse.detection._reverse_rows": ["computes"],
+    "uncertis.numerics.autodiff.sparse.detection.jacobian_sparsity": ["computes"]
+  },
+  "EQ-DIST-MAXENT-001": {
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy._exponent": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy._t_density": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.cdf": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.entropy": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.expect": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.isf": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.kurtosis": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.log_pdf": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.mean": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.pdf": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.quantile": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.sample": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.sf": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.skewness": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.MaximumEntropy.variance": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy._assemble": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy._bfgs": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy._dual": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy._newton": ["computes", "uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy._newton_step": ["computes"],
+    "uncertis.stats.distributions.derived.maximum_entropy._solve": ["uses"],
+    "uncertis.stats.distributions.derived.maximum_entropy.maximum_entropy": ["uses"]
+  },
+  "EQ-LINALG-002": {
+    "uncertis.numerics.linalg.backend.NumPyBackend.cholesky_solve": ["uses"],
+    "uncertis.numerics.linalg.backend.NumPyBackend.solve_lower": ["uses"],
+    "uncertis.numerics.linalg.backend.NumPyBackend.solve_spd": ["uses"],
+    "uncertis.numerics.linalg.backend._NumPyCholesky.solve": ["uses"],
+    "uncertis.numerics.linalg.backend._NumPyCholesky.solve_lower": ["uses"],
+    "uncertis.numerics.linalg.backend._NumPyCholesky.solve_many": ["uses"],
+    "uncertis.numerics.linalg.backend._NumPyKernels.forward": ["computes"]
+  },
+  "EQ-LINALG-OP-001": {
+    "uncertis.numerics.linalg.operators.CallbackOperator._forward": ["uses"],
+    "uncertis.numerics.linalg.operators.CallbackOperator._transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.CountingOperator._forward": ["uses"],
+    "uncertis.numerics.linalg.operators.CountingOperator._transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.CountingOperator.matvec": ["uses"],
+    "uncertis.numerics.linalg.operators.CountingOperator.rmatvec": ["uses"],
+    "uncertis.numerics.linalg.operators.DenseOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.DenseOperator._transpose": ["computes"],
+    "uncertis.numerics.linalg.operators.DiagonalOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.DiagonalOperator._transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.IdentityOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.IdentityOperator._transpose": ["computes"],
+    "uncertis.numerics.linalg.operators.OperatorBase.matvec": ["uses"],
+    "uncertis.numerics.linalg.operators.OperatorBase.rmatvec": ["uses"],
+    "uncertis.numerics.linalg.operators.OperatorBase.transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.PermutationOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.PermutationOperator._transpose": ["computes"],
+    "uncertis.numerics.linalg.operators.SelectionOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.SelectionOperator._transpose": ["computes"],
+    "uncertis.numerics.linalg.operators.TransposedOperator._forward": ["uses"],
+    "uncertis.numerics.linalg.operators.TransposedOperator._transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.ZeroOperator._forward": ["computes"],
+    "uncertis.numerics.linalg.operators.ZeroOperator._transpose": ["computes"],
+    "uncertis.numerics.linalg.operators._apply": ["uses"],
+    "uncertis.numerics.linalg.operators._apply_transpose": ["uses"],
+    "uncertis.numerics.linalg.operators.adjoint_test": ["computes", "uses"],
+    "uncertis.numerics.linalg.operators.materialize": ["uses"]
+  },
+  "EQ-MOD-NATAF-001": {
+    "uncertis.uq.modeling.copulas.GaussianCopula.inverse_rosenblatt": ["computes"],
+    "uncertis.uq.modeling.copulas.GaussianCopula.rosenblatt": ["computes"],
+    "uncertis.uq.modeling.inputs.JointInput.from_standard_normal": ["computes"],
+    "uncertis.uq.modeling.inputs.JointInput.from_unit": ["uses"],
+    "uncertis.uq.modeling.inputs.JointInput.sample": ["uses"],
+    "uncertis.uq.modeling.inputs.JointInput.to_latent": ["computes"],
+    "uncertis.uq.modeling.inputs.JointInput.to_standard_normal": ["computes", "uses"],
+    "uncertis.uq.modeling.inputs._latent_value": ["computes"],
+    "uncertis.uq.modeling.inputs._marginal_from_latent": ["uses"]
+  },
+  "EQ-NUM-BETA-001": {
+    "uncertis.stats.distributions._special._beta_continued_fraction": ["computes"],
+    "uncertis.stats.distributions._special._beta_expansions": ["computes"],
+    "uncertis.stats.distributions._special.beta_continued_fraction": ["uses"],
+    "uncertis.stats.distributions._special.regularized_beta": ["uses"],
+    "uncertis.stats.distributions._special.regularized_beta_pair": ["uses"]
+  },
+  "EQ-NUM-ODE-007": {
+    "uncertis.numerics.ode.adjoint._Vjp.apply": ["uses"],
+    "uncertis.numerics.ode.adjoint._backward_step": ["computes"],
+    "uncertis.numerics.ode.adjoint._cost_gradient": ["uses"],
+    "uncertis.numerics.ode.adjoint._node_cost": ["uses"],
+    "uncertis.numerics.ode.adjoint.rk4_adjoint_gradient": ["computes", "uses"]
+  },
+  "EQ-SUR-GP-003": {
+    "uncertis.uq.surrogates.gaussian_process.GaussianProcessRegression.predict_with_standard_deviation": ["uses"]
+  },
+  "EQ-SUR-GPX-002": {
+    "uncertis.uq.surrogates.gp_advanced.LinearKernel.evaluate": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.LinearKernel.gradient": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.PeriodicKernel.evaluate": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.PeriodicKernel.gradient": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.RationalQuadraticKernel.evaluate": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.RationalQuadraticKernel.gradient": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.SumKernel.diagonal_variance": ["uses"],
+    "uncertis.uq.surrogates.gp_advanced.SumKernel.diagonal_variance_gradient": ["uses"],
+    "uncertis.uq.surrogates.gp_advanced.WhiteKernel.diagonal_variance": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.WhiteKernel.diagonal_variance_gradient": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.WhiteKernel.evaluate": ["computes"],
+    "uncertis.uq.surrogates.gp_advanced.WhiteKernel.gradient": ["computes"]
+  },
+  "EQ-AD-DUAL-001": {
+    "uncertis.numerics.autodiff.forward.Dual.__abs__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__add__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__mul__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__neg__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__pow__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__radd__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__rmul__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__rpow__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__rsub__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__rtruediv__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__sub__": ["computes"],
+    "uncertis.numerics.autodiff.forward.Dual.__truediv__": ["computes"],
+    "uncertis.numerics.autodiff.forward._acos": ["uses"],
+    "uncertis.numerics.autodiff.forward._asin": ["uses"],
+    "uncertis.numerics.autodiff.forward._atan": ["uses"],
+    "uncertis.numerics.autodiff.forward._atan2": ["computes"],
+    "uncertis.numerics.autodiff.forward._cos": ["uses"],
+    "uncertis.numerics.autodiff.forward._cosh": ["uses"],
+    "uncertis.numerics.autodiff.forward._digamma": ["uses"],
+    "uncertis.numerics.autodiff.forward._erf": ["uses"],
+    "uncertis.numerics.autodiff.forward._erfc": ["uses"],
+    "uncertis.numerics.autodiff.forward._exp": ["computes"],
+    "uncertis.numerics.autodiff.forward._expm1": ["uses"],
+    "uncertis.numerics.autodiff.forward._first_order": ["uses"],
+    "uncertis.numerics.autodiff.forward._fsum": ["computes"],
+    "uncertis.numerics.autodiff.forward._hypot": ["computes"],
+    "uncertis.numerics.autodiff.forward._lgamma": ["uses"],
+    "uncertis.numerics.autodiff.forward._log": ["uses"],
+    "uncertis.numerics.autodiff.forward._log10": ["uses"],
+    "uncertis.numerics.autodiff.forward._log1p": ["uses"],
+    "uncertis.numerics.autodiff.forward._log2": ["uses"],
+    "uncertis.numerics.autodiff.forward._seeds": ["computes"],
+    "uncertis.numerics.autodiff.forward._sin": ["uses"],
+    "uncertis.numerics.autodiff.forward._sinh": ["uses"],
+    "uncertis.numerics.autodiff.forward._sqrt": ["computes"],
+    "uncertis.numerics.autodiff.forward._tan": ["computes"],
+    "uncertis.numerics.autodiff.forward._tanh": ["computes"],
+    "uncertis.numerics.autodiff.forward._unary": ["computes"],
+    "uncertis.numerics.autodiff.forward.derivative": ["uses"],
+    "uncertis.numerics.autodiff.forward.gradient": ["uses"],
+    "uncertis.numerics.autodiff.forward.jacobian": ["uses"],
+    "uncertis.numerics.autodiff.forward.value_and_gradient": ["uses"]
+  },
+  "EQ-AD-REVERSE-001": {
+    "uncertis.numerics.autodiff.reverse._Tape.sweep": ["computes"],
+    "uncertis.numerics.autodiff.reverse._input_adjoints": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_gradient": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_jacobian": ["uses"],
+    "uncertis.numerics.autodiff.reverse.reverse_value_and_gradient": ["uses"],
+    "uncertis.numerics.autodiff.reverse.vector_jacobian_product": ["uses"]
+  },
+  "EQ-CAUSAL-AIPW-001": {
+    "uncertis.visualization.causal_plots.plot_effect_estimates": ["displays"]
+  },
+  "EQ-CAUSAL-BIAS-001": {
+    "uncertis.visualization.causal_plots.explain_away_curve": ["computes"]
+  },
+  "EQ-CAUSAL-IPW-001": {
+    "uncertis.visualization.causal_plots.plot_effect_estimates": ["displays"]
+  },
+  "EQ-CAUSAL-REG-001": {
+    "uncertis.visualization.causal_plots.plot_effect_estimates": ["displays"]
+  },
+  "EQ-DIST-BIN-001": {
+    "uncertis.visualization.foundation_plots.plot_integer_pmf": ["displays", "uses"]
+  },
+  "EQ-DIST-NORM-001": {
+    "uncertis.visualization.transport_plots._normal_pdf": ["computes"]
+  },
+  "EQ-DIST-POIS-001": {
+    "uncertis.visualization.foundation_plots.plot_integer_pmf": ["displays", "uses"]
+  },
+  "EQ-EVA-MRL-001": {
+    "uncertis.visualization.extremes_plots.plot_mean_residual_life.<locals>.implied": ["computes"]
+  },
+  "EQ-EVA-PROF-001": {
+    "uncertis.visualization.extremes_plots._interval_clause": ["displays"]
+  },
+  "EQ-HIER-001": {
+    "uncertis.visualization.hierarchical_plots.theta_intervals": ["uses"]
+  },
+  "EQ-HIER-002": {
+    "uncertis.visualization.hierarchical_plots.tau_density": ["computes"],
+    "uncertis.visualization.hierarchical_plots.theta_intervals": ["uses"]
+  },
+  "EQ-INF-CI-NMEAN-001": {
+    "uncertis.visualization.scoring_plots._mean_interval": ["computes"]
+  },
   "EQ-INF-CI-WILSON-001": {
     "uncertis.stats.descriptive.streaming.ExceedanceCounter.wilson_interval": ["computes"],
     "uncertis.stats.inference.testing.confidence.wilson_score_interval": ["computes"],
@@ -12,8 +248,179 @@
     "uncertis.visualization.scoring_plots.plot_coverage": ["displays"],
     "uncertis.workflow.study._propagation._PropagationStages.propagate_until": ["uses"]
   },
+  "EQ-INF-T-002": {
+    "uncertis.stats.inference.testing.parametric._two_sample_parts": ["computes"]
+  },
+  "EQ-INF-GOF-KS2-001": {
+    "uncertis.visualization.scoring_plots.ks_gap": ["computes"]
+  },
+  "EQ-INF-GOF-QQ-001": {
+    "uncertis.visualization.extremes_plots.hazen_return_periods": ["computes"]
+  },
+  "EQ-INF-MT-001": {
+    "uncertis.visualization.hierarchical_plots.simultaneous_binomial_band": ["computes", "uses"]
+  },
+  "EQ-KOH-PRED-001": {
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval": ["computes"]
+  },
+  "EQ-LINALG-COV-001": {
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance._blockwise": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance.log_det": ["computes", "uses"],
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance.unwhiten": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance.unwhiten_transpose": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance.whiten": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.BlockDiagonalCovariance.whiten_transpose": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.DenseCovariance.log_det": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DenseCovariance.unwhiten": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DenseCovariance.unwhiten_transpose": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DenseCovariance.whiten": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.DenseCovariance.whiten_transpose": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DiagonalCovariance.log_det": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DiagonalCovariance.unwhiten": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DiagonalCovariance.unwhiten_transpose": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators.DiagonalCovariance.whiten": ["computes"],
+    "uncertis.numerics.linalg.covariance_operators.DiagonalCovariance.whiten_transpose": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators._CovarianceBase.apply": ["uses"],
+    "uncertis.numerics.linalg.covariance_operators._CovarianceBase.quadratic_form": ["computes", "uses"],
+    "uncertis.numerics.linalg.covariance_operators._CovarianceBase.solve": ["uses"]
+  },
+  "EQ-MC-MEAN-001": {
+    "uncertis.uq.monte_carlo.estimation.estimate_mean_streaming": ["uses"],
+    "uncertis.uq.monte_carlo.multilevel._LevelAccumulator.statistics": ["uses"],
+    "uncertis.uq.monte_carlo.multilevel._mean_variance": ["computes"],
+    "uncertis.uq.propagation.forward.OutputSummary.mean": ["uses"],
+    "uncertis.uq.propagation.mixed._statistics_of": ["computes"],
+    "uncertis.uq.propagation.study.OutputDistribution.mean": ["uses"],
+    "uncertis.uq.propagation.study.OutputDistribution.replicate_means": ["computes"]
+  },
   "EQ-MC-PROB-001": {
     "uncertis.uq.monte_carlo.estimation.estimate_probability": ["computes"],
     "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"]
+  },
+  "EQ-MEAS-CAL-017": {
+    "uncertis.measurement.calibration.calibration_nonlinear.calibration_inverse_interval": ["computes"]
+  },
+  "EQ-MEAS-DOE-018": {
+    "uncertis.measurement.design.blocking.incomplete_blocks.is_graeco_latin_square": ["uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.orthogonal_latin_squares": ["computes", "uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.randomized_graeco_latin": ["computes", "uses"],
+    "uncertis.measurement.design.blocking.incomplete_blocks.reproduce_blocks_ext_randomization": ["uses"],
+    "uncertis.measurement.design.blocking.mixture_crossover.graeco_latin_direct_product": ["uses"]
+  },
+  "EQ-MEAS-SIG-142": {
+    "uncertis.measurement.dynamics.box_jenkins.box_jenkins_fit": ["computes"]
+  },
+  "EQ-MEAS-TIME-003": {
+    "uncertis.measurement.frames.time_frames.LeapSecondTable.tai_to_utc_offset": ["computes"],
+    "uncertis.measurement.frames.time_frames.LeapSecondTable.utc_to_tai_offset": ["computes"]
+  },
+  "EQ-MEAS-TIME-010": {
+    "uncertis.measurement.frames.leap_seconds.tai_minus_utc": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.tai_to_utc_calendar": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.utc_calendar_to_tai": ["uses"],
+    "uncertis.measurement.frames.leap_seconds.utc_text_to_tai": ["uses"]
+  },
+  "EQ-MISS-006": {
+    "uncertis.visualization.missing_plots.plot_imputation_diagnostic": ["displays"]
+  },
+  "EQ-OPT-FD-001": {
+    "uncertis.numerics.optimize.finite_differences._difference_columns": ["computes"],
+    "uncertis.numerics.optimize.finite_differences._difference_level": ["computes"],
+    "uncertis.numerics.optimize.finite_differences.central_gradient": ["uses"],
+    "uncertis.numerics.optimize.finite_differences.central_jacobian": ["uses"],
+    "uncertis.numerics.optimize.finite_differences.checked_central_jacobian": ["uses"]
+  },
+  "EQ-OT-UB-002": {
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn": ["computes", "uses"],
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn.<locals>.transform_f": ["computes"],
+    "uncertis.stats.information.unbalanced.unbalanced_sinkhorn.<locals>.transform_g": ["computes"]
+  },
+  "EQ-PPL-DYNAMIC-001": {
+    "uncertis.stats.inference.ppl._api.PosteriorSamples.presence_probability": ["uses"],
+    "uncertis.stats.inference.ppl._program.ModelIR._configuration_totals": ["computes", "uses"],
+    "uncertis.stats.inference.ppl._program.ModelIR._padding": ["computes"],
+    "uncertis.stats.inference.ppl._program.ModelIR._structure_values": ["uses"],
+    "uncertis.stats.inference.ppl._program.ModelIR.log_density": ["computes", "uses"]
+  },
+  "EQ-PROP-THRESH-001": {
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance": ["uses"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance_curve": ["computes"],
+    "uncertis.uq.propagation.study.OutputDistribution.exceedance_interval": ["uses"]
+  },
+  "EQ-RV-001": {
+    "uncertis.visualization.foundation_plots.plot_random_variable_pmf": ["displays"]
+  },
+  "EQ-RV-010": {
+    "uncertis.visualization.foundation_plots.plot_joint_pmf": ["displays"]
+  },
+  "EQ-STAT-005": {
+    "uncertis.visualization.scoring_plots._ecdf_steps": ["computes"],
+    "uncertis.visualization.scoring_plots.ks_gap": ["computes"]
+  },
+  "EQ-STAT-STREAM-001": {
+    "uncertis.stats.descriptive.streaming.RunningCovariance.mean": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.mean": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.sum_of_squared_deviations": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.variance": ["uses"]
+  },
+  "EQ-STAT-STREAM-002": {
+    "uncertis.stats.descriptive.streaming.RunningCovariance.covariance": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.merge": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningCovariance.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.merge": ["computes"]
+  },
+  "EQ-STAT-STREAM-003": {
+    "uncertis.stats.descriptive.streaming.RunningMoments.excess_kurtosis": ["uses"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.merge": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.push": ["computes"],
+    "uncertis.stats.descriptive.streaming.RunningMoments.skewness": ["uses"]
+  },
+  "EQ-STAT-STREAM-005": {
+    "uncertis.stats.descriptive.streaming.P2Quantile._parabolic": ["computes"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.estimate": ["uses"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.extend": ["uses"],
+    "uncertis.stats.descriptive.streaming.P2Quantile.push": ["computes", "uses"],
+    "uncertis.workflow.study._context._Accumulators.push": ["uses"],
+    "uncertis.workflow.study._context._Accumulators.quantiles": ["uses"]
+  },
+  "EQ-STAT-STREAM-007": {
+    "uncertis.stats.descriptive.streaming.RunningMoments.relative_standard_error": ["computes"],
+    "uncertis.workflow.study._context._Accumulators.relative_error": ["computes", "uses"],
+    "uncertis.workflow.study._propagation._PropagationStages._sequential_sample": ["uses"],
+    "uncertis.workflow.study._propagation._PropagationStages.propagate_until": ["uses"],
+    "uncertis.workflow.study._propagation._PropagationStages.propagate_until.<locals>.stop": ["uses"]
+  },
+  "EQ-SURV-MED-001": {
+    "uncertis.visualization.statistics_plots._flat_aware_median": ["computes"]
+  },
+  "EQ-SYS-BDD-001": {
+    "uncertis.engineering.systems.bdd.BDD._values": ["computes"],
+    "uncertis.engineering.systems.bdd.BDD.evaluate": ["computes"],
+    "uncertis.engineering.systems.bdd.BDD.probability": ["uses"],
+    "uncertis.engineering.systems.structure.SystemStructure.reliability": ["uses"],
+    "uncertis.engineering.systems.structure.SystemStructure.structure_function": ["uses"],
+    "uncertis.engineering.systems.structure.SystemStructure.unreliability": ["uses"],
+    "uncertis.engineering.systems.system.SystemModel._evaluate": ["uses"],
+    "uncertis.engineering.systems.system.SystemModel.availability": ["uses"],
+    "uncertis.engineering.systems.system.SystemModel.reliability": ["uses"],
+    "uncertis.engineering.systems.system.SystemModel.unavailability": ["uses"],
+    "uncertis.engineering.systems.system.SystemModel.unreliability": ["uses"]
+  },
+  "EQ-VIZ-MIXQ-001": {
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval": ["computes"],
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval.<locals>.cdf": ["computes"],
+    "uncertis.visualization.calibration_plots.gaussian_mixture_interval.<locals>.invert": ["computes", "uses"],
+    "uncertis.visualization.hierarchical_plots.plot_shrinkage": ["displays", "uses"],
+    "uncertis.visualization.hierarchical_plots.theta_intervals": ["uses"]
+  },
+  "EQ-VIZ-WCAG-001": {
+    "uncertis.visualization.accessibility._channel": ["computes"],
+    "uncertis.visualization.accessibility.contrast_ratio": ["uses"],
+    "uncertis.visualization.accessibility.legible_colour": ["uses"],
+    "uncertis.visualization.accessibility.relative_luminance": ["computes", "uses"]
   }
 }

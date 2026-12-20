@@ -68,8 +68,15 @@ def _role(node: Definition) -> str:
     for decorator in decorators:
         if decorator in {"overload", "typing.overload"}:
             return "overload"
-        if decorator == "property" or decorator.startswith(f"{node.name}."):
-            return "getter" if decorator == "property" else decorator.rsplit(".", 1)[1]
+        if decorator in {
+            "property",
+            "builtins.property",
+            "cached_property",
+            "functools.cached_property",
+        }:
+            return "getter"
+        if decorator.startswith(f"{node.name}."):
+            return decorator.rsplit(".", 1)[1]
     return "definition"
 
 
