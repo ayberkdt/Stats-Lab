@@ -179,7 +179,7 @@ def _make(
             "a coefficient of the truncated series is not finite (overflow or an "
             "invalid operation); no series is returned"
         )
-    result = object.__new__(TruncatedSeries)
+    result: TruncatedSeries = object.__new__(TruncatedSeries)
     result._basis = basis
     result._positions = positions
     result._values = values
@@ -1122,7 +1122,7 @@ class TruncatedSeries(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __lt__(self, other: float | TruncatedSeries) -> bool:
+    def __lt__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type]
         """Compare constant terms.
 
         References:
@@ -1137,7 +1137,7 @@ class TruncatedSeries(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __le__(self, other: float | TruncatedSeries) -> bool:
+    def __le__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type]
         """Compare constant terms.
 
         References:

@@ -731,7 +731,10 @@ class FiniteRandomVariable(Generic[OutcomeT, ValueT]):
             [REF-ROSS-2019, Chapter 6].
 
         """
-        return FiniteJointDistribution(self, other)
+        joint: FiniteJointDistribution[OutcomeT, ValueT, OtherT] = (
+            FiniteJointDistribution(self, other)
+        )
+        return joint
 
 
 @dataclass(frozen=True, slots=True, init=False)
