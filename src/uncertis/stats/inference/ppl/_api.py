@@ -305,7 +305,8 @@ class PosteriorSamples:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            "Sections \"Posterior distribution of the discrete change point\" and \"The "
+            "Sections \"Posterior distribution of the discrete change point\" and "
+            "\"The "
             "mathematics of recovering marginalized parameters\""
         ),
         review="locator_checked",
@@ -424,7 +425,8 @@ class PosteriorSamples:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            "Sections \"Posterior distribution of the discrete change point\" and \"The "
+            "Sections \"Posterior distribution of the discrete change point\" and "
+            "\"The "
             "mathematics of recovering marginalized parameters\""
         ),
         review="locator_checked",
