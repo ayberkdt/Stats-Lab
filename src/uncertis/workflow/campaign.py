@@ -1429,7 +1429,13 @@ class ExperimentCampaign:
     # -------------------------------------------------------------- stages
 
     @_equation("EQ-MEAS-PLAN-002")
-    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.2.3, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def assess_feasibility(
         self, *, sigma: float, shared_u: float, targets: Sequence[float]
     ) -> dict[str, Any]:
@@ -1450,7 +1456,7 @@ class ExperimentCampaign:
             CampaignInputError: If an argument is outside its domain.
 
         References:
-            [EQ-MEAS-PLAN-002], [REF-JCGM-100-2008].
+            [EQ-MEAS-PLAN-002], [REF-JCGM-100-2008, Section 4.2.3, Eq. (5)].
 
         """
         self._require("assess_feasibility", [_S.DRAFT])
@@ -1884,7 +1890,13 @@ class ExperimentCampaign:
         return {k: v for k, v in payload.items() if k != "raw_csv"}
 
     @_equation("EQ-MEAS-OBS-005")
-    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+    )
     @_source(
         "REF-UNCERTIS-REPORTING",
         where="docs/references.md#ref-uncertis-reporting",
@@ -1959,7 +1971,8 @@ class ExperimentCampaign:
             CampaignTransitionError: If the state does not allow ingestion.
 
         References:
-            [REF-NIST-FIPS-180-4], [REF-UNCERTIS-REPORTING], [EQ-MEAS-OBS-005].
+            [REF-NIST-FIPS-180-4, Section 6.2], [REF-UNCERTIS-REPORTING],
+            [EQ-MEAS-OBS-005].
 
         """
         self._require("ingest", [_S.PLAN_ISSUED, _S.DATA_INGESTED, _S.INCOMPLETE])
@@ -2868,7 +2881,13 @@ class ExperimentCampaign:
         return payload
 
     @_equation("EQ-MEAS-CONF-001")
-    @_source("REF-JCGM-106-2012", where=None, relation="background")
+    @_source(
+        "REF-JCGM-106-2012",
+        where="Section 8.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def assess_conformity(
         self,
         *,
@@ -2904,7 +2923,7 @@ class ExperimentCampaign:
                 or the limits are.
 
         References:
-            [EQ-MEAS-CONF-001], [REF-JCGM-106-2012].
+            [EQ-MEAS-CONF-001], [REF-JCGM-106-2012, Section 8.3].
 
         """
         self._require("assess_conformity", [_S.VALIDATION_EVALUATED])

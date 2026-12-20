@@ -619,7 +619,13 @@ def certification_sample_size(
 
 @_equation("EQ-REL-CERT-003")
 @_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
-@_source("REF-WALTER-2015", where=None, relation="background")
+@_source(
+    "REF-WALTER-2015",
+    where="arXiv:1405.2800, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def moving_particles_certification_probability(
     particles: int,
     failure_probability: float,
@@ -666,7 +672,8 @@ def moving_particles_certification_probability(
         [EQ-REL-CERT-003].
 
     References:
-        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011], [REF-WALTER-2015].
+        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011],
+        [REF-WALTER-2015, arXiv:1405.2800, Eq. (4)].
 
     """
     n = _positive_integer(particles, name="particles")

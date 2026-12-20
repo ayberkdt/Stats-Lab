@@ -286,7 +286,13 @@ def _check_scalar(value: float, name: str) -> float:
 
 
 @_equation("EQ-OPT-PROX-001")
-@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
+@_source(
+    "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
+    where="arXiv:math/0307152, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def soft_threshold(
     vector: Sequence[float], threshold: float | Sequence[float]
 ) -> Vector:
@@ -307,7 +313,8 @@ def soft_threshold(
         ValueError: If a threshold is negative or lengths differ.
 
     References:
-        [EQ-OPT-PROX-001], [REF-DAUBECHIES-DEFRISE-DEMOL-2004].
+        [EQ-OPT-PROX-001],
+        [REF-DAUBECHIES-DEFRISE-DEMOL-2004, arXiv:math/0307152, Eq. (5)].
 
     """
     v = _as_vector(vector, "vector")
@@ -1054,7 +1061,13 @@ def _proximal_gradient_checked(
 @_equation("EQ-OPT-PROX-006")
 @_equation("EQ-OPT-PROX-007")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
-@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
+@_source(
+    "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
+    where="arXiv:math/0307152, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def ista(
     smooth_value: Callable[[Vector], float],
     smooth_gradient: Callable[[Vector], Vector],
@@ -1110,7 +1123,7 @@ def ista(
 
     References:
         [EQ-OPT-PROX-006], [EQ-OPT-PROX-007], [REF-BECK-TEBOULLE-2009],
-        [REF-DAUBECHIES-DEFRISE-DEMOL-2004].
+        [REF-DAUBECHIES-DEFRISE-DEMOL-2004, arXiv:math/0307152, Eq. (10)].
 
     """
     return _proximal_gradient_checked(
@@ -1266,8 +1279,20 @@ class PDHGResult:
 
 @_equation("EQ-OPT-PROX-008")
 @_equation("EQ-OPT-PROX-009")
-@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
-@_source("REF-CHAMBOLLE-POCK-2016", where=None, relation="background")
+@_source(
+    "REF-CHAMBOLLE-POCK-2011",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
+@_source(
+    "REF-CHAMBOLLE-POCK-2016",
+    where="Section 5, Algorithm 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
 def primal_dual_hybrid_gradient(
     operator: LinearOperator,
     prox_primal: ProxMap,
@@ -1336,7 +1361,7 @@ def primal_dual_hybrid_gradient(
 
     References:
         [EQ-OPT-PROX-008], [EQ-OPT-PROX-009], [REF-CHAMBOLLE-POCK-2011],
-        [REF-CHAMBOLLE-POCK-2016].
+        [REF-CHAMBOLLE-POCK-2016, Section 5, Algorithm 6].
 
     """
     counted = CountingOperator(require_operator(operator, name="operator"))

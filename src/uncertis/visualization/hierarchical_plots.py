@@ -785,7 +785,13 @@ def _pit_title(
 @_equation("EQ-VIZ-PITBAND-001")
 @_equation("EQ-VIZ-PITBAND-002")
 @_source("REF-DAWID-1984", where=None, relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_pit_histogram(
@@ -832,7 +838,7 @@ def plot_pit_histogram(
         [EQ-INF-GOF-KS-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-DAWID-1984],
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-DAWID-1984],
         [REF-LEHMANN-ROMANO-2005, Chapter 9], [REF-MATPLOTLIB].
 
     """

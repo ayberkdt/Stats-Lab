@@ -281,7 +281,13 @@ def select_learning_point(
 @_equation("EQ-REL-AL-EFF-001")
 @_equation("EQ-REL-AL-H-001")
 @_source("REF-BICHON-ETAL-2008", where=None, relation="background")
-@_source("REF-DU-XU-2023", where=None, relation="background")
+@_source(
+    "REF-DU-XU-2023",
+    where="Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (f.oaes.cc).",
+)
 @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def stopping_satisfied(name: str, value: float, threshold: float | None = None) -> bool:
@@ -308,7 +314,7 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
 
     References:
         [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
-        [REF-LV-LU-WANG-2015], [REF-DU-XU-2023].
+        [REF-LV-LU-WANG-2015], [REF-DU-XU-2023, Table 1].
 
     """
     function = _require_learning(name)
@@ -324,7 +330,13 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
 
 
 @_equation("EQ-REL-AL-BOUNDS-001")
-@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-MARELLI-2017",
+    where="Eq. (23)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def probability_bounds(
     means: Sequence[float],
     variances: Sequence[float],
@@ -355,7 +367,7 @@ def probability_bounds(
         [EQ-REL-AL-BOUNDS-001].
 
     References:
-        [REF-SCHOBI-SUDRET-MARELLI-2017].
+        [REF-SCHOBI-SUDRET-MARELLI-2017, Eq. (23)].
 
     """
     k = require_finite_real(quantile, name="quantile")
@@ -379,7 +391,13 @@ def probability_bounds(
 
 
 @_equation("EQ-REL-AL-BOUNDS-001")
-@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-MARELLI-2017",
+    where="Eq. (31)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def bounds_satisfied(
     lower: float, estimate: float, upper: float, tolerance: float
 ) -> bool:
@@ -405,7 +423,7 @@ def bounds_satisfied(
         [EQ-REL-AL-BOUNDS-001].
 
     References:
-        [REF-SCHOBI-SUDRET-MARELLI-2017].
+        [REF-SCHOBI-SUDRET-MARELLI-2017, Eq. (31)].
 
     """
     width = require_finite_real(tolerance, name="tolerance")

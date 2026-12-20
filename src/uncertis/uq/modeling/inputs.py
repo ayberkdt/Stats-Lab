@@ -1182,7 +1182,16 @@ def _validated_names(inputs: tuple[RandomInput, ...]) -> None:
 
 
 @_equation("EQ-MOD-COP-NCM-001")
-@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+@_source(
+    "REF-HIGHAM-NCM-2002",
+    where="Algorithm 3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(eprints.maths.manchester.ac.uk)."
+    ),
+)
 def _latent_matrix_or_repair(latent: Matrix, *, repair: bool, source: str) -> Matrix:
     """Return a positive-definite latent matrix, repairing it when allowed.
 
@@ -1200,7 +1209,7 @@ def _latent_matrix_or_repair(latent: Matrix, *, repair: bool, source: str) -> Ma
         [EQ-MOD-COP-NCM-001].
 
     References:
-        [REF-HIGHAM-NCM-2002].
+        [REF-HIGHAM-NCM-2002, Algorithm 3.3].
 
     """
     try:

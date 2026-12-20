@@ -359,7 +359,13 @@ def tau2_boundary_lr(
 
 
 @_equation("EQ-MEAS-INT-030")
-@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-PAULE-MANDEL-1982",
+    where="Section 4, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def _paule_mandel(y: Sequence[float], v: Sequence[float]) -> float:
     """Solve ``Q(tau^2) = k - 1`` for ``tau^2 >= 0``.
 
@@ -371,7 +377,7 @@ def _paule_mandel(y: Sequence[float], v: Sequence[float]) -> float:
         The root, or zero when ``Q(0) <= k - 1``.
 
     References:
-        [EQ-MEAS-INT-030], [REF-PAULE-MANDEL-1982].
+        [EQ-MEAS-INT-030], [REF-PAULE-MANDEL-1982, Section 4, Eq. (5)].
 
     """
     dof = len(y) - 1
@@ -608,7 +614,13 @@ def _tau2_standard_error(
 
 @_equation("EQ-MEAS-INT-030")
 @_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
-@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-PAULE-MANDEL-1982",
+    where="Section 4, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-VIECHTBAUER-2010",
     where="Sections 2.4 and 3.3, Amount of heterogeneity",
@@ -662,7 +674,7 @@ def tau2_estimate(
     References:
         [REF-VIECHTBAUER-2010] (Section 2.4 names the estimators; the
         formulas are derived here), [REF-DERSIMONIAN-LAIRD-1986],
-        [REF-PAULE-MANDEL-1982].
+        [REF-PAULE-MANDEL-1982, Section 4, Eq. (5)].
 
     """
     if method not in _METHODS:

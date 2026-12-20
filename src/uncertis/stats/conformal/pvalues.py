@@ -34,7 +34,13 @@ from uncertis.stats.inference import adjust_p_values
 
 
 @_equation("EQ-CONF-009")
-@_source("REF-BATES-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-BATES-ETAL-2023",
+    where="arXiv:2104.08279, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def conformal_p_values(
     calibration_scores: Iterable[float], test_scores: Iterable[float]
@@ -61,7 +67,8 @@ def conformal_p_values(
         [EQ-CONF-009].
 
     References:
-        [REF-BATES-ETAL-2023], [REF-VOVK-GAMMERMAN-SHAFER-2005].
+        [REF-BATES-ETAL-2023, arXiv:2104.08279, Eq. (3)],
+        [REF-VOVK-GAMMERMAN-SHAFER-2005].
 
     """
     ordered = sorted(
@@ -113,7 +120,13 @@ class ConformalOutlierResult:
 
     @property
     @_equation("EQ-CONF-009")
-    @_source("REF-BATES-ETAL-2023", where=None, relation="background")
+    @_source(
+        "REF-BATES-ETAL-2023",
+        where="arXiv:2104.08279, Eq. (3)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def smallest_attainable_p_value(self) -> float:
         """Return ``1/(n + 1)``, the resolution of the conformal p-values.
 
@@ -122,7 +135,7 @@ class ConformalOutlierResult:
         if ``1/(n + 1) <= alpha/m``.
 
         References:
-            [EQ-CONF-009], [REF-BATES-ETAL-2023].
+            [EQ-CONF-009], [REF-BATES-ETAL-2023, arXiv:2104.08279, Eq. (3)].
 
         """
         return 1.0 / (self.calibration_size + 1)
@@ -130,7 +143,13 @@ class ConformalOutlierResult:
 
 @_equation("EQ-CONF-009")
 @_equation("EQ-CONF-010")
-@_source("REF-BATES-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-BATES-ETAL-2023",
+    where="arXiv:2104.08279, Corollary 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-BENJAMINI-HOCHBERG-1995", where=None, relation="background")
 def conformal_outlier_detection(
     calibration_scores: Iterable[float],
@@ -165,7 +184,8 @@ def conformal_outlier_detection(
         [EQ-CONF-009], [EQ-CONF-010].
 
     References:
-        [REF-BATES-ETAL-2023], [REF-BENJAMINI-HOCHBERG-1995].
+        [REF-BATES-ETAL-2023, arXiv:2104.08279, Corollary 1],
+        [REF-BENJAMINI-HOCHBERG-1995].
 
     """
     calibration = tuple(calibration_scores)

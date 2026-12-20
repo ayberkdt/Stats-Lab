@@ -105,7 +105,13 @@ def conformal_rank(size: int, alpha: float) -> int:
 
 
 @_equation("EQ-CONF-004")
-@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2021",
+    where="arXiv:1905.02928, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def lower_conformal_rank(size: int, alpha: float) -> int:
     """Return ``floor(alpha (n + 1))``, the lower jackknife+ order index.
 
@@ -124,7 +130,7 @@ def lower_conformal_rank(size: int, alpha: float) -> int:
         [EQ-CONF-004].
 
     References:
-        [REF-BARBER-ETAL-2021].
+        [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (9)].
 
     """
     n = _check_size(size)

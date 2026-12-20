@@ -945,7 +945,13 @@ class InverseStudy:
 
     # ----- spectrum --------------------------------------------------------
     @_equation("EQ-WF-INVSTUDY-001")
-    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-BUI-THANH-ETAL-2013",
+        where="arXiv:1308.1313, Section 5.1, Eq. (5.3)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-HANSEN-2008", where=None, relation="background")
     def spectrum(
         self, *, threshold: float = 1.0, max_dimension: int = 400
@@ -977,7 +983,8 @@ class InverseStudy:
                 which are matrix-free).
 
         References:
-            [EQ-WF-INVSTUDY-001], [REF-BUI-THANH-ETAL-2013],
+            [EQ-WF-INVSTUDY-001],
+            [REF-BUI-THANH-ETAL-2013, arXiv:1308.1313, Section 5.1, Eq. (5.3)],
             [REF-HANSEN-2008].
 
         """
@@ -1264,7 +1271,13 @@ class InverseStudy:
     @_equation("EQ-INV-LAPX-003")
     @_equation("EQ-INV-LAPX-004")
     @_equation("EQ-INV-LAPX-005")
-    @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-BUI-THANH-ETAL-2013",
+        where="arXiv:1308.1313, Section 5.2, Eq. (5.4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def laplace(
         self,
         *,
@@ -1302,7 +1315,7 @@ class InverseStudy:
 
         References:
             [EQ-INV-LAPX-003], [EQ-INV-LAPX-004], [EQ-INV-LAPX-005],
-            [REF-BUI-THANH-ETAL-2013].
+            [REF-BUI-THANH-ETAL-2013, arXiv:1308.1313, Section 5.2, Eq. (5.4)].
 
         """
         if lis_method not in ("randomized", "lanczos"):
@@ -1395,7 +1408,13 @@ class InverseStudy:
     @_equation("EQ-INV-LAPX-009")
     @_equation("EQ-INV-LAPX-010")
     @_equation("EQ-WF-INVSTUDY-003")
-    @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+    @_source(
+        "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+        where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-GEYER-1992", where=None, relation="background")
     def sample(
         self,

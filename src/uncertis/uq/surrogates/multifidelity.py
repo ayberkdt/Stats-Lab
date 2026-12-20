@@ -335,7 +335,13 @@ class RecursiveCoKriging:
         return self.level_predictions(x, include_noise=include_noise)[index - 1]
 
     @_equation("EQ-SUR-MF-001")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where="arXiv:1210.0686, Section 2.2, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean of the highest level at ``x``.
 
@@ -349,13 +355,19 @@ class RecursiveCoKriging:
             [EQ-SUR-MF-001].
 
         References:
-            [REF-LE-GRATIET-GARNIER-2014].
+            [REF-LE-GRATIET-GARNIER-2014, arXiv:1210.0686, Section 2.2, Eq. (11)].
 
         """
         return self.predict_with_variance(x)[0]
 
 
-@_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+@_source(
+    "REF-LE-GRATIET-GARNIER-2014",
+    where="arXiv:1210.0686, Section 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _nested_values(
     design: Sequence[Vector],
     lookup: dict[Vector, float],
@@ -367,8 +379,8 @@ def _nested_values(
         ValueError: If a point is missing from the lower design.
 
     References:
-        [REF-LE-GRATIET-GARNIER-2014] (nested designs). No equation is
-        evaluated.
+        [REF-LE-GRATIET-GARNIER-2014, arXiv:1210.0686, Section 2.2] (nested designs). No
+        equation is evaluated.
 
     """
     values = []
@@ -397,7 +409,13 @@ class _LowerFidelityTrend:
     lookup: dict[Vector, float]
 
     @_equation("EQ-SUR-MF-002")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where="arXiv:1210.0686, Section 2.2, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def __call__(self, x: Vector) -> Vector:
         """Return ``(1, z_(t-1)(x))`` for a point of the lower design.
 
@@ -405,7 +423,8 @@ class _LowerFidelityTrend:
             ValueError: If ``x`` is not a point of the lower design.
 
         References:
-            [EQ-SUR-MF-002], [REF-LE-GRATIET-GARNIER-2014].
+            [EQ-SUR-MF-002],
+            [REF-LE-GRATIET-GARNIER-2014, arXiv:1210.0686, Section 2.2, Eq. (9)].
 
         """
         key = tuple(x)
@@ -417,7 +436,13 @@ class _LowerFidelityTrend:
 @_equation("EQ-SUR-MF-001")
 @_equation("EQ-SUR-MF-002")
 @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
-@_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+@_source(
+    "REF-LE-GRATIET-GARNIER-2014",
+    where="arXiv:1210.0686, Section 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_recursive_cokriging(
     designs: Sequence[Sequence[Sequence[float]]],
     responses: Sequence[Sequence[float]],
@@ -483,7 +508,8 @@ def fit_recursive_cokriging(
         [EQ-SUR-MF-001], [EQ-SUR-MF-002].
 
     References:
-        [REF-LE-GRATIET-GARNIER-2014], [REF-KENNEDY-OHAGAN-2000].
+        [REF-LE-GRATIET-GARNIER-2014, arXiv:1210.0686, Section 2.4],
+        [REF-KENNEDY-OHAGAN-2000].
 
     """
     count = len(designs)

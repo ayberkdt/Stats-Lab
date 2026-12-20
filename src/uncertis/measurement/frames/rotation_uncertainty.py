@@ -464,12 +464,13 @@ def _single_rotation_moments(
 @_equation("EQ-MEAS-TIME-051")
 @_source(
     "REF-JCGM-100-2008",
-    where=None,
-    review="pending",
+    where="Section 5.1.2, NOTE",
+    review="locator_checked",
     relation="background",
     note=(
         "The scalar Taylor note in Section 5.1.2 does not establish this vector "
-        "second-order rotation moment treatment."
+        "second-order rotation moment treatment. Locator read in the archived "
+        "open-access copy (www.bipm.org)."
     ),
 )
 def rotate_with_attitude_uncertainty_second_order(
@@ -517,7 +518,8 @@ def rotate_with_attitude_uncertainty_second_order(
             diagonal, or ``error_in`` is not recognised.
 
     References:
-        [EQ-MEAS-TIME-050], [EQ-MEAS-TIME-051], [REF-JCGM-100-2008].
+        [EQ-MEAS-TIME-050], [EQ-MEAS-TIME-051],
+        [REF-JCGM-100-2008, Section 5.1.2, NOTE].
 
     """
     if error_in not in ("target", "source"):

@@ -380,7 +380,13 @@ class LowRankMeanBasis:
         )
 
     @_equation("EQ-MEAS-FUS-142")
-    @_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+    @_source(
+        "REF-SPANTINI-ETAL-2015",
+        where="arXiv:1407.3463, Eq. (2.2)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def exact_matrix(self) -> Matrix:
         """Return the map of the exact posterior mean.
 
@@ -391,7 +397,8 @@ class LowRankMeanBasis:
             ``Gamma_post G' Sigma^-1`` (``n x m``).
 
         References:
-            [EQ-MEAS-FUS-142], (2.2) of [REF-SPANTINI-ETAL-2015]. The Gaussian
+            [EQ-MEAS-FUS-142], (2.2) of
+            [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Eq. (2.2)]. The Gaussian
             conditioning identity is classical.
 
         """
@@ -468,7 +475,13 @@ class LowRankMeanBasis:
 
     @_equation("EQ-MEAS-FUS-140")
     @_equation("EQ-MEAS-FUS-141")
-    @_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+    @_source(
+        "REF-SPANTINI-ETAL-2015",
+        where="arXiv:1407.3463, Section 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def bayes_risk(self, kind: str, rank: int | None = None) -> float:
         """Return the closed-form minimum Bayes risk of an order.
 
@@ -485,7 +498,7 @@ class LowRankMeanBasis:
 
         References:
             [EQ-MEAS-FUS-140], [EQ-MEAS-FUS-141], (4.5) and (4.8) of
-            [REF-SPANTINI-ETAL-2015].
+            [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 4].
 
         """
         if kind not in _KINDS:

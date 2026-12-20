@@ -362,7 +362,13 @@ def posterior_predictive_pvalues(
 
 @_equation("EQ-PPC-002")
 @_source("REF-DAWID-1984", where=None, relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def pit_values(
     observed: Iterable[object],
     replicates: Sequence[Sequence[float]],
@@ -392,7 +398,7 @@ def pit_values(
         [EQ-PPC-002].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-DAWID-1984].
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-DAWID-1984].
 
     """
     data = coerce_finite_sample(observed, name="observed")
@@ -414,7 +420,13 @@ def pit_values(
 @_equation("EQ-INF-GOF-KS-001")
 @_equation("EQ-PPC-002")
 @_source("REF-DAWID-1984", where=None, relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def pit_uniformity(values: Iterable[object]) -> KolmogorovSmirnovResult:
     """Return the KS distance of PIT values from ``Uniform(0, 1)``.
 
@@ -431,7 +443,7 @@ def pit_uniformity(values: Iterable[object]) -> KolmogorovSmirnovResult:
         [EQ-PPC-002], [EQ-INF-GOF-KS-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-DAWID-1984].
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-DAWID-1984].
 
     """
     sample = coerce_finite_sample(values, name="values")

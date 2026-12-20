@@ -771,7 +771,13 @@ def _sample_covariance(points: Sequence[Vector], center: Vector) -> Matrix:
 @_equation("EQ-MCMC-AM-001")
 @_equation("EQ-MCMC-MH-001")
 @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
-@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_source(
+    "REF-METROPOLIS-ETAL-1953",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 def _run_chain(
     log_density: LogDensity,
     start: Vector,
@@ -794,7 +800,7 @@ def _run_chain(
     covariance becomes ``s_d (Cov(history) + eps I)`` during warm-up only.
 
     References:
-        [EQ-MCMC-MH-001], [EQ-MCMC-AM-001], [REF-METROPOLIS-ETAL-1953],
+        [EQ-MCMC-MH-001], [EQ-MCMC-AM-001], [REF-METROPOLIS-ETAL-1953, Eq. (6)],
         [REF-HAARIO-SAKSMAN-TAMMINEN-2001].
 
     """
@@ -928,7 +934,13 @@ def _names(names: Sequence[str] | None, dimension: int) -> tuple[str, ...]:
 
 @_equation("EQ-MCMC-MH-001")
 @_source("REF-HASTINGS-1970", where=None, relation="background")
-@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_source(
+    "REF-METROPOLIS-ETAL-1953",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 @_source("REF-ROBERT-CASELLA-2004", where="Section 7.5", relation="background")
 def random_walk_metropolis(
     log_density: LogDensity,
@@ -972,7 +984,7 @@ def random_walk_metropolis(
         [EQ-MCMC-MH-001].
 
     References:
-        [REF-METROPOLIS-ETAL-1953], [REF-HASTINGS-1970],
+        [REF-METROPOLIS-ETAL-1953, Eq. (6)], [REF-HASTINGS-1970],
         [REF-ROBERT-CASELLA-2004, Section 7.5].
 
     """

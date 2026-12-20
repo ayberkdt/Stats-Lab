@@ -40,7 +40,13 @@ from uncertis.numerics.linalg import Vector
 
 @_equation("EQ-REL-SIS-002")
 @_equation("EQ-REL-SUBSET-004")
-@_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016", where=None, relation="background")
 def _smoothed_chain(
     evaluate: Callable[[Vector], float],
@@ -64,7 +70,7 @@ def _smoothed_chain(
     References:
         [EQ-REL-SIS-002], [EQ-REL-SUBSET-004],
         [REF-PAPAIOANNOU-PAPADIMITRIOU-STRAUB-2016],
-        [REF-COTTER-ROBERTS-STUART-WHITE-2013].
+        [REF-COTTER-ROBERTS-STUART-WHITE-2013, arXiv:1202.0709, Section 4.2, Eq. (4.7)].
 
     """
     spread = math.sqrt(1.0 - correlation * correlation)

@@ -451,7 +451,13 @@ def build_dataset_record(
 
 @_equation("EQ-MEAS-OBS-005")
 @_equation("EQ-MEAS-QC-008")
-@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+)
 def prepare_manifest_batch(
     manifest: DatasetManifest,
     root: str | Path,
@@ -509,7 +515,7 @@ def prepare_manifest_batch(
         ManifestIngestError: If any check fails; the message names the check.
 
     References:
-        [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005], [EQ-MEAS-QC-008]. No
+        [REF-NIST-FIPS-180-4, Section 6.2], [EQ-MEAS-OBS-005], [EQ-MEAS-QC-008]. No
         mathematical equation is evaluated.
 
     """

@@ -171,7 +171,13 @@ def _run_pcn_chain(
         "acceptance ratio. The beta adaptation and validation are local."
     ),
 )
-@_source("REF-HAIRER-STUART-VOLLMER-2014", where=None, relation="background")
+@_source(
+    "REF-HAIRER-STUART-VOLLMER-2014",
+    where="arXiv:1112.1392, Eq. (1.6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def preconditioned_crank_nicolson(
     log_likelihood: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -234,7 +240,8 @@ def preconditioned_crank_nicolson(
 
     References:
         [REF-COTTER-ROBERTS-STUART-WHITE-2013],
-        [REF-HAIRER-STUART-VOLLMER-2014], [REF-ANDRIEU-THOMS-2008].
+        [REF-HAIRER-STUART-VOLLMER-2014, arXiv:1112.1392, Eq. (1.6)],
+        [REF-ANDRIEU-THOMS-2008].
 
     """
     checked = _checked_log_density(log_likelihood)

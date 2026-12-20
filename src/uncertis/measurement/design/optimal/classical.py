@@ -805,7 +805,13 @@ def _rows(basis: Basis, points: Sequence[Vector]) -> tuple[Vector, ...]:
 
 @_equation("EQ-OED-KW-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
-@_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+@_source(
+    "REF-KIEFER-WOLFOWITZ-1960",
+    where="Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
 def standardized_variances(
     design: ApproximateDesign, basis: Basis, points: Sequence[object]
 ) -> Vector:
@@ -835,7 +841,7 @@ def standardized_variances(
         [EQ-OED-KW-001].
 
     References:
-        [REF-KIEFER-WOLFOWITZ-1960], [REF-ATKINSON-DONEV-TOBIAS-2007].
+        [REF-KIEFER-WOLFOWITZ-1960, Eq. (3)], [REF-ATKINSON-DONEV-TOBIAS-2007].
 
     """
     frame = _design_frame(design, basis)
@@ -1043,7 +1049,13 @@ class EquivalenceCheck:
 @_equation("EQ-OED-KW-001")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-FEDOROV-1972", where=None, relation="background")
-@_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+@_source(
+    "REF-KIEFER-WOLFOWITZ-1960",
+    where="Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
 def equivalence_check(
     design: ApproximateDesign,
     basis: Basis,
@@ -1081,7 +1093,7 @@ def equivalence_check(
         [EQ-OED-KW-001].
 
     References:
-        [REF-KIEFER-WOLFOWITZ-1960], [REF-ATKINSON-DONEV-TOBIAS-2007],
+        [REF-KIEFER-WOLFOWITZ-1960, Eq. (3)], [REF-ATKINSON-DONEV-TOBIAS-2007],
         [REF-FEDOROV-1972].
 
     """

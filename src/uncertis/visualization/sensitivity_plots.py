@@ -325,7 +325,13 @@ def _cobweb_title(
 
 @_equation("EQ-SMOOTH-009")
 @_source("REF-CLEVELAND-1979", where=None, relation="background")
-@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source(
+    "REF-HELTON-ETAL-2006",
+    where="Section 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @themed
 def plot_input_scatter(
@@ -381,7 +387,7 @@ def plot_input_scatter(
         [EQ-SMOOTH-009].
 
     References:
-        [REF-CLEVELAND-1979], [REF-HELTON-ETAL-2006], [REF-MATPLOTLIB].
+        [REF-CLEVELAND-1979], [REF-HELTON-ETAL-2006, Section 6], [REF-MATPLOTLIB].
 
     """
     if smoother not in ("lowess", None):

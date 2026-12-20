@@ -1931,7 +1931,11 @@ def _t_profile(
 @_equation("EQ-MOD-VINE-007")
 @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _fit_student_t(
     first: Sequence[float], second: Sequence[float], tau: float
@@ -1946,7 +1950,8 @@ def _fit_student_t(
         [EQ-MOD-COP-T-001], [EQ-MOD-COPULA-FIT-005], [EQ-MOD-VINE-007].
 
     References:
-        [REF-DEMARTA-MCNEIL-2005], [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013].
+        [REF-DEMARTA-MCNEIL-2005],
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Section 3.2].
 
     """
     rho_start = kendall_to_latent_correlation(tau)
@@ -1982,7 +1987,11 @@ def _fit_student_t(
 @_equation("EQ-MOD-COPULA-FIT-005")
 @_equation("EQ-MOD-VINE-007")
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
 def _fit_one_parameter(
@@ -1998,7 +2007,8 @@ def _fit_one_parameter(
         [EQ-MOD-COPULA-FIT-004], [EQ-MOD-COPULA-FIT-005], [EQ-MOD-VINE-007].
 
     References:
-        [REF-GENEST-RIVEST-1993], [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013].
+        [REF-GENEST-RIVEST-1993],
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Section 3.2].
 
     """
     magnitude = abs(tau)
@@ -2054,7 +2064,11 @@ def _rotations_for(tau: float, rotations: bool) -> tuple[int, ...]:
 @_equation("EQ-MOD-VINE-007")
 @_source("REF-AKAIKE-1974", where=None, relation="background")
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _select_edge(
     first: Sequence[float],
@@ -2075,7 +2089,8 @@ def _select_edge(
         ValueError: If no candidate family can represent the sample tau.
 
     References:
-        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013], [REF-AKAIKE-1974].
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Algorithm 3.1],
+        [REF-AKAIKE-1974].
 
     """
     size = len(first)
@@ -2272,7 +2287,11 @@ def _validated_families(families: Sequence[str]) -> tuple[str, ...]:
 )
 @_source("REF-AKAIKE-1974", where=None, relation="background")
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
@@ -2341,7 +2360,7 @@ def fit_vine_copula(
         [EQ-MOD-COPULA-FIT-002], [EQ-INF-IC-001], [EQ-INF-IC-003].
 
     References:
-        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013],
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Algorithm 3.1],
         [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009, Algorithms 1-4],
         [REF-GENEST-GHOUDI-RIVEST-1995], [REF-AKAIKE-1974], [REF-SCHWARZ-1978].
 
@@ -2444,7 +2463,11 @@ _Selector = Callable[[Sequence[float], Sequence[float], "float | None"], _EdgeCh
     relation="background",
 )
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _fit_c_vine(
     columns: tuple[tuple[float, ...], ...],
@@ -2460,7 +2483,7 @@ def _fit_c_vine(
         [EQ-MOD-VINE-002], [EQ-MOD-VINE-008].
 
     References:
-        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013],
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Algorithm 3.1],
         [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009, Algorithms 1-4].
 
     """
@@ -2513,7 +2536,11 @@ def _fit_c_vine(
     relation="background",
 )
 @_source(
-    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013", where=None, relation="background"
+    "REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013",
+    where="arXiv:1202.2002, Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _fit_d_vine(
     columns: tuple[tuple[float, ...], ...],
@@ -2529,7 +2556,7 @@ def _fit_d_vine(
         [EQ-MOD-VINE-002], [EQ-MOD-VINE-008].
 
     References:
-        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013],
+        [REF-DISSMANN-BRECHMANN-CZADO-KUROWICKA-2013, arXiv:1202.2002, Algorithm 3.1],
         [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009, Algorithms 1-4].
 
     """

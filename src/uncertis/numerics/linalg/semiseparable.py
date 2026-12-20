@@ -757,7 +757,13 @@ class SymmetricSemiseparable:
 
     @_equation("EQ-LINALG-SEMISEP-003")
     @_source("REF-EIDELMAN-GOHBERG-1999", where=None, relation="background")
-    @_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
+    @_source(
+        "REF-FOREMAN-MACKEY-2017",
+        where="arXiv:1703.09710, Section 5.1, Eq. (34)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def factor(self, *, require_positive_definite: bool = True) -> SemiseparableLDL:
         """Return the factorization ``A = L D L'`` in ``O(n r^2)`` operations.
 
@@ -788,7 +794,8 @@ class SymmetricSemiseparable:
             [EQ-LINALG-SEMISEP-003].
 
         References:
-            [REF-EIDELMAN-GOHBERG-1999], [REF-FOREMAN-MACKEY-2017].
+            [REF-EIDELMAN-GOHBERG-1999],
+            [REF-FOREMAN-MACKEY-2017, arXiv:1703.09710, Section 5.1, Eq. (34)].
 
         """
         exact = self._exact

@@ -185,7 +185,13 @@ def moving_particles_interval(
     ),
 )
 @_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
-@_source("REF-WALTER-2015", where=None, relation="background")
+@_source(
+    "REF-WALTER-2015",
+    where="arXiv:1405.2800, Algorithm 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def moving_particles(
     limit_state: ModelLimitState,
     particles: int = 100,
@@ -243,7 +249,8 @@ def moving_particles(
         [EQ-REL-MP-001], [EQ-REL-MP-002], [EQ-REL-PCN-001].
 
     References:
-        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011], [REF-WALTER-2015],
+        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011],
+        [REF-WALTER-2015, arXiv:1405.2800, Algorithm 5],
         [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """

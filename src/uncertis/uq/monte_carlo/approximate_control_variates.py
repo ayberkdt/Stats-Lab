@@ -81,7 +81,11 @@ class ACVDesign:
     @property
     @_equation("EQ-MC-MF-005")
     @_source(
-        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background"
+        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+        where="arXiv:1811.04988, Section 3, Definition 3.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def ratios(self) -> Vector:
         """Return ``r_i = n_i / N`` for models ``1..k-1`` (0 when unused).
@@ -99,7 +103,11 @@ class ACVDesign:
     @property
     @_equation("EQ-MC-MF-005")
     @_source(
-        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background"
+        "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+        where="arXiv:1811.04988, Section 2, Eq. (2.10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def variance_ratio(self) -> float:
         """Return ``variance / mc_variance`` at equal high-fidelity samples.
@@ -164,7 +172,13 @@ def _as_kind(kind: str) -> ACVKind:
 @_equation("EQ-MC-MF-005")
 @_equation("EQ-MC-MF-006")
 @_equation("EQ-MC-MF-007")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3, Theorem 3.2, Eq. (3.2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _acv_moments(
     matrix: Matrix,
     base: float,
@@ -216,7 +230,13 @@ def _acv_moments(
 @_equation("EQ-MC-MF-005")
 @_equation("EQ-MC-MF-006")
 @_equation("EQ-MC-MF-007")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3, Theorem 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def acv_design(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -312,7 +332,13 @@ def _softmax(logits: Sequence[float]) -> list[float]:
 
 
 @_equation("EQ-MC-MF-008")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _acv_continuous(
     weights: Vector,
     budget: float,
@@ -374,7 +400,13 @@ def _acv_round(
 
 @_equation("EQ-MC-MF-005")
 @_equation("EQ-MC-MF-008")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def acv_allocation(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],
@@ -469,7 +501,13 @@ def acv_allocation(
 
 
 @_equation("EQ-MC-MF-008")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _acv_subset(
     matrix: Matrix,
     weights: Vector,
@@ -545,7 +583,13 @@ def _acv_subset(
 
 
 @_equation("EQ-MC-MF-005")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3, Definition 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def acv_estimate(
     models: Sequence[ModelFunction],
     input_sampler: InputSampler,

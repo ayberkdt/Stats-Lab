@@ -1465,7 +1465,13 @@ def _observed(
 
 
 @_equation("EQ-SUR-SSGP-007")
-@_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
+@_source(
+    "REF-FOREMAN-MACKEY-2017",
+    where="arXiv:1703.09710, Section 5.2, Eq. (42)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-HARTIKAINEN-SARKKA-2010",
     where="Section 3, Eqs. (4)-(5); Section 5",
@@ -1510,7 +1516,8 @@ def semiseparable_gp_covariance(
         [EQ-SUR-SSGP-007].
 
     References:
-        [REF-FOREMAN-MACKEY-2017], [REF-HARTIKAINEN-SARKKA-2010].
+        [REF-FOREMAN-MACKEY-2017, arXiv:1703.09710, Section 5.2, Eq. (42)],
+        [REF-HARTIKAINEN-SARKKA-2010].
 
     """
     if not isinstance(kernel, StateSpaceKernel):
@@ -1538,7 +1545,13 @@ def semiseparable_gp_covariance(
 
 
 @_equation("EQ-SUR-SSGP-007")
-@_source("REF-FOREMAN-MACKEY-2017", where=None, relation="background")
+@_source(
+    "REF-FOREMAN-MACKEY-2017",
+    where="arXiv:1703.09710, Section 2, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 2.2, Eq. (2.30)",
@@ -1583,7 +1596,8 @@ def semiseparable_gp_log_likelihood(
         [EQ-SUR-SSGP-007].
 
     References:
-        [REF-FOREMAN-MACKEY-2017], [REF-RASMUSSEN-WILLIAMS-2006].
+        [REF-FOREMAN-MACKEY-2017, arXiv:1703.09710, Section 2, Eq. (3)],
+        [REF-RASMUSSEN-WILLIAMS-2006].
 
     """
     stamps, data = _observed(times, values)

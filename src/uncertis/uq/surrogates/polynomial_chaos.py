@@ -288,13 +288,17 @@ class SparseChaosSelection:
 
     @property
     @_source(
-        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+        where="arXiv:math/0406456, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def entry_order(self) -> tuple[MultiIndex, ...]:
         """Return the ranking of non-constant terms on the retained set.
 
         References:
-            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
+            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 2].
 
         """
         return self.chosen.entry_order

@@ -111,7 +111,13 @@ def _correlation(first: Sequence[float], second: Sequence[float]) -> float:
 
 
 @_equation("EQ-SENS-EST-006")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Section 1.2, Lemma 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the Janon et al. closed-index estimate for one output pair.
 
@@ -126,7 +132,7 @@ def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
         [EQ-SENS-EST-006].
 
     References:
-        [REF-JANON-ETAL-2014].
+        [REF-JANON-ETAL-2014, arXiv:1303.6451, Section 1.2, Lemma 1.2].
 
     """
     centre = 0.5 * (_mean(first) + _mean(second))
@@ -148,10 +154,22 @@ def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
 @_equation("EQ-SENS-EST-004")
 @_equation("EQ-SENS-EST-006")
 @_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Section 1.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def closed_index(
     estimator: str,
@@ -184,8 +202,9 @@ def closed_index(
         [EQ-SENS-EST-004], [EQ-SENS-EST-006].
 
     References:
-        [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999],
-        [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014], [REF-R-SENSITIVITY].
+        [REF-SALTELLI-2002, Section 1, Eq. (15)], [REF-SOBOL-ETAL-2007],
+        [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014],
+        [REF-R-SENSITIVITY].
 
     """
     n = len(ya)
@@ -220,7 +239,13 @@ def closed_index(
 @_source("REF-JANON-ETAL-2014", where=None, relation="background")
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def total_index(
     estimator: str,
@@ -249,8 +274,9 @@ def total_index(
         [EQ-SENS-EST-004], [EQ-SENS-EST-006].
 
     References:
-        [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999],
-        [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014], [REF-R-SENSITIVITY].
+        [REF-SALTELLI-2002, Section 1, Eq. (20)], [REF-SOBOL-ETAL-2007],
+        [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014],
+        [REF-R-SENSITIVITY].
 
     """
     del yb
@@ -283,10 +309,22 @@ def total_index(
 @_equation("EQ-SENS-EST-004")
 @_equation("EQ-SENS-EST-006")
 @_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Section 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (21)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def alternative_indices(
     estimator: str,
@@ -314,8 +352,9 @@ def alternative_indices(
         [EQ-SENS-EST-004], [EQ-SENS-EST-006].
 
     References:
-        [REF-R-SENSITIVITY], [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007],
-        [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014].
+        [REF-R-SENSITIVITY], [REF-SALTELLI-2002, Section 1, Eq. (21)],
+        [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016],
+        [REF-JANON-ETAL-2014].
 
     """
     variance = _sample_variance(ya)
@@ -354,7 +393,13 @@ def _fisher_interval(
 
 
 @_equation("EQ-SENS-EST-007")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Proposition 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _janon_interval(
     first: Sequence[float], second: Sequence[float], confidence: float
 ) -> tuple[float, float, float]:
@@ -371,7 +416,7 @@ def _janon_interval(
         [EQ-SENS-EST-007].
 
     References:
-        [REF-JANON-ETAL-2014].
+        [REF-JANON-ETAL-2014, arXiv:1303.6451, Proposition 2.2].
 
     """
     estimate = _janon_ratio(first, second)
@@ -396,7 +441,13 @@ def _janon_interval(
 @_equation("EQ-SENS-EST-007")
 @_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
 @_source("REF-FISHER-1921", where=None, relation="background")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Proposition 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def asymptotic_intervals(
     estimator: str,
     ya: Sequence[float],
@@ -430,7 +481,8 @@ def asymptotic_intervals(
         [EQ-SENS-EST-007].
 
     References:
-        [REF-BAUDIN-ETAL-2016], [REF-FISHER-1921], [REF-JANON-ETAL-2014].
+        [REF-BAUDIN-ETAL-2016], [REF-FISHER-1921],
+        [REF-JANON-ETAL-2014, arXiv:1303.6451, Proposition 2.2].
 
     """
     first: list[tuple[float, float, float]] = []

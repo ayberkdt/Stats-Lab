@@ -669,7 +669,13 @@ def _inference_program(model: Model) -> ModelIR:
 
 @_equation("EQ-PPL-ENUM-002")
 @_equation("EQ-PPL-TRANSFORM-001")
-@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-CARPENTER-ETAL-2017",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
     where=(
@@ -693,7 +699,7 @@ def _with_constrained(
     ``"ppl-discrete"`` of ``stream``.
 
     References:
-        [REF-CARPENTER-ETAL-2017], [REF-STAN-USERS-GUIDE-2-36]. Equations
+        [REF-CARPENTER-ETAL-2017, Section 4.3], [REF-STAN-USERS-GUIDE-2-36]. Equations
         [EQ-PPL-TRANSFORM-001], [EQ-PPL-ENUM-002].
 
     """
@@ -808,7 +814,13 @@ def _independent_result(
 @_equation("EQ-PPL-PSEUDO-001")
 @_equation("EQ-PPL-TRANSFORM-001")
 @_equation("EQ-PPL-TRANSFORM-002")
-@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-CARPENTER-ETAL-2017",
+    where="Section 7.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
 @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 @_source("REF-NEAL-2011", where=None, relation="background")
@@ -881,8 +893,8 @@ def sample(
         [EQ-PPL-PSEUDO-001].
 
     References:
-        [REF-CARPENTER-ETAL-2017], [REF-HOFFMAN-GELMAN-2014], [REF-NEAL-2011],
-        [REF-HAARIO-SAKSMAN-TAMMINEN-2001].
+        [REF-CARPENTER-ETAL-2017, Section 7.1], [REF-HOFFMAN-GELMAN-2014],
+        [REF-NEAL-2011], [REF-HAARIO-SAKSMAN-TAMMINEN-2001].
 
     """
     if method not in ("nuts", "hmc", "metropolis"):
@@ -952,7 +964,13 @@ def sample(
 @_equation("EQ-PPL-JOINT-001")
 @_equation("EQ-VI-ELBO-001")
 @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
-@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-KUCUKELBIR-ETAL-2017",
+    where="arXiv:1603.00788, Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_advi(
     model: Model,
     *,
@@ -998,7 +1016,8 @@ def fit_advi(
         [EQ-PPL-JOINT-001], [EQ-VI-ELBO-001].
 
     References:
-        [REF-KUCUKELBIR-ETAL-2017], [REF-CARPENTER-ETAL-2017].
+        [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.3],
+        [REF-CARPENTER-ETAL-2017].
 
     """
     program = _inference_program(model)

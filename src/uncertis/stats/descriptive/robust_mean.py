@@ -59,7 +59,13 @@ def _open_unit(value: object, *, name: str) -> float:
 
 
 @_equation("EQ-STAT-ROB-002")
-@_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
+@_source(
+    "REF-LUGOSI-MENDELSON-2019",
+    where="arXiv:1906.04280, Theorem 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def median_of_means_block_count(delta: float) -> int:
     """Return the block count ``k = ceil(8 log(1/delta))``.
 
@@ -79,7 +85,7 @@ def median_of_means_block_count(delta: float) -> int:
         [EQ-STAT-ROB-002].
 
     References:
-        [REF-LUGOSI-MENDELSON-2019].
+        [REF-LUGOSI-MENDELSON-2019, arXiv:1906.04280, Theorem 2].
 
     """
     level = _open_unit(delta, name="delta")
@@ -114,7 +120,13 @@ class MedianOfMeansResult:
     failure_probability_bound: float
 
     @_equation("EQ-STAT-ROB-002")
-    @_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
+    @_source(
+        "REF-LUGOSI-MENDELSON-2019",
+        where="arXiv:1906.04280, Theorem 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def deviation_bound(self, sigma: float) -> float:
         """Return ``2 sigma / sqrt(min block size)``.
 
@@ -138,7 +150,7 @@ class MedianOfMeansResult:
             [EQ-STAT-ROB-002].
 
         References:
-            [REF-LUGOSI-MENDELSON-2019].
+            [REF-LUGOSI-MENDELSON-2019, arXiv:1906.04280, Theorem 2].
 
         """
         scale = require_finite_real(sigma, name="sigma")
@@ -149,7 +161,13 @@ class MedianOfMeansResult:
 
 @_equation("EQ-STAT-ROB-001")
 @_equation("EQ-STAT-ROB-002")
-@_source("REF-LUGOSI-MENDELSON-2019", where=None, relation="background")
+@_source(
+    "REF-LUGOSI-MENDELSON-2019",
+    where="arXiv:1906.04280, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def median_of_means(
     values: Iterable[float],
     *,
@@ -201,7 +219,7 @@ def median_of_means(
         [EQ-STAT-ROB-001], [EQ-STAT-ROB-002].
 
     References:
-        [REF-LUGOSI-MENDELSON-2019].
+        [REF-LUGOSI-MENDELSON-2019, arXiv:1906.04280, Section 2.1].
 
     """
     sample = coerce_finite_sample(values)
@@ -259,7 +277,13 @@ def median_of_means(
 
 
 @_equation("EQ-STAT-ROB-003")
-@_source("REF-CATONI-2012", where=None, relation="background")
+@_source(
+    "REF-CATONI-2012",
+    where="arXiv:1009.2048, Section 2, Eq. (2.2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def catoni_influence(x: float) -> float:
     """Return Catoni's influence function ``sign(x) log(1 + |x| + x^2/2)``.
 
@@ -280,7 +304,7 @@ def catoni_influence(x: float) -> float:
         [EQ-STAT-ROB-003].
 
     References:
-        [REF-CATONI-2012].
+        [REF-CATONI-2012, arXiv:1009.2048, Section 2, Eq. (2.2)].
 
     """
     value = require_finite_real(x, name="x")
@@ -289,7 +313,13 @@ def catoni_influence(x: float) -> float:
 
 
 @_equation("EQ-STAT-ROB-004")
-@_source("REF-CATONI-2012", where=None, relation="background")
+@_source(
+    "REF-CATONI-2012",
+    where="arXiv:1009.2048, Section 2, Proposition 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def catoni_scale(observations: int, variance_bound: float, delta: float) -> float:
     """Return the default scale ``a = sqrt(2 log(1/delta) / (n v))``.
 
@@ -312,7 +342,7 @@ def catoni_scale(observations: int, variance_bound: float, delta: float) -> floa
         [EQ-STAT-ROB-004].
 
     References:
-        [REF-CATONI-2012].
+        [REF-CATONI-2012, arXiv:1009.2048, Section 2, Proposition 2.4].
 
     """
     if isinstance(observations, bool) or not isinstance(observations, int):
@@ -412,7 +442,13 @@ def _scaled_or_refuse(value: float, exponent: int, name: str) -> float:
 @_equation("EQ-STAT-ROB-003")
 @_equation("EQ-STAT-ROB-004")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-@_source("REF-CATONI-2012", where=None, relation="background")
+@_source(
+    "REF-CATONI-2012",
+    where="arXiv:1009.2048, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def catoni_mean(
     values: Iterable[float],
     *,
@@ -480,7 +516,7 @@ def catoni_mean(
         [EQ-STAT-ROB-003], [EQ-STAT-ROB-004], [EQ-OPT-BRENT-001].
 
     References:
-        [REF-CATONI-2012], [REF-BRENT-1973].
+        [REF-CATONI-2012, arXiv:1009.2048, Section 2], [REF-BRENT-1973].
 
     """
     sample = coerce_finite_sample(values)

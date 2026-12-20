@@ -122,7 +122,13 @@ line with the ``7.30e-2`` reported in the literature."""
 
 
 @_equation("EQ-MOD-FLOOD-001")
-@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
+@_source(
+    "REF-IOOSS-LEMAITRE-2015",
+    where="arXiv:1404.2405, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flood_overflow(parameters: Mapping[str, float]) -> float:
     """Return the dike overflow ``S`` (m) of the flood model.
 
@@ -142,7 +148,7 @@ def flood_overflow(parameters: Mapping[str, float]) -> float:
         [EQ-MOD-FLOOD-001].
 
     References:
-        [REF-IOOSS-LEMAITRE-2015].
+        [REF-IOOSS-LEMAITRE-2015, arXiv:1404.2405, Eq. (2)].
 
     """
     q, ks, zv, zm = (
@@ -161,7 +167,13 @@ def flood_overflow(parameters: Mapping[str, float]) -> float:
 
 
 @_equation("EQ-MOD-FLOOD-002")
-@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
+@_source(
+    "REF-IOOSS-LEMAITRE-2015",
+    where="arXiv:1404.2405, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flood_cost(parameters: Mapping[str, float]) -> float:
     """Return the annual dike maintenance cost ``C`` (million euros).
 
@@ -183,7 +195,7 @@ def flood_cost(parameters: Mapping[str, float]) -> float:
         [EQ-MOD-FLOOD-002].
 
     References:
-        [REF-IOOSS-LEMAITRE-2015].
+        [REF-IOOSS-LEMAITRE-2015, arXiv:1404.2405, Eq. (3)].
 
     """
     overflow = flood_overflow(parameters)
@@ -217,7 +229,13 @@ def _flood_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
 @_equation("EQ-DIST-TRUNC-001")
 @_equation("EQ-MOD-FLOOD-001")
 @_equation("EQ-MOD-FLOOD-002")
-@_source("REF-IOOSS-LEMAITRE-2015", where=None, relation="background")
+@_source(
+    "REF-IOOSS-LEMAITRE-2015",
+    where="arXiv:1404.2405, Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flood_model() -> ProbabilisticModel:
     """Return the flood model with its eight independent input laws.
 
@@ -237,7 +255,7 @@ def flood_model() -> ProbabilisticModel:
         [EQ-MOD-FLOOD-001], [EQ-MOD-FLOOD-002], [EQ-DIST-TRUNC-001].
 
     References:
-        [REF-IOOSS-LEMAITRE-2015].
+        [REF-IOOSS-LEMAITRE-2015, arXiv:1404.2405, Table 1].
 
     """
     inputs = JointInput.independent(

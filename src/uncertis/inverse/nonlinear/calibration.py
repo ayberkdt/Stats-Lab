@@ -1961,7 +1961,13 @@ class CalibrationProblem:
 
     @_equation("EQ-SMC-EVID-001")
     @_equation("EQ-SMC-TEMPER-001")
-    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+    @_source(
+        "REF-DELMORAL-DOUCET-JASRA-2006",
+        where="arXiv:cond-mat/0212648, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _run_smc(
         self,
         *,
@@ -1979,7 +1985,7 @@ class CalibrationProblem:
 
         References:
             [EQ-SMC-TEMPER-001], [EQ-SMC-EVID-001],
-            [REF-DELMORAL-DOUCET-JASRA-2006].
+            [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2].
 
         """
         size = self.dimension
@@ -2018,7 +2024,13 @@ class CalibrationProblem:
     @_equation("EQ-CAL-STD-002")
     @_equation("EQ-SMC-EVID-001")
     @_equation("EQ-SMC-EVID-002")
-    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+    @_source(
+        "REF-DELMORAL-DOUCET-JASRA-2006",
+        where="arXiv:cond-mat/0212648, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-GELMAN-ETAL-2013", where="Chapter 7", relation="background")
     @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
     def log_evidence(
@@ -2059,8 +2071,8 @@ class CalibrationProblem:
             [EQ-SMC-EVID-001], [EQ-SMC-EVID-002], [EQ-CAL-STD-002].
 
         References:
-            [REF-DELMORAL-DOUCET-JASRA-2006], [REF-LEE-WHITELEY-2018],
-            [REF-GELMAN-ETAL-2013, Chapter 7].
+            [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2],
+            [REF-LEE-WHITELEY-2018], [REF-GELMAN-ETAL-2013, Chapter 7].
 
         """
         return self._run_smc(
@@ -2508,8 +2520,20 @@ class CalibrationProblem:
     @_equation("EQ-MCMC-PCN-001")
     @_equation("EQ-NUTS-SLICE-001")
     @_equation("EQ-SMC-TEMPER-001")
-    @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
-    @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+    @_source(
+        "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+        where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-DELMORAL-DOUCET-JASRA-2006",
+        where="arXiv:cond-mat/0212648, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-GELMAN-RUBIN-1992", where=None, relation="background")
     @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
@@ -2614,10 +2638,10 @@ class CalibrationProblem:
 
         References:
             [REF-HAARIO-SAKSMAN-TAMMINEN-2001], [REF-GELMAN-RUBIN-1992],
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-HOFFMAN-GELMAN-2014],
-            [REF-NEAL-2011], [REF-COTTER-ROBERTS-STUART-WHITE-2013],
-            [REF-DELMORAL-DOUCET-JASRA-2006], [REF-GRIEWANK-WALTHER-2008,
-            Chapter 3].
+            [REF-LIU-DERKIUREGHIAN-1986], [REF-HOFFMAN-GELMAN-2014], [REF-NEAL-2011],
+            [REF-COTTER-ROBERTS-STUART-WHITE-2013],
+            [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2],
+            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
         """
         if method not in ("adaptive-metropolis", "hmc", "nuts", "pcn", "smc"):

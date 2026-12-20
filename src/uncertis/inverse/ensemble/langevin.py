@@ -162,7 +162,13 @@ class InteractingLangevinResult:
         return math.fsum(self.step_history[self.burn_in :])
 
     @_equation("EQ-INV-ALDI-003")
-    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
+    @_source(
+        "REF-GARBUNO-INIGO-NUSKEN-REICH-2020",
+        where="arXiv:1912.02859, Proposition 11",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def mean(self) -> Mapping[str, float]:
         """Return the time-averaged posterior mean of ``theta`` keyed by name.
 
@@ -173,7 +179,7 @@ class InteractingLangevinResult:
             [EQ-INV-ALDI-003].
 
         References:
-            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020].
+            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020, arXiv:1912.02859, Proposition 11].
 
         """
         return MappingProxyType(
@@ -181,7 +187,13 @@ class InteractingLangevinResult:
         )
 
     @_equation("EQ-INV-ALDI-003")
-    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
+    @_source(
+        "REF-GARBUNO-INIGO-NUSKEN-REICH-2020",
+        where="arXiv:1912.02859, Proposition 11",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def covariance(self) -> Matrix:
         """Return the pooled time-averaged covariance of ``theta``.
 
@@ -192,12 +204,18 @@ class InteractingLangevinResult:
             [EQ-INV-ALDI-003].
 
         References:
-            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020].
+            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020, arXiv:1912.02859, Proposition 11].
 
         """
         return self.posterior_covariance
 
-    @_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
+    @_source(
+        "REF-GARBUNO-INIGO-NUSKEN-REICH-2020",
+        where="arXiv:1912.02859, Definition 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return the final members keyed by parameter name.
 
@@ -209,7 +227,8 @@ class InteractingLangevinResult:
             One read-only mapping per ensemble member.
 
         References:
-            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020]. No equation is evaluated.
+            [REF-GARBUNO-INIGO-NUSKEN-REICH-2020, arXiv:1912.02859, Definition 5]. No
+            equation is evaluated.
 
         """
         return tuple(
@@ -260,8 +279,20 @@ class InteractingLangevinResult:
 @_equation("EQ-INV-ALDI-002")
 @_equation("EQ-INV-ALDI-003")
 @_equation("EQ-INV-ALDI-004")
-@_source("REF-GARBUNO-INIGO-ETAL-2020", where=None, relation="background")
-@_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
+@_source(
+    "REF-GARBUNO-INIGO-ETAL-2020",
+    where="arXiv:1903.08866, Section 2.3, Eq. (2.13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-GARBUNO-INIGO-NUSKEN-REICH-2020",
+    where="arXiv:1912.02859, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def interacting_langevin_sampler(
     problem: CalibrationProblem,
     *,
@@ -359,7 +390,7 @@ def interacting_langevin_sampler(
         [EQ-INV-ALDI-004].
 
     References:
-        [REF-GARBUNO-INIGO-NUSKEN-REICH-2020],
+        [REF-GARBUNO-INIGO-NUSKEN-REICH-2020, arXiv:1912.02859, Section 3.2],
         [REF-GARBUNO-INIGO-ETAL-2020].
 
     """
@@ -654,7 +685,13 @@ def _second_moment(left: Sequence[Vector], right: Sequence[Vector]) -> Matrix:
 @_equation("EQ-INV-ALDI-001")
 @_equation("EQ-INV-ALDI-002")
 @_equation("EQ-INV-ALDI-003")
-@_source("REF-GARBUNO-INIGO-NUSKEN-REICH-2020", where=None, relation="background")
+@_source(
+    "REF-GARBUNO-INIGO-NUSKEN-REICH-2020",
+    where="arXiv:1912.02859, Definition 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _langevin_step(
     members: Sequence[Vector],
     deviations_u: Sequence[Vector],
@@ -675,7 +712,7 @@ def _langevin_step(
 
     References:
         [EQ-INV-ALDI-001], [EQ-INV-ALDI-002], [EQ-INV-ALDI-003],
-        [REF-GARBUNO-INIGO-NUSKEN-REICH-2020].
+        [REF-GARBUNO-INIGO-NUSKEN-REICH-2020, arXiv:1912.02859, Definition 6].
 
     """
     count = len(members)

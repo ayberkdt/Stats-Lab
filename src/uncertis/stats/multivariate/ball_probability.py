@@ -510,7 +510,16 @@ def isotropic_gaussian_ball_probability(
 
 
 @_equation("EQ-MVN-BALL-001")
-@_source("REF-IMHOF-1961", where=None, relation="background")
+@_source(
+    "REF-IMHOF-1961",
+    where="Section 1, Eq. (1-1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(access.archive-ouverte.unige.ch)."
+    ),
+)
 @_source("REF-RUBEN-1962", where=None, relation="background")
 @_source("REF-SHEIL-OMUIRCHEARTAIGH-1977", where=None, relation="background")
 def gaussian_ball_probability(
@@ -566,7 +575,8 @@ def gaussian_ball_probability(
         [EQ-MVN-BALL-001].
 
     References:
-        [REF-RUBEN-1962], [REF-SHEIL-OMUIRCHEARTAIGH-1977], [REF-IMHOF-1961].
+        [REF-RUBEN-1962], [REF-SHEIL-OMUIRCHEARTAIGH-1977],
+        [REF-IMHOF-1961, Section 1, Eq. (1-1)].
 
     """
     law, radius_value = _validated_gaussian(mean, covariance, radius)

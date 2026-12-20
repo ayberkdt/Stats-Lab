@@ -1692,7 +1692,13 @@ def _latin_hypercube(
 
 @_equation("EQ-SUR-GPB-006")
 @_source("REF-JANSEN-1999", where=None, relation="background")
-@_source("REF-MARREL-ETAL-2009", where=None, relation="background")
+@_source(
+    "REF-MARREL-ETAL-2009",
+    where="arXiv:0802.1008, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-OAKLEY-OHAGAN-2004", where=None, relation="background")
 @_source(
     "REF-SALTELLI-2010",
@@ -1762,7 +1768,7 @@ def gp_sobol_posterior(
         [EQ-SUR-GPB-006].
 
     References:
-        [REF-OAKLEY-OHAGAN-2004], [REF-MARREL-ETAL-2009],
+        [REF-OAKLEY-OHAGAN-2004], [REF-MARREL-ETAL-2009, arXiv:0802.1008, Eq. (11)],
         [REF-SALTELLI-2010], [REF-JANSEN-1999].
 
     """
@@ -2444,7 +2450,13 @@ def _student_t_normalizer(count: int, nu: float) -> float:
 
 
 @_equation("EQ-SUR-GPB-009")
-@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+@_source(
+    "REF-SHAH-WILSON-GHAHRAMANI-2014",
+    where="arXiv:1402.4306, Eq. (20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _student_t_log_likelihood(
     count: int, half_log_det: float, quad: float, nu: float
 ) -> float:
@@ -2460,7 +2472,7 @@ def _student_t_log_likelihood(
         [EQ-SUR-GPB-009].
 
     References:
-        [REF-SHAH-WILSON-GHAHRAMANI-2014].
+        [REF-SHAH-WILSON-GHAHRAMANI-2014, arXiv:1402.4306, Eq. (20)].
 
     """
     return (
@@ -2471,7 +2483,13 @@ def _student_t_log_likelihood(
 
 
 @_equation("EQ-SUR-GPB-009")
-@_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+@_source(
+    "REF-SHAH-WILSON-GHAHRAMANI-2014",
+    where="arXiv:1402.4306, Eq. (20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def student_t_process_log_marginal_likelihood(
     points: Sequence[Sequence[float]],
     targets: Sequence[float],
@@ -2512,7 +2530,7 @@ def student_t_process_log_marginal_likelihood(
         [EQ-SUR-GPB-009].
 
     References:
-        [REF-SHAH-WILSON-GHAHRAMANI-2014].
+        [REF-SHAH-WILSON-GHAHRAMANI-2014, arXiv:1402.4306, Eq. (20)].
 
     """
     _check_kernel(kernel)
@@ -2594,7 +2612,13 @@ class StudentTProcessRegression:
         object.__setattr__(self, "_core", core)
 
     @_equation("EQ-SUR-GPB-010")
-    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+    @_source(
+        "REF-SHAH-WILSON-GHAHRAMANI-2014",
+        where="arXiv:1402.4306, Eq. (13)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def variance_scaling(self) -> float:
         """Return the data-dependent factor ``(nu + beta - 2) / (nu + n - 2)``.
 
@@ -2605,14 +2629,20 @@ class StudentTProcessRegression:
             [EQ-SUR-GPB-010].
 
         References:
-            [REF-SHAH-WILSON-GHAHRAMANI-2014].
+            [REF-SHAH-WILSON-GHAHRAMANI-2014, arXiv:1402.4306, Eq. (13)].
 
         """
         count = len(self.points)
         return (self.nu + self.beta - 2.0) / (self.nu + count - 2.0)
 
     @_equation("EQ-SUR-GPB-010")
-    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+    @_source(
+        "REF-SHAH-WILSON-GHAHRAMANI-2014",
+        where="arXiv:1402.4306, Eq. (13)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2636,7 +2666,7 @@ class StudentTProcessRegression:
             [EQ-SUR-GPB-010].
 
         References:
-            [REF-SHAH-WILSON-GHAHRAMANI-2014].
+            [REF-SHAH-WILSON-GHAHRAMANI-2014, arXiv:1402.4306, Eq. (13)].
 
         """
         point = as_vector(x, name="x")
@@ -2651,7 +2681,13 @@ class StudentTProcessRegression:
         )
 
     @_equation("EQ-SUR-GPB-010")
-    @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")
+    @_source(
+        "REF-SHAH-WILSON-GHAHRAMANI-2014",
+        where="arXiv:1402.4306, Eq. (13)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predictive_interval(
         self, x: Sequence[float], level: float = 0.95, *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -2675,7 +2711,7 @@ class StudentTProcessRegression:
             [EQ-SUR-GPB-010].
 
         References:
-            [REF-SHAH-WILSON-GHAHRAMANI-2014].
+            [REF-SHAH-WILSON-GHAHRAMANI-2014, arXiv:1402.4306, Eq. (13)].
 
         """
         if not 0.0 < level < 1.0:

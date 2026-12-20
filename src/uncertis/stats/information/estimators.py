@@ -134,7 +134,13 @@ def _distance_row(points: Points, index: int, metric: str) -> list[float]:
 
 @_equation("EQ-INFO-KLE-001")
 @_source("REF-KOZACHENKO-LEONENKO-1987", where=None, relation="background")
-@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
+@_source(
+    "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
+    where="arXiv:cond-mat/0305641, Section II.A, Eq. (18)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _log_unit_ball_volume(dimension: int, metric: str) -> float:
     """Return ``log V_d`` of the unit-radius ball for the chosen norm.
 
@@ -161,7 +167,13 @@ def _log_unit_ball_volume(dimension: int, metric: str) -> float:
 
 @_equation("EQ-INFO-KLE-001")
 @_source("REF-KOZACHENKO-LEONENKO-1987", where=None, relation="background")
-@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
+@_source(
+    "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
+    where="arXiv:cond-mat/0305641, Section II.A, Eq. (20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def kozachenko_leonenko_entropy(
     samples: Iterable[object],
     *,
@@ -221,7 +233,13 @@ def kozachenko_leonenko_entropy(
 
 
 @_equation("EQ-INFO-KSG-001")
-@_source("REF-KRASKOV-STOGBAUER-GRASSBERGER-2004", where=None, relation="background")
+@_source(
+    "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
+    where="arXiv:cond-mat/0305641, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def ksg_mutual_information(
     x: Iterable[object],
     y: Iterable[object],
@@ -255,7 +273,7 @@ def ksg_mutual_information(
         [EQ-INFO-KSG-001].
 
     References:
-        [REF-KRASKOV-STOGBAUER-GRASSBERGER-2004].
+        [REF-KRASKOV-STOGBAUER-GRASSBERGER-2004, arXiv:cond-mat/0305641, Eq. (8)].
 
     """
     factor = unit_factor(unit)

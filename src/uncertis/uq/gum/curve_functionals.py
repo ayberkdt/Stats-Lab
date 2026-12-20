@@ -251,7 +251,13 @@ def _grid(grid: Sequence[float], minimum: int = 2) -> tuple[float, ...]:
     return t
 
 
-@_source("REF-JCGM-102-2011", where=None, relation="background")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 3.20",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _covariance(
     covariance: Sequence[Sequence[float]], m: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -268,7 +274,7 @@ def _covariance(
         ValueError: If the shape, symmetry or definiteness is wrong.
 
     References:
-        [REF-JCGM-102-2011]. No mathematical equation is evaluated.
+        [REF-JCGM-102-2011, Section 3.20]. No mathematical equation is evaluated.
 
     """
     mat = tuple(

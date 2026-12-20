@@ -537,7 +537,13 @@ def _prior_variance(hessian: GaussNewtonOperator, goal: Vector) -> float:
 
 @_equation("EQ-INV-GOAL-001")
 @_equation("EQ-INV-GOAL-002")
-@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_source(
+    "REF-HESTENES-STIEFEL-1952",
+    where="Section 3, Eq. (3:2a)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def _krylov_goal(
     hessian: GaussNewtonOperator,
     goal: Vector,
@@ -555,7 +561,8 @@ def _krylov_goal(
     same probe made here).
 
     References:
-        [EQ-INV-GOAL-001], [EQ-INV-GOAL-002], [REF-HESTENES-STIEFEL-1952].
+        [EQ-INV-GOAL-001], [EQ-INV-GOAL-002],
+        [REF-HESTENES-STIEFEL-1952, Section 3, Eq. (3:2a)].
 
     """
     forward_before = hessian.jacobian_counts

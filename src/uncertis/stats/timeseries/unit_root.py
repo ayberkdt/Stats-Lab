@@ -644,7 +644,16 @@ def _kpss_eigenvalues(regression: str) -> tuple[Vector, float, float, float]:
 
 @_equation("EQ-TS-KPSS-002")
 @_source("REF-ANDERSON-DARLING-1952", where=None, relation="background")
-@_source("REF-IMHOF-1961", where=None, relation="background")
+@_source(
+    "REF-IMHOF-1961",
+    where="Section 3, Eq. (3-2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(access.archive-ouverte.unige.ch)."
+    ),
+)
 @_source("REF-KPSS-1992", where=None, relation="background")
 def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
     """Return ``P(eta > x)`` under the limiting null law of the KPSS statistic.
@@ -673,7 +682,8 @@ def kpss_asymptotic_sf(statistic: float, regression: str = "c") -> float:
         [EQ-TS-KPSS-002].
 
     References:
-        [REF-KPSS-1992], [REF-IMHOF-1961], [REF-ANDERSON-DARLING-1952].
+        [REF-KPSS-1992], [REF-IMHOF-1961, Section 3, Eq. (3-2)],
+        [REF-ANDERSON-DARLING-1952].
 
     """
     x = require_finite_real(statistic, name="statistic")

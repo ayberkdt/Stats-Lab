@@ -375,7 +375,13 @@ def _vector(values: Sequence[float], name: str) -> Vector:
 
 @_equation("EQ-INV-LOCAL-001")
 @_equation("EQ-INV-LOCAL-002")
-@_source("REF-CONRAD-MARZOUK-PILLAI-SMITH-2016", where=None, relation="background")
+@_source(
+    "REF-CONRAD-MARZOUK-PILLAI-SMITH-2016",
+    where="arXiv:1402.1694, Section 2.2, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def local_weighted_fit(
     points: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -705,7 +711,13 @@ def _check_common(
 @_equation("EQ-INV-LOCAL-003")
 @_equation("EQ-INV-LOCAL-004")
 @_equation("EQ-INV-LOCAL-006")
-@_source("REF-CONRAD-MARZOUK-PILLAI-SMITH-2016", where=None, relation="background")
+@_source(
+    "REF-CONRAD-MARZOUK-PILLAI-SMITH-2016",
+    where="arXiv:1402.1694, Section 2.6, Algorithm 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def local_approximation_metropolis(
     forward: ForwardMap,
     data: Sequence[float],

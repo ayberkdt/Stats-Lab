@@ -432,7 +432,13 @@ class SourceGraph:
         """
         return tuple(o.observation_id for o in self.observations)
 
-    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
+    @_source(
+        "REF-JCGM-GUM-6-2020",
+        where="Section 10.5.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def _instance(self, obs: SourceObservation, source: MeasurementSource) -> str:
         """Return the key of the latent instance an observation draws from.
 
@@ -444,7 +450,7 @@ class SourceGraph:
             ``"<source_id>|<scope>|<key>"``.
 
         References:
-            [REF-JCGM-GUM-6-2020]. No mathematical equation is
+            [REF-JCGM-GUM-6-2020, Section 10.5.1]. No mathematical equation is
             evaluated.
 
         """
@@ -456,7 +462,13 @@ class SourceGraph:
             key = obs.scope_keys[source.scope.value]
         return f"{source.source_id}|{source.scope.value}|{key}"
 
-    @_source("REF-JCGM-GUM-6-2020", where=None, relation="background")
+    @_source(
+        "REF-JCGM-GUM-6-2020",
+        where="Section 10.5.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def latent_instances(self) -> tuple[str, ...]:
         """Return the distinct latent instances in first-use order.
 
@@ -465,7 +477,7 @@ class SourceGraph:
             the number of independent draws per realization.
 
         References:
-            [REF-JCGM-GUM-6-2020]. No mathematical equation is
+            [REF-JCGM-GUM-6-2020, Section 10.5.3]. No mathematical equation is
             evaluated.
 
         """
@@ -611,7 +623,13 @@ class SourceGraph:
         return SourceGraph([s for s in self.sources if s.source_id in used], kept)
 
     @_equation("EQ-MEAS-SRC-001")
-    @_source("REF-JCGM-101-2008", where=None, relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 7.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def sample(
         self, realizations: int, seed: int | RandomStream
     ) -> list[tuple[float, ...]]:
@@ -628,7 +646,7 @@ class SourceGraph:
             ValueError: If ``realizations`` is not positive.
 
         References:
-            [EQ-MEAS-SRC-001], [REF-JCGM-101-2008].
+            [EQ-MEAS-SRC-001], [REF-JCGM-101-2008, Section 7.3].
 
         """
         if isinstance(realizations, bool) or not isinstance(realizations, int):

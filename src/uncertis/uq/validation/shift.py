@@ -861,7 +861,13 @@ def distribution_wasserstein_distance(
 
 
 @_equation("EQ-VAL-SHIFT-W-003")
-@_source("REF-PANARETOS-ZEMEL-2019", where=None, relation="background")
+@_source(
+    "REF-PANARETOS-ZEMEL-2019",
+    where="arXiv:1806.05500, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def normal_wasserstein_distance(
     first_mu: float, first_sigma: float, second_mu: float, second_sigma: float
 ) -> float:
@@ -888,7 +894,7 @@ def normal_wasserstein_distance(
         [EQ-VAL-SHIFT-W-003].
 
     References:
-        [REF-PANARETOS-ZEMEL-2019].
+        [REF-PANARETOS-ZEMEL-2019, arXiv:1806.05500, Eq. (4)].
 
     """
     m1 = require_finite_real(first_mu, name="first_mu")

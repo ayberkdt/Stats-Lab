@@ -78,7 +78,13 @@ def _normalized(
 
 
 @_equation("EQ-OT-SW-001")
-@_source("REF-PEYRE-CUTURI-2019", where=None, relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Remark 2.28",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _quantile_coupling_cost(
     xs: Sequence[float],
     ys: Sequence[float],
@@ -107,7 +113,7 @@ def _quantile_coupling_cost(
         [EQ-OT-SW-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019].
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Remark 2.28].
 
     """
     n, m = len(xs), len(ys)
@@ -258,7 +264,13 @@ class SlicedWassersteinResult:
 
 @_equation("EQ-OT-SW-001")
 @_equation("EQ-OT-SW-002")
-@_source("REF-BONNEEL-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-BONNEEL-ETAL-2015",
+    where="Section 4.1, Eq. (35)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.archives-ouvertes.fr).",
+)
 @_source(
     "REF-PEYRE-CUTURI-2019",
     where="Section 10.4, Eq. (10.13), arXiv v4",
@@ -317,7 +329,7 @@ def sliced_wasserstein(
         [EQ-OT-SW-001], [EQ-OT-SW-002].
 
     References:
-        [REF-BONNEEL-ETAL-2015], [REF-PEYRE-CUTURI-2019].
+        [REF-BONNEEL-ETAL-2015, Section 4.1, Eq. (35)], [REF-PEYRE-CUTURI-2019].
 
     """
     exponent = _exponent(p)

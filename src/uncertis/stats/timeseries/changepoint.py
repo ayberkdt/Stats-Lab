@@ -312,7 +312,13 @@ def robust_noise_variance(series: Iterable[float]) -> float:
 
 @_equation("EQ-TS-CP-002")
 @_equation("EQ-TS-CP-003")
-@_source("REF-KILLICK-2012", where=None, relation="background")
+@_source(
+    "REF-KILLICK-2012",
+    where="arXiv:1101.1438, Section 3, Theorem 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-KILLICK-ECKLEY-2014", where=None, relation="background")
 @_source("REF-ZHANG-SIEGMUND-2007", where=None, relation="background")
 def pelt(
@@ -352,8 +358,8 @@ def pelt(
         [EQ-TS-CP-002], [EQ-TS-CP-003].
 
     References:
-        [REF-KILLICK-2012], [REF-KILLICK-ECKLEY-2014],
-        [REF-ZHANG-SIEGMUND-2007].
+        [REF-KILLICK-2012, arXiv:1101.1438, Section 3, Theorem 3.1],
+        [REF-KILLICK-ECKLEY-2014], [REF-ZHANG-SIEGMUND-2007].
 
     """
     data = coerce_finite_sample(series, name="series")

@@ -640,7 +640,13 @@ def _log_concave_integral(
 
 
 @_equation("EQ-MEAS-CONF-002")
-@_source("REF-JCGM-106-2012", where=None, relation="background")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _global_risk_parts(
     mu: float,
     sp: float,
@@ -682,7 +688,7 @@ def _global_risk_parts(
         ValueError: If an integral cannot be resolved.
 
     References:
-        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012, Section 9.5.3.2].
 
     """
     log_norm = -_LOG_SQRT_2PI - math.log(sp)
@@ -774,7 +780,13 @@ risks of ``1e-7`` or more and grows to ``1e-7`` near ``1e-11``.
 
 
 @_equation("EQ-MEAS-CONF-002")
-@_source("REF-JCGM-106-2012", where=None, relation="background")
+@_source(
+    "REF-JCGM-106-2012",
+    where="Section 9.5.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _direct_global_risks(
     mu: float, sp: float, um: float, lo: float, hi: float, alo: float, ahi: float
 ) -> GlobalConformityRisks:
@@ -800,7 +812,7 @@ def _direct_global_risks(
         conditional consumer's risk.
 
     References:
-        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012].
+        [EQ-MEAS-CONF-002], [REF-JCGM-106-2012, Section 9.5.2.2].
 
     """
 
@@ -1077,7 +1089,13 @@ def _noise_ratio_cdf(w: float, relative_sd: float) -> float:
         "normalized measured-value-dependent joint kernel used here."
     ),
 )
-@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 10.6.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def global_conformity_risks_relative_noise(
     prior_density: Callable[[float], float],
     relative_sd: float,
@@ -1111,7 +1129,7 @@ def global_conformity_risks_relative_noise(
         ValueError: If a parameter is not positive.
 
     References:
-        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026], [REF-JCGM-106-2012].
+        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026, Section 10.6.3], [REF-JCGM-106-2012].
 
     """
     k = require_finite_real(relative_sd, name="relative_sd")
@@ -1252,7 +1270,13 @@ def specific_conformity_risks_relative_noise(
 
 
 @_equation("EQ-MEAS-CONF-003")
-@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 10.6.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def acceptance_limit_for_producer_risk(
     prior_density: Callable[[float], float],
     relative_sd: float,
@@ -1282,7 +1306,7 @@ def acceptance_limit_for_producer_risk(
             straddle it.
 
     References:
-        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026].
+        [EQ-MEAS-CONF-003], [REF-JCGM-GUM-5-2026, Section 10.6.3].
 
     """
     goal = require_probability(target, name="target")

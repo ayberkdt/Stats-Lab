@@ -101,7 +101,13 @@ def finite_vector(values: Sequence[object], name: str, width: int | None) -> Poi
 
 
 @_equation("EQ-GEN-FMPE-001")
-@_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-WILDBERGER-ETAL-2023",
+    where="arXiv:2305.17161, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def simulate_pairs(
     prior_sampler: PriorSampler,
     simulator: Simulator,
@@ -129,7 +135,7 @@ def simulate_pairs(
             finite.
 
     References:
-        [EQ-GEN-FMPE-001], [REF-WILDBERGER-ETAL-2023].
+        [EQ-GEN-FMPE-001], [REF-WILDBERGER-ETAL-2023, arXiv:2305.17161, Eq. (7)].
 
     """
     if not callable(prior_sampler) or not callable(simulator):
@@ -263,7 +269,13 @@ class FlowMatchingPosterior:
 
     @_equation("EQ-GEN-FMPE-001")
     @_equation("EQ-NUM-ODE-001")
-    @_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
+    @_source(
+        "REF-WILDBERGER-ETAL-2023",
+        where="arXiv:2305.17161, Eq. (2)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self,
         summary: Sequence[object],
@@ -293,7 +305,8 @@ class FlowMatchingPosterior:
             ValueError: If ``size``, a setting, or the summary is invalid.
 
         References:
-            [EQ-GEN-FMPE-001], [EQ-NUM-ODE-001], [REF-WILDBERGER-ETAL-2023].
+            [EQ-GEN-FMPE-001], [EQ-NUM-ODE-001],
+            [REF-WILDBERGER-ETAL-2023, arXiv:2305.17161, Eq. (2)].
 
         """
         count = positive_integer(size, name="size")
@@ -315,7 +328,13 @@ class FlowMatchingPosterior:
 
     @_equation("EQ-GEN-FM-004")
     @_equation("EQ-GEN-FMPE-001")
-    @_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
+    @_source(
+        "REF-WILDBERGER-ETAL-2023",
+        where="arXiv:2305.17161, Eq. (2)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(
         self,
         theta: Sequence[object],
@@ -344,7 +363,8 @@ class FlowMatchingPosterior:
                 setting is invalid.
 
         References:
-            [EQ-GEN-FM-004], [EQ-GEN-FMPE-001], [REF-WILDBERGER-ETAL-2023].
+            [EQ-GEN-FM-004], [EQ-GEN-FMPE-001],
+            [REF-WILDBERGER-ETAL-2023, arXiv:2305.17161, Eq. (2)].
 
         """
         values = finite_vector(theta, "theta", self.dimension)
@@ -374,8 +394,20 @@ class FlowMatchingPosterior:
 @_equation("EQ-GEN-FM-001")
 @_equation("EQ-GEN-FMPE-001")
 @_equation("EQ-OPT-ADAM-002")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
-@_source("REF-WILDBERGER-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-WILDBERGER-ETAL-2023",
+    where="arXiv:2305.17161, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_flow_matching_posterior(
     prior_sampler: PriorSampler,
     simulator: Simulator,
@@ -418,7 +450,7 @@ def fit_flow_matching_posterior(
 
     References:
         [EQ-GEN-FMPE-001], [EQ-GEN-FM-001], [EQ-OPT-ADAM-002],
-        [REF-WILDBERGER-ETAL-2023], [REF-LIPMAN-ETAL-2023].
+        [REF-WILDBERGER-ETAL-2023, arXiv:2305.17161, Eq. (7)], [REF-LIPMAN-ETAL-2023].
 
     """
     steps = positive_integer(iterations, name="iterations")

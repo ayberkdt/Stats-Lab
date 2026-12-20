@@ -994,10 +994,20 @@ def _hybrid_rhs(
 @_equation("EQ-NUM-ODE-001")
 @_equation("EQ-SUR-PIML-004")
 @_source(
-    "REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018", where=None, relation="background"
+    "REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018",
+    where="arXiv:1806.07366, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
-@_source("REF-RACKAUCKAS-ETAL-2020", where=None, relation="background")
+@_source(
+    "REF-RACKAUCKAS-ETAL-2020",
+    where="arXiv:2001.04385, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_hybrid_ode(
     physics: Callable[[Any, Sequence[Any], Sequence[Any]], Sequence[Any]],
     times: Sequence[float],
@@ -1061,7 +1071,7 @@ def fit_hybrid_ode(
         [EQ-SUR-PIML-004], [EQ-NUM-ODE-001].
 
     References:
-        [EQ-SUR-PIML-004], [REF-RACKAUCKAS-ETAL-2020],
+        [EQ-SUR-PIML-004], [REF-RACKAUCKAS-ETAL-2020, arXiv:2001.04385, Section 2.1],
         [REF-CHEN-RUBANOVA-BETTENCOURT-DUVENAUD-2018],
         [REF-HAIRER-NORSETT-WANNER-1993, Section II.1].
 
@@ -1301,7 +1311,13 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
 
 
 @_equation("EQ-SUR-PIML-005")
-@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-BRUNTON-PROCTOR-KUTZ-2016",
+    where="arXiv:1509.03580, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GOLUB-VANLOAN-2013",
     where="Section 5.3, Algorithm 5.3.2",
@@ -1357,7 +1373,7 @@ def distill_sparse_regression(
         [EQ-SUR-PIML-005].
 
     References:
-        [EQ-SUR-PIML-005], [REF-BRUNTON-PROCTOR-KUTZ-2016],
+        [EQ-SUR-PIML-005], [REF-BRUNTON-PROCTOR-KUTZ-2016, arXiv:1509.03580, Eq. (7)],
         [REF-GOLUB-VANLOAN-2013, Section 5.3].
 
     """
@@ -1627,7 +1643,13 @@ def _points(
 @_source(
     "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017", where=None, relation="background"
 )
-@_source("REF-LEI-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="arXiv:1604.04173, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
 def fit_residual_hybrid(
     physics: Callable[[Sequence[float]], float] | None,
@@ -1683,8 +1705,8 @@ def fit_residual_hybrid(
 
     References:
         [EQ-SUR-PIML-006], [REF-KENNEDY-OHAGAN-2001],
-        [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017],
-        [REF-VOVK-GAMMERMAN-SHAFER-2005], [REF-LEI-ETAL-2018].
+        [REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017], [REF-VOVK-GAMMERMAN-SHAFER-2005],
+        [REF-LEI-ETAL-2018, arXiv:1604.04173, Algorithm 2].
 
     """
     if physics is not None and not callable(physics):
@@ -2139,7 +2161,13 @@ def antiderivative_exact(coefficients: tuple[float, float, float], y: float) -> 
 
 
 @_equation("EQ-SUR-PIML-009")
-@_source("REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021", where=None, relation="background")
+@_source(
+    "REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021",
+    where="arXiv:1910.03193, Section 4.1.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def antiderivative_dataset(
     n_functions: int,
     *,
@@ -2171,7 +2199,8 @@ def antiderivative_dataset(
         [EQ-SUR-PIML-009].
 
     References:
-        [EQ-SUR-PIML-009], [REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021].
+        [EQ-SUR-PIML-009],
+        [REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021, arXiv:1910.03193, Section 4.1.1].
 
     """
     count = _positive_int(n_functions, "n_functions")
@@ -2228,7 +2257,13 @@ class DeepONetFit:
 
 @_equation("EQ-SUR-PIML-008")
 @_source("REF-CHEN-CHEN-1995", where=None, relation="background")
-@_source("REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021", where=None, relation="background")
+@_source(
+    "REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021",
+    where="arXiv:1910.03193, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_deeponet(
     sensors: Sequence[float],
     branch_inputs: Sequence[Sequence[float]],
@@ -2277,7 +2312,8 @@ def fit_deeponet(
         [EQ-SUR-PIML-008].
 
     References:
-        [EQ-SUR-PIML-008], [REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021],
+        [EQ-SUR-PIML-008],
+        [REF-LU-JIN-PANG-ZHANG-KARNIADAKIS-2021, arXiv:1910.03193, Section 2],
         [REF-CHEN-CHEN-1995].
 
     """

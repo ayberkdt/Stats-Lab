@@ -142,7 +142,13 @@ class SingularValueDecomposition:
 
     @_equation("EQ-LINALG-SVD-002")
     @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.5", relation="background")
-    @_source("REF-PENROSE-1955", where=None, relation="background")
+    @_source(
+        "REF-PENROSE-1955",
+        where="Theorem 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.cambridge.org).",
+    )
     def pseudo_inverse(self, *, rcond: float | None = None) -> Matrix:
         """Return the truncated Moore-Penrose pseudo-inverse ``V S^+ U'``.
 
@@ -162,7 +168,7 @@ class SingularValueDecomposition:
             [EQ-LINALG-SVD-002].
 
         References:
-            [REF-GOLUB-VANLOAN-2013, Section 5.5], [REF-PENROSE-1955].
+            [REF-GOLUB-VANLOAN-2013, Section 5.5], [REF-PENROSE-1955, Theorem 1].
 
         """
         threshold = self._threshold(rcond)
@@ -513,7 +519,13 @@ def singular_value_decomposition(
         "rank."
     ),
 )
-@_source("REF-PENROSE-1955", where=None, relation="background")
+@_source(
+    "REF-PENROSE-1955",
+    where="Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.cambridge.org).",
+)
 def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
     """Return the Moore-Penrose pseudo-inverse with a relative cut-off.
 
@@ -535,7 +547,7 @@ def pseudo_inverse(matrix: Matrix, *, rcond: float | None = None) -> Matrix:
         [EQ-LINALG-SVD-002].
 
     References:
-        [REF-PENROSE-1955], [REF-GOLUB-VANLOAN-2013, Section 5.5].
+        [REF-PENROSE-1955, Theorem 1], [REF-GOLUB-VANLOAN-2013, Section 5.5].
 
     """
     return singular_value_decomposition(matrix).pseudo_inverse(rcond=rcond)

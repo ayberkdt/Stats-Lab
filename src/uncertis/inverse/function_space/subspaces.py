@@ -419,9 +419,19 @@ def _weights(weights: Sequence[float] | None, count: int) -> list[float]:
 @_equation("EQ-INV-LIS-001")
 @_equation("EQ-INV-LIS-002")
 @_source(
-    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014",
+    where="arXiv:1403.4680, Section 3.2, Problem 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-SPANTINI-ETAL-2015",
+    where="arXiv:1407.3463, Section 2, Theorem 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def likelihood_informed_subspace(
     jacobians: Sequence[object],
     *,
@@ -464,7 +474,7 @@ def likelihood_informed_subspace(
     References:
         [EQ-INV-LIS-001], [EQ-INV-LIS-002],
         [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014],
-        [REF-SPANTINI-ETAL-2015].
+        [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 2, Theorem 2.3].
 
     """
     operators = [require_operator(j, name="jacobian") for j in jacobians]
@@ -533,7 +543,11 @@ def likelihood_informed_subspace(
 @_equation("EQ-INV-LIS-001")
 @_equation("EQ-INV-LIS-002")
 @_source(
-    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014",
+    where="arXiv:1403.4680, Section 3.2, Problem 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def nonlinear_lis(
     jacobian: Callable[[Vector], object],
@@ -763,7 +777,11 @@ def _projected_moments(
 
 @_equation("EQ-INV-LIS-003")
 @_source(
-    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014",
+    where="arXiv:1403.4680, Section 3.1, Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def lis_linear_posterior(
     operator: object,
@@ -1368,7 +1386,13 @@ def resolution_kernel_surface(
 
 
 @_equation("EQ-INV-LIS-010")
-@_source("REF-LINDGREN-RUE-LINDSTROM-2011", where=None, relation="background")
+@_source(
+    "REF-LINDGREN-RUE-LINDSTROM-2011",
+    where="Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.pure.ed.ac.uk).",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 4.2.1, Eq. (4.14)",
@@ -1403,7 +1427,7 @@ def matern_covariance(
 
     References:
         [EQ-INV-LIS-010], [REF-RASMUSSEN-WILLIAMS-2006],
-        [REF-LINDGREN-RUE-LINDSTROM-2011].
+        [REF-LINDGREN-RUE-LINDSTROM-2011, Eq. (1)].
 
     """
     r = abs(require_finite_real(distance, name="distance"))
@@ -2157,7 +2181,13 @@ class ShiftedLegendreBasis(_IntervalBasis):
 
 @_equation("EQ-INV-LIS-010")
 @_equation("EQ-INV-LIS-012")
-@_source("REF-STUART-2010", where=None, relation="background")
+@_source(
+    "REF-STUART-2010",
+    where="Section 6, Eq. (6.9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (authors.library.caltech.edu).",
+)
 def cosine_spectral_prior(
     n: int, length: float, kappa: float, *, s: float = 1.0, amplitude: float = 1.0
 ) -> DiagonalCovariance:
@@ -2184,7 +2214,7 @@ def cosine_spectral_prior(
         ValueError: If a parameter is invalid.
 
     References:
-        [EQ-INV-LIS-012], [EQ-INV-LIS-010], [REF-STUART-2010].
+        [EQ-INV-LIS-012], [EQ-INV-LIS-010], [REF-STUART-2010, Section 6, Eq. (6.9)].
 
     """
     count = _positive_int(n, "n")

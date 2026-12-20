@@ -120,7 +120,13 @@ def _positive(values: Sequence[float], name: str) -> tuple[float, ...]:
     return out
 
 
-@_source("REF-JCGM-100-2008", where=None, relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 6.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _check_level(level: float) -> float:
     """Return a coverage level strictly inside ``(0, 1)``.
 
@@ -134,7 +140,7 @@ def _check_level(level: float) -> float:
         ValueError: If the level is outside ``(0, 1)``.
 
     References:
-        [REF-JCGM-100-2008]. No mathematical equation is evaluated.
+        [REF-JCGM-100-2008, Section 6.2.2]. No mathematical equation is evaluated.
 
     """
     p = require_finite_real(level, name="level")
@@ -2344,7 +2350,13 @@ class OriginLineFit:
 
 
 @_equation("EQ-MEAS-CAL-013")
-@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 9.3, Eq. (9.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 @_source(
     "REF-SATTERTHWAITE-1946",
     where=None,
@@ -2396,8 +2408,8 @@ def origin_line_fit(
             gives the magnitudes of ``x`` and ``repeat_sd``).
 
     References:
-        [EQ-MEAS-CAL-013], [REF-JCGM-GUM-5-2026], [REF-WELCH-1947],
-        [REF-SATTERTHWAITE-1946].
+        [EQ-MEAS-CAL-013], [REF-JCGM-GUM-5-2026, Section 9.3, Eq. (9.1)],
+        [REF-WELCH-1947], [REF-SATTERTHWAITE-1946].
 
     """
     xs, ys = _reals(x, "x"), _reals(mean_response, "mean_response")
@@ -2667,7 +2679,13 @@ def _below(log_density: Callable[[float], float], t: float, floor: float) -> boo
 
 
 @_equation("EQ-MEAS-CAL-014")
-@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 9.5.2.2, Eq. (9.10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def origin_line_posterior(
     x: Sequence[float],
     mean_response: Sequence[float],
@@ -2735,7 +2753,7 @@ def origin_line_posterior(
             the quadrature does not converge.
 
     References:
-        [EQ-MEAS-CAL-014], [REF-JCGM-GUM-5-2026].
+        [EQ-MEAS-CAL-014], [REF-JCGM-GUM-5-2026, Section 9.5.2.2, Eq. (9.10)].
 
     """
     xs, ys = _reals(x, "x"), _reals(mean_response, "mean_response")

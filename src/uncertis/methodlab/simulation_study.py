@@ -138,7 +138,13 @@ class StudyProtocol:
     seed: int
     primary_comparison: str
 
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="arXiv:1712.03198, Table 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def __post_init__(self) -> None:
         """Validate that every ADEMP item is stated.
 
@@ -147,7 +153,7 @@ class StudyProtocol:
                 duplicates, or the repetition count is below two.
 
         References:
-            [REF-MORRIS-WHITE-CROWTHER-2019]. No equation is
+            [REF-MORRIS-WHITE-CROWTHER-2019, arXiv:1712.03198, Table 1]. No equation is
             evaluated.
 
         """
@@ -581,7 +587,13 @@ class SimulationStudyResult:
             reference_record.failures,
         )
 
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where=None, relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="arXiv:1712.03198, Section 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source(
         "REF-UNCERTIS-REPORTING",
         where="docs/references.md#ref-uncertis-reporting",
@@ -595,8 +607,8 @@ class SimulationStudyResult:
             every cell shows ``estimate (Monte Carlo standard error)``.
 
         References:
-            [REF-MORRIS-WHITE-CROWTHER-2019], project reporting
-            policy [REF-UNCERTIS-REPORTING].
+            [REF-MORRIS-WHITE-CROWTHER-2019, arXiv:1712.03198, Section 5], project
+            reporting policy [REF-UNCERTIS-REPORTING].
 
         """
         protocol = self.protocol

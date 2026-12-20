@@ -477,7 +477,13 @@ def _bounds_pair(
 @_equation("EQ-INV-SPARSE-002")
 @_equation("EQ-INV-SPARSE-006")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
-@_source("REF-DAUBECHIES-DEFRISE-DEMOL-2004", where=None, relation="background")
+@_source(
+    "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
+    where="arXiv:math/0307152, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def l1_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -550,7 +556,8 @@ def l1_regularized_least_squares(
 
     References:
         [EQ-INV-SPARSE-001], [EQ-INV-SPARSE-002], [EQ-INV-SPARSE-006],
-        [REF-BECK-TEBOULLE-2009], [REF-DAUBECHIES-DEFRISE-DEMOL-2004].
+        [REF-BECK-TEBOULLE-2009],
+        [REF-DAUBECHIES-DEFRISE-DEMOL-2004, arXiv:math/0307152, Eq. (3)].
 
     """
     raw = require_operator(operator, name="operator")
@@ -843,7 +850,13 @@ def frobenius_norm_bound(
 
 
 @_equation("EQ-INV-SPARSE-008")
-@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source(
+    "REF-CHAMBOLLE-POCK-2011",
+    where="Section 6.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def _gradient_bound(gradient: LinearOperator) -> float | None:
     """Return a closed-form bound ``||D||_2 <= b`` for the known stencils.
 
@@ -857,7 +870,7 @@ def _gradient_bound(gradient: LinearOperator) -> float | None:
         The bound, or ``None`` for an unrecognised operator.
 
     References:
-        [EQ-INV-SPARSE-008], [REF-CHAMBOLLE-POCK-2011].
+        [EQ-INV-SPARSE-008], [REF-CHAMBOLLE-POCK-2011, Section 6.1].
 
     """
     if isinstance(gradient, FirstDifferenceOperator):
@@ -1071,7 +1084,13 @@ class _AdmmXUpdate:
 @_equation("EQ-INV-SPARSE-005")
 @_equation("EQ-INV-SPARSE-008")
 @_source("REF-BOYD-ETAL-2011", where=None, relation="background")
-@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source(
+    "REF-CHAMBOLLE-POCK-2011",
+    where="Eq. (72)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
 def total_variation_regularized_least_squares(
     operator: LinearOperator,
@@ -1160,7 +1179,7 @@ def total_variation_regularized_least_squares(
 
     References:
         [EQ-INV-SPARSE-003], [EQ-INV-SPARSE-004], [EQ-INV-SPARSE-005],
-        [EQ-INV-SPARSE-008], [REF-CHAMBOLLE-POCK-2011], [REF-BOYD-ETAL-2011],
+        [EQ-INV-SPARSE-008], [REF-CHAMBOLLE-POCK-2011, Eq. (72)], [REF-BOYD-ETAL-2011],
         [REF-RUDIN-OSHER-FATEMI-1992].
 
     """

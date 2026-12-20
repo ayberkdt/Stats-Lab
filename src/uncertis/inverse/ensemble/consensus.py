@@ -130,7 +130,13 @@ class ConsensusSamplingResult:
         return len(self.ensemble)
 
     @_equation("EQ-MC-MEAN-001")
-    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
+    @_source(
+        "REF-CARRILLO-ETAL-2022",
+        where="arXiv:2106.02519, Section 2, Eq. (2.2b)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def mean(self) -> Mapping[str, float]:
         """Return the final ensemble mean of ``theta`` keyed by name.
 
@@ -141,7 +147,7 @@ class ConsensusSamplingResult:
             [EQ-MC-MEAN-001].
 
         References:
-            [REF-CARRILLO-ETAL-2022].
+            [REF-CARRILLO-ETAL-2022, arXiv:2106.02519, Section 2, Eq. (2.2b)].
 
         """
         return MappingProxyType(
@@ -149,7 +155,13 @@ class ConsensusSamplingResult:
         )
 
     @_equation("EQ-INV-CBS-003")
-    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
+    @_source(
+        "REF-CARRILLO-ETAL-2022",
+        where="arXiv:2106.02519, Section 2, Eq. (2.2b)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``theta`` (divisor ``J - 1``).
 
@@ -164,13 +176,19 @@ class ConsensusSamplingResult:
             [EQ-INV-CBS-003].
 
         References:
-            [REF-CARRILLO-ETAL-2022].
+            [REF-CARRILLO-ETAL-2022, arXiv:2106.02519, Section 2, Eq. (2.2b)].
 
         """
         return _covariance(self.ensemble)
 
     @_equation("EQ-INV-CBS-003")
-    @_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
+    @_source(
+        "REF-CARRILLO-ETAL-2022",
+        where="arXiv:2106.02519, Section 2, Eq. (2.2b)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def standard_covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``u`` (divisor ``J - 1``).
 
@@ -181,7 +199,7 @@ class ConsensusSamplingResult:
             [EQ-INV-CBS-003].
 
         References:
-            [REF-CARRILLO-ETAL-2022].
+            [REF-CARRILLO-ETAL-2022, arXiv:2106.02519, Section 2, Eq. (2.2b)].
 
         """
         return _covariance(self.standard_ensemble)
@@ -246,7 +264,13 @@ class ConsensusSamplingResult:
 @_equation("EQ-INV-CBS-001")
 @_equation("EQ-INV-CBS-002")
 @_equation("EQ-INV-CBS-003")
-@_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-CARRILLO-ETAL-2022",
+    where="arXiv:2106.02519, Section 2.5, Eq. (2.26)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def consensus_based_sampling(
     problem: CalibrationProblem,
     *,
@@ -331,7 +355,7 @@ def consensus_based_sampling(
         [EQ-INV-CBS-001], [EQ-INV-CBS-002], [EQ-INV-CBS-003].
 
     References:
-        [REF-CARRILLO-ETAL-2022].
+        [REF-CARRILLO-ETAL-2022, arXiv:2106.02519, Section 2.5, Eq. (2.26)].
 
     """
     variances = _observation_variances(problem)
@@ -514,7 +538,13 @@ def _tempered_weights(
 
 @_equation("EQ-INV-CBS-001")
 @_equation("EQ-INV-CBS-002")
-@_source("REF-CARRILLO-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-CARRILLO-ETAL-2022",
+    where="arXiv:2106.02519, Section 2.5, Eq. (2.26)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _consensus_update(
     members: Sequence[Vector],
     weights: Vector,
@@ -533,7 +563,8 @@ def _consensus_update(
             carried by too few distinct members).
 
     References:
-        [EQ-INV-CBS-001], [EQ-INV-CBS-002], [REF-CARRILLO-ETAL-2022].
+        [EQ-INV-CBS-001], [EQ-INV-CBS-002],
+        [REF-CARRILLO-ETAL-2022, arXiv:2106.02519, Section 2.5, Eq. (2.26)].
 
     """
     dimension = len(members[0])

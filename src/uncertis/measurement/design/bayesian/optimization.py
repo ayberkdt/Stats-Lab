@@ -121,7 +121,13 @@ def _tail_fraction(t: float) -> float:
 
 
 @_equation("EQ-DES-BO-002")
-@_source("REF-AMENT-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-AMENT-ETAL-2023",
+    where="arXiv:2310.20708, Appendix A.1, Eq. (14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NIST-DLMF",
     where="Sections 7.8-7.9, Eq. (7.9.1)",
@@ -160,9 +166,9 @@ def log_improvement_function(z: float) -> float:
         [EQ-DES-BO-002].
 
     References:
-        [REF-AMENT-ETAL-2023] (the need for a stable ``log h`` and the
-        tail behaviour), [REF-NIST-DLMF, Section 7.9] (continued fraction
-        of the complementary error function).
+        [REF-AMENT-ETAL-2023, arXiv:2310.20708, Appendix A.1, Eq. (14)] (the need for a
+        stable ``log h`` and the tail behaviour), [REF-NIST-DLMF, Section 7.9]
+        (continued fraction of the complementary error function).
 
     """
     if math.isnan(z):
@@ -280,7 +286,13 @@ def expected_improvement(
 
 @_equation("EQ-DES-BO-001")
 @_equation("EQ-DES-BO-002")
-@_source("REF-AMENT-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-AMENT-ETAL-2023",
+    where="arXiv:2310.20708, Section 4.1, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
 def log_expected_improvement(
     mean: float,
@@ -308,7 +320,8 @@ def log_expected_improvement(
         [EQ-DES-BO-001], [EQ-DES-BO-002].
 
     References:
-        [REF-AMENT-ETAL-2023], [REF-JONES-SCHONLAU-WELCH-1998].
+        [REF-AMENT-ETAL-2023, arXiv:2310.20708, Section 4.1, Eq. (8)],
+        [REF-JONES-SCHONLAU-WELCH-1998].
 
     """
     mu, sd = _moments(mean, standard_deviation)
@@ -320,7 +333,13 @@ def log_expected_improvement(
 
 
 @_equation("EQ-DES-BO-003")
-@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
+@_source(
+    "REF-SRINIVAS-ETAL-2010",
+    where="arXiv:0912.3995, Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def confidence_bound(
     mean: float,
     standard_deviation: float,
@@ -351,7 +370,7 @@ def confidence_bound(
         [EQ-DES-BO-003].
 
     References:
-        [REF-SRINIVAS-ETAL-2010].
+        [REF-SRINIVAS-ETAL-2010, arXiv:0912.3995, Section 3, Eq. (6)].
 
     """
     mu, sd = _moments(mean, standard_deviation)
@@ -363,7 +382,13 @@ def confidence_bound(
 
 
 @_equation("EQ-DES-BO-003")
-@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
+@_source(
+    "REF-SRINIVAS-ETAL-2010",
+    where="arXiv:0912.3995, Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
     """Return the GP-UCB weight ``2 log(|D| t^2 pi^2 / (6 delta))``.
 
@@ -388,7 +413,7 @@ def gp_ucb_beta(iteration: int, candidates: int, delta: float = 0.1) -> float:
         [EQ-DES-BO-003].
 
     References:
-        [REF-SRINIVAS-ETAL-2010].
+        [REF-SRINIVAS-ETAL-2010, arXiv:0912.3995, Theorem 1].
 
     """
     if isinstance(iteration, bool) or not isinstance(iteration, int) or iteration < 1:
@@ -860,7 +885,13 @@ class BayesianOptimizationResult:
 @_source("REF-AMENT-ETAL-2023", where=None, relation="background")
 @_source("REF-GARDNER-ETAL-2014", where=None, relation="background")
 @_source("REF-JONES-SCHONLAU-WELCH-1998", where=None, relation="background")
-@_source("REF-SRINIVAS-ETAL-2010", where=None, relation="background")
+@_source(
+    "REF-SRINIVAS-ETAL-2010",
+    where="arXiv:0912.3995, Section 3, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def bayesian_optimization(
     objective: Callable[[Vector], float],
     bounds: Sequence[tuple[float, float]],
@@ -967,7 +998,8 @@ def bayesian_optimization(
 
     References:
         [REF-JONES-SCHONLAU-WELCH-1998], [REF-AMENT-ETAL-2023],
-        [REF-SRINIVAS-ETAL-2010], [REF-GARDNER-ETAL-2014].
+        [REF-SRINIVAS-ETAL-2010, arXiv:0912.3995, Section 3, Algorithm 1],
+        [REF-GARDNER-ETAL-2014].
 
     """
     box = []

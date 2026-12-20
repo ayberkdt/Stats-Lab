@@ -347,7 +347,13 @@ def _mean_error(values: Sequence[float]) -> tuple[float, float]:
         "separately."
     ),
 )
-@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-RAINFORTH-ETAL-2018",
+    where="Eq. (4b)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (proceedings.mlr.press).",
+)
 @_source("REF-RYAN-2003", where=None, relation="background")
 def nested_monte_carlo_eig(
     model: NonlinearExperimentModel,
@@ -385,7 +391,7 @@ def nested_monte_carlo_eig(
         [EQ-DES-NOED-001], [EQ-OED-EIG-001], [EQ-OED-NMC-001].
 
     References:
-        [REF-RYAN-2003], [REF-HUAN-MARZOUK-2013], [REF-RAINFORTH-ETAL-2018].
+        [REF-RYAN-2003], [REF-HUAN-MARZOUK-2013], [REF-RAINFORTH-ETAL-2018, Eq. (4b)].
 
     """
     points = _check_design(model, design)

@@ -125,18 +125,31 @@ class ActiveSubspaceResult:
         return dict(zip(self.input_names, self.activity_scores, strict=True))
 
     @_equation("EQ-SENS-ACTIVE-001")
-    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+    @_source(
+        "REF-CONSTANTINE-DOW-WANG-2014",
+        where="arXiv:1304.2070, Section 2, Eq. (2.4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def active_directions(self) -> Matrix:
         """Return the ``k`` leading eigenvectors ``w_1, ..., w_k`` as rows.
 
         References:
-            [EQ-SENS-ACTIVE-001], [REF-CONSTANTINE-DOW-WANG-2014].
+            [EQ-SENS-ACTIVE-001],
+            [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2, Eq. (2.4)].
 
         """
         return self.eigenvectors[: self.dimension]
 
     @_equation("EQ-SENS-ACTIVE-001")
-    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+    @_source(
+        "REF-CONSTANTINE-DOW-WANG-2014",
+        where="arXiv:1304.2070, Section 2, Lemma 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def explained_fraction(self) -> float:
         """Return ``sum_{j <= k} lambda_j / trace(C)``.
 
@@ -145,7 +158,8 @@ class ActiveSubspaceResult:
         zero matrix by convention is not used: a zero trace returns ``nan``).
 
         References:
-            [EQ-SENS-ACTIVE-001], [REF-CONSTANTINE-DOW-WANG-2014].
+            [EQ-SENS-ACTIVE-001],
+            [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2, Lemma 2.2].
 
         """
         trace = math.fsum(self.eigenvalues)
@@ -154,7 +168,13 @@ class ActiveSubspaceResult:
         return math.fsum(self.eigenvalues[: self.dimension]) / trace
 
     @_equation("EQ-SENS-ACTIVE-001")
-    @_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+    @_source(
+        "REF-CONSTANTINE-DOW-WANG-2014",
+        where="arXiv:1304.2070, Section 2, Eq. (2.7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def active_variables(self, point: Sequence[float]) -> Vector:
         """Return the active variables ``y = W_1' x`` of one point.
 
@@ -172,7 +192,7 @@ class ActiveSubspaceResult:
             [EQ-SENS-ACTIVE-001].
 
         References:
-            [REF-CONSTANTINE-DOW-WANG-2014].
+            [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2, Eq. (2.7)].
 
         """
         x = tuple(
@@ -217,14 +237,21 @@ class ActiveSubspaceResult:
 
 
 @_equation("EQ-SENS-ACTIVE-001")
-@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+@_source(
+    "REF-CONSTANTINE-DOW-WANG-2014",
+    where="arXiv:1304.2070, Section 2, Eq. (2.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _moment_matrix(
     outer: Sequence[Sequence[float]], rows: Sequence[int], size: int
 ) -> Matrix:
     """Return ``(1/M) sum_m g_m g_m'`` from stored upper-triangle products.
 
     References:
-        [EQ-SENS-ACTIVE-001], [REF-CONSTANTINE-DOW-WANG-2014].
+        [EQ-SENS-ACTIVE-001],
+        [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2, Eq. (2.3)].
 
     """
     count = len(rows)
@@ -295,7 +322,13 @@ def _subspace_distance(first: Matrix, second: Matrix) -> float:
 @_equation("EQ-SENS-ACTIVE-001")
 @_equation("EQ-SENS-ACTIVE-002")
 @_equation("EQ-SENS-ACTIVE-003")
-@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+@_source(
+    "REF-CONSTANTINE-DOW-WANG-2014",
+    where="arXiv:1304.2070, Section 2.2, Eq. (2.15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 @_source(
     "REF-GOLUB-VANLOAN-2013",
@@ -355,8 +388,8 @@ def active_subspace_from_gradients(
         [EQ-SENS-ACTIVE-001], [EQ-SENS-ACTIVE-002], [EQ-SENS-ACTIVE-003].
 
     References:
-        [REF-CONSTANTINE-DOW-WANG-2014], [REF-GOLUB-VANLOAN-2013, Section
-        2.5.3], [REF-EFRON-TIBSHIRANI-1993].
+        [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2.2, Eq. (2.15)],
+        [REF-GOLUB-VANLOAN-2013, Section 2.5.3], [REF-EFRON-TIBSHIRANI-1993].
 
     """
     rows = tuple(
@@ -467,7 +500,13 @@ def active_subspace_from_gradients(
 @_equation("EQ-SENS-ACTIVE-002")
 @_equation("EQ-SENS-ACTIVE-003")
 @_equation("EQ-SENS-ACTIVE-004")
-@_source("REF-CONSTANTINE-DOW-WANG-2014", where=None, relation="background")
+@_source(
+    "REF-CONSTANTINE-DOW-WANG-2014",
+    where="arXiv:1304.2070, Section 2.2, Eq. (2.15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Section 3.1, Table 3.4",
@@ -534,8 +573,8 @@ def active_subspace(
         [EQ-SENS-ACTIVE-004], [EQ-AD-DUAL-001], [EQ-OPT-FD-001].
 
     References:
-        [REF-CONSTANTINE-DOW-WANG-2014], [REF-GRIEWANK-WALTHER-2008, Chapter
-        3], [REF-LIU-DERKIUREGHIAN-1986].
+        [REF-CONSTANTINE-DOW-WANG-2014, arXiv:1304.2070, Section 2.2, Eq. (2.15)],
+        [REF-GRIEWANK-WALTHER-2008, Chapter 3], [REF-LIU-DERKIUREGHIAN-1986].
 
     """
     model.quantity(quantity)

@@ -211,7 +211,13 @@ def _dual_value_and_gradient(
         "global sensitivity quantity have separate attribution."
     ),
 )
-@_source("REF-LAMBONI-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-LAMBONI-ETAL-2013",
+    where="arXiv:1202.0943, Section 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-SOBOL-KUCHERENKO-2009", where=None, relation="background")
 def dgsm(
     model: ProbabilisticModel,
@@ -259,7 +265,8 @@ def dgsm(
         [EQ-OPT-FD-001].
 
     References:
-        [REF-SOBOL-KUCHERENKO-2009], [REF-LAMBONI-ETAL-2013],
+        [REF-SOBOL-KUCHERENKO-2009],
+        [REF-LAMBONI-ETAL-2013, arXiv:1202.0943, Section 2.2],
         [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """

@@ -359,7 +359,13 @@ def ensemble_kalman_update(
 @_equation("EQ-INV-TEKI-004")
 @_equation("EQ-INV-TEKI-005")
 @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
-@_source("REF-IGLESIAS-LAW-STUART-2013", where=None, relation="background")
+@_source(
+    "REF-IGLESIAS-LAW-STUART-2013",
+    where="arXiv:1209.2736, Eq. (34)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
 def tikhonov_ensemble_kalman_inversion(
     forward: Callable[[Vector], Sequence[float]],
@@ -437,8 +443,8 @@ def tikhonov_ensemble_kalman_inversion(
         [EQ-INV-TEKI-004], [EQ-INV-TEKI-005].
 
     References:
-        [REF-IGLESIAS-LAW-STUART-2013], [REF-SCHILLINGS-STUART-2017],
-        [REF-EMERICK-REYNOLDS-2013].
+        [REF-IGLESIAS-LAW-STUART-2013, arXiv:1209.2736, Eq. (34)],
+        [REF-SCHILLINGS-STUART-2017], [REF-EMERICK-REYNOLDS-2013].
 
     """
     if not callable(forward):

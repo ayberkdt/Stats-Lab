@@ -1306,7 +1306,13 @@ class PreregistrationCheck:
 
 
 @_equation("EQ-MEAS-OBS-005")
-@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+)
 def check_preregistration(
     report: CampaignReport, record: Preregistration | None
 ) -> PreregistrationCheck:
@@ -1336,8 +1342,8 @@ def check_preregistration(
             it declares (or cannot be evaluated).
 
     References:
-        [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical equation is
-        evaluated.
+        [REF-NIST-FIPS-180-4, Section 6.2], [EQ-MEAS-OBS-005]. No mathematical equation
+        is evaluated.
 
     """
     cited = report.preregistration_digest

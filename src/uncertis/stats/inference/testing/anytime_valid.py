@@ -134,7 +134,13 @@ def _coerce_e_values(values: Iterable[object], *, name: str) -> tuple[float, ...
 
 
 @_equation("EQ-INF-EVAL-002")
-@_source("REF-VOVK-WANG-2021", where=None, relation="background")
+@_source(
+    "REF-VOVK-WANG-2021",
+    where="arXiv:1912.06116, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
     """Convert a p-value into an e-value with an admissible calibrator.
 
@@ -170,7 +176,7 @@ def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
         [EQ-INF-EVAL-002].
 
     References:
-        [REF-VOVK-WANG-2021].
+        [REF-VOVK-WANG-2021, arXiv:1912.06116, Eq. (1)].
 
     """
     p = require_probability(p_value, name="p_value")
@@ -191,7 +197,13 @@ def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
 
 
 @_equation("EQ-INF-EVAL-001")
-@_source("REF-VOVK-WANG-2021", where=None, relation="background")
+@_source(
+    "REF-VOVK-WANG-2021",
+    where="arXiv:1912.06116, Proposition 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def e_to_p_value(e_value: float) -> float:
     """Convert an e-value into a p-value by Markov's inequality.
 
@@ -216,7 +228,7 @@ def e_to_p_value(e_value: float) -> float:
         [EQ-INF-EVAL-001].
 
     References:
-        [REF-VOVK-WANG-2021].
+        [REF-VOVK-WANG-2021, arXiv:1912.06116, Proposition 2.2].
 
     """
     value = _coerce_e_value(e_value, name="e_value")
@@ -228,7 +240,13 @@ def e_to_p_value(e_value: float) -> float:
 
 
 @_equation("EQ-INF-EVAL-003")
-@_source("REF-VOVK-WANG-2021", where=None, relation="background")
+@_source(
+    "REF-VOVK-WANG-2021",
+    where="arXiv:1912.06116, Proposition 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def merge_e_values(
     e_values: Iterable[object],
     *,
@@ -265,7 +283,7 @@ def merge_e_values(
         [EQ-INF-EVAL-003].
 
     References:
-        [REF-VOVK-WANG-2021].
+        [REF-VOVK-WANG-2021, arXiv:1912.06116, Proposition 3.1].
 
     """
     values = _coerce_e_values(e_values, name="e_values")
@@ -327,7 +345,13 @@ class EBenjaminiHochbergResult:
 
 
 @_equation("EQ-INF-EVAL-004")
-@_source("REF-WANG-RAMDAS-2022", where=None, relation="background")
+@_source(
+    "REF-WANG-RAMDAS-2022",
+    where="arXiv:2009.02824, Section 2, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def e_benjamini_hochberg(
     e_values: Iterable[object], *, alpha: float = 0.05
 ) -> EBenjaminiHochbergResult:
@@ -361,7 +385,7 @@ def e_benjamini_hochberg(
         [EQ-INF-EVAL-004].
 
     References:
-        [REF-WANG-RAMDAS-2022].
+        [REF-WANG-RAMDAS-2022, arXiv:2009.02824, Section 2, Eq. (1)].
 
     """
     values = _coerce_e_values(e_values, name="e_values")
@@ -418,7 +442,13 @@ def _unit_sample(
 
 
 @_equation("EQ-INF-CS-003")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _check_truncation(truncation: object) -> float:
     """Validate the truncation constant ``c`` of the bets.
 
@@ -434,7 +464,7 @@ def _check_truncation(truncation: object) -> float:
         ValueError: If it is outside ``(0, 1)``.
 
     References:
-        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Eq. (15)].
 
     """
     return check_level(truncation, name="truncation")
@@ -478,7 +508,13 @@ def _check_bet_rule(bet: object, fixed_bet: float | None) -> tuple[BetRule, floa
 
 
 @_equation("EQ-INF-CS-003")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section 3, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _predictable_moments(
     sample: Sequence[float],
 ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -497,7 +533,8 @@ def _predictable_moments(
         ``(means, variances)``, each of the length of ``sample``.
 
     References:
-        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-003],
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section 3, Eq. (15)].
 
     """
     means: list[float] = []
@@ -513,7 +550,13 @@ def _predictable_moments(
 
 
 @_equation("EQ-INF-CS-003")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section 3, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _bet_sizes(
     rule: BetRule, fixed: float, variances: Sequence[float], tail_level: float
 ) -> tuple[float, ...]:
@@ -534,7 +577,8 @@ def _bet_sizes(
         mean.
 
     References:
-        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-003],
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section 3, Eq. (15)].
 
     """
     if rule == "fixed":
@@ -547,7 +591,13 @@ def _bet_sizes(
 
 
 @_equation("EQ-INF-CS-001")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section 4.4, Eq. (25)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _caps(mean: float, truncation: float) -> tuple[float, float]:
     """Return the largest allowed bets on values above and below ``mean``.
 
@@ -560,7 +610,8 @@ def _caps(mean: float, truncation: float) -> tuple[float, float]:
         (the corresponding factor is then at least one for every bet).
 
     References:
-        [EQ-INF-CS-001], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-001],
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section 4.4, Eq. (25)].
 
     """
     up = truncation / mean if mean > 0.0 else math.inf
@@ -569,7 +620,13 @@ def _caps(mean: float, truncation: float) -> tuple[float, float]:
 
 
 @_equation("EQ-INF-CS-003")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section B.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _agrapa_bet(
     mean: float, running_mean: float, running_variance: float, up: float, down: float
 ) -> float:
@@ -586,7 +643,7 @@ def _agrapa_bet(
         ``(mu - m) / (s2 + (mu - m)^2)`` clipped to ``[-down, up]``.
 
     References:
-        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-003], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section B.3].
 
     """
     gap = running_mean - mean
@@ -643,7 +700,13 @@ class BettingTestResult:
 
     @property
     @_equation("EQ-INF-CS-001")
-    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+    @_source(
+        "REF-WAUDBY-SMITH-RAMDAS-2024",
+        where="arXiv:2010.09686, Eq. (23)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def capital(self) -> tuple[float, ...]:
         """Return the capital path ``K_1, ..., K_n``.
 
@@ -651,7 +714,7 @@ class BettingTestResult:
             ``exp(log_capital)`` entry by entry, infinite on overflow.
 
         References:
-            [EQ-INF-CS-001], [REF-WAUDBY-SMITH-RAMDAS-2024].
+            [EQ-INF-CS-001], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Eq. (23)].
 
         """
         return tuple(_exp(value) for value in self.log_capital)
@@ -938,7 +1001,13 @@ class ConfidenceSequence:
     first_empty_time: int | None
 
     @_equation("EQ-INF-CS-002")
-    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+    @_source(
+        "REF-WAUDBY-SMITH-RAMDAS-2024",
+        where="arXiv:2010.09686, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(self, time: int) -> tuple[float, float]:
         """Return the interval after ``time`` observations.
 
@@ -953,7 +1022,7 @@ class ConfidenceSequence:
             ValueError: If ``time`` is not a valid one-based index.
 
         References:
-            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024].
+            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Eq. (4)].
 
         """
         if isinstance(time, bool) or not isinstance(time, int):
@@ -964,7 +1033,13 @@ class ConfidenceSequence:
 
     @property
     @_equation("EQ-INF-CS-002")
-    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+    @_source(
+        "REF-WAUDBY-SMITH-RAMDAS-2024",
+        where="arXiv:2010.09686, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def final(self) -> tuple[float, float]:
         """Return the interval after the last observation.
 
@@ -972,14 +1047,20 @@ class ConfidenceSequence:
             ``(lower, upper)`` at the final time.
 
         References:
-            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024].
+            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Eq. (4)].
 
         """
         return self.lower[-1], self.upper[-1]
 
     @property
     @_equation("EQ-INF-CS-002")
-    @_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+    @_source(
+        "REF-WAUDBY-SMITH-RAMDAS-2024",
+        where="arXiv:2010.09686, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def width(self) -> tuple[float, ...]:
         """Return the width of the interval after each observation.
 
@@ -987,7 +1068,7 @@ class ConfidenceSequence:
             ``upper - lower`` entry by entry (NaN when the set is empty).
 
         References:
-            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024].
+            [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Eq. (4)].
 
         """
         return tuple(b - a for a, b in zip(self.lower, self.upper, strict=True))
@@ -1164,7 +1245,13 @@ def betting_confidence_sequence(
 
 
 @_equation("EQ-INF-CS-002")
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section 4.4, Eq. (24)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _hedged_sequence(
     sample: Sequence[float],
     grid: Sequence[float],
@@ -1192,7 +1279,8 @@ def _hedged_sequence(
         none); ``j > k`` marks an empty set.
 
     References:
-        [EQ-INF-CS-002], [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [EQ-INF-CS-002],
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section 4.4, Eq. (24)].
 
     """
     count = len(grid)
@@ -1328,7 +1416,13 @@ class SplitLikelihoodRatioResult:
 
 
 @_equation("EQ-INF-EVAL-005")
-@_source("REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020", where=None, relation="background")
+@_source(
+    "REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020",
+    where="arXiv:1912.11436, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _log_split_ratio(
     estimation: Sequence[ObservationT],
     inference: Sequence[ObservationT],
@@ -1354,7 +1448,8 @@ def _log_split_ratio(
             maximizer has zero likelihood.
 
     References:
-        [EQ-INF-EVAL-005], [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020].
+        [EQ-INF-EVAL-005],
+        [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020, arXiv:1912.11436, Eq. (3)].
 
     """
     alternative_value = float(log_likelihood(fit_alternative(estimation), inference))
@@ -1367,7 +1462,13 @@ def _log_split_ratio(
 
 
 @_equation("EQ-INF-EVAL-005")
-@_source("REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020", where=None, relation="background")
+@_source(
+    "REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020",
+    where="arXiv:1912.11436, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def split_likelihood_ratio_test(
     data: Sequence[ObservationT],
     log_likelihood: Callable[[ParameterT, Sequence[ObservationT]], float],
@@ -1440,7 +1541,7 @@ def split_likelihood_ratio_test(
         [EQ-INF-EVAL-005].
 
     References:
-        [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020].
+        [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020, arXiv:1912.11436, Eq. (9)].
 
     """
     items = list(data)

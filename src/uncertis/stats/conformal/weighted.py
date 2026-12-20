@@ -144,8 +144,20 @@ def _sorted_pairs(
 
 
 @_equation("EQ-CONF-006")
-@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
-@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2023",
+    where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-TIBSHIRANI-ETAL-2019",
+    where="arXiv:1904.06019, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def weighted_conformal_quantile(
     scores: Iterable[float],
     weights: Iterable[float],
@@ -180,7 +192,7 @@ def weighted_conformal_quantile(
         [EQ-CONF-006].
 
     References:
-        [REF-TIBSHIRANI-ETAL-2019], [REF-BARBER-ETAL-2023].
+        [REF-TIBSHIRANI-ETAL-2019, arXiv:1904.06019, Eq. (8)], [REF-BARBER-ETAL-2023].
 
     """
     level = _alpha_fraction(alpha)
@@ -190,7 +202,13 @@ def weighted_conformal_quantile(
 
 
 @_equation("EQ-CONF-007")
-@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2023",
+    where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def nonexchangeable_conformal_quantile(
     scores: Iterable[float], weights: Iterable[float], alpha: float
 ) -> float:
@@ -220,7 +238,7 @@ def nonexchangeable_conformal_quantile(
         [EQ-CONF-007].
 
     References:
-        [REF-BARBER-ETAL-2023].
+        [REF-BARBER-ETAL-2023, arXiv:2202.13415, Section 3.1, Eq. (11)].
 
     """
     level = _alpha_fraction(alpha)
@@ -229,7 +247,13 @@ def nonexchangeable_conformal_quantile(
 
 
 @_equation("EQ-CONF-007")
-@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2023",
+    where="arXiv:2202.13415, Theorem 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def nonexchangeable_coverage_gap(
     weights: Iterable[float], total_variation_bounds: Iterable[float]
 ) -> float:
@@ -259,7 +283,7 @@ def nonexchangeable_coverage_gap(
         [EQ-CONF-007].
 
     References:
-        [REF-BARBER-ETAL-2023].
+        [REF-BARBER-ETAL-2023, arXiv:2202.13415, Theorem 2].
 
     """
     masses = tuple(require_probability(w, name="weight") for w in weights)
@@ -349,8 +373,20 @@ class WeightedConformalRegressor:
         return 0.0 if squares == 0.0 else math.fsum(self.weights) ** 2 / squares
 
     @_equation("EQ-CONF-006")
-    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
-    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2023",
+        where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-TIBSHIRANI-ETAL-2019",
+        where="arXiv:1904.06019, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def quantile(self, test_weight: float) -> float:
         """Return the weighted conformal quantile for one test-point weight.
 
@@ -367,7 +403,8 @@ class WeightedConformalRegressor:
             [EQ-CONF-006].
 
         References:
-            [REF-TIBSHIRANI-ETAL-2019], [REF-BARBER-ETAL-2023].
+            [REF-TIBSHIRANI-ETAL-2019, arXiv:1904.06019, Eq. (8)],
+            [REF-BARBER-ETAL-2023].
 
         """
         mass = require_non_negative_finite_real(test_weight, name="test_weight")
@@ -377,8 +414,20 @@ class WeightedConformalRegressor:
 
     @_equation("EQ-CONF-006")
     @_equation("EQ-CONF-007")
-    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
-    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2023",
+        where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-TIBSHIRANI-ETAL-2019",
+        where="arXiv:1904.06019, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(
         self, x: Sequence[float], *, weight: float | None = None
     ) -> PredictionInterval:
@@ -400,7 +449,8 @@ class WeightedConformalRegressor:
             [EQ-CONF-006], [EQ-CONF-007].
 
         References:
-            [REF-TIBSHIRANI-ETAL-2019], [REF-BARBER-ETAL-2023].
+            [REF-TIBSHIRANI-ETAL-2019, arXiv:1904.06019, Eq. (8)],
+            [REF-BARBER-ETAL-2023].
 
         """
         point = as_vector(x, name="x")
@@ -424,8 +474,20 @@ class WeightedConformalRegressor:
 
     @_equation("EQ-CONF-006")
     @_equation("EQ-CONF-007")
-    @_source("REF-BARBER-ETAL-2023", where=None, relation="background")
-    @_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2023",
+        where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-TIBSHIRANI-ETAL-2019",
+        where="arXiv:1904.06019, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def intervals(
         self,
         xs: Sequence[Sequence[float]],
@@ -448,7 +510,8 @@ class WeightedConformalRegressor:
             [EQ-CONF-006], [EQ-CONF-007].
 
         References:
-            [REF-TIBSHIRANI-ETAL-2019], [REF-BARBER-ETAL-2023].
+            [REF-TIBSHIRANI-ETAL-2019, arXiv:1904.06019, Eq. (8)],
+            [REF-BARBER-ETAL-2023].
 
         """
         if weights is None:
@@ -507,7 +570,13 @@ def _build(
 
 
 @_equation("EQ-CONF-006")
-@_source("REF-TIBSHIRANI-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-TIBSHIRANI-ETAL-2019",
+    where="arXiv:1904.06019, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def weighted_split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -550,7 +619,7 @@ def weighted_split_conformal_regression(
         [EQ-CONF-006].
 
     References:
-        [REF-TIBSHIRANI-ETAL-2019].
+        [REF-TIBSHIRANI-ETAL-2019, arXiv:1904.06019, Eq. (8)].
 
     """
     if callable(weight):
@@ -574,7 +643,13 @@ def weighted_split_conformal_regression(
 
 
 @_equation("EQ-CONF-007")
-@_source("REF-BARBER-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2023",
+    where="arXiv:2202.13415, Section 3.1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def nonexchangeable_split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -614,7 +689,7 @@ def nonexchangeable_split_conformal_regression(
         [EQ-CONF-007].
 
     References:
-        [REF-BARBER-ETAL-2023].
+        [REF-BARBER-ETAL-2023, arXiv:2202.13415, Section 3.1, Eq. (11)].
 
     """
     return _build(

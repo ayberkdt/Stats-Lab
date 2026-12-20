@@ -550,7 +550,13 @@ def _recompute_scores(
 @_equation("EQ-DES-GSEL-001")
 @_equation("EQ-DES-LIN-004")
 @_equation("EQ-INV-LG-010")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.8, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 def greedy_goal_sensor_design(
     operator: object,
@@ -620,7 +626,8 @@ def greedy_goal_sensor_design(
         [EQ-DES-GSEL-001], [EQ-INV-LG-010], [EQ-DES-LIN-004].
 
     References:
-        [REF-ALEXANDERIAN-2021], [REF-HESTENES-STIEFEL-1952].
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.8, Algorithm 2],
+        [REF-HESTENES-STIEFEL-1952].
 
     """
     forward0 = require_operator(operator, name="operator")

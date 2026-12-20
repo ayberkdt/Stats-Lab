@@ -630,7 +630,13 @@ class AristoffBangerthForward:
 
     _cache: tuple[Vector, list[list[float]], list[float]] | None
 
-    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_source(
+        "REF-ARISTOFF-BANGERTH-2023",
+        where="arXiv:2102.07263, Section 2.2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_equation("EQ-INV-ABBENCH-002")
     def __init__(self, fine_cells_per_cell: int = PAPER_FINE_CELLS_PER_CELL) -> None:
         """Build the mesh topology and the observation operator.
@@ -643,7 +649,8 @@ class AristoffBangerthForward:
             ValueError: If ``fine_cells_per_cell < 1``.
 
         References:
-            [REF-ARISTOFF-BANGERTH-2023], [EQ-INV-ABBENCH-002].
+            [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Section 2.2.1],
+            [EQ-INV-ABBENCH-002].
 
         """
         if isinstance(fine_cells_per_cell, bool) or not isinstance(
@@ -842,7 +849,13 @@ class AristoffBangerthForward:
         return out
 
     @_equation("EQ-INV-ABBENCH-002")
-    @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+    @_source(
+        "REF-ARISTOFF-BANGERTH-2023",
+        where="arXiv:2102.07263, Section 2.2.1, Eq. (2.4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-ELMAN-SILVESTER-WATHEN-2014", where=None, relation="background")
     def value(self, theta: Sequence[float]) -> Vector:
         """Return the predicted measurements ``z(theta)``.
@@ -863,7 +876,8 @@ class AristoffBangerthForward:
             [EQ-INV-ABBENCH-002].
 
         References:
-            [REF-ARISTOFF-BANGERTH-2023], [REF-ELMAN-SILVESTER-WATHEN-2014].
+            [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Section 2.2.1, Eq. (2.4)],
+            [REF-ELMAN-SILVESTER-WATHEN-2014].
 
         """
         point = _as_theta(theta)
@@ -1017,7 +1031,13 @@ def _default_forward() -> AristoffBangerthForward:
 
 
 @_equation("EQ-INV-ABBENCH-003")
-@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source(
+    "REF-ARISTOFF-BANGERTH-2023",
+    where="arXiv:2102.07263, Eq. (2.6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def log_prior(theta: Sequence[float]) -> float:
     """Return the non-normalized log prior of paper Eq. (2.6).
 
@@ -1039,7 +1059,7 @@ def log_prior(theta: Sequence[float]) -> float:
         [EQ-INV-ABBENCH-003].
 
     References:
-        [REF-ARISTOFF-BANGERTH-2023].
+        [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Eq. (2.6)].
 
     """
     point = _as_theta(theta)
@@ -1047,7 +1067,13 @@ def log_prior(theta: Sequence[float]) -> float:
 
 
 @_equation("EQ-INV-ABBENCH-003")
-@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source(
+    "REF-ARISTOFF-BANGERTH-2023",
+    where="arXiv:2102.07263, Section 2.2.2, Eq. (2.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def log_likelihood(
     theta: Sequence[float],
     *,
@@ -1074,7 +1100,7 @@ def log_likelihood(
         [EQ-INV-ABBENCH-003].
 
     References:
-        [REF-ARISTOFF-BANGERTH-2023].
+        [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Section 2.2.2, Eq. (2.5)].
 
     """
     model = _default_forward() if forward is None else forward
@@ -1087,7 +1113,13 @@ def log_likelihood(
 
 
 @_equation("EQ-INV-ABBENCH-004")
-@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source(
+    "REF-ARISTOFF-BANGERTH-2023",
+    where="arXiv:2102.07263, Eq. (2.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def log_posterior(
     theta: Sequence[float],
     *,
@@ -1113,7 +1145,7 @@ def log_posterior(
         [EQ-INV-ABBENCH-004].
 
     References:
-        [REF-ARISTOFF-BANGERTH-2023].
+        [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Eq. (2.1)].
 
     """
     return log_likelihood(theta, data=data, forward=forward) + log_prior(theta)
@@ -1205,7 +1237,13 @@ def theta_from_standard_normal(u: Sequence[float]) -> Vector:
 
 @_equation("EQ-INV-ABBENCH-003")
 @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
-@_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+@_source(
+    "REF-COTTER-ROBERTS-STUART-WHITE-2013",
+    where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def standardized_log_likelihood(
     u: Sequence[float],
     *,
@@ -1235,7 +1273,8 @@ def standardized_log_likelihood(
         [EQ-INV-ABBENCH-003].
 
     References:
-        [REF-ARISTOFF-BANGERTH-2023], [REF-COTTER-ROBERTS-STUART-WHITE-2013].
+        [REF-ARISTOFF-BANGERTH-2023],
+        [REF-COTTER-ROBERTS-STUART-WHITE-2013, arXiv:1202.0709, Section 4.2, Eq. (4.7)].
 
     """
     vector = _as_real_vector(u, PARAMETER_DIMENSION, "u")
@@ -1272,7 +1311,13 @@ class BenchmarkChain:
 
 
 @_equation("EQ-INV-ABBENCH-004")
-@_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_source(
+    "REF-ARISTOFF-BANGERTH-2023",
+    where="arXiv:2102.07263, Appendix A.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HASTINGS-1970", where=None, relation="background")
 @_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 def metropolis_hastings(
@@ -1313,8 +1358,8 @@ def metropolis_hastings(
         [EQ-INV-ABBENCH-004].
 
     References:
-        [REF-ARISTOFF-BANGERTH-2023], [REF-METROPOLIS-ETAL-1953],
-        [REF-HASTINGS-1970].
+        [REF-ARISTOFF-BANGERTH-2023, arXiv:2102.07263, Appendix A.2],
+        [REF-METROPOLIS-ETAL-1953], [REF-HASTINGS-1970].
 
     """
     for name, count in (("steps", steps), ("thin", thin)):

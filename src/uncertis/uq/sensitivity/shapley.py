@@ -117,7 +117,13 @@ def exact_shapley_values(
 
 @_equation("EQ-SENS-SHAPLEY-001")
 @_equation("EQ-SENS-SHAPLEY-004")
-@_source("REF-IOOSS-PRIEUR-2019", where=None, relation="background")
+@_source(
+    "REF-IOOSS-PRIEUR-2019",
+    where="arXiv:1707.01334, Section 3.1, Eq. (13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-OWEN-2014", where=None, relation="background")
 def linear_gaussian_shapley(
     coefficients: Sequence[float], covariance: Sequence[Sequence[float]]
@@ -145,7 +151,8 @@ def linear_gaussian_shapley(
         [EQ-SENS-SHAPLEY-001], [EQ-SENS-SHAPLEY-004].
 
     References:
-        [REF-OWEN-2014], [REF-IOOSS-PRIEUR-2019].
+        [REF-OWEN-2014],
+        [REF-IOOSS-PRIEUR-2019, arXiv:1707.01334, Section 3.1, Eq. (13)].
 
     """
     b = as_vector(coefficients, name="coefficients")
@@ -326,7 +333,13 @@ class _ConditionalSampler:
         " Shapley value or conditional-variance allocation."
     ),
 )
-@_source("REF-IOOSS-PRIEUR-2019", where=None, relation="background")
+@_source(
+    "REF-IOOSS-PRIEUR-2019",
+    where="arXiv:1707.01334, Section 2, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-OWEN-2014", where=None, relation="background")
 @_source("REF-SONG-NELSON-STAUM-2016", where=None, relation="background")
 def shapley_effects(
@@ -383,7 +396,8 @@ def shapley_effects(
         [EQ-SENS-SHAPLEY-005].
 
     References:
-        [REF-SONG-NELSON-STAUM-2016], [REF-OWEN-2014], [REF-IOOSS-PRIEUR-2019],
+        [REF-SONG-NELSON-STAUM-2016], [REF-OWEN-2014],
+        [REF-IOOSS-PRIEUR-2019, arXiv:1707.01334, Section 2, Eq. (11)],
         [REF-CASELLA-BERGER-2002, Section 5.5.4].
 
     """

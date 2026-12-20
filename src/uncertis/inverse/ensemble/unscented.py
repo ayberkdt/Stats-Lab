@@ -186,7 +186,13 @@ class UnscentedInversionResult:
 @_equation("EQ-INV-UKI-001")
 @_equation("EQ-INV-UKI-002")
 @_equation("EQ-INV-UKI-003")
-@_source("REF-HUANG-SCHNEIDER-STUART-2022", where=None, relation="background")
+@_source(
+    "REF-HUANG-SCHNEIDER-STUART-2022",
+    where="arXiv:2102.01580, Eq. (19)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
 def unscented_kalman_inversion(
     problem: CalibrationProblem,
@@ -253,7 +259,8 @@ def unscented_kalman_inversion(
         [EQ-INV-UKI-001], [EQ-INV-UKI-002], [EQ-INV-UKI-003].
 
     References:
-        [REF-HUANG-SCHNEIDER-STUART-2022], [REF-JULIER-UHLMANN-2004].
+        [REF-HUANG-SCHNEIDER-STUART-2022, arXiv:2102.01580, Eq. (19)],
+        [REF-JULIER-UHLMANN-2004].
 
     """
     variances = _observation_variances(problem)

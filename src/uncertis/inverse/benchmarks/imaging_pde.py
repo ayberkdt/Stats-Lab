@@ -367,7 +367,13 @@ def _block_average(
 
 
 @_equation("EQ-INV-BENCH2-001")
-@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-GAZZOLA-HANSEN-NAGY-2019",
+    where="arXiv:1712.05602, Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-HANSEN-2008",
     where="Chapter 4, entry blur",
@@ -415,7 +421,8 @@ def image_deblur_benchmark(
             ``relative_noise``.
 
     References:
-        [EQ-INV-BENCH2-001], [REF-GAZZOLA-HANSEN-NAGY-2019],
+        [EQ-INV-BENCH2-001],
+        [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 3.1],
         [REF-HANSEN-2008].
 
     """
@@ -536,7 +543,13 @@ def ray_pixel_intersections(
 
 
 @_equation("EQ-INV-BENCH2-002")
-@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-GAZZOLA-HANSEN-NAGY-2019",
+    where="arXiv:1712.05602, Section 3.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def parallel_beam_rays(
     size: int,
     angles: int | Sequence[float],
@@ -567,7 +580,8 @@ def parallel_beam_rays(
         ValueError: On out-of-range arguments.
 
     References:
-        [EQ-INV-BENCH2-002], [REF-GAZZOLA-HANSEN-NAGY-2019].
+        [EQ-INV-BENCH2-002],
+        [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 3.5].
 
     """
     n = _positive_int(size, "size", 2)
@@ -742,7 +756,13 @@ def _analytic_line_integral(size: int, angle: float, offset: float) -> float:
 
 @_equation("EQ-INV-BENCH2-002")
 @_equation("EQ-INV-BENCH2-003")
-@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-GAZZOLA-HANSEN-NAGY-2019",
+    where="arXiv:1712.05602, Section 3.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-HANSEN-2008",
     where=None,
@@ -798,7 +818,8 @@ def masked_tomography_benchmark(
 
     References:
         [EQ-INV-BENCH2-002], [EQ-INV-BENCH2-003],
-        [REF-GAZZOLA-HANSEN-NAGY-2019], [REF-HANSEN-2008].
+        [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 3.5],
+        [REF-HANSEN-2008].
 
     """
     n = _positive_int(size, "size", 4)
@@ -1117,7 +1138,13 @@ def _elliptic_source(s: float) -> float:
 
 @_equation("EQ-INV-BENCH2-006")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
-@_source("REF-STUART-2010", where=None, relation="background")
+@_source(
+    "REF-STUART-2010",
+    where="Section 3.3, Eq. (3.5a)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (authors.library.caltech.edu).",
+)
 def elliptic_benchmark(
     cells: int = 16,
     sensors: int | Sequence[float] = 8,
@@ -1156,7 +1183,7 @@ def elliptic_benchmark(
 
     References:
         [EQ-INV-BENCH2-006], [REF-KAIPIO-SOMERSALO-2007],
-        [REF-STUART-2010].
+        [REF-STUART-2010, Section 3.3, Eq. (3.5a)].
 
     """
     n = _positive_int(cells, "cells", 4)

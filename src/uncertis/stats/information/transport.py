@@ -818,7 +818,13 @@ def _logsumexp(values: Sequence[float]) -> float:
 
 
 @_equation("EQ-OT-SINK-001")
-@_source("REF-CUTURI-2013", where=None, relation="background")
+@_source(
+    "REF-CUTURI-2013",
+    where="arXiv:1306.0895, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-PEYRE-CUTURI-2019",
     where="Sections 4.2 and 4.4, Eqs. (4.15), (4.43)-(4.44), arXiv v4",
@@ -875,7 +881,8 @@ def sinkhorn(
         [EQ-OT-SINK-001].
 
     References:
-        [REF-CUTURI-2013], [REF-PEYRE-CUTURI-2019, Sections 4.2 and 4.4].
+        [REF-CUTURI-2013, arXiv:1306.0895, Algorithm 1],
+        [REF-PEYRE-CUTURI-2019, Sections 4.2 and 4.4].
 
     """
     a, b, matrix = _problem(source_weights, target_weights, cost)

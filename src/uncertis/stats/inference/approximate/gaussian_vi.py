@@ -112,7 +112,13 @@ class VariationalResult:
 
     @property
     @_equation("EQ-VI-ADVI-001")
-    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-KUCUKELBIR-ETAL-2017",
+        where="arXiv:1603.00788, Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def covariance(self) -> Matrix:
         """Return the variational covariance ``L L'``.
 
@@ -120,7 +126,7 @@ class VariationalResult:
             [EQ-VI-ADVI-001].
 
         References:
-            [REF-KUCUKELBIR-ETAL-2017].
+            [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.4].
 
         """
         lower = self.cholesky_factor
@@ -154,7 +160,13 @@ class VariationalResult:
 
     @_equation("EQ-DIST-MVN-001")
     @_equation("EQ-VI-ADVI-001")
-    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-KUCUKELBIR-ETAL-2017",
+        where="arXiv:1603.00788, Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the normalized log-density of the fitted Gaussian ``q``.
 
@@ -171,7 +183,7 @@ class VariationalResult:
             [EQ-VI-ADVI-001], [EQ-DIST-MVN-001].
 
         References:
-            [REF-KUCUKELBIR-ETAL-2017].
+            [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.4].
 
         """
         point = as_vector(x, name="x")
@@ -188,7 +200,13 @@ class VariationalResult:
         ) - log_det
 
     @_equation("EQ-VI-REPARAM-001")
-    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-KUCUKELBIR-ETAL-2017",
+        where="arXiv:1603.00788, Section 2.5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self, size: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -205,7 +223,7 @@ class VariationalResult:
             [EQ-VI-REPARAM-001].
 
         References:
-            [REF-KUCUKELBIR-ETAL-2017].
+            [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.5].
 
         """
         count = require_non_negative_integer(size, name="size")
@@ -255,12 +273,18 @@ class VariationalResult:
 
 
 @_equation("EQ-VI-REPARAM-001")
-@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-KUCUKELBIR-ETAL-2017",
+    where="arXiv:1603.00788, Section 2.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _transform(mean: Vector, lower: Matrix, eta: Vector) -> Vector:
     """Return ``mu + L eta`` for lower-triangular ``L``.
 
     References:
-        [EQ-VI-REPARAM-001], [REF-KUCUKELBIR-ETAL-2017].
+        [EQ-VI-REPARAM-001], [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.5].
 
     """
     return tuple(
@@ -368,7 +392,13 @@ def _entropy(lower: Matrix) -> float:
     ),
 )
 @_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
-@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-KUCUKELBIR-ETAL-2017",
+    where="arXiv:1603.00788, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
 def advi(
     log_density: LogDensity,
@@ -453,9 +483,9 @@ def advi(
         [EQ-OPT-ADAM-001], [EQ-AD-DUAL-001].
 
     References:
-        [REF-KUCUKELBIR-ETAL-2017], [REF-BLEI-KUCUKELBIR-MCAULIFFE-2017],
-        [REF-KINGMA-BA-2015], [REF-POLYAK-JUDITSKY-1992],
-        [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Algorithm 1],
+        [REF-BLEI-KUCUKELBIR-MCAULIFFE-2017], [REF-KINGMA-BA-2015],
+        [REF-POLYAK-JUDITSKY-1992], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
     if not callable(log_density):

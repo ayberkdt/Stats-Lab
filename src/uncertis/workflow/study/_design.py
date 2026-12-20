@@ -37,7 +37,13 @@ class _DesignStages(_StudyBase):
     @_equation("EQ-OED-GREEDY-001")
     @_equation("EQ-OED-LAP-001")
     @_source("REF-CHALONER-VERDINELLI-1995", where=None, relation="background")
-    @_source("REF-HUAN-MARZOUK-2013", where=None, relation="background")
+    @_source(
+        "REF-HUAN-MARZOUK-2013",
+        where="arXiv:1108.4146, Eq. (6)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def design(
         self,
         candidates: Sequence[Condition],
@@ -92,7 +98,8 @@ class _DesignStages(_StudyBase):
             [EQ-OED-EIG-001], [EQ-OED-GREEDY-001], [EQ-OED-LAP-001].
 
         References:
-            [REF-CHALONER-VERDINELLI-1995], [REF-HUAN-MARZOUK-2013].
+            [REF-CHALONER-VERDINELLI-1995],
+            [REF-HUAN-MARZOUK-2013, arXiv:1108.4146, Eq. (6)].
 
         """
         plain = self._problem if self._active == "plain" else None

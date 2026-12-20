@@ -307,7 +307,13 @@ class RawFile:
     size: int
     sha256: str
 
-    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+    )
     def __post_init__(self) -> None:
         """Validate the path, size and digest text.
 
@@ -316,7 +322,7 @@ class RawFile:
                 non-negative integer or the digest is not 64 hex digits.
 
         References:
-            [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
+            [REF-NIST-FIPS-180-4, Section 6.2]. No mathematical equation is evaluated.
 
         """
         _safe_relative_path(self.path)
@@ -757,7 +763,13 @@ class SplitDeclaration:
         return sha256_digest(canonical_json(self.as_dict()))
 
     @classmethod
-    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+    )
     def from_dict(cls, data: object) -> SplitDeclaration:
         """Rebuild a declaration, checking the stored part digests.
 
@@ -772,7 +784,7 @@ class SplitDeclaration:
                 invalid or a stored digest does not match its units.
 
         References:
-            [REF-NIST-FIPS-180-4]. No mathematical equation is evaluated.
+            [REF-NIST-FIPS-180-4, Section 6.2]. No mathematical equation is evaluated.
 
         """
         d = _exact_keys(
@@ -1027,7 +1039,13 @@ class DatasetManifest:
 
     @classmethod
     @_equation("EQ-MEAS-OBS-005")
-    @_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+    @_source(
+        "REF-NIST-FIPS-180-4",
+        where="Section 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+    )
     def from_json(
         cls, text: str | bytes | Path, *, limits: ResourceLimits | None = None
     ) -> DatasetManifest:
@@ -1049,7 +1067,7 @@ class DatasetManifest:
                 recomputed one.
 
         References:
-            [REF-NIST-FIPS-180-4], [EQ-MEAS-OBS-005]. No mathematical
+            [REF-NIST-FIPS-180-4, Section 6.2], [EQ-MEAS-OBS-005]. No mathematical
             equation is evaluated.
 
         """

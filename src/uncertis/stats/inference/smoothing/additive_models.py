@@ -537,7 +537,13 @@ def _smoothing_list(
 @_equation("EQ-SMOOTH-005")
 @_equation("EQ-SMOOTH-006")
 @_source("REF-EILERS-MARX-1996", where=None, relation="background")
-@_source("REF-WOOD-2011", where=None, relation="background")
+@_source(
+    "REF-WOOD-2011",
+    where="Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
+)
 @_source("REF-WOOD-2017", where="Chapters 4 and 6", relation="background")
 def fit_additive_model(
     data: Mapping[str, Iterable[float]],
@@ -582,7 +588,7 @@ def fit_additive_model(
         [EQ-SMOOTH-005], [EQ-SMOOTH-006].
 
     References:
-        [REF-WOOD-2017, Chapters 4 and 6], [REF-WOOD-2011],
+        [REF-WOOD-2017, Chapters 4 and 6], [REF-WOOD-2011, Eq. (3)],
         [REF-EILERS-MARX-1996].
 
     """

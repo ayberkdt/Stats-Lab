@@ -689,12 +689,13 @@ def _invert_curve(
 )
 @_source(
     "REF-JCGM-101-2008",
-    where=None,
-    review="pending",
+    where="Section 5.8.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "Monte Carlo propagation is covered, but the routine's nonlinear "
-        "calibration inversion is not identified in the supplement."
+        "Monte Carlo propagation is covered, but the routine's nonlinear calibration "
+        "inversion is not identified in the supplement. Locator read in the archived "
+        "open-access copy (www.bipm.org)."
     ),
 )
 def nonlinear_inverse_prediction(
@@ -735,7 +736,7 @@ def nonlinear_inverse_prediction(
 
     References:
         [EQ-MEAS-CAL-015], [REF-JCGM-100-2008, Section 5.1.2],
-        [REF-JCGM-101-2008].
+        [REF-JCGM-101-2008, Section 5.8.1].
 
     """
     zz = require_finite_real(z, name="z")

@@ -180,7 +180,13 @@ def _covariance_matrix(
 
 
 @_equation("EQ-DA-MOMENT-001")
-@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source(
+    "REF-ISSERLIS-1918",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (archive.org).",
+)
 @_source("REF-STEIN-1981", where=None, relation="background")
 def _monomial_moments(
     matrix: list[list[Coefficient]], degree: int, exact: bool
@@ -192,7 +198,7 @@ def _monomial_moments(
     identity applied to the first variable with a positive exponent.
 
     References:
-        [EQ-DA-MOMENT-001], [REF-STEIN-1981], [REF-ISSERLIS-1918].
+        [EQ-DA-MOMENT-001], [REF-STEIN-1981], [REF-ISSERLIS-1918, Eq. (6)].
 
     """
     dimension = len(matrix)
@@ -231,7 +237,13 @@ def _monomial_moments(
 
 
 @_equation("EQ-DA-MOMENT-001")
-@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source(
+    "REF-ISSERLIS-1918",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (archive.org).",
+)
 @_source("REF-STEIN-1981", where=None, relation="background")
 def gaussian_monomial_moments(
     covariance: Sequence[Sequence[float | Fraction]],
@@ -265,7 +277,7 @@ def gaussian_monomial_moments(
         [EQ-DA-MOMENT-001].
 
     References:
-        [REF-ISSERLIS-1918], [REF-STEIN-1981].
+        [REF-ISSERLIS-1918, Eq. (6)], [REF-STEIN-1981].
 
     """
     if isinstance(degree, bool) or not isinstance(degree, int):
@@ -288,7 +300,13 @@ def gaussian_monomial_moments(
 
 
 @_equation("EQ-DA-MOMENT-002")
-@_source("REF-ISSERLIS-1918", where=None, relation="background")
+@_source(
+    "REF-ISSERLIS-1918",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (archive.org).",
+)
 @_source("REF-PARK-SCHEERES-2006", where=None, relation="background")
 def gaussian_moments_of_map(
     taylor_map: TaylorMap,
@@ -324,7 +342,7 @@ def gaussian_moments_of_map(
         [EQ-DA-MOMENT-002].
 
     References:
-        [REF-ISSERLIS-1918], [REF-PARK-SCHEERES-2006].
+        [REF-ISSERLIS-1918, Eq. (6)], [REF-PARK-SCHEERES-2006].
 
     """
     if not isinstance(taylor_map, TaylorMap):

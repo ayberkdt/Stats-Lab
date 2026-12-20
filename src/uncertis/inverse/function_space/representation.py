@@ -780,7 +780,16 @@ class SpectralGaussianPrior:
         )
 
     @_equation("EQ-INV-FS-006")
-    @_source("REF-STUART-2010", where=None, relation="background")
+    @_source(
+        "REF-STUART-2010",
+        where="Section 6, Eq. (6.9)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy "
+            "(authors.library.caltech.edu)."
+        ),
+    )
     def sample(
         self,
         count: int,
@@ -807,7 +816,7 @@ class SpectralGaussianPrior:
             ValueError: If ``count < 1``, ``modes < 1`` or a point is outside.
 
         References:
-            [EQ-INV-FS-006], [REF-STUART-2010].
+            [EQ-INV-FS-006], [REF-STUART-2010, Section 6, Eq. (6.9)].
 
         """
         n_draws = _positive_int(count, "count")

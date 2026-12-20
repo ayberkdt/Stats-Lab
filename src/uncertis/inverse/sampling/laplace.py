@@ -1399,7 +1399,13 @@ class LaplaceApproximation:
 @_equation("EQ-INV-LAPX-002")
 @_equation("EQ-INV-LAPX-003")
 @_equation("EQ-INV-LAPX-004")
-@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-BUI-THANH-ETAL-2013",
+    where="arXiv:1308.1313, Section 5.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-VILLA-PETRA-GHATTAS-2021", where=None, relation="background")
 def laplace_approximation(
     problem: NonlinearBayesProblem,
@@ -1452,7 +1458,8 @@ def laplace_approximation(
 
     References:
         [EQ-INV-LAPX-002], [EQ-INV-LAPX-003], [EQ-INV-LAPX-004],
-        [REF-BUI-THANH-ETAL-2013], [REF-VILLA-PETRA-GHATTAS-2021].
+        [REF-BUI-THANH-ETAL-2013, arXiv:1308.1313, Section 5.2],
+        [REF-VILLA-PETRA-GHATTAS-2021].
 
     """
     problem = _require_problem(problem)
@@ -2436,7 +2443,13 @@ def pcn_chain(
         "Laplace covariance and generalized correction have a separate source."
     ),
 )
-@_source("REF-RUDOLF-SPRUNGK-2018", where=None, relation="background")
+@_source(
+    "REF-RUDOLF-SPRUNGK-2018",
+    where="arXiv:1504.03461, Definition 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def gpcn_chain(
     problem: NonlinearBayesProblem,
     laplace: LaplaceApproximation,
@@ -2500,7 +2513,7 @@ def gpcn_chain(
             problem or the start has non-finite likelihood.
 
     References:
-        [EQ-INV-LAPX-009], [REF-RUDOLF-SPRUNGK-2018],
+        [EQ-INV-LAPX-009], [REF-RUDOLF-SPRUNGK-2018, arXiv:1504.03461, Definition 3],
         [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """

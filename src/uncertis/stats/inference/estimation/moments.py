@@ -909,7 +909,13 @@ def _rule_for(family: DistributionFamily) -> _MomentRule:
 
 @_equation("EQ-INF-MOM-001")
 @_source("REF-CASELLA-BERGER-2002", where="Section 7.2.1", relation="background")
-@_source("REF-DELIGNETTE-MULLER-DUTANG-2015", where=None, relation="background")
+@_source(
+    "REF-DELIGNETTE-MULLER-DUTANG-2015",
+    where="Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
 def _sample_moments(values: Iterable[float], count: int) -> Vector:
     """Return the first ``count`` matched sample moments with divisor ``n``.
 
@@ -932,7 +938,7 @@ def _sample_moments(values: Iterable[float], count: int) -> Vector:
 
     References:
         [REF-CASELLA-BERGER-2002, Section 7.2.1],
-        [REF-DELIGNETTE-MULLER-DUTANG-2015].
+        [REF-DELIGNETTE-MULLER-DUTANG-2015, Eq. (5)].
 
     """
     sample = tuple(float(value) for value in values)
@@ -1090,7 +1096,13 @@ def _delta_covariance(
         "corresponding population moments."
     ),
 )
-@_source("REF-DELIGNETTE-MULLER-DUTANG-2015", where=None, relation="background")
+@_source(
+    "REF-DELIGNETTE-MULLER-DUTANG-2015",
+    where="Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
 @_source("REF-VAN-DER-VAART-1998", where="Chapter 4", relation="background")
 def fit_distribution_moments(
     values: Iterable[object],
@@ -1149,7 +1161,7 @@ def fit_distribution_moments(
 
     References:
         [REF-CASELLA-BERGER-2002, Section 7.2.1],
-        [REF-DELIGNETTE-MULLER-DUTANG-2015],
+        [REF-DELIGNETTE-MULLER-DUTANG-2015, Eq. (5)],
         [REF-VAN-DER-VAART-1998, Chapter 4].
 
     """

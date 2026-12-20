@@ -180,7 +180,13 @@ def _nonnegative_difference(
 
 @_equation("EQ-MEAS-QC-100")
 @_equation("EQ-MEAS-QC-101")
-@_source("REF-CHAN-MENG-2021", where=None, relation="background")
+@_source(
+    "REF-CHAN-MENG-2021",
+    where="arXiv:1711.08822, Section 3.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def stacked_lr_test(
     max_loglik_each: Sequence[float],
     max_loglik_stacked: float,
@@ -224,8 +230,9 @@ def stacked_lr_test(
             full maximum).
 
     References:
-        [REF-CHAN-MENG-2021], [EQ-MEAS-QC-100], [EQ-MEAS-QC-101]. Equations
-        (2.3), (2.7), (2.9), (2.10), (2.15) and Algorithm 1.
+        [REF-CHAN-MENG-2021, arXiv:1711.08822, Section 3.1, Algorithm 1],
+        [EQ-MEAS-QC-100], [EQ-MEAS-QC-101]. Equations (2.3), (2.7), (2.9), (2.10),
+        (2.15) and Algorithm 1.
 
     """
     _count(k, "k", 1)

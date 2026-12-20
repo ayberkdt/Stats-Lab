@@ -937,12 +937,13 @@ class InversePrediction:
 )
 @_source(
     "REF-JCGM-101-2008",
-    where=None,
-    review="pending",
+    where="Section 5.8.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "No matching linear calibration inversion passage was established in "
-        "this Monte Carlo supplement."
+        "No matching linear calibration inversion passage was established in this "
+        "Monte Carlo supplement. Locator read in the archived open-access copy "
+        "(www.bipm.org)."
     ),
 )
 def inverse_prediction(
@@ -1004,7 +1005,7 @@ def inverse_prediction(
 
     References:
         [EQ-MEAS-CAL-004], [EQ-UQ-BUDGET-001], [REF-JCGM-100-2008, Section 5.1.2],
-        [REF-JCGM-101-2008].
+        [REF-JCGM-101-2008, Section 5.8.1].
 
     """
     a = require_finite_real(slope, name="slope")

@@ -974,7 +974,13 @@ class TrainedScore:
 
 @_equation("EQ-PROC-DIFF-004")
 @_source("REF-HO-JAIN-ABBEEL-2020", where="Equation 14", relation="background")
-@_source("REF-KINGMA-BA-2015", where=None, relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="arXiv:1412.6980, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-SONG-ETAL-2021",
     where="Equation 7 and Section 3.3",
@@ -1030,7 +1036,8 @@ def train_score_network(
 
     References:
         [REF-SONG-ETAL-2021, Equation 7 and Section 3.3], [REF-VINCENT-2011],
-        [REF-HO-JAIN-ABBEEL-2020, Equation 14], [REF-KINGMA-BA-2015].
+        [REF-HO-JAIN-ABBEEL-2020, Equation 14],
+        [REF-KINGMA-BA-2015, arXiv:1412.6980, Algorithm 1].
 
     """
     points = _as_points(data, name="data")

@@ -379,7 +379,13 @@ def _target_values(
 @_equation("EQ-SENS-HSIC-003")
 @_equation("EQ-SENS-HSIC-004")
 @_equation("EQ-SENS-HSIC-005")
-@_source("REF-DA-VEIGA-2015", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2015",
+    where="arXiv:1311.2483, Section 3.3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-GRETTON-ETAL-2005", where=None, relation="background")
 @_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 @_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
@@ -443,7 +449,7 @@ def hsic_indices(
 
     References:
         [REF-GRETTON-ETAL-2005], [REF-GRETTON-ETAL-2008],
-        [REF-SONG-ETAL-2012], [REF-DA-VEIGA-2015],
+        [REF-SONG-ETAL-2012], [REF-DA-VEIGA-2015, arXiv:1311.2483, Section 3.3.1],
         [REF-MARREL-CHABRIDON-2021], [REF-PHIPSON-SMYTH-2010].
 
     """
@@ -598,7 +604,13 @@ def _permutation_p_values(
 @_equation("EQ-SENS-HSIC-003")
 @_equation("EQ-SENS-HSIC-004")
 @_equation("EQ-SENS-HSIC-005")
-@_source("REF-DA-VEIGA-2015", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2015",
+    where="arXiv:1311.2483, Section 3.3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-GRETTON-ETAL-2008", where=None, relation="background")
 @_source("REF-MARREL-CHABRIDON-2021", where=None, relation="background")
 def model_hsic_indices(
@@ -644,7 +656,7 @@ def model_hsic_indices(
         [EQ-SENS-HSIC-004], [EQ-SENS-HSIC-005].
 
     References:
-        [REF-DA-VEIGA-2015], [REF-GRETTON-ETAL-2008],
+        [REF-DA-VEIGA-2015, arXiv:1311.2483, Section 3.3.1], [REF-GRETTON-ETAL-2008],
         [REF-MARREL-CHABRIDON-2021].
 
     """

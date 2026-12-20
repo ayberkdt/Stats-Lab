@@ -681,7 +681,13 @@ def laplace_information_gain(
         "reuse variant."
     ),
 )
-@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-RAINFORTH-ETAL-2018",
+    where="Eq. (4b)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (proceedings.mlr.press).",
+)
 @_source("REF-RYAN-2003", where=None, relation="background")
 def nested_monte_carlo_information_gain(
     problem: BayesianDesignProblem,
@@ -735,7 +741,7 @@ def nested_monte_carlo_information_gain(
         [EQ-OED-NMC-001], [EQ-OED-EIG-001].
 
     References:
-        [REF-RYAN-2003], [REF-HUAN-MARZOUK-2013], [REF-RAINFORTH-ETAL-2018],
+        [REF-RYAN-2003], [REF-HUAN-MARZOUK-2013], [REF-RAINFORTH-ETAL-2018, Eq. (4b)],
         [REF-FOSTER-ETAL-2020].
 
     """

@@ -419,7 +419,13 @@ def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> flo
 @_equation("EQ-OPT-OLM-002")
 @_equation("EQ-OPT-TR-003")
 @_source("REF-FONG-SAUNDERS-2011", where=None, relation="background")
-@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-MORE-1978",
+    where="Section 2, Eq. (2.4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where="Section 10.3, Eqs. (10.31)-(10.35)",
@@ -535,7 +541,7 @@ def operator_least_squares(
         [EQ-OPT-OLM-001], [EQ-OPT-OLM-002].
 
     References:
-        [REF-NOCEDAL-WRIGHT-2006, Section 10.3], [REF-MORE-1978],
+        [REF-NOCEDAL-WRIGHT-2006, Section 10.3], [REF-MORE-1978, Section 2, Eq. (2.4)],
         [REF-PAIGE-SAUNDERS-1982], [REF-FONG-SAUNDERS-2011].
 
     """

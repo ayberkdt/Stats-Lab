@@ -195,7 +195,13 @@ class CostRiskResult:
         return float(self.analytic_law.cdf(require_finite_real(cost, name="cost")))
 
     @_equation("EQ-COST-SCURVE-001")
-    @_source("REF-NASA-CEH-2015", where=None, relation="background")
+    @_source(
+        "REF-NASA-CEH-2015",
+        where="Section J.5.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def monte_carlo_cdf(self, cost: float) -> float:
         """Return the empirical S-curve: the fraction of totals ``<= cost``.
 
@@ -203,7 +209,7 @@ class CostRiskResult:
             [EQ-COST-SCURVE-001].
 
         References:
-            [REF-NASA-CEH-2015].
+            [REF-NASA-CEH-2015, Section J.5.1].
 
         """
         value = require_finite_real(cost, name="cost")
@@ -231,7 +237,13 @@ class CostRiskResult:
 
     @_equation("EQ-COST-MOM-002")
     @_equation("EQ-COST-SCURVE-001")
-    @_source("REF-NASA-CEH-2015", where=None, relation="background")
+    @_source(
+        "REF-NASA-CEH-2015",
+        where="Section J.5.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def s_curve(self, points: int = 101) -> tuple[tuple[float, float, float], ...]:
         """Return ``(cost, analytic CDF, Monte Carlo CDF)`` on a cost grid.
 
@@ -246,7 +258,7 @@ class CostRiskResult:
             [EQ-COST-SCURVE-001], [EQ-COST-MOM-002].
 
         References:
-            [REF-NASA-CEH-2015].
+            [REF-NASA-CEH-2015, Section J.5.1].
 
         """
         if isinstance(points, bool) or not isinstance(points, int) or points < 2:
@@ -263,7 +275,13 @@ class CostRiskResult:
 @_equation("EQ-MOD-NATAF-002")
 @_source("REF-GARVEY-2000", where=None, relation="background")
 @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
-@_source("REF-NASA-CEH-2015", where=None, relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Section J.4.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.nasa.gov).",
+)
 def cost_risk_analysis(
     elements: Sequence[RandomInput],
     correlation: Sequence[Sequence[float]] | None = None,
@@ -304,7 +322,7 @@ def cost_risk_analysis(
         [EQ-MOD-NATAF-002].
 
     References:
-        [REF-NASA-CEH-2015], [REF-GARVEY-2000],
+        [REF-NASA-CEH-2015, Section J.4.4], [REF-GARVEY-2000],
         [REF-LIU-DERKIUREGHIAN-1986].
 
     """

@@ -918,7 +918,13 @@ def _fit_control_coefficients(
 @_equation("EQ-MC-STEIN-001")
 @_equation("EQ-MC-STEIN-002")
 @_equation("EQ-MC-STEIN-003")
-@_source("REF-ASSARAF-CAFFAREL-1999", where=None, relation="background")
+@_source(
+    "REF-ASSARAF-CAFFAREL-1999",
+    where="arXiv:cond-mat/9911396, Eq. (14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-MIRA-SOLGI-IMPARATO-2013",
     where="Sections 4 and 5",
@@ -978,8 +984,9 @@ def estimate_zero_variance(
         [EQ-MC-STEIN-001], [EQ-MC-STEIN-002], [EQ-MC-STEIN-003].
 
     References:
-        [REF-ASSARAF-CAFFAREL-1999], [REF-MIRA-SOLGI-IMPARATO-2013, Sections 4
-        and 5], [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.2.1].
+        [REF-ASSARAF-CAFFAREL-1999, arXiv:cond-mat/9911396, Eq. (14)],
+        [REF-MIRA-SOLGI-IMPARATO-2013, Sections 4 and 5],
+        [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.2.1].
 
     """
     if isinstance(degree, bool) or degree not in (1, 2):

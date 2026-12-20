@@ -102,12 +102,18 @@ class KernelSobolResult:
 
 
 @_equation("EQ-SENS-KERNEL-001")
-@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2021",
+    where="arXiv:2101.05487, Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _gaussian_kernel(bandwidth: float) -> Kernel:
     """Return ``k(y, y') = exp(-(y - y')^2 / (2 h^2))``.
 
     References:
-        [EQ-SENS-KERNEL-001], [REF-DA-VEIGA-2021].
+        [EQ-SENS-KERNEL-001], [REF-DA-VEIGA-2021, arXiv:2101.05487, Section 5.1].
 
     """
     scale = -0.5 / (bandwidth * bandwidth)
@@ -125,19 +131,31 @@ def _gaussian_kernel(bandwidth: float) -> Kernel:
 
 
 @_equation("EQ-SENS-KERNEL-001")
-@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2021",
+    where="arXiv:2101.05487, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _linear_kernel(first: float, second: float) -> float:
     """Return the linear kernel ``k(y, y') = y y'``.
 
     References:
-        [EQ-SENS-KERNEL-001], [REF-DA-VEIGA-2021].
+        [EQ-SENS-KERNEL-001], [REF-DA-VEIGA-2021, arXiv:2101.05487, Section 3.2].
 
     """
     return first * second
 
 
 @_equation("EQ-SENS-KERNEL-002")
-@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2021",
+    where="arXiv:2101.05487, Section 4.2.2, Lemma 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def _pair_index(
     kernel: Kernel, base: Sequence[float], frozen: Sequence[float]
@@ -149,7 +167,9 @@ def _pair_index(
             denominator) or returns a non-finite value.
 
     References:
-        [EQ-SENS-KERNEL-002], [REF-DA-VEIGA-2021], [REF-JANON-ETAL-2014].
+        [EQ-SENS-KERNEL-002],
+        [REF-DA-VEIGA-2021, arXiv:2101.05487, Section 4.2.2, Lemma 2],
+        [REF-JANON-ETAL-2014].
 
     """
     n = len(base)
@@ -212,7 +232,13 @@ def _resolve_kernel(
 
 @_equation("EQ-SENS-KERNEL-001")
 @_equation("EQ-SENS-KERNEL-002")
-@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2021",
+    where="arXiv:2101.05487, Section 4.2.2, Lemma 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANON-ETAL-2014", where=None, relation="background")
 def kernel_sobol_indices(
     model: Callable[[tuple[float, ...]], float],
@@ -264,7 +290,8 @@ def kernel_sobol_indices(
         [EQ-SENS-KERNEL-001], [EQ-SENS-KERNEL-002].
 
     References:
-        [REF-DA-VEIGA-2021], [REF-JANON-ETAL-2014].
+        [REF-DA-VEIGA-2021, arXiv:2101.05487, Section 4.2.2, Lemma 2],
+        [REF-JANON-ETAL-2014].
 
     """
     if not callable(model):
@@ -294,7 +321,13 @@ def kernel_sobol_indices(
 @_equation("EQ-SAMP-INV-001")
 @_equation("EQ-SENS-KERNEL-001")
 @_equation("EQ-SENS-KERNEL-002")
-@_source("REF-DA-VEIGA-2021", where=None, relation="background")
+@_source(
+    "REF-DA-VEIGA-2021",
+    where="arXiv:2101.05487, Section 4.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-SALTELLI-2010",
     where="Section 3, matrices A, B and AB, pp. 260-262",
@@ -343,7 +376,7 @@ def model_kernel_sobol_indices(
         [EQ-SENS-KERNEL-001], [EQ-SENS-KERNEL-002], [EQ-SAMP-INV-001].
 
     References:
-        [REF-DA-VEIGA-2021], [REF-SALTELLI-2010].
+        [REF-DA-VEIGA-2021, arXiv:2101.05487, Section 4.2.2], [REF-SALTELLI-2010].
 
     """
     model.quantity(quantity)

@@ -207,7 +207,13 @@ def _order(alpha: float, *, allow_infinity: bool) -> float:
 
 @_equation("EQ-DIV-RENYI-001")
 @_source("REF-CICHOCKI-CRUCES-AMARI-2011", where=None, relation="background")
-@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
+@_source(
+    "REF-VAN-ERVEN-HARREMOES-2014",
+    where="arXiv:1206.2459, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _log_power_sum(
     first: tuple[float, ...], second: tuple[float, ...], alpha: float
 ) -> float:
@@ -234,7 +240,8 @@ def _log_power_sum(
         [EQ-DIV-RENYI-001].
 
     References:
-        [REF-VAN-ERVEN-HARREMOES-2014], [REF-CICHOCKI-CRUCES-AMARI-2011].
+        [REF-VAN-ERVEN-HARREMOES-2014, arXiv:1206.2459, Eq. (9)],
+        [REF-CICHOCKI-CRUCES-AMARI-2011].
 
     """
     terms: list[float] = []
@@ -257,7 +264,13 @@ def _log_power_sum(
 
 
 @_equation("EQ-DIV-RENYI-001")
-@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
+@_source(
+    "REF-VAN-ERVEN-HARREMOES-2014",
+    where="arXiv:1206.2459, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def renyi_divergence(
     p: Iterable[object],
     q: Iterable[object],
@@ -288,7 +301,7 @@ def renyi_divergence(
         [EQ-DIV-RENYI-001].
 
     References:
-        [REF-VAN-ERVEN-HARREMOES-2014].
+        [REF-VAN-ERVEN-HARREMOES-2014, arXiv:1206.2459, Eq. (9)].
 
     """
     factor = unit_factor(unit)
@@ -452,7 +465,13 @@ def _gaussian_log_affinity(
 
 @_equation("EQ-DIV-GAUSS-001")
 @_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
-@_source("REF-VAN-ERVEN-HARREMOES-2014", where=None, relation="background")
+@_source(
+    "REF-VAN-ERVEN-HARREMOES-2014",
+    where="arXiv:1206.2459, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def renyi_divergence_gaussian(
     mean0: Iterable[object],
     covariance0: Iterable[Iterable[object]],
@@ -488,7 +507,8 @@ def renyi_divergence_gaussian(
         [EQ-DIV-GAUSS-001].
 
     References:
-        [REF-GIL-ALAJAJI-LINDER-2013], [REF-VAN-ERVEN-HARREMOES-2014].
+        [REF-GIL-ALAJAJI-LINDER-2013],
+        [REF-VAN-ERVEN-HARREMOES-2014, arXiv:1206.2459, Eq. (10)].
 
     """
     factor = unit_factor(unit)

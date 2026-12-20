@@ -132,7 +132,13 @@ def _backward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list
     return result
 
 
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Eq. (26)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vector]:
     """Return ``x -> f(x)`` as a tuple-valued function.
 
@@ -145,7 +151,8 @@ def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vec
             callables.
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015]. No equation is evaluated.
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (26)]. No equation is
+        evaluated.
 
     """
     if regressors is None:
@@ -179,12 +186,19 @@ def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vec
     return stacked
 
 
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Eq. (26)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _constant_regressor(x: Vector) -> Vector:
     """Return ``(1,)``, the ordinary-kriging regressor.
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015]. No equation is evaluated.
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (26)]. No equation is
+        evaluated.
 
     """
     return (1.0,)
@@ -365,7 +379,13 @@ def _correlation_rows(
 
 
 @_equation("EQ-SUR-UK-001")
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Section 3.2, Eq. (27)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _evaluate_state(
     data: _PairData,
     values: Vector,
@@ -392,7 +412,7 @@ def _evaluate_state(
         [EQ-SUR-UK-001].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015].
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Section 3.2, Eq. (27)].
 
     """
     rows, factors = _correlation_rows(data, scales, nugget, kernel)
@@ -452,7 +472,13 @@ def _evaluate_state(
 @_equation("EQ-SUR-GP-007")
 @_equation("EQ-SUR-UK-002")
 @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Eq. (29)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _objective(
     data: _PairData,
     values: Vector,
@@ -478,7 +504,8 @@ def _objective(
         [EQ-SUR-UK-002], [EQ-SUR-GP-007].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015], [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (29)],
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
 
     """
     scales = tuple(math.exp(value) for value in theta[:dimension])
@@ -613,7 +640,13 @@ class UniversalKriging:
         return len(self.trend_coefficients)
 
     @_equation("EQ-SUR-UK-003")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (26)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def trend(self, x: Sequence[float]) -> float:
         """Return the regression part ``f(x)' beta``.
 
@@ -627,7 +660,7 @@ class UniversalKriging:
             [EQ-SUR-UK-003].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (26)].
 
         """
         point = as_vector(x, name="x")
@@ -635,7 +668,13 @@ class UniversalKriging:
 
     @_equation("EQ-SUR-UK-003")
     @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (32)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -663,7 +702,7 @@ class UniversalKriging:
             [EQ-SUR-UK-003].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015],
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (32)],
             [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
 
         """
@@ -696,7 +735,13 @@ class UniversalKriging:
         return mean, variance
 
     @_equation("EQ-SUR-UK-003")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (31)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the kriging mean at one input.
 
@@ -710,13 +755,19 @@ class UniversalKriging:
             [EQ-SUR-UK-003].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (31)].
 
         """
         return self.predict_with_variance(x)[0]
 
     @_equation("EQ-SUR-UK-004")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (33)-(35)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def leave_one_out(self) -> KrigingLOO:
         """Return closed-form LOO predictions at fixed hyperparameters.
 
@@ -733,7 +784,7 @@ class UniversalKriging:
             [EQ-SUR-UK-004].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (33)-(35)].
 
         """
         state = self._state
@@ -868,7 +919,13 @@ def _bound_hits(
 @_equation("EQ-SUR-UK-001")
 @_equation("EQ-SUR-UK-002")
 @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 6.1", relation="background")
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Eq. (29)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _fit(
     points: tuple[Vector, ...],
     values: Vector,
@@ -891,7 +948,8 @@ def _fit(
         [EQ-SUR-UK-001], [EQ-SUR-UK-002].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015], [REF-NOCEDAL-WRIGHT-2006, Section 6.1].
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (29)],
+        [REF-NOCEDAL-WRIGHT-2006, Section 6.1].
 
     """
     dimension = len(points[0])
@@ -1070,7 +1128,13 @@ def _validate_common(kernel: str, nugget: float, restarts: int) -> float:
         "diffuse-prior predictive limit. The concentrated optimizer is local."
     ),
 )
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Eq. (27)-(29)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_universal_kriging(
     points: Sequence[Sequence[float]],
     values: Sequence[float],
@@ -1128,7 +1192,7 @@ def fit_universal_kriging(
         [EQ-SUR-UK-001], [EQ-SUR-UK-002], [EQ-SUR-UK-003], [EQ-SUR-UK-004].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015],
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (27)-(29)],
         [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2],
         [REF-NOCEDAL-WRIGHT-2006, Section 6.1].
 
@@ -1218,7 +1282,13 @@ class PCKriging:
 
     @property
     @_equation("EQ-SUR-UK-004")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (33)-(35)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def loo_error(self) -> float:
         """Return the relative closed-form leave-one-out error.
 
@@ -1226,7 +1296,7 @@ class PCKriging:
             [EQ-SUR-UK-004].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (33)-(35)].
 
         """
         return self.kriging.loo_error
@@ -1244,7 +1314,13 @@ class PCKriging:
 
     @property
     @_equation("EQ-SUR-UK-001")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Section 3.2, Eq. (28)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def process_variance(self) -> float:
         """Return the profiled process variance ``sigma^2``.
 
@@ -1252,7 +1328,7 @@ class PCKriging:
             [EQ-SUR-UK-001].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Section 3.2, Eq. (28)].
 
         """
         return self.kriging.process_variance
@@ -1281,7 +1357,13 @@ class PCKriging:
 
     @_equation("EQ-SUR-PCK-001")
     @_equation("EQ-SUR-UK-003")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (32)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1298,7 +1380,7 @@ class PCKriging:
             [EQ-SUR-UK-003], [EQ-SUR-PCK-001].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (32)].
 
         """
         return self.kriging.predict_with_variance(
@@ -1307,7 +1389,13 @@ class PCKriging:
 
     @_equation("EQ-SUR-PCK-001")
     @_equation("EQ-SUR-UK-003")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Section 4.1, Eq. (41)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the PC-Kriging mean at a physical input.
 
@@ -1321,13 +1409,19 @@ class PCKriging:
             [EQ-SUR-UK-003], [EQ-SUR-PCK-001].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Section 4.1, Eq. (41)].
 
         """
         return self.kriging.predict(self.standardize(x))
 
     @_equation("EQ-SUR-UK-004")
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (33)-(35)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def leave_one_out(self) -> KrigingLOO:
         """Return the closed-form LOO diagnostics of the kriging model.
 
@@ -1338,7 +1432,7 @@ class PCKriging:
             [EQ-SUR-UK-004].
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (33)-(35)].
 
         """
         return self.kriging.leave_one_out()
@@ -1372,7 +1466,13 @@ def _warm_start(
 @_equation("EQ-SUR-UK-001")
 @_equation("EQ-SUR-UK-002")
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def pc_kriging_from_samples(
     inputs: JointInput,
     points: Sequence[Sequence[float]],
@@ -1435,7 +1535,8 @@ def pc_kriging_from_samples(
         [EQ-SUR-SPCE-004].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015], [REF-BLATMAN-SUDRET-2011].
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Section 4.2],
+        [REF-BLATMAN-SUDRET-2011].
 
     """
     _check_basis(inputs, basis)
@@ -1509,7 +1610,13 @@ def pc_kriging_from_samples(
 @_equation("EQ-SAMP-INV-001")
 @_equation("EQ-SUR-PCK-001")
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
-@_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-WIART-2015",
+    where="arXiv:1502.03939, Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_pc_kriging(
     model: ProbabilisticModel
     | tuple[JointInput, Sequence[Sequence[float]], Sequence[float]],
@@ -1563,7 +1670,8 @@ def fit_pc_kriging(
         [EQ-SUR-PCK-001], [EQ-SAMP-INV-001].
 
     References:
-        [REF-SCHOBI-SUDRET-WIART-2015], [REF-BLATMAN-SUDRET-2011].
+        [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Section 4.2],
+        [REF-BLATMAN-SUDRET-2011].
 
     """
     root = resolve_stream(seed)
