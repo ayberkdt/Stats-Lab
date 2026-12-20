@@ -785,7 +785,7 @@ class UniversalKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (33)-(35)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

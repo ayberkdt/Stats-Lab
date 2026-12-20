@@ -960,7 +960,7 @@ class StateSpaceSimulation:
 @_source(
     "REF-SARKKA-2013",
     where="Section 4.3, Eq. (4.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the state and observation transitions defining the simulator's "

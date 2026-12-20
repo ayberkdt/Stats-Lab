@@ -484,7 +484,7 @@ def _bounds_pair(
 @_source(
     "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
     where="arXiv:math/0307152, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

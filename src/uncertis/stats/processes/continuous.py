@@ -898,7 +898,7 @@ class OrnsteinUhlenbeck:
     @_source(
         "REF-GILLESPIE-1996",
         where="Section II, Eq. 2.2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (zenodo.org).",
     )
@@ -927,7 +927,7 @@ class OrnsteinUhlenbeck:
     @_source(
         "REF-GILLESPIE-1996",
         where="Section II, Eq. 2.3",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (zenodo.org).",
     )
@@ -1014,7 +1014,7 @@ class OrnsteinUhlenbeck:
     @_source(
         "REF-GILLESPIE-1996",
         where="Section III, Eq. 3.5a",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (zenodo.org).",
     )

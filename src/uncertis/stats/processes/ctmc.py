@@ -1417,7 +1417,7 @@ class ContinuousTimeMarkovChain:
     @_source(
         "REF-REIBMAN-TRIVEDI-1988",
         where="Section 3.1, Eq. (10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )

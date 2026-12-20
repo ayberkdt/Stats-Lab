@@ -710,7 +710,7 @@ class OnlineChangePointResult:
 @_source(
     "REF-ADAMS-MACKAY-2007",
     where="arXiv:0710.3742, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

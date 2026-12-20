@@ -781,7 +781,7 @@ def _marginal_from_latent(law: Marginal, z: float) -> float:
 @_source(
     "REF-LIU-DERKIUREGHIAN-1986",
     where='Section "THE NATAF MODEL", Eq. (10)',
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
@@ -1908,7 +1908,7 @@ class JointInput:
     @_source(
         "REF-LIU-DERKIUREGHIAN-1986",
         where='Section "THE NATAF MODEL", Eq. (10)',
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )

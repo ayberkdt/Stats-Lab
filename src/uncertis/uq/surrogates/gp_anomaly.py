@@ -1180,7 +1180,7 @@ class ScoreSeries:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.4.2, Eq. (5.10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-SHAH-WILSON-GHAHRAMANI-2014", where=None, relation="background")

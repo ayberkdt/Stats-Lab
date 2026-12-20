@@ -957,7 +957,7 @@ class _FilterRun:
 @_source(
     "REF-SARKKA-2013",
     where="Section 4.3, Eq. (4.20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (users.aalto.fi).",
 )
@@ -1570,7 +1570,7 @@ def semiseparable_gp_covariance(
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 2.2, Eq. (2.30)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the dense Gaussian marginal-likelihood expression computed here "

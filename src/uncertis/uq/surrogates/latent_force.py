@@ -680,7 +680,7 @@ def _parameter_names(count: int) -> tuple[str, ...]:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.4.1, Eqs. (5.8)–(5.9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 def _evaluate(
@@ -952,7 +952,7 @@ class LatentForceModel:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Section 2.2, Algorithm 2.1",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def __post_init__(self) -> None:
@@ -1000,7 +1000,7 @@ class LatentForceModel:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Section 2.2, Eqs. (2.22)–(2.24)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def predict_outputs(

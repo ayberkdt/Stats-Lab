@@ -1703,7 +1703,7 @@ def cgls_flux_estimate(
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 4.2.1, Eqs. (4.14)–(4.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_scientific_method(

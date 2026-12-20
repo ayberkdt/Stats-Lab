@@ -560,7 +560,7 @@ class DependencyTracer(_TapeOperand):
     @_source(
         "REF-GRIEWANK-WALTHER-2008",
         where="Section 7.3, Eq. (7.18)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )
@@ -589,7 +589,7 @@ class DependencyTracer(_TapeOperand):
     @_source(
         "REF-GRIEWANK-WALTHER-2008",
         where="Section 7.3, Eq. (7.18)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived copy saved by hand.",
     )

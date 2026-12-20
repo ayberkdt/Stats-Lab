@@ -253,7 +253,7 @@ class RecursiveCoKriging:
     @_source(
         "REF-LE-GRATIET-GARNIER-2014",
         where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (11)',
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

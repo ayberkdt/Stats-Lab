@@ -1012,7 +1012,7 @@ class KOHEmulatorCalibration:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Section 2.2, Eqs. (2.22) and (2.30)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def log_conditional_likelihood(self, phi: Sequence[float]) -> float:

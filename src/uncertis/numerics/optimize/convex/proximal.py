@@ -1302,7 +1302,7 @@ class PDHGResult:
 @_source(
     "REF-CHAMBOLLE-POCK-2011",
     where="Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

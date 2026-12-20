@@ -271,7 +271,7 @@ def vector_sbc(
 @_source(
     "REF-GELMAN-ETAL-2013",
     where="Section 3.5, Eq. (3.12)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the multivariate Gaussian posterior with known likelihood "

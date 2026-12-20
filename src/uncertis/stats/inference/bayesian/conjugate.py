@@ -1047,7 +1047,7 @@ class NormalInverseGamma:
         "Sections 14.2 and 14.8, Eq. (14.24) and Prior information about "
         "variance parameters"
     ),
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives Gaussian regression with prior pseudo-data and a scaled "

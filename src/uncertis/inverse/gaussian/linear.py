@@ -577,7 +577,7 @@ def _check_dense_limit(size: int, limit: int) -> None:
 @_source(
     "REF-KAIPIO-SOMERSALO-2007",
     where="Section 3, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
@@ -829,7 +829,7 @@ class LowRankGaussianPosterior:
 @_source(
     "REF-BUI-THANH-ETAL-2013",
     where="arXiv:1308.1313, Section 5.2, Eq. (5.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

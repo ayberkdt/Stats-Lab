@@ -1405,7 +1405,7 @@ def resolution_kernel_surface(
 @_source(
     "REF-LINDGREN-RUE-LINDSTROM-2011",
     where="Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.pure.ed.ac.uk).",
 )

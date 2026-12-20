@@ -857,7 +857,7 @@ class HierarchicalNormalSamples:
 @_source(
     "REF-GELMAN-ETAL-2013",
     where="Section 5.4, Eq. (5.16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Specifies the centered sampling and population laws. Standard-normal "

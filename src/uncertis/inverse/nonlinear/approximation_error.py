@@ -126,7 +126,7 @@ class ApproximationErrorModel:
     @_source(
         "REF-KAIPIO-SOMERSALO-2007",
         where="Section 3, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (doi.org).",
     )

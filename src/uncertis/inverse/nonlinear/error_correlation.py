@@ -52,7 +52,7 @@ _SQRT5 = math.sqrt(5.0)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 4.2.1, Eqs. (4.9), (4.14)-(4.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the stationary squared-exponential and Mat\u00e9rn correlation "

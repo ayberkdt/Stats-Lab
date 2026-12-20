@@ -2377,7 +2377,7 @@ def _frobenius(first: Matrix, second: Matrix) -> float:
 @_source(
     "REF-HIGHAM-NCM-2002",
     where="Theorem 3.2, Eq. (3.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "

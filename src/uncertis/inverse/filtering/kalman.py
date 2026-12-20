@@ -445,7 +445,7 @@ def gaussian_log_density(residual: Vector, covariance: Matrix) -> float:
 @_source(
     "REF-SARKKA-2013",
     where="Section 4.3, Theorem 4.2, Eq. (4.21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the gain as cross-covariance times inverse innovation "
