@@ -608,7 +608,13 @@ def _selected_rows(problem: IHCPDesignProblem, selected: Sequence[int]) -> list[
 @_equation("EQ-DES-IHCPD-003")
 @_equation("EQ-DES-LIN-001")
 @_equation("EQ-DES-LIN-004")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def ihcp_design_criteria(
     problem: IHCPDesignProblem, selected: Sequence[int]
 ) -> IHCPDesignEvaluation:
@@ -634,7 +640,7 @@ def ihcp_design_criteria(
 
     References:
         [EQ-DES-IHCPD-002], [EQ-DES-IHCPD-003], [EQ-DES-LIN-001],
-        [EQ-DES-LIN-004], [REF-ALEXANDERIAN-2021].
+        [EQ-DES-LIN-004], [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.1].
 
     """
     if not isinstance(problem, IHCPDesignProblem):
@@ -746,7 +752,13 @@ def _depth_conflict(
 
 @_equation("EQ-DES-IHCPD-004")
 @_equation("EQ-DES-LIN-006")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.8, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def greedy_sensor_selection(
     problem: IHCPDesignProblem,
     size: int,
@@ -779,7 +791,8 @@ def greedy_sensor_selection(
             criterion is unknown.
 
     References:
-        [EQ-DES-IHCPD-004], [EQ-DES-LIN-006], [REF-ALEXANDERIAN-2021].
+        [EQ-DES-IHCPD-004], [EQ-DES-LIN-006],
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.8, Algorithm 2].
 
     """
     if not isinstance(problem, IHCPDesignProblem):

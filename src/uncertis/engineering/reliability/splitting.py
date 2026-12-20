@@ -56,7 +56,13 @@ def _require_probability_open(value: object, name: str = "probability") -> float
 
 
 @_equation("EQ-REL-SPLIT-001")
-@_source("REF-LAGNOUX-2006", where=None, relation="background")
+@_source(
+    "REF-LAGNOUX-2006",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def _relative_variance(probability: float, levels: int, budget: float) -> float:
     """Return ``delta^2 = (delta0^2 + 1)^M - 1`` for equal ideal levels.
 
@@ -72,7 +78,7 @@ def _relative_variance(probability: float, levels: int, budget: float) -> float:
         [EQ-REL-SPLIT-001].
 
     References:
-        [REF-LAGNOUX-2006].
+        [REF-LAGNOUX-2006, Section 3.1].
 
     """
     level_term = math.expm1(-math.log(probability) / levels)
@@ -92,7 +98,13 @@ def _relative_variance(probability: float, levels: int, budget: float) -> float:
         "the product rule is the additional idealization."
     ),
 )
-@_source("REF-LAGNOUX-2006", where=None, relation="background")
+@_source(
+    "REF-LAGNOUX-2006",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def splitting_coefficient_of_variation(
     probability: float, levels: int, budget: int
 ) -> float:
@@ -124,7 +136,7 @@ def splitting_coefficient_of_variation(
         [EQ-REL-SPLIT-001].
 
     References:
-        [REF-LAGNOUX-2006], [REF-AU-BECK-2001].
+        [REF-LAGNOUX-2006, Section 3.1], [REF-AU-BECK-2001].
 
     """
     p = _require_probability_open(probability)
@@ -137,7 +149,13 @@ def splitting_coefficient_of_variation(
 
 @_equation("EQ-REL-SPLIT-002")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-@_source("REF-LAGNOUX-2006", where=None, relation="background")
+@_source(
+    "REF-LAGNOUX-2006",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def _optimal_level_exponent() -> float:
     """Return ``x*``, the positive root of ``x e^x = 2 (e^x - 1)``.
 
@@ -153,7 +171,7 @@ def _optimal_level_exponent() -> float:
         [EQ-REL-SPLIT-002].
 
     References:
-        [REF-LAGNOUX-2006], [REF-BRENT-1973, Chapter 4].
+        [REF-LAGNOUX-2006, Section 3.2], [REF-BRENT-1973, Chapter 4].
 
     """
 
@@ -190,7 +208,13 @@ OPTIMAL_LEVELS_PER_LOG = 1.0 / OPTIMAL_LEVEL_EXPONENT
 
 @_equation("EQ-REL-MP-001")
 @_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
-@_source("REF-WALTER-2015", where=None, relation="background")
+@_source(
+    "REF-WALTER-2015",
+    where="arXiv:1405.2800, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def moving_particles_coefficient_of_variation(
     probability: float, particles: float
 ) -> float:
@@ -217,7 +241,8 @@ def moving_particles_coefficient_of_variation(
         [EQ-REL-MP-001].
 
     References:
-        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011], [REF-WALTER-2015].
+        [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011],
+        [REF-WALTER-2015, arXiv:1405.2800, Eq. (3)].
 
     """
     p = _require_probability_open(probability)
@@ -272,7 +297,13 @@ class OptimalSplittingResult:
 @_equation("EQ-REL-SPLIT-001")
 @_equation("EQ-REL-SPLIT-002")
 @_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
-@_source("REF-LAGNOUX-2006", where=None, relation="background")
+@_source(
+    "REF-LAGNOUX-2006",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def optimal_splitting(probability: float, budget: int) -> OptimalSplittingResult:
     """Return the number of equal splitting levels that minimizes the c.o.v.
 
@@ -302,7 +333,7 @@ def optimal_splitting(probability: float, budget: int) -> OptimalSplittingResult
         [EQ-REL-SPLIT-001], [EQ-REL-SPLIT-002], [EQ-REL-MP-001].
 
     References:
-        [REF-LAGNOUX-2006], [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011].
+        [REF-LAGNOUX-2006, Section 3.2], [REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011].
 
     """
     p = _require_probability_open(probability)

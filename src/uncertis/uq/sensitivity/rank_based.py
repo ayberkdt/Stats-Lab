@@ -156,7 +156,13 @@ class ChatterjeeResult:
         return dict(zip(self.input_names, self.xi, strict=True))
 
     @_equation("EQ-SENS-XI-003")
-    @_source("REF-CHATTERJEE-2021", where=None, relation="background")
+    @_source(
+        "REF-CHATTERJEE-2021",
+        where="arXiv:1909.10140, Section 2, Theorem 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def dependent(self, level: float = 0.05) -> tuple[str, ...]:
         """Return the inputs whose independence from the output is rejected.
 
@@ -174,7 +180,7 @@ class ChatterjeeResult:
             [EQ-SENS-XI-003].
 
         References:
-            [REF-CHATTERJEE-2021].
+            [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 2, Theorem 2.1].
 
         """
         if not 0.0 < level < 1.0:
@@ -186,7 +192,13 @@ class ChatterjeeResult:
         )
 
 
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _sorted_order(
     column: Sequence[float], stream: RandomStream, index: int
 ) -> tuple[list[int], bool]:
@@ -196,8 +208,8 @@ def _sorted_order(
         The order and whether tied values were present.
 
     References:
-        [REF-CHATTERJEE-2021] (random tie breaking of the conditioning
-        variable). No equation is evaluated.
+        [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1] (random tie breaking of the
+        conditioning variable). No equation is evaluated.
 
     """
     n = len(column)
@@ -211,7 +223,13 @@ def _sorted_order(
 
 
 @_equation("EQ-SENS-RANKSOBOL-001")
-@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-GAMBOA-ETAL-2022",
+    where="arXiv:2605.23760, Section 3.1, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
     """Return the cyclic lag-one autocorrelation of ``centred`` along ``order``.
 
@@ -223,7 +241,8 @@ def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
         ValueError: If the values are constant.
 
     References:
-        [EQ-SENS-RANKSOBOL-001], [REF-GAMBOA-ETAL-2022].
+        [EQ-SENS-RANKSOBOL-001],
+        [REF-GAMBOA-ETAL-2022, arXiv:2605.23760, Section 3.1, Eq. (10)].
 
     """
     count = len(order)
@@ -237,7 +256,13 @@ def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
 
 
 @_equation("EQ-SENS-RANKSOBOL-001")
-@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-GAMBOA-ETAL-2022",
+    where="arXiv:2605.23760, Section 4.1, Eq. (17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
     """Return the rank-based index of the rows listed in ``order``.
 
@@ -245,7 +270,8 @@ def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
         ValueError: If the selected outputs are constant.
 
     References:
-        [EQ-SENS-RANKSOBOL-001], [REF-GAMBOA-ETAL-2022].
+        [EQ-SENS-RANKSOBOL-001],
+        [REF-GAMBOA-ETAL-2022, arXiv:2605.23760, Section 4.1, Eq. (17)].
 
     """
     selected = [values[k] for k in order]
@@ -256,7 +282,13 @@ def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
 @_equation("EQ-SENS-RANKSOBOL-001")
 @_equation("EQ-SENS-RANKSOBOL-002")
 @_source("REF-CHATTERJEE-2021", where=None, relation="background")
-@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-GAMBOA-ETAL-2022",
+    where="arXiv:2605.23760, Section 4.1, Eq. (17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def rank_sobol_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],
@@ -307,7 +339,8 @@ def rank_sobol_indices(
         [EQ-SENS-RANKSOBOL-001], [EQ-SENS-RANKSOBOL-002].
 
     References:
-        [REF-GAMBOA-ETAL-2022], [REF-CHATTERJEE-2021].
+        [REF-GAMBOA-ETAL-2022, arXiv:2605.23760, Section 4.1, Eq. (17)],
+        [REF-CHATTERJEE-2021].
 
     """
     columns, y, labels = _validated_sample(inputs, outputs, names)
@@ -358,7 +391,13 @@ def rank_sobol_indices(
 
 @_equation("EQ-SENS-RANKSOBOL-001")
 @_equation("EQ-SENS-RANKSOBOL-002")
-@_source("REF-GAMBOA-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-GAMBOA-ETAL-2022",
+    where="arXiv:2605.23760, Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def model_rank_sobol_indices(
     model: ProbabilisticModel,
     quantity: str,
@@ -390,7 +429,7 @@ def model_rank_sobol_indices(
         [EQ-SENS-RANKSOBOL-001], [EQ-SENS-RANKSOBOL-002].
 
     References:
-        [REF-GAMBOA-ETAL-2022].
+        [REF-GAMBOA-ETAL-2022, arXiv:2605.23760, Section 4.3].
 
     """
     stream = resolve_stream(seed)
@@ -408,7 +447,13 @@ def model_rank_sobol_indices(
 
 
 @_equation("EQ-SENS-XI-002")
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _output_ranks(y: Sequence[float]) -> tuple[list[int], int, bool]:
     """Return ``r_k = #{j : y_j <= y_k}``, ``sum_k l_k (n - l_k)``, and ties.
 
@@ -416,7 +461,7 @@ def _output_ranks(y: Sequence[float]) -> tuple[list[int], int, bool]:
     sum is ``n (n^2 - 1) / 6``.
 
     References:
-        [EQ-SENS-XI-002], [REF-CHATTERJEE-2021].
+        [EQ-SENS-XI-002], [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1].
 
     """
     n = len(y)
@@ -429,12 +474,18 @@ def _output_ranks(y: Sequence[float]) -> tuple[list[int], int, bool]:
 
 
 @_equation("EQ-SENS-XI-002")
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> float:
     """Return ``1 - n sum_j |r_(j+1) - r_(j)| / (2 sum_k l_k (n - l_k))``.
 
     References:
-        [EQ-SENS-XI-002], [REF-CHATTERJEE-2021].
+        [EQ-SENS-XI-002], [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1].
 
     """
     n = len(order)
@@ -444,7 +495,13 @@ def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> fl
 
 @_equation("EQ-SENS-XI-001")
 @_equation("EQ-SENS-XI-002")
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 1, Eq. (1.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def chatterjee_xi(
     x: Sequence[float],
     y: Sequence[float],
@@ -478,7 +535,7 @@ def chatterjee_xi(
         [EQ-SENS-XI-001], [EQ-SENS-XI-002].
 
     References:
-        [REF-CHATTERJEE-2021].
+        [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1, Eq. (1.1)].
 
     """
     columns, values, _ = _validated_sample([(v,) for v in x], y, None)
@@ -496,7 +553,13 @@ def chatterjee_xi(
 @_equation("EQ-SENS-XI-001")
 @_equation("EQ-SENS-XI-002")
 @_equation("EQ-SENS-XI-003")
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 2, Theorem 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
 def chatterjee_indices(
     inputs: Sequence[Sequence[float]],
@@ -541,7 +604,8 @@ def chatterjee_indices(
         [EQ-SENS-HSIC-004].
 
     References:
-        [REF-CHATTERJEE-2021], [REF-PHIPSON-SMYTH-2010].
+        [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 2, Theorem 2.1],
+        [REF-PHIPSON-SMYTH-2010].
 
     """
     columns, y, labels = _validated_sample(inputs, outputs, names)

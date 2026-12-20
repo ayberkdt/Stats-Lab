@@ -182,7 +182,13 @@ class OperatorACriterion:
 
 
 @_equation("EQ-DES-OPX-001")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def operator_a_criterion(
@@ -230,7 +236,7 @@ def operator_a_criterion(
 
     References:
         [REF-HUTCHINSON-1989], [REF-HESTENES-STIEFEL-1952],
-        [REF-ALEXANDERIAN-2021].
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.5].
 
     """
     rows, variances, indices = _independent_inputs(
@@ -340,7 +346,13 @@ class OperatorDCriterion:
 
 
 @_equation("EQ-DES-OPX-002")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Eq. (19)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
 @_source("REF-LANCZOS-1950", where=None, relation="background")
 def operator_d_criterion(
@@ -392,7 +404,7 @@ def operator_d_criterion(
 
     References:
         [REF-LANCZOS-1950], [REF-HALKO-MARTINSSON-TROPP-2011],
-        [REF-ALEXANDERIAN-2021].
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Eq. (19)].
 
     """
     if method not in ("lanczos", "randomized_svd"):
@@ -521,7 +533,13 @@ def _paired_se(first: Vector, second: Vector) -> float:
 
 
 @_equation("EQ-DES-OPX-003")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.8, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
 def greedy_operator_a_design(
     candidate_rows: Sequence[Sequence[float]],
@@ -566,7 +584,8 @@ def greedy_operator_a_design(
         [EQ-DES-OPX-003].
 
     References:
-        [REF-HUTCHINSON-1989], [REF-ALEXANDERIAN-2021].
+        [REF-HUTCHINSON-1989],
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.8, Algorithm 2].
 
     """
     rows, variances = _check_candidates(candidate_rows, noise_variances)

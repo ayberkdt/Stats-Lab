@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from importlib.util import resolve_name
 
 if __package__:
+    from .call_dispatch import callback_expression, literal_mapping, literal_string
     from .call_protocols import (
         BUILTIN_ITERABLES,
         BUILTINS,
@@ -19,6 +20,7 @@ if __package__:
     )
     from .call_types import ReceiverTypes, Value
 else:
+    from call_dispatch import callback_expression, literal_mapping, literal_string
     from call_protocols import (
         BUILTIN_ITERABLES,
         BUILTINS,
@@ -33,6 +35,42 @@ else:
 Definition = ast.FunctionDef | ast.AsyncFunctionDef
 Location = tuple[str, int]
 Parameter = tuple[Location, str]
+OBJECT = "builtins.object"
+
+
+def _has_implementation(body: list[ast.stmt]) -> bool:
+    return any(
+        not isinstance(statement, ast.Pass | ast.Raise)
+        and not (
+            isinstance(statement, ast.Expr)
+            and isinstance(statement.value, ast.Constant)
+        )
+        for statement in body
+    )
+
+
+def _merge_mro(sequences: list[tuple[str, ...]]) -> tuple[str, ...] | None:
+    """Merge complete base orders using Python's C3 precedence rule."""
+    pending = [sequence for sequence in sequences if sequence]
+    order = []
+    while pending:
+        head = next(
+            (
+                sequence[0]
+                for sequence in pending
+                if all(sequence[0] not in other[1:] for other in pending)
+            ),
+            None,
+        )
+        if head is None:
+            return None
+        order.append(head)
+        pending = [
+            rest
+            for sequence in pending
+            if (rest := sequence[1:] if sequence[0] == head else sequence)
+        ]
+    return tuple(order)
 
 
 @dataclass(frozen=True)
@@ -52,6 +90,8 @@ class _Scope:
     values: dict[str, list[Value]] = field(default_factory=dict)
     unknown_values: set[str] = field(default_factory=set)
     rebound: set[str] = field(default_factory=set)
+    literal_tables: dict[str, ast.Dict] = field(default_factory=dict)
+    escaped_tables: set[str] = field(default_factory=set)
 
     def bind(
         self,
@@ -170,6 +210,10 @@ class _Collect(ast.NodeVisitor):
         )
         for target in targets:
             self._assign_target(target, evidence, constructor)
+            if isinstance(target, ast.Name) and isinstance(value, ast.Dict):
+                self.scope.literal_tables[target.id] = value
+        if isinstance(value, ast.Name):
+            self.scope.lookup(value.id)[0].escaped_tables.add(value.id)
         if value is not None:
             self.visit(value)
 
@@ -255,8 +299,11 @@ class _Collect(ast.NodeVisitor):
         self.scope = _Scope(symbol, parent)
         self.receiver_class = symbol
         self.graph.namespaces[symbol] = self.scope
-        if len(node.bases) == 1 and (base := dotted_name(node.bases[0])):
-            self.graph.bases[symbol] = outer, base
+        bases = tuple(dotted_name(base) for base in node.bases)
+        metaclass_override = any(
+            keyword.arg in {"metaclass", None} for keyword in node.keywords
+        )
+        self.graph.bases[symbol] = (outer, bases) if not metaclass_override else None
         for statement in node.body:
             self.visit(statement)
         self.scope, self.receiver_class = outer, receiver
@@ -279,14 +326,7 @@ class _Collect(ast.NodeVisitor):
             "abc.abstractmethod",
         }:
             body = node.body[1:] if ast.get_docstring(node) is not None else node.body
-            if any(
-                not isinstance(statement, ast.Pass | ast.Raise)
-                and not (
-                    isinstance(statement, ast.Expr)
-                    and isinstance(statement.value, ast.Constant)
-                )
-                for statement in body
-            ):
+            if _has_implementation(body):
                 self.graph.implemented_calls.add(symbol)
         if node.returns is not None:
             self.graph.types.returns[symbol].append(
@@ -406,6 +446,14 @@ class _Collect(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         if self.scope.owner is not None:
             self.graph.call_sites[self.scope.owner].append((self.scope, node))
+        for argument in [*node.args, *(keyword.value for keyword in node.keywords)]:
+            if isinstance(argument, ast.Name):
+                self.scope.lookup(argument.id)[0].escaped_tables.add(argument.id)
+        if isinstance(node.func, ast.Attribute) and isinstance(
+            node.func.value, ast.Name
+        ):
+            name = node.func.value.id
+            self.scope.lookup(name)[0].escaped_tables.add(name)
         self.generic_visit(node)
 
     def _protocols(self, sites: list[ProtocolSite] | tuple[ProtocolSite, ...]) -> None:
@@ -415,6 +463,9 @@ class _Collect(ast.NodeVisitor):
             )
 
     def visit_Subscript(self, node: ast.Subscript) -> None:
+        if not isinstance(node.ctx, ast.Load) and isinstance(node.value, ast.Name):
+            name = node.value.id
+            self.scope.lookup(name)[0].escaped_tables.add(name)
         method = SUBSCRIPT.get(type(node.ctx))
         if method:
             self._protocols(
@@ -472,10 +523,15 @@ class _Collect(ast.NodeVisitor):
 
 
 class CallGraph:
+    """Resolve possible call targets between definitions of one source tree."""
+
     def __init__(self) -> None:
+        """Start an empty graph; ``collect`` adds one module at a time."""
         self.modules: set[str] = set()
         self.namespaces: dict[str, _Scope] = {}
-        self.bases: dict[str, tuple[_Scope, str]] = {}
+        self.bases: dict[str, tuple[_Scope, tuple[str | None, ...]] | None] = {}
+        self._mro_cache: dict[str, tuple[tuple[str, ...], bool]] = {}
+        self._resolving_mro: set[str] = set()
         self.arithmetic: set[Location] = set()
         self.call_sites: dict[Location, list[tuple[_Scope, ast.Call]]] = defaultdict(
             list
@@ -499,11 +555,18 @@ class CallGraph:
         self.callback_origins: dict[
             tuple[Location, Location], set[tuple[Location, int, Parameter]]
         ] = defaultdict(set)
+        self.dispatch_selectors: dict[
+            tuple[Location, Location], set[tuple[int, str]]
+        ] = defaultdict(set)
+        self.dispatch_origins: dict[
+            tuple[Location, Location], set[tuple[int, str, Location, int, Parameter]]
+        ] = defaultdict(set)
         self.types = ReceiverTypes(self)
         self._resolved: dict[str, str | None] = {}
         self._resolving: set[str] = set()
 
     def collect(self, tree: ast.Module, module: str, package: str) -> None:
+        """Record the bindings, definitions and call sites of one module."""
         _Collect(self, module, package).visit(tree)
 
     def canonical(self, path: str) -> str | None:
@@ -523,27 +586,69 @@ class CallGraph:
         return self._resolved[path]
 
     def _member(self, parent: _Scope, name: str) -> str | None:
-        if name in parent.bindings:
-            _, target = parent.lookup(name)
+        return self._member_in((parent.prefix, *self.ancestors(parent.prefix)), name)
+
+    def _member_in(self, owners: tuple[str, ...], name: str) -> str | None:
+        for owner in owners:
+            scope = self.namespaces[owner]
+            if name not in scope.bindings:
+                continue
+            _, target = scope.lookup(name)
             if isinstance(target, str):
-                return (
-                    target
-                    if target == f"{parent.prefix}.{name}"
-                    else self.canonical(target)
-                )
-            return None
-        base = self._base(parent.prefix)
-        return self.canonical(f"{base}.{name}") if base else None
+                return target if target == f"{owner}.{name}" else self.canonical(target)
+            break
+        return None
 
-    def _base(self, owner: str | None) -> str | None:
-        declaration = self.bases.get(owner) if owner is not None else None
-        return (
-            self._expression(*declaration, instance_members=False)
-            if declaration
-            else None
-        )
+    def ancestors(self, owner: str | None) -> tuple[str, ...]:
+        """Return the known part of the instance method resolution order."""
+        if owner is None or owner not in self.bases:
+            return ()
+        order, _ = self._mro(owner)
+        return tuple(base for base in order[1:] if base != OBJECT)
 
-    base_of = _base
+    def _mro(self, owner: str) -> tuple[tuple[str, ...], bool]:
+        if owner == OBJECT:
+            return (owner,), True
+        if owner in self._resolving_mro:
+            return (owner,), False
+        if owner not in self._mro_cache:
+            self._resolving_mro.add(owner)
+            self._mro_cache[owner] = self._compute_mro(owner)
+            self._resolving_mro.remove(owner)
+        return self._mro_cache[owner]
+
+    def _compute_mro(self, owner: str) -> tuple[tuple[str, ...], bool]:
+        definition = self.bases.get(owner)
+        if definition is None:
+            return (owner,), False
+        scope, expressions = definition
+        if not expressions:
+            return (owner, OBJECT), True
+        bases: list[str] = []
+        for expression in expressions:
+            if expression is None:
+                return (owner,), False
+            binding, value = scope.lookup("object")
+            if expression == "object" and (
+                "object" not in binding.bindings or value == OBJECT
+            ):
+                bases.append(OBJECT)
+                continue
+            parent = self._expression(scope, expression, instance_members=False)
+            if parent not in self.bases:
+                return (owner,), False
+            bases.append(parent)
+        paths = [self._mro(base) for base in bases]
+        if any(owner in path for path, _ in paths):
+            return (owner,), False
+        if len(paths) == 1:
+            path, complete = paths[0]
+            return (owner, *path), complete
+        if all(complete for _, complete in paths):
+            merged = _merge_mro([*[path for path, _ in paths], tuple(bases)])
+            if merged is not None:
+                return (owner, *merged), True
+        return (owner,), False
 
     def _expression(
         self, scope: _Scope, expression: str, *, instance_members: bool = True
@@ -572,14 +677,14 @@ class CallGraph:
             and not (node.value.args or node.value.keywords)
             and "super" not in scope.lookup("super")[0].bindings
         ):
-            base = self._base(scope.receiver)
-            return self.canonical(f"{base}.{node.attr}") if base else None
+            return self._member_in(self.ancestors(scope.receiver), node.attr)
         return None
 
     expression_name = staticmethod(dotted_name)
     named_target = _callee
 
     def resolve_callee(self, scope: _Scope, node: ast.expr) -> tuple[str | None, str]:
+        """Return a call target and how it was resolved, or ``None``."""
         target = self._callee(scope, node)
         if target and target not in self.types.properties:
             return target, "direct"
@@ -649,7 +754,7 @@ class CallGraph:
             positionals = positionals[1:]
         arguments = []
         if not any(isinstance(value, ast.Starred) for value in call.args):
-            arguments.extend(zip(positionals, call.args))
+            arguments.extend(zip(positionals, call.args, strict=False))
         arguments.extend(
             (item.arg, item.value) for item in call.keywords if item.arg in keywords
         )
@@ -687,6 +792,10 @@ class CallGraph:
         forwarding: dict[Parameter, set[tuple[Parameter, Location, int]]] = defaultdict(
             set
         )
+        selectors: dict[Parameter, dict[str, set[tuple[Location, int]]]] = defaultdict(
+            lambda: defaultdict(set)
+        )
+        dispatch_calls: list[tuple[Location, _Scope, ast.Call]] = []
         callback_calls: list[tuple[Location, Parameter, ast.Call]] = []
         for caller, sites in self.call_sites.items():
             targets: dict[Location, set[int]] = defaultdict(set)
@@ -706,6 +815,12 @@ class CallGraph:
                         for name, value in self._callback_arguments(
                             scope, node, callee
                         ):
+                            if (
+                                selector := literal_string(scope, value)
+                            ) and selector.isidentifier():
+                                selectors[callee, name][selector].add(
+                                    (caller, node.lineno)
+                                )
                             if not isinstance(value, (ast.Name, ast.Attribute)):
                                 continue
                             target, _ = self.resolve_callee(scope, value)
@@ -724,6 +839,8 @@ class CallGraph:
                     parameter := self._callback_parameter(scope, node.func.id)
                 ):
                     callback_calls.append((caller, parameter, node))
+                elif isinstance(node.func, ast.Subscript | ast.Call):
+                    dispatch_calls.append((caller, scope, node))
                 missed += 1
             if targets:
                 outgoing[caller] = dict(targets)
@@ -755,9 +872,110 @@ class CallGraph:
                 self.callback_origins[caller, callee].update(
                     (origin, site, parameter) for origin, site in origins
                 )
+        self._dispatch_edges(
+            executable, selectors, forwarding, dispatch_calls, outgoing, unresolved
+        )
         self._property_edges(definitions, outgoing)
         self._protocol_edges(executable, outgoing)
         return outgoing, unresolved
+
+    def _dispatch_edges(
+        self,
+        executable: dict[str, Location],
+        selectors: dict[Parameter, dict[str, set[tuple[Location, int]]]],
+        forwarding: dict[Parameter, set[tuple[Parameter, Location, int]]],
+        calls: list[tuple[Location, _Scope, ast.Call]],
+        outgoing: dict[Location, dict[Location, set[int]]],
+        unresolved: dict[Location, int],
+    ) -> None:
+        work = deque(
+            (parameter, key) for parameter, keys in selectors.items() for key in keys
+        )
+        while work:
+            parameter, key = work.popleft()
+            for destination, origin, site in forwarding[parameter]:
+                if key not in selectors[destination]:
+                    work.append((destination, key))
+                selectors[destination][key].add((origin, site))
+        descendants: dict[str, set[str]] = defaultdict(set)
+        for owner in self.bases:
+            for base in self.ancestors(owner):
+                descendants[base].add(owner)
+        for caller, scope, call in calls:
+            selected = self._dispatch_targets(scope, call.func, selectors, descendants)
+            attached = False
+            for evidence, key, symbol in selected:
+                if symbol not in executable:
+                    continue
+                callee = executable[symbol]
+                if not _has_implementation(self.bodies[callee]):
+                    continue
+                attached = True
+                outgoing.setdefault(caller, {}).setdefault(callee, set()).add(
+                    call.lineno
+                )
+                self.call_resolution[caller, callee][evidence].add(call.lineno)
+                self.dispatch_selectors[caller, callee].add((call.lineno, key))
+                if evidence == "named_dispatch" and isinstance(call.func, ast.Call):
+                    attribute = call.func.args[1]
+                    if isinstance(attribute, ast.Name) and (
+                        parameter := self._callback_parameter(scope, attribute.id)
+                    ):
+                        self.dispatch_origins[caller, callee].update(
+                            (call.lineno, key, origin, site, parameter)
+                            for origin, site in selectors[parameter].get(key, ())
+                        )
+            if attached:
+                unresolved[caller] -= 1
+
+    def _dispatch_targets(
+        self,
+        scope: _Scope,
+        expression: ast.expr,
+        selectors: dict[Parameter, dict[str, set[tuple[Location, int]]]],
+        descendants: dict[str, set[str]],
+    ) -> list[tuple[str, str, str]]:
+        if isinstance(expression, ast.Subscript):
+            return [
+                ("mapping_dispatch", key, target)
+                for binding, key, value in literal_mapping(scope, expression)
+                if (
+                    target := self.resolve_callee(binding, callback_expression(value))[
+                        0
+                    ]
+                )
+            ]
+        if not (
+            isinstance(expression, ast.Call)
+            and isinstance(expression.func, ast.Name)
+            and expression.func.id == "getattr"
+            and "getattr" not in scope.lookup("getattr")[0].bindings
+            and len(expression.args) == 2
+            and not expression.keywords
+        ):
+            return []
+        receiver, attribute = expression.args
+        key = literal_string(scope, attribute)
+        if key and key.isidentifier():
+            keys = {key}
+        elif isinstance(attribute, ast.Name) and (
+            parameter := self._callback_parameter(scope, attribute.id)
+        ):
+            keys = set(selectors.get(parameter, ()))
+        else:
+            return []
+        owner = self._callee(scope, receiver) or self.types.type_of(
+            scope, Value(receiver)
+        )
+        if not isinstance(owner, str) or owner not in self.namespaces:
+            return []
+        return [
+            ("named_dispatch", key, target)
+            for key in sorted(keys)
+            if self.canonical(f"{owner}.{key}")
+            for candidate in [owner, *sorted(descendants[owner])]
+            if (target := self.canonical(f"{candidate}.{key}"))
+        ]
 
     def _trace_return_aliases(self) -> None:
         for scope, name in self.returned_names:
@@ -832,15 +1050,7 @@ class CallGraph:
                     if symbol not in executable:
                         continue
                     callee = executable[symbol]
-                    body = self.bodies[callee]
-                    if not any(
-                        not isinstance(statement, ast.Pass | ast.Raise)
-                        and not (
-                            isinstance(statement, ast.Expr)
-                            and isinstance(statement.value, ast.Constant)
-                        )
-                        for statement in body
-                    ):
+                    if not _has_implementation(self.bodies[callee]):
                         break
                     outgoing.setdefault(caller, {}).setdefault(callee, set()).add(
                         site.line

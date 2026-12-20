@@ -1,0 +1,264 @@
+"""Build the YKN dependency graph of references, equations and implementations.
+
+The graph follows ``schemas/revalidation_graph.schema.json`` of YKN: an edge
+``from -> to`` says that ``to`` rests on ``from``. Four relations are written:
+
+* ``source``: ``reference:REF-X -> equation:EQ-Y`` when the register names the
+  reference in the record's ``Source`` line;
+* ``registry_reference``: ``equation:EQ-A -> equation:EQ-B`` when the text of
+  record EQ-B names EQ-A (for example ``Domain: [EQ-A] with ...``);
+* ``uses_result``: ``equation:EQ-A -> equation:EQ-B`` when a definition that
+  computes EQ-B uses EQ-A through a call to a definition that computes EQ-A
+  (the ``computes`` and ``uses`` roles of ``relationships.json``);
+* ``computes``: ``equation:EQ-Y -> implementation:<symbol>`` for every
+  definition with a ``computes`` role.
+
+The schema allows one edge per ordered pair and no explanation on an edge, so
+every reason for an edge is kept in a separate evidence document keyed by
+``"<from> -> <to>"``. An edge resting only on a lexical-scope or documented
+``uses`` role is ``certain: false``; impact analysis follows it all the same.
+No node claims a complete dependency list: equations also rest on derivations
+and assumptions that the register does not encode.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from typing import Any
+
+EQUATION = re.compile(r"\bEQ-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
+FIELD = re.compile(r"^- ([A-Z][A-Za-z ]+):", re.MULTILINE)
+CERTAIN_USES = frozenset({"static_call", "static_return", "reviewed"})
+#: Relations from the strongest to the weakest; a pair keeps the strongest one.
+STRENGTH = ("uses_result", "registry_reference")
+
+
+def registry_mentions(content: str, heading: re.Pattern[str]) -> dict[str, list[dict]]:
+    """Return, per record, the other records its text names and in which field.
+
+    Args:
+        content: Text of ``docs/equation-registry.md``.
+        heading: Pattern whose first group is the equation id of a heading.
+
+    Returns:
+        ``{EQ-B: [{"equation": EQ-A, "field": "Domain", "line": n}, ...]}``.
+
+    """
+    headings = list(heading.finditer(content))
+    mentions: dict[str, list[dict]] = {}
+    for start, end in zip(headings, [*headings[1:], None], strict=True):
+        record = start[1]
+        body_start = start.end()
+        body = content[body_start : end.start() if end else len(content)]
+        fields = [(m.start(), m[1]) for m in FIELD.finditer(body)]
+        found = []
+        for match in EQUATION.finditer(body):
+            if match[0] == record:
+                continue
+            field = "formula"
+            for offset, name in fields:
+                if offset <= match.start():
+                    field = name
+            found.append(
+                {
+                    "equation": match[0],
+                    "field": field,
+                    "line": content.count("\n", 0, body_start + match.start()) + 1,
+                }
+            )
+        if found:
+            mentions[record] = found
+    return mentions
+
+
+def _node(kind: str, name: str, label: str | None = None) -> dict[str, Any]:
+    node: dict[str, Any] = {
+        "id": f"{kind}:{name}",
+        "kind": kind,
+        "dependencies_complete": False,
+    }
+    if label:
+        node["label"] = label[:500]
+    return node
+
+
+def equation_graph(
+    equations: dict[str, dict[str, Any]],
+    relationships: dict[str, Any],
+    mentions: dict[str, list[dict]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Return the dependency graph and the evidence behind each edge.
+
+    Args:
+        equations: The equation index written to ``equations.json``.
+        relationships: The relationship index written to ``relationships.json``.
+        mentions: Output of :func:`registry_mentions`.
+
+    Returns:
+        ``(graph, evidence)``; the graph passes YKN's ``graph_problems``.
+
+    """
+    nodes: dict[str, dict[str, Any]] = {}
+    reasons: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    relation: dict[tuple[str, str], str] = {}
+    certain: dict[tuple[str, str], bool] = {}
+
+    def edge(source: str, target: str, kind: str, sure: bool, reason: dict) -> None:
+        pair = (source, target)
+        reasons[pair].append({"relation": kind, **reason})
+        old = relation.get(pair)
+        if old is None or (
+            kind in STRENGTH
+            and (old not in STRENGTH or STRENGTH.index(kind) < STRENGTH.index(old))
+        ):
+            relation[pair] = kind
+        certain[pair] = certain.get(pair, False) or sure
+
+    for equation, record in equations.items():
+        nodes[f"equation:{equation}"] = _node("equation", equation, record["heading"])
+        for reference in record["source_references"]:
+            nodes.setdefault(f"reference:{reference}", _node("reference", reference))
+            edge(
+                f"reference:{reference}",
+                f"equation:{equation}",
+                "source",
+                True,
+                {"basis": "registry_source", "line": record["line"]},
+            )
+    for record, found in mentions.items():
+        for mention in found:
+            other = mention["equation"]
+            if record not in equations or other not in equations:
+                continue
+            edge(
+                f"equation:{other}",
+                f"equation:{record}",
+                "registry_reference",
+                True,
+                {
+                    "basis": "registry_text",
+                    "field": mention["field"],
+                    "line": mention["line"],
+                },
+            )
+
+    computes: dict[str, dict[str, dict]] = defaultdict(dict)
+    uses: dict[str, list[tuple[str, dict]]] = defaultdict(list)
+    for equation, links in relationships["equation_links"].items():
+        for link in links:
+            for role in link["roles"]:
+                if role["role"] == "computes":
+                    computes[link["symbol"]][equation] = {"line": link["line"], **role}
+                elif role["role"] == "uses":
+                    uses[link["symbol"]].append(
+                        (equation, {"line": link["line"], **role})
+                    )
+    for symbol, computed in sorted(computes.items()):
+        target = f"implementation:{symbol}"
+        nodes.setdefault(target, _node("implementation", symbol))
+        for equation, role in sorted(computed.items()):
+            edge(
+                f"equation:{equation}",
+                target,
+                "computes",
+                True,
+                {"basis": role["basis"], "symbol": symbol, "line": role["line"]},
+            )
+        for used, role in uses.get(symbol, ()):
+            for equation in sorted(computed):
+                if equation == used:
+                    continue
+                edge(
+                    f"equation:{used}",
+                    f"equation:{equation}",
+                    "uses_result",
+                    role["basis"] in CERTAIN_USES,
+                    {
+                        "basis": role["basis"],
+                        "symbol": symbol,
+                        "line": role["line"],
+                        "computes_basis": computed[equation]["basis"],
+                        **({"via": role["via"]} if "via" in role else {}),
+                    },
+                )
+
+    pairs = sorted(relation)
+    graph = {
+        "schema_version": "1.0",
+        "graph_complete": False,
+        "nodes": [nodes[key] for key in sorted(nodes)],
+        "edges": [
+            {
+                "from": a,
+                "to": b,
+                "relation": relation[(a, b)],
+                "certain": certain[(a, b)],
+            }
+            for a, b in pairs
+        ],
+    }
+    evidence = {
+        "schema_version": "1.0",
+        "edges": {f"{a} -> {b}": reasons[(a, b)] for a, b in pairs},
+    }
+    return graph, evidence
+
+
+def _short(symbol: str) -> str:
+    return symbol.removeprefix("uncertis.")
+
+
+def equation_dependencies(graph: dict[str, Any], evidence: dict[str, Any]) -> dict:
+    """Return, per equation, the equations it builds on and why.
+
+    This is the tracked summary that ``tools/generate_math_reference.py``
+    renders as the ``Builds on`` and ``Used by`` lines. Each entry lists the
+    register fields that name the other equation and up to three code
+    witnesses: a definition computing this equation that calls (``via``) a
+    definition computing the other one.
+
+    Returns:
+        ``{"schema_version", "equations": {EQ-B: [{"equation": EQ-A,
+        "certain": bool, "register": [...], "code": [...]}, ...]}}``.
+
+    """
+    table: dict[str, list[dict]] = defaultdict(list)
+    for item in graph["edges"]:
+        if not (
+            item["from"].startswith("equation:") and item["to"].startswith("equation:")
+        ):
+            continue
+        reasons = evidence["edges"][f"{item['from']} -> {item['to']}"]
+        register = sorted(
+            {r["field"] for r in reasons if r["relation"] == "registry_reference"}
+        )
+        witnesses = sorted(
+            {
+                (_short(r["symbol"]), _short(r["via"]["symbol"]) if "via" in r else "")
+                for r in reasons
+                if r["relation"] == "uses_result"
+            }
+        )
+        entry: dict[str, Any] = {
+            "equation": item["from"].removeprefix("equation:"),
+            "certain": item["certain"],
+        }
+        if register:
+            entry["register"] = register
+        if witnesses:
+            entry["code"] = [
+                {"symbol": symbol, **({"via": via} if via else {})}
+                for symbol, via in witnesses[:3]
+            ]
+            entry["code_witnesses"] = len(witnesses)
+        table[item["to"].removeprefix("equation:")].append(entry)
+    return {
+        "schema_version": "1.0",
+        "description": (
+            "Generated by science/ykn/prepare.py from docs/equation-registry.md "
+            "and the static call graph of src/uncertis; see "
+            "science/ykn/equation_graph.py."
+        ),
+        "equations": {key: table[key] for key in sorted(table)},
+    }

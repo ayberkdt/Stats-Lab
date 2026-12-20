@@ -660,7 +660,13 @@ def _moments(summaries: Sequence[Vector]) -> tuple[Vector, Matrix]:
 
 
 @_equation("EQ-INV-SBI-002")
-@_source("REF-WOOD-2010", where=None, relation="background")
+@_source(
+    "REF-WOOD-2010",
+    where="Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
+)
 def synthetic_log_likelihood(
     contract: SimulatorContract,
     theta: Sequence[float],
@@ -705,7 +711,7 @@ def synthetic_log_likelihood(
         [EQ-INV-SBI-002].
 
     References:
-        [REF-WOOD-2010].
+        [REF-WOOD-2010, Eq. (2)].
 
     """
     n = require_non_negative_integer(simulations, name="simulations")
@@ -3953,7 +3959,13 @@ def _frobenius_difference(a: Matrix, b: Matrix) -> float:
 @_equation("EQ-INV-SBI-010")
 @_equation("EQ-INV-SBI-011")
 @_source("REF-ANDERSON-1982", where=None, relation="background")
-@_source("REF-CHUNG-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-CHUNG-ETAL-2023",
+    where="arXiv:2209.14687, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-SONG-ETAL-2021", where=None, relation="background")
 def diffusion_posterior_sampling(
     problem: LinearGaussianDiffusionProblem,
@@ -4023,7 +4035,8 @@ def diffusion_posterior_sampling(
         [EQ-INV-SBI-009], [EQ-INV-SBI-010], [EQ-INV-SBI-011].
 
     References:
-        [REF-SONG-ETAL-2021], [REF-ANDERSON-1982], [REF-CHUNG-ETAL-2023].
+        [REF-SONG-ETAL-2021], [REF-ANDERSON-1982],
+        [REF-CHUNG-ETAL-2023, arXiv:2209.14687, Eq. (4)].
 
     """
     if not isinstance(problem, LinearGaussianDiffusionProblem):

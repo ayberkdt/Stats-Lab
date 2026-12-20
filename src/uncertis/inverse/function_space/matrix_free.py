@@ -305,7 +305,13 @@ def _hessian_operator(
 
 
 @_equation("EQ-INV-LIS-015")
-@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="arXiv:0909.4061, Algorithm 4.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _orthonormalize(columns: list[list[float]]) -> tuple[list[list[float]], bool]:
     """Return an orthonormal basis of the span of ``columns`` (twice-MGS).
 
@@ -318,7 +324,8 @@ def _orthonormalize(columns: list[list[float]]) -> tuple[list[list[float]], bool
         is then ``True`` (the span has smaller dimension than requested).
 
     References:
-        [EQ-INV-LIS-015], [REF-HALKO-MARTINSSON-TROPP-2011].
+        [EQ-INV-LIS-015],
+        [REF-HALKO-MARTINSSON-TROPP-2011, arXiv:0909.4061, Algorithm 4.4].
 
     """
     scale = max((_norm(c) for c in columns), default=0.0)
@@ -449,7 +456,13 @@ def _project_out(
 
 
 @_equation("EQ-INV-LIS-015")
-@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="arXiv:0909.4061, Algorithm 5.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _randomized_ritz(
     operator: LinearOperator,
     size: int,
@@ -477,7 +490,8 @@ def _randomized_ritz(
         subspace of ``H`` was found).
 
     References:
-        [EQ-INV-LIS-015], [REF-HALKO-MARTINSSON-TROPP-2011].
+        [EQ-INV-LIS-015],
+        [REF-HALKO-MARTINSSON-TROPP-2011, arXiv:0909.4061, Algorithm 5.3].
 
     """
     r = operator.shape[0]
@@ -549,9 +563,19 @@ def _rayleigh_pairs(
 @_equation("EQ-INV-LIS-014")
 @_equation("EQ-INV-LIS-015")
 @_source(
-    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014", where=None, relation="background"
+    "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014",
+    where="arXiv:1403.4680, Section 3.2, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="arXiv:0909.4061, Algorithm 5.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-LANCZOS-1950", where=None, relation="background")
 def matrix_free_lis(
     jacobians: Sequence[object],
@@ -615,7 +639,8 @@ def matrix_free_lis(
     References:
         [EQ-INV-LIS-014], [EQ-INV-LIS-015],
         [REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014],
-        [REF-HALKO-MARTINSSON-TROPP-2011], [REF-LANCZOS-1950].
+        [REF-HALKO-MARTINSSON-TROPP-2011, arXiv:0909.4061, Algorithm 5.3],
+        [REF-LANCZOS-1950].
 
     """
     started = time.perf_counter()
@@ -968,7 +993,13 @@ class MatrixFreeResolution:
         return CallbackOperator((r, r), apply, apply, name="whitened precision")
 
     @_equation("EQ-INV-LIS-017")
-    @_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+    @_source(
+        "REF-HESTENES-STIEFEL-1952",
+        where="Section 3, Eq. (3:2a)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (doi.org).",
+    )
     def solve_precision(self, rhs: Sequence[float]) -> Vector:
         """Solve ``(I + H) z = rhs`` by CG and record the outcome.
 
@@ -980,7 +1011,7 @@ class MatrixFreeResolution:
             :attr:`records`).
 
         References:
-            [EQ-INV-LIS-017], [REF-HESTENES-STIEFEL-1952].
+            [EQ-INV-LIS-017], [REF-HESTENES-STIEFEL-1952, Section 3, Eq. (3:2a)].
 
         """
         b = tuple(rhs)

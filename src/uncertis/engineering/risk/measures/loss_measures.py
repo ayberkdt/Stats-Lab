@@ -237,7 +237,13 @@ def value_at_risk(
 
 
 @_equation("EQ-RISK-CVAR-001")
-@_source("REF-ACERBI-TASCHE-2002", where=None, relation="background")
+@_source(
+    "REF-ACERBI-TASCHE-2002",
+    where="arXiv:cond-mat/0104295, Section 2, Definition 2.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-ARTZNER-ETAL-1999", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
@@ -270,7 +276,8 @@ def conditional_value_at_risk(
 
     References:
         [REF-ROCKAFELLAR-URYASEV-2000], [REF-ROCKAFELLAR-URYASEV-2002],
-        [REF-ACERBI-TASCHE-2002], [REF-ARTZNER-ETAL-1999].
+        [REF-ACERBI-TASCHE-2002, arXiv:cond-mat/0104295, Section 2, Definition 2.6],
+        [REF-ARTZNER-ETAL-1999].
 
     """
     level = _require_level(alpha)
@@ -279,7 +286,13 @@ def conditional_value_at_risk(
 
 
 @_equation("EQ-RISK-CVAR-001")
-@_source("REF-ACERBI-TASCHE-2002", where=None, relation="background")
+@_source(
+    "REF-ACERBI-TASCHE-2002",
+    where="arXiv:cond-mat/0104295, Section 2, Definition 2.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-ROCKAFELLAR-URYASEV-2002", where=None, relation="background")
 def expected_shortfall(
     losses: Iterable[float],
@@ -301,7 +314,8 @@ def expected_shortfall(
         [EQ-RISK-CVAR-001].
 
     References:
-        [REF-ACERBI-TASCHE-2002], [REF-ROCKAFELLAR-URYASEV-2002].
+        [REF-ACERBI-TASCHE-2002, arXiv:cond-mat/0104295, Section 2, Definition 2.6],
+        [REF-ROCKAFELLAR-URYASEV-2002].
 
     """
     return conditional_value_at_risk(losses, alpha, weights=weights)

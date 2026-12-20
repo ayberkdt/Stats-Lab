@@ -717,7 +717,13 @@ def _check_named_columns(manifest: DatasetManifest, needed: Iterable[str]) -> No
 
 @_equation("EQ-MEAS-OBS-005")
 @_equation("EQ-MEAS-QC-008")
-@_source("REF-NIST-FIPS-180-4", where=None, relation="background")
+@_source(
+    "REF-NIST-FIPS-180-4",
+    where="Section 6.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (nvlpubs.nist.gov).",
+)
 def read_dataset_csv(
     manifest: DatasetManifest,
     root: str | Path,
@@ -762,7 +768,7 @@ def read_dataset_csv(
             the policy says refuse, or an unknown policy or column.
 
     References:
-        [REF-NIST-FIPS-180-4], [EQ-MEAS-QC-008], [EQ-MEAS-OBS-005]. No
+        [REF-NIST-FIPS-180-4, Section 6.2], [EQ-MEAS-QC-008], [EQ-MEAS-OBS-005]. No
         mathematical equation is evaluated.
 
     """

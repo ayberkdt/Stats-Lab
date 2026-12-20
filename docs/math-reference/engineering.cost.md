@@ -41,6 +41,8 @@ bracket and when shrinking faster than the golden step.
 - Source: [REF-GARVEY-2000], [REF-JKB-1994].
   - [REF-GARVEY-2000](../references.md#ref-garvey-2000): Paul R. Garvey. *Probability Methods for Cost Uncertainty Analysis: A Systems Engineering Perspective*. Marcel Dekker, New York, 2000.
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
+- Used by:
+  - [EQ-COST-SCURVE-001](engineering.cost.md#eq-cost-scurve-001--empirical-s-curve-and-contingency) Empirical S-curve and contingency (code `engineering.cost.cost_risk.cost_risk_analysis` via `engineering.cost.cost_risk.fit_total_distribution`)
 - Registry: [EQ-COST-MOM-002](../equation-registry.md#eq-cost-mom-002--moment-matched-lognormal-total)
 
 ### EQ-COST-SCURVE-001 — Empirical S-curve and contingency
@@ -53,6 +55,10 @@ contingency `= C_q - point estimate`.
 - Code: `engineering.cost.cost_risk_analysis`, `engineering.cost.CostRiskResult.monte_carlo_cdf`.
 - Source: [REF-NASA-CEH-2015].
   - [REF-NASA-CEH-2015](../references.md#ref-nasa-ceh-2015): National Aeronautics and Space Administration. *NASA Cost Estimating Handbook*, Version 4.0. NASA, Washington, DC, February 2015. Appendix J, "Joint Cost and Schedule Confidence Level (JCL) Analysis", was opened and read from [nasa.gov](https://www.nasa.gov/wp-content/uploads/2020/11/ceh_appj.pdf): the definition of a JCL as the probability that cost is at most the target cost and the schedule at most the target date (Section J.1), the two ways to produce it (bivariate distributions, or probabilistic cost loading of a probabilistic schedule, which the appendix says NASA policy intends), the split of cost into time-dependent costs tied to task duration and time-independent costs (Section J.1.6.3), correlation as an explicit assumption (Section J.4.4), and the sensitivity reports of Section J.5.3 (duration sensitivity as the correlation of a task's duration with the total duration, criticality index as the share of iterations on the critical path, discrete risk criticality as the probability that an occurring risk event lies on the critical path). The remainder of the handbook was not read. No correlation value or policy threshold of the appendix is encoded in this library.
+- Builds on:
+  - [EQ-COST-MOM-001](engineering.cost.md#eq-cost-mom-001--method-of-moments-total-cost) Method-of-moments total cost (code `engineering.cost.cost_risk.cost_risk_analysis` via `engineering.cost.moments.method_of_moments_total`)
+  - [EQ-COST-MOM-002](engineering.cost.md#eq-cost-mom-002--moment-matched-lognormal-total) Moment-matched lognormal total (code `engineering.cost.cost_risk.cost_risk_analysis` via `engineering.cost.cost_risk.fit_total_distribution`)
+  - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (code `engineering.cost.cost_risk.cost_risk_analysis` via `uq.modeling.inputs.JointInput.from_pearson`)
 - Registry: [EQ-COST-SCURVE-001](../equation-registry.md#eq-cost-scurve-001--empirical-s-curve-and-contingency)
 
 ### EQ-COST-JCL-001 — Joint cost-schedule confidence level
@@ -79,6 +85,8 @@ conventions agree when `r_c = ln(1 + r)`.
 - Code: `engineering.cost.discount_factor`, `engineering.cost.present_value`, `engineering.cost.continuous_rate`.
 - Source: [REF-BLANK-TARQUIN-2012].
   - [REF-BLANK-TARQUIN-2012](../references.md#ref-blank-tarquin-2012): Leland Blank and Anthony Tarquin. *Engineering Economy*. 7th edition. McGraw-Hill, 2012.
+- Used by:
+  - [EQ-COST-LCC-001](engineering.cost.md#eq-cost-lcc-001--linear-life-cycle-cost) Linear life-cycle cost (code `engineering.cost.life_cycle.CostElement.present_value_coefficient` via `engineering.cost.discounting.discount_factor`; code `engineering.cost.life_cycle.LifeCycleCostModel.evaluate` via `engineering.cost.discounting.discount_factor`)
 - Registry: [EQ-COST-DISC-001](../equation-registry.md#eq-cost-disc-001--discount-factor)
 
 ### EQ-COST-DISC-002 — Net present value
@@ -139,8 +147,10 @@ conventions agree when `r_c = ln(1 + r)`.
 - Meaning: `Y` falls by the factor `s` per doubling of quantity.
 - Code: `engineering.cost.learning_exponent`, `engineering.cost.LearningCurve`.
 - Source: [REF-WRIGHT-1936], [REF-YELLE-1979].
-  - [REF-WRIGHT-1936](../references.md#ref-wright-1936): T. P. Wright. "Factors Affecting the Cost of Airplanes." *Journal of the Aeronautical Sciences* 3(4), 122-128, 1936.
-  - [REF-YELLE-1979](../references.md#ref-yelle-1979): Louis E. Yelle. "The Learning Curve: Historical Review and Comprehensive Survey." *Decision Sciences* 10(2), 302-328, 1979.
+  - [REF-WRIGHT-1936](../references.md#ref-wright-1936): T. P. Wright. "Factors Affecting the Cost of Airplanes." *Journal of the Aeronautical Sciences* 3(4), 122-128, 1936. DOI: [10.2514/8.155](https://doi.org/10.2514/8.155).
+  - [REF-YELLE-1979](../references.md#ref-yelle-1979): Louis E. Yelle. "The Learning Curve: Historical Review and Comprehensive Survey." *Decision Sciences* 10(2), 302-328, 1979. DOI: [10.1111/j.1540-5915.1979.tb00026.x](https://doi.org/10.1111/j.1540-5915.1979.tb00026.x).
+- Used by:
+  - [EQ-COST-LEARN-002](engineering.cost.md#eq-cost-learn-002--unit-and-cumulative-average-theories) Unit and cumulative-average theories (code `engineering.cost.learning.LearningCurve.cumulative_cost` via `engineering.cost.learning.LearningCurve.exponent`)
 - Registry: [EQ-COST-LEARN-001](../equation-registry.md#eq-cost-learn-001--learning-curve-exponent)
 
 ### EQ-COST-LEARN-002 — Unit and cumulative-average theories
@@ -154,9 +164,11 @@ Cumulative average (Wright): total `T_1 n^(b+1)`, unit
 - Code: `engineering.cost.LearningCurve.unit_cost`, `engineering.cost.LearningCurve.cumulative_cost`,
   `engineering.cost.LearningCurve.lot_cost`.
 - Source: [REF-WRIGHT-1936], [REF-YELLE-1979], [REF-NASA-CEH-2015].
-  - [REF-WRIGHT-1936](../references.md#ref-wright-1936): T. P. Wright. "Factors Affecting the Cost of Airplanes." *Journal of the Aeronautical Sciences* 3(4), 122-128, 1936.
-  - [REF-YELLE-1979](../references.md#ref-yelle-1979): Louis E. Yelle. "The Learning Curve: Historical Review and Comprehensive Survey." *Decision Sciences* 10(2), 302-328, 1979.
+  - [REF-WRIGHT-1936](../references.md#ref-wright-1936): T. P. Wright. "Factors Affecting the Cost of Airplanes." *Journal of the Aeronautical Sciences* 3(4), 122-128, 1936. DOI: [10.2514/8.155](https://doi.org/10.2514/8.155).
+  - [REF-YELLE-1979](../references.md#ref-yelle-1979): Louis E. Yelle. "The Learning Curve: Historical Review and Comprehensive Survey." *Decision Sciences* 10(2), 302-328, 1979. DOI: [10.1111/j.1540-5915.1979.tb00026.x](https://doi.org/10.1111/j.1540-5915.1979.tb00026.x).
   - [REF-NASA-CEH-2015](../references.md#ref-nasa-ceh-2015): National Aeronautics and Space Administration. *NASA Cost Estimating Handbook*, Version 4.0. NASA, Washington, DC, February 2015. Appendix J, "Joint Cost and Schedule Confidence Level (JCL) Analysis", was opened and read from [nasa.gov](https://www.nasa.gov/wp-content/uploads/2020/11/ceh_appj.pdf): the definition of a JCL as the probability that cost is at most the target cost and the schedule at most the target date (Section J.1), the two ways to produce it (bivariate distributions, or probabilistic cost loading of a probabilistic schedule, which the appendix says NASA policy intends), the split of cost into time-dependent costs tied to task duration and time-independent costs (Section J.1.6.3), correlation as an explicit assumption (Section J.4.4), and the sensitivity reports of Section J.5.3 (duration sensitivity as the correlation of a task's duration with the total duration, criticality index as the share of iterations on the critical path, discrete risk criticality as the probability that an occurring risk event lies on the critical path). The remainder of the handbook was not read. No correlation value or policy threshold of the appendix is encoded in this library.
+- Builds on:
+  - [EQ-COST-LEARN-001](engineering.cost.md#eq-cost-learn-001--learning-curve-exponent) Learning-curve exponent (code `engineering.cost.learning.LearningCurve.cumulative_cost` via `engineering.cost.learning.LearningCurve.exponent`)
 - Registry: [EQ-COST-LEARN-002](../equation-registry.md#eq-cost-learn-002--unit-and-cumulative-average-theories)
 
 ### EQ-COST-LEARN-003 — Lot-midpoint approximation (unit theory)
@@ -184,6 +196,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
   `engineering.cost.LifeCycleCostModel.evaluate`, `engineering.cost.LifeCycleCostModel.coefficients`.
 - Source: [REF-FABRYCKY-BLANCHARD-1991].
   - [REF-FABRYCKY-BLANCHARD-1991](../references.md#ref-fabrycky-blanchard-1991): Wolter J. Fabrycky and Benjamin S. Blanchard. *Life-Cycle Cost and Economic Analysis*. Prentice Hall, 1991.
+- Builds on:
+  - [EQ-COST-DISC-001](engineering.cost.md#eq-cost-disc-001--discount-factor) Discount factor (code `engineering.cost.life_cycle.CostElement.present_value_coefficient` via `engineering.cost.discounting.discount_factor`; code `engineering.cost.life_cycle.LifeCycleCostModel.evaluate` via `engineering.cost.discounting.discount_factor`)
 - Registry: [EQ-COST-LCC-001](../equation-registry.md#eq-cost-lcc-001--linear-life-cycle-cost)
 
 ## `uncertis.engineering.cost.maintenance`
@@ -211,6 +225,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
 - Source: [REF-BARLOW-PROSCHAN-1965], [REF-RAUSAND-BARROS-HOYLAND-2021].
   - [REF-BARLOW-PROSCHAN-1965](../references.md#ref-barlow-proschan-1965): Richard E. Barlow and Frank Proschan. *Mathematical Theory of Reliability*. Wiley, 1965. Reprinted as SIAM Classics in Applied Mathematics 17, 1996.
   - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
+- Builds on:
+  - [EQ-COST-RENEW-001](engineering.cost.md#eq-cost-renew-001--renewal-equation-rs-discretisation) Renewal equation (RS discretisation) (code `engineering.cost.maintenance.optimize_block_replacement` via `engineering.cost.maintenance.renewal_function`)
 - Registry: [EQ-COST-BLOCK-001](../equation-registry.md#eq-cost-block-001--block-replacement-cost-rate)
 
 ### EQ-COST-RENEW-001 — Renewal equation (RS discretisation)
@@ -224,8 +240,10 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
   `t/2 - 1/4 + exp(-2t)/4` (rate 1).
 - Code: `engineering.cost.renewal_function`.
 - Source: [REF-XIE-1989], [REF-ROSS-1996].
-  - [REF-XIE-1989](../references.md#ref-xie-1989): Min Xie. "On the Solution of Renewal-Type Integral Equations." *Communications in Statistics - Simulation and Computation* 18(1), 281-293, 1989.
+  - [REF-XIE-1989](../references.md#ref-xie-1989): Min Xie. "On the Solution of Renewal-Type Integral Equations." *Communications in Statistics - Simulation and Computation* 18(1), 281-293, 1989. DOI: [10.1080/03610918908812760](https://doi.org/10.1080/03610918908812760).
   - [REF-ROSS-1996](../references.md#ref-ross-1996): Sheldon M. Ross. *Stochastic Processes*. 2nd edition. Wiley, 1996.
+- Used by:
+  - [EQ-COST-BLOCK-001](engineering.cost.md#eq-cost-block-001--block-replacement-cost-rate) Block-replacement cost rate (code `engineering.cost.maintenance.optimize_block_replacement` via `engineering.cost.maintenance.renewal_function`)
 - Registry: [EQ-COST-RENEW-001](../equation-registry.md#eq-cost-renew-001--renewal-equation-rs-discretisation)
 
 ### EQ-COST-MINREP-001 — Minimal repair with periodic overhaul
@@ -268,6 +286,8 @@ lot midpoint `x` with `x^b` equal to that integral divided by `L - F + 1`.
 - Source: [REF-GARVEY-2000], [REF-NASA-CEH-2015].
   - [REF-GARVEY-2000](../references.md#ref-garvey-2000): Paul R. Garvey. *Probability Methods for Cost Uncertainty Analysis: A Systems Engineering Perspective*. Marcel Dekker, New York, 2000.
   - [REF-NASA-CEH-2015](../references.md#ref-nasa-ceh-2015): National Aeronautics and Space Administration. *NASA Cost Estimating Handbook*, Version 4.0. NASA, Washington, DC, February 2015. Appendix J, "Joint Cost and Schedule Confidence Level (JCL) Analysis", was opened and read from [nasa.gov](https://www.nasa.gov/wp-content/uploads/2020/11/ceh_appj.pdf): the definition of a JCL as the probability that cost is at most the target cost and the schedule at most the target date (Section J.1), the two ways to produce it (bivariate distributions, or probabilistic cost loading of a probabilistic schedule, which the appendix says NASA policy intends), the split of cost into time-dependent costs tied to task duration and time-independent costs (Section J.1.6.3), correlation as an explicit assumption (Section J.4.4), and the sensitivity reports of Section J.5.3 (duration sensitivity as the correlation of a task's duration with the total duration, criticality index as the share of iterations on the critical path, discrete risk criticality as the probability that an occurring risk event lies on the critical path). The remainder of the handbook was not read. No correlation value or policy threshold of the appendix is encoded in this library.
+- Used by:
+  - [EQ-COST-SCURVE-001](engineering.cost.md#eq-cost-scurve-001--empirical-s-curve-and-contingency) Empirical S-curve and contingency (code `engineering.cost.cost_risk.cost_risk_analysis` via `engineering.cost.moments.method_of_moments_total`)
 - Registry: [EQ-COST-MOM-001](../equation-registry.md#eq-cost-mom-001--method-of-moments-total-cost)
 
 ## `uncertis.engineering.cost.schedule_risk`
@@ -305,7 +325,7 @@ smallest slack of the outgoing relations (`ES_j - EF_i - l`, `ES_j - ES_i - l`,
   variance ignores the competing paths.
 - Code: `engineering.cost.pert_estimate`, `engineering.cost.PertEstimate`, `engineering.cost.pert_three_point`.
 - Source: [REF-MALCOLM-1959], [REF-MACCRIMMON-RYAVEC-1964].
-  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959.
+  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959. DOI: [10.1287/opre.7.5.646](https://doi.org/10.1287/opre.7.5.646).
   - [REF-MACCRIMMON-RYAVEC-1964](../references.md#ref-maccrimmon-ryavec-1964): Kenneth R. MacCrimmon and Charles A. Ryavec. "An Analytical Study of the PERT Assumptions." *Operations Research* 12(1), 16-37, 1964. DOI 10.1287/opre.12.1.16. Confirmed bibliographically (the full text is behind a paywall and was not read; no open copy of the RAND report was retrievable). Cited for the PERT assumptions and their errors; the bias of the mean at merge events is derived here from Jensen's inequality and demonstrated by simulation.
 - Registry: [EQ-COST-PERT-001](../equation-registry.md#eq-cost-pert-001--classical-pert-normal-approximation)
 
@@ -327,8 +347,10 @@ schedule sensitivity index `SSI_i = CI_i * sd(d_i) / sd(T)`.
   [REF-GAO-16-89G].
   - [REF-VAN-SLYKE-1963](../references.md#ref-van-slyke-1963): Richard M. Van Slyke. "Monte Carlo Methods and the PERT Problem." *Operations Research* 11(5), 839-860, 1963. DOI 10.1287/opre.11.5.839. Confirmed bibliographically (publisher and RePEc records; the full text was not read). Cited for the criticality index as the probability that an activity lies on the critical path; the estimator is re-derived.
   - [REF-WILLIAMS-1992](../references.md#ref-williams-1992): Terry M. Williams. "Criticality in Stochastic Networks." *Journal of the Operational Research Society* 43(4), 353-357, 1992. DOI 10.1057/jors.1992.50. Confirmed bibliographically (abstract only: it proposes "cruciality" as an alternative to criticality). The definition used here, the correlation of an activity duration with the project duration, is stated, not quoted.
-  - [REF-ELMAGHRABY-2000](../references.md#ref-elmaghraby-2000): Salah E. Elmaghraby. "On Criticality and Sensitivity in Activity Networks." *European Journal of Operational Research* 127(2), 220-238, 2000. Confirmed bibliographically (abstract only; the full text was not read).
+  - [REF-ELMAGHRABY-2000](../references.md#ref-elmaghraby-2000): Salah E. Elmaghraby. "On Criticality and Sensitivity in Activity Networks." *European Journal of Operational Research* 127(2), 220-238, 2000. Confirmed bibliographically (abstract only; the full text was not read). DOI: [10.1016/s0377-2217(99)00483-x](https://doi.org/10.1016/s0377-2217(99)00483-x).
   - [REF-GAO-16-89G](../references.md#ref-gao-16-89g): U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Read in this work (the PDF text of Best Practice 8): schedule risk analysis by Monte Carlo simulation, correlation between activity durations, risk criticality as the percentage of iterations in which an activity is on the critical path, sensitivity indexes, and the cumulative distribution as the probability of finishing on or before a date.
+- Builds on:
+  - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (code `engineering.cost.schedule_risk.simulate_schedule` via `uq.modeling.inputs.JointInput.from_pearson`)
 - Registry: [EQ-COST-SRA-001](../equation-registry.md#eq-cost-sra-001--criticality-cruciality-and-schedule-sensitivity-index)
 
 ### EQ-COST-SRA-002 — Completion-time distribution and deadline probability
@@ -347,7 +369,7 @@ interval from order statistics `[T_(l), T_(u)]` with exact coverage
   `engineering.cost.DeadlineProbability`.
 - Source: [REF-CLOPPER-PEARSON-1934], [REF-DAVID-NAGARAJA-2003],
   [REF-GAO-16-89G].
-  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
   - [REF-DAVID-NAGARAJA-2003](../references.md#ref-david-nagaraja-2003): H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
   - [REF-GAO-16-89G](../references.md#ref-gao-16-89g): U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Read in this work (the PDF text of Best Practice 8): schedule risk analysis by Monte Carlo simulation, correlation between activity durations, risk criticality as the percentage of iterations in which an activity is on the critical path, sensitivity indexes, and the cumulative distribution as the probability of finishing on or before a date.
 - Registry: [EQ-COST-SRA-002](../equation-registry.md#eq-cost-sra-002--completion-time-distribution-and-deadline-probability)
@@ -413,6 +435,8 @@ stock `min{s : P(D <= s) >= target}`.
 - Code: `engineering.cost.expected_backorders`.
 - Source: [REF-SHERBROOKE-2004].
   - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+- Used by:
+  - [EQ-COST-SPARE-003](engineering.cost.md#eq-cost-spare-003--spare-plan-cost-and-optimum) Spare-plan cost and optimum (code `engineering.cost.spares.spare_plan_cost` via `engineering.cost.spares.expected_backorders`)
 - Registry: [EQ-COST-SPARE-002](../equation-registry.md#eq-cost-spare-002--expected-backorders)
 
 ### EQ-COST-SPARE-003 — Spare-plan cost and optimum
@@ -425,6 +449,8 @@ optimum is the smallest `s` with `P(D <= s) >= 1 - c_u / c_b`.
 - Code: `engineering.cost.spare_plan_cost`, `engineering.cost.optimal_spares`.
 - Source: [REF-SHERBROOKE-2004].
   - [REF-SHERBROOKE-2004](../references.md#ref-sherbrooke-2004): Craig C. Sherbrooke. *Optimal Inventory Modeling of Systems: Multi-Echelon Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
+- Builds on:
+  - [EQ-COST-SPARE-002](engineering.cost.md#eq-cost-spare-002--expected-backorders) Expected backorders (code `engineering.cost.spares.spare_plan_cost` via `engineering.cost.spares.expected_backorders`)
 - Registry: [EQ-COST-SPARE-003](../equation-registry.md#eq-cost-spare-003--spare-plan-cost-and-optimum)
 
 ## `uncertis.engineering.cost.unreliability`
@@ -441,7 +467,7 @@ optimum is the smallest `s` with `P(D <= s) >= 1 - c_u / c_b`.
   `engineering.cost.reliability_decision_problem`.
 - Source: [REF-RAUSAND-BARROS-HOYLAND-2021], [REF-KAPLAN-GARRICK-1981].
   - [REF-RAUSAND-BARROS-HOYLAND-2021](../references.md#ref-rausand-barros-hoyland-2021): Marvin Rausand, Anne Barros, and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 3rd edition. Wiley, 2021.
-  - [REF-KAPLAN-GARRICK-1981](../references.md#ref-kaplan-garrick-1981): Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk." *Risk Analysis* 1(1), 11-27, 1981.
+  - [REF-KAPLAN-GARRICK-1981](../references.md#ref-kaplan-garrick-1981): Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk." *Risk Analysis* 1(1), 11-27, 1981. DOI: [10.1111/j.1539-6924.1981.tb01350.x](https://doi.org/10.1111/j.1539-6924.1981.tb01350.x).
 - Registry: [EQ-COST-UNREL-001](../equation-registry.md#eq-cost-unrel-001--cost-of-unreliability)
 
 ### EQ-COST-CER-001 — Cost-effectiveness ratios

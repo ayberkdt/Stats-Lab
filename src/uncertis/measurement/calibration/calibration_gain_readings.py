@@ -857,12 +857,13 @@ class ReplicateGainInverse:
 @_equation("EQ-MEAS-CAL-091")
 @_source(
     "REF-JCGM-100-2008",
-    where=None,
-    review="pending",
+    where="Section 4.2.3, Eq. (5)",
+    review="locator_checked",
     relation="background",
     note=(
-        "A matching inverse calibration with replicate-level gain structure was "
-        "not located."
+        "A matching inverse calibration with replicate-level gain structure was not "
+        "located. The locator names the GUM propagation law the code applies, read in "
+        "the archived open-access copy (www.bipm.org)."
     ),
 )
 def replicate_gain_inverse_prediction(
@@ -904,7 +905,7 @@ def replicate_gain_inverse_prediction(
             positive definite.
 
     References:
-        [EQ-MEAS-CAL-091], [REF-JCGM-100-2008].
+        [EQ-MEAS-CAL-091], [REF-JCGM-100-2008, Section 4.2.3, Eq. (5)].
 
     """
     if isinstance(new_replicates, bool) or not isinstance(new_replicates, int):

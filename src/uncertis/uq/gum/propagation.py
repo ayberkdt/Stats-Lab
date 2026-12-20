@@ -682,7 +682,13 @@ _COVARIANCE_TOLERANCE = 1e-12
 
 @_equation("EQ-MEAS-GUM-003")
 @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
-@_source("REF-JCGM-102-2011", where=None, relation="background")
+@_source(
+    "REF-JCGM-102-2011",
+    where="Section 3.21",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
     """Refuse a matrix that is not a covariance matrix.
 
@@ -706,7 +712,7 @@ def _check_covariance(cov: Sequence[Sequence[float]]) -> None:
         [EQ-MEAS-GUM-003].
 
     References:
-        [REF-JCGM-100-2008, Section 5.2.2], [REF-JCGM-102-2011].
+        [REF-JCGM-100-2008, Section 5.2.2], [REF-JCGM-102-2011, Section 3.21].
 
     """
     n = len(cov)
@@ -1132,7 +1138,13 @@ def implicit_propagation(
 
 
 @_equation("EQ-MEAS-GUM-013")
-@_source("REF-JCGM-GUM-5-2026", where=None, relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 2.4.1.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def welch_satterthwaite_correlated(
     contributions: Sequence[float],
     correlation: Sequence[Sequence[float]],
@@ -1165,7 +1177,7 @@ def welch_satterthwaite_correlated(
             combined variance is not positive.
 
     References:
-        [EQ-MEAS-GUM-013], [REF-JCGM-GUM-5-2026].
+        [EQ-MEAS-GUM-013], [REF-JCGM-GUM-5-2026, Section 2.4.1.3].
 
     """
     s = [require_finite_real(v, name="contribution") for v in contributions]
@@ -1335,12 +1347,13 @@ class MatrixDefiniteness:
 @_equation("EQ-MEAS-GUM-018")
 @_source(
     "REF-JCGM-102-2011",
-    where=None,
-    review="pending",
+    where="Section 3.20",
+    review="locator_checked",
     relation="background",
     note=(
-        "The source requires valid covariance matrices; the classification of "
-        "the stored matrix used here was not located."
+        "The source requires valid covariance matrices; the classification of the "
+        "stored matrix used here was not located. Locator read in the archived "
+        "open-access copy (www.bipm.org)."
     ),
 )
 def matrix_definiteness(
@@ -1361,7 +1374,7 @@ def matrix_definiteness(
         ValueError: If the matrix is not square and symmetric.
 
     References:
-        [EQ-MEAS-GUM-018], [REF-JCGM-102-2011].
+        [EQ-MEAS-GUM-018], [REF-JCGM-102-2011, Section 3.20].
 
     """
     n = len(matrix)
@@ -1567,13 +1580,13 @@ def flag_repeated_inputs(
 @_equation("EQ-MEAS-GUM-017")
 @_source(
     "REF-JCGM-102-2011",
-    where=None,
-    review="pending",
+    where="Section 9.3.1.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The displayed coordinate example runs Cartesian to polar. A "
-        "corresponding polar-to-Cartesian propagation location was not "
-        "established."
+        "The displayed coordinate example runs Cartesian to polar. A corresponding "
+        "polar-to-Cartesian propagation location was not established. Locator read in "
+        "the archived open-access copy (www.bipm.org)."
     ),
 )
 def polar_to_rectangular(modulus: Any, argument: Any) -> tuple[Any, Any]:
@@ -1587,7 +1600,7 @@ def polar_to_rectangular(modulus: Any, argument: Any) -> tuple[Any, Any]:
         ``(modulus cos(argument), modulus sin(argument))``.
 
     References:
-        [EQ-MEAS-GUM-017], [REF-JCGM-102-2011].
+        [EQ-MEAS-GUM-017], [REF-JCGM-102-2011, Section 9.3.1.1].
 
     """
     return modulus * admath.cos(argument), modulus * admath.sin(argument)

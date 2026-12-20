@@ -347,7 +347,13 @@ def _per_channel_positive(values: Sequence[float], count: int, name: str) -> Vec
 
 
 @_equation("EQ-SUR-LFM-001")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.1, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def lfm_mean(
     t: float, decay: float, basal: float, initial: float | None = None
 ) -> float:
@@ -374,7 +380,7 @@ def lfm_mean(
         [EQ-SUR-LFM-001].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.1, Eq. (6)].
 
     """
     time = _nonnegative_time(t, "t")
@@ -386,7 +392,13 @@ def lfm_mean(
 
 
 @_equation("EQ-SUR-LFM-002")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.1, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def lfm_force_covariance(
     t: float, t_force: float, decay: float, sensitivity: float, lengthscale: float
 ) -> float:
@@ -418,7 +430,7 @@ def lfm_force_covariance(
         [EQ-SUR-LFM-002].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.1, Eq. (10)].
 
     """
     rate = _positive(decay, "decay")
@@ -432,7 +444,13 @@ def lfm_force_covariance(
 
 @_equation("EQ-SUR-LFM-002")
 @_equation("EQ-SUR-LFM-003")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.2, Eq. (13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def lfm_output_covariance(
     t: float,
     t_other: float,
@@ -481,7 +499,7 @@ def lfm_output_covariance(
         [EQ-SUR-LFM-003].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.2, Eq. (13)].
 
     """
     d1 = _positive(decay, "decay")
@@ -737,7 +755,13 @@ def _evaluate(
 
 
 @_equation("EQ-SUR-LFM-004")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.2, Eq. (13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.4.1, Eqs. (5.8)-(5.9)",
@@ -796,7 +820,8 @@ def latent_force_log_likelihood(
         [EQ-SUR-LFM-004].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013], [REF-RASMUSSEN-WILLIAMS-2006].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.2, Eq. (13)],
+        [REF-RASMUSSEN-WILLIAMS-2006].
 
     """
     chan_t, chan_y = _check_series(times, values)
@@ -1034,7 +1059,13 @@ class LatentForceModel:
 
     @_equation("EQ-SUR-LFM-002")
     @_equation("EQ-SUR-LFM-005")
-    @_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+    @_source(
+        "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+        where="arXiv:1107.2699, Section 3.2, Eq. (15)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_force(
         self, times: Sequence[float], *, channel: int | None = None
     ) -> LatentForcePrediction:
@@ -1062,7 +1093,7 @@ class LatentForceModel:
             [EQ-SUR-LFM-005].
 
         References:
-            [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+            [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.2, Eq. (15)].
 
         """
         scale = 1.0
@@ -1090,7 +1121,13 @@ class LatentForceModel:
 
 
 @_equation("EQ-SUR-LFM-005")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.2, Eq. (14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def latent_force_model(
     times: Sequence[Sequence[float]],
     values: Sequence[Sequence[float]],
@@ -1126,7 +1163,7 @@ def latent_force_model(
         [EQ-SUR-LFM-005].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.2, Eq. (14)].
 
     """
     chan_t, chan_y = _check_series(times, values)
@@ -1198,7 +1235,13 @@ def _default_start(
 
 
 @_equation("EQ-SUR-LFM-004")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 3.2, Eq. (13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where="Section 6.1, Algorithm 6.1",
@@ -1283,7 +1326,8 @@ def fit_latent_force_model(
         [EQ-SUR-LFM-004].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013], [REF-NOCEDAL-WRIGHT-2006].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 3.2, Eq. (13)],
+        [REF-NOCEDAL-WRIGHT-2006].
 
     """
     chan_t, chan_y = _check_series(times, values)
@@ -1517,7 +1561,13 @@ class LatentForceChannel:
 
 
 @_equation("EQ-SUR-LFM-008")
-@_source("REF-ALVAREZ-LUENGO-LAWRENCE-2013", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
+    where="arXiv:1107.2699, Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def mass_spring_damper_channel(
     mass: float,
     damping: float,
@@ -1553,7 +1603,7 @@ def mass_spring_damper_channel(
         [EQ-SUR-LFM-008].
 
     References:
-        [REF-ALVAREZ-LUENGO-LAWRENCE-2013].
+        [REF-ALVAREZ-LUENGO-LAWRENCE-2013, arXiv:1107.2699, Section 4].
 
     """
     m = _positive(mass, "mass")

@@ -185,7 +185,13 @@ class PenalizedProblem:
     @_equation("EQ-SMOOTH-004")
     @_equation("EQ-SMOOTH-005")
     @_source("REF-CRAVEN-WAHBA-1979", where=None, relation="background")
-    @_source("REF-WOOD-2011", where=None, relation="background")
+    @_source(
+        "REF-WOOD-2011",
+        where="Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
+    )
     def criterion(
         self, method: str, smoothing: Sequence[float], solution: PenalizedSolution
     ) -> float:
@@ -207,7 +213,7 @@ class PenalizedProblem:
 
         References:
             [EQ-SMOOTH-004], [EQ-SMOOTH-005], [REF-CRAVEN-WAHBA-1979],
-            [REF-WOOD-2011].
+            [REF-WOOD-2011, Eq. (4)].
 
         """
         n = len(self.response)

@@ -214,8 +214,20 @@ def crps_normal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> floa
 
 
 @_equation("EQ-VAL-SCORE-CRPS-005")
-@_source("REF-BARAN-LERCH-2015", where=None, relation="background")
-@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
+@_source(
+    "REF-BARAN-LERCH-2015",
+    where="arXiv:1407.3252, Section 3.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-JORDAN-KRUGER-LERCH-2019",
+    where="arXiv:1709.04743, Appendix A",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> float:
     """Return the closed-form CRPS of ``LogNormal(mu, sigma)``.
 
@@ -241,7 +253,8 @@ def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> f
         [EQ-VAL-SCORE-CRPS-005].
 
     References:
-        [REF-BARAN-LERCH-2015], [REF-JORDAN-KRUGER-LERCH-2019].
+        [REF-BARAN-LERCH-2015],
+        [REF-JORDAN-KRUGER-LERCH-2019, arXiv:1709.04743, Appendix A].
 
     """
     y = require_finite_real(observation, name="observation")
@@ -258,7 +271,13 @@ def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> f
 
 
 @_equation("EQ-VAL-SCORE-CRPS-006")
-@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
+@_source(
+    "REF-JORDAN-KRUGER-LERCH-2019",
+    where="arXiv:1709.04743, Appendix A",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Logistic(mu, s)``.
 
@@ -282,7 +301,7 @@ def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
         [EQ-VAL-SCORE-CRPS-006].
 
     References:
-        [REF-JORDAN-KRUGER-LERCH-2019].
+        [REF-JORDAN-KRUGER-LERCH-2019, arXiv:1709.04743, Appendix A].
 
     """
     y = require_finite_real(observation, name="observation")
@@ -304,7 +323,13 @@ def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
         "form and support split are a separate derivation."
     ),
 )
-@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
+@_source(
+    "REF-JORDAN-KRUGER-LERCH-2019",
+    where="arXiv:1709.04743, Appendix A",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def crps_exponential(observation: float, rate: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Exponential(rate)``.
 
@@ -327,7 +352,8 @@ def crps_exponential(observation: float, rate: float = 1.0) -> float:
         [EQ-VAL-SCORE-CRPS-007].
 
     References:
-        [REF-GNEITING-RAFTERY-2007], [REF-JORDAN-KRUGER-LERCH-2019].
+        [REF-GNEITING-RAFTERY-2007],
+        [REF-JORDAN-KRUGER-LERCH-2019, arXiv:1709.04743, Appendix A].
 
     """
     y = require_finite_real(observation, name="observation")
@@ -492,7 +518,13 @@ def crps_quadrature(
         "those equations."
     ),
 )
-@_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
+@_source(
+    "REF-JORDAN-KRUGER-LERCH-2019",
+    where="arXiv:1709.04743, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def crps_distribution(
     distribution: CumulativeDistribution,
     observation: float,
@@ -524,7 +556,8 @@ def crps_distribution(
         [EQ-VAL-SCORE-CRPS-004] to [EQ-VAL-SCORE-CRPS-009].
 
     References:
-        [REF-GNEITING-RAFTERY-2007], [REF-JORDAN-KRUGER-LERCH-2019].
+        [REF-GNEITING-RAFTERY-2007],
+        [REF-JORDAN-KRUGER-LERCH-2019, arXiv:1709.04743, Eq. (1)].
 
     """
     if method not in ("auto", "closed-form", "quadrature"):
@@ -876,7 +909,13 @@ def _alpha(value: object) -> float:
 
 
 @_equation("EQ-VAL-SCORE-IS-001")
-@_source("REF-BRACHER-RAY-GNEITING-REICH-2021", where=None, relation="background")
+@_source(
+    "REF-BRACHER-RAY-GNEITING-REICH-2021",
+    where="arXiv:2005.12881, Section 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GNEITING-RAFTERY-2007",
     where="Section 6.2, Eq. (43)",
@@ -915,7 +954,8 @@ def interval_score(
         [EQ-VAL-SCORE-IS-001].
 
     References:
-        [REF-GNEITING-RAFTERY-2007], [REF-BRACHER-RAY-GNEITING-REICH-2021].
+        [REF-GNEITING-RAFTERY-2007],
+        [REF-BRACHER-RAY-GNEITING-REICH-2021, arXiv:2005.12881, Section 2.2].
 
     """
     low = require_finite_real(lower, name="lower")
@@ -957,7 +997,13 @@ class WeightedIntervalScore:
 
 @_equation("EQ-VAL-SCORE-IS-001")
 @_equation("EQ-VAL-SCORE-WIS-001")
-@_source("REF-BRACHER-RAY-GNEITING-REICH-2021", where=None, relation="background")
+@_source(
+    "REF-BRACHER-RAY-GNEITING-REICH-2021",
+    where="arXiv:2005.12881, Section 2.2, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def weighted_interval_score(
     observation: float,
     median: float,
@@ -988,7 +1034,7 @@ def weighted_interval_score(
         [EQ-VAL-SCORE-WIS-001], [EQ-VAL-SCORE-IS-001].
 
     References:
-        [REF-BRACHER-RAY-GNEITING-REICH-2021].
+        [REF-BRACHER-RAY-GNEITING-REICH-2021, arXiv:2005.12881, Section 2.2, Eq. (1)].
 
     """
     y = require_finite_real(observation, name="observation")

@@ -484,8 +484,20 @@ class FeatureDictionary:
 
 
 @_equation("EQ-SUR-ROM-010")
-@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
-@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
+@_source(
+    "REF-BRUNTON-PROCTOR-KUTZ-2016",
+    where="arXiv:1509.03580, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
+    where="arXiv:1408.4408, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def polynomial_dictionary(
     dimension: int, degree: int, *, include_constant: bool = True
 ) -> FeatureDictionary:
@@ -508,7 +520,8 @@ def polynomial_dictionary(
         [EQ-SUR-ROM-010].
 
     References:
-        [REF-BRUNTON-PROCTOR-KUTZ-2016], [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015].
+        [REF-BRUNTON-PROCTOR-KUTZ-2016],
+        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015, arXiv:1408.4408, Section 3].
 
     """
     n = _integer(dimension, "dimension", 1)
@@ -525,7 +538,13 @@ def polynomial_dictionary(
 
 
 @_equation("EQ-SUR-ROM-008")
-@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
+@_source(
+    "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
+    where="arXiv:1408.4408, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def rbf_dictionary(
     centers: Sequence[Sequence[float]],
     width: float,
@@ -556,7 +575,7 @@ def rbf_dictionary(
         [EQ-SUR-ROM-008].
 
     References:
-        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015].
+        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015, arXiv:1408.4408, Section 3].
 
     """
     grid = as_matrix(centers, name="centers")
@@ -580,7 +599,13 @@ def rbf_dictionary(
 
 
 @_equation("EQ-SUR-ROM-008")
-@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
+@_source(
+    "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
+    where="arXiv:1408.4408, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def custom_dictionary(
     dimension: int,
     functions: Sequence[Callable[[Vector], float]],
@@ -603,7 +628,7 @@ def custom_dictionary(
         [EQ-SUR-ROM-008].
 
     References:
-        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015].
+        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015, arXiv:1408.4408, Section 2].
 
     """
     return FeatureDictionary(dimension, tuple(functions), tuple(names))
@@ -2163,7 +2188,16 @@ class DMDResult:
 
     @property
     @_equation("EQ-SUR-ROM-007")
-    @_source("REF-SCHMID-2010", where=None, relation="background")
+    @_source(
+        "REF-SCHMID-2010",
+        where="Section 2.5",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy "
+            "(polytechnique.hal.science)."
+        ),
+    )
     def continuous_eigenvalues(self) -> ComplexVector:
         """Return ``log(lambda_i) / step``, the continuous-time eigenvalues.
 
@@ -2177,7 +2211,7 @@ class DMDResult:
             [EQ-SUR-ROM-007].
 
         References:
-            [REF-SCHMID-2010].
+            [REF-SCHMID-2010, Section 2.5].
 
         """
         if any(z == 0 for z in self.eigenvalues):
@@ -2185,8 +2219,23 @@ class DMDResult:
         return tuple(cmath.log(z) / self.step for z in self.eigenvalues)
 
     @_equation("EQ-SUR-ROM-007")
-    @_source("REF-SCHMID-2010", where=None, relation="background")
-    @_source("REF-TU-ETAL-2014", where=None, relation="background")
+    @_source(
+        "REF-SCHMID-2010",
+        where="Section 2.1, Eq. (2.7)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy "
+            "(polytechnique.hal.science)."
+        ),
+    )
+    @_source(
+        "REF-TU-ETAL-2014",
+        where="arXiv:1312.0041, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def forecast(self, initial: Sequence[float], steps: int) -> tuple[Vector, ...]:
         """Iterate the reduced operator from an initial state.
 
@@ -2207,7 +2256,7 @@ class DMDResult:
             [EQ-SUR-ROM-007].
 
         References:
-            [REF-SCHMID-2010], [REF-TU-ETAL-2014].
+            [REF-SCHMID-2010], [REF-TU-ETAL-2014, arXiv:1312.0041, Section 2].
 
         """
         n_steps = _integer(steps, "steps", 0)
@@ -2239,8 +2288,20 @@ class DMDResult:
         "DMD update has separate attribution."
     ),
 )
-@_source("REF-SCHMID-2010", where=None, relation="background")
-@_source("REF-TU-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-SCHMID-2010",
+    where="Section 2.1, Eq. (2.7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (polytechnique.hal.science).",
+)
+@_source(
+    "REF-TU-ETAL-2014",
+    where="arXiv:1312.0041, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_dmd(
     snapshots: Sequence[Sequence[float]],
     *,
@@ -2274,7 +2335,7 @@ def fit_dmd(
         [EQ-SUR-ROM-007].
 
     References:
-        [REF-SCHMID-2010], [REF-TU-ETAL-2014],
+        [REF-SCHMID-2010], [REF-TU-ETAL-2014, arXiv:1312.0041, Algorithm 2],
         [REF-GOLUB-VANLOAN-2013, Section 8.6].
 
     """
@@ -2359,7 +2420,13 @@ class EDMDResult:
     regularization: float
 
     @_equation("EQ-SUR-ROM-008")
-    @_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
+    @_source(
+        "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
+        where="arXiv:1408.4408, Eq. (12)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def eigenfunction(self, index: int, state: Sequence[float]) -> complex:
         """Evaluate the ``index``-th approximate Koopman eigenfunction.
 
@@ -2378,7 +2445,7 @@ class EDMDResult:
             [EQ-SUR-ROM-008].
 
         References:
-            [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015].
+            [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015, arXiv:1408.4408, Eq. (12)].
 
         """
         if not 0 <= index < len(self.eigenvectors):
@@ -2430,7 +2497,13 @@ class EDMDResult:
 
 @_equation("EQ-SUR-ROM-008")
 @_source("REF-SCHMID-2010", where=None, relation="background")
-@_source("REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015", where=None, relation="background")
+@_source(
+    "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
+    where="arXiv:1408.4408, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_edmd(
     current: Sequence[Sequence[float]],
     successor: Sequence[Sequence[float]],
@@ -2464,7 +2537,8 @@ def fit_edmd(
         [EQ-SUR-ROM-008].
 
     References:
-        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015], [REF-SCHMID-2010].
+        [REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015, arXiv:1408.4408, Eq. (9)],
+        [REF-SCHMID-2010].
 
     """
     x = _snapshot_matrix(current, "current")
@@ -2702,7 +2776,13 @@ class SINDyResult:
         )
 
     @_equation("EQ-SUR-ROM-010")
-    @_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+    @_source(
+        "REF-BRUNTON-PROCTOR-KUTZ-2016",
+        where="arXiv:1509.03580, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def rhs(self, t: float, state: Sequence[float]) -> Vector:
         """Evaluate the identified vector field ``Theta(x) Xi``.
 
@@ -2717,7 +2797,7 @@ class SINDyResult:
             [EQ-SUR-ROM-010].
 
         References:
-            [REF-BRUNTON-PROCTOR-KUTZ-2016].
+            [REF-BRUNTON-PROCTOR-KUTZ-2016, arXiv:1509.03580, Eq. (9)].
 
         """
         lifted = self.dictionary(state)
@@ -2847,7 +2927,13 @@ def _require_representable_gram(
 
 
 @_equation("EQ-SUR-ROM-010")
-@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-BRUNTON-PROCTOR-KUTZ-2016",
+    where="arXiv:1509.03580, Eq. (7), Code (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _stlsq(
     gram: list[list[float]],
     moments: list[float],
@@ -2885,7 +2971,7 @@ def _stlsq(
         [EQ-SUR-ROM-010].
 
     References:
-        [REF-BRUNTON-PROCTOR-KUTZ-2016].
+        [REF-BRUNTON-PROCTOR-KUTZ-2016, arXiv:1509.03580, Eq. (7), Code (1)].
 
     """
     size = len(moments)
@@ -2974,7 +3060,13 @@ def _library_units(coefficients: list[float], shifts: list[int]) -> list[float]:
 
 
 @_equation("EQ-SUR-ROM-010")
-@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-BRUNTON-PROCTOR-KUTZ-2016",
+    where="arXiv:1509.03580, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _sindy_from_columns(
     columns: Sequence[Sequence[float]],
     targets: Sequence[Sequence[float]],
@@ -3003,7 +3095,7 @@ def _sindy_from_columns(
         [EQ-SUR-ROM-010].
 
     References:
-        [REF-BRUNTON-PROCTOR-KUTZ-2016].
+        [REF-BRUNTON-PROCTOR-KUTZ-2016, arXiv:1509.03580, Eq. (7)].
 
     """
     column_exp = [_binary_exponent(col) for col in columns]
@@ -3110,7 +3202,13 @@ def _prepare_sindy(
 
 
 @_equation("EQ-SUR-ROM-010")
-@_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
+@_source(
+    "REF-BRUNTON-PROCTOR-KUTZ-2016",
+    where="arXiv:1509.03580, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],
@@ -3161,7 +3259,7 @@ def fit_sindy(
         [EQ-SUR-ROM-010].
 
     References:
-        [REF-BRUNTON-PROCTOR-KUTZ-2016].
+        [REF-BRUNTON-PROCTOR-KUTZ-2016, arXiv:1509.03580, Eq. (7)].
 
     """
     theta, ders, thr, lam, passes = _prepare_sindy(
@@ -3280,7 +3378,13 @@ class EnsembleSINDyResult:
 @_equation("EQ-SUR-ROM-011")
 @_source("REF-BRUNTON-PROCTOR-KUTZ-2016", where=None, relation="background")
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
-@_source("REF-FASEL-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-FASEL-ETAL-2022",
+    where="arXiv:2111.10992, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_ensemble_sindy(
     states: Sequence[Sequence[float]],
     derivatives: Sequence[Sequence[float]],
@@ -3333,8 +3437,8 @@ def fit_ensemble_sindy(
         [EQ-SUR-ROM-011].
 
     References:
-        [REF-FASEL-ETAL-2022], [REF-BRUNTON-PROCTOR-KUTZ-2016],
-        [REF-EFRON-TIBSHIRANI-1993].
+        [REF-FASEL-ETAL-2022, arXiv:2111.10992, Section 3],
+        [REF-BRUNTON-PROCTOR-KUTZ-2016], [REF-EFRON-TIBSHIRANI-1993].
 
     """
     theta, ders, thr, lam, passes = _prepare_sindy(

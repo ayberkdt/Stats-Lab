@@ -423,7 +423,13 @@ def _initial_particles(
         "separate."
     ),
 )
-@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source(
+    "REF-DELMORAL-DOUCET-JASRA-2006",
+    where="arXiv:cond-mat/0212648, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011", where=None, relation="background")
 @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
 def sequential_monte_carlo(
@@ -491,9 +497,9 @@ def sequential_monte_carlo(
         [EQ-SMC-EVID-002], [EQ-MCMC-PCN-001], [EQ-MCMC-MH-001].
 
     References:
-        [REF-DELMORAL-DOUCET-JASRA-2006], [REF-CHOPIN-2002],
-        [REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011], [REF-LEE-WHITELEY-2018],
-        [REF-COTTER-ROBERTS-STUART-WHITE-2013].
+        [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2],
+        [REF-CHOPIN-2002], [REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011],
+        [REF-LEE-WHITELEY-2018], [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """
     if not callable(log_likelihood):

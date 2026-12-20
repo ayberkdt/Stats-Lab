@@ -306,10 +306,22 @@ def central_difference_gradient(
 @_equation("EQ-SENS-SECOND-001")
 @_equation("EQ-SENS-TOTAL-001")
 @_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Section 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source(
     "REF-SALTELLI-2010",
     where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
@@ -396,7 +408,7 @@ def estimate_sobol_indices(
         [EQ-SENS-EST-003], [EQ-SENS-EST-004], [EQ-SENS-EST-006].
 
     References:
-        [REF-SOBOL-1993], [REF-SALTELLI-2010], [REF-SALTELLI-2002],
+        [REF-SOBOL-1993], [REF-SALTELLI-2010], [REF-SALTELLI-2002, Section 1, Eq. (11)],
         [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016],
         [REF-JANON-ETAL-2014], [REF-R-SENSITIVITY].
 
@@ -575,7 +587,13 @@ def _unscaled_variance(variance: float, shift: int) -> float:
     return value
 
 
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Proposition 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-SALTELLI-2010", where=None, relation="background")
 def _ratio_error(
     numerator: Sequence[float], denominator: Sequence[float], ratio: float
@@ -595,7 +613,7 @@ def _ratio_error(
         The standard error, finite and non-negative.
 
     References:
-        [REF-SALTELLI-2010], [REF-JANON-ETAL-2014].
+        [REF-SALTELLI-2010], [REF-JANON-ETAL-2014, arXiv:1303.6451, Proposition 2.2].
 
     """
     n = len(numerator)
@@ -703,7 +721,13 @@ def _alternative_errors(
 @_source("REF-JANON-ETAL-2014", where=None, relation="background")
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (21)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-SOBOL-ETAL-2007", where=None, relation="background")
 def _alternative_sobol(
     model: Callable[[tuple[float, ...]], float],
@@ -746,8 +770,9 @@ def _alternative_sobol(
         [EQ-SENS-EST-003], [EQ-SENS-EST-004], [EQ-SENS-EST-006].
 
     References:
-        [REF-R-SENSITIVITY], [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007],
-        [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014].
+        [REF-R-SENSITIVITY], [REF-SALTELLI-2002, Section 1, Eq. (21)],
+        [REF-SOBOL-ETAL-2007], [REF-JANSEN-1999], [REF-BAUDIN-ETAL-2016],
+        [REF-JANON-ETAL-2014].
 
     """
     n, dimension = len(a), len(a[0])

@@ -290,6 +290,7 @@ Prentice-Hall, 1973.
 R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods
 for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6),
 904-914, 1976.
+DOI: [10.1137/0713071](https://doi.org/10.1137/0713071).
 
 ## REF-GOLUB-WELSCH-1969
 
@@ -302,11 +303,13 @@ DOI: [10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647
 J. H. Halton. "On the Efficiency of Certain Quasi-Random Sequences of Points in
 Evaluating Multi-Dimensional Integrals." *Numerische Mathematik* 2, 84-90,
 1960.
+DOI: [10.1007/bf01386213](https://doi.org/10.1007/bf01386213).
 
 ## REF-HAMPEL-1974
 
 Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation."
 *Journal of the American Statistical Association* 69(346), 383-393, 1974.
+DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
 
 ## REF-HOLLANDER-WOLFE-CHICKEN-2014
 
@@ -317,30 +320,35 @@ Statistical Methods*. 3rd edition. Wiley, 2014.
 
 Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages."
 *The American Statistician* 50(4), 361-365, 1996.
+DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
 
 ## REF-JOANES-GILL-1998
 
 D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and
 Kurtosis." *Journal of the Royal Statistical Society, Series D (The
 Statistician)* 47(1), 183-189, 1998.
+DOI: [10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122).
 
 ## REF-JOE-KUO-2008
 
 Stephen Joe and Frances Y. Kuo. "Constructing Sobol Sequences with Better
 Two-Dimensional Projections." *SIAM Journal on Scientific Computing* 30(5),
 2635-2654, 2008.
+DOI: [10.1137/070709359](https://doi.org/10.1137/070709359).
 
 ## REF-L-ECUYER-2018
 
 Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for
 Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*,
 Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
+DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
 
 ## REF-LIU-DERKIUREGHIAN-1986
 
 Pei-Ling Liu and Armen Der Kiureghian. "Multivariate Distribution Models with
 Prescribed Marginals and Covariances." *Probabilistic Engineering Mechanics*
 1(2), 105-112, 1986.
+DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0).
 
 ## REF-MATSUMOTO-NISHIMURA-1998
 
@@ -353,17 +361,20 @@ Makoto Matsumoto and Takuji Nishimura. "Mersenne Twister: A
 M. D. McKay, R. J. Beckman, and W. J. Conover. "A Comparison of Three Methods
 for Selecting Values of Input Variables in the Analysis of Output from a
 Computer Code." *Technometrics* 21(2), 239-245, 1979.
+DOI: [10.2307/1268522](https://doi.org/10.2307/1268522).
 
 ## REF-MORE-1978
 
 Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and
 Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer,
 105-116, 1978.
+DOI: [10.1007/bfb0067700](https://doi.org/10.1007/bfb0067700).
 
 ## REF-NELDER-MEAD-1965
 
 J. A. Nelder and R. Mead. "A Simplex Method for Function Minimization." *The
 Computer Journal* 7(4), 308-313, 1965.
+DOI: [10.1093/comjnl/7.4.308](https://doi.org/10.1093/comjnl/7.4.308).
 
 ## REF-NELSEN-2006
 
@@ -383,6 +394,7 @@ G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
 I. M. Sobol'. "On the Distribution of Points in a Cube and the Approximate
 Evaluation of Integrals." *USSR Computational Mathematics and Mathematical
 Physics* 7(4), 86-112, 1967.
+DOI: [10.1016/0041-5553(67)90144-9](https://doi.org/10.1016/0041-5553(67)90144-9).
 
 ## REF-STEELE-LEA-FLOOD-2014
 
@@ -402,21 +414,25 @@ Methods*. Habilitation thesis, Université Blaise Pascal, Clermont-Ferrand,
 G. E. B. Archer, A. Saltelli, and I. M. Sobol. "Sensitivity Measures,
 ANOVA-like Techniques and the Use of Bootstrap." *Journal of Statistical
 Computation and Simulation* 58(2), 99-120, 1997.
+DOI: [10.1080/00949659708811825](https://doi.org/10.1080/00949659708811825).
 
 ## REF-ACERBI-TASCHE-2002
 
 Carlo Acerbi and Dirk Tasche. "On the Coherence of Expected Shortfall."
 *Journal of Banking & Finance* 26(7), 1487-1503, 2002.
+DOI: [10.1016/s0378-4266(02)00283-2](https://doi.org/10.1016/s0378-4266(02)00283-2).
 
 ## REF-ARTZNER-ETAL-1999
 
 Philippe Artzner, Freddy Delbaen, Jean-Marc Eber, and David Heath. "Coherent
 Measures of Risk." *Mathematical Finance* 9(3), 203-228, 1999.
+DOI: [10.1111/1467-9965.00068](https://doi.org/10.1111/1467-9965.00068).
 
 ## REF-BAKER-2015
 
 Jack W. Baker. "Efficient Analytical Fragility Function Fitting Using Dynamic
 Structural Analysis." *Earthquake Spectra* 31(1), 579-599, 2015.
+DOI: [10.1193/021113eqs025m](https://doi.org/10.1193/021113eqs025m).
 
 ## REF-BAKER-BRADLEY-STAFFORD-2021
 
@@ -435,11 +451,13 @@ C. Allin Cornell, Fatemeh Jalayer, Ronald O. Hamburger, and Douglas A. Foutch.
 "Probabilistic Basis for 2000 SAC Federal Emergency Management Agency Steel
 Moment Frame Guidelines." *Journal of Structural Engineering* 128(4), 526-533,
 2002.
+DOI: [10.1061/(asce)0733-9445(2002)128:4(526)](https://doi.org/10.1061/(asce)0733-9445(2002)128:4(526)).
 
 ## REF-COX-2008
 
 Louis Anthony (Tony) Cox Jr. "What's Wrong with Risk Matrices?" *Risk
 Analysis* 28(2), 497-512, 2008.
+DOI: [10.1111/j.1539-6924.2008.01030.x](https://doi.org/10.1111/j.1539-6924.2008.01030.x).
 
 ## REF-EFRON-TIBSHIRANI-1993
 
@@ -450,22 +468,26 @@ Chapman & Hall, 1993.
 
 Michiel J. W. Jansen. "Analysis of Variance Designs for Model Output."
 *Computer Physics Communications* 117(1-2), 35-43, 1999.
+DOI: [10.1016/s0010-4655(98)00154-4](https://doi.org/10.1016/s0010-4655(98)00154-4).
 
 ## REF-MORRIS-1991
 
 Max D. Morris. "Factorial Sampling Plans for Preliminary Computational
 Experiments." *Technometrics* 33(2), 161-174, 1991.
+DOI: [10.1080/00401706.1991.10484804](https://doi.org/10.1080/00401706.1991.10484804).
 
 ## REF-CAMPOLONGO-CARIBONI-SALTELLI-2007
 
 Francesca Campolongo, Jessica Cariboni, and Andrea Saltelli. "An Effective
 Screening Design for Sensitivity Analysis of Large Models." *Environmental
 Modelling & Software* 22(10), 1509-1518, 2007.
+DOI: [10.1016/j.envsoft.2006.10.004](https://doi.org/10.1016/j.envsoft.2006.10.004).
 
 ## REF-KAPLAN-GARRICK-1981
 
 Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk."
 *Risk Analysis* 1(1), 11-27, 1981.
+DOI: [10.1111/j.1539-6924.1981.tb01350.x](https://doi.org/10.1111/j.1539-6924.1981.tb01350.x).
 
 ## REF-MCNEIL-FREY-EMBRECHTS-2015
 
@@ -488,6 +510,7 @@ Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
 
 R. Tyrrell Rockafellar and Stanislav Uryasev. "Optimization of Conditional
 Value-at-Risk." *Journal of Risk* 2(3), 21-41, 2000.
+DOI: [10.21314/jor.2000.038](https://doi.org/10.21314/jor.2000.038).
 
 ## REF-ROCKAFELLAR-URYASEV-2002
 
@@ -500,6 +523,7 @@ General Loss Distributions." *Journal of Banking & Finance* 26(7), 1443-1471,
 Masanobu Shinozuka, Maria Q. Feng, Jongheon Lee, and Toshihiko Naganuma.
 "Statistical Analysis of Fragility Curves." *Journal of Engineering Mechanics*
 126(12), 1224-1231, 2000.
+DOI: [10.1061/(asce)0733-9399(2000)126:12(1224)](https://doi.org/10.1061/(asce)0733-9399(2000)126:12(1224)).
 
 ## REF-VESELY-ETAL-1981
 
@@ -511,11 +535,13 @@ Handbook*. NUREG-0492, U.S. Nuclear Regulatory Commission, 1981.
 Abraham M. Hasofer and Niels C. Lind. "Exact and Invariant Second-Moment Code
 Format." *Journal of the Engineering Mechanics Division* (ASCE) 100(1),
 111-121, 1974.
+DOI: [10.1061/jmcea3.0001848](https://doi.org/10.1061/jmcea3.0001848).
 
 ## REF-RACKWITZ-FIESSLER-1978
 
 Rüdiger Rackwitz and Bernd Fiessler. "Structural Reliability under Combined
 Random Load Sequences." *Computers & Structures* 9(5), 489-494, 1978.
+DOI: [10.1016/0045-7949(78)90046-9](https://doi.org/10.1016/0045-7949(78)90046-9).
 
 ## REF-ZHANG-DERKIUREGHIAN-1995
 
@@ -523,6 +549,7 @@ Yan Zhang and Armen Der Kiureghian. "Two Improved Algorithms for Reliability
 Analysis." In R. Rackwitz, G. Augusti, and A. Borri (eds.), *Reliability and
 Optimization of Structural Systems: Proceedings of the Sixth IFIP WG 7.5
 Working Conference*. Chapman & Hall, 1995.
+DOI: [10.1007/978-0-387-34866-7_32](https://doi.org/10.1007/978-0-387-34866-7_32).
 
 ## REF-DERKIUREGHIAN-2005
 
@@ -534,28 +561,33 @@ Reliability Handbook*. CRC Press, 2005.
 
 Karl Breitung. "Asymptotic Approximations for Multinormal Integrals."
 *Journal of Engineering Mechanics* 110(3), 357-366, 1984.
+DOI: [10.1061/(asce)0733-9399(1984)110:3(357)](https://doi.org/10.1061/(asce)0733-9399(1984)110:3(357)).
 
 ## REF-HOHENBICHLER-RACKWITZ-1988
 
 Michael Hohenbichler and Rüdiger Rackwitz. "Improvement of Second-Order
 Reliability Estimates by Importance Sampling." *Journal of Engineering
 Mechanics* 114(12), 2195-2199, 1988.
+DOI: [10.1061/(asce)0733-9399(1988)114:12(2195)](https://doi.org/10.1061/(asce)0733-9399(1988)114:12(2195)).
 
 ## REF-AU-BECK-2001
 
 Siu-Kui Au and James L. Beck. "Estimation of Small Failure Probabilities in
 High Dimensions by Subset Simulation." *Probabilistic Engineering Mechanics*
 16(4), 263-277, 2001.
+DOI: [10.1016/s0266-8920(01)00019-4](https://doi.org/10.1016/s0266-8920(01)00019-4).
 
 ## REF-CORNELL-1967
 
 C. Allin Cornell. "Bounds on the Reliability of Structural Systems." *Journal
 of the Structural Division* (ASCE) 93(ST1), 171-200, 1967.
+DOI: [10.1061/jsdeag.0001577](https://doi.org/10.1061/jsdeag.0001577).
 
 ## REF-DITLEVSEN-1979
 
 Ove Ditlevsen. "Narrow Reliability Bounds for Structural Systems." *Journal of
 Structural Mechanics* 7(4), 453-472, 1979.
+DOI: [10.1080/03601217908905329](https://doi.org/10.1080/03601217908905329).
 
 ## REF-DITLEVSEN-MADSEN-1996
 
@@ -566,22 +598,26 @@ Ove Ditlevsen and Henrik O. Madsen. *Structural Reliability Methods*. Wiley,
 
 Alan Genz. "Numerical Computation of Rectangular Bivariate and Trivariate
 Normal and t Probabilities." *Statistics and Computing* 14(3), 251-260, 2004.
+DOI: [10.1023/b:stco.0000035304.20635.31](https://doi.org/10.1023/b:stco.0000035304.20635.31).
 
 ## REF-DREZNER-WESOLOWSKY-1990
 
 Zvi Drezner and George O. Wesolowsky. "On the Computation of the Bivariate
 Normal Integral." *Journal of Statistical Computation and Simulation*
 35(1-2), 101-107, 1990.
+DOI: [10.1080/00949659008811236](https://doi.org/10.1080/00949659008811236).
 
 ## REF-DERKIUREGHIAN-ZHANG-LI-1994
 
 Armen Der Kiureghian, Yan Zhang, and Chun-Ching Li. "Inverse Reliability
 Problem." *Journal of Engineering Mechanics* 120(5), 1154-1159, 1994.
+DOI: [10.1061/(asce)0733-9399(1994)120:5(1154)](https://doi.org/10.1061/(asce)0733-9399(1994)120:5(1154)).
 
 ## REF-TU-CHOI-PARK-1999
 
 Jian Tu, Kyung K. Choi, and Young H. Park. "A New Study on Reliability-Based
 Design Optimization." *Journal of Mechanical Design* 121(4), 557-564, 1999.
+DOI: [10.1115/1.2829499](https://doi.org/10.1115/1.2829499).
 
 ## REF-METROPOLIS-ETAL-1953
 
@@ -728,12 +764,14 @@ DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
 N. J. Gordon, D. J. Salmond, and A. F. M. Smith. "Novel Approach to
 Nonlinear/Non-Gaussian Bayesian State Estimation." *IEE Proceedings F (Radar
 and Signal Processing)* 140(2), 107-113, 1993.
+DOI: [10.1049/ip-f-2.1993.0015](https://doi.org/10.1049/ip-f-2.1993.0015).
 
 ## REF-KITAGAWA-1996
 
 Genshiro Kitagawa. "Monte Carlo Filter and Smoother for Non-Gaussian Nonlinear
 State Space Models." *Journal of Computational and Graphical Statistics* 5(1),
 1-25, 1996.
+DOI: [10.1080/10618600.1996.10474692](https://doi.org/10.1080/10618600.1996.10474692).
 
 ## REF-DOUCET-JOHANSEN-2011
 
@@ -796,6 +834,7 @@ DOI: [10.1029/94JC00572](https://doi.org/10.1029/94JC00572).
 
 Gerrit Burgers, Peter Jan van Leeuwen, and Geir Evensen. "Analysis Scheme in
 the Ensemble Kalman Filter." *Monthly Weather Review* 126(6), 1719-1724, 1998.
+DOI: [10.1175/1520-0493(1998)126<1719:asitek>2.0.co;2](https://doi.org/10.1175/1520-0493(1998)126%3C1719:asitek%3E2.0.co;2).
 
 ## REF-EVENSEN-2003
 
@@ -900,6 +939,7 @@ DOI: [10.1175/1520-0493(2000)128<1852:AEKSFN>2.0.CO;2](https://doi.org/10.1175/1
 
 A. C. Lorenc. "Analysis Methods for Numerical Weather Prediction." *Quarterly
 Journal of the Royal Meteorological Society* 112(474), 1177-1194, 1986.
+DOI: [10.1002/qj.49711247414](https://doi.org/10.1002/qj.49711247414).
 
 ## REF-LE-DIMET-TALAGRAND-1986
 
@@ -953,12 +993,14 @@ Stochastic Differential Equations." *SIAM Journal on Scientific Computing*
 
 Bruno Sudret. "Global Sensitivity Analysis Using Polynomial Chaos Expansions."
 *Reliability Engineering & System Safety* 93(7), 964-979, 2008.
+DOI: [10.1016/j.ress.2007.04.002](https://doi.org/10.1016/j.ress.2007.04.002).
 
 ## REF-BLATMAN-SUDRET-2011
 
 Géraud Blatman and Bruno Sudret. "Adaptive Sparse Polynomial Chaos Expansion
 Based on Least Angle Regression." *Journal of Computational Physics* 230(6),
 2345-2367, 2011.
+DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
 
 ## REF-RASMUSSEN-WILLIAMS-2006
 
@@ -976,6 +1018,7 @@ Polynomials." National Institute of Standards and Technology.
 Scott Ferson, William L. Oberkampf, and Lev Ginzburg. "Model Validation and
 Predictive Capability for the Thermal Challenge Problem." *Computer Methods in
 Applied Mechanics and Engineering* 197(29-32), 2408-2430, 2008.
+DOI: [10.1016/j.cma.2007.07.030](https://doi.org/10.1016/j.cma.2007.07.030).
 
 ## REF-ROY-OBERKAMPF-2011
 
@@ -983,6 +1026,7 @@ Christopher J. Roy and William L. Oberkampf. "A Comprehensive Framework for
 Verification, Validation, and Uncertainty Quantification in Scientific
 Computing." *Computer Methods in Applied Mechanics and Engineering* 200(25-28),
 2131-2144, 2011.
+DOI: [10.1016/j.cma.2011.03.016](https://doi.org/10.1016/j.cma.2011.03.016).
 
 ## REF-ASME-VV20-2009
 
@@ -995,6 +1039,7 @@ New York, 2009.
 Yu Liu, Wei Chen, Paul Arendt, and Hong-Zhong Huang. "Toward a Better
 Understanding of Model Validation Metrics." *Journal of Mechanical Design*
 133(7), 071005, 2011.
+DOI: [10.1115/1.4004223](https://doi.org/10.1115/1.4004223).
 
 ## REF-REBBA-MAHADEVAN-2008
 
@@ -1007,6 +1052,7 @@ DOI: [10.1016/j.ress.2007.08.001](https://doi.org/10.1016/j.ress.2007.08.001).
 
 Robert E. Kass and Adrian E. Raftery. "Bayes Factors." *Journal of the
 American Statistical Association* 90(430), 773-795, 1995.
+DOI: [10.1080/01621459.1995.10476572](https://doi.org/10.1080/01621459.1995.10476572).
 
 ## REF-JCGM-100-2008
 
@@ -1040,6 +1086,7 @@ Differential Equations*. Applications of Mathematics 23. Springer-Verlag,
 
 Desmond J. Higham. "An Algorithmic Introduction to Numerical Simulation of
 Stochastic Differential Equations." *SIAM Review* 43(3), 525-546, 2001.
+DOI: [10.1137/s0036144500378302](https://doi.org/10.1137/s0036144500378302).
 
 ## REF-GLASSERMAN-2003
 
@@ -1050,6 +1097,7 @@ of Mathematics 53. Springer, 2003.
 
 Daniel T. Gillespie. "Exact Numerical Simulation of the Ornstein-Uhlenbeck
 Process and Its Integral." *Physical Review E* 54(2), 2084-2091, 1996.
+DOI: [10.1103/physreve.54.2084](https://doi.org/10.1103/physreve.54.2084).
 
 ## REF-GHANEM-SPANOS-1991
 
@@ -1073,26 +1121,31 @@ of Civil and Environmental Engineering, University of California, Berkeley,
 
 Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika*
 6(1), 1-25, 1908.
+DOI: [10.2307/2331554](https://doi.org/10.2307/2331554).
 
 ## REF-WELCH-1947
 
 B. L. Welch. "The Generalization of 'Student's' Problem When Several Different
 Population Variances Are Involved." *Biometrika* 34(1-2), 28-35, 1947.
+DOI: [10.2307/2332510](https://doi.org/10.2307/2332510).
 
 ## REF-SATTERTHWAITE-1946
 
 F. E. Satterthwaite. "An Approximate Distribution of Estimates of Variance
 Components." *Biometrics Bulletin* 2(6), 110-114, 1946.
+DOI: [10.2307/3002019](https://doi.org/10.2307/3002019).
 
 ## REF-EFRON-1979
 
 Bradley Efron. "Bootstrap Methods: Another Look at the Jackknife." *The Annals
 of Statistics* 7(1), 1-26, 1979.
+DOI: [10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552).
 
 ## REF-EFRON-1987
 
 Bradley Efron. "Better Bootstrap Confidence Intervals." *Journal of the
 American Statistical Association* 82(397), 171-185, 1987.
+DOI: [10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410).
 
 ## REF-DAVISON-HINKLEY-1997
 
@@ -1110,6 +1163,7 @@ Belinda Phipson and Gordon K. Smyth. "Permutation P-values Should Never Be
 Zero: Calculating Exact P-values When Permutations Are Randomly Drawn."
 *Statistical Applications in Genetics and Molecular Biology* 9(1), Article 39,
 2010.
+DOI: [10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585).
 
 ## REF-AGRESTI-2013
 
@@ -1124,17 +1178,20 @@ Tests." *Biometrics* 10(4), 417-451, 1954.
 
 C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits
 Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
 
 ## REF-MANN-WHITNEY-1947
 
 H. B. Mann and D. R. Whitney. "On a Test of Whether One of Two Random
 Variables Is Stochastically Larger than the Other." *The Annals of
 Mathematical Statistics* 18(1), 50-60, 1947.
+DOI: [10.1214/aoms/1177730491](https://doi.org/10.1214/aoms/1177730491).
 
 ## REF-WILCOXON-1945
 
 Frank Wilcoxon. "Individual Comparisons by Ranking Methods." *Biometrics
 Bulletin* 1(6), 80-83, 1945.
+DOI: [10.2307/3001968](https://doi.org/10.2307/3001968).
 
 ## REF-LEHMANN-ROMANO-2005
 
@@ -1167,18 +1224,21 @@ Sture Holm. "A Simple Sequentially Rejective Multiple Test Procedure."
 Yoav Benjamini and Yosef Hochberg. "Controlling the False Discovery Rate: A
 Practical and Powerful Approach to Multiple Testing." *Journal of the Royal
 Statistical Society, Series B* 57(1), 289-300, 1995.
+DOI: [10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x).
 
 ## REF-BENJAMINI-YEKUTIELI-2001
 
 Yoav Benjamini and Daniel Yekutieli. "The Control of the False Discovery Rate
 in Multiple Testing under Dependency." *The Annals of Statistics* 29(4),
 1165-1188, 2001.
+DOI: [10.1214/aos/1013699998](https://doi.org/10.1214/aos/1013699998).
 
 ## REF-SCHUIRMANN-1987
 
 Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and
 the Power Approach for Assessing the Equivalence of Average Bioavailability."
 *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987.
+DOI: [10.1007/bf01068419](https://doi.org/10.1007/bf01068419).
 
 ## REF-JKB-1994
 
@@ -1194,6 +1254,7 @@ Distributions*, Volume 2. 2nd edition. Wiley, 1995.
 
 George Marsaglia and Wai Wan Tsang. "A Simple Method for Generating Gamma
 Variables." *ACM Transactions on Mathematical Software* 26(3), 363-372, 2000.
+DOI: [10.1145/358407.358414](https://doi.org/10.1145/358407.358414).
 
 ## REF-COLES-2001
 
@@ -1210,11 +1271,13 @@ of Distributions with Bounded Support and Applications*. World Scientific,
 
 Michael B. Giles. "Multilevel Monte Carlo Path Simulation." *Operations
 Research* 56(3), 607-617, 2008.
+DOI: [10.1287/opre.1070.0496](https://doi.org/10.1287/opre.1070.0496).
 
 ## REF-GILES-2015
 
 Michael B. Giles. "Multilevel Monte Carlo Methods." *Acta Numerica* 24,
 259-328, 2015.
+DOI: [10.1017/s096249291500001x](https://doi.org/10.1017/s096249291500001x).
 
 ## REF-RUBINSTEIN-KROESE-2004
 
@@ -1226,29 +1289,34 @@ Learning*. Springer, 2004.
 
 Nolan Kurtz and Junho Song. "Cross-Entropy-Based Adaptive Importance Sampling
 Using Gaussian Mixture." *Structural Safety* 42, 35-44, 2013.
+DOI: [10.1016/j.strusafe.2013.01.006](https://doi.org/10.1016/j.strusafe.2013.01.006).
 
 ## REF-KOUTSOURELAKIS-PRADLWARTER-SCHUELLER-2004
 
 Phaedon-Stelios Koutsourelakis, Helmut J. Pradlwarter, and Gerhart I.
 Schuëller. "Reliability of Structures in High Dimensions, Part I: Algorithms
 and Applications." *Probabilistic Engineering Mechanics* 19(4), 409-417, 2004.
+DOI: [10.1016/j.probengmech.2004.05.001](https://doi.org/10.1016/j.probengmech.2004.05.001).
 
 ## REF-OWEN-2014
 
 Art B. Owen. "Sobol' Indices and Shapley Value." *SIAM/ASA Journal on
 Uncertainty Quantification* 2(1), 245-251, 2014.
+DOI: [10.1137/130936233](https://doi.org/10.1137/130936233).
 
 ## REF-SONG-NELSON-STAUM-2016
 
 Eunhye Song, Barry L. Nelson, and Jeremy Staum. "Shapley Effects for Global
 Sensitivity Analysis: Theory and Computation." *SIAM/ASA Journal on
 Uncertainty Quantification* 4(1), 1060-1083, 2016.
+DOI: [10.1137/15m1048070](https://doi.org/10.1137/15m1048070).
 
 ## REF-OWEN-PRIEUR-2017
 
 Art B. Owen and Clémentine Prieur. "On Shapley Value for Measuring Importance
 of Dependent Inputs." *SIAM/ASA Journal on Uncertainty Quantification* 5(1),
 986-1002, 2017.
+DOI: [10.1137/16m1097717](https://doi.org/10.1137/16m1097717).
 
 ## REF-IOOSS-PRIEUR-2019
 
@@ -1256,6 +1324,7 @@ Bertrand Iooss and Clémentine Prieur. "Shapley Effects for Sensitivity
 Analysis with Correlated Inputs: Comparisons with Sobol' Indices, Numerical
 Estimation and Applications." *International Journal for Uncertainty
 Quantification* 9(5), 493-514, 2019.
+DOI: [10.1615/int.j.uncertaintyquantification.2019028372](https://doi.org/10.1615/int.j.uncertaintyquantification.2019028372).
 
 ## REF-AKAIKE-1974
 
@@ -1266,11 +1335,13 @@ Transactions on Automatic Control* 19(6), 716-723, 1974.
 
 Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of
 Statistics* 6(2), 461-464, 1978.
+DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
 
 ## REF-HURVICH-TSAI-1989
 
 Clifford M. Hurvich and Chih-Ling Tsai. "Regression and Time Series Model
 Selection in Small Samples." *Biometrika* 76(2), 297-307, 1989.
+DOI: [10.1093/biomet/76.2.297](https://doi.org/10.1093/biomet/76.2.297).
 
 ## REF-BURNHAM-ANDERSON-2002
 
@@ -1283,28 +1354,33 @@ Springer, 2002.
 Hubert W. Lilliefors. "On the Kolmogorov-Smirnov Test for Normality with Mean
 and Variance Unknown." *Journal of the American Statistical Association*
 62(318), 399-402, 1967.
+DOI: [10.1080/01621459.1967.10482916](https://doi.org/10.1080/01621459.1967.10482916).
 
 ## REF-STEPHENS-1974
 
 Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some
 Comparisons." *Journal of the American Statistical Association* 69(347),
 730-737, 1974.
+DOI: [10.1080/01621459.1974.10480196](https://doi.org/10.1080/01621459.1974.10480196).
 
 ## REF-WILK-GNANADESIKAN-1968
 
 Martin B. Wilk and Ram Gnanadesikan. "Probability Plotting Methods for the
 Analysis of Data." *Biometrika* 55(1), 1-17, 1968.
+DOI: [10.2307/2334448](https://doi.org/10.2307/2334448).
 
 ## REF-GENEST-GHOUDI-RIVEST-1995
 
 Christian Genest, Kilani Ghoudi, and Louis-Paul Rivest. "A Semiparametric
 Estimation Procedure of Dependence Parameters in Multivariate Families of
 Distributions." *Biometrika* 82(3), 543-552, 1995.
+DOI: [10.1093/biomet/82.3.543](https://doi.org/10.1093/biomet/82.3.543).
 
 ## REF-KRUSKAL-1958
 
 William H. Kruskal. "Ordinal Measures of Association." *Journal of the
 American Statistical Association* 53(284), 814-861, 1958.
+DOI: [10.1080/01621459.1958.10501481](https://doi.org/10.1080/01621459.1958.10501481).
 
 ## REF-STRANG-2016
 
@@ -1320,6 +1396,7 @@ Applications in Statistics and Econometrics*. 3rd edition. Wiley, 2019.
 
 G. E. P. Box and Mervin E. Muller. "A Note on the Generation of Random Normal
 Deviates." *The Annals of Mathematical Statistics* 29(2), 610-611, 1958.
+DOI: [10.1214/aoms/1177706645](https://doi.org/10.1214/aoms/1177706645).
 
 ## REF-GENZ-BRETZ-2009
 
@@ -1340,29 +1417,34 @@ Ismail B. Celik, Urmila Ghia, Patrick J. Roache, Christopher J. Freitas, Hugh
 Coleman, and Peter E. Raad. "Procedure for Estimation and Reporting of
 Uncertainty Due to Discretization in CFD Applications." *Journal of Fluids
 Engineering* 130(7), 078001, 2008.
+DOI: [10.1115/1.2960953](https://doi.org/10.1115/1.2960953).
 
 ## REF-ROY-2005
 
 Christopher J. Roy. "Review of Code and Solution Verification Procedures for
 Computational Simulation." *Journal of Computational Physics* 205(1), 131-156,
 2005.
+DOI: [10.1016/j.jcp.2004.10.036](https://doi.org/10.1016/j.jcp.2004.10.036).
 
 ## REF-ECA-HOEKSTRA-2014
 
 L. Eça and M. Hoekstra. "A Procedure for the Estimation of the Numerical
 Uncertainty of CFD Calculations Based on Grid Refinement Studies." *Journal of
 Computational Physics* 262, 104-130, 2014.
+DOI: [10.1016/j.jcp.2014.01.006](https://doi.org/10.1016/j.jcp.2014.01.006).
 
 ## REF-DVORETZKY-KIEFER-WOLFOWITZ-1956
 
 A. Dvoretzky, J. Kiefer, and J. Wolfowitz. "Asymptotic Minimax Character
 of the Sample Distribution Function and of the Classical Multinomial
 Estimator." *Annals of Mathematical Statistics* 27(3), 642-669, 1956.
+DOI: [10.1214/aoms/1177728174](https://doi.org/10.1214/aoms/1177728174).
 
 ## REF-MASSART-1990
 
 P. Massart. "The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz
 Inequality." *Annals of Probability* 18(3), 1269-1283, 1990.
+DOI: [10.1214/aop/1176990746](https://doi.org/10.1214/aop/1176990746).
 
 ## REF-KAY-ETAL-2016
 
@@ -1375,13 +1457,15 @@ Human Factors in Computing Systems*, 5092-5103, 2016.
 
 David Spiegelhalter, Mike Pearson, and Ian Short. "Visualizing
 Uncertainty About the Future." *Science* 333(6048), 1393-1400, 2011.
+DOI: [10.1126/science.1191181](https://doi.org/10.1126/science.1191181).
 
 ## REF-NEAL-2011
 
 Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew
 Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain
-Monte Carlo*. Chapman & Hall/CRC, 2011.
-DOI: [10.1201/b10905](https://doi.org/10.1201/b10905) (book). Preprint:
+Monte Carlo*. Chapman & Hall/CRC, 2011, pages 113-162. Chapter DOI and pages
+read from the Crossref record on 2026-12-20.
+DOI: [10.1201/b10905-6](https://doi.org/10.1201/b10905-6). Preprint:
 [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
 
 ## REF-HOFFMAN-GELMAN-2014
@@ -1451,11 +1535,13 @@ Methods*. 2nd edition. Oxford University Press, 2012.
 
 G. M. Ljung and G. E. P. Box. "On a Measure of Lack of Fit in Time Series
 Models." *Biometrika* 65(2), 297-303, 1978.
+DOI: [10.1093/biomet/65.2.297](https://doi.org/10.1093/biomet/65.2.297).
 
 ## REF-JONES-1980
 
 Richard H. Jones. "Maximum Likelihood Fitting of ARMA Models to Time Series
 with Missing Observations." *Technometrics* 22(3), 389-395, 1980.
+DOI: [10.1080/00401706.1980.10486171](https://doi.org/10.1080/00401706.1980.10486171).
 
 ## REF-MONAHAN-1984
 
@@ -1466,6 +1552,7 @@ Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
 
 Immo O. Kerner. "Ein Gesamtschrittverfahren zur Berechnung der Nullstellen
 von Polynomen." *Numerische Mathematik* 8, 290-294, 1966.
+DOI: [10.1007/bf02162564](https://doi.org/10.1007/bf02162564).
 
 ## REF-HOLT-2004
 
@@ -1478,6 +1565,7 @@ Reprint of a 1957 Office of Naval Research memorandum.
 E. L. Kaplan and Paul Meier. "Nonparametric Estimation from Incomplete
 Observations." *Journal of the American Statistical Association* 53(282),
 457-481, 1958.
+DOI: [10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452).
 
 ## REF-GREENWOOD-1926
 
@@ -1488,11 +1576,13 @@ and Medical Subjects* 33, 1-26. His Majesty's Stationery Office, London, 1926.
 
 Wayne Nelson. "Theory and Applications of Hazard Plotting for Censored Failure
 Data." *Technometrics* 14(4), 945-966, 1972.
+DOI: [10.1080/00401706.1972.10488991](https://doi.org/10.1080/00401706.1972.10488991).
 
 ## REF-AALEN-1978
 
 Odd Aalen. "Nonparametric Inference for a Family of Counting Processes."
 *The Annals of Statistics* 6(4), 701-726, 1978.
+DOI: [10.1214/aos/1176344247](https://doi.org/10.1214/aos/1176344247).
 
 ## REF-MANTEL-1966
 
@@ -1504,17 +1594,20 @@ Arising in Its Consideration." *Cancer Chemotherapy Reports* 50(3), 163-170,
 
 D. R. Cox. "Regression Models and Life-Tables." *Journal of the Royal
 Statistical Society: Series B (Methodological)* 34(2), 187-220, 1972.
+DOI: [10.1111/j.2517-6161.1972.tb00899.x](https://doi.org/10.1111/j.2517-6161.1972.tb00899.x).
 
 ## REF-BRESLOW-1974
 
 N. Breslow. "Covariance Analysis of Censored Survival Data." *Biometrics*
 30(1), 89-99, 1974.
+DOI: [10.2307/2529620](https://doi.org/10.2307/2529620).
 
 ## REF-EFRON-1977
 
 Bradley Efron. "The Efficiency of Cox's Likelihood Function for Censored
 Data." *Journal of the American Statistical Association* 72(359), 557-565,
 1977.
+DOI: [10.1080/01621459.1977.10480613](https://doi.org/10.1080/01621459.1977.10480613).
 
 ## REF-VOVK-GAMMERMAN-SHAFER-2005
 
@@ -1526,6 +1619,7 @@ Random World*. Springer, 2005.
 Jing Lei, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry
 Wasserman. "Distribution-Free Predictive Inference for Regression." *Journal
 of the American Statistical Association* 113(523), 1094-1111, 2018.
+DOI: [10.1080/01621459.2017.1307116](https://doi.org/10.1080/01621459.2017.1307116).
 
 ## REF-ROMANO-PATTERSON-CANDES-2019
 
@@ -1538,6 +1632,7 @@ Regression." In *Advances in Neural Information Processing Systems 32
 Rina Foygel Barber, Emmanuel J. Candès, Aaditya Ramdas, and Ryan J.
 Tibshirani. "Predictive Inference with the Jackknife+." *The Annals of
 Statistics* 49(1), 486-507, 2021.
+DOI: [10.1214/20-aos1965](https://doi.org/10.1214/20-aos1965).
 
 ## REF-ANGELOPOULOS-BATES-2023
 
@@ -1548,28 +1643,33 @@ Introduction." *Foundations and Trends in Machine Learning* 16(4), 2023.
 
 A. S. Householder. "Unitary Triangularization of a Nonsymmetric Matrix."
 *Journal of the ACM* 5(4), 339-342, 1958.
+DOI: [10.1145/320941.320947](https://doi.org/10.1145/320941.320947).
 
 ## REF-COOK-1977
 
 R. Dennis Cook. "Detection of Influential Observation in Linear Regression."
 *Technometrics* 19(1), 15-18, 1977.
+DOI: [10.1080/00401706.1977.10489493](https://doi.org/10.1080/00401706.1977.10489493).
 
 ## REF-WHITE-1980
 
 Halbert White. "A Heteroskedasticity-Consistent Covariance Matrix Estimator
 and a Direct Test for Heteroskedasticity." *Econometrica* 48(4), 817-838,
 1980.
+DOI: [10.2307/1912934](https://doi.org/10.2307/1912934).
 
 ## REF-MACKINNON-WHITE-1985
 
 James G. MacKinnon and Halbert White. "Some Heteroskedasticity-Consistent
 Covariance Matrix Estimators with Improved Finite Sample Properties."
 *Journal of Econometrics* 29(3), 305-325, 1985.
+DOI: [10.1016/0304-4076(85)90158-7](https://doi.org/10.1016/0304-4076(85)90158-7).
 
 ## REF-NELDER-WEDDERBURN-1972
 
 J. A. Nelder and R. W. M. Wedderburn. "Generalized Linear Models." *Journal
 of the Royal Statistical Society: Series A* 135(3), 370-384, 1972.
+DOI: [10.2307/2344614](https://doi.org/10.2307/2344614).
 
 ## REF-MCCULLAGH-NELDER-1989
 
@@ -1580,22 +1680,26 @@ Chapman and Hall, 1989.
 
 A. Albert and J. A. Anderson. "On the Existence of Maximum Likelihood
 Estimates in Logistic Regression Models." *Biometrika* 71(1), 1-10, 1984.
+DOI: [10.1093/biomet/71.1.1](https://doi.org/10.1093/biomet/71.1.1).
 
 ## REF-HOERL-KENNARD-1970
 
 Arthur E. Hoerl and Robert W. Kennard. "Ridge Regression: Biased Estimation
 for Nonorthogonal Problems." *Technometrics* 12(1), 55-67, 1970.
+DOI: [10.1080/00401706.1970.10488634](https://doi.org/10.1080/00401706.1970.10488634).
 
 ## REF-TIBSHIRANI-1996
 
 Robert Tibshirani. "Regression Shrinkage and Selection via the Lasso."
 *Journal of the Royal Statistical Society: Series B* 58(1), 267-288, 1996.
+DOI: [10.1111/j.2517-6161.1996.tb02080.x](https://doi.org/10.1111/j.2517-6161.1996.tb02080.x).
 
 ## REF-ZOU-HASTIE-2005
 
 Hui Zou and Trevor Hastie. "Regularization and Variable Selection via the
 Elastic Net." *Journal of the Royal Statistical Society: Series B* 67(2),
 301-320, 2005.
+DOI: [10.1111/j.1467-9868.2005.00503.x](https://doi.org/10.1111/j.1467-9868.2005.00503.x).
 
 ## REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009
 
@@ -1608,16 +1712,19 @@ Springer, 2009.
 Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths
 for Generalized Linear Models via Coordinate Descent." *Journal of
 Statistical Software* 33(1), 1-22, 2010.
+DOI: [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01).
 
 ## REF-ANSCOMBE-1973
 
 F. J. Anscombe. "Graphs in Statistical Analysis." *The American
 Statistician* 27(1), 17-21, 1973.
+DOI: [10.1080/00031305.1973.10478966](https://doi.org/10.1080/00031305.1973.10478966).
 
 ## REF-TEMME-1979
 
 N. M. Temme. "The Asymptotic Expansion of the Incomplete Gamma Functions."
 *SIAM Journal on Mathematical Analysis* 10(4), 757-766, 1979.
+DOI: [10.1137/0510071](https://doi.org/10.1137/0510071).
 
 ## REF-DIDONATO-MORRIS-1992
 
@@ -1626,6 +1733,7 @@ Computation of the Incomplete Beta Function Ratios." *ACM Transactions on
 Mathematical Software* 18(3), 360-373, 1992. The functions `rlog1`
 (`x - log(1 + x)`), `bcorr`, and `algdiv` motivate the Stirling-difference
 prefactors used here.
+DOI: [10.1145/131766.131776](https://doi.org/10.1145/131766.131776).
 
 ## REF-NOE-1972
 
@@ -1638,6 +1746,7 @@ doi:10.1214/aoms/1177692700.
 Z. W. Birnbaum and Fred H. Tingey. "One-Sided Confidence Contours for
 Probability Distribution Functions." *The Annals of Mathematical Statistics*
 22(4), 592-596, 1951.
+DOI: [10.1214/aoms/1177729550](https://doi.org/10.1214/aoms/1177729550).
 
 ## REF-ESARY-PROSCHAN-WALKUP-1967
 
@@ -1649,6 +1758,7 @@ with Applications." *The Annals of Mathematical Statistics* 38(5), 1466-1474,
 
 George Marsaglia, Wai Wan Tsang, and Jingbo Wang. "Evaluating Kolmogorov's
 Distribution." *Journal of Statistical Software* 8(18), 1-4, 2003.
+DOI: [10.18637/jss.v008.i18](https://doi.org/10.18637/jss.v008.i18).
 
 ## REF-PEARL-2009
 
@@ -1665,12 +1775,14 @@ and Hall/CRC, 2020.
 Paul R. Rosenbaum and Donald B. Rubin. "The Central Role of the Propensity
 Score in Observational Studies for Causal Effects." *Biometrika* 70(1),
 41-55, 1983.
+DOI: [10.1093/biomet/70.1.41](https://doi.org/10.1093/biomet/70.1.41).
 
 ## REF-ROBINS-ROTNITZKY-ZHAO-1994
 
 James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of
 Regression Coefficients When Some Regressors Are Not Always Observed."
 *Journal of the American Statistical Association* 89(427), 846-866, 1994.
+DOI: [10.1080/01621459.1994.10476818](https://doi.org/10.1080/01621459.1994.10476818).
 
 ## REF-IMBENS-RUBIN-2015
 
@@ -1690,11 +1802,13 @@ Twenty-First National Conference on Artificial Intelligence (AAAI-06)*,
 Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational
 Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4),
 268-274, 2017.
+DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
 
 ## REF-LAURITZEN-ETAL-1990
 
 S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence
 Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990.
+DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
 
 ## REF-ATKINSON-DONEV-TOBIAS-2007
 
@@ -1710,22 +1824,26 @@ W. J. Studden and E. M. Klimko. Academic Press, 1972.
 
 J. Kiefer and J. Wolfowitz. "The Equivalence of Two Extremum Problems."
 *Canadian Journal of Mathematics* 12, 363-366, 1960.
+DOI: [10.4153/cjm-1960-030-4](https://doi.org/10.4153/cjm-1960-030-4).
 
 ## REF-SILVEY-TITTERINGTON-TORSNEY-1978
 
 S. D. Silvey, D. M. Titterington, and B. Torsney. "An Algorithm for
 Optimal Designs on a Design Space." *Communications in Statistics - Theory
 and Methods* 7(14), 1379-1389, 1978.
+DOI: [10.1080/03610927808827719](https://doi.org/10.1080/03610927808827719).
 
 ## REF-WYNN-1970
 
 Henry P. Wynn. "The Sequential Generation of D-Optimum Experimental
 Designs." *Annals of Mathematical Statistics* 41(5), 1655-1664, 1970.
+DOI: [10.1214/aoms/1177696809](https://doi.org/10.1214/aoms/1177696809).
 
 ## REF-PUKELSHEIM-RIEDER-1992
 
 Friedrich Pukelsheim and Sabine Rieder. "Efficient Rounding of Approximate
 Designs." *Biometrika* 79(4), 763-770, 1992.
+DOI: [10.1093/biomet/79.4.763](https://doi.org/10.1093/biomet/79.4.763).
 
 ## REF-BOX-LUCAS-1959
 
@@ -1736,18 +1854,21 @@ Situations." *Biometrika* 46(1/2), 77-90, 1959.
 
 Kathryn Chaloner and Isabella Verdinelli. "Bayesian Experimental Design: A
 Review." *Statistical Science* 10(3), 273-304, 1995.
+DOI: [10.1214/ss/1177009939](https://doi.org/10.1214/ss/1177009939).
 
 ## REF-RYAN-2003
 
 Kenneth J. Ryan. "Estimating Expected Information Gains for Experimental
 Designs with Application to the Random Fatigue-Limit Model." *Journal of
 Computational and Graphical Statistics* 12(3), 585-603, 2003.
+DOI: [10.1198/1061860032012](https://doi.org/10.1198/1061860032012).
 
 ## REF-HUAN-MARZOUK-2013
 
 Xun Huan and Youssef M. Marzouk. "Simulation-Based Optimal Bayesian
 Experimental Design for Nonlinear Systems." *Journal of Computational
 Physics* 232(1), 288-317, 2013.
+DOI: [10.1016/j.jcp.2012.08.013](https://doi.org/10.1016/j.jcp.2012.08.013).
 
 ## REF-RAINFORTH-ETAL-2018
 
@@ -1779,27 +1900,32 @@ Conference on Artificial Intelligence and Statistics*, PMLR 108, 2959-2969,
 
 James Pickands III. "Statistical Inference Using Extreme Order Statistics."
 *The Annals of Statistics* 3(1), 119-131, 1975.
+DOI: [10.1214/aos/1176343003](https://doi.org/10.1214/aos/1176343003).
 
 ## REF-BALKEMA-DEHAAN-1974
 
 A. A. Balkema and L. de Haan. "Residual Life Time at Great Age." *The Annals
 of Probability* 2(5), 792-804, 1974.
+DOI: [10.1214/aop/1176996548](https://doi.org/10.1214/aop/1176996548).
 
 ## REF-HOSKING-WALLIS-1987
 
 J. R. M. Hosking and J. R. Wallis. "Parameter and Quantile Estimation for the
 Generalized Pareto Distribution." *Technometrics* 29(3), 339-349, 1987.
+DOI: [10.1080/00401706.1987.10488243](https://doi.org/10.1080/00401706.1987.10488243).
 
 ## REF-HOSKING-1990
 
 J. R. M. Hosking. "L-moments: Analysis and Estimation of Distributions Using
 Linear Combinations of Order Statistics." *Journal of the Royal Statistical
 Society: Series B* 52(1), 105-124, 1990.
+DOI: [10.1111/j.2517-6161.1990.tb01775.x](https://doi.org/10.1111/j.2517-6161.1990.tb01775.x).
 
 ## REF-SMITH-1985
 
 Richard L. Smith. "Maximum Likelihood Estimation in a Class of Nonregular
 Cases." *Biometrika* 72(1), 67-90, 1985.
+DOI: [10.1093/biomet/72.1.67](https://doi.org/10.1093/biomet/72.1.67).
 
 ## REF-KRASKOV-STOGBAUER-GRASSBERGER-2004
 
@@ -1817,6 +1943,7 @@ Random Vector." *Problems of Information Transmission* 23(2), 95-101, 1987
 
 Jianhua Lin. "Divergence Measures Based on the Shannon Entropy." *IEEE
 Transactions on Information Theory* 37(1), 145-151, 1991.
+DOI: [10.1109/18.61115](https://doi.org/10.1109/18.61115).
 
 ## REF-TUKEY-1977
 
@@ -1826,6 +1953,7 @@ John W. Tukey. *Exploratory Data Analysis*. Addison-Wesley, 1977.
 
 Jerry L. Hintze and Ray D. Nelson. "Violin Plots: A Box Plot-Density Trace
 Synergism." *The American Statistician* 52(2), 181-184, 1998.
+DOI: [10.1080/00031305.1998.10480559](https://doi.org/10.1080/00031305.1998.10480559).
 
 ## REF-HIGDON-ETAL-2004
 
@@ -1845,6 +1973,7 @@ DOI: [10.2307/1913974](https://doi.org/10.2307/1913974).
 A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from
 Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical
 Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
 
 ## REF-WU-1983
 
@@ -1921,17 +2050,20 @@ DOI: [10.1287/mnsc.22.10.1087](https://doi.org/10.1287/mnsc.22.10.1087).
 
 Hans Hersbach. "Decomposition of the Continuous Ranked Probability Score for
 Ensemble Prediction Systems." *Weather and Forecasting* 15(5), 559-570, 2000.
+DOI: [10.1175/1520-0434(2000)015<0559:dotcrp>2.0.co;2](https://doi.org/10.1175/1520-0434(2000)015%3C0559:dotcrp%3E2.0.co;2).
 
 ## REF-FERRO-2014
 
 Christopher A. T. Ferro. "Fair Scores for Ensemble Forecasts." *Quarterly
 Journal of the Royal Meteorological Society* 140, 1917-1923, 2014.
+DOI: [10.1002/qj.2270](https://doi.org/10.1002/qj.2270).
 
 ## REF-GNEITING-RAFTERY-WESTVELD-GOLDMAN-2005
 
 Tilmann Gneiting, Adrian E. Raftery, Anton H. Westveld III, and Tom Goldman.
 "Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics
 and Minimum CRPS Estimation." *Monthly Weather Review* 133, 1098-1118, 2005.
+DOI: [10.1175/mwr2904.1](https://doi.org/10.1175/mwr2904.1).
 
 ## REF-BARAN-LERCH-2015
 
@@ -1979,12 +2111,14 @@ DOI: [10.1371/journal.pcbi.1008618](https://doi.org/10.1371/journal.pcbi.1008618
 
 Allan H. Murphy. "A New Vector Partition of the Probability Score." *Journal
 of Applied Meteorology* 12, 595-600, 1973.
+DOI: [10.1175/1520-0450(1973)012<0595:anvpot>2.0.co;2](https://doi.org/10.1175/1520-0450(1973)012%3C0595:anvpot%3E2.0.co;2).
 
 ## REF-STEPHENSON-COELHO-JOLLIFFE-2008
 
 David B. Stephenson, Caio A. S. Coelho, and Ian T. Jolliffe. "Two Extra
 Components in the Brier Score Decomposition." *Weather and Forecasting*
 23(4), 752-757, 2008.
+DOI: [10.1175/2007waf2006116.1](https://doi.org/10.1175/2007waf2006116.1).
 
 ## REF-BROCKER-SMITH-2007
 
@@ -2005,6 +2139,7 @@ A. P. Dawid. "Present Position and Potential Developments: Some Personal
 Views. Statistical Theory: The Prequential Approach." *Journal of the Royal
 Statistical Society: Series A* 147(2), 278-292 (with discussion), 1984.
 JSTOR 2981683.
+DOI: [10.2307/2981683](https://doi.org/10.2307/2981683).
 
 ## REF-DERKIUREGHIAN-DAKESSIAN-1998
 
@@ -2023,6 +2158,7 @@ DOI: [10.1016/j.strusafe.2011.01.002](https://doi.org/10.1016/j.strusafe.2011.01
 
 Thomas M. Hamill. "Interpretation of Rank Histograms for Verifying Ensemble
 Forecasts." *Monthly Weather Review* 129(3), 550-560, 2001.
+DOI: [10.1175/1520-0493(2001)129<0550:iorhfv>2.0.co;2](https://doi.org/10.1175/1520-0493(2001)129%3C0550:iorhfv%3E2.0.co;2).
 
 ## REF-CZADO-GNEITING-HELD-2009
 
@@ -2035,6 +2171,7 @@ DOI: [10.1111/j.1541-0420.2009.01191.x](https://doi.org/10.1111/j.1541-0420.2009
 Gábor J. Székely and Maria L. Rizzo. "Energy Statistics: A Class of
 Statistics Based on Distances." *Journal of Statistical Planning and
 Inference* 143(8), 1249-1272, 2013.
+DOI: [10.1016/j.jspi.2013.03.018](https://doi.org/10.1016/j.jspi.2013.03.018).
 
 ## REF-GRETTON-ETAL-2012
 
@@ -2105,12 +2242,14 @@ DOI: [10.1287/moor.2.2.103](https://doi.org/10.1287/moor.2.2.103).
 D. C. Dowson and B. V. Landau. "The Fréchet Distance between Multivariate
 Normal Distributions." *Journal of Multivariate Analysis* 12(3), 450-455,
 1982.
+DOI: [10.1016/0047-259x(82)90077-x](https://doi.org/10.1016/0047-259x(82)90077-x).
 
 ## REF-OLKIN-PUKELSHEIM-1982
 
 Ingram Olkin and Friedrich Pukelsheim. "The Distance between Two Random
 Vectors with Given Dispersion Matrices." *Linear Algebra and its
 Applications* 48, 257-263, 1982.
+DOI: [10.1016/0024-3795(82)90112-4](https://doi.org/10.1016/0024-3795(82)90112-4).
 
 ## REF-ALVAREZ-ESTEBAN-ETAL-2016
 
@@ -2175,6 +2314,7 @@ Series in Statistics. Springer, 2009.
 Robert G. Newcombe. "Interval Estimation for the Difference Between
 Independent Proportions: Comparison of Eleven Methods." *Statistics in
 Medicine* 17(8), 873-890, 1998.
+DOI: [10.1002/(sici)1097-0258(19980430)17:8<873::aid-sim779>3.0.co;2-i](https://doi.org/10.1002/(sici)1097-0258(19980430)17:8%3C873::aid-sim779%3E3.0.co;2-i).
 
 ## REF-KATZ-ETAL-1978
 
@@ -2198,6 +2338,7 @@ Correlated Proportions or Percentages." *Psychometrika* 12(2), 153-157,
 
 Shelby J. Haberman. "The Analysis of Residuals in Cross-Classified Tables."
 *Biometrics* 29(1), 205-220, 1973.
+DOI: [10.2307/2529686](https://doi.org/10.2307/2529686).
 
 ## REF-LITTLE-RUBIN-2019
 
@@ -2243,6 +2384,7 @@ Multiple Imputation." *Biometrika* 86(4), 948-955, 1999.
 Martin A. Tanner and Wing Hung Wong. "The Calculation of Posterior
 Distributions by Data Augmentation." *Journal of the American Statistical
 Association* 82(398), 528-540 (with discussion), 1987.
+DOI: [10.1080/01621459.1987.10478458](https://doi.org/10.1080/01621459.1987.10478458).
 
 ## REF-SMITH-HOCKING-1972
 
@@ -2418,17 +2560,20 @@ Winfried K. Grassmann. "Transient Solutions in Markovian Queueing Systems."
 
 Andrew Reibman and Kishor S. Trivedi. "Numerical Transient Analysis of Markov
 Models." *Computers & Operations Research* 15(1), 19-36, 1988.
+DOI: [10.1016/0305-0548(88)90026-3](https://doi.org/10.1016/0305-0548(88)90026-3).
 
 ## REF-FOX-GLYNN-1988
 
 Bennett L. Fox and Peter W. Glynn. "Computing Poisson Probabilities."
 *Communications of the ACM* 31(4), 440-445, 1988.
+DOI: [10.1145/42404.42409](https://doi.org/10.1145/42404.42409).
 
 ## REF-GRASSMANN-TAKSAR-HEYMAN-1985
 
 Winfried K. Grassmann, Michael I. Taksar, and Daniel P. Heyman. "Regenerative
 Analysis and Steady State Distributions for Markov Chains." *Operations
 Research* 33(5), 1107-1116, 1985.
+DOI: [10.1287/opre.33.5.1107](https://doi.org/10.1287/opre.33.5.1107).
 
 ## REF-STEWART-1994
 
@@ -2440,6 +2585,7 @@ Princeton University Press, 1994.
 Cleve Moler and Charles Van Loan. "Nineteen Dubious Ways to Compute the
 Exponential of a Matrix, Twenty-Five Years Later." *SIAM Review* 45(1), 3-49,
 2003.
+DOI: [10.1137/s00361445024180](https://doi.org/10.1137/s00361445024180).
 
 ## REF-HIGHAM-2002
 
@@ -2461,6 +2607,7 @@ Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
 Mark Smotherman and Kay Zemoudeh. "A Non-Homogeneous Markov Model for
 Phased-Mission Reliability Analysis." *IEEE Transactions on Reliability*
 38(5), 1989.
+DOI: [10.1109/24.46486](https://doi.org/10.1109/24.46486).
 
 ## REF-AGREE-1957
 
@@ -2520,6 +2667,7 @@ Engineering Perspective*. Marcel Dekker, New York, 2000.
 S. N. Jonkman, P. H. A. J. M. van Gelder, and J. K. Vrijling. "An Overview of
 Quantitative Risk Measures for Loss of Life and Economic Damage." *Journal of
 Hazardous Materials* 99(1), 1-30, 2003.
+DOI: [10.1016/s0304-3894(02)00283-2](https://doi.org/10.1016/s0304-3894(02)00283-2).
 
 ## REF-METTAS-2000
 
@@ -2590,17 +2738,20 @@ Techniques*. 2nd edition. Kluwer Academic Publishers, 2004.
 
 T. P. Wright. "Factors Affecting the Cost of Airplanes." *Journal of the
 Aeronautical Sciences* 3(4), 122-128, 1936.
+DOI: [10.2514/8.155](https://doi.org/10.2514/8.155).
 
 ## REF-XIE-1989
 
 Min Xie. "On the Solution of Renewal-Type Integral Equations."
 *Communications in Statistics - Simulation and Computation* 18(1), 281-293,
 1989.
+DOI: [10.1080/03610918908812760](https://doi.org/10.1080/03610918908812760).
 
 ## REF-YELLE-1979
 
 Louis E. Yelle. "The Learning Curve: Historical Review and Comprehensive
 Survey." *Decision Sciences* 10(2), 302-328, 1979.
+DOI: [10.1111/j.1540-5915.1979.tb00026.x](https://doi.org/10.1111/j.1540-5915.1979.tb00026.x).
 
 ## REF-BRYANT-1986
 
@@ -2612,6 +2763,7 @@ doi:10.1109/TC.1986.1676819.
 
 Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability
 Engineering & System Safety* 40(3), 203-211, 1993.
+DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
 
 ## REF-BARLOW-PROSCHAN-1975
 
@@ -2639,6 +2791,7 @@ Characteristics." *IEEE Transactions on Reliability* R-24(3), 169-174, 1975.
 
 George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations."
 *Reliability Engineering* 2(2), 135-145, 1981.
+DOI: [10.1016/0143-8174(81)90019-6](https://doi.org/10.1016/0143-8174(81)90019-6).
 
 ## REF-MOSLEH-ETAL-1988
 
@@ -2658,12 +2811,14 @@ Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485
 Xinyu Zang, Hairong Sun, and Kishor S. Trivedi. "A BDD-Based Algorithm for
 Reliability Analysis of Phased-Mission Systems." *IEEE Transactions on
 Reliability* 48(1), 50-60, 1999.
+DOI: [10.1109/24.765927](https://doi.org/10.1109/24.765927).
 
 ## REF-CHAMBERS-MALLOWS-STUCK-1976
 
 J. M. Chambers, C. L. Mallows, and B. W. Stuck. "A Method for Simulating
 Stable Random Variables." *Journal of the American Statistical Association*
 71(354), 340-344, 1976.
+DOI: [10.1080/01621459.1976.10480344](https://doi.org/10.1080/01621459.1976.10480344).
 
 ## REF-DEMARTA-MCNEIL-2005
 
@@ -2680,34 +2835,40 @@ National Laboratories Report SAND2002-4015, 2003.
 
 Christian Genest and Johanna Nešlehová. "A Primer on Copulas for Count Data."
 *ASTIN Bulletin* 37(2), 475-515, 2007.
+DOI: [10.2143/ast.37.2.2024077](https://doi.org/10.2143/ast.37.2.2024077).
 
 ## REF-GENEST-RIVEST-1993
 
 Christian Genest and Louis-Paul Rivest. "Statistical Inference Procedures for
 Bivariate Archimedean Copulas." *Journal of the American Statistical
 Association* 88(423), 1034-1043, 1993.
+DOI: [10.1080/01621459.1993.10476372](https://doi.org/10.1080/01621459.1993.10476372).
 
 ## REF-HIGHAM-NCM-2002
 
 Nicholas J. Higham. "Computing the Nearest Correlation Matrix—A Problem from
 Finance." *IMA Journal of Numerical Analysis* 22(3), 329-343, 2002.
+DOI: [10.1093/imanum/22.3.329](https://doi.org/10.1093/imanum/22.3.329).
 
 ## REF-HOFERT-2008
 
 Marius Hofert. "Sampling Archimedean Copulas." *Computational Statistics &
 Data Analysis* 52(12), 5163-5174, 2008.
+DOI: [10.1016/j.csda.2008.05.019](https://doi.org/10.1016/j.csda.2008.05.019).
 
 ## REF-HOFERT-MACHLER-MCNEIL-2012
 
 Marius Hofert, Martin Mächler, and Alexander J. McNeil. "Likelihood Inference
 for Archimedean Copulas in High Dimensions Under Known Margins." *Journal of
 Multivariate Analysis* 110, 133-150, 2012.
+DOI: [10.1016/j.jmva.2012.02.019](https://doi.org/10.1016/j.jmva.2012.02.019).
 
 ## REF-HOHENBICHLER-RACKWITZ-1981
 
 Michael Hohenbichler and Rüdiger Rackwitz. "Non-Normal Dependent Vectors in
 Structural Safety." *Journal of the Engineering Mechanics Division (ASCE)*
 107(6), 1227-1238, 1981.
+DOI: [10.1061/jmcea3.0002777](https://doi.org/10.1061/jmcea3.0002777).
 
 ## REF-JOE-2014
 
@@ -2717,12 +2878,14 @@ Harry Joe. *Dependence Modeling with Copulas*. Chapman & Hall/CRC, 2014.
 
 Marek Kanter. "Stable Densities Under Change of Scale and Total Variation
 Inequalities." *The Annals of Probability* 3(4), 697-707, 1975.
+DOI: [10.1214/aop/1176996309](https://doi.org/10.1214/aop/1176996309).
 
 ## REF-KEMP-1981
 
 A. W. Kemp. "Efficient Generation of Logarithmically Distributed
 Pseudo-Random Variables." *Journal of the Royal Statistical Society, Series C
 (Applied Statistics)* 30(3), 249-253, 1981.
+DOI: [10.2307/2346348](https://doi.org/10.2307/2346348).
 
 ## REF-KENDALL-1938
 
@@ -2733,23 +2896,27 @@ M. G. Kendall. "A New Measure of Rank Correlation." *Biometrika* 30(1/2),
 
 J. Kiefer. "Sequential Minimax Search for a Maximum." *Proceedings of the
 American Mathematical Society* 4(3), 502-506, 1953.
+DOI: [10.1090/s0002-9939-1953-0055639-3](https://doi.org/10.1090/s0002-9939-1953-0055639-3).
 
 ## REF-KOLDA-LEWIS-TORCZON-2003
 
 Tamara G. Kolda, Robert Michael Lewis, and Virginia Torczon. "Optimization by
 Direct Search: New Perspectives on Some Classical and Modern Methods." *SIAM
 Review* 45(3), 385-482, 2003.
+DOI: [10.1137/s003614450242889](https://doi.org/10.1137/s003614450242889).
 
 ## REF-LEBRUN-DUTFOY-2009
 
 Régis Lebrun and Anne Dutfoy. "Do Rosenblatt and Nataf Isoprobabilistic
 Transformations Really Differ?" *Probabilistic Engineering Mechanics* 24(4),
 577-584, 2009.
+DOI: [10.1016/j.probengmech.2009.04.006](https://doi.org/10.1016/j.probengmech.2009.04.006).
 
 ## REF-MARSHALL-OLKIN-1988
 
 Albert W. Marshall and Ingram Olkin. "Families of Multivariate Distributions."
 *Journal of the American Statistical Association* 83(403), 834-841, 1988.
+DOI: [10.1080/01621459.1988.10478671](https://doi.org/10.1080/01621459.1988.10478671).
 
 ## REF-OBERKAMPF-ROY-2010
 
@@ -2765,12 +2932,14 @@ R. L. Plackett. "A Reduction Formula for Normal Multivariate Integrals."
 
 Murray Rosenblatt. "Remarks on a Multivariate Transformation." *The Annals of
 Mathematical Statistics* 23(3), 470-472, 1952.
+DOI: [10.1214/aoms/1177729394](https://doi.org/10.1214/aoms/1177729394).
 
 ## REF-RUSCHENDORF-2009
 
 Ludger Rüschendorf. "On the Distributional Transform, Sklar's Theorem, and the
 Empirical Copula Process." *Journal of Statistical Planning and Inference*
 139(11), 3921-3927, 2009.
+DOI: [10.1016/j.jspi.2009.05.030](https://doi.org/10.1016/j.jspi.2009.05.030).
 
 ## REF-GRIEWANK-WALTHER-2008
 
@@ -2796,6 +2965,7 @@ the section mentions were not read.
 I. M. Sobol' and S. Kucherenko. "Derivative Based Global Sensitivity
 Measures and Their Link with Global Sensitivity Indices." *Mathematics and
 Computers in Simulation* 79(10), 3009-3017, 2009.
+DOI: [10.1016/j.matcom.2009.01.023](https://doi.org/10.1016/j.matcom.2009.01.023).
 
 ## REF-LAMBONI-ETAL-2013
 
@@ -2803,18 +2973,21 @@ Matieyendou Lamboni, Bertrand Iooss, Anne-Laure Popelin, and Fabrice
 Gamboa. "Derivative-Based Global Sensitivity Measures: General Links with
 Sobol' Indices and Numerical Tests." *Mathematics and Computers in
 Simulation* 87, 45-54, 2013.
+DOI: [10.1016/j.matcom.2013.02.002](https://doi.org/10.1016/j.matcom.2013.02.002).
 
 ## REF-PLISCHKE-BORGONOVO-SMITH-2013
 
 Elmar Plischke, Emanuele Borgonovo, and Curtis L. Smith. "Global Sensitivity
 Measures from Given Data." *European Journal of Operational Research*
 226(3), 536-550, 2013.
+DOI: [10.1016/j.ejor.2012.11.047](https://doi.org/10.1016/j.ejor.2012.11.047).
 
 ## REF-KELLEY-1935
 
 Truman L. Kelley. "An Unbiased Correlation Ratio Measure." *Proceedings of
 the National Academy of Sciences of the United States of America* 21(9),
 554-559, 1935.
+DOI: [10.1073/pnas.21.9.554](https://doi.org/10.1073/pnas.21.9.554).
 
 ## REF-DAVID-NAGARAJA-2003
 
@@ -2826,6 +2999,7 @@ Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
 Charles Stein. "A Two-Sample Test for a Linear Hypothesis Whose Power is
 Independent of the Variance." *The Annals of Mathematical Statistics* 16(3),
 243-258, 1945.
+DOI: [10.1214/aoms/1177731088](https://doi.org/10.1214/aoms/1177731088).
 
 ## REF-NASA-PRA-2011
 
@@ -2847,12 +3021,14 @@ Mathematics 16, SIAM, Philadelphia, 1996 (unabridged republication of the
 Ronald L. Iman and W. J. Conover. "A Distribution-Free Approach to Inducing
 Rank Correlation Among Input Variables." *Communications in Statistics -
 Simulation and Computation* 11(3), 311-334, 1982.
+DOI: [10.1080/03610918208812265](https://doi.org/10.1080/03610918208812265).
 
 ## REF-JAMES-ROOS-1975
 
 F. James and M. Roos. "Minuit - A System for Function Minimization and
 Analysis of the Parameter Errors and Correlations." *Computer Physics
 Communications* 10(6), 343-367, 1975.
+DOI: [10.1016/0010-4655(75)90039-9](https://doi.org/10.1016/0010-4655(75)90039-9).
 
 ## REF-JKB-2005
 
@@ -2864,17 +3040,20 @@ Distributions*. 3rd edition, Wiley, Hoboken, 2005.
 D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a
 Technique for Research and Development Program Evaluation." *Operations
 Research* 7(5), 646-669, 1959.
+DOI: [10.1287/opre.7.5.646](https://doi.org/10.1287/opre.7.5.646).
 
 ## REF-MATOUSEK-1998
 
 Jiří Matoušek. "On the L2-Discrepancy for Anchored Boxes." *Journal of
 Complexity* 14(4), 527-556, 1998.
+DOI: [10.1006/jcom.1998.0489](https://doi.org/10.1006/jcom.1998.0489).
 
 ## REF-MORRIS-MITCHELL-1995
 
 Max D. Morris and Toby J. Mitchell. "Exploratory Designs for Computational
 Experiments." *Journal of Statistical Planning and Inference* 43(3),
 381-402, 1995.
+DOI: [10.1016/0378-3758(94)00035-t](https://doi.org/10.1016/0378-3758(94)00035-t).
 
 ## REF-OWEN-1995
 
@@ -2882,6 +3061,7 @@ Art B. Owen. "Randomly Permuted (t,m,s)-Nets and (t,s)-Sequences." In
 H. Niederreiter and P. J.-S. Shiue (editors), *Monte Carlo and Quasi-Monte
 Carlo Methods in Scientific Computing*, Lecture Notes in Statistics 106,
 Springer, New York, 1995, 299-317.
+DOI: [10.1007/978-1-4612-2552-2_19](https://doi.org/10.1007/978-1-4612-2552-2_19).
 
 ## REF-VAN-DER-VAART-1998
 
@@ -4612,6 +4792,7 @@ Outputs of Computer Codes in the Presence of Uncertainties." *Reliability
 Engineering and System Safety* 83, 57-77, 2004. Higher-order Wilks sample
 sizes (59, 93, 124, 153 runs at 95 %/95 %) in best-estimate-plus-uncertainty
 safety analysis.
+DOI: [10.1016/j.ress.2003.08.008](https://doi.org/10.1016/j.ress.2003.08.008).
 
 ## REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011
 
@@ -4915,6 +5096,7 @@ E. W. Peterson and J. P. Hennessey Jr. "On the Use of Power Laws for
 Estimates of Wind Power Potential." *Journal of Applied Meteorology* 17,
 390-394, 1978. Cited for the power-law wind profile
 `u(z) = u_r (z / z_r)^alpha` used to extrapolate a reference-height wind.
+DOI: [10.1175/1520-0450(1978)017<0390:otuopl>2.0.co;2](https://doi.org/10.1175/1520-0450(1978)017%3C0390:otuopl%3E2.0.co;2).
 
 ## REF-MISRA-ENGE-2006
 
@@ -4942,6 +5124,7 @@ of Three RAIM Methods." *Navigation, Journal of the Institute of Navigation*
 39(3), 301-316, 1992. Fault detection from the least-squares residuals of a
 redundant pseudorange solution; the range-comparison, residual, and parity
 methods give identical decisions at equal alarm rates.
+DOI: [10.1002/j.2161-4296.1992.tb02278.x](https://doi.org/10.1002/j.2161-4296.1992.tb02278.x).
 
 ## REF-FREEMAN-HALTON-1951
 
@@ -5503,6 +5686,7 @@ Processing Systems 29*, 2016. arXiv:1608.04471. The update direction
 Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3),
 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3)
 and shrinkage (Figure 5) procedures.
+DOI: [10.1214/aos/1056562461](https://doi.org/10.1214/aos/1056562461).
 
 ## REF-MURRAY-ADAMS-MACKAY-2010
 
@@ -5569,6 +5753,7 @@ DOI: [10.1287/opre.1090.0754](https://doi.org/10.1287/opre.1090.0754).
 Anthony O'Hagan. "Bayes-Hermite Quadrature." *Journal of Statistical Planning
 and Inference* 29, 245-260, 1991. Posterior mean and variance of an integral
 against a Gaussian measure under a Gaussian-process prior on the integrand.
+DOI: [10.1016/0378-3758(91)90002-v](https://doi.org/10.1016/0378-3758(91)90002-v).
 
 ## REF-JONES-SCHONLAU-WELCH-1998
 
@@ -5750,8 +5935,6 @@ Sébastien da Veiga. "Kernel-Based ANOVA Decomposition and Shapley Effects -
 Application to Global Sensitivity Analysis." Preprint, 2021. Sensitivity
 indices based on the maximum mean discrepancy and their pick-freeze form.
 [arXiv:2101.05487](https://arxiv.org/abs/2101.05487).
-American Statistical Association* 116(536), 2009-2022, 2021.
-DOI: [10.1080/01621459.2020.1758115](https://doi.org/10.1080/01621459.2020.1758115).
 
 ## REF-SZEKELY-RIZZO-BAKIROV-2007
 
@@ -5914,6 +6097,7 @@ Pierre L'Ecuyer, Marvin K. Nakayama, Art B. Owen, and Bruno Tuffin.
 *Proceedings of the 2023 Winter Simulation Conference*, 2023. Cited for the
 caution that replicate-based intervals for randomized quasi-Monte Carlo are
 approximate.
+DOI: [10.1109/wsc60868.2023.10408613](https://doi.org/10.1109/wsc60868.2023.10408613).
 
 ## REF-PUTERMAN-1994
 
@@ -6069,6 +6253,8 @@ hold, which is the constraint of EQ-REL-SAA-001, with `gamma = 0` the scenario
 approximation; Theorem 3 (lower bounds when `gamma` exceeds the nominal level)
 and Theorems 5 and 7 (feasibility when it is smaller) give sample-size results
 that this library does not use. The published article was not opened.
+DOI: [10.1137/070702928](https://doi.org/10.1137/070702928).
+
 ## REF-HOWE-1969
 
 W. G. Howe. "Two-Sided Tolerance Limits for Normal Populations - Some
@@ -6124,6 +6310,7 @@ Confirmed bibliographically; the paper was not opened (no open full text was
 retrievable) and the definitions in this library are stated and derived
 independently. The margin and the ratio of margin to uncertainty were checked
 instead against [REF-PILCH-TRUCANO-HELTON-2006], which Helton co-authored.
+DOI: [10.1016/j.ress.2011.03.017](https://doi.org/10.1016/j.ress.2011.03.017).
 
 ## REF-PILCH-TRUCANO-HELTON-2006
 
@@ -6207,6 +6394,7 @@ activity duration with the project duration, is stated, not quoted.
 Salah E. Elmaghraby. "On Criticality and Sensitivity in Activity Networks."
 *European Journal of Operational Research* 127(2), 220-238, 2000. Confirmed
 bibliographically (abstract only; the full text was not read).
+DOI: [10.1016/s0377-2217(99)00483-x](https://doi.org/10.1016/s0377-2217(99)00483-x).
 
 ## REF-GAO-16-89G
 
@@ -6377,6 +6565,7 @@ Statistical Society, Series C (Applied Statistics)* 26(1), 92-98, 1977.
 Cited as the numerical implementation of Ruben's series; cited from memory
 and not opened in this work (bibliographic details unconfirmed); no formula of
 it is used beyond the idea of the chi-square mixture.
+DOI: [10.2307/2346884](https://doi.org/10.2307/2346884).
 
 ## REF-FOSTER-ESTES-1992
 
@@ -6400,6 +6589,7 @@ tests use as an independent oracle for
 cited it for the maximum collision probability over a covariance scale factor;
 that is the subject of Alfano's second 2005 paper, [REF-ALFANO-2005B], and the
 attribution was corrected.
+DOI: [10.1007/bf03546397](https://doi.org/10.1007/bf03546397).
 
 ## REF-CHAN-2008
 
@@ -6422,6 +6612,7 @@ working-group report by the same group, which could not be retrieved). Cited
 for the idea of judging a covariance by the distribution of squared
 Mahalanobis distances against a chi-square law; the procedure of
 [REF-NASA-CARA-HANDBOOK] (Appendix I) was read instead.
+DOI: [10.1117/12.2054268](https://doi.org/10.1117/12.2054268).
 
 ## REF-DEMARS-BISHOP-JAH-2013
 
@@ -6438,6 +6629,7 @@ prints its three-component library in its Table 2 (weights 0.2252, 0.5496,
 moment as printed is 0.9548, not one. The splitting weights of
 `inverse.filtering.univariate_splitting` are computed by L2 minimisation with the
 variance condition imposed, not taken from the paper.
+DOI: [10.2514/1.58987](https://doi.org/10.2514/1.58987).
 
 ## REF-HUBER-ETAL-2008
 
@@ -6454,6 +6646,7 @@ Hanebeck, Briechle and Rauh (2003) without stating its objective; its second
 moment as printed is 0.9273. Cited for the idea of replacing a Gaussian by an
 equal-variance mixture; this library computes its own library by L2
 minimisation with the variance condition imposed.
+DOI: [10.1109/mfi.2008.4648062](https://doi.org/10.1109/mfi.2008.4648062).
 
 ## REF-VITTALDEV-RUSSELL-2016
 
@@ -6467,6 +6660,7 @@ bibliographically and not read. The reference list of
 propagation", Computer Modeling in Engineering & Sciences 111(1), 83-117,
 2016, which it describes as combining a power law with the L2 norm for
 splitting. Cited for splitting a Gaussian along several directions.
+DOI: [10.2514/1.g001610](https://doi.org/10.2514/1.g001610).
 
 ## REF-SORENSON-ALSPACH-1971
 
@@ -6535,6 +6729,7 @@ treatment of probability dilution and the maximum probability obtained by
 manipulating the covariance. Cited for the maximum disc probability over a
 covariance scale (`stats.multivariate.maximum_disc_probability`), which is derived
 and tested here independently.
+DOI: [10.1007/bf03546350](https://doi.org/10.1007/bf03546350).
 
 ## REF-ZANETTI-ETAL-PREPRINT
 
@@ -6587,6 +6782,7 @@ that does not use Bessel functions; the correction `psi_1` was reproduced from
 the SciPy source (read in full) and checked against it to `1e-14`. Its
 accuracy for small `n` was measured here by seeded simulation rather than
 taken from the paper.
+DOI: [10.1111/j.2517-6161.1996.tb02077.x](https://doi.org/10.1111/j.2517-6161.1996.tb02077.x).
 
 ## REF-CALAFIORE-CAMPI-2004
 
@@ -7507,10 +7703,12 @@ DOI: [10.1214/ss/1009212519](https://doi.org/10.1214/ss/1009212519).
 
 ## REF-MARZOUK-ETAL-2017
 
-Youssef Marzouk, Tarek Moselhy, Matthew Parno, and Alessio Spantini. "An
-Introduction to Sampling via Measure Transport." In *Handbook of Uncertainty
+Youssef Marzouk, Tarek Moselhy, Matthew Parno, and Alessio Spantini. "Sampling
+via Measure Transport: An Introduction." In *Handbook of Uncertainty
 Quantification*, edited by Roger Ghanem, David Higdon, and Houman Owhadi,
-Springer, 2017. arXiv:1602.05023.
+Springer, 2017. Title of the published chapter as the Crossref record gives it
+(read 2026-12-20); the preprint arXiv:1602.05023 is titled "An Introduction to
+Sampling via Measure Transport".
 
 Cited for triangular monotone transport maps, the KL objective of a map from
 samples or from an unnormalized density, and the variance diagnostic. Pages 785-825. Metadata checked against Crossref (2026-11-27).
@@ -9185,15 +9383,17 @@ DOI: [10.1080/01621459.1970.10481085](https://doi.org/10.1080/01621459.1970.1048
 
 ## REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022
 
-A. Possolo, A. Koepke, D. Newton and M. R. Winchester. "Errors-in-variables
-calibration with dark uncertainty." *Metrologia*, 2022. Cited for calibration
-that allows an extra variance when independent evidence disagrees beyond its
-stated uncertainties. The roadmap ledger lists the entry (R13) as matching its
-Crossref record and as compared with the abstract only; the paper was not
-read here, and the dark-uncertainty fit in `measurement.calibration.calibration_bayes` is
-derived independently for indications with exact references. DOI:
-[10.1088/1681-7575/ac711c](https://doi.org/10.1088/1681-7575/ac711c). Volume and
-pages are not recorded.
+Christina E. Cecelski, Blaza Toman, Fong-Ha Liu, Juris Meija and Antonio
+Possolo. "Errors-in-variables calibration with dark uncertainty." *Metrologia*
+59(4), 045002, 2022. Cited for calibration that allows an extra variance when
+independent evidence disagrees beyond its stated uncertainties. The roadmap
+ledger lists the entry (R13) as compared with the abstract only; the paper was
+not read here, and the dark-uncertainty fit in
+`measurement.calibration.calibration_bayes` is derived independently for
+indications with exact references. Authors, volume, issue and article number
+read from the Crossref record on 2026-12-20; earlier versions of this entry
+named other authors, and the citation key keeps its original spelling. DOI:
+[10.1088/1681-7575/ac711c](https://doi.org/10.1088/1681-7575/ac711c).
 
 ## REF-THOMPSON-ELLISON-2011
 

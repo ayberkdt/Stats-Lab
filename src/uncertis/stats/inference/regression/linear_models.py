@@ -1019,7 +1019,13 @@ class LinearModelResult:
         )
 
     @_equation("EQ-LM-HC-001")
-    @_source("REF-MACKINNON-WHITE-1985", where=None, relation="background")
+    @_source(
+        "REF-MACKINNON-WHITE-1985",
+        where="Section 2, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.econstor.eu).",
+    )
     @_source("REF-WHITE-1980", where=None, relation="background")
     def robust_covariance(self, kind: RobustKind = "HC3") -> Matrix:
         """Return a heteroskedasticity-consistent sandwich covariance.
@@ -1043,7 +1049,7 @@ class LinearModelResult:
             [EQ-LM-HC-001].
 
         References:
-            [REF-WHITE-1980], [REF-MACKINNON-WHITE-1985].
+            [REF-WHITE-1980], [REF-MACKINNON-WHITE-1985, Section 2, Eq. (5)].
 
         """
         if kind not in ("HC0", "HC1", "HC2", "HC3"):
@@ -1095,7 +1101,13 @@ class LinearModelResult:
         )
 
     @_equation("EQ-LM-HC-001")
-    @_source("REF-MACKINNON-WHITE-1985", where=None, relation="background")
+    @_source(
+        "REF-MACKINNON-WHITE-1985",
+        where="Section 2, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.econstor.eu).",
+    )
     @_source("REF-WHITE-1980", where=None, relation="background")
     def robust_standard_errors(self, kind: RobustKind = "HC3") -> Vector:
         """Return square roots of the diagonal of :meth:`robust_covariance`.
@@ -1113,7 +1125,7 @@ class LinearModelResult:
             [EQ-LM-HC-001].
 
         References:
-            [REF-WHITE-1980], [REF-MACKINNON-WHITE-1985].
+            [REF-WHITE-1980], [REF-MACKINNON-WHITE-1985, Section 2, Eq. (5)].
 
         """
         covariance = self.robust_covariance(kind)

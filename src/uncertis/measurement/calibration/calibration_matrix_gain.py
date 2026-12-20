@@ -752,12 +752,13 @@ class MatrixGainInverse:
 @_equation("EQ-MEAS-CAL-061")
 @_source(
     "REF-JCGM-100-2008",
-    where=None,
-    review="pending",
+    where="Section 5.1.2, Eq. (10)",
+    review="locator_checked",
     relation="background",
     note=(
-        "A matching matrix-gain calibration inversion was not located in the "
-        "guide."
+        "A matching matrix-gain calibration inversion was not located in the guide. "
+        "The locator names the GUM propagation law the code applies, read in the "
+        "archived open-access copy (www.bipm.org)."
     ),
 )
 def matrix_gain_inverse_prediction(
@@ -804,7 +805,7 @@ def matrix_gain_inverse_prediction(
             rank, or the weights are not positive definite.
 
     References:
-        [EQ-MEAS-CAL-061], [REF-JCGM-100-2008].
+        [EQ-MEAS-CAL-061], [REF-JCGM-100-2008, Section 5.1.2, Eq. (10)].
 
     """
     p, q = fit.n_channels, fit.n_inputs

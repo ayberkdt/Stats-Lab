@@ -145,6 +145,10 @@ N(theta_i; theta_j^(t-1), 2 Sigma_{t-1})`.
 - Source: [REF-PAPAMAKARIOS-MURRAY-2016, Proposition 1, Section 2.3, and
   Algorithm 2], trained with [EQ-OPT-ADAM-002].
   - [REF-PAPAMAKARIOS-MURRAY-2016](../references.md#ref-papamakarios-murray-2016): George Papamakarios and Iain Murray. "Fast epsilon-free Inference of Simulation Models with Bayesian Conditional Density Estimation." In *Advances in Neural Information Processing Systems 29* (NeurIPS 2016), 2016. Preprint arXiv:1605.06376v4. [https://arxiv.org/abs/1605.06376](https://arxiv.org/abs/1605.06376).
+- Builds on:
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Source)
+- Used by:
+  - [EQ-INV-SBI-012](inverse.md#eq-inv-sbi-012--flow-matching-posterior-in-the-bimodal-comparison-sample-only) Flow-matching posterior in the bimodal comparison (sample-only) (code `inverse.sampling.sbi._train` via `stats.inference.approximate.amortized.fit_amortized_gaussian_posterior`)
 - Registry: [EQ-INF-NPE-001](../equation-registry.md#eq-inf-npe-001--gaussian-neural-posterior-estimation)
 
 ## `uncertis.stats.inference.approximate.gaussian_vi`
@@ -163,6 +167,8 @@ N(theta_i; theta_j^(t-1), 2 Sigma_{t-1})`.
   [REF-KUCUKELBIR-ETAL-2017].
   - [REF-BLEI-KUCUKELBIR-MCAULIFFE-2017](../references.md#ref-blei-kucukelbir-mcauliffe-2017): David M. Blei, Alp Kucukelbir, and Jon D. McAuliffe. "Variational Inference: A Review for Statisticians." *Journal of the American Statistical Association* 112(518), 859-877, 2017. DOI: [10.1080/01621459.2017.1285773](https://doi.org/10.1080/01621459.2017.1285773).
   - [REF-KUCUKELBIR-ETAL-2017](../references.md#ref-kucukelbir-etal-2017): Alp Kucukelbir, Dustin Tran, Rajesh Ranganath, Andrew Gelman, and David M. Blei. "Automatic Differentiation Variational Inference." *Journal of Machine Learning Research* 18(14), 1-45, 2017.
+- Used by:
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._entropy`)
 - Registry: [EQ-VI-ELBO-001](../equation-registry.md#eq-vi-elbo-001--evidence-lower-bound)
 
 ### EQ-VI-REPARAM-001 — Reparameterization gradient
@@ -179,6 +185,8 @@ where `g = grad log p(x)`.
 - Code: `stats.inference.advi`, `stats.inference.approximate.gaussian_vi._transform`.
 - Source: [REF-KUCUKELBIR-ETAL-2017].
   - [REF-KUCUKELBIR-ETAL-2017](../references.md#ref-kucukelbir-etal-2017): Alp Kucukelbir, Dustin Tran, Rajesh Ranganath, Andrew Gelman, and David M. Blei. "Automatic Differentiation Variational Inference." *Journal of Machine Learning Research* 18(14), 1-45, 2017.
+- Used by:
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._transform`)
 - Registry: [EQ-VI-REPARAM-001](../equation-registry.md#eq-vi-reparam-001--reparameterization-gradient)
 
 ### EQ-VI-ADVI-001 — Gaussian variational families
@@ -194,6 +202,8 @@ Mean-field: `L = diag(exp(omega))`; full-rank: `L` lower triangular with
 - Code: `stats.inference.advi`, `stats.inference.VariationalResult.covariance`.
 - Source: [REF-KUCUKELBIR-ETAL-2017].
   - [REF-KUCUKELBIR-ETAL-2017](../references.md#ref-kucukelbir-etal-2017): Alp Kucukelbir, Dustin Tran, Rajesh Ranganath, Andrew Gelman, and David M. Blei. "Automatic Differentiation Variational Inference." *Journal of Machine Learning Research* 18(14), 1-45, 2017.
+- Used by:
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._Parameters.unpack`)
 - Registry: [EQ-VI-ADVI-001](../equation-registry.md#eq-vi-advi-001--gaussian-variational-families)
 
 ### EQ-OPT-ADAM-001 — Adam update with Polyak-Ruppert tail averaging
@@ -211,6 +221,13 @@ half of the iterations.
 - Source: [REF-KINGMA-BA-2015, Algorithm 1] and [REF-POLYAK-JUDITSKY-1992].
   - [REF-KINGMA-BA-2015](../references.md#ref-kingma-ba-2015): Diederik P. Kingma and Jimmy Ba. "Adam: A Method for Stochastic Optimization." In *Proceedings of the 3rd International Conference on Learning Representations (ICLR)*, 2015. [arXiv:1412.6980](https://arxiv.org/abs/1412.6980).
   - [REF-POLYAK-JUDITSKY-1992](../references.md#ref-polyak-juditsky-1992): B. T. Polyak and A. B. Juditsky. "Acceleration of Stochastic Approximation by Averaging." *SIAM Journal on Control and Optimization* 30(4), 838-855, 1992. DOI: [10.1137/0330046](https://doi.org/10.1137/0330046).
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi.advi.<locals>.grad_log_p`)
+  - [EQ-VI-ADVI-001](stats.inference.md#eq-vi-advi-001--gaussian-variational-families) Gaussian variational families (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._Parameters.unpack`)
+  - [EQ-VI-ELBO-001](stats.inference.md#eq-vi-elbo-001--evidence-lower-bound) Evidence lower bound (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._entropy`)
+  - [EQ-VI-REPARAM-001](stats.inference.md#eq-vi-reparam-001--reparameterization-gradient) Reparameterization gradient (code `stats.inference.approximate.gaussian_vi.advi` via `stats.inference.approximate.gaussian_vi._transform`)
+- Used by:
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Meaning)
 - Registry: [EQ-OPT-ADAM-001](../equation-registry.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging)
 
 ## `uncertis.stats.inference.approximate.svgd`
@@ -231,6 +248,8 @@ half of the iterations.
   `stats.inference.stein_variational_gradient_descent`, `stats.inference.SVGDResult`.
 - Source: [REF-LIU-WANG-2016, Algorithm 1].
   - [REF-LIU-WANG-2016](../references.md#ref-liu-wang-2016): Qiang Liu and Dilin Wang. "Stein Variational Gradient Descent: A General Purpose Bayesian Inference Algorithm." In *Advances in Neural Information Processing Systems 29*, 2016. arXiv:1608.04471. The update direction (Algorithm 1) and the median-heuristic bandwidth `h = med^2 / log n` (Section 5).
+- Used by:
+  - [EQ-INF-SVGD-002](stats.inference.md#eq-inf-svgd-002--rbf-kernel-with-the-median-heuristic-bandwidth) RBF kernel with the median-heuristic bandwidth (register Meaning)
 - Registry: [EQ-INF-SVGD-001](../equation-registry.md#eq-inf-svgd-001--stein-variational-gradient-direction)
 
 ### EQ-INF-SVGD-002 — RBF kernel with the median-heuristic bandwidth
@@ -246,6 +265,8 @@ particles.
 - Code: `stats.inference.median_bandwidth`, `stats.inference.svgd_direction`.
 - Source: [REF-LIU-WANG-2016, Section 5].
   - [REF-LIU-WANG-2016](../references.md#ref-liu-wang-2016): Qiang Liu and Dilin Wang. "Stein Variational Gradient Descent: A General Purpose Bayesian Inference Algorithm." In *Advances in Neural Information Processing Systems 29*, 2016. arXiv:1608.04471. The update direction (Algorithm 1) and the median-heuristic bandwidth `h = med^2 / log n` (Section 5).
+- Builds on:
+  - [EQ-INF-SVGD-001](stats.inference.md#eq-inf-svgd-001--stein-variational-gradient-direction) Stein variational gradient direction (register Meaning)
 - Registry: [EQ-INF-SVGD-002](../equation-registry.md#eq-inf-svgd-002--rbf-kernel-with-the-median-heuristic-bandwidth)
 
 ## `uncertis.stats.inference.bayesian.conjugate`
@@ -293,6 +314,8 @@ particles.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-BISHOP-2006](../references.md#ref-bishop-2006): Christopher M. Bishop. *Pattern Recognition and Machine Learning*. Springer, 2006. ISBN 978-0-387-31073-2.
 - Also names: [`inverse`](inverse.md)
+- Used by:
+  - [EQ-BAYES-PRED-001](stats.inference.md#eq-bayes-pred-001--linear-posterior-predictive-distribution) Linear posterior-predictive distribution (register Domain)
 - Registry: [EQ-BAYES-LIN-POST-001](../equation-registry.md#eq-bayes-lin-post-001--linear-gaussian-posterior-conditioning)
 
 ### EQ-BAYES-POST-SAMPLE-001 — Gaussian posterior sampling
@@ -319,6 +342,8 @@ particles.
   [REF-KENNEDY-OHAGAN-2001].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
+- Builds on:
+  - [EQ-BAYES-LIN-POST-001](stats.inference.md#eq-bayes-lin-post-001--linear-gaussian-posterior-conditioning) Linear-Gaussian posterior conditioning (register Domain)
 - Registry: [EQ-BAYES-PRED-001](../equation-registry.md#eq-bayes-pred-001--linear-posterior-predictive-distribution)
 
 ### EQ-BAYES-PPC-001 — Posterior-predictive tail diagnostic
@@ -348,6 +373,9 @@ For `t >= 0`, `F_nu(t) = 1 - I_{nu/(nu+t^2)}(nu/2, 1/2) / 2`, and
   [REF-CASELLA-BERGER-2002, Chapter 5].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-STT-002](stats.distributions.md#eq-dist-stt-002--student-t-tails-through-the-incomplete-beta-function) Student-t tails through the incomplete beta function (code `stats.distributions.location_scale.student_t.StudentT.cdf` via `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail`)
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail` via `stats.distributions._special.regularized_beta_pair`; code `stats.distributions.location_scale.student_t.StudentT.cdf` via `stats.distributions.location_scale.student_t.StudentT._upper_standard_tail`)
 - Registry: [EQ-DIST-T-001](../equation-registry.md#eq-dist-t-001--student-t-distribution-function)
 
 ### EQ-BAYES-NIG-001 — Normal-inverse-gamma conjugate update
@@ -365,6 +393,10 @@ Prior `sigma^2 ~ IG(a_0, b_0)`, `beta | sigma^2 ~ N(m_0, sigma^2 V_0)`; data
   [REF-GELMAN-ETAL-2013, Section 14.2].
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Used by:
+  - [EQ-BAYES-NIG-002](stats.inference.md#eq-bayes-nig-002--normal-inverse-gamma-marginals) Normal-inverse-gamma marginals (register Domain)
+  - [EQ-BAYES-NIG-003](stats.inference.md#eq-bayes-nig-003--normal-inverse-gamma-posterior-predictive) Normal-inverse-gamma posterior predictive (register Domain)
+  - [EQ-WF-CAMPAIGN-001](workflow.md#eq-wf-campaign-001--normal-inverse-gamma-posterior-of-the-campaigns-calibration-line) Normal-inverse-gamma posterior of the campaign's calibration line (register Code, Source; code `workflow.campaign.ExperimentCampaign._bayes_posterior` via `stats.inference.bayesian.conjugate.condition_linear_normal_inverse_gamma`)
 - Registry: [EQ-BAYES-NIG-001](../equation-registry.md#eq-bayes-nig-001--normal-inverse-gamma-conjugate-update)
 
 ### EQ-BAYES-NIG-002 — Normal-inverse-gamma marginals
@@ -384,6 +416,8 @@ Prior `sigma^2 ~ IG(a_0, b_0)`, `beta | sigma^2 ~ N(m_0, sigma^2 V_0)`; data
   [REF-GELMAN-ETAL-2013, Appendix A].
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-BAYES-NIG-001](stats.inference.md#eq-bayes-nig-001--normal-inverse-gamma-conjugate-update) Normal-inverse-gamma conjugate update (register Domain)
 - Registry: [EQ-BAYES-NIG-002](../equation-registry.md#eq-bayes-nig-002--normal-inverse-gamma-marginals)
 
 ### EQ-BAYES-NIG-003 — Normal-inverse-gamma posterior predictive
@@ -400,6 +434,8 @@ Prior `sigma^2 ~ IG(a_0, b_0)`, `beta | sigma^2 ~ N(m_0, sigma^2 V_0)`; data
   [REF-GELMAN-ETAL-2013, Section 14.2].
   - [REF-MURPHY-2012](../references.md#ref-murphy-2012): Kevin P. Murphy. *Machine Learning: A Probabilistic Perspective*. MIT Press, 2012.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-BAYES-NIG-001](stats.inference.md#eq-bayes-nig-001--normal-inverse-gamma-conjugate-update) Normal-inverse-gamma conjugate update (register Domain)
 - Registry: [EQ-BAYES-NIG-003](../equation-registry.md#eq-bayes-nig-003--normal-inverse-gamma-posterior-predictive)
 
 ## `uncertis.stats.inference.bayesian.elicitation`
@@ -426,7 +462,7 @@ minimiser is the weighted regression line `b = S_zv / S_zz`,
 - Source: [REF-OHAGAN-ETAL-2006], [REF-SHELF-OAKLEY-OHAGAN], [REF-MORE-1978].
   - [REF-OHAGAN-ETAL-2006](../references.md#ref-ohagan-etal-2006): Anthony O'Hagan, Caitlin E. Buck, Alireza Daneshkhah, J. Richard Eiser, Paul H. Garthwaite, David J. Jenkinson, Jeremy E. Oakley, and Tim Rakow. *Uncertain Judgements: Eliciting Experts' Probabilities*. Statistics in Practice. John Wiley & Sons, Chichester, 2006. Cited for the practice of eliciting quantiles or intervals from experts, fitting a distribution to them, and showing the fitted distribution's implications back to the expert. Confirmed bibliographically only; the book was not opened in preparing this entry, and the fitting formulas in this library are derived from the definition of a quantile function, not copied.
   - [REF-SHELF-OAKLEY-OHAGAN](../references.md#ref-shelf-oakley-ohagan): Jeremy E. Oakley and Anthony O'Hagan. *SHELF: the Sheffield Elicitation Framework* (R package and documentation). Cited for the elicitation workflow: elicited probabilities or quantiles for each expert, parametric distributions fitted by least squares on the distribution function, and feedback of quantiles and probabilities of the fitted law to the expert. The CRAN reference manual of version 1.13.0 (dated 7 May 2026) was opened; the `fitdist` entry was read in full, and only the titles of `feedback`, `linearPoolDensity` and `plinearpool` were read. `fitdist` fits normal and Student-t laws without limits (degrees of freedom fixed by the user, default 3), a skew-normal, with a lower limit gamma, log-normal and log Student-t laws, with an upper limit their mirrored versions, and with both limits a beta; weighted least squares is optional and the best fit is the smallest sum of squared errors. This library instead minimises the misfit of the quantile function, uses a default of 5 degrees of freedom for the Student-t law and has no skew-normal family: deliberate differences documented in ADR-0136. The SHELF vignettes and Oakley's papers were not opened.
-  - [REF-MORE-1978](../references.md#ref-more-1978): Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 105-116, 1978.
+  - [REF-MORE-1978](../references.md#ref-more-1978): Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 105-116, 1978. DOI: [10.1007/bfb0067700](https://doi.org/10.1007/bfb0067700).
 - Registry: [EQ-INF-ELICIT-001](../equation-registry.md#eq-inf-elicit-001--quantile-function-least-squares-for-elicited-judgements)
 
 ### EQ-INF-ELICIT-002 — Three-point law from a mode and two quantiles
@@ -446,7 +482,7 @@ For a law `X = low + W B_m` with `B_m` on `[0, 1]` and mode fraction
 - Code: `stats.inference.pert_from_quantiles`, `stats.inference.triangular_from_quantiles`,
   `stats.inference.bayesian.elicitation._solve_three_point`.
 - Source: [REF-MALCOLM-1959], [REF-VOSE-2008], [REF-KOTZ-VANDORP-2004].
-  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959.
+  - [REF-MALCOLM-1959](../references.md#ref-malcolm-1959): D. G. Malcolm, J. H. Roseboom, C. E. Clark, and W. Fazar. "Application of a Technique for Research and Development Program Evaluation." *Operations Research* 7(5), 646-669, 1959. DOI: [10.1287/opre.7.5.646](https://doi.org/10.1287/opre.7.5.646).
   - [REF-VOSE-2008](../references.md#ref-vose-2008): David Vose. *Risk Analysis: A Quantitative Guide*. 3rd edition, Wiley, Chichester, 2008.
   - [REF-KOTZ-VANDORP-2004](../references.md#ref-kotz-vandorp-2004): Samuel Kotz and Johan René van Dorp. *Beyond Beta: Other Continuous Families of Distributions with Bounded Support and Applications*. World Scientific, 2004.
 - Registry: [EQ-INF-ELICIT-002](../equation-registry.md#eq-inf-elicit-002--three-point-law-from-a-mode-and-two-quantiles)
@@ -535,6 +571,8 @@ log-uniform background).
   background is a convention of this library. [REF-COOKE-1991] (not opened).
   - [REF-HANEA-NANE-2021](../references.md#ref-hanea-nane-2021): Anca M. Hanea and Gabriela F. Nane. "An In-Depth Perspective on the Classical Model." In A. M. Hanea, G. F. Nane, T. Bedford, and S. French (eds.), *Expert Judgement in Risk and Decision Analysis*, International Series in Operations Research and Management Science 293, Springer, 2021, 225-256. DOI: [10.1007/978-3-030-46474-5_10](https://doi.org/10.1007/978-3-030-46474-5_10). The accepted author manuscript from the TU Delft repository was opened and read ([repository.tudelft.nl](https://repository.tudelft.nl/file/File_e398f490-a7f2-4b64-b09d-6ac1f17b731b)): Section 3.1 (the expert's piecewise-uniform distribution; the intrinsic range extended by an overshoot `k`, 10 % by default in EXCALIBUR; for seed items the realization enters the range, for items of interest only the experts' percentiles), Section 3.2.1 (calibration as the p-value of `2 M I(s, p)` against a chi-square law with 3 degrees of freedom for the three percentiles; worked values 0.83 and 0.39 for ten seed items), Section 3.2.2 (information with respect to a uniform or log-uniform background, Eq. 2 and Table 2), Section 3.3 (combined score `Cal x I x 1{Cal >= alpha}`, global weights Eq. 3, item weights), and Sections 4 and 4.1 (decision makers; the cut-off alpha takes the values of the calibration scores and the optimised decision maker maximises its combined score). Cited for those conventions; its Table 2 and its calibration examples are pinned as oracle tests.
   - [REF-COOKE-1991](../references.md#ref-cooke-1991): Roger M. Cooke. *Experts in Uncertainty: Opinion and Subjective Probability in Science*. Environmental Ethics and Science Policy Series. Oxford University Press, New York, 1991. Cited for the classical model of performance-based expert weights: calibration as the p-value of a likelihood-ratio statistic on seed-variable realizations in inter-quantile bins, information relative to a background measure, the weight as their product above a calibration cut-off, and the decision maker. Confirmed bibliographically only; the book was not opened. The scoring rules and their conventions were instead compared with the open-access chapter [REF-HANEA-NANE-2021], which describes the model as implemented in EXCALIBUR: the calibration statistic and its chi-square degrees of freedom, the information score, the intrinsic range with the 10 % overshoot default, the weights, and the cut-off optimisation all agree (item-by-item comparison in ADR-0136). Two conventions remain this library's own and are not in that chapter: the overshoot measured on the logarithmic scale for the log-uniform background, and the information of an expert averaged over the seed items only.
+- Used by:
+  - [EQ-INF-ELICIT-007](stats.inference.md#eq-inf-elicit-007--cooke-weights-and-the-global-weights-decision-maker) Cooke weights and the global-weights decision maker (code `stats.inference.bayesian.elicitation._decision_maker_item` via `stats.inference.bayesian.elicitation._fraction`)
 - Registry: [EQ-INF-ELICIT-006](../equation-registry.md#eq-inf-elicit-006--cooke-information-score-and-intrinsic-range)
 
 ### EQ-INF-ELICIT-007 — Cooke weights and the global-weights decision maker
@@ -559,6 +597,8 @@ times information (the smaller cut-off on a tie).
   - [REF-HANEA-NANE-2021](../references.md#ref-hanea-nane-2021): Anca M. Hanea and Gabriela F. Nane. "An In-Depth Perspective on the Classical Model." In A. M. Hanea, G. F. Nane, T. Bedford, and S. French (eds.), *Expert Judgement in Risk and Decision Analysis*, International Series in Operations Research and Management Science 293, Springer, 2021, 225-256. DOI: [10.1007/978-3-030-46474-5_10](https://doi.org/10.1007/978-3-030-46474-5_10). The accepted author manuscript from the TU Delft repository was opened and read ([repository.tudelft.nl](https://repository.tudelft.nl/file/File_e398f490-a7f2-4b64-b09d-6ac1f17b731b)): Section 3.1 (the expert's piecewise-uniform distribution; the intrinsic range extended by an overshoot `k`, 10 % by default in EXCALIBUR; for seed items the realization enters the range, for items of interest only the experts' percentiles), Section 3.2.1 (calibration as the p-value of `2 M I(s, p)` against a chi-square law with 3 degrees of freedom for the three percentiles; worked values 0.83 and 0.39 for ten seed items), Section 3.2.2 (information with respect to a uniform or log-uniform background, Eq. 2 and Table 2), Section 3.3 (combined score `Cal x I x 1{Cal >= alpha}`, global weights Eq. 3, item weights), and Sections 4 and 4.1 (decision makers; the cut-off alpha takes the values of the calibration scores and the optimised decision maker maximises its combined score). Cited for those conventions; its Table 2 and its calibration examples are pinned as oracle tests.
   - [REF-COOKE-1991](../references.md#ref-cooke-1991): Roger M. Cooke. *Experts in Uncertainty: Opinion and Subjective Probability in Science*. Environmental Ethics and Science Policy Series. Oxford University Press, New York, 1991. Cited for the classical model of performance-based expert weights: calibration as the p-value of a likelihood-ratio statistic on seed-variable realizations in inter-quantile bins, information relative to a background measure, the weight as their product above a calibration cut-off, and the decision maker. Confirmed bibliographically only; the book was not opened. The scoring rules and their conventions were instead compared with the open-access chapter [REF-HANEA-NANE-2021], which describes the model as implemented in EXCALIBUR: the calibration statistic and its chi-square degrees of freedom, the information score, the intrinsic range with the 10 % overshoot default, the weights, and the cut-off optimisation all agree (item-by-item comparison in ADR-0136). Two conventions remain this library's own and are not in that chapter: the overshoot measured on the logarithmic scale for the log-uniform background, and the information of an expert averaged over the seed items only.
   - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+- Builds on:
+  - [EQ-INF-ELICIT-006](stats.inference.md#eq-inf-elicit-006--cooke-information-score-and-intrinsic-range) Cooke information score and intrinsic range (code `stats.inference.bayesian.elicitation._decision_maker_item` via `stats.inference.bayesian.elicitation._fraction`)
 - Registry: [EQ-INF-ELICIT-007](../equation-registry.md#eq-inf-elicit-007--cooke-weights-and-the-global-weights-decision-maker)
 
 ## `uncertis.stats.inference.bayesian.psis`
@@ -583,6 +623,8 @@ exceedances `r_(S-M+z) - u`, and replace
   `stats.inference.GeneralizedParetoFit.quantile`, `stats.inference.psis_expectation`.
 - Source: [REF-VEHTARI-ETAL-2024, Algorithm 1].
   - [REF-VEHTARI-ETAL-2024](../references.md#ref-vehtari-etal-2024): Aki Vehtari, Daniel Simpson, Andrew Gelman, Yuling Yao, and Jonah Gabry. "Pareto Smoothed Importance Sampling." *Journal of Machine Learning Research* 25(72), 1-58, 2024. arXiv:1507.02646. Tail size, generalized Pareto smoothing of the largest importance ratios with truncation at the raw maximum, the `k-hat` diagnostic with the sample-size-dependent threshold `min(1 - 1/log10(S), 0.7)`, and the empirical-Bayes profile estimator of the generalized Pareto parameters (after Zhang and Stephens) with a weak prior on the shape.
+- Builds on:
+  - [EQ-INF-PSIS-003](stats.inference.md#eq-inf-psis-003--self-normalized-estimate-k-hat-threshold-and-ess) Self-normalized estimate, k-hat threshold, and ESS (code `stats.inference.bayesian.psis.pareto_smooth` via `stats.inference.bayesian.psis.pareto_k_threshold`)
 - Registry: [EQ-INF-PSIS-001](../equation-registry.md#eq-inf-psis-001--pareto-smoothing-of-the-largest-importance-ratios)
 
 ### EQ-INF-PSIS-002 — Profile estimator of the generalized Pareto tail
@@ -626,6 +668,8 @@ With smoothed weights `w_s` and `w~_s = w_s / sum_t w_t`:
   `stats.inference.PSISResult.reliable`, `stats.inference.ImportanceEstimate`.
 - Source: [REF-VEHTARI-ETAL-2024].
   - [REF-VEHTARI-ETAL-2024](../references.md#ref-vehtari-etal-2024): Aki Vehtari, Daniel Simpson, Andrew Gelman, Yuling Yao, and Jonah Gabry. "Pareto Smoothed Importance Sampling." *Journal of Machine Learning Research* 25(72), 1-58, 2024. arXiv:1507.02646. Tail size, generalized Pareto smoothing of the largest importance ratios with truncation at the raw maximum, the `k-hat` diagnostic with the sample-size-dependent threshold `min(1 - 1/log10(S), 0.7)`, and the empirical-Bayes profile estimator of the generalized Pareto parameters (after Zhang and Stephens) with a weak prior on the shape.
+- Used by:
+  - [EQ-INF-PSIS-001](stats.inference.md#eq-inf-psis-001--pareto-smoothing-of-the-largest-importance-ratios) Pareto smoothing of the largest importance ratios (code `stats.inference.bayesian.psis.pareto_smooth` via `stats.inference.bayesian.psis.pareto_k_threshold`)
 - Registry: [EQ-INF-PSIS-003](../equation-registry.md#eq-inf-psis-003--self-normalized-estimate-k-hat-threshold-and-ess)
 
 ### EQ-INF-PSIS-004 — PSIS leave-one-out predictive density
@@ -664,6 +708,8 @@ counts has `B - 1` degrees of freedom.
 - Code: `stats.inference.simulation_based_calibration`, `stats.inference.rank_statistic`.
 - Source: [REF-TALTS-ETAL-2018].
   - [REF-TALTS-ETAL-2018](../references.md#ref-talts-etal-2018): Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman. "Validating Bayesian Inference Algorithms with Simulation-Based Calibration." Preprint, 2018. [arXiv:1804.06788](https://arxiv.org/abs/1804.06788). Section 5.1 "Mitigating the Effect of Autocorrelation" and Algorithm 2 (arXiv v2, pages 9-10), the thinning of a Markov chain by its effective sample size, was read from the text extraction of the PDF; the other sections were not read in full. The truncation rules of Geyer (1992) that the section mentions were not read.
+- Used by:
+  - [EQ-MEAS-FUS-042](measurement.md#eq-meas-fus-042--thinning-of-autocorrelated-posterior-draws-for-simulation-based-calibration) Thinning of autocorrelated posterior draws for simulation-based calibration (register Source)
 - Registry: [EQ-SBC-RANK-001](../equation-registry.md#eq-sbc-rank-001--simulation-based-calibration-rank-statistic)
 
 ## `uncertis.stats.inference.estimation.continuous_mle`
@@ -710,6 +756,8 @@ the decreasing left side, safeguarded by a bracket, from
 - Source: [REF-JKB-1994, Chapter 17] and [REF-CASELLA-BERGER-2002, Section 7.2].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-NUM-DIGAMMA-001](numerics.md#eq-num-digamma-001--digamma-and-trigamma-functions) Digamma and trigamma functions (code `stats.inference.estimation.continuous_mle.fit_gamma_mle` via `numerics.special.polygamma.log_minus_digamma`)
 - Registry: [EQ-INF-MLE-GAM-001](../equation-registry.md#eq-inf-mle-gam-001--gamma-maximum-likelihood-equations)
 
 ### EQ-INF-MLE-WEIB-001 — Weibull maximum-likelihood equations
@@ -756,6 +804,8 @@ for a frequency table `f_k`, `l = sum_k f_k (k log lambda - lambda - log k!)`.
 - Code: `stats.inference.fit_poisson_counts`, `stats.inference.CountFit`.
 - Source: [REF-CASELLA-BERGER-2002, Section 7.2] and [EQ-DIST-POIS-001].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-DIST-POIS-001](stats.distributions.md#eq-dist-pois-001--poisson-pmf-and-log-pmf) Poisson PMF and log-PMF (register Source)
 - Registry: [EQ-INF-COUNT-001](../equation-registry.md#eq-inf-count-001--poisson-maximum-likelihood-from-counts)
 
 ### EQ-INF-COUNT-002 — Negative binomial profile likelihood and its Poisson boundary
@@ -784,6 +834,8 @@ divisor-`n` variance `s_n^2`.
   `r log(1 + mu/r) = mu - mu^2/(2r) + O(r^-2)`; the pmf with integer size is
   [EQ-DIST-NBIN-001].
   - [REF-LEVIN-REEDS-1977](../references.md#ref-levin-reeds-1977): Bruce Levin and James Reeds. "Compound Multinomial Likelihood Functions are Unimodal: Proof of a Conjecture of I. J. Good." *The Annals of Statistics* 5(1), 79-87, 1977. The abstract states that the technique also yields unimodality for the negative binomial likelihood. DOI: [10.1214/aos/1176343741](https://doi.org/10.1214/aos/1176343741).
+- Builds on:
+  - [EQ-DIST-NBIN-001](stats.distributions.md#eq-dist-nbin-001--negative-binomial-pmf-and-log-pmf) Negative binomial PMF and log-PMF (register Source)
 - Registry: [EQ-INF-COUNT-002](../equation-registry.md#eq-inf-count-002--negative-binomial-profile-likelihood-and-its-poisson-boundary)
 
 ### EQ-INF-COUNT-003 — Garwood exact interval for a Poisson mean
@@ -799,6 +851,8 @@ With total `S = sum_i x_i` over `n` units and `alpha = 1 - confidence`:
 - Code: `stats.inference.poisson_mean_interval`.
 - Source: [REF-GARWOOD-1936].
   - [REF-GARWOOD-1936](../references.md#ref-garwood-1936): F. Garwood. "Fiducial Limits for the Poisson Distribution." *Biometrika* 28(3-4), 437-442, 1936. DOI: [10.1093/biomet/28.3-4.437](https://doi.org/10.1093/biomet/28.3-4.437).
+- Used by:
+  - [EQ-REL-MP-002](engineering.reliability.md#eq-rel-mp-002--exact-poisson-interval-of-the-moving-particles-estimate) Exact Poisson interval of the moving-particles estimate (register formula; code `engineering.reliability.particles.moving_particles_interval` via `stats.inference.estimation.count_distributions.poisson_mean_interval`)
 - Registry: [EQ-INF-COUNT-003](../equation-registry.md#eq-inf-count-003--garwood-exact-interval-for-a-poisson-mean)
 
 ## `uncertis.stats.inference.estimation.estimator_properties`
@@ -862,6 +916,9 @@ unbiased for `tau(theta)`, `psi = tau`.
 - Source: [REF-CASELLA-BERGER-2002], [REF-LEHMANN-CASELLA-1998].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-LEHMANN-CASELLA-1998](../references.md#ref-lehmann-casella-1998): E. L. Lehmann and George Casella. *Theory of Point Estimation*. 2nd edition. Springer Texts in Statistics. Springer, New York, 1998. ISBN 0-387-98502-6. DOI: [10.1007/b98854](https://doi.org/10.1007/b98854).
+- Used by:
+  - [EQ-EST-007](stats.inference.md#eq-est-007--rao-blackwellization-of-the-poisson-zero-probability) Rao-Blackwellization of the Poisson zero probability (code `stats.inference.estimation.estimator_properties.poisson_zero_probability_risks` via `stats.inference.estimation.estimator_properties.cramer_rao_bound`)
+  - [EQ-EST-010](stats.inference.md#eq-est-010--exact-moments-of-the-exponential-rate-mle) Exact moments of the exponential-rate MLE (code `stats.inference.estimation.estimator_properties.mle_efficiency` via `stats.inference.estimation.estimator_properties.cramer_rao_bound`)
 - Registry: [EQ-EST-004](../equation-registry.md#eq-est-004--cramer-rao-lower-bound)
 
 ### EQ-EST-005 — Normal-variance divisor family
@@ -919,6 +976,8 @@ The bound is `lambda e^{-2 lambda}/n`.
 - Source: [REF-CASELLA-BERGER-2002], [REF-LEHMANN-CASELLA-1998].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-LEHMANN-CASELLA-1998](../references.md#ref-lehmann-casella-1998): E. L. Lehmann and George Casella. *Theory of Point Estimation*. 2nd edition. Springer Texts in Statistics. Springer, New York, 1998. ISBN 0-387-98502-6. DOI: [10.1007/b98854](https://doi.org/10.1007/b98854).
+- Builds on:
+  - [EQ-EST-004](stats.inference.md#eq-est-004--cramer-rao-lower-bound) Cramer-Rao lower bound (code `stats.inference.estimation.estimator_properties.poisson_zero_probability_risks` via `stats.inference.estimation.estimator_properties.cramer_rao_bound`)
 - Registry: [EQ-EST-007](../equation-registry.md#eq-est-007--rao-blackwellization-of-the-poisson-zero-probability)
 
 ### EQ-EST-008 — Factorization check for sufficiency
@@ -967,6 +1026,8 @@ bound is `n lambda^2/(n-1)^2`, and the efficiency is
 - Source: [REF-CASELLA-BERGER-2002].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
 - Also names: [`stats.probability`](stats.probability.md)
+- Builds on:
+  - [EQ-EST-004](stats.inference.md#eq-est-004--cramer-rao-lower-bound) Cramer-Rao lower bound (code `stats.inference.estimation.estimator_properties.mle_efficiency` via `stats.inference.estimation.estimator_properties.cramer_rao_bound`)
 - Registry: [EQ-EST-010](../equation-registry.md#eq-est-010--exact-moments-of-the-exponential-rate-mle)
 
 ## `uncertis.stats.inference.estimation.fitting`
@@ -1018,6 +1079,12 @@ Nelder-Mead fallback.
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Also names: [`uq.modeling`](uq.modeling.md)
+- Builds on:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.inference.estimation.fitting._numerical_mle` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-OPT-NM-001](numerics.optimize.md#eq-opt-nm-001--nelder-mead-simplex-moves) Nelder-Mead simplex moves (code `stats.inference.estimation.fitting._numerical_mle` via `numerics.optimize.unconstrained.nelder_mead.minimize_nelder_mead`)
+- Used by:
+  - [EQ-EVA-BM-001](engineering.risk.md#eq-eva-bm-001--block-maxima-and-the-gev-likelihood) Block maxima and the GEV likelihood (register Meaning)
+  - [EQ-EVA-GPD-001](engineering.risk.md#eq-eva-gpd-001--threshold-excesses-and-the-gpd-likelihood) Threshold excesses and the GPD likelihood (register Meaning)
 - Registry: [EQ-INF-MLE-GEN-001](../equation-registry.md#eq-inf-mle-gen-001--generic-likelihood-maximization-in-unconstrained-coordinates)
 
 ### EQ-INF-MLE-GEN-002 — Observed-information covariance by the delta method
@@ -1034,6 +1101,10 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
 - Code: `stats.inference.estimation.fitting._observed_information`, `stats.inference.fit_distribution`.
 - Source: [REF-CASELLA-BERGER-2002, Section 10.1].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-OPT-FD-002](numerics.optimize.md#eq-opt-fd-002--central-difference-hessian) Central difference Hessian (code `stats.inference.estimation.fitting._observed_information` via `numerics.optimize.finite_differences.central_hessian`)
+- Used by:
+  - [EQ-EVA-GPD-001](engineering.risk.md#eq-eva-gpd-001--threshold-excesses-and-the-gpd-likelihood) Threshold excesses and the GPD likelihood (code `engineering.risk.hazard.extremes.fit_gpd` via `stats.inference.estimation.fitting.fit_distribution`)
 - Registry: [EQ-INF-MLE-GEN-002](../equation-registry.md#eq-inf-mle-gen-002--observed-information-covariance-by-the-delta-method)
 
 ### EQ-INF-IC-001 — Akaike information criterion
@@ -1047,6 +1118,9 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
 - Source: [REF-AKAIKE-1974] and [REF-BURNHAM-ANDERSON-2002, Chapter 2].
   - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
   - [REF-BURNHAM-ANDERSON-2002](../references.md#ref-burnham-anderson-2002): Kenneth P. Burnham and David R. Anderson. *Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach*. 2nd edition. Springer, 2002.
+- Used by:
+  - [EQ-GMM-004](stats.inference.md#eq-gmm-004--free-parameters-of-a-gaussian-mixture) Free parameters of a Gaussian mixture (register Meaning)
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
 - Registry: [EQ-INF-IC-001](../equation-registry.md#eq-inf-ic-001--akaike-information-criterion)
 
 ### EQ-INF-IC-002 — Small-sample corrected AIC
@@ -1057,8 +1131,10 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
 - Meaning: bias correction of AIC that matters when `n/k` is small.
 - Code: `stats.inference.information_criteria`.
 - Source: [REF-HURVICH-TSAI-1989] and [REF-BURNHAM-ANDERSON-2002, Chapter 2].
-  - [REF-HURVICH-TSAI-1989](../references.md#ref-hurvich-tsai-1989): Clifford M. Hurvich and Chih-Ling Tsai. "Regression and Time Series Model Selection in Small Samples." *Biometrika* 76(2), 297-307, 1989.
+  - [REF-HURVICH-TSAI-1989](../references.md#ref-hurvich-tsai-1989): Clifford M. Hurvich and Chih-Ling Tsai. "Regression and Time Series Model Selection in Small Samples." *Biometrika* 76(2), 297-307, 1989. DOI: [10.1093/biomet/76.2.297](https://doi.org/10.1093/biomet/76.2.297).
   - [REF-BURNHAM-ANDERSON-2002](../references.md#ref-burnham-anderson-2002): Kenneth P. Burnham and David R. Anderson. *Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach*. 2nd edition. Springer, 2002.
+- Used by:
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
 - Registry: [EQ-INF-IC-002](../equation-registry.md#eq-inf-ic-002--small-sample-corrected-aic)
 
 ### EQ-INF-IC-003 — Bayesian (Schwarz) information criterion
@@ -1070,7 +1146,10 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
   parameters more strongly than AIC for `n >= 8`.
 - Code: `stats.inference.information_criteria`.
 - Source: [REF-SCHWARZ-1978].
-  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978.
+  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
+- Used by:
+  - [EQ-GMM-004](stats.inference.md#eq-gmm-004--free-parameters-of-a-gaussian-mixture) Free parameters of a Gaussian mixture (register Meaning)
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
 - Registry: [EQ-INF-IC-003](../equation-registry.md#eq-inf-ic-003--bayesian-schwarz-information-criterion)
 
 ### EQ-INF-IC-004 — Akaike weights
@@ -1101,10 +1180,13 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
 - Source: [REF-STEPHENS-1974], [REF-LILLIEFORS-1967],
   [REF-DAVISON-HINKLEY-1997, Chapter 4], and [REF-EFRON-TIBSHIRANI-1993,
   Chapter 16].
-  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974.
-  - [REF-LILLIEFORS-1967](../references.md#ref-lilliefors-1967): Hubert W. Lilliefors. "On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown." *Journal of the American Statistical Association* 62(318), 399-402, 1967.
+  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974. DOI: [10.1080/01621459.1974.10480196](https://doi.org/10.1080/01621459.1974.10480196).
+  - [REF-LILLIEFORS-1967](../references.md#ref-lilliefors-1967): Hubert W. Lilliefors. "On the Kolmogorov-Smirnov Test for Normality with Mean and Variance Unknown." *Journal of the American Statistical Association* 62(318), 399-402, 1967. DOI: [10.1080/01621459.1967.10482916](https://doi.org/10.1080/01621459.1967.10482916).
   - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997.
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+- Builds on:
+  - [EQ-INF-GOF-AD-001](stats.inference.md#eq-inf-gof-ad-001--anderson-darling-statistic) Anderson-Darling statistic (code `stats.inference.estimation.fitting.bootstrap_goodness_of_fit` via `stats.inference.testing.edf.anderson_darling_test`)
+  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (code `stats.inference.estimation.fitting.bootstrap_goodness_of_fit` via `stats.inference.testing.edf.kolmogorov_smirnov_test`)
 - Registry: [EQ-INF-GOF-PB-001](../equation-registry.md#eq-inf-gof-pb-001--parametric-bootstrap-p-value-with-estimated-parameters)
 
 ### EQ-INF-GOF-QQ-001 — Q-Q and P-P plotting positions
@@ -1117,7 +1199,7 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
   P-P the centre.
 - Code: `stats.inference.qq_points`, `stats.inference.pp_points`.
 - Source: [REF-WILK-GNANADESIKAN-1968] and [REF-NIST-EDA, Section 1.3.3].
-  - [REF-WILK-GNANADESIKAN-1968](../references.md#ref-wilk-gnanadesikan-1968): Martin B. Wilk and Ram Gnanadesikan. "Probability Plotting Methods for the Analysis of Data." *Biometrika* 55(1), 1-17, 1968.
+  - [REF-WILK-GNANADESIKAN-1968](../references.md#ref-wilk-gnanadesikan-1968): Martin B. Wilk and Ram Gnanadesikan. "Probability Plotting Methods for the Analysis of Data." *Biometrika* 55(1), 1-17, 1968. DOI: [10.2307/2334448](https://doi.org/10.2307/2334448).
   - [REF-NIST-EDA](../references.md#ref-nist-eda): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3, "Exploratory Data Analysis." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm).
 - Registry: [EQ-INF-GOF-QQ-001](../equation-registry.md#eq-inf-gof-qq-001--q-q-and-p-p-plotting-positions)
 
@@ -1141,6 +1223,8 @@ the negative log-likelihood in `u` at the estimate and diagonal Jacobian
   [REF-DELIGNETTE-MULLER-DUTANG-2015].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-DELIGNETTE-MULLER-DUTANG-2015](../references.md#ref-delignette-muller-dutang-2015): Marie Laure Delignette-Muller and Christophe Dutang. fitdistrplus: an R package for fitting distributions. *Journal of Statistical Software*, 64(4):1-34, 2015. Moment matching (`method = "mme"`) with the population variance (divisor `n`) and delta-method moment-estimator covariance (`calcvcov`); conventions read from the `mmedist` source of fitdistrplus 1.2.6. DOI: [10.18637/jss.v064.i04](https://doi.org/10.18637/jss.v064.i04).
+- Used by:
+  - [EQ-INF-MOM-002](stats.inference.md#eq-inf-mom-002--closed-form-moment-estimators) Closed-form moment estimators (code `stats.inference.estimation.moments.fit_distribution_moments` via `stats.inference.estimation.moments._sample_moments`)
 - Registry: [EQ-INF-MOM-001](../equation-registry.md#eq-inf-mom-001--method-of-moments-estimator-with-population-moments)
 
 ### EQ-INF-MOM-002 — Closed-form moment estimators
@@ -1164,6 +1248,9 @@ Beta `c = m(1 - m)/v - 1`, `(m c, (1 - m) c)`.
   - [REF-DELIGNETTE-MULLER-DUTANG-2015](../references.md#ref-delignette-muller-dutang-2015): Marie Laure Delignette-Muller and Christophe Dutang. fitdistrplus: an R package for fitting distributions. *Journal of Statistical Software*, 64(4):1-34, 2015. Moment matching (`method = "mme"`) with the population variance (divisor `n`) and delta-method moment-estimator covariance (`calcvcov`); conventions read from the `mmedist` source of fitdistrplus 1.2.6. DOI: [10.18637/jss.v064.i04](https://doi.org/10.18637/jss.v064.i04).
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-JKB-1995](../references.md#ref-jkb-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 2. 2nd edition. Wiley, 1995.
+- Builds on:
+  - [EQ-INF-MOM-001](stats.inference.md#eq-inf-mom-001--method-of-moments-estimator-with-population-moments) Method-of-moments estimator with population moments (code `stats.inference.estimation.moments.fit_distribution_moments` via `stats.inference.estimation.moments._sample_moments`)
+  - [EQ-INF-MOM-004](stats.inference.md#eq-inf-mom-004--delta-method-covariance-of-moment-estimators) Delta-method covariance of moment estimators (code `stats.inference.estimation.moments.fit_distribution_moments` via `stats.inference.estimation.moments._delta_covariance`)
 - Registry: [EQ-INF-MOM-002](../equation-registry.md#eq-inf-mom-002--closed-form-moment-estimators)
 
 ### EQ-INF-MOM-003 — Weibull and GEV moment equations
@@ -1190,7 +1277,7 @@ Weibull: `Gamma(1 + 2/k)/Gamma(1 + 1/k)^2 - 1 = v/m^2`,
   [REF-NIST-DLMF-GAMMA, Section 5.7].
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
   - [REF-COLES-2001](../references.md#ref-coles-2001): Stuart Coles. *An Introduction to Statistical Modeling of Extreme Values*. Springer, 2001.
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
 - Registry: [EQ-INF-MOM-003](../equation-registry.md#eq-inf-mom-003--weibull-and-gev-moment-equations)
 
 ### EQ-INF-MOM-004 — Delta-method covariance of moment estimators
@@ -1214,6 +1301,8 @@ moments of the fitted law), empirical form
   - [REF-VAN-DER-VAART-1998](../references.md#ref-van-der-vaart-1998): A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press, Cambridge, 1998.
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-DELIGNETTE-MULLER-DUTANG-2015](../references.md#ref-delignette-muller-dutang-2015): Marie Laure Delignette-Muller and Christophe Dutang. fitdistrplus: an R package for fitting distributions. *Journal of Statistical Software*, 64(4):1-34, 2015. Moment matching (`method = "mme"`) with the population variance (divisor `n`) and delta-method moment-estimator covariance (`calcvcov`); conventions read from the `mmedist` source of fitdistrplus 1.2.6. DOI: [10.18637/jss.v064.i04](https://doi.org/10.18637/jss.v064.i04).
+- Used by:
+  - [EQ-INF-MOM-002](stats.inference.md#eq-inf-mom-002--closed-form-moment-estimators) Closed-form moment estimators (code `stats.inference.estimation.moments.fit_distribution_moments` via `stats.inference.estimation.moments._delta_covariance`)
 - Registry: [EQ-INF-MOM-004](../equation-registry.md#eq-inf-mom-004--delta-method-covariance-of-moment-estimators)
 
 ## `uncertis.stats.inference.estimation.parameter_bands`
@@ -1234,7 +1323,12 @@ quantiles); envelope `[min_r, max_r]`.
 - Source: [REF-CASELLA-BERGER-2002, Sections 5.4 and 10.1] and
   [REF-HYNDMAN-FAN-1996].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
+- Builds on:
+  - [EQ-INF-BAND-002](stats.inference.md#eq-inf-band-002--delta-method-pointwise-cdf-band) Delta-method pointwise CDF band (code `stats.inference.estimation.parameter_bands.parameter_uncertainty_band` via `stats.inference.estimation.parameter_bands._delta_error`)
+  - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `stats.inference.estimation.parameter_bands.parameter_uncertainty_band` via `stats.descriptive.order.quantile`)
+- Used by:
+  - [EQ-INF-BAND-002](stats.inference.md#eq-inf-band-002--delta-method-pointwise-cdf-band) Delta-method pointwise CDF band (register Meaning)
 - Registry: [EQ-INF-BAND-001](../equation-registry.md#eq-inf-band-001--parameter-draw-cdf-band)
 
 ### EQ-INF-BAND-002 — Delta-method pointwise CDF band
@@ -1255,6 +1349,11 @@ normal fit with `Cov = diag(sigma^2/n, sigma^2/(2n))`,
   [REF-VAN-DER-VAART-1998, Chapter 3].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
   - [REF-VAN-DER-VAART-1998](../references.md#ref-van-der-vaart-1998): A. W. van der Vaart. *Asymptotic Statistics*. Cambridge University Press, Cambridge, 1998.
+- Builds on:
+  - [EQ-INF-BAND-001](stats.inference.md#eq-inf-band-001--parameter-draw-cdf-band) Parameter-draw CDF band (register Meaning)
+  - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (code `stats.inference.estimation.parameter_bands._delta_error` via `numerics.optimize.finite_differences.central_gradient`)
+- Used by:
+  - [EQ-INF-BAND-001](stats.inference.md#eq-inf-band-001--parameter-draw-cdf-band) Parameter-draw CDF band (code `stats.inference.estimation.parameter_bands.parameter_uncertainty_band` via `stats.inference.estimation.parameter_bands._delta_error`)
 - Registry: [EQ-INF-BAND-002](../equation-registry.md#eq-inf-band-002--delta-method-pointwise-cdf-band)
 
 ## `uncertis.stats.inference.mcmc.core`
@@ -1277,6 +1376,9 @@ probability `alpha = min(1, p(x') / p(x))`, i.e. when
   - [REF-METROPOLIS-ETAL-1953](../references.md#ref-metropolis-etal-1953): Nicholas Metropolis, Arianna W. Rosenbluth, Marshall N. Rosenbluth, Augusta H. Teller, and Edward Teller. "Equation of State Calculations by Fast Computing Machines." *The Journal of Chemical Physics* 21(6), 1087-1092, 1953. DOI: [10.1063/1.1699114](https://doi.org/10.1063/1.1699114).
   - [REF-HASTINGS-1970](../references.md#ref-hastings-1970): W. K. Hastings. "Monte Carlo Sampling Methods Using Markov Chains and Their Applications." *Biometrika* 57(1), 97-109, 1970. DOI: [10.1093/biomet/57.1.97](https://doi.org/10.1093/biomet/57.1.97).
   - [REF-ROBERT-CASELLA-2004](../references.md#ref-robert-casella-2004): Christian P. Robert and George Casella. *Monte Carlo Statistical Methods*. 2nd edition. Springer, 2004. DOI: [10.1007/978-1-4757-4145-2](https://doi.org/10.1007/978-1-4757-4145-2).
+- Used by:
+  - [EQ-GEN-NRE-002](stats.generative.md#eq-gen-nre-002--posterior-from-an-estimated-ratio) Posterior from an estimated ratio (register formula; code `stats.generative.ratio_estimation.RatioEstimator.sample_posterior` via `stats.inference.mcmc.core.random_walk_metropolis`)
+  - [EQ-MCMC-AM-001](stats.inference.md#eq-mcmc-am-001--adaptive-metropolis-proposal-covariance) Adaptive Metropolis proposal covariance (code `stats.inference.mcmc.core.adaptive_metropolis` via `stats.inference.mcmc.core._run_chain`)
 - Registry: [EQ-MCMC-MH-001](../equation-registry.md#eq-mcmc-mh-001--random-walk-metropolis-acceptance)
 
 ### EQ-MCMC-AM-001 — Adaptive Metropolis proposal covariance
@@ -1298,6 +1400,8 @@ end of warm-up.
   - [REF-HAARIO-SAKSMAN-TAMMINEN-2001](../references.md#ref-haario-saksman-tamminen-2001): Heikki Haario, Eero Saksman, and Johanna Tamminen. "An Adaptive Metropolis Algorithm." *Bernoulli* 7(2), 223-242, 2001. DOI: [10.2307/3318737](https://doi.org/10.2307/3318737).
   - [REF-ROBERTS-ROSENTHAL-2001](../references.md#ref-roberts-rosenthal-2001): Gareth O. Roberts and Jeffrey S. Rosenthal. "Optimal Scaling for Various Metropolis-Hastings Algorithms." *Statistical Science* 16(4), 351-367, 2001. DOI: [10.1214/ss/1015346320](https://doi.org/10.1214/ss/1015346320).
 - Also names: [`inverse`](inverse.md)
+- Builds on:
+  - [EQ-MCMC-MH-001](stats.inference.md#eq-mcmc-mh-001--random-walk-metropolis-acceptance) Random-walk Metropolis acceptance (code `stats.inference.mcmc.core.adaptive_metropolis` via `stats.inference.mcmc.core._run_chain`)
 - Registry: [EQ-MCMC-AM-001](../equation-registry.md#eq-mcmc-am-001--adaptive-metropolis-proposal-covariance)
 
 ### EQ-MCMC-RHAT-001 — Split potential scale reduction factor
@@ -1314,6 +1418,9 @@ Split each of `M` chains into halves (`m = 2M` sequences of length `n`);
 - Source: [REF-GELMAN-RUBIN-1992] and [REF-GELMAN-ETAL-2013, Section 11.4].
   - [REF-GELMAN-RUBIN-1992](../references.md#ref-gelman-rubin-1992): Andrew Gelman and Donald B. Rubin. "Inference from Iterative Simulation Using Multiple Sequences." *Statistical Science* 7(4), 457-472, 1992. DOI: [10.1214/ss/1177011136](https://doi.org/10.1214/ss/1177011136).
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Used by:
+  - [EQ-INF-NRHAT-001](stats.inference.md#eq-inf-nrhat-001--nested-r-hat) Nested R-hat (register Meaning)
+  - [EQ-MCMC-RHAT-002](stats.inference.md#eq-mcmc-rhat-002--rank-normalized-and-folded-split-r-hat) Rank-normalized and folded split R-hat (register Domain, formula)
 - Registry: [EQ-MCMC-RHAT-001](../equation-registry.md#eq-mcmc-rhat-001--split-potential-scale-reduction-factor)
 
 ### EQ-MCMC-RHAT-002 — Rank-normalized and folded split R-hat
@@ -1328,6 +1435,8 @@ folded draws `|x - median(x)|` (tail); report the maximum.
 - Code: `stats.inference.rank_normalized_rhat`, `stats.inference.summarize_draws`.
 - Source: [REF-VEHTARI-ETAL-2021].
   - [REF-VEHTARI-ETAL-2021](../references.md#ref-vehtari-etal-2021): Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian Bürkner. "Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion)." *Bayesian Analysis* 16(2), 667-718, 2021. DOI: [10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
+- Builds on:
+  - [EQ-MCMC-RHAT-001](stats.inference.md#eq-mcmc-rhat-001--split-potential-scale-reduction-factor) Split potential scale reduction factor (register Domain, formula)
 - Registry: [EQ-MCMC-RHAT-002](../equation-registry.md#eq-mcmc-rhat-002--rank-normalized-and-folded-split-r-hat)
 
 ### EQ-MCMC-ESS-001 — Effective sample size by Geyer's initial monotone sequence
@@ -1354,6 +1463,9 @@ ESS positive for strongly antithetic chains.
   - [REF-VEHTARI-ETAL-2021](../references.md#ref-vehtari-etal-2021): Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian Bürkner. "Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion)." *Bayesian Analysis* 16(2), 667-718, 2021. DOI: [10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
   - [REF-BURKNER-ETAL-POSTERIOR](../references.md#ref-burkner-etal-posterior): Paul-Christian Bürkner, Jonah Gabry, Matthew Kay, and Aki Vehtari. *posterior: Tools for Working with Posterior Distributions*. R package (version 1.7.1 consulted), stan-dev. The internal function `.ess` in `R/convergence.R` implements Geyer's initial positive and monotone sequences with the improved estimate `tau = -1 + 2 sum_{t < T} rho_t + rho_T` and the bound `tau >= 1 / log10(M n)`. [https://github.com/stan-dev/posterior](https://github.com/stan-dev/posterior).
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Used by:
+  - [EQ-MCMC-ESS-002](stats.inference.md#eq-mcmc-ess-002--split-bulk-and-tail-effective-sample-size) Split, bulk, and tail effective sample size (register formula; code `stats.inference.mcmc.core.quantile_effective_sample_size` via `stats.inference.mcmc.core._ess`)
+  - [EQ-MCMC-MCSE-001](stats.inference.md#eq-mcmc-mcse-001--monte-carlo-standard-error-of-a-posterior-mean) Monte Carlo standard error of a posterior mean (register Domain)
 - Registry: [EQ-MCMC-ESS-001](../equation-registry.md#eq-mcmc-ess-001--effective-sample-size-by-geyers-initial-monotone-sequence)
 
 ### EQ-MCMC-MCSE-001 — Monte Carlo standard error of a posterior mean
@@ -1367,6 +1479,10 @@ ESS positive for strongly antithetic chains.
 - Source: [REF-GEYER-1992] and [REF-VEHTARI-ETAL-2021].
   - [REF-GEYER-1992](../references.md#ref-geyer-1992): Charles J. Geyer. "Practical Markov Chain Monte Carlo." *Statistical Science* 7(4), 473-483, 1992. DOI: [10.1214/ss/1177011137](https://doi.org/10.1214/ss/1177011137).
   - [REF-VEHTARI-ETAL-2021](../references.md#ref-vehtari-etal-2021): Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian Bürkner. "Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion)." *Bayesian Analysis* 16(2), 667-718, 2021. DOI: [10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
+- Builds on:
+  - [EQ-MCMC-ESS-001](stats.inference.md#eq-mcmc-ess-001--effective-sample-size-by-geyers-initial-monotone-sequence) Effective sample size by Geyer's initial monotone sequence (register Domain)
+- Used by:
+  - [EQ-MC-STEIN-002](uq.monte_carlo.md#eq-mc-stein-002--least-squares-zero-variance-estimator-and-variance-reduction-factor) Least-squares zero-variance estimator and variance-reduction factor (register Meaning)
 - Registry: [EQ-MCMC-MCSE-001](../equation-registry.md#eq-mcmc-mcse-001--monte-carlo-standard-error-of-a-posterior-mean)
 
 ### EQ-LAPLACE-001 — Laplace approximation
@@ -1384,6 +1500,12 @@ ESS positive for strongly antithetic chains.
   - [REF-TIERNEY-KADANE-1986](../references.md#ref-tierney-kadane-1986): Luke Tierney and Joseph B. Kadane. "Accurate Approximations for Posterior Moments and Marginal Densities." *Journal of the American Statistical Association* 81(393), 82-86, 1986. DOI: [10.1080/01621459.1986.10478240](https://doi.org/10.1080/01621459.1986.10478240).
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
 - Also names: [`inverse`](inverse.md)
+- Builds on:
+  - [EQ-AD-DUAL-001](numerics.md#eq-ad-dual-001--forward-mode-dual-number-chain-rule) Forward-mode dual-number chain rule (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.autodiff.forward.value_and_gradient`)
+  - [EQ-AD-HESSIAN-001](numerics.md#eq-ad-hessian-001--forward-over-forward-hessian) Forward-over-forward Hessian (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.negative_tape`; uncertain)
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-OPT-FD-002](numerics.optimize.md#eq-opt-fd-002--central-difference-hessian) Central difference Hessian (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
 - Registry: [EQ-LAPLACE-001](../equation-registry.md#eq-laplace-001--laplace-approximation)
 
 ### EQ-MCMC-ESS-002 — Split, bulk, and tail effective sample size
@@ -1404,6 +1526,10 @@ Quantile ESS at level `p`: [EQ-MCMC-ESS-001] on the split indicator chains
 - Source: [REF-VEHTARI-ETAL-2021] and [REF-BURKNER-ETAL-POSTERIOR].
   - [REF-VEHTARI-ETAL-2021](../references.md#ref-vehtari-etal-2021): Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian Bürkner. "Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion)." *Bayesian Analysis* 16(2), 667-718, 2021. DOI: [10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
   - [REF-BURKNER-ETAL-POSTERIOR](../references.md#ref-burkner-etal-posterior): Paul-Christian Bürkner, Jonah Gabry, Matthew Kay, and Aki Vehtari. *posterior: Tools for Working with Posterior Distributions*. R package (version 1.7.1 consulted), stan-dev. The internal function `.ess` in `R/convergence.R` implements Geyer's initial positive and monotone sequences with the improved estimate `tau = -1 + 2 sum_{t < T} rho_t + rho_T` and the bound `tau >= 1 / log10(M n)`. [https://github.com/stan-dev/posterior](https://github.com/stan-dev/posterior).
+- Builds on:
+  - [EQ-MCMC-ESS-001](stats.inference.md#eq-mcmc-ess-001--effective-sample-size-by-geyers-initial-monotone-sequence) Effective sample size by Geyer's initial monotone sequence (register formula; code `stats.inference.mcmc.core.quantile_effective_sample_size` via `stats.inference.mcmc.core._ess`)
+- Used by:
+  - [EQ-MCMC-MCSE-002](stats.inference.md#eq-mcmc-mcse-002--monte-carlo-standard-error-of-a-quantile) Monte Carlo standard error of a quantile (register formula)
 - Registry: [EQ-MCMC-ESS-002](../equation-registry.md#eq-mcmc-ess-002--split-bulk-and-tail-effective-sample-size)
 
 ### EQ-MCMC-MCSE-002 — Monte Carlo standard error of a quantile
@@ -1421,6 +1547,8 @@ sorted draws `x_(1) <= ... <= x_(S)`.
   [REF-BURKNER-ETAL-POSTERIOR].
   - [REF-VEHTARI-ETAL-2021](../references.md#ref-vehtari-etal-2021): Aki Vehtari, Andrew Gelman, Daniel Simpson, Bob Carpenter, and Paul-Christian Bürkner. "Rank-Normalization, Folding, and Localization: An Improved R-hat for Assessing Convergence of MCMC (with Discussion)." *Bayesian Analysis* 16(2), 667-718, 2021. DOI: [10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
   - [REF-BURKNER-ETAL-POSTERIOR](../references.md#ref-burkner-etal-posterior): Paul-Christian Bürkner, Jonah Gabry, Matthew Kay, and Aki Vehtari. *posterior: Tools for Working with Posterior Distributions*. R package (version 1.7.1 consulted), stan-dev. The internal function `.ess` in `R/convergence.R` implements Geyer's initial positive and monotone sequences with the improved estimate `tau = -1 + 2 sum_{t < T} rho_t + rho_T` and the bound `tau >= 1 / log10(M n)`. [https://github.com/stan-dev/posterior](https://github.com/stan-dev/posterior).
+- Builds on:
+  - [EQ-MCMC-ESS-002](stats.inference.md#eq-mcmc-ess-002--split-bulk-and-tail-effective-sample-size) Split, bulk, and tail effective sample size (register formula)
 - Registry: [EQ-MCMC-MCSE-002](../equation-registry.md#eq-mcmc-mcse-002--monte-carlo-standard-error-of-a-quantile)
 
 ## `uncertis.stats.inference.mcmc.delayed_acceptance`
@@ -1434,6 +1562,9 @@ sorted draws `x_(1) <= ... <= x_(S)`.
 - Code: `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis`.
 - Source: [REF-CHRISTEN-FOX-2005].
   - [REF-CHRISTEN-FOX-2005](../references.md#ref-christen-fox-2005): J. Andrés Christen and Colin Fox. "Markov Chain Monte Carlo Using an Approximation." *Journal of Computational and Graphical Statistics* 14(4), 795-810, 2005. Cited for two-stage delayed-acceptance Metropolis-Hastings with a cheap approximate target. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/106186005X76983](https://doi.org/10.1198/106186005X76983).
+- Used by:
+  - [EQ-INF-DA-002](stats.inference.md#eq-inf-da-002--delayed-acceptance-stage-2-exact-correction) Delayed acceptance, stage 2 (exact correction) (code `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis` via `stats.inference.mcmc.delayed_acceptance._positive_steps`)
+  - [EQ-INF-DA-003](stats.inference.md#eq-inf-da-003--delayed-acceptance-with-a-pcn-proposal) Delayed acceptance with a pCN proposal (code `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis` via `stats.inference.mcmc.delayed_acceptance._positive_steps`)
 - Registry: [EQ-INF-DA-001](../equation-registry.md#eq-inf-da-001--delayed-acceptance-stage-1-surrogate-screen)
 
 ### EQ-INF-DA-002 — Delayed acceptance, stage 2 (exact correction)
@@ -1445,6 +1576,8 @@ sorted draws `x_(1) <= ... <= x_(S)`.
 - Code: `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis`.
 - Source: [REF-CHRISTEN-FOX-2005].
   - [REF-CHRISTEN-FOX-2005](../references.md#ref-christen-fox-2005): J. Andrés Christen and Colin Fox. "Markov Chain Monte Carlo Using an Approximation." *Journal of Computational and Graphical Statistics* 14(4), 795-810, 2005. Cited for two-stage delayed-acceptance Metropolis-Hastings with a cheap approximate target. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/106186005X76983](https://doi.org/10.1198/106186005X76983).
+- Builds on:
+  - [EQ-INF-DA-001](stats.inference.md#eq-inf-da-001--delayed-acceptance-stage-1-surrogate-screen) Delayed acceptance, stage 1 (surrogate screen) (code `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis` via `stats.inference.mcmc.delayed_acceptance._positive_steps`)
 - Registry: [EQ-INF-DA-002](../equation-registry.md#eq-inf-da-002--delayed-acceptance-stage-2-exact-correction)
 
 ### EQ-INF-DA-003 — Delayed acceptance with a pCN proposal
@@ -1457,6 +1590,8 @@ sorted draws `x_(1) <= ... <= x_(S)`.
 - Source: [REF-COTTER-ROBERTS-STUART-WHITE-2013], [REF-CHRISTEN-FOX-2005].
   - [REF-COTTER-ROBERTS-STUART-WHITE-2013](../references.md#ref-cotter-roberts-stuart-white-2013): Simon L. Cotter, Gareth O. Roberts, Andrew M. Stuart, and David White. "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster." *Statistical Science* 28(3), 424-446, 2013. The preconditioned Crank-Nicolson proposal. DOI: [10.1214/13-STS421](https://doi.org/10.1214/13-STS421).
   - [REF-CHRISTEN-FOX-2005](../references.md#ref-christen-fox-2005): J. Andrés Christen and Colin Fox. "Markov Chain Monte Carlo Using an Approximation." *Journal of Computational and Graphical Statistics* 14(4), 795-810, 2005. Cited for two-stage delayed-acceptance Metropolis-Hastings with a cheap approximate target. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/106186005X76983](https://doi.org/10.1198/106186005X76983).
+- Builds on:
+  - [EQ-INF-DA-001](stats.inference.md#eq-inf-da-001--delayed-acceptance-stage-1-surrogate-screen) Delayed acceptance, stage 1 (surrogate screen) (code `stats.inference.mcmc.delayed_acceptance.delayed_acceptance_metropolis` via `stats.inference.mcmc.delayed_acceptance._positive_steps`)
 - Registry: [EQ-INF-DA-003](../equation-registry.md#eq-inf-da-003--delayed-acceptance-with-a-pcn-proposal)
 
 ### EQ-INF-DA-004 — Detailed balance of the delayed-acceptance kernel
@@ -1468,6 +1603,8 @@ sorted draws `x_(1) <= ... <= x_(S)`.
 - Code: `stats.inference.mcmc.delayed_acceptance.DelayedAcceptanceResult`.
 - Source: [REF-CHRISTEN-FOX-2005].
   - [REF-CHRISTEN-FOX-2005](../references.md#ref-christen-fox-2005): J. Andrés Christen and Colin Fox. "Markov Chain Monte Carlo Using an Approximation." *Journal of Computational and Graphical Statistics* 14(4), 795-810, 2005. Cited for two-stage delayed-acceptance Metropolis-Hastings with a cheap approximate target. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/106186005X76983](https://doi.org/10.1198/106186005X76983).
+- Used by:
+  - [EQ-INV-LOCAL-005](inverse.md#eq-inv-local-005--delayed-acceptance-with-a-frozen-local-surrogate) Delayed acceptance with a frozen local surrogate (register Meaning)
 - Registry: [EQ-INF-DA-004](../equation-registry.md#eq-inf-da-004--detailed-balance-of-the-delayed-acceptance-kernel)
 
 ### EQ-INF-DA-005 — Effective sample size per exact evaluation
@@ -1549,6 +1686,8 @@ limit of long runs.
   the increment is that of [REF-DELMORAL-DOUCET-JASRA-2006].
   - [REF-SYED-ETAL-2022](../references.md#ref-syed-etal-2022): Saifuddin Syed, Alexandre Bouchard-Côté, George Deligiannidis, and Arnaud Doucet. "Non-Reversible Parallel Tempering: A Scalable Highly Parallel MCMC Scheme." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 84(2), 321-350, 2022. Deterministic even-odd swaps, swap rejection rates, and round trips. DOI: [10.1111/rssb.12464](https://doi.org/10.1111/rssb.12464).
   - [REF-DELMORAL-DOUCET-JASRA-2006](../references.md#ref-delmoral-doucet-jasra-2006): Pierre Del Moral, Arnaud Doucet, and Ajay Jasra. "Sequential Monte Carlo Samplers." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 68(3), 411-436, 2006. Tempered sequences of targets, backward kernels, and the SMC estimate of normalizing constants. DOI: [10.1111/j.1467-9868.2006.00553.x](https://doi.org/10.1111/j.1467-9868.2006.00553.x).
+- Builds on:
+  - [EQ-SMC-TEMPER-001](stats.inference.md#eq-smc-temper-001--tempered-targets-and-incremental-weights) Tempered targets and incremental weights (register Meaning)
 - Registry: [EQ-INF-PT-002](../equation-registry.md#eq-inf-pt-002--stepping-stone-evidence-from-the-tempering-ladder)
 
 ## `uncertis.stats.inference.mcmc.hamiltonian`
@@ -1568,8 +1707,10 @@ limit of long runs.
 - Code: `stats.inference.hamiltonian_energy`, `stats.inference.mcmc.hamiltonian._Metric`,
   `stats.inference.mcmc.hamiltonian._joint`.
 - Source: [REF-NEAL-2011] and [REF-BETANCOURT-2017].
-  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011. DOI: [10.1201/b10905](https://doi.org/10.1201/b10905) (book). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
+  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011, pages 113-162. Chapter DOI and pages read from the Crossref record on 2026-12-20. DOI: [10.1201/b10905-6](https://doi.org/10.1201/b10905-6). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
   - [REF-BETANCOURT-2017](../references.md#ref-betancourt-2017): Michael Betancourt. "A Conceptual Introduction to Hamiltonian Monte Carlo." Preprint, 2017. [arXiv:1701.02434](https://arxiv.org/abs/1701.02434).
+- Used by:
+  - [EQ-HMC-ACCEPT-001](stats.inference.md#eq-hmc-accept-001--static-hmc-metropolis-correction) Static HMC Metropolis correction (code `stats.inference.mcmc.hamiltonian._hmc_transition` via `stats.inference.mcmc.hamiltonian._joint`)
 - Registry: [EQ-HMC-H-001](../equation-registry.md#eq-hmc-h-001--hamiltonian-with-a-gaussian-momentum)
 
 ### EQ-HMC-LEAPFROG-001 — Leapfrog (Stormer-Verlet) integrator
@@ -1585,8 +1726,10 @@ limit of long runs.
   `7.52e-4, 1.88e-4, 4.68e-5` for `eps = 0.1, 0.05, 0.025`).
 - Code: `stats.inference.leapfrog`, `stats.inference.mcmc.hamiltonian._leapfrog_step`.
 - Source: [REF-NEAL-2011] and [REF-BETANCOURT-2017].
-  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011. DOI: [10.1201/b10905](https://doi.org/10.1201/b10905) (book). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
+  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011, pages 113-162. Chapter DOI and pages read from the Crossref record on 2026-12-20. DOI: [10.1201/b10905-6](https://doi.org/10.1201/b10905-6). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
   - [REF-BETANCOURT-2017](../references.md#ref-betancourt-2017): Michael Betancourt. "A Conceptual Introduction to Hamiltonian Monte Carlo." Preprint, 2017. [arXiv:1701.02434](https://arxiv.org/abs/1701.02434).
+- Used by:
+  - [EQ-HMC-ACCEPT-001](stats.inference.md#eq-hmc-accept-001--static-hmc-metropolis-correction) Static HMC Metropolis correction (code `stats.inference.mcmc.hamiltonian._hmc_transition` via `stats.inference.mcmc.hamiltonian._leapfrog_step`)
 - Registry: [EQ-HMC-LEAPFROG-001](../equation-registry.md#eq-hmc-leapfrog-001--leapfrog-stormer-verlet-integrator)
 
 ### EQ-HMC-ACCEPT-001 — Static HMC Metropolis correction
@@ -1602,7 +1745,10 @@ probability `min(1, exp(H(x, p) - H(x*, p*)))`.
 - Code: `stats.inference.hamiltonian_monte_carlo`,
   `stats.inference.mcmc.hamiltonian._hmc_transition`.
 - Source: [REF-NEAL-2011].
-  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011. DOI: [10.1201/b10905](https://doi.org/10.1201/b10905) (book). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
+  - [REF-NEAL-2011](../references.md#ref-neal-2011): Radford M. Neal. "MCMC Using Hamiltonian Dynamics." In Steve Brooks, Andrew Gelman, Galin L. Jones, and Xiao-Li Meng (editors), *Handbook of Markov Chain Monte Carlo*. Chapman & Hall/CRC, 2011, pages 113-162. Chapter DOI and pages read from the Crossref record on 2026-12-20. DOI: [10.1201/b10905-6](https://doi.org/10.1201/b10905-6). Preprint: [arXiv:1206.1901](https://arxiv.org/abs/1206.1901).
+- Builds on:
+  - [EQ-HMC-H-001](stats.inference.md#eq-hmc-h-001--hamiltonian-with-a-gaussian-momentum) Hamiltonian with a Gaussian momentum (code `stats.inference.mcmc.hamiltonian._hmc_transition` via `stats.inference.mcmc.hamiltonian._joint`)
+  - [EQ-HMC-LEAPFROG-001](stats.inference.md#eq-hmc-leapfrog-001--leapfrog-stormer-verlet-integrator) Leapfrog (Stormer-Verlet) integrator (code `stats.inference.mcmc.hamiltonian._hmc_transition` via `stats.inference.mcmc.hamiltonian._leapfrog_step`)
 - Registry: [EQ-HMC-ACCEPT-001](../equation-registry.md#eq-hmc-accept-001--static-hmc-metropolis-correction)
 
 ### EQ-HMC-DA-001 — Dual-averaging step-size adaptation
@@ -1678,6 +1824,8 @@ doubling.
   `stats.inference.mcmc.hamiltonian._nuts_transition`.
 - Source: [REF-HOFFMAN-GELMAN-2014, Algorithms 3 and 6].
   - [REF-HOFFMAN-GELMAN-2014](../references.md#ref-hoffman-gelman-2014): Matthew D. Hoffman and Andrew Gelman. "The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo." *Journal of Machine Learning Research* 15(47), 1593-1623, 2014.
+- Builds on:
+  - [EQ-NUTS-UTURN-001](stats.inference.md#eq-nuts-uturn-001--no-u-turn-termination-criterion) No-U-turn termination criterion (code `stats.inference.mcmc.hamiltonian._nuts_transition` via `stats.inference.mcmc.hamiltonian._no_u_turn`)
 - Registry: [EQ-NUTS-SLICE-001](../equation-registry.md#eq-nuts-slice-001--nuts-slice-variable-and-progressive-sampling)
 
 ### EQ-NUTS-UTURN-001 — No-U-turn termination criterion
@@ -1694,6 +1842,9 @@ the whole trajectory or any balanced subtree.
 - Source: [REF-HOFFMAN-GELMAN-2014] and [REF-BETANCOURT-2017].
   - [REF-HOFFMAN-GELMAN-2014](../references.md#ref-hoffman-gelman-2014): Matthew D. Hoffman and Andrew Gelman. "The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo." *Journal of Machine Learning Research* 15(47), 1593-1623, 2014.
   - [REF-BETANCOURT-2017](../references.md#ref-betancourt-2017): Michael Betancourt. "A Conceptual Introduction to Hamiltonian Monte Carlo." Preprint, 2017. [arXiv:1701.02434](https://arxiv.org/abs/1701.02434).
+- Used by:
+  - [EQ-NUTS-MULTINOMIAL-001](stats.inference.md#eq-nuts-multinomial-001--multinomial-nuts-state-selection) Multinomial NUTS state selection (register Domain)
+  - [EQ-NUTS-SLICE-001](stats.inference.md#eq-nuts-slice-001--nuts-slice-variable-and-progressive-sampling) NUTS slice variable and progressive sampling (code `stats.inference.mcmc.hamiltonian._nuts_transition` via `stats.inference.mcmc.hamiltonian._no_u_turn`)
 - Registry: [EQ-NUTS-UTURN-001](../equation-registry.md#eq-nuts-uturn-001--no-u-turn-termination-criterion)
 
 ### EQ-NUTS-MULTINOMIAL-001 — Multinomial NUTS state selection
@@ -1711,6 +1862,8 @@ divergent when `H - H_0 > Delta_max`.
 - Source: [REF-BETANCOURT-2017, Appendix A.3] and [REF-HOFFMAN-GELMAN-2014].
   - [REF-BETANCOURT-2017](../references.md#ref-betancourt-2017): Michael Betancourt. "A Conceptual Introduction to Hamiltonian Monte Carlo." Preprint, 2017. [arXiv:1701.02434](https://arxiv.org/abs/1701.02434).
   - [REF-HOFFMAN-GELMAN-2014](../references.md#ref-hoffman-gelman-2014): Matthew D. Hoffman and Andrew Gelman. "The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo." *Journal of Machine Learning Research* 15(47), 1593-1623, 2014.
+- Builds on:
+  - [EQ-NUTS-UTURN-001](stats.inference.md#eq-nuts-uturn-001--no-u-turn-termination-criterion) No-U-turn termination criterion (register Domain)
 - Registry: [EQ-NUTS-MULTINOMIAL-001](../equation-registry.md#eq-nuts-multinomial-001--multinomial-nuts-state-selection)
 
 ## `uncertis.stats.inference.mcmc.hierarchical`
@@ -1843,6 +1996,8 @@ For draws `f_(nmk)` (draw `n`, chain `m`, superchain `k`), chain means
 - Code: `stats.inference.nested_rhat`, `stats.inference.NestedRhat`.
 - Source: [REF-MARGOSSIAN-ETAL-2024, Eqs. 6-8].
   - [REF-MARGOSSIAN-ETAL-2024](../references.md#ref-margossian-etal-2024): Charles C. Margossian, Matthew D. Hoffman, Pavel Sountsov, Lionel Riou-Durand, Aki Vehtari, and Andrew Gelman. "Nested R-hat: Assessing the Convergence of Markov Chain Monte Carlo When Running Many Short Chains." *Bayesian Analysis*, 2024. arXiv:2110.13017. Superchains of chains with a common initialization; `nR-hat = sqrt(1 + B / W)` with the between-superchain variance `B` and the within-superchain variance `W` (between-chain plus within-chain variance inside a superchain).
+- Builds on:
+  - [EQ-MCMC-RHAT-001](stats.inference.md#eq-mcmc-rhat-001--split-potential-scale-reduction-factor) Split potential scale reduction factor (register Meaning)
 - Registry: [EQ-INF-NRHAT-001](../equation-registry.md#eq-inf-nrhat-001--nested-r-hat)
 
 ## `uncertis.stats.inference.mcmc.pcn`
@@ -1869,6 +2024,8 @@ For the target `pi(u) proportional to L(u) N(u; 0, I)` with
   - [REF-COTTER-ROBERTS-STUART-WHITE-2013](../references.md#ref-cotter-roberts-stuart-white-2013): Simon L. Cotter, Gareth O. Roberts, Andrew M. Stuart, and David White. "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster." *Statistical Science* 28(3), 424-446, 2013. The preconditioned Crank-Nicolson proposal. DOI: [10.1214/13-STS421](https://doi.org/10.1214/13-STS421).
   - [REF-HAIRER-STUART-VOLLMER-2014](../references.md#ref-hairer-stuart-vollmer-2014): Martin Hairer, Andrew M. Stuart, and Sebastian J. Vollmer. "Spectral Gaps for a Metropolis-Hastings Algorithm in Infinite Dimensions." *The Annals of Applied Probability* 24(6), 2455-2490, 2014. Dimension-independent spectral gap of the preconditioned Crank-Nicolson sampler. DOI: [10.1214/13-AAP982](https://doi.org/10.1214/13-AAP982).
 - Also names: [`inverse`](inverse.md)
+- Builds on:
+  - [EQ-SMC-TEMPER-002](stats.inference.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection) Adaptive temperature by effective-sample-size bisection (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
 - Registry: [EQ-MCMC-PCN-001](../equation-registry.md#eq-mcmc-pcn-001--preconditioned-crank-nicolson-proposal-and-acceptance)
 
 ### EQ-MCMC-PCN-002 — Warm-up adaptation of the pCN step on its log-odds
@@ -1894,6 +2051,9 @@ warm-up. Between SMC stages the pCN mutation uses
   between-stage gain 4 are implementation choices of this library.
   - [REF-ANDRIEU-THOMS-2008](../references.md#ref-andrieu-thoms-2008): Christophe Andrieu and Johannes Thoms. "A Tutorial on Adaptive MCMC." *Statistics and Computing* 18(4), 343-373, 2008. Stochastic-approximation (Robbins-Monro) adaptation of proposal parameters towards a target acceptance rate. DOI: [10.1007/s11222-008-9110-y](https://doi.org/10.1007/s11222-008-9110-y).
   - [REF-COTTER-ROBERTS-STUART-WHITE-2013](../references.md#ref-cotter-roberts-stuart-white-2013): Simon L. Cotter, Gareth O. Roberts, Andrew M. Stuart, and David White. "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster." *Statistical Science* 28(3), 424-446, 2013. The preconditioned Crank-Nicolson proposal. DOI: [10.1214/13-STS421](https://doi.org/10.1214/13-STS421).
+- Used by:
+  - [EQ-MEAS-PLAN-080](measurement.design.md#eq-meas-plan-080--informative-dropout-the-selection-model-and-the-exact-probabilities-of-observing-a-visit) Informative dropout: the selection model and the exact probabilities of observing a visit (code `measurement.design.power.mixed_informative_dropout.InformativeDropout.probability` via `core._scalar.logistic`)
+  - [EQ-MEAS-PLAN-100](measurement.design.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary) Marginal mean and variance of a binary or count cluster summary (code `measurement.design.power.mixed_cluster_response._inverse_link` via `core._scalar.logistic`)
 - Registry: [EQ-MCMC-PCN-002](../equation-registry.md#eq-mcmc-pcn-002--warm-up-adaptation-of-the-pcn-step-on-its-log-odds)
 
 ## `uncertis.stats.inference.mcmc.predictive_checks`
@@ -1917,6 +2077,8 @@ indicator chains (or `S` for independent draws).
   - [REF-RUBIN-1984](../references.md#ref-rubin-1984): Donald B. Rubin. "Bayesianly Justifiable and Relevant Frequency Calculations for the Applied Statistician." *The Annals of Statistics* 12(4), 1151-1172, 1984. DOI: [10.1214/aos/1176346785](https://doi.org/10.1214/aos/1176346785).
   - [REF-GELMAN-MENG-STERN-1996](../references.md#ref-gelman-meng-stern-1996): Andrew Gelman, Xiao-Li Meng, and Hal Stern. "Posterior Predictive Assessment of Model Fitness via Realized Discrepancies." *Statistica Sinica* 6(4), 733-807 (with discussion), 1996.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Used by:
+  - [EQ-PPL-PREDICTIVE-001](stats.inference.md#eq-ppl-predictive-001--prior-and-posterior-predictive-simulation) Prior and posterior predictive simulation (register Meaning)
 - Registry: [EQ-PPC-001](../equation-registry.md#eq-ppc-001--simulation-based-posterior-predictive-p-value)
 
 ### EQ-PPC-002 — Probability integral transform from replicates
@@ -1931,7 +2093,7 @@ indicator chains (or `S` for independent draws).
   uniformity is descriptive only.
 - Code: `stats.inference.pit_values`, `stats.inference.pit_uniformity`.
 - Source: [REF-DAWID-1984], [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
-  - [REF-DAWID-1984](../references.md#ref-dawid-1984): A. P. Dawid. "Present Position and Potential Developments: Some Personal Views. Statistical Theory: The Prequential Approach." *Journal of the Royal Statistical Society: Series A* 147(2), 278-292 (with discussion), 1984. JSTOR 2981683.
+  - [REF-DAWID-1984](../references.md#ref-dawid-1984): A. P. Dawid. "Present Position and Potential Developments: Some Personal Views. Statistical Theory: The Prequential Approach." *Journal of the Royal Statistical Society: Series A* 147(2), 278-292 (with discussion), 1984. JSTOR 2981683. DOI: [10.2307/2981683](https://doi.org/10.2307/2981683).
   - [REF-GNEITING-BALABDAOUI-RAFTERY-2007](../references.md#ref-gneiting-balabdaoui-raftery-2007): Tilmann Gneiting, Fadoua Balabdaoui, and Adrian E. Raftery. "Probabilistic Forecasts, Calibration and Sharpness." *Journal of the Royal Statistical Society: Series B* 69(2), 243-268, 2007. DOI: [10.1111/j.1467-9868.2007.00587.x](https://doi.org/10.1111/j.1467-9868.2007.00587.x).
 - Registry: [EQ-PPC-002](../equation-registry.md#eq-ppc-002--probability-integral-transform-from-replicates)
 
@@ -1954,7 +2116,7 @@ failure.
   without a tuned proposal scale.
 - Code: `stats.inference.slice_sampler`.
 - Source: [REF-NEAL-2003, Figures 3 and 5].
-  - [REF-NEAL-2003](../references.md#ref-neal-2003): Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3), 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3) and shrinkage (Figure 5) procedures.
+  - [REF-NEAL-2003](../references.md#ref-neal-2003): Radford M. Neal. "Slice Sampling." *The Annals of Statistics* 31(3), 705-767, 2003. Univariate slice sampling with the stepping-out (Figure 3) and shrinkage (Figure 5) procedures. DOI: [10.1214/aos/1056562461](https://doi.org/10.1214/aos/1056562461).
 - Registry: [EQ-INF-SLICE-001](../equation-registry.md#eq-inf-slice-001--univariate-slice-sampling-with-stepping-out-and-shrinkage)
 
 ### EQ-INF-SLICE-002 — Elliptical slice sampling
@@ -2001,6 +2163,11 @@ particle is moved by a Markov kernel that leaves `pi_t` invariant.
   - [REF-DELMORAL-DOUCET-JASRA-2006](../references.md#ref-delmoral-doucet-jasra-2006): Pierre Del Moral, Arnaud Doucet, and Ajay Jasra. "Sequential Monte Carlo Samplers." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 68(3), 411-436, 2006. Tempered sequences of targets, backward kernels, and the SMC estimate of normalizing constants. DOI: [10.1111/j.1467-9868.2006.00553.x](https://doi.org/10.1111/j.1467-9868.2006.00553.x).
   - [REF-CHOPIN-2002](../references.md#ref-chopin-2002): N. Chopin. "A Sequential Particle Filter Method for Static Models." *Biometrika* 89(3), 539-552, 2002. Reweighting, resampling, and MCMC moves for a fixed posterior updated by batches of data. DOI: [10.1093/biomet/89.3.539](https://doi.org/10.1093/biomet/89.3.539).
 - Also names: [`inverse`](inverse.md)
+- Builds on:
+  - [EQ-SMC-TEMPER-002](stats.inference.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection) Adaptive temperature by effective-sample-size bisection (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
+- Used by:
+  - [EQ-INF-PT-002](stats.inference.md#eq-inf-pt-002--stepping-stone-evidence-from-the-tempering-ladder) Stepping-stone evidence from the tempering ladder (register Meaning)
+  - [EQ-SMC-EVID-001](stats.inference.md#eq-smc-evid-001--smc-estimate-of-the-evidence) SMC estimate of the evidence (register Domain)
 - Registry: [EQ-SMC-TEMPER-001](../equation-registry.md#eq-smc-temper-001--tempered-targets-and-incremental-weights)
 
 ### EQ-SMC-TEMPER-002 — Adaptive temperature by effective-sample-size bisection
@@ -2021,6 +2188,13 @@ number of particles with finite `l_i`.
 - Source: [REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011] (adaptive
   tempering by ESS); [EQ-FILT-PF-002] for the ESS.
   - [REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011](../references.md#ref-jasra-stephens-doucet-tsagaris-2011): Ajay Jasra, David A. Stephens, Arnaud Doucet, and Theodoros Tsagaris. "Inference for Lévy-Driven Stochastic Volatility Models via Adaptive Sequential Monte Carlo." *Scandinavian Journal of Statistics* 38(1), 1-22, 2011. Adaptive choice of the next tempering exponent from the effective sample size. DOI: [10.1111/j.1467-9469.2010.00723.x](https://doi.org/10.1111/j.1467-9469.2010.00723.x).
+- Builds on:
+  - [EQ-FILT-PF-002](inverse.filtering.md#eq-filt-pf-002--effective-sample-size) Effective sample size (register Source)
+- Used by:
+  - [EQ-MCMC-PCN-001](stats.inference.md#eq-mcmc-pcn-001--preconditioned-crank-nicolson-proposal-and-acceptance) Preconditioned Crank-Nicolson proposal and acceptance (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
+  - [EQ-SMC-EVID-001](stats.inference.md#eq-smc-evid-001--smc-estimate-of-the-evidence) SMC estimate of the evidence (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
+  - [EQ-SMC-EVID-002](stats.inference.md#eq-smc-evid-002--lee-whiteley-relative-variance-of-the-evidence-estimate) Lee-Whiteley relative variance of the evidence estimate (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
+  - [EQ-SMC-TEMPER-001](stats.inference.md#eq-smc-temper-001--tempered-targets-and-incremental-weights) Tempered targets and incremental weights (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
 - Registry: [EQ-SMC-TEMPER-002](../equation-registry.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection)
 
 ### EQ-SMC-EVID-001 — SMC estimate of the evidence
@@ -2041,6 +2215,9 @@ number of particles with finite `l_i`.
   - [REF-DELMORAL-DOUCET-JASRA-2006](../references.md#ref-delmoral-doucet-jasra-2006): Pierre Del Moral, Arnaud Doucet, and Ajay Jasra. "Sequential Monte Carlo Samplers." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 68(3), 411-436, 2006. Tempered sequences of targets, backward kernels, and the SMC estimate of normalizing constants. DOI: [10.1111/j.1467-9868.2006.00553.x](https://doi.org/10.1111/j.1467-9868.2006.00553.x).
   - [REF-LEE-WHITELEY-2018](../references.md#ref-lee-whiteley-2018): Anthony Lee and Nick Whiteley. "Variance Estimation in the Particle Filter." *Biometrika* 105(3), 609-625, 2018. Unbiased and consistent variance estimators from the genealogy (Eve indices) of one particle run. DOI: [10.1093/biomet/asy028](https://doi.org/10.1093/biomet/asy028).
 - Also names: [`inverse`](inverse.md)
+- Builds on:
+  - [EQ-SMC-TEMPER-001](stats.inference.md#eq-smc-temper-001--tempered-targets-and-incremental-weights) Tempered targets and incremental weights (register Domain)
+  - [EQ-SMC-TEMPER-002](stats.inference.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection) Adaptive temperature by effective-sample-size bisection (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
 - Registry: [EQ-SMC-EVID-001](../equation-registry.md#eq-smc-evid-001--smc-estimate-of-the-evidence)
 
 ### EQ-SMC-EVID-002 — Lee-Whiteley relative variance of the evidence estimate
@@ -2064,6 +2241,8 @@ particles with `E_i = e`; the reported standard error of `log Z_hat` is
 - Source: [REF-LEE-WHITELEY-2018, equation (4) and Theorem 1] with
   `phi = G_{T-1}`, the last incremental weight.
   - [REF-LEE-WHITELEY-2018](../references.md#ref-lee-whiteley-2018): Anthony Lee and Nick Whiteley. "Variance Estimation in the Particle Filter." *Biometrika* 105(3), 609-625, 2018. Unbiased and consistent variance estimators from the genealogy (Eve indices) of one particle run. DOI: [10.1093/biomet/asy028](https://doi.org/10.1093/biomet/asy028).
+- Builds on:
+  - [EQ-SMC-TEMPER-002](stats.inference.md#eq-smc-temper-002--adaptive-temperature-by-effective-sample-size-bisection) Adaptive temperature by effective-sample-size bisection (code `stats.inference.mcmc.smc.sequential_monte_carlo` via `stats.inference.mcmc.smc._next_temperature`)
 - Registry: [EQ-SMC-EVID-002](../equation-registry.md#eq-smc-evid-002--lee-whiteley-relative-variance-of-the-evidence-estimate)
 
 ## `uncertis.stats.inference.mcmc.transitional`
@@ -2084,6 +2263,9 @@ the plausibility weight of a sample `x_i ~ pi_j` for the step to `q_{j+1}` is
 - Code: `stats.inference.mcmc.transitional.transitional_mcmc`.
 - Source: [REF-CHING-CHEN-2007].
   - [REF-CHING-CHEN-2007](../references.md#ref-ching-chen-2007): Jianye Ching and Yi-Chu Chen. "Transitional Markov Chain Monte Carlo Method for Bayesian Model Updating, Model Class Selection, and Model Averaging." *Journal of Engineering Mechanics* 133(7), 816-832, 2007. Cited for the transitional densities, the plausibility-weight rule for the exponents, the evidence estimator as the product of mean weights, and the resampling into Metropolis chains. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2007)133:7(816)](https://doi.org/10.1061/(ASCE)0733-9399(2007)133:7(816)).
+- Used by:
+  - [EQ-INF-TMCMC-003](stats.inference.md#eq-inf-tmcmc-003--evidence-as-the-product-of-mean-plausibility-weights) Evidence as the product of mean plausibility weights (register Domain)
+  - [EQ-INF-TMCMC-004](stats.inference.md#eq-inf-tmcmc-004--metropolis-moves-with-scaled-weighted-covariance) Metropolis moves with scaled weighted covariance (code `stats.inference.mcmc.transitional.transitional_mcmc` via `stats.inference.mcmc.transitional._mean_or_nan`)
 - Registry: [EQ-INF-TMCMC-001](../equation-registry.md#eq-inf-tmcmc-001--transitional-densities-and-plausibility-weights)
 
 ### EQ-INF-TMCMC-002 — Exponent by bisection on the coefficient of variation
@@ -2105,6 +2287,8 @@ the plausibility weight of a sample `x_i ~ pi_j` for the step to `q_{j+1}` is
   [REF-BETZ-PAPAIOANNOU-STRAUB-2016] (analysis of the rule).
   - [REF-CHING-CHEN-2007](../references.md#ref-ching-chen-2007): Jianye Ching and Yi-Chu Chen. "Transitional Markov Chain Monte Carlo Method for Bayesian Model Updating, Model Class Selection, and Model Averaging." *Journal of Engineering Mechanics* 133(7), 816-832, 2007. Cited for the transitional densities, the plausibility-weight rule for the exponents, the evidence estimator as the product of mean weights, and the resampling into Metropolis chains. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2007)133:7(816)](https://doi.org/10.1061/(ASCE)0733-9399(2007)133:7(816)).
   - [REF-BETZ-PAPAIOANNOU-STRAUB-2016](../references.md#ref-betz-papaioannou-straub-2016): Wolfgang Betz, Iason Papaioannou, and Daniel Straub. "Transitional Markov Chain Monte Carlo: Observations and Improvements." *Journal of Engineering Mechanics* 142(5), 04016016, 2016. Cited for the analysis of the coefficient-of-variation rule of TMCMC and for tuning the proposal scaling and the chain construction. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)EM.1943-7889.0001066](https://doi.org/10.1061/(ASCE)EM.1943-7889.0001066).
+- Used by:
+  - [EQ-INF-TMCMC-004](stats.inference.md#eq-inf-tmcmc-004--metropolis-moves-with-scaled-weighted-covariance) Metropolis moves with scaled weighted covariance (code `stats.inference.mcmc.transitional.transitional_mcmc` via `stats.inference.mcmc.transitional._coefficient_of_variation`)
 - Registry: [EQ-INF-TMCMC-002](../equation-registry.md#eq-inf-tmcmc-002--exponent-by-bisection-on-the-coefficient-of-variation)
 
 ### EQ-INF-TMCMC-003 — Evidence as the product of mean plausibility weights
@@ -2124,6 +2308,10 @@ an estimate of `log Z = log integral p(x) L(x) dx`.
 - Code: `stats.inference.mcmc.transitional.TMCMCResult`.
 - Source: [REF-CHING-CHEN-2007].
   - [REF-CHING-CHEN-2007](../references.md#ref-ching-chen-2007): Jianye Ching and Yi-Chu Chen. "Transitional Markov Chain Monte Carlo Method for Bayesian Model Updating, Model Class Selection, and Model Averaging." *Journal of Engineering Mechanics* 133(7), 816-832, 2007. Cited for the transitional densities, the plausibility-weight rule for the exponents, the evidence estimator as the product of mean weights, and the resampling into Metropolis chains. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2007)133:7(816)](https://doi.org/10.1061/(ASCE)0733-9399(2007)133:7(816)).
+- Builds on:
+  - [EQ-INF-TMCMC-001](stats.inference.md#eq-inf-tmcmc-001--transitional-densities-and-plausibility-weights) Transitional densities and plausibility weights (register Domain)
+- Used by:
+  - [EQ-INF-TMCMC-006](stats.inference.md#eq-inf-tmcmc-006--log-evidence-as-data-fit-minus-information-gain) Log evidence as data fit minus information gain (register Meaning)
 - Registry: [EQ-INF-TMCMC-003](../equation-registry.md#eq-inf-tmcmc-003--evidence-as-the-product-of-mean-plausibility-weights)
 
 ### EQ-INF-TMCMC-004 — Metropolis moves with scaled weighted covariance
@@ -2146,6 +2334,9 @@ of the stage, `a*` the target and `g` the gain.
 - Source: [REF-CHING-CHEN-2007]; [REF-BETZ-PAPAIOANNOU-STRAUB-2016].
   - [REF-CHING-CHEN-2007](../references.md#ref-ching-chen-2007): Jianye Ching and Yi-Chu Chen. "Transitional Markov Chain Monte Carlo Method for Bayesian Model Updating, Model Class Selection, and Model Averaging." *Journal of Engineering Mechanics* 133(7), 816-832, 2007. Cited for the transitional densities, the plausibility-weight rule for the exponents, the evidence estimator as the product of mean weights, and the resampling into Metropolis chains. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2007)133:7(816)](https://doi.org/10.1061/(ASCE)0733-9399(2007)133:7(816)).
   - [REF-BETZ-PAPAIOANNOU-STRAUB-2016](../references.md#ref-betz-papaioannou-straub-2016): Wolfgang Betz, Iason Papaioannou, and Daniel Straub. "Transitional Markov Chain Monte Carlo: Observations and Improvements." *Journal of Engineering Mechanics* 142(5), 04016016, 2016. Cited for the analysis of the coefficient-of-variation rule of TMCMC and for tuning the proposal scaling and the chain construction. Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)EM.1943-7889.0001066](https://doi.org/10.1061/(ASCE)EM.1943-7889.0001066).
+- Builds on:
+  - [EQ-INF-TMCMC-001](stats.inference.md#eq-inf-tmcmc-001--transitional-densities-and-plausibility-weights) Transitional densities and plausibility weights (code `stats.inference.mcmc.transitional.transitional_mcmc` via `stats.inference.mcmc.transitional._mean_or_nan`)
+  - [EQ-INF-TMCMC-002](stats.inference.md#eq-inf-tmcmc-002--exponent-by-bisection-on-the-coefficient-of-variation) Exponent by bisection on the coefficient of variation (code `stats.inference.mcmc.transitional.transitional_mcmc` via `stats.inference.mcmc.transitional._coefficient_of_variation`)
 - Registry: [EQ-INF-TMCMC-004](../equation-registry.md#eq-inf-tmcmc-004--metropolis-moves-with-scaled-weighted-covariance)
 
 ### EQ-INF-TMCMC-005 — Posterior model probabilities and Bayes factors
@@ -2163,7 +2354,11 @@ of the stage, `a*` the target and `g` the gain.
 - Code: `stats.inference.mcmc.transitional.model_class_selection`.
 - Source: [REF-BECK-YUEN-2004]; [REF-KASS-RAFTERY-1995].
   - [REF-BECK-YUEN-2004](../references.md#ref-beck-yuen-2004): James L. Beck and Ka-Veng Yuen. "Model Selection Using Response Measurements: Bayesian Probabilistic Approach." *Journal of Engineering Mechanics* 130(2), 192-203, 2004. Cited for Bayesian model class selection by posterior model probabilities and for the split of the log evidence into the posterior mean data fit minus the relative entropy of the posterior from the prior (the Ockham factor). Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2004)130:2(192)](https://doi.org/10.1061/(ASCE)0733-9399(2004)130:2(192)).
-  - [REF-KASS-RAFTERY-1995](../references.md#ref-kass-raftery-1995): Robert E. Kass and Adrian E. Raftery. "Bayes Factors." *Journal of the American Statistical Association* 90(430), 773-795, 1995.
+  - [REF-KASS-RAFTERY-1995](../references.md#ref-kass-raftery-1995): Robert E. Kass and Adrian E. Raftery. "Bayes Factors." *Journal of the American Statistical Association* 90(430), 773-795, 1995. DOI: [10.1080/01621459.1995.10476572](https://doi.org/10.1080/01621459.1995.10476572).
+- Builds on:
+  - [EQ-INF-TMCMC-006](stats.inference.md#eq-inf-tmcmc-006--log-evidence-as-data-fit-minus-information-gain) Log evidence as data fit minus information gain (register Meaning)
+- Used by:
+  - [EQ-INF-TMCMC-007](stats.inference.md#eq-inf-tmcmc-007--model-averaged-posterior-predictive) Model-averaged posterior predictive (register Domain)
 - Registry: [EQ-INF-TMCMC-005](../equation-registry.md#eq-inf-tmcmc-005--posterior-model-probabilities-and-bayes-factors)
 
 ### EQ-INF-TMCMC-006 — Log evidence as data fit minus information gain
@@ -2183,6 +2378,10 @@ of the stage, `a*` the target and `g` the gain.
 - Code: `stats.inference.mcmc.transitional.decompose_log_evidence`.
 - Source: [REF-BECK-YUEN-2004].
   - [REF-BECK-YUEN-2004](../references.md#ref-beck-yuen-2004): James L. Beck and Ka-Veng Yuen. "Model Selection Using Response Measurements: Bayesian Probabilistic Approach." *Journal of Engineering Mechanics* 130(2), 192-203, 2004. Cited for Bayesian model class selection by posterior model probabilities and for the split of the log evidence into the posterior mean data fit minus the relative entropy of the posterior from the prior (the Ockham factor). Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2004)130:2(192)](https://doi.org/10.1061/(ASCE)0733-9399(2004)130:2(192)).
+- Builds on:
+  - [EQ-INF-TMCMC-003](stats.inference.md#eq-inf-tmcmc-003--evidence-as-the-product-of-mean-plausibility-weights) Evidence as the product of mean plausibility weights (register Meaning)
+- Used by:
+  - [EQ-INF-TMCMC-005](stats.inference.md#eq-inf-tmcmc-005--posterior-model-probabilities-and-bayes-factors) Posterior model probabilities and Bayes factors (register Meaning)
 - Registry: [EQ-INF-TMCMC-006](../equation-registry.md#eq-inf-tmcmc-006--log-evidence-as-data-fit-minus-information-gain)
 
 ### EQ-INF-TMCMC-007 — Model-averaged posterior predictive
@@ -2200,6 +2399,8 @@ of the stage, `a*` the target and `g` the gain.
 - Source: [REF-HOETING-ETAL-1999]; [REF-BECK-YUEN-2004].
   - [REF-HOETING-ETAL-1999](../references.md#ref-hoeting-etal-1999): Jennifer A. Hoeting, David Madigan, Adrian E. Raftery, and Chris T. Volinsky. "Bayesian Model Averaging: A Tutorial." *Statistical Science* 14(4), 382-417, 1999. Cited for model-averaged posterior predictive distributions weighted by posterior model probabilities. Metadata checked against Crossref (2026-11-26). DOI: [10.1214/ss/1009212519](https://doi.org/10.1214/ss/1009212519).
   - [REF-BECK-YUEN-2004](../references.md#ref-beck-yuen-2004): James L. Beck and Ka-Veng Yuen. "Model Selection Using Response Measurements: Bayesian Probabilistic Approach." *Journal of Engineering Mechanics* 130(2), 192-203, 2004. Cited for Bayesian model class selection by posterior model probabilities and for the split of the log evidence into the posterior mean data fit minus the relative entropy of the posterior from the prior (the Ockham factor). Metadata checked against Crossref (2026-11-26). DOI: [10.1061/(ASCE)0733-9399(2004)130:2(192)](https://doi.org/10.1061/(ASCE)0733-9399(2004)130:2(192)).
+- Builds on:
+  - [EQ-INF-TMCMC-005](stats.inference.md#eq-inf-tmcmc-005--posterior-model-probabilities-and-bayes-factors) Posterior model probabilities and Bayes factors (register Domain)
 - Registry: [EQ-INF-TMCMC-007](../equation-registry.md#eq-inf-tmcmc-007--model-averaged-posterior-predictive)
 
 ### EQ-INF-TMCMC-008 — Hierarchical prior across repeated tests
@@ -2241,6 +2442,8 @@ of the stage, `a*` the target and `g` the gain.
   - [REF-LLOYD-1982](../references.md#ref-lloyd-1982): S. Lloyd. "Least Squares Quantization in PCM." *IEEE Transactions on Information Theory* 28(2), 129-137, 1982. The alternation of nearest-centre assignment and centroid update that decreases the squared-error distortion. DOI: [10.1109/TIT.1982.1056489](https://doi.org/10.1109/TIT.1982.1056489).
   - [REF-ARTHUR-VASSILVITSKII-2007](../references.md#ref-arthur-vassilvitskii-2007): David Arthur and Sergei Vassilvitskii. "k-means++: The Advantages of Careful Seeding." In *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '07)*, 1027-1035. SIAM, 2007.
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
+- Builds on:
+  - [EQ-GMM-003](stats.inference.md#eq-gmm-003--k-means-seeding) k-means++ seeding (register Meaning)
 - Registry: [EQ-MVA-008](../equation-registry.md#eq-mva-008--k-means-objective-and-lloyds-iteration)
 
 ### EQ-MVA-009 — Silhouette width
@@ -2303,6 +2506,8 @@ eigenvalues `theta_1 >= ... >= theta_q` and eigenvectors `Omega_q` of
 - Source: [REF-JORESKOG-1967], [REF-LAWLEY-MAXWELL-1971].
   - [REF-JORESKOG-1967](../references.md#ref-joreskog-1967): K. G. Jöreskog. "Some Contributions to Maximum Likelihood Factor Analysis." *Psychometrika* 32(4), 443-482, 1967. The concentrated likelihood in the uniquenesses, the loadings from the eigenvectors of `Psi^-1/2 S Psi^-1/2`, and its gradient. DOI: [10.1007/BF02289658](https://doi.org/10.1007/BF02289658).
   - [REF-LAWLEY-MAXWELL-1971](../references.md#ref-lawley-maxwell-1971): D. N. Lawley and A. E. Maxwell. *Factor Analysis as a Statistical Method*. 2nd edition. Butterworths, London, 1971. Maximum-likelihood estimation of the factor model and the likelihood-ratio test of the number of factors.
+- Used by:
+  - [EQ-MVA-004](stats.inference.md#eq-mva-004--bartlett-corrected-test-of-the-number-of-factors) Bartlett-corrected test of the number of factors (code `stats.inference.multivariate.components.factor_analysis` via `stats.inference.multivariate.components._ml_loadings`)
 - Registry: [EQ-MVA-002](../equation-registry.md#eq-mva-002--maximum-likelihood-factor-analysis)
 
 ### EQ-MVA-003 — Varimax rotation
@@ -2321,6 +2526,8 @@ orthogonal rotations `Lambda T`; for columns `a, b` with `x = l_ia`,
 - Code: `stats.inference.multivariate.components.varimax`.
 - Source: [REF-KAISER-1958].
   - [REF-KAISER-1958](../references.md#ref-kaiser-1958): Henry F. Kaiser. "The Varimax Criterion for Analytic Rotation in Factor Analysis." *Psychometrika* 23(3), 187-200, 1958. The varimax criterion, row normalization, and the closed-form angle of each planar rotation. DOI: [10.1007/BF02289233](https://doi.org/10.1007/BF02289233).
+- Used by:
+  - [EQ-MVA-004](stats.inference.md#eq-mva-004--bartlett-corrected-test-of-the-number-of-factors) Bartlett-corrected test of the number of factors (code `stats.inference.multivariate.components.factor_analysis` via `stats.inference.multivariate.components.varimax`)
 - Registry: [EQ-MVA-003](../equation-registry.md#eq-mva-003--varimax-rotation)
 
 ### EQ-MVA-004 — Bartlett-corrected test of the number of factors
@@ -2335,6 +2542,9 @@ orthogonal rotations `Lambda T`; for columns `a, b` with `x = l_ia`,
 - Code: `stats.inference.multivariate.components.factor_analysis`.
 - Source: [REF-LAWLEY-MAXWELL-1971].
   - [REF-LAWLEY-MAXWELL-1971](../references.md#ref-lawley-maxwell-1971): D. N. Lawley and A. E. Maxwell. *Factor Analysis as a Statistical Method*. 2nd edition. Butterworths, London, 1971. Maximum-likelihood estimation of the factor model and the likelihood-ratio test of the number of factors.
+- Builds on:
+  - [EQ-MVA-002](stats.inference.md#eq-mva-002--maximum-likelihood-factor-analysis) Maximum-likelihood factor analysis (code `stats.inference.multivariate.components.factor_analysis` via `stats.inference.multivariate.components._ml_loadings`)
+  - [EQ-MVA-003](stats.inference.md#eq-mva-003--varimax-rotation) Varimax rotation (code `stats.inference.multivariate.components.factor_analysis` via `stats.inference.multivariate.components.varimax`)
 - Registry: [EQ-MVA-004](../equation-registry.md#eq-mva-004--bartlett-corrected-test-of-the-number-of-factors)
 
 ## `uncertis.stats.inference.multivariate.discriminant`
@@ -2354,6 +2564,8 @@ orthogonal rotations `Lambda T`; for columns `a, b` with `x = l_ia`,
   [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 4.3].
   - [REF-FISHER-1936](../references.md#ref-fisher-1936): R. A. Fisher. "The Use of Multiple Measurements in Taxonomic Problems." *Annals of Eugenics* 7(2), 179-188, 1936. The linear discriminant function that maximizes the ratio of between- to within-group variance. DOI: [10.1111/j.1469-1809.1936.tb02137.x](https://doi.org/10.1111/j.1469-1809.1936.tb02137.x).
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
+- Used by:
+  - [EQ-MVA-007](stats.inference.md#eq-mva-007--fishers-canonical-discriminant-directions) Fisher's canonical discriminant directions (register Domain)
 - Registry: [EQ-MVA-005](../equation-registry.md#eq-mva-005--linear-discriminant-analysis)
 
 ### EQ-MVA-006 — Quadratic discriminant analysis
@@ -2387,6 +2599,8 @@ eigenvectors `e_r` of `L^-1 B L^-T`, `r = 1, ..., min(K - 1, p)`.
   [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 4.3].
   - [REF-FISHER-1936](../references.md#ref-fisher-1936): R. A. Fisher. "The Use of Multiple Measurements in Taxonomic Problems." *Annals of Eugenics* 7(2), 179-188, 1936. The linear discriminant function that maximizes the ratio of between- to within-group variance. DOI: [10.1111/j.1469-1809.1936.tb02137.x](https://doi.org/10.1111/j.1469-1809.1936.tb02137.x).
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
+- Builds on:
+  - [EQ-MVA-005](stats.inference.md#eq-mva-005--linear-discriminant-analysis) Linear discriminant analysis (register Domain)
 - Registry: [EQ-MVA-007](../equation-registry.md#eq-mva-007--fishers-canonical-discriminant-directions)
 
 ## `uncertis.stats.inference.multivariate.em`
@@ -2407,9 +2621,14 @@ eigenvectors `e_r` of `L^-1 B L^-T`, `r = 1, ..., min(K - 1, p)`.
 - Code: `stats.inference.expectation_maximization`.
 - Source: [REF-DEMPSTER-LAIRD-RUBIN-1977], [REF-WU-1983],
   [REF-MCLACHLAN-KRISHNAN-2008].
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
   - [REF-WU-1983](../references.md#ref-wu-1983): C. F. Jeff Wu. "On the Convergence Properties of the EM Algorithm." *The Annals of Statistics* 11(1), 95-103, 1983. DOI: [10.1214/aos/1176346060](https://doi.org/10.1214/aos/1176346060).
   - [REF-MCLACHLAN-KRISHNAN-2008](../references.md#ref-mclachlan-krishnan-2008): Geoffrey J. McLachlan and Thriyambakam Krishnan. *The EM Algorithm and Extensions*. 2nd edition. Wiley, 2008. ISBN 978-0-471-20170-0.
+- Used by:
+  - [EQ-EM-CENS-002](stats.inference.md#eq-em-cens-002--em-steps-for-censored-normal-data) EM steps for censored normal data (code `stats.inference.multivariate.em.fit_censored_normal` via `stats.inference.multivariate.em.expectation_maximization`)
+  - [EQ-GMM-002](stats.inference.md#eq-gmm-002--penalized-m-step-with-a-fixed-covariance-floor) Penalized M-step with a fixed covariance floor (register Meaning)
+  - [EQ-MISS-001](stats.inference.md#eq-miss-001--observed-data-multivariate-normal-log-likelihood) Observed-data multivariate normal log-likelihood (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.em.expectation_maximization`)
+  - [EQ-MISS-002](stats.inference.md#eq-miss-002--em-steps-for-the-incomplete-multivariate-normal) EM steps for the incomplete multivariate normal (register Meaning; code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.em.expectation_maximization`)
 - Registry: [EQ-EM-001](../equation-registry.md#eq-em-001--em-iteration-and-its-monotonicity)
 
 ### EQ-EM-CENS-001 — Observed-data log-likelihood of censored normal data
@@ -2424,7 +2643,7 @@ eigenvectors `e_r` of `L^-1 B L^-T`, `r = 1, ..., min(K - 1, p)`.
   interval probabilities, evaluated in log space without tail cancellation.
 - Code: `stats.inference.censored_normal_log_likelihood`.
 - Source: [REF-DEMPSTER-LAIRD-RUBIN-1977], [REF-NIST-DLMF, Section 7.2].
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
 - Registry: [EQ-EM-CENS-001](../equation-registry.md#eq-em-cens-001--observed-data-log-likelihood-of-censored-normal-data)
 
@@ -2441,9 +2660,12 @@ values: `m_i = y_i`, `v_i = 0`). M-step: `mu = (1/n) sum E[Y_i]`,
 - Code: `stats.inference.fit_censored_normal`.
 - Source: [REF-DEMPSTER-LAIRD-RUBIN-1977], [REF-MCLACHLAN-KRISHNAN-2008],
   [REF-JKB-1994, Chapter 13].
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
   - [REF-MCLACHLAN-KRISHNAN-2008](../references.md#ref-mclachlan-krishnan-2008): Geoffrey J. McLachlan and Thriyambakam Krishnan. *The EM Algorithm and Extensions*. 2nd edition. Wiley, 2008. ISBN 978-0-471-20170-0.
   - [REF-JKB-1994](../references.md#ref-jkb-1994): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions*, Volume 1. 2nd edition. Wiley, 1994.
+- Builds on:
+  - [EQ-DIST-TN-003](stats.distributions.md#eq-dist-tn-003--truncated-normal-moments) Truncated normal moments (register Meaning)
+  - [EQ-EM-001](stats.inference.md#eq-em-001--em-iteration-and-its-monotonicity) EM iteration and its monotonicity (code `stats.inference.multivariate.em.fit_censored_normal` via `stats.inference.multivariate.em.expectation_maximization`)
 - Registry: [EQ-EM-CENS-002](../equation-registry.md#eq-em-cens-002--em-steps-for-censored-normal-data)
 
 ## `uncertis.stats.inference.multivariate.missing`
@@ -2465,6 +2687,11 @@ contribute zero.
 - Source: [REF-LITTLE-RUBIN-2019], [REF-SCHAFER-1997].
   - [REF-LITTLE-RUBIN-2019](../references.md#ref-little-rubin-2019): Roderick J. A. Little and Donald B. Rubin. *Statistical Analysis with Missing Data*. 3rd edition. Wiley, 2019. ISBN 978-0-470-52679-8.
   - [REF-SCHAFER-1997](../references.md#ref-schafer-1997): J. L. Schafer. *Analysis of Incomplete Multivariate Data*. Monographs on Statistics and Applied Probability 72. Chapman & Hall, 1997. ISBN 0-412-04061-1.
+- Builds on:
+  - [EQ-EM-001](stats.inference.md#eq-em-001--em-iteration-and-its-monotonicity) EM iteration and its monotonicity (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.em.expectation_maximization`)
+  - [EQ-MISS-003](stats.inference.md#eq-miss-003--observed-information-standard-errors-of-the-mean) Observed-information standard errors of the mean (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.missing._mean_information_covariance`)
+- Used by:
+  - [EQ-MISS-002](stats.inference.md#eq-miss-002--em-steps-for-the-incomplete-multivariate-normal) EM steps for the incomplete multivariate normal (register Meaning)
 - Registry: [EQ-MISS-001](../equation-registry.md#eq-miss-001--observed-data-multivariate-normal-log-likelihood)
 
 ### EQ-MISS-002 — EM steps for the incomplete multivariate normal
@@ -2484,9 +2711,15 @@ observed coordinates). M-step: `mu = (1/n) sum_i xhat_i`,
 - Code: `stats.inference.fit_incomplete_multivariate_normal`.
 - Source: [REF-DEMPSTER-LAIRD-RUBIN-1977], [REF-LITTLE-RUBIN-2019],
   [REF-SCHAFER-1997].
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
   - [REF-LITTLE-RUBIN-2019](../references.md#ref-little-rubin-2019): Roderick J. A. Little and Donald B. Rubin. *Statistical Analysis with Missing Data*. 3rd edition. Wiley, 2019. ISBN 978-0-470-52679-8.
   - [REF-SCHAFER-1997](../references.md#ref-schafer-1997): J. L. Schafer. *Analysis of Incomplete Multivariate Data*. Monographs on Statistics and Applied Probability 72. Chapman & Hall, 1997. ISBN 0-412-04061-1.
+- Builds on:
+  - [EQ-EM-001](stats.inference.md#eq-em-001--em-iteration-and-its-monotonicity) EM iteration and its monotonicity (register Meaning; code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.em.expectation_maximization`)
+  - [EQ-MISS-001](stats.inference.md#eq-miss-001--observed-data-multivariate-normal-log-likelihood) Observed-data multivariate normal log-likelihood (register Meaning)
+  - [EQ-MISS-003](stats.inference.md#eq-miss-003--observed-information-standard-errors-of-the-mean) Observed-information standard errors of the mean (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.missing._mean_information_covariance`)
+- Used by:
+  - [EQ-MISS-006](stats.inference.md#eq-miss-006--data-augmentation-for-the-multivariate-normal) Data augmentation for the multivariate normal (register formula)
 - Registry: [EQ-MISS-002](../equation-registry.md#eq-miss-002--em-steps-for-the-incomplete-multivariate-normal)
 
 ### EQ-MISS-003 — Observed-information standard errors of the mean
@@ -2508,6 +2741,9 @@ evaluates the Hessian by central differences in standardized parameters
 - Source: [REF-LITTLE-RUBIN-2019], [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
   - [REF-LITTLE-RUBIN-2019](../references.md#ref-little-rubin-2019): Roderick J. A. Little and Donald B. Rubin. *Statistical Analysis with Missing Data*. 3rd edition. Wiley, 2019. ISBN 978-0-470-52679-8.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-MISS-001](stats.inference.md#eq-miss-001--observed-data-multivariate-normal-log-likelihood) Observed-data multivariate normal log-likelihood (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.missing._mean_information_covariance`)
+  - [EQ-MISS-002](stats.inference.md#eq-miss-002--em-steps-for-the-incomplete-multivariate-normal) EM steps for the incomplete multivariate normal (code `stats.inference.multivariate.missing.fit_incomplete_multivariate_normal` via `stats.inference.multivariate.missing._mean_information_covariance`)
 - Registry: [EQ-MISS-003](../equation-registry.md#eq-miss-003--observed-information-standard-errors-of-the-mean)
 
 ### EQ-MISS-004 — Little's MCAR test
@@ -2547,6 +2783,8 @@ rows, observed set `o_j` of size `p_j >= 1` and observed-variable mean
   - [REF-SMITH-HOCKING-1972](../references.md#ref-smith-hocking-1972): W. B. Smith and R. R. Hocking. "Algorithm AS 53: Wishart Variate Generator." *Journal of the Royal Statistical Society: Series C (Applied Statistics)* 21(3), 341-345, 1972. doi:10.2307/2346290.
   - [REF-MARDIA-KENT-BIBBY-1979](../references.md#ref-mardia-kent-bibby-1979): Kanti V. Mardia, John T. Kent, and John M. Bibby. *Multivariate Analysis*. Academic Press, 1979. ISBN 978-0-12-471252-2.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Used by:
+  - [EQ-DIST-IWISH-003](stats.multivariate.md#eq-dist-iwish-003--inverse-wishart-sampling-by-an-inverted-bartlett-factor) Inverse-Wishart sampling by an inverted Bartlett factor (register Meaning)
 - Registry: [EQ-MISS-005](../equation-registry.md#eq-miss-005--inverse-wishart-draws-by-the-bartlett-decomposition)
 
 ### EQ-MISS-006 — Data augmentation for the multivariate normal
@@ -2570,9 +2808,11 @@ draw `Sigma ~ IW(Psi_n, nu_n)`, then `mu ~ N(mu_n, Sigma / kappa_n)`.
 - Code: `stats.inference.impute_multivariate_normal`.
 - Source: [REF-TANNER-WONG-1987], [REF-SCHAFER-1997],
   [REF-GELMAN-ETAL-2013, Section 3.6].
-  - [REF-TANNER-WONG-1987](../references.md#ref-tanner-wong-1987): Martin A. Tanner and Wing Hung Wong. "The Calculation of Posterior Distributions by Data Augmentation." *Journal of the American Statistical Association* 82(398), 528-540 (with discussion), 1987.
+  - [REF-TANNER-WONG-1987](../references.md#ref-tanner-wong-1987): Martin A. Tanner and Wing Hung Wong. "The Calculation of Posterior Distributions by Data Augmentation." *Journal of the American Statistical Association* 82(398), 528-540 (with discussion), 1987. DOI: [10.1080/01621459.1987.10478458](https://doi.org/10.1080/01621459.1987.10478458).
   - [REF-SCHAFER-1997](../references.md#ref-schafer-1997): J. L. Schafer. *Analysis of Incomplete Multivariate Data*. Monographs on Statistics and Applied Probability 72. Chapman & Hall, 1997. ISBN 0-412-04061-1.
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-MISS-002](stats.inference.md#eq-miss-002--em-steps-for-the-incomplete-multivariate-normal) EM steps for the incomplete multivariate normal (register formula)
 - Registry: [EQ-MISS-006](../equation-registry.md#eq-miss-006--data-augmentation-for-the-multivariate-normal)
 
 ### EQ-MISS-007 — Rubin's combining rules
@@ -2664,7 +2904,9 @@ for diagonal covariances).
 - Code: `stats.inference.fit_gaussian_mixture`.
 - Source: [REF-MCLACHLAN-PEEL-2000], [REF-DEMPSTER-LAIRD-RUBIN-1977].
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
-  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875.
+  - [REF-DEMPSTER-LAIRD-RUBIN-1977](../references.md#ref-dempster-laird-rubin-1977): A. P. Dempster, N. M. Laird, and D. B. Rubin. "Maximum Likelihood from Incomplete Data via the EM Algorithm." *Journal of the Royal Statistical Society: Series B (Methodological)* 39(1), 1-38, 1977. JSTOR 2984875. DOI: [10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x).
+- Builds on:
+  - [EQ-EM-001](stats.inference.md#eq-em-001--em-iteration-and-its-monotonicity) EM iteration and its monotonicity (register Meaning)
 - Registry: [EQ-GMM-002](../equation-registry.md#eq-gmm-002--penalized-m-step-with-a-fixed-covariance-floor)
 
 ### EQ-GMM-003 — k-means++ seeding
@@ -2679,6 +2921,8 @@ nearest chosen center.
 - Code: `stats.inference.kmeans_plus_plus`, `stats.inference.fit_gaussian_mixture`.
 - Source: [REF-ARTHUR-VASSILVITSKII-2007].
   - [REF-ARTHUR-VASSILVITSKII-2007](../references.md#ref-arthur-vassilvitskii-2007): David Arthur and Sergei Vassilvitskii. "k-means++: The Advantages of Careful Seeding." In *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '07)*, 1027-1035. SIAM, 2007.
+- Used by:
+  - [EQ-MVA-008](stats.inference.md#eq-mva-008--k-means-objective-and-lloyds-iteration) k-means objective and Lloyd's iteration (register Meaning)
 - Registry: [EQ-GMM-003](../equation-registry.md#eq-gmm-003--k-means-seeding)
 
 ### EQ-GMM-004 — Free parameters of a Gaussian mixture
@@ -2694,8 +2938,11 @@ nearest chosen center.
   `stats.inference.select_gaussian_mixture`.
 - Source: [REF-MCLACHLAN-PEEL-2000], [REF-SCHWARZ-1978], [REF-AKAIKE-1974].
   - [REF-MCLACHLAN-PEEL-2000](../references.md#ref-mclachlan-peel-2000): Geoffrey McLachlan and David Peel. *Finite Mixture Models*. Wiley, 2000. ISBN 978-0-471-00626-8.
-  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978.
+  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
   - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
+- Builds on:
+  - [EQ-INF-IC-001](stats.inference.md#eq-inf-ic-001--akaike-information-criterion) Akaike information criterion (register Meaning)
+  - [EQ-INF-IC-003](stats.inference.md#eq-inf-ic-003--bayesian-schwarz-information-criterion) Bayesian (Schwarz) information criterion (register Meaning)
 - Registry: [EQ-GMM-004](../equation-registry.md#eq-gmm-004--free-parameters-of-a-gaussian-mixture)
 
 ## `uncertis.stats.inference.ppl._api`
@@ -2714,6 +2961,8 @@ Posterior predictive: `y_rep^(s) ~ p(y | x^(s))` for posterior draws
 - Source: [REF-GELMAN-ETAL-2013, Chapter 6], [REF-RUBIN-1984].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
   - [REF-RUBIN-1984](../references.md#ref-rubin-1984): Donald B. Rubin. "Bayesianly Justifiable and Relevant Frequency Calculations for the Applied Statistician." *The Annals of Statistics* 12(4), 1151-1172, 1984. DOI: [10.1214/aos/1176346785](https://doi.org/10.1214/aos/1176346785).
+- Builds on:
+  - [EQ-PPC-001](stats.inference.md#eq-ppc-001--simulation-based-posterior-predictive-p-value) Simulation-based posterior predictive p-value (register Meaning)
 - Registry: [EQ-PPL-PREDICTIVE-001](../equation-registry.md#eq-ppl-predictive-001--prior-and-posterior-predictive-simulation)
 
 ### EQ-PPL-PSEUDO-001 — Moment-matched normal pseudo-priors from a pilot run
@@ -2744,6 +2993,8 @@ that `s` exists.
   pseudo-priors).
   - [REF-CARLIN-CHIB-1995](../references.md#ref-carlin-chib-1995): Bradley P. Carlin and Siddhartha Chib. "Bayesian Model Choice via Markov Chain Monte Carlo Methods." *Journal of the Royal Statistical Society, Series B (Methodological)* 57(3), 473-484, 1995. Model choice on the product space of the parameters of all candidate models, with pseudo-prior densities for the parameters of the models not in use, which do not change the posterior model probabilities. DOI: [10.1111/j.2517-6161.1995.tb02042.x](https://doi.org/10.1111/j.2517-6161.1995.tb02042.x).
   - [REF-GODSILL-2001](../references.md#ref-godsill-2001): Simon J. Godsill. "On the Relationship Between Markov Chain Monte Carlo Methods for Model Uncertainty." *Journal of Computational and Graphical Statistics* 10(2), 230-248, 2001. A composite model space that holds the parameters of every model and relates the product-space method of Carlin and Chib to reversible-jump samplers. DOI: [10.1198/10618600152627924](https://doi.org/10.1198/10618600152627924).
+- Used by:
+  - [EQ-PPL-LOCAL-001](stats.inference.md#eq-ppl-local-001--per-iteration-padding-of-plate-branches) Per-iteration padding of plate branches (register formula)
 - Registry: [EQ-PPL-PSEUDO-001](../equation-registry.md#eq-ppl-pseudo-001--moment-matched-normal-pseudo-priors-from-a-pilot-run)
 
 ## `uncertis.stats.inference.ppl._discrete`
@@ -2775,6 +3026,8 @@ beta_t(j) - log L)`. A joint draw of the path takes
   draws).
   - [REF-RABINER-1989](../references.md#ref-rabiner-1989): Lawrence R. Rabiner. "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition." *Proceedings of the IEEE* 77(2), 257-286, 1989. The forward and backward procedures, the state and pairwise state probabilities, the Viterbi algorithm, and scaling for hidden Markov models. DOI: [10.1109/5.18626](https://doi.org/10.1109/5.18626).
   - [REF-CHIB-1996](../references.md#ref-chib-1996): Siddhartha Chib. "Calculating Posterior Distributions and Modal Estimates in Markov Mixture Models." *Journal of Econometrics* 75(1), 79-97, 1996. Gibbs sampling of the hidden states of a Markov mixture model as one block, by forward filtered probabilities and backward conditional draws. DOI: [10.1016/0304-4076(95)01770-4](https://doi.org/10.1016/0304-4076(95)01770-4).
+- Builds on:
+  - [EQ-PPL-MARKOV-001](stats.inference.md#eq-ppl-markov-001--forward-algorithm-for-a-markov-chain-of-discrete-sites) Forward algorithm for a Markov chain of discrete sites (register Domain, formula)
 - Registry: [EQ-PPL-MARKOV-002](../equation-registry.md#eq-ppl-markov-002--smoothed-marginals-and-forward-filtering-backward-sampling)
 
 ### EQ-PPL-MARKOV-003 — Viterbi recursion and joint max-product elimination
@@ -2800,6 +3053,9 @@ configurations `c`, with nested gains added to the branch and pair weights.
   single best state sequence, with back-pointers).
   - [REF-VITERBI-1967](../references.md#ref-viterbi-1967): Andrew J. Viterbi. "Error Bounds for Convolutional Codes and an Asymptotically Optimum Decoding Algorithm." *IEEE Transactions on Information Theory* 13(2), 260-269, 1967. The dynamic-programming recursion for the most probable state sequence. DOI: [10.1109/TIT.1967.1054010](https://doi.org/10.1109/TIT.1967.1054010).
   - [REF-RABINER-1989](../references.md#ref-rabiner-1989): Lawrence R. Rabiner. "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition." *Proceedings of the IEEE* 77(2), 257-286, 1989. The forward and backward procedures, the state and pairwise state probabilities, the Viterbi algorithm, and scaling for hidden Markov models. DOI: [10.1109/5.18626](https://doi.org/10.1109/5.18626).
+- Builds on:
+  - [EQ-PPL-ENUM-004](stats.inference.md#eq-ppl-enum-004--enumeration-in-nested-plates) Enumeration in nested plates (register Domain)
+  - [EQ-PPL-MARKOV-001](stats.inference.md#eq-ppl-markov-001--forward-algorithm-for-a-markov-chain-of-discrete-sites) Forward algorithm for a Markov chain of discrete sites (register Domain)
 - Registry: [EQ-PPL-MARKOV-003](../equation-registry.md#eq-ppl-markov-003--viterbi-recursion-and-joint-max-product-elimination)
 
 ## `uncertis.stats.inference.ppl._program`
@@ -2854,6 +3110,8 @@ observed data `y`,
 - Source: [REF-CARPENTER-ETAL-2017], [REF-BINGHAM-ETAL-2019].
   - [REF-CARPENTER-ETAL-2017](../references.md#ref-carpenter-etal-2017): Bob Carpenter, Andrew Gelman, Matthew D. Hoffman, Daniel Lee, Ben Goodrich, Michael Betancourt, Marcus A. Brubaker, Jiqiang Guo, Peter Li, and Allen Riddell. "Stan: A Probabilistic Programming Language." *Journal of Statistical Software* 76(1), 1-32, 2017. DOI: [10.18637/jss.v076.i01](https://doi.org/10.18637/jss.v076.i01).
   - [REF-BINGHAM-ETAL-2019](../references.md#ref-bingham-etal-2019): Eli Bingham, Jonathan P. Chen, Martin Jankowiak, Fritz Obermeyer, Neeraj Pradhan, Theofanis Karaletsos, Rohit Singh, Paul Szerlip, Paul Horsfall, and Noah D. Goodman. "Pyro: Deep Universal Probabilistic Programming." *Journal of Machine Learning Research* 20(28), 1-6, 2019. [https://jmlr.org/papers/v20/18-403.html](https://jmlr.org/papers/v20/18-403.html).
+- Builds on:
+  - [EQ-PPL-DYNAMIC-001](stats.inference.md#eq-ppl-dynamic-001--padded-density-under-dynamic-site-structure) Padded density under dynamic site structure (code `stats.inference.ppl._program.ModelIR.log_density`; code `stats.inference.ppl._program.ModelIR.terms` via `stats.inference.ppl._program.ModelIR._configuration_totals`)
 - Registry: [EQ-PPL-JOINT-001](../equation-registry.md#eq-ppl-joint-001--joint-log-density-on-the-unconstrained-space)
 
 ### EQ-PPL-NONCENTERED-001 — Non-centred reparameterization of a normal site
@@ -2897,6 +3155,10 @@ the global sites.
   elimination).
   - [REF-STAN-USERS-GUIDE-2-36](../references.md#ref-stan-users-guide-2-36): Stan Development Team. *Stan User's Guide*, Version 2.36, chapter "Latent Discrete Parameters," sections "The benefits of marginalization," "Posterior distribution of the discrete change point," and "The mathematics of recovering marginalized parameters" (marginalization by `log_sum_exp`; recovery of `Pr[Z = k | Theta]` by Bayes's theorem given the continuous draws, averaged over the draws). [https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html](https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html).
   - [REF-OBERMEYER-ETAL-2019](../references.md#ref-obermeyer-etal-2019): Fritz Obermeyer, Eli Bingham, Martin Jankowiak, Neeraj Pradhan, Justin Chiu, Alexander Rush, and Noah Goodman. "Tensor Variable Elimination for Plated Factor Graphs." In *Proceedings of the 36th International Conference on Machine Learning*, Proceedings of Machine Learning Research 97, 4871-4880, 2019. Exact inference in discrete latent-variable models with repeated (plated) structure by variable elimination. [https://proceedings.mlr.press/v97/obermeyer19a.html](https://proceedings.mlr.press/v97/obermeyer19a.html).
+- Used by:
+  - [EQ-PPL-ENUM-002](stats.inference.md#eq-ppl-enum-002--recovery-of-marginalized-discrete-sites) Recovery of marginalized discrete sites (register Domain)
+  - [EQ-PPL-ENUM-003](stats.inference.md#eq-ppl-enum-003--joint-support-of-a-vector-valued-discrete-site) Joint support of a vector-valued discrete site (register formula)
+  - [EQ-PPL-ENUM-004](stats.inference.md#eq-ppl-enum-004--enumeration-in-nested-plates) Enumeration in nested plates (register Domain)
 - Registry: [EQ-PPL-ENUM-001](../equation-registry.md#eq-ppl-enum-001--marginalization-of-finite-discrete-sites-by-enumeration)
 
 ### EQ-PPL-ENUM-002 — Recovery of marginalized discrete sites
@@ -2920,6 +3182,11 @@ Rao-Blackwellized form of the indicator average.
   the discrete change point" and "The mathematics of recovering marginalized
   parameters").
   - [REF-STAN-USERS-GUIDE-2-36](../references.md#ref-stan-users-guide-2-36): Stan Development Team. *Stan User's Guide*, Version 2.36, chapter "Latent Discrete Parameters," sections "The benefits of marginalization," "Posterior distribution of the discrete change point," and "The mathematics of recovering marginalized parameters" (marginalization by `log_sum_exp`; recovery of `Pr[Z = k | Theta]` by Bayes's theorem given the continuous draws, averaged over the draws). [https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html](https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html).
+- Builds on:
+  - [EQ-PPL-ENUM-001](stats.inference.md#eq-ppl-enum-001--marginalization-of-finite-discrete-sites-by-enumeration) Marginalization of finite discrete sites by enumeration (register Domain)
+- Used by:
+  - [EQ-PPL-ENUM-003](stats.inference.md#eq-ppl-enum-003--joint-support-of-a-vector-valued-discrete-site) Joint support of a vector-valued discrete site (register Meaning)
+  - [EQ-PPL-ENUM-004](stats.inference.md#eq-ppl-enum-004--enumeration-in-nested-plates) Enumeration in nested plates (register formula)
 - Registry: [EQ-PPL-ENUM-002](../equation-registry.md#eq-ppl-enum-002--recovery-of-marginalized-discrete-sites)
 
 ### EQ-PPL-ENUM-003 — Joint support of a vector-valued discrete site
@@ -2947,6 +3214,10 @@ these joint values in [EQ-PPL-ENUM-001].
   - [REF-STAN-USERS-GUIDE-2-36](../references.md#ref-stan-users-guide-2-36): Stan Development Team. *Stan User's Guide*, Version 2.36, chapter "Latent Discrete Parameters," sections "The benefits of marginalization," "Posterior distribution of the discrete change point," and "The mathematics of recovering marginalized parameters" (marginalization by `log_sum_exp`; recovery of `Pr[Z = k | Theta]` by Bayes's theorem given the continuous draws, averaged over the draws). [https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html](https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html).
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1997](../references.md#ref-johnson-kotz-balakrishnan-1997): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Discrete Multivariate Distributions*. Wiley, New York, 1997. ISBN 978-0-471-12844-1.
 - Also names: [`stats.multivariate`](stats.multivariate.md)
+- Builds on:
+  - [EQ-DIST-MULT-001](stats.multivariate.md#eq-dist-mult-001--multinomial-mass-function) Multinomial mass function (register formula)
+  - [EQ-PPL-ENUM-001](stats.inference.md#eq-ppl-enum-001--marginalization-of-finite-discrete-sites-by-enumeration) Marginalization of finite discrete sites by enumeration (register formula)
+  - [EQ-PPL-ENUM-002](stats.inference.md#eq-ppl-enum-002--recovery-of-marginalized-discrete-sites) Recovery of marginalized discrete sites (register Meaning)
 - Registry: [EQ-PPL-ENUM-003](../equation-registry.md#eq-ppl-enum-003--joint-support-of-a-vector-valued-discrete-site)
 
 ### EQ-PPL-ENUM-004 — Enumeration in nested plates
@@ -2973,6 +3244,11 @@ from `p(z_gj | theta, c_g, y)`; the marginal probability of `z_gj` is
 - Source: [REF-OBERMEYER-ETAL-2019] (variable elimination in plated factor
   graphs, which allows nested plates).
   - [REF-OBERMEYER-ETAL-2019](../references.md#ref-obermeyer-etal-2019): Fritz Obermeyer, Eli Bingham, Martin Jankowiak, Neeraj Pradhan, Justin Chiu, Alexander Rush, and Noah Goodman. "Tensor Variable Elimination for Plated Factor Graphs." In *Proceedings of the 36th International Conference on Machine Learning*, Proceedings of Machine Learning Research 97, 4871-4880, 2019. Exact inference in discrete latent-variable models with repeated (plated) structure by variable elimination. [https://proceedings.mlr.press/v97/obermeyer19a.html](https://proceedings.mlr.press/v97/obermeyer19a.html).
+- Builds on:
+  - [EQ-PPL-ENUM-001](stats.inference.md#eq-ppl-enum-001--marginalization-of-finite-discrete-sites-by-enumeration) Marginalization of finite discrete sites by enumeration (register Domain)
+  - [EQ-PPL-ENUM-002](stats.inference.md#eq-ppl-enum-002--recovery-of-marginalized-discrete-sites) Recovery of marginalized discrete sites (register formula)
+- Used by:
+  - [EQ-PPL-MARKOV-003](stats.inference.md#eq-ppl-markov-003--viterbi-recursion-and-joint-max-product-elimination) Viterbi recursion and joint max-product elimination (register Domain)
 - Registry: [EQ-PPL-ENUM-004](../equation-registry.md#eq-ppl-enum-004--enumeration-in-nested-plates)
 
 ### EQ-PPL-DYNAMIC-001 — Padded density under dynamic site structure
@@ -3006,6 +3282,9 @@ proportional to the summand of `c`.
   that contains the Carlin-Chib method).
   - [REF-CARLIN-CHIB-1995](../references.md#ref-carlin-chib-1995): Bradley P. Carlin and Siddhartha Chib. "Bayesian Model Choice via Markov Chain Monte Carlo Methods." *Journal of the Royal Statistical Society, Series B (Methodological)* 57(3), 473-484, 1995. Model choice on the product space of the parameters of all candidate models, with pseudo-prior densities for the parameters of the models not in use, which do not change the posterior model probabilities. DOI: [10.1111/j.2517-6161.1995.tb02042.x](https://doi.org/10.1111/j.2517-6161.1995.tb02042.x).
   - [REF-GODSILL-2001](../references.md#ref-godsill-2001): Simon J. Godsill. "On the Relationship Between Markov Chain Monte Carlo Methods for Model Uncertainty." *Journal of Computational and Graphical Statistics* 10(2), 230-248, 2001. A composite model space that holds the parameters of every model and relates the product-space method of Carlin and Chib to reversible-jump samplers. DOI: [10.1198/10618600152627924](https://doi.org/10.1198/10618600152627924).
+- Used by:
+  - [EQ-PPL-JOINT-001](stats.inference.md#eq-ppl-joint-001--joint-log-density-on-the-unconstrained-space) Joint log-density on the unconstrained space (code `stats.inference.ppl._program.ModelIR.log_density`; code `stats.inference.ppl._program.ModelIR.terms` via `stats.inference.ppl._program.ModelIR._configuration_totals`)
+  - [EQ-PPL-LOCAL-001](stats.inference.md#eq-ppl-local-001--per-iteration-padding-of-plate-branches) Per-iteration padding of plate branches (register Meaning)
 - Registry: [EQ-PPL-DYNAMIC-001](../equation-registry.md#eq-ppl-dynamic-001--padded-density-under-dynamic-site-structure)
 
 ### EQ-PPL-MARKOV-001 — Forward algorithm for a Markov chain of discrete sites
@@ -3035,6 +3314,9 @@ iterations). Then `alpha_0(j) = l_0(j)`,
   for probabilistic functions of Markov chains).
   - [REF-RABINER-1989](../references.md#ref-rabiner-1989): Lawrence R. Rabiner. "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition." *Proceedings of the IEEE* 77(2), 257-286, 1989. The forward and backward procedures, the state and pairwise state probabilities, the Viterbi algorithm, and scaling for hidden Markov models. DOI: [10.1109/5.18626](https://doi.org/10.1109/5.18626).
   - [REF-BAUM-ETAL-1970](../references.md#ref-baum-etal-1970): Leonard E. Baum, Ted Petrie, George Soules, and Norman Weiss. "A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains." *The Annals of Mathematical Statistics* 41(1), 164-171, 1970. The forward and backward recursions for the likelihood of a hidden Markov chain and the re-estimation procedure built on them. DOI: [10.1214/aoms/1177697196](https://doi.org/10.1214/aoms/1177697196).
+- Used by:
+  - [EQ-PPL-MARKOV-002](stats.inference.md#eq-ppl-markov-002--smoothed-marginals-and-forward-filtering-backward-sampling) Smoothed marginals and forward filtering, backward sampling (register Domain, formula)
+  - [EQ-PPL-MARKOV-003](stats.inference.md#eq-ppl-markov-003--viterbi-recursion-and-joint-max-product-elimination) Viterbi recursion and joint max-product elimination (register Domain)
 - Registry: [EQ-PPL-MARKOV-001](../equation-registry.md#eq-ppl-markov-001--forward-algorithm-for-a-markov-chain-of-discrete-sites)
 
 ### EQ-PPL-LOCAL-001 — Per-iteration padding of plate branches
@@ -3071,6 +3353,9 @@ sites is declared by the enclosing branch.
   elimination: each iteration is summed out on its own).
   - [REF-CARLIN-CHIB-1995](../references.md#ref-carlin-chib-1995): Bradley P. Carlin and Siddhartha Chib. "Bayesian Model Choice via Markov Chain Monte Carlo Methods." *Journal of the Royal Statistical Society, Series B (Methodological)* 57(3), 473-484, 1995. Model choice on the product space of the parameters of all candidate models, with pseudo-prior densities for the parameters of the models not in use, which do not change the posterior model probabilities. DOI: [10.1111/j.2517-6161.1995.tb02042.x](https://doi.org/10.1111/j.2517-6161.1995.tb02042.x).
   - [REF-OBERMEYER-ETAL-2019](../references.md#ref-obermeyer-etal-2019): Fritz Obermeyer, Eli Bingham, Martin Jankowiak, Neeraj Pradhan, Justin Chiu, Alexander Rush, and Noah Goodman. "Tensor Variable Elimination for Plated Factor Graphs." In *Proceedings of the 36th International Conference on Machine Learning*, Proceedings of Machine Learning Research 97, 4871-4880, 2019. Exact inference in discrete latent-variable models with repeated (plated) structure by variable elimination. [https://proceedings.mlr.press/v97/obermeyer19a.html](https://proceedings.mlr.press/v97/obermeyer19a.html).
+- Builds on:
+  - [EQ-PPL-DYNAMIC-001](stats.inference.md#eq-ppl-dynamic-001--padded-density-under-dynamic-site-structure) Padded density under dynamic site structure (register Meaning)
+  - [EQ-PPL-PSEUDO-001](stats.inference.md#eq-ppl-pseudo-001--moment-matched-normal-pseudo-priors-from-a-pilot-run) Moment-matched normal pseudo-priors from a pilot run (register formula)
 - Registry: [EQ-PPL-LOCAL-001](../equation-registry.md#eq-ppl-local-001--per-iteration-padding-of-plate-branches)
 
 ## `uncertis.stats.inference.ppl._structured`
@@ -3094,6 +3379,8 @@ Jacobian determinant of `y -> (x_1, ..., x_(K-1))` is
 - Source: [REF-STAN-REFERENCE-MANUAL-2-36] (section "Unit simplex").
   - [REF-STAN-REFERENCE-MANUAL-2-36](../references.md#ref-stan-reference-manual-2-36): Stan Development Team. *Stan Reference Manual*, Version 2.36, chapter "Constraint Transforms," sections "Ordered vector," "Unit simplex" (stick-breaking inverse transform and its Jacobian determinant), "Covariance matrices," and "Cholesky factors of correlation matrices." From version 2.37 the manual replaces the stick-breaking simplex transform by a softmax of a sum-to-zero vector; the stick-breaking form is the one cited. [https://mc-stan.org/docs/2_36/reference-manual/transforms.html](https://mc-stan.org/docs/2_36/reference-manual/transforms.html).
 - Also names: [`stats.multivariate`](stats.multivariate.md)
+- Builds on:
+  - [EQ-DIST-DIR-001](stats.multivariate.md#eq-dist-dir-001--dirichlet-density-on-the-simplex) Dirichlet density on the simplex (register Meaning)
 - Registry: [EQ-PPL-TRANSFORM-003](../equation-registry.md#eq-ppl-transform-003--stick-breaking-bijection-onto-the-simplex)
 
 ### EQ-PPL-TRANSFORM-004 — Ordered-vector bijection and the order-statistics density
@@ -3140,6 +3427,10 @@ correlation matrix `Omega = L L'` the map from the strictly lower entries of
   - [REF-STAN-REFERENCE-MANUAL-2-36](../references.md#ref-stan-reference-manual-2-36): Stan Development Team. *Stan Reference Manual*, Version 2.36, chapter "Constraint Transforms," sections "Ordered vector," "Unit simplex" (stick-breaking inverse transform and its Jacobian determinant), "Covariance matrices," and "Cholesky factors of correlation matrices." From version 2.37 the manual replaces the stick-breaking simplex transform by a softmax of a sum-to-zero vector; the stick-breaking form is the one cited. [https://mc-stan.org/docs/2_36/reference-manual/transforms.html](https://mc-stan.org/docs/2_36/reference-manual/transforms.html).
   - [REF-STAN-FUNCTIONS-REFERENCE-2-36](../references.md#ref-stan-functions-reference-2-36): Stan Development Team. *Stan Functions Reference*, Version 2.36, chapter "Correlation Matrix Distributions," sections "LKJ correlation distribution" (`LkjCorr(Sigma | eta)` proportional to `det(Sigma)^(eta - 1)`) and "Cholesky LKJ correlation distribution" (`LkjCholesky(L | eta)` proportional to `prod_(k=2..K) L_kk^(K - k + 2 eta - 2)`). [https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html](https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html).
 - Also names: [`stats.multivariate`](stats.multivariate.md)
+- Builds on:
+  - [EQ-DIST-LKJ-002](stats.multivariate.md#eq-dist-lkj-002--lkj-density-of-the-cholesky-factor) LKJ density of the Cholesky factor (register Source)
+- Used by:
+  - [EQ-DIST-LKJ-003](stats.multivariate.md#eq-dist-lkj-003--lkj-sampling-by-independent-beta-partial-correlations) LKJ sampling by independent Beta partial correlations (register Meaning, formula)
 - Registry: [EQ-PPL-TRANSFORM-005](../equation-registry.md#eq-ppl-transform-005--tanh-canonical-partial-correlation-bijection-onto-correlation-factors)
 
 ### EQ-PPL-TRANSFORM-006 — Cholesky bijection with a log diagonal onto covariance matrices
@@ -3156,6 +3447,9 @@ absolute Jacobian determinant onto the lower entries of `Sigma` is
 - Code: `stats.inference.ppl.StructuredSupport` (kind `"covariance"`).
 - Source: [REF-STAN-REFERENCE-MANUAL-2-36] (section "Covariance matrices").
   - [REF-STAN-REFERENCE-MANUAL-2-36](../references.md#ref-stan-reference-manual-2-36): Stan Development Team. *Stan Reference Manual*, Version 2.36, chapter "Constraint Transforms," sections "Ordered vector," "Unit simplex" (stick-breaking inverse transform and its Jacobian determinant), "Covariance matrices," and "Cholesky factors of correlation matrices." From version 2.37 the manual replaces the stick-breaking simplex transform by a softmax of a sum-to-zero vector; the stick-breaking form is the one cited. [https://mc-stan.org/docs/2_36/reference-manual/transforms.html](https://mc-stan.org/docs/2_36/reference-manual/transforms.html).
+- Builds on:
+  - [EQ-DIST-IWISH-001](stats.multivariate.md#eq-dist-iwish-001--inverse-wishart-density) Inverse-Wishart density (register Meaning)
+  - [EQ-DIST-WISH-001](stats.multivariate.md#eq-dist-wish-001--wishart-density) Wishart density (register Meaning)
 - Registry: [EQ-PPL-TRANSFORM-006](../equation-registry.md#eq-ppl-transform-006--cholesky-bijection-with-a-log-diagonal-onto-covariance-matrices)
 
 ## `uncertis.stats.inference.regression._ml_tools`
@@ -3304,7 +3598,7 @@ score `s_i = (y_i - mu_i)/(1 + alpha mu_i)` (`alpha = 0` for Poisson).
   `stats.inference.regression.count.nb2_log_pmf`.
 - Source: [REF-CAMERON-TRIVEDI-2013], [REF-NIST-DLMF-GAMMA, Section 5.5].
   - [REF-CAMERON-TRIVEDI-2013](../references.md#ref-cameron-trivedi-2013): A. Colin Cameron and Pravin K. Trivedi. *Regression Analysis of Count Data*. 2nd edition. Cambridge University Press, 2013. Poisson and negative binomial (NB2) regression with exposures, robust sandwich standard errors, overdispersion, and the zero-inflated and hurdle models (chapters "Basic Count Regression", "Generalized Count Regression", and "Model Evaluation and Testing"). DOI: [10.1017/CBO9781139013567](https://doi.org/10.1017/CBO9781139013567).
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
 - Registry: [EQ-CNT-REG-003](../equation-registry.md#eq-cnt-reg-003--nb2-regression-log-likelihood-and-scores)
 
 ### EQ-CNT-REG-004 — Regression-based overdispersion test
@@ -3341,8 +3635,13 @@ Gaussian `V = 1`, identity link; binomial (proportions, `w` = trials)
   `stats.inference.GLMResult.predict`.
 - Source: [REF-NELDER-WEDDERBURN-1972],
   [REF-MCCULLAGH-NELDER-1989, Chapters 2, 4, 6, and 8].
-  - [REF-NELDER-WEDDERBURN-1972](../references.md#ref-nelder-wedderburn-1972): J. A. Nelder and R. W. M. Wedderburn. "Generalized Linear Models." *Journal of the Royal Statistical Society: Series A* 135(3), 370-384, 1972.
+  - [REF-NELDER-WEDDERBURN-1972](../references.md#ref-nelder-wedderburn-1972): J. A. Nelder and R. W. M. Wedderburn. "Generalized Linear Models." *Journal of the Royal Statistical Society: Series A* 135(3), 370-384, 1972. DOI: [10.2307/2344614](https://doi.org/10.2307/2344614).
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
+- Used by:
+  - [EQ-GLM-AIC-001](stats.inference.md#eq-glm-aic-001--glm-log-likelihood-and-aic) GLM log-likelihood and AIC (register Domain)
+  - [EQ-GLM-DEV-001](stats.inference.md#eq-glm-dev-001--unit-deviances-and-the-deviance) Unit deviances and the deviance (register Domain)
+  - [EQ-GLM-PEARSON-001](stats.inference.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate) Pearson chi-square and dispersion estimate (register Domain; code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.inverse_link`)
+  - [EQ-GLM-WALD-001](stats.inference.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients) Wald standard errors for GLM coefficients (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.inverse_link`)
 - Registry: [EQ-GLM-FAM-001](../equation-registry.md#eq-glm-fam-001--glm-families-links-and-variance-functions)
 
 ### EQ-GLM-IRLS-001 — Iteratively reweighted least squares (Fisher scoring)
@@ -3360,7 +3659,11 @@ with step halving when a step leaves the mean space or raises the deviance.
 - Source: [REF-MCCULLAGH-NELDER-1989, Section 2.5],
   [REF-NELDER-WEDDERBURN-1972].
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
-  - [REF-NELDER-WEDDERBURN-1972](../references.md#ref-nelder-wedderburn-1972): J. A. Nelder and R. W. M. Wedderburn. "Generalized Linear Models." *Journal of the Royal Statistical Society: Series A* 135(3), 370-384, 1972.
+  - [REF-NELDER-WEDDERBURN-1972](../references.md#ref-nelder-wedderburn-1972): J. A. Nelder and R. W. M. Wedderburn. "Generalized Linear Models." *Journal of the Royal Statistical Society: Series A* 135(3), 370-384, 1972. DOI: [10.2307/2344614](https://doi.org/10.2307/2344614).
+- Used by:
+  - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (register formula)
+  - [EQ-GLM-PEARSON-001](stats.inference.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate) Pearson chi-square and dispersion estimate (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._irls`)
+  - [EQ-GLM-WALD-001](stats.inference.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients) Wald standard errors for GLM coefficients (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._irls`)
 - Registry: [EQ-GLM-IRLS-001](../equation-registry.md#eq-glm-irls-001--iteratively-reweighted-least-squares-fisher-scoring)
 
 ### EQ-GLM-DEV-001 — Unit deviances and the deviance
@@ -3379,6 +3682,11 @@ with step halving when a step leaves the mean space or raises the deviance.
 - Code: `stats.inference.GLMFamily.unit_deviance`, `stats.inference.fit_glm`.
 - Source: [REF-MCCULLAGH-NELDER-1989, Section 2.3].
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
+- Builds on:
+  - [EQ-GLM-FAM-001](stats.inference.md#eq-glm-fam-001--glm-families-links-and-variance-functions) GLM families, links, and variance functions (register Domain)
+- Used by:
+  - [EQ-GLM-PEARSON-001](stats.inference.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate) Pearson chi-square and dispersion estimate (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.unit_deviance`)
+  - [EQ-GLM-WALD-001](stats.inference.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients) Wald standard errors for GLM coefficients (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.unit_deviance`)
 - Registry: [EQ-GLM-DEV-001](../equation-registry.md#eq-glm-dev-001--unit-deviances-and-the-deviance)
 
 ### EQ-GLM-PEARSON-001 — Pearson chi-square and dispersion estimate
@@ -3392,6 +3700,12 @@ Gaussian and Gamma families, `phi = 1` for binomial and Poisson.
 - Code: `stats.inference.fit_glm`.
 - Source: [REF-MCCULLAGH-NELDER-1989, Section 2.5].
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
+- Builds on:
+  - [EQ-GLM-AIC-001](stats.inference.md#eq-glm-aic-001--glm-log-likelihood-and-aic) GLM log-likelihood and AIC (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._log_likelihood`)
+  - [EQ-GLM-DEV-001](stats.inference.md#eq-glm-dev-001--unit-deviances-and-the-deviance) Unit deviances and the deviance (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.unit_deviance`)
+  - [EQ-GLM-FAM-001](stats.inference.md#eq-glm-fam-001--glm-families-links-and-variance-functions) GLM families, links, and variance functions (register Domain; code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.inverse_link`)
+  - [EQ-GLM-IRLS-001](stats.inference.md#eq-glm-irls-001--iteratively-reweighted-least-squares-fisher-scoring) Iteratively reweighted least squares (Fisher scoring) (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._irls`)
+  - [EQ-GLM-SEP-001](stats.inference.md#eq-glm-sep-001--separation-certificate-for-binomial-models) Separation certificate for binomial models (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._separation_certificate`)
 - Registry: [EQ-GLM-PEARSON-001](../equation-registry.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate)
 
 ### EQ-GLM-WALD-001 — Wald standard errors for GLM coefficients
@@ -3406,6 +3720,12 @@ Gaussian and Gamma families, `phi = 1` for binomial and Poisson.
 - Code: `stats.inference.fit_glm`, `stats.inference.GLMResult.coefficient_intervals`.
 - Source: [REF-MCCULLAGH-NELDER-1989, Section 2.5].
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
+- Builds on:
+  - [EQ-GLM-AIC-001](stats.inference.md#eq-glm-aic-001--glm-log-likelihood-and-aic) GLM log-likelihood and AIC (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._log_likelihood`)
+  - [EQ-GLM-DEV-001](stats.inference.md#eq-glm-dev-001--unit-deviances-and-the-deviance) Unit deviances and the deviance (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.unit_deviance`)
+  - [EQ-GLM-FAM-001](stats.inference.md#eq-glm-fam-001--glm-families-links-and-variance-functions) GLM families, links, and variance functions (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm.GLMFamily.inverse_link`)
+  - [EQ-GLM-IRLS-001](stats.inference.md#eq-glm-irls-001--iteratively-reweighted-least-squares-fisher-scoring) Iteratively reweighted least squares (Fisher scoring) (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._irls`)
+  - [EQ-GLM-SEP-001](stats.inference.md#eq-glm-sep-001--separation-certificate-for-binomial-models) Separation certificate for binomial models (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._separation_certificate`)
 - Registry: [EQ-GLM-WALD-001](../equation-registry.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients)
 
 ### EQ-GLM-AIC-001 — GLM log-likelihood and AIC
@@ -3424,6 +3744,11 @@ Poisson `sum w_i [y_i log mu_i - mu_i - log y_i!]`; Gaussian
 - Source: [REF-AKAIKE-1974], [REF-MCCULLAGH-NELDER-1989, Chapter 2].
   - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
   - [REF-MCCULLAGH-NELDER-1989](../references.md#ref-mccullagh-nelder-1989): P. McCullagh and J. A. Nelder. *Generalized Linear Models*. 2nd edition. Chapman and Hall, 1989.
+- Builds on:
+  - [EQ-GLM-FAM-001](stats.inference.md#eq-glm-fam-001--glm-families-links-and-variance-functions) GLM families, links, and variance functions (register Domain)
+- Used by:
+  - [EQ-GLM-PEARSON-001](stats.inference.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate) Pearson chi-square and dispersion estimate (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._log_likelihood`)
+  - [EQ-GLM-WALD-001](stats.inference.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients) Wald standard errors for GLM coefficients (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._log_likelihood`)
 - Registry: [EQ-GLM-AIC-001](../equation-registry.md#eq-glm-aic-001--glm-log-likelihood-and-aic)
 
 ### EQ-GLM-SEP-001 — Separation certificate for binomial models
@@ -3442,7 +3767,10 @@ then non-decreasing along `beta + t d` for every `t > 0`.
 - Code: `stats.inference.fit_glm`, `stats.inference.SeparationError`,
   `stats.inference.SeparationWarning`.
 - Source: [REF-ALBERT-ANDERSON-1984].
-  - [REF-ALBERT-ANDERSON-1984](../references.md#ref-albert-anderson-1984): A. Albert and J. A. Anderson. "On the Existence of Maximum Likelihood Estimates in Logistic Regression Models." *Biometrika* 71(1), 1-10, 1984.
+  - [REF-ALBERT-ANDERSON-1984](../references.md#ref-albert-anderson-1984): A. Albert and J. A. Anderson. "On the Existence of Maximum Likelihood Estimates in Logistic Regression Models." *Biometrika* 71(1), 1-10, 1984. DOI: [10.1093/biomet/71.1.1](https://doi.org/10.1093/biomet/71.1.1).
+- Used by:
+  - [EQ-GLM-PEARSON-001](stats.inference.md#eq-glm-pearson-001--pearson-chi-square-and-dispersion-estimate) Pearson chi-square and dispersion estimate (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._separation_certificate`)
+  - [EQ-GLM-WALD-001](stats.inference.md#eq-glm-wald-001--wald-standard-errors-for-glm-coefficients) Wald standard errors for GLM coefficients (code `stats.inference.regression.glm.fit_glm` via `stats.inference.regression.glm._separation_certificate`)
 - Registry: [EQ-GLM-SEP-001](../equation-registry.md#eq-glm-sep-001--separation-certificate-for-binomial-models)
 
 ## `uncertis.stats.inference.regression.least_squares`
@@ -3471,6 +3799,8 @@ then non-decreasing along `beta + t d` for every `t > 0`.
 - Code: `stats.inference.fit_simple_linear_regression`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapters 1-2].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Used by:
+  - [EQ-REG-DIAG-001](stats.inference.md#eq-reg-diag-001--regression-residual-variance-and-coefficient-of-determination) Regression residual variance and coefficient of determination (register Domain)
 - Registry: [EQ-REG-OLS-001](../equation-registry.md#eq-reg-ols-001--simple-linear-least-squares-estimates)
 
 ### EQ-REG-DIAG-001 — Regression residual variance and coefficient of determination
@@ -3483,6 +3813,8 @@ then non-decreasing along `beta + t d` for every `t > 0`.
 - Code: `stats.inference.fit_simple_linear_regression`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 2].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-REG-OLS-001](stats.inference.md#eq-reg-ols-001--simple-linear-least-squares-estimates) Simple linear least-squares estimates (register Domain)
 - Registry: [EQ-REG-DIAG-001](../equation-registry.md#eq-reg-diag-001--regression-residual-variance-and-coefficient-of-determination)
 
 ## `uncertis.stats.inference.regression.linear_models`
@@ -3516,6 +3848,14 @@ factorization of `W^(1/2) X`.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapters 3 and 5].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+- Used by:
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (register Domain)
+  - [EQ-LM-LL-001](stats.inference.md#eq-lm-ll-001--gaussian-log-likelihood-of-a-linear-model) Gaussian log-likelihood of a linear model (register Domain)
+  - [EQ-SENS-PCC-001](uq.sensitivity.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic) Partial correlation coefficient from the t statistic (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`)
+  - [EQ-SENS-SRC-001](uq.sensitivity.md#eq-sens-src-001--standardized-regression-coefficients-and-r-squared) Standardized regression coefficients and R squared (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`)
 - Registry: [EQ-LM-OLS-001](../equation-registry.md#eq-lm-ols-001--ordinary-and-weighted-least-squares)
 
 ### EQ-LM-INF-001 — Coefficient covariance and t tests
@@ -3531,6 +3871,19 @@ factorization of `W^(1/2) X`.
   `stats.inference.LinearModelResult.coefficient_intervals`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 3].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LM-OLS-001](stats.inference.md#eq-lm-ols-001--ordinary-and-weighted-least-squares) Ordinary and weighted least squares (register Domain)
+- Used by:
+  - [EQ-LM-DIAG-001](stats.inference.md#eq-lm-diag-001--leverage) Leverage (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-DIAG-002](stats.inference.md#eq-lm-diag-002--standardized-and-studentized-residuals) Standardized and studentized residuals (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-DIAG-003](stats.inference.md#eq-lm-diag-003--cooks-distance) Cook's distance (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-FIT-001](stats.inference.md#eq-lm-fit-001--r-squared-adjusted-r-squared-and-the-overall-f-test) R squared, adjusted R squared, and the overall F test (register Domain; code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-LL-001](stats.inference.md#eq-lm-ll-001--gaussian-log-likelihood-of-a-linear-model) Gaussian log-likelihood of a linear model (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-OLS-001](stats.inference.md#eq-lm-ols-001--ordinary-and-weighted-least-squares) Ordinary and weighted least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-PRED-001](stats.inference.md#eq-lm-pred-001--confidence-and-prediction-intervals-at-new-rows) Confidence and prediction intervals at new rows (register Domain)
+  - [EQ-SENS-PCC-001](uq.sensitivity.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic) Partial correlation coefficient from the t statistic (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`)
+  - [EQ-SENS-RANK-001](uq.sensitivity.md#eq-sens-rank-001--rank-transformed-coefficients-srrc-and-prcc) Rank-transformed coefficients SRRC and PRCC (code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
+  - [EQ-SENS-SRC-001](uq.sensitivity.md#eq-sens-src-001--standardized-regression-coefficients-and-r-squared) Standardized regression coefficients and R squared (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`; code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
 - Registry: [EQ-LM-INF-001](../equation-registry.md#eq-lm-inf-001--coefficient-covariance-and-t-tests)
 
 ### EQ-LM-FIT-001 — R squared, adjusted R squared, and the overall F test
@@ -3546,6 +3899,9 @@ uncentered `TSS = sum w_i y_i^2` without one.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 3].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (register Domain; code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
 - Registry: [EQ-LM-FIT-001](../equation-registry.md#eq-lm-fit-001--r-squared-adjusted-r-squared-and-the-overall-f-test)
 
 ### EQ-LM-PRED-001 — Confidence and prediction intervals at new rows
@@ -3562,6 +3918,8 @@ interval `y_hat_0 +- t_(1-a/2, n-p) sigma_hat sqrt(1/w_0 + x_0'(X'WX)^-1 x_0)`.
   `stats.inference.LinearModelResult.interval`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 3].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (register Domain)
 - Registry: [EQ-LM-PRED-001](../equation-registry.md#eq-lm-pred-001--confidence-and-prediction-intervals-at-new-rows)
 
 ### EQ-LM-DIAG-001 — Leverage
@@ -3576,6 +3934,9 @@ interval `y_hat_0 +- t_(1-a/2, n-p) sigma_hat sqrt(1/w_0 + x_0'(X'WX)^-1 x_0)`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 6].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
 - Also names: [`numerics.linalg`](numerics.linalg.md)
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
 - Registry: [EQ-LM-DIAG-001](../equation-registry.md#eq-lm-diag-001--leverage)
 
 ### EQ-LM-DIAG-002 — Standardized and studentized residuals
@@ -3592,6 +3953,11 @@ interval `y_hat_0 +- t_(1-a/2, n-p) sigma_hat sqrt(1/w_0 + x_0'(X'WX)^-1 x_0)`.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-MONTGOMERY-PECK-VINING-2021, Chapter 4].
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+- Used by:
+  - [EQ-LM-DIAG-003](stats.inference.md#eq-lm-diag-003--cooks-distance) Cook's distance (register Domain)
 - Registry: [EQ-LM-DIAG-002](../equation-registry.md#eq-lm-diag-002--standardized-and-studentized-residuals)
 
 ### EQ-LM-DIAG-003 — Cook's distance
@@ -3604,8 +3970,12 @@ interval `y_hat_0 +- t_(1-a/2, n-p) sigma_hat sqrt(1/w_0 + x_0'(X'WX)^-1 x_0)`.
   combining residual size and leverage.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-COOK-1977], [REF-MONTGOMERY-PECK-VINING-2021, Chapter 6].
-  - [REF-COOK-1977](../references.md#ref-cook-1977): R. Dennis Cook. "Detection of Influential Observation in Linear Regression." *Technometrics* 19(1), 15-18, 1977.
+  - [REF-COOK-1977](../references.md#ref-cook-1977): R. Dennis Cook. "Detection of Influential Observation in Linear Regression." *Technometrics* 19(1), 15-18, 1977. DOI: [10.1080/00401706.1977.10489493](https://doi.org/10.1080/00401706.1977.10489493).
   - [REF-MONTGOMERY-PECK-VINING-2021](../references.md#ref-montgomery-peck-vining-2021): Douglas C. Montgomery, Elizabeth A. Peck, and G. Geoffrey Vining. *Introduction to Linear Regression Analysis*. 6th edition. Wiley, 2021. ISBN 978-1-119-57872-7.
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-DIAG-002](stats.inference.md#eq-lm-diag-002--standardized-and-studentized-residuals) Standardized and studentized residuals (register Domain)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
 - Registry: [EQ-LM-DIAG-003](../equation-registry.md#eq-lm-diag-003--cooks-distance)
 
 ### EQ-LM-HC-001 — Heteroskedasticity-consistent covariance (HC0-HC3)
@@ -3622,8 +3992,8 @@ interval `y_hat_0 +- t_(1-a/2, n-p) sigma_hat sqrt(1/w_0 + x_0'(X'WX)^-1 x_0)`.
 - Code: `stats.inference.LinearModelResult.robust_covariance`,
   `stats.inference.LinearModelResult.robust_standard_errors`.
 - Source: [REF-WHITE-1980], [REF-MACKINNON-WHITE-1985].
-  - [REF-WHITE-1980](../references.md#ref-white-1980): Halbert White. "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity." *Econometrica* 48(4), 817-838, 1980.
-  - [REF-MACKINNON-WHITE-1985](../references.md#ref-mackinnon-white-1985): James G. MacKinnon and Halbert White. "Some Heteroskedasticity-Consistent Covariance Matrix Estimators with Improved Finite Sample Properties." *Journal of Econometrics* 29(3), 305-325, 1985.
+  - [REF-WHITE-1980](../references.md#ref-white-1980): Halbert White. "A Heteroskedasticity-Consistent Covariance Matrix Estimator and a Direct Test for Heteroskedasticity." *Econometrica* 48(4), 817-838, 1980. DOI: [10.2307/1912934](https://doi.org/10.2307/1912934).
+  - [REF-MACKINNON-WHITE-1985](../references.md#ref-mackinnon-white-1985): James G. MacKinnon and Halbert White. "Some Heteroskedasticity-Consistent Covariance Matrix Estimators with Improved Finite Sample Properties." *Journal of Econometrics* 29(3), 305-325, 1985. DOI: [10.1016/0304-4076(85)90158-7](https://doi.org/10.1016/0304-4076(85)90158-7).
 - Registry: [EQ-LM-HC-001](../equation-registry.md#eq-lm-hc-001--heteroskedasticity-consistent-covariance-hc0-hc3)
 
 ### EQ-LM-VIF-001 — Variance inflation factor
@@ -3654,7 +4024,11 @@ parameters.
 - Code: `stats.inference.fit_linear_model`.
 - Source: [REF-AKAIKE-1974], [REF-SCHWARZ-1978].
   - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
-  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978.
+  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.linear_models.fit_linear_model` via `numerics.linalg.qr.HouseholderQR.gram_inverse`)
+  - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `stats.inference.regression.linear_models.fit_linear_model` via `stats.inference.regression.linear_models._exact_fit_ratio`)
+  - [EQ-LM-OLS-001](stats.inference.md#eq-lm-ols-001--ordinary-and-weighted-least-squares) Ordinary and weighted least squares (register Domain)
 - Registry: [EQ-LM-LL-001](../equation-registry.md#eq-lm-ll-001--gaussian-log-likelihood-of-a-linear-model)
 
 ## `uncertis.stats.inference.regression.marginal_means`
@@ -3673,6 +4047,8 @@ weighted equally, or the `at` levels held fixed);
 - Code: `stats.inference.marginal_means`.
 - Source: [REF-SEARLE-SPEED-MILLIKEN-1980].
   - [REF-SEARLE-SPEED-MILLIKEN-1980](../references.md#ref-searle-speed-milliken-1980): S. R. Searle, F. M. Speed, and G. A. Milliken. Population marginal means in the linear model: an alternative to least squares means. *The American Statistician*, 34(4):216-221, 1980. Marginal means as equal-weight averages of predicted cell means, estimable when no cell is empty. DOI: [10.1080/00031305.1980.10483031](https://doi.org/10.1080/00031305.1980.10483031).
+- Used by:
+  - [EQ-LM-EMM-002](stats.inference.md#eq-lm-emm-002--tukey-kramer-contrasts-of-marginal-means) Tukey-Kramer contrasts of marginal means (register Domain)
 - Registry: [EQ-LM-EMM-001](../equation-registry.md#eq-lm-emm-001--estimated-marginal-means)
 
 ### EQ-LM-EMM-002 — Tukey-Kramer contrasts of marginal means
@@ -3689,6 +4065,8 @@ weighted equally, or the `at` levels held fixed);
 - Source: [REF-KRAMER-1956], [REF-HOCHBERG-TAMHANE-1987].
   - [REF-KRAMER-1956](../references.md#ref-kramer-1956): Clyde Young Kramer. "Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications." *Biometrics* 12(3), 307ff., 1956. DOI: [10.2307/3001469](https://doi.org/10.2307/3001469).
   - [REF-HOCHBERG-TAMHANE-1987](../references.md#ref-hochberg-tamhane-1987): Yosef Hochberg and Ajit C. Tamhane. *Multiple Comparison Procedures*. Wiley Series in Probability and Statistics. Wiley, 1987. Tukey's studentized-range procedure, the Tukey-Kramer modification, and family-wise error control. DOI: [10.1002/9780470316672](https://doi.org/10.1002/9780470316672).
+- Builds on:
+  - [EQ-LM-EMM-001](stats.inference.md#eq-lm-emm-001--estimated-marginal-means) Estimated marginal means (register Domain)
 - Registry: [EQ-LM-EMM-002](../equation-registry.md#eq-lm-emm-002--tukey-kramer-contrasts-of-marginal-means)
 
 ## `uncertis.stats.inference.regression.mixed_models`
@@ -3715,6 +4093,9 @@ column.
 - Source: [REF-BATES-ETAL-2015, Sections 2.1-3.1], [REF-LAIRD-WARE-1982].
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
   - [REF-LAIRD-WARE-1982](../references.md#ref-laird-ware-1982): Nan M. Laird and James H. Ware. "Random-Effects Models for Longitudinal Data." *Biometrics* 38(4), first page 963, 1982. The two-stage random-coefficient model `y_i = X_i beta + Z_i b_i + e_i`. DOI: [10.2307/2529876](https://doi.org/10.2307/2529876).
+- Used by:
+  - [EQ-MEAS-PLAN-072](measurement.design.md#eq-meas-plan-072--generalized-least-squares-for-an-unbalanced-random-intercept-design-and-the-exact-known-variance-power) Generalized least squares for an unbalanced random-intercept design and the exact known-variance power (register Source)
+  - [EQ-MEAS-PLAN-093](measurement.design.md#eq-meas-plan-093--generalised-least-squares-information-with-a-random-intercept-a-random-slope-and-arm-specific-variances) Generalised least squares information with a random intercept, a random slope and arm-specific variances (register Source)
 - Registry: [EQ-LMM-001](../equation-registry.md#eq-lmm-001--linear-mixed-model-with-a-relative-covariance-factor)
 
 ### EQ-LMM-002 — Penalized least squares by block Cholesky
@@ -3736,6 +4117,10 @@ column.
   Section 4.3].
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Used by:
+  - [EQ-LMM-003](stats.inference.md#eq-lmm-003--profiled-ml-deviance) Profiled ML deviance (register Domain)
+  - [EQ-LMM-004](stats.inference.md#eq-lmm-004--profiled-reml-deviance) Profiled REML deviance (register Domain)
+  - [EQ-LMM-005](stats.inference.md#eq-lmm-005--fixed-effect-covariance-conditional-modes-and-conditional-variances) Fixed-effect covariance, conditional modes, and conditional variances (register Domain)
 - Registry: [EQ-LMM-002](../equation-registry.md#eq-lmm-002--penalized-least-squares-by-block-cholesky)
 
 ### EQ-LMM-003 — Profiled ML deviance
@@ -3752,6 +4137,8 @@ column.
 - Code: `stats.inference.fit_linear_mixed_model(method="ML")`.
 - Source: [REF-BATES-ETAL-2015, Section 3.4].
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
+- Builds on:
+  - [EQ-LMM-002](stats.inference.md#eq-lmm-002--penalized-least-squares-by-block-cholesky) Penalized least squares by block Cholesky (register Domain)
 - Registry: [EQ-LMM-003](../equation-registry.md#eq-lmm-003--profiled-ml-deviance)
 
 ### EQ-LMM-004 — Profiled REML deviance
@@ -3771,6 +4158,14 @@ column.
   Section 3.4].
   - [REF-PATTERSON-THOMPSON-1971](../references.md#ref-patterson-thompson-1971): H. D. Patterson and R. Thompson. "Recovery of Inter-Block Information when Block Sizes are Unequal." *Biometrika* 58(3), 545-554, 1971. Restricted (residual) maximum likelihood for variance components. DOI: [10.1093/biomet/58.3.545](https://doi.org/10.1093/biomet/58.3.545).
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
+- Builds on:
+  - [EQ-LMM-002](stats.inference.md#eq-lmm-002--penalized-least-squares-by-block-cholesky) Penalized least squares by block Cholesky (register Domain)
+- Used by:
+  - [EQ-MEAS-DOE-064](measurement.design.md#eq-meas-doe-064--crossover-with-random-subject-effects-equals-fixed-subject-least-squares-when-the-subject-means-of-the-effect-columns-agree) Crossover with random subject effects equals fixed-subject least squares when the subject means of the effect columns agree (register Source)
+  - [EQ-MEAS-DOE-074](measurement.design.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form) Combined intra- and inter-block estimate in a within/between form (register Source)
+  - [EQ-MEAS-DOE-075](measurement.design.md#eq-meas-doe-075--reml-estimate-of-the-block-variance-ratio-of-an-incomplete-block-design) REML estimate of the block variance ratio of an incomplete block design (register Meaning, Source)
+  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Source)
+  - [EQ-MEAS-PLAN-081](measurement.design.md#eq-meas-plan-081--power-and-bias-of-the-arm-contrast-under-informative-dropout-analysed-as-if-missing-at-random) Power and bias of the arm contrast under informative dropout analysed as if missing at random (register Source)
 - Registry: [EQ-LMM-004](../equation-registry.md#eq-lmm-004--profiled-reml-deviance)
 
 ### EQ-LMM-005 — Fixed-effect covariance, conditional modes, and conditional variances
@@ -3790,6 +4185,8 @@ column.
 - Source: [REF-HENDERSON-1975], [REF-BATES-ETAL-2015, Sections 3.5-3.6].
   - [REF-HENDERSON-1975](../references.md#ref-henderson-1975): C. R. Henderson. "Best Linear Unbiased Estimation and Prediction under a Selection Model." *Biometrics* 31(2), first page 423, 1975. The mixed-model equations and best linear unbiased predictors of random effects. DOI: [10.2307/2529430](https://doi.org/10.2307/2529430).
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
+- Builds on:
+  - [EQ-LMM-002](stats.inference.md#eq-lmm-002--penalized-least-squares-by-block-cholesky) Penalized least squares by block Cholesky (register Domain)
 - Registry: [EQ-LMM-005](../equation-registry.md#eq-lmm-005--fixed-effect-covariance-conditional-modes-and-conditional-variances)
 
 ### EQ-LMM-006 — Satterthwaite denominator degrees of freedom
@@ -3810,8 +4207,15 @@ sqrt(V)` is referred to Student t on `nu` df.
 - Code: `stats.inference.LinearMixedModelResult.degrees_of_freedom`,
   `stats.inference.LinearMixedModelResult.test_contrast`.
 - Source: [REF-SATTERTHWAITE-1946], [REF-KUZNETSOVA-ETAL-2017, Section 3].
-  - [REF-SATTERTHWAITE-1946](../references.md#ref-satterthwaite-1946): F. E. Satterthwaite. "An Approximate Distribution of Estimates of Variance Components." *Biometrics Bulletin* 2(6), 110-114, 1946.
+  - [REF-SATTERTHWAITE-1946](../references.md#ref-satterthwaite-1946): F. E. Satterthwaite. "An Approximate Distribution of Estimates of Variance Components." *Biometrics Bulletin* 2(6), 110-114, 1946. DOI: [10.2307/3002019](https://doi.org/10.2307/3002019).
   - [REF-KUZNETSOVA-ETAL-2017](../references.md#ref-kuznetsova-etal-2017): Alexandra Kuznetsova, Per B. Brockhoff, and Rune H. B. Christensen. "lmerTest Package: Tests in Linear Mixed Effects Models." *Journal of Statistical Software* 82(13), 1-26, 2017. Satterthwaite denominator degrees of freedom from the Hessian of the deviance in `(theta, sigma)` and the gradient of the fixed-effect covariance. DOI: [10.18637/jss.v082.i13](https://doi.org/10.18637/jss.v082.i13).
+- Builds on:
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.inference.regression.mixed_models._two_sided_p` via `stats.inference.testing.sampling_distributions.student_t_two_sided_p`)
+- Used by:
+  - [EQ-MEAS-DOE-064](measurement.design.md#eq-meas-doe-064--crossover-with-random-subject-effects-equals-fixed-subject-least-squares-when-the-subject-means-of-the-effect-columns-agree) Crossover with random subject effects equals fixed-subject least squares when the subject means of the effect columns agree (register Source)
+  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Source)
 - Registry: [EQ-LMM-006](../equation-registry.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom)
 
 ### EQ-LMM-007 — Likelihood-ratio test with boundary and bootstrap references
@@ -3910,6 +4314,8 @@ of the lower-triangle elements of every `Sigma_b,k` and of `sigma^2`),
   [REF-PBKRTEST-SOURCE].
   - [REF-HALEKOH-HOJSGAARD-2014](../references.md#ref-halekoh-hojsgaard-2014): Ulrich Halekoh and Søren Højsgaard. "A Kenward-Roger Approximation and Parametric Bootstrap Methods for Tests in Linear Mixed Models - The R Package pbkrtest." *Journal of Statistical Software* 59(9), 1-32, 2014. The Kenward-Roger adjusted covariance, scaled F statistic and denominator degrees of freedom for covariance matrices that are sums of known matrices (Appendix A.1-A.2). Read from the text extraction of the PDF (the equations of pages 30-31 were also checked on a rendering of those two pages); the sugar-beet and random-coefficient data are not tabulated in it. DOI: [10.18637/jss.v059.i09](https://doi.org/10.18637/jss.v059.i09).
   - [REF-PBKRTEST-SOURCE](../references.md#ref-pbkrtest-source): pbkrtest R package source files `KR_modcomp.R` (function `.KR_adjust`) and `KR_vcovAdj.R` (function `vcovAdj_internal`), as mirrored on the master branch of the CRAN GitHub mirror, <https://raw.githubusercontent.com/cran/pbkrtest/master/R/KR_modcomp.R> and <https://raw.githubusercontent.com/cran/pbkrtest/master/R/KR_vcovAdj.R> (package version of that branch not recorded; GPL licensed, so no code was copied). Read as text only; used to settle the constants `c1, c2, c3`, the factor in `rho`, the scaling rule and the form of the adjusted covariance.
+- Used by:
+  - [EQ-MEAS-DOE-050](measurement.design.md#eq-meas-doe-050--split-plot-cell-means-model-with-kenward-roger-tests-of-a-b-and-ab) Split-plot cell-means model with Kenward-Roger tests of A, B and A:B (register Source, formula)
 - Registry: [EQ-LMM-009](../equation-registry.md#eq-lmm-009--kenward-roger-adjusted-covariance-and-scaled-f-test)
 
 ### EQ-GLMM-001 — Laplace approximation by penalized IRLS
@@ -3932,6 +4338,8 @@ of the lower-triangle elements of every `Sigma_b,k` and of `sigma^2`),
 - Source: [REF-BATES-ETAL-2015, Section 3], [REF-PINHEIRO-BATES-1995].
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
   - [REF-PINHEIRO-BATES-1995](../references.md#ref-pinheiro-bates-1995): José C. Pinheiro and Douglas M. Bates. "Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model." *Journal of Computational and Graphical Statistics* 4(1), 12-35, 1995. Laplace and adaptive Gauss-Hermite approximations of the marginal likelihood. DOI: [10.1080/10618600.1995.10474663](https://doi.org/10.1080/10618600.1995.10474663).
+- Used by:
+  - [EQ-GLMM-002](stats.inference.md#eq-glmm-002--adaptive-gauss-hermite-quadrature-for-a-scalar-random-effect) Adaptive Gauss-Hermite quadrature for a scalar random effect (register Meaning)
 - Registry: [EQ-GLMM-001](../equation-registry.md#eq-glmm-001--laplace-approximation-by-penalized-irls)
 
 ### EQ-GLMM-002 — Adaptive Gauss-Hermite quadrature for a scalar random effect
@@ -3955,7 +4363,9 @@ orthonormal Hermite polynomial, Christoffel weights
   [REF-GOLUB-WELSCH-1969].
   - [REF-LIU-PIERCE-1994](../references.md#ref-liu-pierce-1994): Qing Liu and Donald A. Pierce. "A Note on Gauss-Hermite Quadrature." *Biometrika* 81(3), 624-629, 1994. Gauss-Hermite nodes centred at the mode and scaled by the curvature of the integrand; one node gives the Laplace approximation. DOI: [10.1093/biomet/81.3.624](https://doi.org/10.1093/biomet/81.3.624).
   - [REF-PINHEIRO-BATES-1995](../references.md#ref-pinheiro-bates-1995): José C. Pinheiro and Douglas M. Bates. "Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model." *Journal of Computational and Graphical Statistics* 4(1), 12-35, 1995. Laplace and adaptive Gauss-Hermite approximations of the marginal likelihood. DOI: [10.1080/10618600.1995.10474663](https://doi.org/10.1080/10618600.1995.10474663).
-  - [REF-GOLUB-WELSCH-1969](../references.md#ref-golub-welsch-1969): Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules." *Mathematics of Computation* 23(106), 221-230, 1969.
+  - [REF-GOLUB-WELSCH-1969](../references.md#ref-golub-welsch-1969): Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules." *Mathematics of Computation* 23(106), 221-230, 1969. DOI: [10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1).
+- Builds on:
+  - [EQ-GLMM-001](stats.inference.md#eq-glmm-001--laplace-approximation-by-penalized-irls) Laplace approximation by penalized IRLS (register Meaning)
 - Registry: [EQ-GLMM-002](../equation-registry.md#eq-glmm-002--adaptive-gauss-hermite-quadrature-for-a-scalar-random-effect)
 
 ## `uncertis.stats.inference.regression.model_comparison`
@@ -4047,6 +4457,8 @@ of any elemental basis of the zero-residual set has `D < 0`.
   - [REF-KOENKER-BASSETT-1978](../references.md#ref-koenker-bassett-1978): Roger Koenker and Gilbert Bassett. "Regression Quantiles." *Econometrica* 46(1), 33ff., 1978. The check-loss definition of linear regression quantiles and the existence of an optimal elemental (basic) solution. DOI: [10.2307/1913643](https://doi.org/10.2307/1913643).
   - [REF-BARRODALE-ROBERTS-1973](../references.md#ref-barrodale-roberts-1973): I. Barrodale and F. D. K. Roberts. "An Improved Algorithm for Discrete `l_1` Linear Approximation." *SIAM Journal on Numerical Analysis* 10(5), 839-848, 1973. The simplex method for least absolute deviations that passes several vertices in one step. DOI: [10.1137/0710069](https://doi.org/10.1137/0710069).
   - [REF-KOENKER-2005](../references.md#ref-koenker-2005): Roger Koenker. *Quantile Regression*. Cambridge University Press, 2005. The linear-programming formulation, simplex and interior-point computation, and inference by resampling. DOI: [10.1017/CBO9780511754098](https://doi.org/10.1017/CBO9780511754098).
+- Used by:
+  - [EQ-INF-QR-002](stats.inference.md#eq-inf-qr-002--pairs-bootstrap-for-regression-quantiles) Pairs bootstrap for regression quantiles (code `stats.inference.regression.quantile.fit_quantile_regression` via `stats.inference.regression.quantile._solve`)
 - Registry: [EQ-INF-QR-001](../equation-registry.md#eq-inf-qr-001--regression-quantiles-as-a-linear-program)
 
 ### EQ-INF-QR-002 — Pairs bootstrap for regression quantiles
@@ -4064,6 +4476,8 @@ rank-deficient resamples are redrawn.
 - Source: [REF-KOENKER-2005] and [REF-EFRON-TIBSHIRANI-1993, Chapter 9].
   - [REF-KOENKER-2005](../references.md#ref-koenker-2005): Roger Koenker. *Quantile Regression*. Cambridge University Press, 2005. The linear-programming formulation, simplex and interior-point computation, and inference by resampling. DOI: [10.1017/CBO9780511754098](https://doi.org/10.1017/CBO9780511754098).
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+- Builds on:
+  - [EQ-INF-QR-001](stats.inference.md#eq-inf-qr-001--regression-quantiles-as-a-linear-program) Regression quantiles as a linear program (code `stats.inference.regression.quantile.fit_quantile_regression` via `stats.inference.regression.quantile._solve`)
 - Registry: [EQ-INF-QR-002](../equation-registry.md#eq-inf-qr-002--pairs-bootstrap-for-regression-quantiles)
 
 ## `uncertis.stats.inference.regression.regularization`
@@ -4084,7 +4498,10 @@ rank-deficient resamples are redrawn.
 - Source: [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 3.4],
   [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010, Section 2].
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
-  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010.
+  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010. DOI: [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01).
+- Used by:
+  - [EQ-PEN-KKT-001](stats.inference.md#eq-pen-kkt-001--elastic-net-optimality-kkt-conditions-and-lambda_max) Elastic-net optimality (KKT) conditions and lambda_max (code `stats.inference.regression.regularization.fit_elastic_net` via `stats.inference.regression.regularization._prepare`)
+  - [EQ-PEN-RIDGE-001](stats.inference.md#eq-pen-ridge-001--ridge-regression-and-effective-degrees-of-freedom) Ridge regression and effective degrees of freedom (code `stats.inference.regression.regularization.fit_ridge` via `stats.inference.regression.regularization._original_scale`)
 - Registry: [EQ-PEN-STD-001](../equation-registry.md#eq-pen-std-001--standardization-for-penalized-regression)
 
 ### EQ-PEN-RIDGE-001 — Ridge regression and effective degrees of freedom
@@ -4101,8 +4518,13 @@ with singular values `d_j` of `X~`.
 - Code: `stats.inference.fit_ridge`, `stats.inference.RidgeResult.predict`.
 - Source: [REF-HOERL-KENNARD-1970],
   [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 3.4.1].
-  - [REF-HOERL-KENNARD-1970](../references.md#ref-hoerl-kennard-1970): Arthur E. Hoerl and Robert W. Kennard. "Ridge Regression: Biased Estimation for Nonorthogonal Problems." *Technometrics* 12(1), 55-67, 1970.
+  - [REF-HOERL-KENNARD-1970](../references.md#ref-hoerl-kennard-1970): Arthur E. Hoerl and Robert W. Kennard. "Ridge Regression: Biased Estimation for Nonorthogonal Problems." *Technometrics* 12(1), 55-67, 1970. DOI: [10.1080/00401706.1970.10488634](https://doi.org/10.1080/00401706.1970.10488634).
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `stats.inference.regression.regularization.fit_ridge` via `numerics.linalg.qr.HouseholderQR.solve`)
+  - [EQ-PEN-STD-001](stats.inference.md#eq-pen-std-001--standardization-for-penalized-regression) Standardization for penalized regression (code `stats.inference.regression.regularization.fit_ridge` via `stats.inference.regression.regularization._original_scale`)
+- Used by:
+  - [EQ-PEN-EN-001](stats.inference.md#eq-pen-en-001--elastic-net-and-its-coordinate-descent-update) Elastic net and its coordinate-descent update (register Domain)
 - Registry: [EQ-PEN-RIDGE-001](../equation-registry.md#eq-pen-ridge-001--ridge-regression-and-effective-degrees-of-freedom)
 
 ### EQ-PEN-EN-001 — Elastic net and its coordinate-descent update
@@ -4120,9 +4542,13 @@ by cycling `b_j <- S(rho_j, lambda alpha)/(v_j + lambda(1 - alpha))`, with
   `stats.inference.ElasticNetResult.predict`.
 - Source: [REF-TIBSHIRANI-1996], [REF-ZOU-HASTIE-2005],
   [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010, Section 2].
-  - [REF-TIBSHIRANI-1996](../references.md#ref-tibshirani-1996): Robert Tibshirani. "Regression Shrinkage and Selection via the Lasso." *Journal of the Royal Statistical Society: Series B* 58(1), 267-288, 1996.
-  - [REF-ZOU-HASTIE-2005](../references.md#ref-zou-hastie-2005): Hui Zou and Trevor Hastie. "Regularization and Variable Selection via the Elastic Net." *Journal of the Royal Statistical Society: Series B* 67(2), 301-320, 2005.
-  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010.
+  - [REF-TIBSHIRANI-1996](../references.md#ref-tibshirani-1996): Robert Tibshirani. "Regression Shrinkage and Selection via the Lasso." *Journal of the Royal Statistical Society: Series B* 58(1), 267-288, 1996. DOI: [10.1111/j.2517-6161.1996.tb02080.x](https://doi.org/10.1111/j.2517-6161.1996.tb02080.x).
+  - [REF-ZOU-HASTIE-2005](../references.md#ref-zou-hastie-2005): Hui Zou and Trevor Hastie. "Regularization and Variable Selection via the Elastic Net." *Journal of the Royal Statistical Society: Series B* 67(2), 301-320, 2005. DOI: [10.1111/j.1467-9868.2005.00503.x](https://doi.org/10.1111/j.1467-9868.2005.00503.x).
+  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010. DOI: [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01).
+- Builds on:
+  - [EQ-PEN-RIDGE-001](stats.inference.md#eq-pen-ridge-001--ridge-regression-and-effective-degrees-of-freedom) Ridge regression and effective degrees of freedom (register Domain)
+- Used by:
+  - [EQ-PEN-KKT-001](stats.inference.md#eq-pen-kkt-001--elastic-net-optimality-kkt-conditions-and-lambda_max) Elastic-net optimality (KKT) conditions and lambda_max (register Domain; code `stats.inference.regression.regularization.fit_elastic_net` via `stats.inference.regression.regularization._coordinate_descent`)
 - Registry: [EQ-PEN-EN-001](../equation-registry.md#eq-pen-en-001--elastic-net-and-its-coordinate-descent-update)
 
 ### EQ-PEN-KKT-001 — Elastic-net optimality (KKT) conditions and lambda_max
@@ -4137,7 +4563,10 @@ when `b_j = 0`. Hence `b = 0` is optimal iff
   the default log-spaced penalty path.
 - Code: `stats.inference.elastic_net_path`, `stats.inference.fit_elastic_net`.
 - Source: [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010, Section 2].
-  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010.
+  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010. DOI: [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01).
+- Builds on:
+  - [EQ-PEN-EN-001](stats.inference.md#eq-pen-en-001--elastic-net-and-its-coordinate-descent-update) Elastic net and its coordinate-descent update (register Domain; code `stats.inference.regression.regularization.fit_elastic_net` via `stats.inference.regression.regularization._coordinate_descent`)
+  - [EQ-PEN-STD-001](stats.inference.md#eq-pen-std-001--standardization-for-penalized-regression) Standardization for penalized regression (code `stats.inference.regression.regularization.fit_elastic_net` via `stats.inference.regression.regularization._prepare`)
 - Registry: [EQ-PEN-KKT-001](../equation-registry.md#eq-pen-kkt-001--elastic-net-optimality-kkt-conditions-and-lambda_max)
 
 ### EQ-PEN-CV-001 — K-fold cross-validation and the one-standard-error rule
@@ -4154,7 +4583,7 @@ element of a seeded permutation to fold `i mod K`.
 - Source: [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 7.10],
   [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010].
   - [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009](../references.md#ref-hastie-tibshirani-friedman-2009): Trevor Hastie, Robert Tibshirani, and Jerome Friedman. *The Elements of Statistical Learning: Data Mining, Inference, and Prediction*. 2nd edition. Springer, 2009.
-  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010.
+  - [REF-FRIEDMAN-HASTIE-TIBSHIRANI-2010](../references.md#ref-friedman-hastie-tibshirani-2010): Jerome Friedman, Trevor Hastie, and Robert Tibshirani. "Regularization Paths for Generalized Linear Models via Coordinate Descent." *Journal of Statistical Software* 33(1), 1-22, 2010. DOI: [10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01).
 - Registry: [EQ-PEN-CV-001](../equation-registry.md#eq-pen-cv-001--k-fold-cross-validation-and-the-one-standard-error-rule)
 
 ## `uncertis.stats.inference.regression.robust`
@@ -4178,6 +4607,8 @@ Huber: `rho(u) = u^2/2` for `|u| <= k` and `k|u| - k^2/2` beyond,
   - [REF-HUBER-1964](../references.md#ref-huber-1964): Peter J. Huber. "Robust Estimation of a Location Parameter." *The Annals of Mathematical Statistics* 35(1), 73-101, 1964. The minimax M-estimator of location and the score function `max(-k, min(k, u))`. DOI: [10.1214/aoms/1177703732](https://doi.org/10.1214/aoms/1177703732).
   - [REF-BEATON-TUKEY-1974](../references.md#ref-beaton-tukey-1974): Albert E. Beaton and John W. Tukey. "The Fitting of Power Series, Meaning Polynomials, Illustrated on Band-Spectroscopic Data." *Technometrics* 16(2), 147-185, 1974. The biweight (bisquare) weight function and its use in iteratively reweighted fitting. DOI: [10.1080/00401706.1974.10489171](https://doi.org/10.1080/00401706.1974.10489171).
   - [REF-MARONNA-MARTIN-YOHAI-2006](../references.md#ref-maronna-martin-yohai-2006): Ricardo A. Maronna, R. Douglas Martin, and Victor J. Yohai. *Robust Statistics: Theory and Methods*. Wiley Series in Probability and Statistics. Wiley, 2006. Huber and bisquare M-estimators with a MAD scale, IRLS, efficiency tuning constants, breakdown points, and sandwich covariances. DOI: [10.1002/0470010940](https://doi.org/10.1002/0470010940).
+- Used by:
+  - [EQ-INF-ROB-002](stats.inference.md#eq-inf-rob-002--m-estimator-of-location-with-mad-scale-and-sandwich-error) M-estimator of location with MAD scale and sandwich error (code `stats.inference.regression.robust.robust_location` via `stats.inference.regression.robust._psi`)
 - Registry: [EQ-INF-ROB-001](../equation-registry.md#eq-inf-rob-001--huber-and-tukey-biweight-score-functions)
 
 ### EQ-INF-ROB-002 — M-estimator of location with MAD scale and sandwich error
@@ -4197,6 +4628,8 @@ interval `mu +- t_{n-1, 1-alpha/2} se`.
   - [REF-HUBER-1964](../references.md#ref-huber-1964): Peter J. Huber. "Robust Estimation of a Location Parameter." *The Annals of Mathematical Statistics* 35(1), 73-101, 1964. The minimax M-estimator of location and the score function `max(-k, min(k, u))`. DOI: [10.1214/aoms/1177703732](https://doi.org/10.1214/aoms/1177703732).
   - [REF-HUBER-1981](../references.md#ref-huber-1981): Peter J. Huber. *Robust Statistics*. Wiley Series in Probability and Statistics. Wiley, 1981. M-estimators of location, scale, and regression, their asymptotic covariances, and the iterative algorithms that compute them. DOI: [10.1002/0471725250](https://doi.org/10.1002/0471725250).
   - [REF-MARONNA-MARTIN-YOHAI-2006](../references.md#ref-maronna-martin-yohai-2006): Ricardo A. Maronna, R. Douglas Martin, and Victor J. Yohai. *Robust Statistics: Theory and Methods*. Wiley Series in Probability and Statistics. Wiley, 2006. Huber and bisquare M-estimators with a MAD scale, IRLS, efficiency tuning constants, breakdown points, and sandwich covariances. DOI: [10.1002/0470010940](https://doi.org/10.1002/0470010940).
+- Builds on:
+  - [EQ-INF-ROB-001](stats.inference.md#eq-inf-rob-001--huber-and-tukey-biweight-score-functions) Huber and Tukey biweight score functions (code `stats.inference.regression.robust.robust_location` via `stats.inference.regression.robust._psi`)
 - Registry: [EQ-INF-ROB-002](../equation-registry.md#eq-inf-rob-002--m-estimator-of-location-with-mad-scale-and-sandwich-error)
 
 ### EQ-INF-ROB-003 — Regression M-estimator by IRLS with sandwich covariance
@@ -4319,6 +4752,8 @@ models are equally close to the truth.
 - Source: [REF-EILERS-MARX-1996], [REF-WOOD-2017, Chapters 4 and 5].
   - [REF-EILERS-MARX-1996](../references.md#ref-eilers-marx-1996): Paul H. C. Eilers and Brian D. Marx. "Flexible Smoothing with B-splines and Penalties." *Statistical Science* 11(2), 89-121, 1996. P-splines: a rich B-spline basis on equally spaced knots with a difference penalty on adjacent coefficients. DOI: [10.1214/ss/1038425655](https://doi.org/10.1214/ss/1038425655).
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
+- Used by:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (register Domain)
 - Registry: [EQ-SMOOTH-002](../equation-registry.md#eq-smooth-002--penalized-least-squares-and-the-p-spline)
 
 ### EQ-SMOOTH-003 — Effective degrees of freedom and scale
@@ -4338,6 +4773,15 @@ models are equally close to the truth.
 - Source: [REF-WOOD-2017, Chapter 6], [REF-HASTIE-TIBSHIRANI-1990].
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
   - [REF-HASTIE-TIBSHIRANI-1990](../references.md#ref-hastie-tibshirani-1990): T. J. Hastie and R. J. Tibshirani. *Generalized Additive Models*. Chapman and Hall, London, 1990 (Routledge reissue 2017). Additive models, the backfitting algorithm, and centred smooth terms. DOI: [10.1201/9780203753781](https://doi.org/10.1201/9780203753781).
+- Builds on:
+  - [EQ-SMOOTH-002](stats.inference.md#eq-smooth-002--penalized-least-squares-and-the-p-spline) Penalized least squares and the P-spline (register Domain)
+  - [EQ-SMOOTH-004](stats.inference.md#eq-smooth-004--generalized-cross-validation) Generalized cross-validation (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.criterion`)
+  - [EQ-SMOOTH-005](stats.inference.md#eq-smooth-005--restricted-likelihood-reml-of-a-gaussian-penalized-model) Restricted likelihood (REML) of a Gaussian penalized model (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.criterion`)
+  - [EQ-SMOOTH-007](stats.inference.md#eq-smooth-007--cubic-smoothing-spline-reinsch-algorithm) Cubic smoothing spline (Reinsch algorithm) (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.__init__`)
+  - [EQ-SMOOTH-008](stats.inference.md#eq-smooth-008--central-band-of-the-inverse-of-a-banded-matrix) Central band of the inverse of a banded matrix (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.scale`)
+- Used by:
+  - [EQ-GAM-002](stats.inference.md#eq-gam-002--backfitting) Backfitting (code `stats.inference.smoothing.additive_models.backfit_additive_model` via `stats.inference.smoothing.additive_models._assemble`)
+  - [EQ-SMOOTH-006](stats.inference.md#eq-smooth-006--bayesian-pointwise-confidence-band) Bayesian pointwise confidence band (register Domain)
 - Registry: [EQ-SMOOTH-003](../equation-registry.md#eq-smooth-003--effective-degrees-of-freedom-and-scale)
 
 ### EQ-SMOOTH-004 — Generalized cross-validation
@@ -4354,6 +4798,8 @@ models are equally close to the truth.
 - Source: [REF-CRAVEN-WAHBA-1979], [REF-WOOD-2017, Chapter 6].
   - [REF-CRAVEN-WAHBA-1979](../references.md#ref-craven-wahba-1979): Peter Craven and Grace Wahba. "Smoothing Noisy Data with Spline Functions." *Numerische Mathematik* 31(4), 377-403 (issue dated December 1978, usually cited as 1979). The generalized cross-validation score `n RSS / (n - tr H)^2`. DOI: [10.1007/BF01404567](https://doi.org/10.1007/BF01404567).
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
+- Used by:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.criterion`)
 - Registry: [EQ-SMOOTH-004](../equation-registry.md#eq-smooth-004--generalized-cross-validation)
 
 ### EQ-SMOOTH-005 — Restricted likelihood (REML) of a Gaussian penalized model
@@ -4377,6 +4823,9 @@ models are equally close to the truth.
 - Source: [REF-WOOD-2011], [REF-WOOD-2017, Chapter 6].
   - [REF-WOOD-2011](../references.md#ref-wood-2011): Simon N. Wood. "Fast Stable Restricted Maximum Likelihood and Marginal Likelihood Estimation of Semiparametric Generalized Linear Models." *Journal of the Royal Statistical Society Series B: Statistical Methodology* 73(1), 3-36, 2011 (published online 2010). The Laplace-approximate restricted likelihood of a penalized model, exact in the Gaussian case, with the pseudo-determinant of the penalty. DOI: [10.1111/j.1467-9868.2010.00749.x](https://doi.org/10.1111/j.1467-9868.2010.00749.x).
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
+- Used by:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.criterion`)
+  - [EQ-SMOOTH-006](stats.inference.md#eq-smooth-006--bayesian-pointwise-confidence-band) Bayesian pointwise confidence band (register Domain)
 - Registry: [EQ-SMOOTH-005](../equation-registry.md#eq-smooth-005--restricted-likelihood-reml-of-a-gaussian-penalized-model)
 
 ## `uncertis.stats.inference.smoothing.additive_models`
@@ -4400,6 +4849,8 @@ columns of the Householder reflection that maps `B_j'1` to a multiple of
 - Source: [REF-WOOD-2017, Chapter 4], [REF-HASTIE-TIBSHIRANI-1990].
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
   - [REF-HASTIE-TIBSHIRANI-1990](../references.md#ref-hastie-tibshirani-1990): T. J. Hastie and R. J. Tibshirani. *Generalized Additive Models*. Chapman and Hall, London, 1990 (Routledge reissue 2017). Additive models, the backfitting algorithm, and centred smooth terms. DOI: [10.1201/9780203753781](https://doi.org/10.1201/9780203753781).
+- Used by:
+  - [EQ-GAM-002](stats.inference.md#eq-gam-002--backfitting) Backfitting (register Meaning; code `stats.inference.smoothing.additive_models.backfit_additive_model` via `stats.inference.smoothing.additive_models._assemble`)
 - Registry: [EQ-GAM-001](../equation-registry.md#eq-gam-001--gaussian-additive-model-with-centred-p-spline-terms)
 
 ### EQ-GAM-002 — Backfitting
@@ -4417,6 +4868,9 @@ Repeat until the terms stop changing: for `j = 1, ..., m`,
 - Source: [REF-BUJA-HASTIE-TIBSHIRANI-1989], [REF-HASTIE-TIBSHIRANI-1990].
   - [REF-BUJA-HASTIE-TIBSHIRANI-1989](../references.md#ref-buja-hastie-tibshirani-1989): Andreas Buja, Trevor Hastie, and Robert Tibshirani. "Linear Smoothers and Additive Models." *The Annals of Statistics* 17(2), 453-510, 1989. Backfitting as a Gauss-Seidel solution of the penalized normal equations and its convergence for symmetric smoothers. DOI: [10.1214/aos/1176347115](https://doi.org/10.1214/aos/1176347115).
   - [REF-HASTIE-TIBSHIRANI-1990](../references.md#ref-hastie-tibshirani-1990): T. J. Hastie and R. J. Tibshirani. *Generalized Additive Models*. Chapman and Hall, London, 1990 (Routledge reissue 2017). Additive models, the backfitting algorithm, and centred smooth terms. DOI: [10.1201/9780203753781](https://doi.org/10.1201/9780203753781).
+- Builds on:
+  - [EQ-GAM-001](stats.inference.md#eq-gam-001--gaussian-additive-model-with-centred-p-spline-terms) Gaussian additive model with centred P-spline terms (register Meaning; code `stats.inference.smoothing.additive_models.backfit_additive_model` via `stats.inference.smoothing.additive_models._assemble`)
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (code `stats.inference.smoothing.additive_models.backfit_additive_model` via `stats.inference.smoothing.additive_models._assemble`)
 - Registry: [EQ-GAM-002](../equation-registry.md#eq-gam-002--backfitting)
 
 ### EQ-GAM-003 — Partial dependence
@@ -4557,6 +5011,9 @@ candidate grid.
   - [REF-WAHBA-1983](../references.md#ref-wahba-1983): Grace Wahba. "Bayesian 'Confidence Intervals' for the Cross-Validated Smoothing Spline." *Journal of the Royal Statistical Society Series B: Statistical Methodology* 45(1), 133-150, 1983. Posterior covariance of a smoothing spline under the equivalent Gaussian prior. DOI: [10.1111/j.2517-6161.1983.tb01239.x](https://doi.org/10.1111/j.2517-6161.1983.tb01239.x).
   - [REF-NYCHKA-1988](../references.md#ref-nychka-1988): Douglas Nychka. "Bayesian Confidence Intervals for Smoothing Splines." *Journal of the American Statistical Association* 83(404), 1134-1143, 1988. Bayesian pointwise intervals for smoothing splines and their average coverage across the function. DOI: [10.1080/01621459.1988.10478711](https://doi.org/10.1080/01621459.1988.10478711).
   - [REF-WOOD-2017](../references.md#ref-wood-2017): Simon N. Wood. *Generalized Additive Models: An Introduction with R*. 2nd edition. Chapman and Hall/CRC, Boca Raton, 2017. Penalized regression splines, additive models with identifiability constraints, effective degrees of freedom, GCV and REML smoothness selection, and Bayesian confidence intervals. DOI: [10.1201/9781315370279](https://doi.org/10.1201/9781315370279).
+- Builds on:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (register Domain)
+  - [EQ-SMOOTH-005](stats.inference.md#eq-smooth-005--restricted-likelihood-reml-of-a-gaussian-penalized-model) Restricted likelihood (REML) of a Gaussian penalized model (register Domain)
 - Registry: [EQ-SMOOTH-006](../equation-registry.md#eq-smooth-006--bayesian-pointwise-confidence-band)
 
 ### EQ-SMOOTH-007 — Cubic smoothing spline (Reinsch algorithm)
@@ -4579,6 +5036,10 @@ with `r_jj = (h_{j-1} + h_j)/3`, `r_{j,j+1} = h_j/6`;
 - Source: [REF-REINSCH-1967], [REF-GREEN-SILVERMAN-1994].
   - [REF-REINSCH-1967](../references.md#ref-reinsch-1967): Christian H. Reinsch. "Smoothing by Spline Functions." *Numerische Mathematik* 10(3), 177-183, 1967. The natural cubic smoothing spline computed from a banded linear system in `O(n)` operations. DOI: [10.1007/BF02162161](https://doi.org/10.1007/BF02162161).
   - [REF-GREEN-SILVERMAN-1994](../references.md#ref-green-silverman-1994): Peter J. Green and Bernard W. Silverman. *Nonparametric Regression and Generalized Linear Models: A Roughness Penalty Approach*. Chapman and Hall, London, 1994 (Springer US). The value-second-derivative representation of natural cubic splines with the matrices `Q` and `R`, and the Reinsch algorithm. DOI: [10.1007/978-1-4899-4473-3](https://doi.org/10.1007/978-1-4899-4473-3).
+- Builds on:
+  - [EQ-SMOOTH-008](stats.inference.md#eq-smooth-008--central-band-of-the-inverse-of-a-banded-matrix) Central band of the inverse of a banded matrix (code `stats.inference.smoothing.splines._ReinschSystem.solve` via `stats.inference.smoothing.splines._Band.factor`)
+- Used by:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.__init__`)
 - Registry: [EQ-SMOOTH-007](../equation-registry.md#eq-smooth-007--cubic-smoothing-spline-reinsch-algorithm)
 
 ### EQ-SMOOTH-008 — Central band of the inverse of a banded matrix
@@ -4597,6 +5058,9 @@ For `M = U'DU` with `U` unit upper triangular of bandwidth `b`:
   `stats.inference.smoothing.splines._ReinschSystem.solve`.
 - Source: [REF-HUTCHINSON-DEHOOG-1985].
   - [REF-HUTCHINSON-DEHOOG-1985](../references.md#ref-hutchinson-dehoog-1985): M. F. Hutchinson and F. R. de Hoog. "Smoothing Noisy Data with Spline Functions." *Numerische Mathematik* 47(1), 99-106, 1985. The central band of the inverse of a banded symmetric matrix from its `U'DU` factor, which gives the trace and leverages of a smoothing spline in `O(n)`. DOI: [10.1007/BF01389878](https://doi.org/10.1007/BF01389878).
+- Used by:
+  - [EQ-SMOOTH-003](stats.inference.md#eq-smooth-003--effective-degrees-of-freedom-and-scale) Effective degrees of freedom and scale (code `stats.inference.smoothing.splines.fit_smoothing_spline` via `stats.inference.smoothing.splines._ReinschSystem.scale`)
+  - [EQ-SMOOTH-007](stats.inference.md#eq-smooth-007--cubic-smoothing-spline-reinsch-algorithm) Cubic smoothing spline (Reinsch algorithm) (code `stats.inference.smoothing.splines._ReinschSystem.solve` via `stats.inference.smoothing.splines._Band.factor`)
 - Registry: [EQ-SMOOTH-008](../equation-registry.md#eq-smooth-008--central-band-of-the-inverse-of-a-banded-matrix)
 
 ## `uncertis.stats.inference.survival.competing_risks`
@@ -4618,6 +5082,8 @@ estimator and `d_j = sum_k d_kj`; hence `sum_k F_k(t) = 1 - S(t)`.
   `stats.inference.survival.CumulativeIncidenceEstimate.incidence_at`.
 - Source: [REF-AALEN-JOHANSEN-1978].
   - [REF-AALEN-JOHANSEN-1978](../references.md#ref-aalen-johansen-1978): Odd O. Aalen and Soren Johansen. "An Empirical Transition Matrix for Non-Homogeneous Markov Chains Based on Censored Observations." *Scandinavian Journal of Statistics* 5(3), 141-150, 1978. The product-limit estimator of transition probabilities whose competing-risks special case is the cumulative incidence function.
+- Used by:
+  - [EQ-SURV-CIF-002](stats.inference.md#eq-surv-cif-002--delta-method-variance-of-the-cumulative-incidence) Delta-method variance of the cumulative incidence (register Domain)
 - Registry: [EQ-SURV-CIF-001](../equation-registry.md#eq-surv-cif-001--aalen-johansen-cumulative-incidence-function)
 
 ### EQ-SURV-CIF-002 — Delta-method variance of the cumulative incidence
@@ -4641,6 +5107,9 @@ estimator and `d_j = sum_k d_kj`; hence `sum_k F_k(t) = 1 - S(t)`.
   [REF-AALEN-JOHANSEN-1978] (the estimator); derivation in ADR-0128.
   - [REF-GREENWOOD-1926](../references.md#ref-greenwood-1926): Major Greenwood. "The Natural Duration of Cancer." *Reports on Public Health and Medical Subjects* 33, 1-26. His Majesty's Stationery Office, London, 1926.
   - [REF-AALEN-JOHANSEN-1978](../references.md#ref-aalen-johansen-1978): Odd O. Aalen and Soren Johansen. "An Empirical Transition Matrix for Non-Homogeneous Markov Chains Based on Censored Observations." *Scandinavian Journal of Statistics* 5(3), 141-150, 1978. The product-limit estimator of transition probabilities whose competing-risks special case is the cumulative incidence function.
+- Builds on:
+  - [EQ-SURV-CIF-001](stats.inference.md#eq-surv-cif-001--aalen-johansen-cumulative-incidence-function) Aalen-Johansen cumulative incidence function (register Domain)
+  - [EQ-SURV-KM-002](stats.inference.md#eq-surv-km-002--greenwood-variance) Greenwood variance (register Meaning)
 - Registry: [EQ-SURV-CIF-002](../equation-registry.md#eq-surv-cif-002--delta-method-variance-of-the-cumulative-incidence)
 
 ## `uncertis.stats.inference.survival.cox`
@@ -4660,9 +5129,13 @@ estimator and `d_j = sum_k d_kj`; hence `sum_k F_k(t) = 1 - S(t)`.
   `stats.inference.survival.cox.fit_cox_model`.
 - Source: [REF-COX-1972], [REF-BRESLOW-1974],
   [REF-KLEIN-MOESCHBERGER-2003, Chapter 8].
-  - [REF-COX-1972](../references.md#ref-cox-1972): D. R. Cox. "Regression Models and Life-Tables." *Journal of the Royal Statistical Society: Series B (Methodological)* 34(2), 187-220, 1972.
-  - [REF-BRESLOW-1974](../references.md#ref-breslow-1974): N. Breslow. "Covariance Analysis of Censored Survival Data." *Biometrics* 30(1), 89-99, 1974.
+  - [REF-COX-1972](../references.md#ref-cox-1972): D. R. Cox. "Regression Models and Life-Tables." *Journal of the Royal Statistical Society: Series B (Methodological)* 34(2), 187-220, 1972. DOI: [10.1111/j.2517-6161.1972.tb00899.x](https://doi.org/10.1111/j.2517-6161.1972.tb00899.x).
+  - [REF-BRESLOW-1974](../references.md#ref-breslow-1974): N. Breslow. "Covariance Analysis of Censored Survival Data." *Biometrics* 30(1), 89-99, 1974. DOI: [10.2307/2529620](https://doi.org/10.2307/2529620).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Used by:
+  - [EQ-SURV-COX-002](stats.inference.md#eq-surv-cox-002--efron-tie-correction) Efron tie correction (register Domain)
+  - [EQ-SURV-COX-003](stats.inference.md#eq-surv-cox-003--wald-hazard-ratio-interval-and-global-tests) Wald hazard-ratio interval and global tests (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._partial_likelihood`)
+  - [EQ-SURV-COX-004](stats.inference.md#eq-surv-cox-004--breslow-baseline-cumulative-hazard) Breslow baseline cumulative hazard (register Domain)
 - Registry: [EQ-SURV-COX-001](../equation-registry.md#eq-surv-cox-001--cox-partial-likelihood-with-breslow-ties)
 
 ### EQ-SURV-COX-002 — Efron tie correction
@@ -4677,8 +5150,12 @@ replacing `S_k(R_j)` by `S_k(R_j) - (r/d_j) S_k(D_j)` term by term.
 - Code: `stats.inference.survival.cox.cox_partial_likelihood`,
   `stats.inference.survival.cox.fit_cox_model`.
 - Source: [REF-EFRON-1977], [REF-KLEIN-MOESCHBERGER-2003, Chapter 8].
-  - [REF-EFRON-1977](../references.md#ref-efron-1977): Bradley Efron. "The Efficiency of Cox's Likelihood Function for Censored Data." *Journal of the American Statistical Association* 72(359), 557-565, 1977.
+  - [REF-EFRON-1977](../references.md#ref-efron-1977): Bradley Efron. "The Efficiency of Cox's Likelihood Function for Censored Data." *Journal of the American Statistical Association* 72(359), 557-565, 1977. DOI: [10.1080/01621459.1977.10480613](https://doi.org/10.1080/01621459.1977.10480613).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-COX-001](stats.inference.md#eq-surv-cox-001--cox-partial-likelihood-with-breslow-ties) Cox partial likelihood with Breslow ties (register Domain)
+- Used by:
+  - [EQ-SURV-COX-003](stats.inference.md#eq-surv-cox-003--wald-hazard-ratio-interval-and-global-tests) Wald hazard-ratio interval and global tests (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._partial_likelihood`)
 - Registry: [EQ-SURV-COX-002](../equation-registry.md#eq-surv-cox-002--efron-tie-correction)
 
 ### EQ-SURV-COX-003 — Wald hazard-ratio interval and global tests
@@ -4694,8 +5171,12 @@ and score `U(0)' I(0)^-1 U(0)`, both chi-square with `p` degrees of freedom.
   the two-sample log-rank statistic.
 - Code: `stats.inference.survival.cox.fit_cox_model`.
 - Source: [REF-COX-1972], [REF-KLEIN-MOESCHBERGER-2003, Chapter 8].
-  - [REF-COX-1972](../references.md#ref-cox-1972): D. R. Cox. "Regression Models and Life-Tables." *Journal of the Royal Statistical Society: Series B (Methodological)* 34(2), 187-220, 1972.
+  - [REF-COX-1972](../references.md#ref-cox-1972): D. R. Cox. "Regression Models and Life-Tables." *Journal of the Royal Statistical Society: Series B (Methodological)* 34(2), 187-220, 1972. DOI: [10.1111/j.2517-6161.1972.tb00899.x](https://doi.org/10.1111/j.2517-6161.1972.tb00899.x).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-COX-001](stats.inference.md#eq-surv-cox-001--cox-partial-likelihood-with-breslow-ties) Cox partial likelihood with Breslow ties (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._partial_likelihood`)
+  - [EQ-SURV-COX-002](stats.inference.md#eq-surv-cox-002--efron-tie-correction) Efron tie correction (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._partial_likelihood`)
+  - [EQ-SURV-COX-004](stats.inference.md#eq-surv-cox-004--breslow-baseline-cumulative-hazard) Breslow baseline cumulative hazard (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._breslow_baseline`)
 - Registry: [EQ-SURV-COX-003](../equation-registry.md#eq-surv-cox-003--wald-hazard-ratio-interval-and-global-tests)
 
 ### EQ-SURV-COX-004 — Breslow baseline cumulative hazard
@@ -4708,8 +5189,12 @@ and score `U(0)' I(0)^-1 U(0)`, both chi-square with `p` degrees of freedom.
 - Code: `stats.inference.survival.cox.fit_cox_model`,
   `stats.inference.survival.cox.CoxModelResult.survival`.
 - Source: [REF-BRESLOW-1974], [REF-KLEIN-MOESCHBERGER-2003, Chapter 8].
-  - [REF-BRESLOW-1974](../references.md#ref-breslow-1974): N. Breslow. "Covariance Analysis of Censored Survival Data." *Biometrics* 30(1), 89-99, 1974.
+  - [REF-BRESLOW-1974](../references.md#ref-breslow-1974): N. Breslow. "Covariance Analysis of Censored Survival Data." *Biometrics* 30(1), 89-99, 1974. DOI: [10.2307/2529620](https://doi.org/10.2307/2529620).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-COX-001](stats.inference.md#eq-surv-cox-001--cox-partial-likelihood-with-breslow-ties) Cox partial likelihood with Breslow ties (register Domain)
+- Used by:
+  - [EQ-SURV-COX-003](stats.inference.md#eq-surv-cox-003--wald-hazard-ratio-interval-and-global-tests) Wald hazard-ratio interval and global tests (code `stats.inference.survival.cox.fit_cox_model` via `stats.inference.survival.cox._breslow_baseline`)
 - Registry: [EQ-SURV-COX-004](../equation-registry.md#eq-surv-cox-004--breslow-baseline-cumulative-hazard)
 
 ## `uncertis.stats.inference.survival.nonparametric`
@@ -4729,8 +5214,13 @@ and score `U(0)' I(0)^-1 U(0)`, both chi-square with `p` degrees of freedom.
   `stats.inference.survival.nonparametric.KaplanMeierEstimate.survival_at`,
   `stats.inference.survival.data.SurvivalData.risk_table`.
 - Source: [REF-KAPLAN-MEIER-1958], [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
-  - [REF-KAPLAN-MEIER-1958](../references.md#ref-kaplan-meier-1958): E. L. Kaplan and Paul Meier. "Nonparametric Estimation from Incomplete Observations." *Journal of the American Statistical Association* 53(282), 457-481, 1958.
+  - [REF-KAPLAN-MEIER-1958](../references.md#ref-kaplan-meier-1958): E. L. Kaplan and Paul Meier. "Nonparametric Estimation from Incomplete Observations." *Journal of the American Statistical Association* 53(282), 457-481, 1958. DOI: [10.1080/01621459.1958.10501452](https://doi.org/10.1080/01621459.1958.10501452).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-KM-003](stats.inference.md#eq-surv-km-003--log-log-pointwise-confidence-interval) Log-log pointwise confidence interval (code `stats.inference.survival.nonparametric.kaplan_meier` via `stats.inference.survival.nonparametric._log_log_interval`)
+- Used by:
+  - [EQ-SURV-KM-002](stats.inference.md#eq-surv-km-002--greenwood-variance) Greenwood variance (register Domain)
+  - [EQ-SURV-NA-001](stats.inference.md#eq-surv-na-001--nelson-aalen-cumulative-hazard) Nelson-Aalen cumulative hazard (register Domain)
 - Registry: [EQ-SURV-KM-001](../equation-registry.md#eq-surv-km-001--kaplan-meier-product-limit-estimator)
 
 ### EQ-SURV-KM-002 — Greenwood variance
@@ -4745,6 +5235,11 @@ and score `U(0)' I(0)^-1 U(0)`, both chi-square with `p` degrees of freedom.
 - Source: [REF-GREENWOOD-1926], [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
   - [REF-GREENWOOD-1926](../references.md#ref-greenwood-1926): Major Greenwood. "The Natural Duration of Cancer." *Reports on Public Health and Medical Subjects* 33, 1-26. His Majesty's Stationery Office, London, 1926.
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-KM-001](stats.inference.md#eq-surv-km-001--kaplan-meier-product-limit-estimator) Kaplan-Meier product-limit estimator (register Domain)
+  - [EQ-SURV-KM-003](stats.inference.md#eq-surv-km-003--log-log-pointwise-confidence-interval) Log-log pointwise confidence interval (code `stats.inference.survival.nonparametric.kaplan_meier` via `stats.inference.survival.nonparametric._log_log_interval`)
+- Used by:
+  - [EQ-SURV-CIF-002](stats.inference.md#eq-surv-cif-002--delta-method-variance-of-the-cumulative-incidence) Delta-method variance of the cumulative incidence (register Meaning)
 - Registry: [EQ-SURV-KM-002](../equation-registry.md#eq-surv-km-002--greenwood-variance)
 
 ### EQ-SURV-KM-003 — Log-log pointwise confidence interval
@@ -4761,6 +5256,10 @@ and score `U(0)' I(0)^-1 U(0)`, both chi-square with `p` degrees of freedom.
   `stats.inference.survival.nonparametric.KaplanMeierEstimate.interval_at`.
 - Source: [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Used by:
+  - [EQ-SURV-KM-001](stats.inference.md#eq-surv-km-001--kaplan-meier-product-limit-estimator) Kaplan-Meier product-limit estimator (code `stats.inference.survival.nonparametric.kaplan_meier` via `stats.inference.survival.nonparametric._log_log_interval`)
+  - [EQ-SURV-KM-002](stats.inference.md#eq-surv-km-002--greenwood-variance) Greenwood variance (code `stats.inference.survival.nonparametric.kaplan_meier` via `stats.inference.survival.nonparametric._log_log_interval`)
+  - [EQ-SURV-MED-001](stats.inference.md#eq-surv-med-001--survival-quantiles-and-band-inversion-interval) Survival quantiles and band-inversion interval (register formula)
 - Registry: [EQ-SURV-KM-003](../equation-registry.md#eq-surv-km-003--log-log-pointwise-confidence-interval)
 
 ### EQ-SURV-NA-001 — Nelson-Aalen cumulative hazard
@@ -4777,9 +5276,11 @@ and survival estimate `exp(-H_hat(t))`.
   `stats.inference.survival.nonparametric.NelsonAalenEstimate.survival_at`.
 - Source: [REF-NELSON-1972], [REF-AALEN-1978],
   [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
-  - [REF-NELSON-1972](../references.md#ref-nelson-1972): Wayne Nelson. "Theory and Applications of Hazard Plotting for Censored Failure Data." *Technometrics* 14(4), 945-966, 1972.
-  - [REF-AALEN-1978](../references.md#ref-aalen-1978): Odd Aalen. "Nonparametric Inference for a Family of Counting Processes." *The Annals of Statistics* 6(4), 701-726, 1978.
+  - [REF-NELSON-1972](../references.md#ref-nelson-1972): Wayne Nelson. "Theory and Applications of Hazard Plotting for Censored Failure Data." *Technometrics* 14(4), 945-966, 1972. DOI: [10.1080/00401706.1972.10488991](https://doi.org/10.1080/00401706.1972.10488991).
+  - [REF-AALEN-1978](../references.md#ref-aalen-1978): Odd Aalen. "Nonparametric Inference for a Family of Counting Processes." *The Annals of Statistics* 6(4), 701-726, 1978. DOI: [10.1214/aos/1176344247](https://doi.org/10.1214/aos/1176344247).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-KM-001](stats.inference.md#eq-surv-km-001--kaplan-meier-product-limit-estimator) Kaplan-Meier product-limit estimator (register Domain)
 - Registry: [EQ-SURV-NA-001](../equation-registry.md#eq-surv-na-001--nelson-aalen-cumulative-hazard)
 
 ### EQ-SURV-MED-001 — Survival quantiles and band-inversion interval
@@ -4798,6 +5299,8 @@ log-log pointwise bands `S_L <= S_hat <= S_U` of EQ-SURV-KM-003.
   `stats.inference.survival.nonparametric.KaplanMeierEstimate.median`.
 - Source: [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Builds on:
+  - [EQ-SURV-KM-003](stats.inference.md#eq-surv-km-003--log-log-pointwise-confidence-interval) Log-log pointwise confidence interval (register formula)
 - Registry: [EQ-SURV-MED-001](../equation-registry.md#eq-surv-med-001--survival-quantiles-and-band-inversion-interval)
 
 ### EQ-SURV-RMST-001 — Restricted mean survival time
@@ -4813,6 +5316,8 @@ log-log pointwise bands `S_L <= S_hat <= S_U` of EQ-SURV-KM-003.
 - Code: `stats.inference.survival.nonparametric.KaplanMeierEstimate.restricted_mean`.
 - Source: [REF-KLEIN-MOESCHBERGER-2003, Chapter 4].
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
+- Used by:
+  - [EQ-SURV-RMST-002](stats.inference.md#eq-surv-rmst-002--difference-and-ratio-of-restricted-means) Difference and ratio of restricted means (register Domain; code `stats.inference.survival.restricted_mean.compare_restricted_means` via `stats.inference.survival.restricted_mean.restricted_mean_survival`)
 - Registry: [EQ-SURV-RMST-001](../equation-registry.md#eq-surv-rmst-001--restricted-mean-survival-time)
 
 ### EQ-SURV-LR-001 — k-sample log-rank statistic
@@ -4876,6 +5381,8 @@ intervals `D +/- z se(D)` and `R exp(+/- z se(log R))`; test statistic
   variance), [REF-CASELLA-BERGER-2002] (delta method).
   - [REF-KLEIN-MOESCHBERGER-2003](../references.md#ref-klein-moeschberger-2003): John P. Klein and Melvin L. Moeschberger. *Survival Analysis: Techniques for Censored and Truncated Data*. 2nd edition. Springer, 2003. DOI: [10.1007/b97377](https://doi.org/10.1007/b97377).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-SURV-RMST-001](stats.inference.md#eq-surv-rmst-001--restricted-mean-survival-time) Restricted mean survival time (register Domain; code `stats.inference.survival.restricted_mean.compare_restricted_means` via `stats.inference.survival.restricted_mean.restricted_mean_survival`)
 - Registry: [EQ-SURV-RMST-002](../equation-registry.md#eq-surv-rmst-002--difference-and-ratio-of-restricted-means)
 
 ## `uncertis.stats.inference.testing.anderson_darling`
@@ -4915,6 +5422,10 @@ g2((x - c)/(0.8 - c))` for `c <= x < 0.8`, and `g3(x)/n` for `x > 0.8`;
 - Code: `stats.inference.anderson_darling_cdf`, `stats.inference.anderson_darling_test`.
 - Source: [REF-MARSAGLIA-MARSAGLIA-2004, Section 3].
   - [REF-MARSAGLIA-MARSAGLIA-2004](../references.md#ref-marsaglia-marsaglia-2004): George Marsaglia and John Marsaglia. "Evaluating the Anderson-Darling Distribution." *Journal of Statistical Software* 9(2), 1-5, 2004. The series for the limiting law (Section 2), the finite-n error correction `errfix` (Section 3), and the exact law for `n = 1` (Section 1). DOI: [10.18637/jss.v009.i02](https://doi.org/10.18637/jss.v009.i02).
+- Builds on:
+  - [EQ-INF-GOF-AD-004](stats.inference.md#eq-inf-gof-ad-004--exact-anderson-darling-law-for-one-observation) Exact Anderson-Darling law for one observation (code `stats.inference.testing.anderson_darling.anderson_darling_cdf` via `stats.inference.testing.anderson_darling._single_observation_cdf`)
+- Used by:
+  - [EQ-INF-GOF-AD-001](stats.inference.md#eq-inf-gof-ad-001--anderson-darling-statistic) Anderson-Darling statistic (code `stats.inference.testing.edf.anderson_darling_test` via `stats.inference.testing.anderson_darling.anderson_darling_cdf`)
 - Registry: [EQ-INF-GOF-AD-003](../equation-registry.md#eq-inf-gof-ad-003--finite-n-anderson-darling-correction)
 
 ### EQ-INF-GOF-AD-004 — Exact Anderson-Darling law for one observation
@@ -4928,6 +5439,9 @@ g2((x - c)/(0.8 - c))` for `c <= x < 0.8`, and `g3(x)/n` for `x > 0.8`;
 - Code: `stats.inference.anderson_darling_cdf`.
 - Source: [REF-MARSAGLIA-MARSAGLIA-2004, Section 1].
   - [REF-MARSAGLIA-MARSAGLIA-2004](../references.md#ref-marsaglia-marsaglia-2004): George Marsaglia and John Marsaglia. "Evaluating the Anderson-Darling Distribution." *Journal of Statistical Software* 9(2), 1-5, 2004. The series for the limiting law (Section 2), the finite-n error correction `errfix` (Section 3), and the exact law for `n = 1` (Section 1). DOI: [10.18637/jss.v009.i02](https://doi.org/10.18637/jss.v009.i02).
+- Used by:
+  - [EQ-INF-GOF-AD-001](stats.inference.md#eq-inf-gof-ad-001--anderson-darling-statistic) Anderson-Darling statistic (code `stats.inference.testing.edf.anderson_darling_test` via `stats.inference.testing.anderson_darling.anderson_darling_cdf`)
+  - [EQ-INF-GOF-AD-003](stats.inference.md#eq-inf-gof-ad-003--finite-n-anderson-darling-correction) Finite-n Anderson-Darling correction (code `stats.inference.testing.anderson_darling.anderson_darling_cdf` via `stats.inference.testing.anderson_darling._single_observation_cdf`)
 - Registry: [EQ-INF-GOF-AD-004](../equation-registry.md#eq-inf-gof-ad-004--exact-anderson-darling-law-for-one-observation)
 
 ## `uncertis.stats.inference.testing.anytime_valid`
@@ -4983,6 +5497,8 @@ product `prod_k e_k`.
 - Code: `stats.inference.merge_e_values`.
 - Source: [REF-VOVK-WANG-2021].
   - [REF-VOVK-WANG-2021](../references.md#ref-vovk-wang-2021): Vladimir Vovk and Ruodu Wang. "E-values: Calibration, combination and applications." *The Annals of Statistics* 49(3), 1736-1754, 2021. E-values as non-negative statistics with null expectation at most one; calibrators between p-values and e-values (the power family `kappa p^(kappa - 1)` and its mixture over `kappa`, and `min(1, 1/e)` in the other direction); arithmetic-mean merging under arbitrary dependence and product merging for independent or sequential e-values. DOI: [10.1214/20-AOS2020](https://doi.org/10.1214/20-AOS2020).
+- Used by:
+  - [EQ-INF-EVAL-005](stats.inference.md#eq-inf-eval-005--split-and-cross-fit-likelihood-ratio-statistics) Split and cross-fit likelihood-ratio statistics (register Meaning)
 - Registry: [EQ-INF-EVAL-003](../equation-registry.md#eq-inf-eval-003--merging-e-values)
 
 ### EQ-INF-EVAL-004 — The e-BH procedure
@@ -4999,6 +5515,8 @@ largest. `FDR <= alpha K_0 / K` with `K_0` the number of true nulls.
 - Code: `stats.inference.e_benjamini_hochberg`.
 - Source: [REF-WANG-RAMDAS-2022].
   - [REF-WANG-RAMDAS-2022](../references.md#ref-wang-ramdas-2022): Ruodu Wang and Aaditya Ramdas. "False discovery rate control with e-values." *Journal of the Royal Statistical Society: Series B* 84(3), 822-852, 2022. The e-BH procedure and its false discovery rate bound `alpha K_0 / K` under arbitrary dependence between the e-values. [arXiv:2009.02824](https://arxiv.org/abs/2009.02824).
+- Builds on:
+  - [EQ-INF-MT-002](stats.inference.md#eq-inf-mt-002--benjamini-hochberg-and-benjamini-yekutieli-adjusted-p-values) Benjamini-Hochberg and Benjamini-Yekutieli adjusted p-values (register Meaning)
 - Registry: [EQ-INF-EVAL-004](../equation-registry.md#eq-inf-eval-004--the-e-bh-procedure)
 
 ### EQ-INF-EVAL-005 — Split and cross-fit likelihood-ratio statistics
@@ -5022,6 +5540,8 @@ the sum of `D0`, and `E_0[T | D1] = 1` exactly.
 - Code: `stats.inference.split_likelihood_ratio_test`.
 - Source: [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020].
   - [REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020](../references.md#ref-wasserman-ramdas-balakrishnan-2020): Larry Wasserman, Aaditya Ramdas, and Sivaraman Balakrishnan. "Universal inference." *Proceedings of the National Academy of Sciences* 117(29), 16880-16890, 2020. The split likelihood-ratio test and its cross-fit variant: finite-sample valid tests and confidence sets for composite nulls without regularity conditions. DOI: [10.1073/pnas.1922664117](https://doi.org/10.1073/pnas.1922664117).
+- Builds on:
+  - [EQ-INF-EVAL-003](stats.inference.md#eq-inf-eval-003--merging-e-values) Merging e-values (register Meaning)
 - Registry: [EQ-INF-EVAL-005](../equation-registry.md#eq-inf-eval-005--split-and-cross-fit-likelihood-ratio-statistics)
 
 ### EQ-INF-CS-001 — Betting capital process and Ville's inequality
@@ -5049,6 +5569,8 @@ successes.
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
   - [REF-RAMDAS-ETAL-2023](../references.md#ref-ramdas-etal-2023): Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer. "Game-theoretic statistics and safe anytime-valid inference." *Statistical Science* 38(4), 576-601, 2023. Survey of test martingales, e-processes, Ville's inequality, anytime-valid p-values, and optional stopping and continuation. DOI: [10.1214/23-STS894](https://doi.org/10.1214/23-STS894).
   - [REF-HOWARD-ETAL-2021](../references.md#ref-howard-etal-2021): Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. "Time-uniform, nonparametric, nonasymptotic confidence sequences." *The Annals of Statistics* 49(2), 1055-1080, 2021. Confidence sequences that hold simultaneously over all sample sizes, derived from non-negative supermartingales and Ville's inequality. DOI: [10.1214/20-AOS1991](https://doi.org/10.1214/20-AOS1991).
+- Used by:
+  - [EQ-INF-CS-004](stats.inference.md#eq-inf-cs-004--one-sided-sequential-test-and-anytime-valid-p-value) One-sided sequential test and anytime-valid p-value (code `stats.inference.testing.anytime_valid.betting_mean_test` via `stats.inference.testing.anytime_valid._caps`)
 - Registry: [EQ-INF-CS-001](../equation-registry.md#eq-inf-cs-001--betting-capital-process-and-villes-inequality)
 
 ### EQ-INF-CS-002 — Hedged capital and the betting confidence sequence
@@ -5109,6 +5631,8 @@ With `mu_t = (1/2 + sum_{i <= t} x_i) / (t + 1)` and
   `stats.inference.betting_confidence_sequence`.
 - Source: [REF-WAUDBY-SMITH-RAMDAS-2024].
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
+- Used by:
+  - [EQ-INF-CS-004](stats.inference.md#eq-inf-cs-004--one-sided-sequential-test-and-anytime-valid-p-value) One-sided sequential test and anytime-valid p-value (code `stats.inference.testing.anytime_valid.betting_mean_test` via `stats.inference.testing.anytime_valid._agrapa_bet`)
 - Registry: [EQ-INF-CS-003](../equation-registry.md#eq-inf-cs-003--predictable-bets)
 
 ### EQ-INF-CS-004 — One-sided sequential test and anytime-valid p-value
@@ -5129,6 +5653,9 @@ streams: `D_t = A_t - B_t` in `[-B, B]`, tested through
 - Source: [REF-WAUDBY-SMITH-RAMDAS-2024], [REF-RAMDAS-ETAL-2023].
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
   - [REF-RAMDAS-ETAL-2023](../references.md#ref-ramdas-etal-2023): Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer. "Game-theoretic statistics and safe anytime-valid inference." *Statistical Science* 38(4), 576-601, 2023. Survey of test martingales, e-processes, Ville's inequality, anytime-valid p-values, and optional stopping and continuation. DOI: [10.1214/23-STS894](https://doi.org/10.1214/23-STS894).
+- Builds on:
+  - [EQ-INF-CS-001](stats.inference.md#eq-inf-cs-001--betting-capital-process-and-villes-inequality) Betting capital process and Ville's inequality (code `stats.inference.testing.anytime_valid.betting_mean_test` via `stats.inference.testing.anytime_valid._caps`)
+  - [EQ-INF-CS-003](stats.inference.md#eq-inf-cs-003--predictable-bets) Predictable bets (code `stats.inference.testing.anytime_valid.betting_mean_test` via `stats.inference.testing.anytime_valid._agrapa_bet`)
 - Registry: [EQ-INF-CS-004](../equation-registry.md#eq-inf-cs-004--one-sided-sequential-test-and-anytime-valid-p-value)
 
 ## `uncertis.stats.inference.testing.confidence`
@@ -5145,6 +5672,8 @@ streams: `D_t = A_t - B_t` in `[-B, B]`, tested through
 - Code: `stats.inference.normal_mean_confidence_interval`.
 - Source: [REF-CASELLA-BERGER-2002, Sections 9.2-9.3].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Used by:
+  - [EQ-INF-CI-TMEAN-001](stats.inference.md#eq-inf-ci-tmean-001--student-t-interval-for-a-normal-mean) Student-t interval for a normal mean (register Meaning)
 - Registry: [EQ-INF-CI-NMEAN-001](../equation-registry.md#eq-inf-ci-nmean-001--normal-z-interval-for-a-mean)
 
 ### EQ-INF-CI-WILSON-001 — Wilson score interval
@@ -5158,6 +5687,10 @@ streams: `D_t = A_t - B_t` in `[-B, B]`, tested through
 - Code: `stats.inference.wilson_score_interval`.
 - Source: [REF-WILSON-1927].
   - [REF-WILSON-1927](../references.md#ref-wilson-1927): Edwin B. Wilson. "Probable Inference, the Law of Succession, and Statistical Inference." *Journal of the American Statistical Association* 22(158), 209-212, 1927. DOI: [10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953).
+- Used by:
+  - [EQ-MC-PROB-001](uq.monte_carlo.md#eq-mc-prob-001--monte-carlo-event-probability-estimator) Monte Carlo event-probability estimator (code `uq.monte_carlo.estimation.estimate_probability` via `stats.inference.testing.confidence.wilson_score_interval`)
+  - [EQ-VAL-CAL-COV-001](uq.validation.md#eq-val-cal-cov-001--central-interval-coverage-from-pit-values) Central-interval coverage from PIT values (code `uq.validation.calibration.pit_coverage` via `uq.validation.calibration._coverage`)
+  - [EQ-WF-SEQ-FRESH-001](workflow.md#eq-wf-seq-fresh-001--pilot-sized-fresh-sample-estimate) Pilot-sized fresh-sample estimate (code `workflow.study._propagation._PropagationStages.propagate_until` via `stats.descriptive.streaming.ExceedanceCounter.wilson_interval`)
 - Registry: [EQ-INF-CI-WILSON-001](../equation-registry.md#eq-inf-ci-wilson-001--wilson-score-interval)
 
 ### EQ-INF-CI-TMEAN-001 — Student-t interval for a normal mean
@@ -5170,8 +5703,10 @@ streams: `D_t = A_t - B_t` in `[-B, B]`, tested through
 - Code: `stats.inference.student_t_mean_confidence_interval`,
   `stats.inference.TTestResult.confidence_interval`.
 - Source: [REF-STUDENT-1908] and [REF-CASELLA-BERGER-2002, Chapter 9].
-  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908.
+  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908. DOI: [10.2307/2331554](https://doi.org/10.2307/2331554).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-INF-CI-NMEAN-001](stats.inference.md#eq-inf-ci-nmean-001--normal-z-interval-for-a-mean) Normal z interval for a mean (register Meaning)
 - Registry: [EQ-INF-CI-TMEAN-001](../equation-registry.md#eq-inf-ci-tmean-001--student-t-interval-for-a-normal-mean)
 
 ### EQ-INF-CI-CP-001 — Clopper-Pearson binomial interval
@@ -5184,8 +5719,15 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
   `1 - alpha` (conservative).
 - Code: `stats.inference.clopper_pearson_interval`, `stats.inference.binomial_test`.
 - Source: [REF-CLOPPER-PEARSON-1934] and [REF-AGRESTI-2013, Chapter 1].
-  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
+- Builds on:
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.inference.testing.confidence.clopper_pearson_interval` via `stats.inference.testing.confidence._beta_quantile`)
+- Used by:
+  - [EQ-INF-CI-CP-002](stats.inference.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound) One-sided Clopper-Pearson bound (register Meaning)
+  - [EQ-PROP-MARGIN-003](uq.propagation.md#eq-prop-margin-003--contingency-as-a-confidence-level) Contingency as a confidence level (register formula; code `uq.propagation.margins.compliance_probability` via `stats.inference.testing.confidence.clopper_pearson_interval`)
+  - [EQ-REL-DATA-001](engineering.reliability.md#eq-rel-data-001--beta-posterior-for-failure-on-demand) Beta posterior for failure on demand (code `engineering.reliability.data.demand_failure_probability` via `stats.inference.testing.confidence.clopper_pearson_interval`)
+  - [EQ-SYS-DFT-003](engineering.systems.md#eq-sys-dft-003--event-time-simulation-of-the-gate-semantics) Event-time simulation of the gate semantics (register formula)
 - Registry: [EQ-INF-CI-CP-001](../equation-registry.md#eq-inf-ci-cp-001--clopper-pearson-binomial-interval)
 
 ### EQ-INF-CI-CP-002 — One-sided Clopper-Pearson bound
@@ -5210,7 +5752,13 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
   [REF-CLOPPER-PEARSON-1934]. The closed forms at `x = 0` and `x = n` follow
   from `I_t(1, n) = 1 - (1 - t)^n` and `I_t(n, 1) = t^n` and are derived
   here (ADR-0346).
-  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
+- Builds on:
+  - [EQ-INF-CI-CP-001](stats.inference.md#eq-inf-ci-cp-001--clopper-pearson-binomial-interval) Clopper-Pearson binomial interval (register Meaning)
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.inference.testing.confidence.clopper_pearson_bound` via `stats.inference.testing.confidence._beta_quantile`)
+  - [EQ-OPT-BRENT-001](numerics.optimize.md#eq-opt-brent-001--brent-root-finding) Brent root finding (code `stats.inference.testing.confidence.clopper_pearson_bound` via `stats.inference.testing.confidence._beta_quantile`)
+- Used by:
+  - [EQ-INF-CI-ZERO-001](stats.inference.md#eq-inf-ci-zero-001--zero-failure-sample-size) Zero-failure sample size (register Meaning, Source)
 - Registry: [EQ-INF-CI-CP-002](../equation-registry.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound)
 
 ### EQ-INF-CI-ZERO-001 — Zero-failure sample size
@@ -5229,6 +5777,9 @@ quantiles `B` and endpoints `0` at `x = 0`, `1` at `x = n`.
 - Source: derived here (ADR-0392) from the closed form of EQ-INF-CI-CP-002;
   the same count is the success-run theorem of EQ-REL-DATA-004. Evaluated by
   `log1p`.
+- Builds on:
+  - [EQ-INF-CI-CP-002](stats.inference.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound) One-sided Clopper-Pearson bound (register Meaning, Source)
+  - [EQ-REL-DATA-004](engineering.reliability.md#eq-rel-data-004--demonstration-testing) Demonstration testing (register Source)
 - Registry: [EQ-INF-CI-ZERO-001](../equation-registry.md#eq-inf-ci-zero-001--zero-failure-sample-size)
 
 ## `uncertis.stats.inference.testing.contingency`
@@ -5250,7 +5801,7 @@ ratio `RR = p1/p2` with `log RR +/- z sqrt(1/a - 1/(a+b) + 1/c - 1/(c+d))`
 - Code: `stats.inference.testing.contingency.two_by_two_measures`.
 - Source: [REF-NEWCOMBE-1998], [REF-KATZ-ETAL-1978], [REF-WOOLF-1955],
   [REF-AGRESTI-2013, Chapter 3].
-  - [REF-NEWCOMBE-1998](../references.md#ref-newcombe-1998): Robert G. Newcombe. "Interval Estimation for the Difference Between Independent Proportions: Comparison of Eleven Methods." *Statistics in Medicine* 17(8), 873-890, 1998.
+  - [REF-NEWCOMBE-1998](../references.md#ref-newcombe-1998): Robert G. Newcombe. "Interval Estimation for the Difference Between Independent Proportions: Comparison of Eleven Methods." *Statistics in Medicine* 17(8), 873-890, 1998. DOI: [10.1002/(sici)1097-0258(19980430)17:8<873::aid-sim779>3.0.co;2-i](https://doi.org/10.1002/(sici)1097-0258(19980430)17:8%3C873::aid-sim779%3E3.0.co;2-i).
   - [REF-KATZ-ETAL-1978](../references.md#ref-katz-etal-1978): D. Katz, J. Baptista, S. P. Azen, and M. C. Pike. "Obtaining Confidence Intervals for the Risk Ratio in Cohort Studies." *Biometrics* 34(3), 469-474, 1978. doi:10.2307/2530610.
   - [REF-WOOLF-1955](../references.md#ref-woolf-1955): Barnet Woolf. "On Estimating the Relation Between Blood Group and Disease." *Annals of Human Genetics* 19(4), 251-253, 1955. doi:10.1111/j.1469-1809.1955.tb01348.x.
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
@@ -5283,7 +5834,7 @@ residual `(O_ij - E_ij)/sqrt(E_ij (1 - R_i/n)(1 - C_j/n))`.
   lives after a significant chi-square test.
 - Code: `stats.inference.testing.contingency.contingency_residuals`.
 - Source: [REF-HABERMAN-1973], [REF-AGRESTI-2013, Chapter 2].
-  - [REF-HABERMAN-1973](../references.md#ref-haberman-1973): Shelby J. Haberman. "The Analysis of Residuals in Cross-Classified Tables." *Biometrics* 29(1), 205-220, 1973.
+  - [REF-HABERMAN-1973](../references.md#ref-haberman-1973): Shelby J. Haberman. "The Analysis of Residuals in Cross-Classified Tables." *Biometrics* 29(1), 205-220, 1973. DOI: [10.2307/2529686](https://doi.org/10.2307/2529686).
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
 - Registry: [EQ-INF-CT-003](../equation-registry.md#eq-inf-ct-003--pearson-and-adjusted-residuals-under-independence)
 
@@ -5308,7 +5859,9 @@ cosh(nu t) dt` is evaluated by the trapezoidal rule.
   [REF-CSORGO-FARAWAY-1996, equations 1.2 and 1.3] (the series, confirmed
   bibliographically; checked here against a 60-digit evaluation).
   - [REF-ANDERSON-DARLING-1952](../references.md#ref-anderson-darling-1952): T. W. Anderson and D. A. Darling. "Asymptotic Theory of Certain 'Goodness of Fit' Criteria Based on Stochastic Processes." *The Annals of Mathematical Statistics* 23(2), 193-212, 1952. The Cramer-von Mises limit `sum_k Z_k^2 / (k pi)^2`. DOI: [10.1214/aoms/1177729437](https://doi.org/10.1214/aoms/1177729437).
-  - [REF-CSORGO-FARAWAY-1996](../references.md#ref-csorgo-faraway-1996): Sandor Csorgo and Julian J. Faraway. "The Exact and Asymptotic Distributions of Cramer-von Mises Statistics." *Journal of the Royal Statistical Society, Series B* 58(1), 221-234, 1996. Confirmed bibliographically through the documentation and source of SciPy 1.14.1 (`scipy.stats.cramervonmises`, `scipy.stats._hypotests`), which cite equations 1.2 and 1.3 (the limit law), 1.8 (the finite-sample approximation `V(x) + psi_1(x)/n`) and 1.10 (`psi_1`); the paper itself was not opened. The series of the limit law was re-derived and checked against a 60-digit evaluation and against a line-integral form that does not use Bessel functions; the correction `psi_1` was reproduced from the SciPy source (read in full) and checked against it to `1e-14`. Its accuracy for small `n` was measured here by seeded simulation rather than taken from the paper.
+  - [REF-CSORGO-FARAWAY-1996](../references.md#ref-csorgo-faraway-1996): Sandor Csorgo and Julian J. Faraway. "The Exact and Asymptotic Distributions of Cramer-von Mises Statistics." *Journal of the Royal Statistical Society, Series B* 58(1), 221-234, 1996. Confirmed bibliographically through the documentation and source of SciPy 1.14.1 (`scipy.stats.cramervonmises`, `scipy.stats._hypotests`), which cite equations 1.2 and 1.3 (the limit law), 1.8 (the finite-sample approximation `V(x) + psi_1(x)/n`) and 1.10 (`psi_1`); the paper itself was not opened. The series of the limit law was re-derived and checked against a 60-digit evaluation and against a line-integral form that does not use Bessel functions; the correction `psi_1` was reproduced from the SciPy source (read in full) and checked against it to `1e-14`. Its accuracy for small `n` was measured here by seeded simulation rather than taken from the paper. DOI: [10.1111/j.2517-6161.1996.tb02077.x](https://doi.org/10.1111/j.2517-6161.1996.tb02077.x).
+- Used by:
+  - [EQ-INF-GOF-CVM-003](stats.inference.md#eq-inf-gof-cvm-003--upper-tail-of-the-limiting-cramer-von-mises-law) Upper tail of the limiting Cramer-von Mises law (register Meaning, Source)
 - Registry: [EQ-INF-GOF-CVM-002](../equation-registry.md#eq-inf-gof-cvm-002--limiting-cramer-von-mises-distribution-bessel-series)
 
 ### EQ-INF-GOF-CVM-003 — Upper tail of the limiting Cramer-von Mises law
@@ -5338,6 +5891,8 @@ and `1 - V(x) = (1/pi) sum_j (-1)^(j+1) I_j`.
   `1e-15`) and against the moments `1/6` and `1/20`, so no page-level
   citation is claimed.
   - [REF-ANDERSON-DARLING-1952](../references.md#ref-anderson-darling-1952): T. W. Anderson and D. A. Darling. "Asymptotic Theory of Certain 'Goodness of Fit' Criteria Based on Stochastic Processes." *The Annals of Mathematical Statistics* 23(2), 193-212, 1952. The Cramer-von Mises limit `sum_k Z_k^2 / (k pi)^2`. DOI: [10.1214/aoms/1177729437](https://doi.org/10.1214/aoms/1177729437).
+- Builds on:
+  - [EQ-INF-GOF-CVM-002](stats.inference.md#eq-inf-gof-cvm-002--limiting-cramer-von-mises-distribution-bessel-series) Limiting Cramer-von Mises distribution (Bessel series) (register Meaning, Source)
 - Registry: [EQ-INF-GOF-CVM-003](../equation-registry.md#eq-inf-gof-cvm-003--upper-tail-of-the-limiting-cramer-von-mises-law)
 
 ### EQ-INF-GOF-CVM-004 — Finite-n Cramer-von Mises approximation
@@ -5365,7 +5920,9 @@ or `(4k + 5)/(2 sqrt(x))` and `z = y^2/4`, as in the source. The p-value is
 - Source: [REF-CSORGO-FARAWAY-1996, equations 1.8 and 1.10] as implemented in
   SciPy 1.14.1 (`scipy.stats._hypotests._psi1_mod`); the paper was not
   opened.
-  - [REF-CSORGO-FARAWAY-1996](../references.md#ref-csorgo-faraway-1996): Sandor Csorgo and Julian J. Faraway. "The Exact and Asymptotic Distributions of Cramer-von Mises Statistics." *Journal of the Royal Statistical Society, Series B* 58(1), 221-234, 1996. Confirmed bibliographically through the documentation and source of SciPy 1.14.1 (`scipy.stats.cramervonmises`, `scipy.stats._hypotests`), which cite equations 1.2 and 1.3 (the limit law), 1.8 (the finite-sample approximation `V(x) + psi_1(x)/n`) and 1.10 (`psi_1`); the paper itself was not opened. The series of the limit law was re-derived and checked against a 60-digit evaluation and against a line-integral form that does not use Bessel functions; the correction `psi_1` was reproduced from the SciPy source (read in full) and checked against it to `1e-14`. Its accuracy for small `n` was measured here by seeded simulation rather than taken from the paper.
+  - [REF-CSORGO-FARAWAY-1996](../references.md#ref-csorgo-faraway-1996): Sandor Csorgo and Julian J. Faraway. "The Exact and Asymptotic Distributions of Cramer-von Mises Statistics." *Journal of the Royal Statistical Society, Series B* 58(1), 221-234, 1996. Confirmed bibliographically through the documentation and source of SciPy 1.14.1 (`scipy.stats.cramervonmises`, `scipy.stats._hypotests`), which cite equations 1.2 and 1.3 (the limit law), 1.8 (the finite-sample approximation `V(x) + psi_1(x)/n`) and 1.10 (`psi_1`); the paper itself was not opened. The series of the limit law was re-derived and checked against a 60-digit evaluation and against a line-integral form that does not use Bessel functions; the correction `psi_1` was reproduced from the SciPy source (read in full) and checked against it to `1e-14`. Its accuracy for small `n` was measured here by seeded simulation rather than taken from the paper. DOI: [10.1111/j.2517-6161.1996.tb02077.x](https://doi.org/10.1111/j.2517-6161.1996.tb02077.x).
+- Used by:
+  - [EQ-FILT-REALISM-001](inverse.filtering.md#eq-filt-realism-001--covariance-scale-factor-and-its-confidence-interval) Covariance scale factor and its confidence interval (register Domain; code `inverse.filtering.consistency.covariance_realism` via `stats.inference.testing.edf.cramer_von_mises_test`)
 - Registry: [EQ-INF-GOF-CVM-004](../equation-registry.md#eq-inf-gof-cvm-004--finite-n-cramer-von-mises-approximation)
 
 ### EQ-INF-GOF-CVM-005 — Exact Cramer-von Mises law for one observation
@@ -5379,6 +5936,8 @@ or `(4k + 5)/(2 sqrt(x))` and `z = y^2/4`, as in the source. The p-value is
 - Code: `stats.inference.cramer_von_mises_cdf`, `stats.inference.cramer_von_mises_sf`,
   `stats.inference.cramer_von_mises_test`.
 - Source: elementary (derived from [EQ-INF-GOF-CVM-001]).
+- Builds on:
+  - [EQ-INF-GOF-CVM-001](stats.inference.md#eq-inf-gof-cvm-001--cramer-von-mises-statistic) Cramer-von Mises statistic (register Source)
 - Registry: [EQ-INF-GOF-CVM-005](../equation-registry.md#eq-inf-gof-cvm-005--exact-cramer-von-mises-law-for-one-observation)
 
 ## `uncertis.stats.inference.testing.edf`
@@ -5392,6 +5951,14 @@ or `(4k + 5)/(2 sqrt(x))` and `z = y^2/4`, as in the source. The p-value is
 - Code: `stats.inference.kolmogorov_smirnov_test`.
 - Source: [REF-NIST-GOF, Kolmogorov-Smirnov Test].
   - [REF-NIST-GOF](../references.md#ref-nist-gof): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.5, "Quantitative Techniques," including Kolmogorov-Smirnov and Anderson-Darling goodness-of-fit tests. National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm).
+- Builds on:
+  - [EQ-INF-GOF-KS-002](stats.inference.md#eq-inf-gof-ks-002--limiting-kolmogorov-tail-probability) Limiting Kolmogorov tail probability (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf._kolmogorov_survival`)
+  - [EQ-INF-GOF-KS-003](stats.inference.md#eq-inf-gof-ks-003--exact-one-sided-smirnov-tail-and-the-two-sided-tail) Exact one-sided Smirnov tail and the two-sided tail (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf.kolmogorov_exact_sf`)
+  - [EQ-INF-GOF-KS-004](stats.inference.md#eq-inf-gof-ks-004--exact-finite-n-kolmogorov-distribution-noé-recursion) Exact finite-n Kolmogorov distribution (Noé recursion) (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf.kolmogorov_exact_sf`)
+- Used by:
+  - [EQ-INF-GOF-PB-001](stats.inference.md#eq-inf-gof-pb-001--parametric-bootstrap-p-value-with-estimated-parameters) Parametric-bootstrap p-value with estimated parameters (code `stats.inference.estimation.fitting.bootstrap_goodness_of_fit` via `stats.inference.testing.edf.kolmogorov_smirnov_test`)
+  - [EQ-VAL-UPOOL-001](uq.validation.md#eq-val-upool-001--probability-integral-transform-for-u-pooling) Probability integral transform for u-pooling (code `uq.validation.metrics.u_pooling` via `stats.inference.testing.edf.kolmogorov_smirnov_test`)
+  - [EQ-VAL-UPOOL-002](uq.validation.md#eq-val-upool-002--area-between-pooled-u-values-and-the-uniform-cdf) Area between pooled u values and the uniform CDF (register Meaning)
 - Registry: [EQ-INF-GOF-KS-001](../equation-registry.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic)
 
 ### EQ-INF-GOF-KS-002 — Limiting Kolmogorov tail probability
@@ -5407,6 +5974,12 @@ series and Stephens finite-sample argument correction.
 - Code: `stats.inference.testing.edf._kolmogorov_survival`.
 - Source: [REF-NIST-GOF, Kolmogorov-Smirnov Test].
   - [REF-NIST-GOF](../references.md#ref-nist-gof): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.5, "Quantitative Techniques," including Kolmogorov-Smirnov and Anderson-Darling goodness-of-fit tests. National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm).
+- Builds on:
+  - [EQ-INF-GOF-KS-003](stats.inference.md#eq-inf-gof-ks-003--exact-one-sided-smirnov-tail-and-the-two-sided-tail) Exact one-sided Smirnov tail and the two-sided tail (register Domain)
+  - [EQ-INF-GOF-KS-004](stats.inference.md#eq-inf-gof-ks-004--exact-finite-n-kolmogorov-distribution-noé-recursion) Exact finite-n Kolmogorov distribution (Noé recursion) (register Domain)
+- Used by:
+  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf._kolmogorov_survival`)
+  - [EQ-INF-GOF-KS-004](stats.inference.md#eq-inf-gof-ks-004--exact-finite-n-kolmogorov-distribution-noé-recursion) Exact finite-n Kolmogorov distribution (Noé recursion) (register Domain)
 - Registry: [EQ-INF-GOF-KS-002](../equation-registry.md#eq-inf-gof-ks-002--limiting-kolmogorov-tail-probability)
 
 ### EQ-INF-GOF-AD-001 — Anderson-Darling statistic
@@ -5420,6 +5993,11 @@ series and Stephens finite-sample argument correction.
 - Code: `stats.inference.anderson_darling_test`.
 - Source: [REF-NIST-GOF, Anderson-Darling Test].
   - [REF-NIST-GOF](../references.md#ref-nist-gof): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.5, "Quantitative Techniques," including Kolmogorov-Smirnov and Anderson-Darling goodness-of-fit tests. National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm).
+- Builds on:
+  - [EQ-INF-GOF-AD-003](stats.inference.md#eq-inf-gof-ad-003--finite-n-anderson-darling-correction) Finite-n Anderson-Darling correction (code `stats.inference.testing.edf.anderson_darling_test` via `stats.inference.testing.anderson_darling.anderson_darling_cdf`)
+  - [EQ-INF-GOF-AD-004](stats.inference.md#eq-inf-gof-ad-004--exact-anderson-darling-law-for-one-observation) Exact Anderson-Darling law for one observation (code `stats.inference.testing.edf.anderson_darling_test` via `stats.inference.testing.anderson_darling.anderson_darling_cdf`)
+- Used by:
+  - [EQ-INF-GOF-PB-001](stats.inference.md#eq-inf-gof-pb-001--parametric-bootstrap-p-value-with-estimated-parameters) Parametric-bootstrap p-value with estimated parameters (code `stats.inference.estimation.fitting.bootstrap_goodness_of_fit` via `stats.inference.testing.edf.anderson_darling_test`)
 - Registry: [EQ-INF-GOF-AD-001](../equation-registry.md#eq-inf-gof-ad-001--anderson-darling-statistic)
 
 ### EQ-INF-GOF-KS-003 — Exact one-sided Smirnov tail and the two-sided tail
@@ -5438,8 +6016,11 @@ series and Stephens finite-sample argument correction.
 - Code: `stats.inference.testing.edf.smirnov_one_sided_sf`,
   `stats.inference.testing.edf.kolmogorov_exact_sf`.
 - Source: [REF-BIRNBAUM-TINGEY-1951] and [REF-ESARY-PROSCHAN-WALKUP-1967].
-  - [REF-BIRNBAUM-TINGEY-1951](../references.md#ref-birnbaum-tingey-1951): Z. W. Birnbaum and Fred H. Tingey. "One-Sided Confidence Contours for Probability Distribution Functions." *The Annals of Mathematical Statistics* 22(4), 592-596, 1951.
+  - [REF-BIRNBAUM-TINGEY-1951](../references.md#ref-birnbaum-tingey-1951): Z. W. Birnbaum and Fred H. Tingey. "One-Sided Confidence Contours for Probability Distribution Functions." *The Annals of Mathematical Statistics* 22(4), 592-596, 1951. DOI: [10.1214/aoms/1177729550](https://doi.org/10.1214/aoms/1177729550).
   - [REF-ESARY-PROSCHAN-WALKUP-1967](../references.md#ref-esary-proschan-walkup-1967): J. D. Esary, F. Proschan, and D. W. Walkup. "Association of Random Variables, with Applications." *The Annals of Mathematical Statistics* 38(5), 1466-1474, 1967. doi:10.1214/aoms/1177698701.
+- Used by:
+  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf.kolmogorov_exact_sf`)
+  - [EQ-INF-GOF-KS-002](stats.inference.md#eq-inf-gof-ks-002--limiting-kolmogorov-tail-probability) Limiting Kolmogorov tail probability (register Domain)
 - Registry: [EQ-INF-GOF-KS-003](../equation-registry.md#eq-inf-gof-ks-003--exact-one-sided-smirnov-tail-and-the-two-sided-tail)
 
 ### EQ-INF-GOF-KS-004 — Exact finite-n Kolmogorov distribution (Noé recursion)
@@ -5461,7 +6042,12 @@ and inside the floating-point range (ADR-0091).
   `stats.inference.testing.edf.kolmogorov_exact_sf`.
 - Source: [REF-NOE-1972] and [REF-MARSAGLIA-TSANG-WANG-2003].
   - [REF-NOE-1972](../references.md#ref-noe-1972): Marc Noé. "The Calculation of Distributions of Two-Sided Kolmogorov-Smirnov Type Statistics." *The Annals of Mathematical Statistics* 43(1), 58-64, 1972. doi:10.1214/aoms/1177692700.
-  - [REF-MARSAGLIA-TSANG-WANG-2003](../references.md#ref-marsaglia-tsang-wang-2003): George Marsaglia, Wai Wan Tsang, and Jingbo Wang. "Evaluating Kolmogorov's Distribution." *Journal of Statistical Software* 8(18), 1-4, 2003.
+  - [REF-MARSAGLIA-TSANG-WANG-2003](../references.md#ref-marsaglia-tsang-wang-2003): George Marsaglia, Wai Wan Tsang, and Jingbo Wang. "Evaluating Kolmogorov's Distribution." *Journal of Statistical Software* 8(18), 1-4, 2003. DOI: [10.18637/jss.v008.i18](https://doi.org/10.18637/jss.v008.i18).
+- Builds on:
+  - [EQ-INF-GOF-KS-002](stats.inference.md#eq-inf-gof-ks-002--limiting-kolmogorov-tail-probability) Limiting Kolmogorov tail probability (register Domain)
+- Used by:
+  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (code `stats.inference.testing.edf.kolmogorov_smirnov_test` via `stats.inference.testing.edf.kolmogorov_exact_sf`)
+  - [EQ-INF-GOF-KS-002](stats.inference.md#eq-inf-gof-ks-002--limiting-kolmogorov-tail-probability) Limiting Kolmogorov tail probability (register Domain)
 - Registry: [EQ-INF-GOF-KS-004](../equation-registry.md#eq-inf-gof-ks-004--exact-finite-n-kolmogorov-distribution-noé-recursion)
 
 ### EQ-INF-GOF-KS2-001 — Two-sample Kolmogorov-Smirnov statistic
@@ -5475,6 +6061,8 @@ over the ECDF step points.
 - Source: [REF-HODGES-1958] and [REF-HOLLANDER-WOLFE-CHICKEN-2014].
   - [REF-HODGES-1958](../references.md#ref-hodges-1958): J. L. Hodges Jr. "The Significance Probability of the Smirnov Two-Sample Test." *Arkiv för Matematik* 3(5), 469-486, 1958. DOI: [10.1007/BF02589501](https://doi.org/10.1007/BF02589501).
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
+- Builds on:
+  - [EQ-INF-GOF-KS2-002](stats.inference.md#eq-inf-gof-ks2-002--exact-two-sample-ks-tail-by-lattice-paths) Exact two-sample KS tail by lattice paths (code `stats.inference.testing.edf.kolmogorov_smirnov_two_sample_test` via `stats.inference.testing.edf._smirnov_exact_tail`)
 - Registry: [EQ-INF-GOF-KS2-001](../equation-registry.md#eq-inf-gof-ks2-001--two-sample-kolmogorov-smirnov-statistic)
 
 ### EQ-INF-GOF-KS2-002 — Exact two-sample KS tail by lattice paths
@@ -5487,6 +6075,9 @@ lattice paths `(0,0) -> (m,n)` with `|i n - j m| < K` at every checked step.
 - Code: `stats.inference.kolmogorov_smirnov_two_sample_test`.
 - Source: [REF-HODGES-1958].
   - [REF-HODGES-1958](../references.md#ref-hodges-1958): J. L. Hodges Jr. "The Significance Probability of the Smirnov Two-Sample Test." *Arkiv för Matematik* 3(5), 469-486, 1958. DOI: [10.1007/BF02589501](https://doi.org/10.1007/BF02589501).
+- Used by:
+  - [EQ-INF-GOF-KS2-001](stats.inference.md#eq-inf-gof-ks2-001--two-sample-kolmogorov-smirnov-statistic) Two-sample Kolmogorov-Smirnov statistic (code `stats.inference.testing.edf.kolmogorov_smirnov_two_sample_test` via `stats.inference.testing.edf._smirnov_exact_tail`)
+  - [EQ-INF-GOF-KS2-003](stats.inference.md#eq-inf-gof-ks2-003--asymptotic-two-sample-ks-tail) Asymptotic two-sample KS tail (code `stats.inference.testing.edf.kolmogorov_smirnov_two_sample_test` via `stats.inference.testing.edf._smirnov_exact_tail`)
 - Registry: [EQ-INF-GOF-KS2-002](../equation-registry.md#eq-inf-gof-ks2-002--exact-two-sample-ks-tail-by-lattice-paths)
 
 ### EQ-INF-GOF-KS2-003 — Asymptotic two-sample KS tail
@@ -5499,6 +6090,8 @@ lattice paths `(0,0) -> (m,n)` with `|i n - j m| < K` at every checked step.
 - Source: [REF-HOLLANDER-WOLFE-CHICKEN-2014] and [REF-NIST-GOF].
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
   - [REF-NIST-GOF](../references.md#ref-nist-gof): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3.5, "Quantitative Techniques," including Kolmogorov-Smirnov and Anderson-Darling goodness-of-fit tests. National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm).
+- Builds on:
+  - [EQ-INF-GOF-KS2-002](stats.inference.md#eq-inf-gof-ks2-002--exact-two-sample-ks-tail-by-lattice-paths) Exact two-sample KS tail by lattice paths (code `stats.inference.testing.edf.kolmogorov_smirnov_two_sample_test` via `stats.inference.testing.edf._smirnov_exact_tail`)
 - Registry: [EQ-INF-GOF-KS2-003](../equation-registry.md#eq-inf-gof-ks2-003--asymptotic-two-sample-ks-tail)
 
 ## `uncertis.stats.inference.testing.fisher_exact`
@@ -5527,7 +6120,9 @@ from the same law.
   algorithm; [REF-PHIPSON-SMYTH-2010] for the Monte Carlo estimate.
   - [REF-FREEMAN-HALTON-1951](../references.md#ref-freeman-halton-1951): G. H. Freeman and J. H. Halton. "Note on an Exact Treatment of Contingency, Goodness of Fit and Other Problems of Significance." *Biometrika* 38(1-2), 141-149, 1951. The exact conditional test of independence in an r x c table: the sum of the multiple hypergeometric probabilities of the tables with the observed margins that are no more probable than the observed one. DOI: [10.1093/biomet/38.1-2.141](https://doi.org/10.1093/biomet/38.1-2.141).
   - [REF-MEHTA-PATEL-1983](../references.md#ref-mehta-patel-1983): Cyrus R. Mehta and Nitin R. Patel. "A Network Algorithm for Performing Fisher's Exact Test in r x c Contingency Tables." *Journal of the American Statistical Association* 78(382), 427-434, 1983. The network of partial column sums with the longest and shortest path bounds that add or discard whole sets of tables without listing them. DOI: [10.1080/01621459.1983.10477989](https://doi.org/10.1080/01621459.1983.10477989).
-  - [REF-PHIPSON-SMYTH-2010](../references.md#ref-phipson-smyth-2010): Belinda Phipson and Gordon K. Smyth. "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn." *Statistical Applications in Genetics and Molecular Biology* 9(1), Article 39, 2010.
+  - [REF-PHIPSON-SMYTH-2010](../references.md#ref-phipson-smyth-2010): Belinda Phipson and Gordon K. Smyth. "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn." *Statistical Applications in Genetics and Molecular Biology* 9(1), Article 39, 2010. DOI: [10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585).
+- Builds on:
+  - [EQ-INF-FISHER-001](stats.inference.md#eq-inf-fisher-001--fisher-exact-test-for-a-2-x-2-table) Fisher exact test for a 2 x 2 table (register Meaning)
 - Registry: [EQ-INF-FISHER-RXC-001](../equation-registry.md#eq-inf-fisher-rxc-001--fisher-freeman-halton-exact-test-for-an-r-x-c-table)
 
 ## `uncertis.stats.inference.testing.ksample`
@@ -5580,6 +6175,8 @@ non-zero differences; p-values from [EQ-INF-BINOM-001].
   [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 3].
   - [REF-DIXON-MOOD-1946](../references.md#ref-dixon-mood-1946): W. J. Dixon and A. M. Mood. "The Statistical Sign Test." *Journal of the American Statistical Association* 41(236), 557-566, 1946. DOI: [10.1080/01621459.1946.10501898](https://doi.org/10.1080/01621459.1946.10501898).
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
+- Builds on:
+  - [EQ-INF-BINOM-001](stats.inference.md#eq-inf-binom-001--exact-binomial-test) Exact binomial test (register formula; code `stats.inference.testing.ksample.sign_test` via `stats.inference.testing.parametric.binomial_test`)
 - Registry: [EQ-INF-SIGN-001](../equation-registry.md#eq-inf-sign-001--sign-test)
 
 ### EQ-INF-LEVENE-001 — Levene and Brown-Forsythe tests
@@ -5595,6 +6192,8 @@ the `z_ij`, referred to `F(k - 1, N - k)`.
 - Code: `stats.inference.levene_test`, `stats.inference.brown_forsythe_test`.
 - Source: [REF-BROWN-FORSYTHE-1974].
   - [REF-BROWN-FORSYTHE-1974](../references.md#ref-brown-forsythe-1974): Morton B. Brown and Alan B. Forsythe. "Robust Tests for the Equality of Variances." *Journal of the American Statistical Association* 69(346), 364-367, 1974. Levene's ANOVA of absolute deviations with the group mean, median, or trimmed mean as centre. DOI: [10.1080/01621459.1974.10482955](https://doi.org/10.1080/01621459.1974.10482955).
+- Builds on:
+  - [EQ-INF-ANOVA-001](stats.inference.md#eq-inf-anova-001--one-way-anova-f-statistic) One-way ANOVA F statistic (register formula; code `stats.inference.testing.ksample.levene_test` via `stats.inference.testing.parametric.one_way_anova`)
 - Registry: [EQ-INF-LEVENE-001](../equation-registry.md#eq-inf-levene-001--levene-and-brown-forsythe-tests)
 
 ### EQ-INF-BARTLETT-001 — Bartlett's test of equal variances
@@ -5665,6 +6264,8 @@ mean)/sd)`.
 - Source: [REF-KRAMER-1956] and [REF-HOCHBERG-TAMHANE-1987].
   - [REF-KRAMER-1956](../references.md#ref-kramer-1956): Clyde Young Kramer. "Extension of Multiple Range Tests to Group Means with Unequal Numbers of Replications." *Biometrics* 12(3), 307ff., 1956. DOI: [10.2307/3001469](https://doi.org/10.2307/3001469).
   - [REF-HOCHBERG-TAMHANE-1987](../references.md#ref-hochberg-tamhane-1987): Yosef Hochberg and Ajit C. Tamhane. *Multiple Comparison Procedures*. Wiley Series in Probability and Statistics. Wiley, 1987. Tukey's studentized-range procedure, the Tukey-Kramer modification, and family-wise error control. DOI: [10.1002/9780470316672](https://doi.org/10.1002/9780470316672).
+- Builds on:
+  - [EQ-INF-SRANGE-001](stats.inference.md#eq-inf-srange-001--studentized-range-distribution) Studentized range distribution (code `stats.inference.testing.ksample.tukey_hsd_test` via `stats.inference.testing.studentized_range.studentized_range_quantile`)
 - Registry: [EQ-INF-TUKEY-001](../equation-registry.md#eq-inf-tukey-001--tukey-kramer-honestly-significant-differences)
 
 ### EQ-INF-DUNN-001 — Dunn's pairwise rank comparisons
@@ -5681,6 +6282,9 @@ mid-ranks, two-sided normal p-values, adjusted by [EQ-INF-MT-001] or
 - Source: [REF-DUNN-1964] and [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 6].
   - [REF-DUNN-1964](../references.md#ref-dunn-1964): Olive Jean Dunn. "Multiple Comparisons Using Rank Sums." *Technometrics* 6(3), 241-252, 1964. DOI: [10.1080/00401706.1964.10490181](https://doi.org/10.1080/00401706.1964.10490181).
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
+- Builds on:
+  - [EQ-INF-MT-001](stats.inference.md#eq-inf-mt-001--bonferroni-and-holm-adjusted-p-values) Bonferroni and Holm adjusted p-values (register formula; code `stats.inference.testing.ksample.dunn_test` via `stats.inference.testing.multiple_testing.adjust_p_values`)
+  - [EQ-INF-MT-002](stats.inference.md#eq-inf-mt-002--benjamini-hochberg-and-benjamini-yekutieli-adjusted-p-values) Benjamini-Hochberg and Benjamini-Yekutieli adjusted p-values (register formula; code `stats.inference.testing.ksample.dunn_test` via `stats.inference.testing.multiple_testing.adjust_p_values`)
 - Registry: [EQ-INF-DUNN-001](../equation-registry.md#eq-inf-dunn-001--dunns-pairwise-rank-comparisons)
 
 ### EQ-INF-FLIGNER-001 — Fligner-Killeen median-centred test of equal variances
@@ -5720,6 +6324,9 @@ referred to `F(k - 1, f)` with `f = (k^2 - 1) / (3 A)`.
 - Code: `stats.inference.welch_anova`.
 - Source: [REF-WELCH-1951].
   - [REF-WELCH-1951](../references.md#ref-welch-1951): B. L. Welch. "On the Comparison of Several Mean Values: An Alternative Approach." *Biometrika* 38(3-4), 330-336, 1951. The weighted one-way F test for normal groups with unequal variances and its approximate degrees of freedom. DOI: [10.1093/biomet/38.3-4.330](https://doi.org/10.1093/biomet/38.3-4.330).
+- Builds on:
+  - [EQ-INF-DIST-F-001](stats.inference.md#eq-inf-dist-f-001--f-upper-tail) F upper tail (code `stats.inference.testing.ksample.welch_anova` via `stats.inference.testing.sampling_distributions.f_sf`)
+  - [EQ-INF-T-003](stats.inference.md#eq-inf-t-003--welch-statistic-and-welch-satterthwaite-degrees-of-freedom) Welch statistic and Welch-Satterthwaite degrees of freedom (register Meaning)
 - Registry: [EQ-INF-WELCH-ANOVA-001](../equation-registry.md#eq-inf-welch-anova-001--welchs-one-way-anova-for-unequal-variances)
 
 ## `uncertis.stats.inference.testing.multiple_testing`
@@ -5736,6 +6343,11 @@ Bonferroni `min(1, m p_i)`; Holm
 - Source: [REF-HOLM-1979] and [REF-LEHMANN-ROMANO-2005, Chapter 9].
   - [REF-HOLM-1979](../references.md#ref-holm-1979): Sture Holm. "A Simple Sequentially Rejective Multiple Test Procedure." *Scandinavian Journal of Statistics* 6(2), 65-70, 1979.
   - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005.
+- Builds on:
+  - [EQ-VIZ-PITBAND-001](visualization.md#eq-viz-pitband-001--pointwise-binomial-band-of-a-pit-histogram) Pointwise binomial band of a PIT histogram (code `visualization.hierarchical_plots.simultaneous_binomial_band` via `visualization.hierarchical_plots.binomial_band`)
+- Used by:
+  - [EQ-INF-DUNN-001](stats.inference.md#eq-inf-dunn-001--dunns-pairwise-rank-comparisons) Dunn's pairwise rank comparisons (register formula; code `stats.inference.testing.ksample.dunn_test` via `stats.inference.testing.multiple_testing.adjust_p_values`)
+  - [EQ-VIZ-PITBAND-002](visualization.md#eq-viz-pitband-002--simultaneous-bonferroni-band-of-a-pit-histogram) Simultaneous (Bonferroni) band of a PIT histogram (register Meaning; code `visualization.hierarchical_plots.simultaneous_binomial_band`)
 - Registry: [EQ-INF-MT-001](../equation-registry.md#eq-inf-mt-001--bonferroni-and-holm-adjusted-p-values)
 
 ### EQ-INF-MT-002 — Benjamini-Hochberg and Benjamini-Yekutieli adjusted p-values
@@ -5749,8 +6361,12 @@ BH `p~_(i) = min_{j >= i} min(1, m p_(j)/j)`; BY multiplies by
   `p~ <= alpha`.
 - Code: `stats.inference.adjust_p_values`.
 - Source: [REF-BENJAMINI-HOCHBERG-1995] and [REF-BENJAMINI-YEKUTIELI-2001].
-  - [REF-BENJAMINI-HOCHBERG-1995](../references.md#ref-benjamini-hochberg-1995): Yoav Benjamini and Yosef Hochberg. "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing." *Journal of the Royal Statistical Society, Series B* 57(1), 289-300, 1995.
-  - [REF-BENJAMINI-YEKUTIELI-2001](../references.md#ref-benjamini-yekutieli-2001): Yoav Benjamini and Daniel Yekutieli. "The Control of the False Discovery Rate in Multiple Testing under Dependency." *The Annals of Statistics* 29(4), 1165-1188, 2001.
+  - [REF-BENJAMINI-HOCHBERG-1995](../references.md#ref-benjamini-hochberg-1995): Yoav Benjamini and Yosef Hochberg. "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing." *Journal of the Royal Statistical Society, Series B* 57(1), 289-300, 1995. DOI: [10.1111/j.2517-6161.1995.tb02031.x](https://doi.org/10.1111/j.2517-6161.1995.tb02031.x).
+  - [REF-BENJAMINI-YEKUTIELI-2001](../references.md#ref-benjamini-yekutieli-2001): Yoav Benjamini and Daniel Yekutieli. "The Control of the False Discovery Rate in Multiple Testing under Dependency." *The Annals of Statistics* 29(4), 1165-1188, 2001. DOI: [10.1214/aos/1013699998](https://doi.org/10.1214/aos/1013699998).
+- Used by:
+  - [EQ-CONF-010](stats.conformal.md#eq-conf-010--false-discovery-rate-of-benjamini-hochberg-on-conformal-p-values) False discovery rate of Benjamini-Hochberg on conformal p-values (register formula)
+  - [EQ-INF-DUNN-001](stats.inference.md#eq-inf-dunn-001--dunns-pairwise-rank-comparisons) Dunn's pairwise rank comparisons (register formula; code `stats.inference.testing.ksample.dunn_test` via `stats.inference.testing.multiple_testing.adjust_p_values`)
+  - [EQ-INF-EVAL-004](stats.inference.md#eq-inf-eval-004--the-e-bh-procedure) The e-BH procedure (register Meaning)
 - Registry: [EQ-INF-MT-002](../equation-registry.md#eq-inf-mt-002--benjamini-hochberg-and-benjamini-yekutieli-adjusted-p-values)
 
 ## `uncertis.stats.inference.testing.normality`
@@ -5766,8 +6382,10 @@ BH `p~_(i) = min_{j >= i} min(1, m p_(j)/j)`; BY multiplies by
   whether parameters were estimated from the data.
 - Code: `stats.inference.cramer_von_mises_statistic`, `stats.inference.normality_tests`.
 - Source: [REF-STEPHENS-1974] and [REF-STEPHENS-1986].
-  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974.
+  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974. DOI: [10.1080/01621459.1974.10480196](https://doi.org/10.1080/01621459.1974.10480196).
   - [REF-STEPHENS-1986](../references.md#ref-stephens-1986): Michael A. Stephens. "Tests Based on EDF Statistics." In Ralph B. D'Agostino and Michael A. Stephens (eds.), *Goodness-of-Fit Techniques*. Marcel Dekker, New York, 1986. Reissued by Routledge, 2017, pages 97-194, DOI: [10.1201/9780203753064-4](https://doi.org/10.1201/9780203753064-4).
+- Used by:
+  - [EQ-INF-GOF-CVM-005](stats.inference.md#eq-inf-gof-cvm-005--exact-cramer-von-mises-law-for-one-observation) Exact Cramer-von Mises law for one observation (register Source)
 - Registry: [EQ-INF-GOF-CVM-001](../equation-registry.md#eq-inf-gof-cvm-001--cramer-von-mises-statistic)
 
 ### EQ-INF-GOF-NORM-001 — Lilliefors p-value for the fitted-normal KS distance
@@ -5789,7 +6407,7 @@ and `p = 0` above `1.31`.
   [REF-GROSS-LIGGES-2015, function `lillie.test`] (polynomial coefficients
   fitted by simulation).
   - [REF-DALLAL-WILKINSON-1986](../references.md#ref-dallal-wilkinson-1986): Gerard E. Dallal and Leland Wilkinson. "An Analytic Approximation to the Distribution of Lilliefors's Test Statistic for Normality." *The American Statistician* 40(4), 294-296, 1986. DOI: [10.1080/00031305.1986.10475419](https://doi.org/10.1080/00031305.1986.10475419).
-  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974.
+  - [REF-STEPHENS-1974](../references.md#ref-stephens-1974): Michael A. Stephens. "EDF Statistics for Goodness of Fit and Some Comparisons." *Journal of the American Statistical Association* 69(347), 730-737, 1974. DOI: [10.1080/01621459.1974.10480196](https://doi.org/10.1080/01621459.1974.10480196).
   - [REF-GROSS-LIGGES-2015](../references.md#ref-gross-ligges-2015): Juergen Gross and Uwe Ligges. *nortest: Tests for Normality*. R package version 1.0-4, 2015. [https://CRAN.R-project.org/package=nortest](https://CRAN.R-project.org/package=nortest).
 - Registry: [EQ-INF-GOF-NORM-001](../equation-registry.md#eq-inf-gof-norm-001--lilliefors-p-value-for-the-fitted-normal-ks-distance)
 
@@ -5843,8 +6461,10 @@ beyond.
 - Code: `stats.inference.one_sample_t_test`, `stats.inference.paired_t_test`,
   `stats.inference.tost_equivalence_test`.
 - Source: [REF-STUDENT-1908] and [REF-CASELLA-BERGER-2002, Chapter 8].
-  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908.
+  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908. DOI: [10.2307/2331554](https://doi.org/10.2307/2331554).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-INF-T-003](stats.inference.md#eq-inf-t-003--welch-statistic-and-welch-satterthwaite-degrees-of-freedom) Welch statistic and Welch-Satterthwaite degrees of freedom (code `stats.inference.testing.parametric.tost_equivalence_test` via `stats.inference.testing.parametric.tost_equivalence_test.<locals>.run`; uncertain)
 - Registry: [EQ-INF-T-001](../equation-registry.md#eq-inf-t-001--one-sample-and-paired-t-statistic)
 
 ### EQ-INF-T-002 — Pooled two-sample t statistic
@@ -5857,7 +6477,7 @@ beyond.
 - Code: `stats.inference.two_sample_t_test(equal_variances=True)`,
   `stats.inference.pooled_standard_deviation`.
 - Source: [REF-STUDENT-1908] and [REF-CASELLA-BERGER-2002, Chapter 8].
-  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908.
+  - [REF-STUDENT-1908](../references.md#ref-student-1908): Student (William Sealy Gosset). "The Probable Error of a Mean." *Biometrika* 6(1), 1-25, 1908. DOI: [10.2307/2331554](https://doi.org/10.2307/2331554).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
 - Registry: [EQ-INF-T-002](../equation-registry.md#eq-inf-t-002--pooled-two-sample-t-statistic)
 
@@ -5871,8 +6491,12 @@ beyond.
   `min(n1, n2) - 1 <= nu <= n1 + n2 - 2`.
 - Code: `stats.inference.two_sample_t_test`, `stats.inference.welch_satterthwaite_df`.
 - Source: [REF-WELCH-1947] and [REF-SATTERTHWAITE-1946].
-  - [REF-WELCH-1947](../references.md#ref-welch-1947): B. L. Welch. "The Generalization of 'Student's' Problem When Several Different Population Variances Are Involved." *Biometrika* 34(1-2), 28-35, 1947.
-  - [REF-SATTERTHWAITE-1946](../references.md#ref-satterthwaite-1946): F. E. Satterthwaite. "An Approximate Distribution of Estimates of Variance Components." *Biometrics Bulletin* 2(6), 110-114, 1946.
+  - [REF-WELCH-1947](../references.md#ref-welch-1947): B. L. Welch. "The Generalization of 'Student's' Problem When Several Different Population Variances Are Involved." *Biometrika* 34(1-2), 28-35, 1947. DOI: [10.2307/2332510](https://doi.org/10.2307/2332510).
+  - [REF-SATTERTHWAITE-1946](../references.md#ref-satterthwaite-1946): F. E. Satterthwaite. "An Approximate Distribution of Estimates of Variance Components." *Biometrics Bulletin* 2(6), 110-114, 1946. DOI: [10.2307/3002019](https://doi.org/10.2307/3002019).
+- Used by:
+  - [EQ-INF-T-001](stats.inference.md#eq-inf-t-001--one-sample-and-paired-t-statistic) One-sample and paired t statistic (code `stats.inference.testing.parametric.tost_equivalence_test` via `stats.inference.testing.parametric.tost_equivalence_test.<locals>.run`; uncertain)
+  - [EQ-INF-TOST-001](stats.inference.md#eq-inf-tost-001--two-one-sided-tests-for-equivalence) Two one-sided tests for equivalence (code `stats.inference.testing.parametric.tost_equivalence_test` via `stats.inference.testing.parametric.tost_equivalence_test.<locals>.run`; uncertain)
+  - [EQ-INF-WELCH-ANOVA-001](stats.inference.md#eq-inf-welch-anova-001--welchs-one-way-anova-for-unequal-variances) Welch's one-way ANOVA for unequal variances (register Meaning)
 - Registry: [EQ-INF-T-003](../equation-registry.md#eq-inf-t-003--welch-statistic-and-welch-satterthwaite-degrees-of-freedom)
 
 ### EQ-INF-TOST-001 — Two one-sided tests for equivalence
@@ -5887,7 +6511,9 @@ beyond.
   difference test is never used as evidence of equivalence.
 - Code: `stats.inference.tost_equivalence_test`.
 - Source: [REF-SCHUIRMANN-1987].
-  - [REF-SCHUIRMANN-1987](../references.md#ref-schuirmann-1987): Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability." *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987.
+  - [REF-SCHUIRMANN-1987](../references.md#ref-schuirmann-1987): Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability." *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987. DOI: [10.1007/bf01068419](https://doi.org/10.1007/bf01068419).
+- Builds on:
+  - [EQ-INF-T-003](stats.inference.md#eq-inf-t-003--welch-statistic-and-welch-satterthwaite-degrees-of-freedom) Welch statistic and Welch-Satterthwaite degrees of freedom (code `stats.inference.testing.parametric.tost_equivalence_test` via `stats.inference.testing.parametric.tost_equivalence_test.<locals>.run`; uncertain)
 - Registry: [EQ-INF-TOST-001](../equation-registry.md#eq-inf-tost-001--two-one-sided-tests-for-equivalence)
 
 ### EQ-INF-CHI2-GOF-001 — Pearson goodness-of-fit statistic
@@ -5902,6 +6528,10 @@ parameters; Cohen's `w = sqrt(X^2/n)`.
 - Source: [REF-AGRESTI-2013, Chapter 1] and [REF-COCHRAN-1954].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
   - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common chi-squared Tests." *Biometrics* 10(4), 417-451, 1954.
+- Builds on:
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.parametric.chi_square_goodness_of_fit` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+- Used by:
+  - [EQ-VAL-CAL-HIST-001](uq.validation.md#eq-val-cal-hist-001--pit-histogram-uniformity-test) PIT histogram uniformity test (code `uq.validation.calibration.pit_histogram` via `stats.inference.testing.parametric.chi_square_goodness_of_fit`)
 - Registry: [EQ-INF-CHI2-GOF-001](../equation-registry.md#eq-inf-chi2-gof-001--pearson-goodness-of-fit-statistic)
 
 ### EQ-INF-CHI2-IND-001 — Pearson independence statistic, Yates, Cramer's V
@@ -5916,6 +6546,8 @@ parameters; Cohen's `w = sqrt(X^2/n)`.
 - Source: [REF-AGRESTI-2013, Chapter 3] and [REF-COCHRAN-1954].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
   - [REF-COCHRAN-1954](../references.md#ref-cochran-1954): William G. Cochran. "Some Methods for Strengthening the Common chi-squared Tests." *Biometrics* 10(4), 417-451, 1954.
+- Builds on:
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.inference.testing.parametric.chi_square_independence_test` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Registry: [EQ-INF-CHI2-IND-001](../equation-registry.md#eq-inf-chi2-ind-001--pearson-independence-statistic-yates-cramers-v)
 
 ### EQ-INF-FISHER-001 — Fisher exact test for a 2 x 2 table
@@ -5929,6 +6561,8 @@ or `A <= a`.
 - Code: `stats.inference.fisher_exact_test`.
 - Source: [REF-AGRESTI-2013, Chapter 3].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
+- Used by:
+  - [EQ-INF-FISHER-RXC-001](stats.inference.md#eq-inf-fisher-rxc-001--fisher-freeman-halton-exact-test-for-an-r-x-c-table) Fisher-Freeman-Halton exact test for an r x c table (register Meaning)
 - Registry: [EQ-INF-FISHER-001](../equation-registry.md#eq-inf-fisher-001--fisher-exact-test-for-a-2-x-2-table)
 
 ### EQ-INF-BINOM-001 — Exact binomial test
@@ -5941,7 +6575,9 @@ or `A <= a`.
 - Code: `stats.inference.binomial_test`.
 - Source: [REF-AGRESTI-2013, Chapter 1] and [REF-CLOPPER-PEARSON-1934].
   - [REF-AGRESTI-2013](../references.md#ref-agresti-2013): Alan Agresti. *Categorical Data Analysis*. 3rd edition. Wiley, 2013.
-  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
+- Used by:
+  - [EQ-INF-SIGN-001](stats.inference.md#eq-inf-sign-001--sign-test) Sign test (register formula; code `stats.inference.testing.ksample.sign_test` via `stats.inference.testing.parametric.binomial_test`)
 - Registry: [EQ-INF-BINOM-001](../equation-registry.md#eq-inf-binom-001--exact-binomial-test)
 
 ### EQ-INF-ANOVA-001 — One-way ANOVA F statistic
@@ -5955,6 +6591,12 @@ or `A <= a`.
 - Code: `stats.inference.one_way_anova`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 11].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-INF-ANOVA-002](stats.inference.md#eq-inf-anova-002--input-rounding-sensitivity-of-the-sums-of-squares) Input-rounding sensitivity of the sums of squares (code `stats.inference.testing.parametric.one_way_anova` via `stats.inference.testing.parametric._rounding_sensitivity`)
+  - [EQ-INF-DIST-F-001](stats.inference.md#eq-inf-dist-f-001--f-upper-tail) F upper tail (code `stats.inference.testing.parametric.one_way_anova` via `stats.inference.testing.sampling_distributions.f_sf`)
+- Used by:
+  - [EQ-INF-ANOVA-002](stats.inference.md#eq-inf-anova-002--input-rounding-sensitivity-of-the-sums-of-squares) Input-rounding sensitivity of the sums of squares (register Domain)
+  - [EQ-INF-LEVENE-001](stats.inference.md#eq-inf-levene-001--levene-and-brown-forsythe-tests) Levene and Brown-Forsythe tests (register formula; code `stats.inference.testing.ksample.levene_test` via `stats.inference.testing.parametric.one_way_anova`)
 - Registry: [EQ-INF-ANOVA-001](../equation-registry.md#eq-inf-anova-001--one-way-anova-f-statistic)
 
 ### EQ-INF-ANOVA-002 — Input-rounding sensitivity of the sums of squares
@@ -5975,6 +6617,10 @@ Cauchy-Schwarz bound `2 u max|x| sqrt(N / SS)`.
 - Code: `stats.inference.one_way_anova`.
 - Source: [REF-CHAN-GOLUB-LEVEQUE-1983].
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
+- Builds on:
+  - [EQ-INF-ANOVA-001](stats.inference.md#eq-inf-anova-001--one-way-anova-f-statistic) One-way ANOVA F statistic (register Domain)
+- Used by:
+  - [EQ-INF-ANOVA-001](stats.inference.md#eq-inf-anova-001--one-way-anova-f-statistic) One-way ANOVA F statistic (code `stats.inference.testing.parametric.one_way_anova` via `stats.inference.testing.parametric._rounding_sensitivity`)
 - Registry: [EQ-INF-ANOVA-002](../equation-registry.md#eq-inf-anova-002--input-rounding-sensitivity-of-the-sums-of-squares)
 
 ## `uncertis.stats.inference.testing.power`
@@ -6007,6 +6653,8 @@ one-sided `Phi(+-delta - z_(1-alpha))`.
 - Source: [REF-COHEN-1988, Chapter 2] and [REF-LEHMANN-ROMANO-2005, Chapter 3].
   - [REF-COHEN-1988](../references.md#ref-cohen-1988): Jacob Cohen. *Statistical Power Analysis for the Behavioral Sciences*. 2nd edition. Lawrence Erlbaum Associates, 1988.
   - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005.
+- Used by:
+  - [EQ-INF-POWER-003](stats.inference.md#eq-inf-power-003--required-sample-size) Required sample size (code `stats.inference.testing.power.required_sample_size` via `stats.inference.testing.power.required_sample_size.<locals>.power_at`)
 - Registry: [EQ-INF-POWER-001](../equation-registry.md#eq-inf-power-001--power-of-z-tests)
 
 ### EQ-INF-POWER-002 — Exact power of t tests
@@ -6023,6 +6671,14 @@ one-sided analogues with `t_(df,1-alpha)`; `F'` from `EQ-INF-DIST-NCT-001`.
   [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995].
   - [REF-COHEN-1988](../references.md#ref-cohen-1988): Jacob Cohen. *Statistical Power Analysis for the Behavioral Sciences*. 2nd edition. Lawrence Erlbaum Associates, 1988.
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995](../references.md#ref-johnson-kotz-balakrishnan-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions, Volume 2*. 2nd edition. Wiley, 1995.
+- Builds on:
+  - [EQ-INF-DIST-NCT-001](stats.inference.md#eq-inf-dist-nct-001--noncentral-t-distribution-function) Noncentral t distribution function (register formula; code `stats.inference.testing.power.t_test_power` via `stats.inference.testing.sampling_distributions.noncentral_t_cdf`)
+  - [EQ-INF-DIST-NCT-002](stats.inference.md#eq-inf-dist-nct-002--adaptive-gauss-legendre-evaluation-of-the-noncentral-t) Adaptive Gauss-Legendre evaluation of the noncentral t (code `stats.inference.testing.power.t_test_power` via `stats.inference.testing.sampling_distributions.noncentral_t_cdf`)
+- Used by:
+  - [EQ-INF-POWER-003](stats.inference.md#eq-inf-power-003--required-sample-size) Required sample size (code `stats.inference.testing.power.required_sample_size` via `stats.inference.testing.power.required_sample_size.<locals>.power_at`)
+  - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (code `measurement.design.power.spending_cost.cluster_treatment_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-101](measurement.design.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries) Cluster-level t test and Wald test of the treatment effect on the summaries (code `measurement.design.power.mixed_cluster_response.cluster_summary_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-103](measurement.design.md#eq-meas-plan-103--limit-of-the-cluster-summary-power-in-the-gaussian-random-intercept-power) Limit of the cluster-summary power in the Gaussian random-intercept power (code `measurement.design.power.mixed_cluster_response.gaussian_limit_power` via `measurement.design.power.spending_cost.cluster_treatment_power`)
 - Registry: [EQ-INF-POWER-002](../equation-registry.md#eq-inf-power-002--exact-power-of-t-tests)
 
 ### EQ-INF-POWER-003 — Required sample size
@@ -6036,6 +6692,9 @@ one-sided analogues with `t_(df,1-alpha)`; `F'` from `EQ-INF-DIST-NCT-001`.
 - Code: `stats.inference.required_sample_size`.
 - Source: [REF-COHEN-1988, Chapter 2].
   - [REF-COHEN-1988](../references.md#ref-cohen-1988): Jacob Cohen. *Statistical Power Analysis for the Behavioral Sciences*. 2nd edition. Lawrence Erlbaum Associates, 1988.
+- Builds on:
+  - [EQ-INF-POWER-001](stats.inference.md#eq-inf-power-001--power-of-z-tests) Power of z tests (code `stats.inference.testing.power.required_sample_size` via `stats.inference.testing.power.required_sample_size.<locals>.power_at`)
+  - [EQ-INF-POWER-002](stats.inference.md#eq-inf-power-002--exact-power-of-t-tests) Exact power of t tests (code `stats.inference.testing.power.required_sample_size` via `stats.inference.testing.power.required_sample_size.<locals>.power_at`)
 - Registry: [EQ-INF-POWER-003](../equation-registry.md#eq-inf-power-003--required-sample-size)
 
 ## `uncertis.stats.inference.testing.prediction_powered`
@@ -6056,6 +6715,8 @@ predictions `f_i = f(X_i)` on the `n` labelled units and `F_j = f(X~_j)` on
   [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023] (general weight).
   - [REF-ANGELOPOULOS-ETAL-2023](../references.md#ref-angelopoulos-etal-2023): Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, Michael I. Jordan, and Tijana Zrnic. "Prediction-powered inference." *Science* 382(6671), 669-674, 2023. Valid confidence intervals that combine a small labelled sample with predictions on a large unlabelled sample through a rectifier estimated on the labelled sample. DOI: [10.1126/science.adi6000](https://doi.org/10.1126/science.adi6000).
   - [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023](../references.md#ref-angelopoulos-duchi-zrnic-2023): Anastasios N. Angelopoulos, John C. Duchi, and Tijana Zrnic. "PPI++: Efficient Prediction-Powered Inference." Preprint, 2023. A weight on the prediction term tuned to minimize the asymptotic variance, so that the estimator is never less efficient than the classical one. [arXiv:2311.01453](https://arxiv.org/abs/2311.01453).
+- Builds on:
+  - [EQ-INF-PPI-002](stats.inference.md#eq-inf-ppi-002--variance-and-normal-approximation-interval) Variance and normal-approximation interval (code `stats.inference.testing.prediction_powered.prediction_powered_mean` via `stats.inference.testing.prediction_powered._mean_and_centered`)
 - Registry: [EQ-INF-PPI-001](../equation-registry.md#eq-inf-ppi-001--prediction-powered-mean-estimator)
 
 ### EQ-INF-PPI-002 — Variance and normal-approximation interval
@@ -6075,6 +6736,9 @@ predictions `f_i = f(X_i)` on the `n` labelled units and `F_j = f(X~_j)` on
   [REF-ANGELOPOULOS-ETAL-2023].
   - [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023](../references.md#ref-angelopoulos-duchi-zrnic-2023): Anastasios N. Angelopoulos, John C. Duchi, and Tijana Zrnic. "PPI++: Efficient Prediction-Powered Inference." Preprint, 2023. A weight on the prediction term tuned to minimize the asymptotic variance, so that the estimator is never less efficient than the classical one. [arXiv:2311.01453](https://arxiv.org/abs/2311.01453).
   - [REF-ANGELOPOULOS-ETAL-2023](../references.md#ref-angelopoulos-etal-2023): Anastasios N. Angelopoulos, Stephen Bates, Clara Fannjiang, Michael I. Jordan, and Tijana Zrnic. "Prediction-powered inference." *Science* 382(6671), 669-674, 2023. Valid confidence intervals that combine a small labelled sample with predictions on a large unlabelled sample through a rectifier estimated on the labelled sample. DOI: [10.1126/science.adi6000](https://doi.org/10.1126/science.adi6000).
+- Used by:
+  - [EQ-INF-PPI-001](stats.inference.md#eq-inf-ppi-001--prediction-powered-mean-estimator) Prediction-powered mean estimator (code `stats.inference.testing.prediction_powered.prediction_powered_mean` via `stats.inference.testing.prediction_powered._mean_and_centered`)
+  - [EQ-INF-PPI-003](stats.inference.md#eq-inf-ppi-003--power-tuned-weight) Power-tuned weight (code `stats.inference.testing.prediction_powered.prediction_powered_mean` via `stats.inference.testing.prediction_powered._mean_and_centered`)
 - Registry: [EQ-INF-PPI-002](../equation-registry.md#eq-inf-ppi-002--variance-and-normal-approximation-interval)
 
 ### EQ-INF-PPI-003 — Power-tuned weight
@@ -6093,6 +6757,8 @@ predictions `f_i = f(X_i)` on the `n` labelled units and `F_j = f(X~_j)` on
 - Source: [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023]; the derivation and the
   two-sample plug-in `w_hat` are worked out here.
   - [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023](../references.md#ref-angelopoulos-duchi-zrnic-2023): Anastasios N. Angelopoulos, John C. Duchi, and Tijana Zrnic. "PPI++: Efficient Prediction-Powered Inference." Preprint, 2023. A weight on the prediction term tuned to minimize the asymptotic variance, so that the estimator is never less efficient than the classical one. [arXiv:2311.01453](https://arxiv.org/abs/2311.01453).
+- Builds on:
+  - [EQ-INF-PPI-002](stats.inference.md#eq-inf-ppi-002--variance-and-normal-approximation-interval) Variance and normal-approximation interval (code `stats.inference.testing.prediction_powered.prediction_powered_mean` via `stats.inference.testing.prediction_powered._mean_and_centered`)
 - Registry: [EQ-INF-PPI-003](../equation-registry.md#eq-inf-ppi-003--power-tuned-weight)
 
 ## `uncertis.stats.inference.testing.rank_tests`
@@ -6109,7 +6775,7 @@ half-unit continuity correction; rank-biserial `r = 2U/(mn) - 1`.
 - Code: `stats.inference.mann_whitney_u_test`, `stats.inference.mann_whitney_u_distribution`.
 - Source: [REF-MANN-WHITNEY-1947] and
   [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 4].
-  - [REF-MANN-WHITNEY-1947](../references.md#ref-mann-whitney-1947): H. B. Mann and D. R. Whitney. "On a Test of Whether One of Two Random Variables Is Stochastically Larger than the Other." *The Annals of Mathematical Statistics* 18(1), 50-60, 1947.
+  - [REF-MANN-WHITNEY-1947](../references.md#ref-mann-whitney-1947): H. B. Mann and D. R. Whitney. "On a Test of Whether One of Two Random Variables Is Stochastically Larger than the Other." *The Annals of Mathematical Statistics* 18(1), 50-60, 1947. DOI: [10.1214/aoms/1177730491](https://doi.org/10.1214/aoms/1177730491).
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
 - Registry: [EQ-INF-MWU-001](../equation-registry.md#eq-inf-mwu-001--mann-whitney-u-statistic-and-null-law)
 
@@ -6125,7 +6791,7 @@ half-unit continuity correction; rank-biserial `(W+ - W-)/(W+ + W-)`.
 - Code: `stats.inference.wilcoxon_signed_rank_test`,
   `stats.inference.signed_rank_distribution`.
 - Source: [REF-WILCOXON-1945] and [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 3].
-  - [REF-WILCOXON-1945](../references.md#ref-wilcoxon-1945): Frank Wilcoxon. "Individual Comparisons by Ranking Methods." *Biometrics Bulletin* 1(6), 80-83, 1945.
+  - [REF-WILCOXON-1945](../references.md#ref-wilcoxon-1945): Frank Wilcoxon. "Individual Comparisons by Ranking Methods." *Biometrics Bulletin* 1(6), 80-83, 1945. DOI: [10.2307/3001968](https://doi.org/10.2307/3001968).
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
 - Registry: [EQ-INF-WSR-001](../equation-registry.md#eq-inf-wsr-001--wilcoxon-signed-rank-statistic-and-null-law)
 
@@ -6140,7 +6806,7 @@ Resample `x*_b` of size `n` with replacement, `theta*_b = s(x*_b)`;
 - Meaning: plug-in estimates of the sampling bias and spread of a statistic.
 - Code: `stats.inference.bootstrap`, `stats.inference.BootstrapResult`.
 - Source: [REF-EFRON-1979] and [REF-EFRON-TIBSHIRANI-1993, Chapters 6 and 10].
-  - [REF-EFRON-1979](../references.md#ref-efron-1979): Bradley Efron. "Bootstrap Methods: Another Look at the Jackknife." *The Annals of Statistics* 7(1), 1-26, 1979.
+  - [REF-EFRON-1979](../references.md#ref-efron-1979): Bradley Efron. "Bootstrap Methods: Another Look at the Jackknife." *The Annals of Statistics* 7(1), 1-26, 1979. DOI: [10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552).
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
 - Registry: [EQ-INF-BOOT-001](../equation-registry.md#eq-inf-boot-001--nonparametric-bootstrap-bias-and-standard-error)
 
@@ -6157,6 +6823,12 @@ Percentile `[q_(alpha/2), q_(1-alpha/2)]`; basic
   [REF-DAVISON-HINKLEY-1997, Chapter 5].
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
   - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997.
+- Builds on:
+  - [EQ-INF-BOOT-003](stats.inference.md#eq-inf-boot-003--studentized-bootstrap-t-interval) Studentized (bootstrap-t) interval (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.inference.testing.resampling._studentized_interval`)
+  - [EQ-INF-BOOT-004](stats.inference.md#eq-inf-boot-004--bias-corrected-and-accelerated-bca-interval) Bias-corrected and accelerated (BCa) interval (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.inference.testing.resampling._jackknife_acceleration`)
+  - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.descriptive.order.quantile`)
+- Used by:
+  - [EQ-PROP-VARCI-001](uq.propagation.md#eq-prop-varci-001--chi-square-interval-for-a-normal-variance) Chi-square interval for a normal variance (register Meaning)
 - Registry: [EQ-INF-BOOT-002](../equation-registry.md#eq-inf-boot-002--percentile-basic-and-normal-bootstrap-intervals)
 
 ### EQ-INF-BOOT-003 — Studentized (bootstrap-t) interval
@@ -6172,6 +6844,8 @@ from a supplied function or the jackknife.
   [REF-DAVISON-HINKLEY-1997, Chapter 5].
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
   - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997.
+- Used by:
+  - [EQ-INF-BOOT-002](stats.inference.md#eq-inf-boot-002--percentile-basic-and-normal-bootstrap-intervals) Percentile, basic, and normal bootstrap intervals (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.inference.testing.resampling._studentized_interval`)
 - Registry: [EQ-INF-BOOT-003](../equation-registry.md#eq-inf-boot-003--studentized-bootstrap-t-interval)
 
 ### EQ-INF-BOOT-004 — Bias-corrected and accelerated (BCa) interval
@@ -6188,8 +6862,10 @@ jackknife values `theta_(i)` with mean `m`;
   the percentile interval for bias and skewness.
 - Code: `stats.inference.bootstrap_confidence_interval(method="bca")`.
 - Source: [REF-EFRON-1987] and [REF-EFRON-TIBSHIRANI-1993, Chapter 14].
-  - [REF-EFRON-1987](../references.md#ref-efron-1987): Bradley Efron. "Better Bootstrap Confidence Intervals." *Journal of the American Statistical Association* 82(397), 171-185, 1987.
+  - [REF-EFRON-1987](../references.md#ref-efron-1987): Bradley Efron. "Better Bootstrap Confidence Intervals." *Journal of the American Statistical Association* 82(397), 171-185, 1987. DOI: [10.1080/01621459.1987.10478410](https://doi.org/10.1080/01621459.1987.10478410).
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
+- Used by:
+  - [EQ-INF-BOOT-002](stats.inference.md#eq-inf-boot-002--percentile-basic-and-normal-bootstrap-intervals) Percentile, basic, and normal bootstrap intervals (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.inference.testing.resampling._jackknife_acceleration`)
 - Registry: [EQ-INF-BOOT-004](../equation-registry.md#eq-inf-boot-004--bias-corrected-and-accelerated-bca-interval)
 
 ### EQ-INF-JACK-001 — Jackknife bias and standard error
@@ -6217,7 +6893,7 @@ relabelings at least as extreme (two-sided uses `|T|`).
 - Code: `stats.inference.permutation_test`.
 - Source: [REF-GOOD-2005] and [REF-PHIPSON-SMYTH-2010].
   - [REF-GOOD-2005](../references.md#ref-good-2005): Phillip I. Good. *Permutation, Parametric, and Bootstrap Tests of Hypotheses*. 3rd edition. Springer, 2005.
-  - [REF-PHIPSON-SMYTH-2010](../references.md#ref-phipson-smyth-2010): Belinda Phipson and Gordon K. Smyth. "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn." *Statistical Applications in Genetics and Molecular Biology* 9(1), Article 39, 2010.
+  - [REF-PHIPSON-SMYTH-2010](../references.md#ref-phipson-smyth-2010): Belinda Phipson and Gordon K. Smyth. "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn." *Statistical Applications in Genetics and Molecular Biology* 9(1), Article 39, 2010. DOI: [10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585).
 - Registry: [EQ-INF-PERM-001](../equation-registry.md#eq-inf-perm-001--permutation-p-value-for-a-difference-in-means)
 
 ## `uncertis.stats.inference.testing.sampling_distributions`
@@ -6245,8 +6921,19 @@ relabelings at least as extreme (two-sided uses `|T|`).
 - Code: `stats.inference.chi_square_sf`.
 - Source: [REF-NIST-DLMF-GAMMA, Section 8.2] and
   [REF-CASELLA-BERGER-2002, Chapter 5].
-  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8](https://dlmf.nist.gov/8).
+  - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-NUM-GAMMA-001](stats.distributions.md#eq-num-gamma-001--regularized-incomplete-gamma-functions) Regularized incomplete gamma functions (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-NUM-GAMMA-003](stats.distributions.md#eq-num-gamma-003--double-double-prefactor-of-the-incomplete-gamma-ratios) Double-double prefactor of the incomplete gamma ratios (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+  - [EQ-NUM-GAMMA-004](stats.distributions.md#eq-num-gamma-004--temmes-uniform-expansion-with-thirteen-coefficients) Temme's uniform expansion with thirteen coefficients (code `stats.inference.testing.sampling_distributions.chi_square_sf` via `stats.distributions._special.regularized_gamma_q`)
+- Used by:
+  - [EQ-INF-CHI2-GOF-001](stats.inference.md#eq-inf-chi2-gof-001--pearson-goodness-of-fit-statistic) Pearson goodness-of-fit statistic (code `stats.inference.testing.parametric.chi_square_goodness_of_fit` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-INF-CHI2-IND-001](stats.inference.md#eq-inf-chi2-ind-001--pearson-independence-statistic-yates-cramers-v) Pearson independence statistic, Yates, Cramer's V (code `stats.inference.testing.parametric.chi_square_independence_test` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-MEAS-SIG-134](measurement.md#eq-meas-sig-134--selection-frequencies-of-the-criteria-and-their-asymptotic-overfit-probabilities) Selection frequencies of the criteria and their asymptotic overfit probabilities (code `measurement.dynamics.output_error_order.asymptotic_overfit_probability` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-TS-ARCHLM-001](stats.timeseries.md#eq-ts-archlm-001--engles-lm-test-for-arch-effects) Engle's LM test for ARCH effects (code `stats.timeseries.garch.arch_lm_test` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-TS-LB-001](stats.timeseries.md#eq-ts-lb-001--ljung-box-portmanteau-statistic) Ljung-Box portmanteau statistic (code `stats.timeseries.descriptive.ljung_box` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-TS-VAR-006](stats.timeseries.md#eq-ts-var-006--granger-causality-wald-and-f-tests) Granger-causality Wald and F tests (code `stats.timeseries.var.VARFit.granger_causality` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Registry: [EQ-INF-DIST-CHI2-001](../equation-registry.md#eq-inf-dist-chi2-001--chi-square-upper-tail)
 
 ### EQ-INF-DIST-F-001 — F upper tail
@@ -6260,6 +6947,13 @@ relabelings at least as extreme (two-sided uses `|T|`).
   [REF-CASELLA-BERGER-2002, Chapter 5].
   - [REF-NIST-DLMF-BETA](../references.md#ref-nist-dlmf-beta): NIST Digital Library of Mathematical Functions, Section 8.17, "Incomplete Beta Functions." National Institute of Standards and Technology. [https://dlmf.nist.gov/8.17](https://dlmf.nist.gov/8.17).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-NUM-BETA-001](stats.distributions.md#eq-num-beta-001--regularized-incomplete-beta-function) Regularized incomplete beta function (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-NUM-BETA-003](stats.distributions.md#eq-num-beta-003--double-double-prefactor-of-the-incomplete-beta-ratio) Double-double prefactor of the incomplete beta ratio (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+  - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.inference.testing.sampling_distributions.f_sf` via `stats.distributions._special.regularized_beta_pair`)
+- Used by:
+  - [EQ-INF-ANOVA-001](stats.inference.md#eq-inf-anova-001--one-way-anova-f-statistic) One-way ANOVA F statistic (code `stats.inference.testing.parametric.one_way_anova` via `stats.inference.testing.sampling_distributions.f_sf`)
+  - [EQ-INF-WELCH-ANOVA-001](stats.inference.md#eq-inf-welch-anova-001--welchs-one-way-anova-for-unequal-variances) Welch's one-way ANOVA for unequal variances (code `stats.inference.testing.ksample.welch_anova` via `stats.inference.testing.sampling_distributions.f_sf`)
 - Registry: [EQ-INF-DIST-F-001](../equation-registry.md#eq-inf-dist-f-001--f-upper-tail)
 
 ### EQ-INF-DIST-NCT-001 — Noncentral t distribution function
@@ -6278,6 +6972,13 @@ integrated by adaptive Gauss-Legendre quadrature [EQ-INF-DIST-NCT-002] on
   [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
   - [REF-JOHNSON-KOTZ-BALAKRISHNAN-1995](../references.md#ref-johnson-kotz-balakrishnan-1995): Norman L. Johnson, Samuel Kotz, and N. Balakrishnan. *Continuous Univariate Distributions, Volume 2*. 2nd edition. Wiley, 1995.
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+- Builds on:
+  - [EQ-INF-DIST-NCT-002](stats.inference.md#eq-inf-dist-nct-002--adaptive-gauss-legendre-evaluation-of-the-noncentral-t) Adaptive Gauss-Legendre evaluation of the noncentral t (register formula; code `stats.inference.testing.sampling_distributions.noncentral_t_cdf` via `stats.inference.testing.sampling_distributions._adaptive_integral`)
+- Used by:
+  - [EQ-INF-POWER-002](stats.inference.md#eq-inf-power-002--exact-power-of-t-tests) Exact power of t tests (register formula; code `stats.inference.testing.power.t_test_power` via `stats.inference.testing.sampling_distributions.noncentral_t_cdf`)
+  - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (code `measurement.design.power.spending_cost.cluster_treatment_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-101](measurement.design.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries) Cluster-level t test and Wald test of the treatment effect on the summaries (code `measurement.design.power.mixed_cluster_response.cluster_summary_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-103](measurement.design.md#eq-meas-plan-103--limit-of-the-cluster-summary-power-in-the-gaussian-random-intercept-power) Limit of the cluster-summary power in the Gaussian random-intercept power (code `measurement.design.power.mixed_cluster_response.gaussian_limit_power` via `measurement.design.power.spending_cost.cluster_treatment_power`)
 - Registry: [EQ-INF-DIST-NCT-001](../equation-registry.md#eq-inf-dist-nct-001--noncentral-t-distribution-function)
 
 ### EQ-INF-DIST-NCT-002 — Adaptive Gauss-Legendre evaluation of the noncentral t
@@ -6297,6 +6998,12 @@ estimate within the panel's share of `1e-13`; breakpoints at
   `stats.inference.testing._shared.gauss_legendre_rule`.
 - Source: [REF-DAVIS-RABINOWITZ-1984, Chapters 2 and 6].
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
+- Used by:
+  - [EQ-INF-DIST-NCT-001](stats.inference.md#eq-inf-dist-nct-001--noncentral-t-distribution-function) Noncentral t distribution function (register formula; code `stats.inference.testing.sampling_distributions.noncentral_t_cdf` via `stats.inference.testing.sampling_distributions._adaptive_integral`)
+  - [EQ-INF-POWER-002](stats.inference.md#eq-inf-power-002--exact-power-of-t-tests) Exact power of t tests (code `stats.inference.testing.power.t_test_power` via `stats.inference.testing.sampling_distributions.noncentral_t_cdf`)
+  - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (code `measurement.design.power.spending_cost.cluster_treatment_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-101](measurement.design.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries) Cluster-level t test and Wald test of the treatment effect on the summaries (code `measurement.design.power.mixed_cluster_response.cluster_summary_power` via `stats.inference.testing.power.t_test_power`)
+  - [EQ-MEAS-PLAN-103](measurement.design.md#eq-meas-plan-103--limit-of-the-cluster-summary-power-in-the-gaussian-random-intercept-power) Limit of the cluster-summary power in the Gaussian random-intercept power (code `measurement.design.power.mixed_cluster_response.gaussian_limit_power` via `measurement.design.power.spending_cost.cluster_treatment_power`)
 - Registry: [EQ-INF-DIST-NCT-002](../equation-registry.md#eq-inf-dist-nct-002--adaptive-gauss-legendre-evaluation-of-the-noncentral-t)
 
 ## `uncertis.stats.inference.testing.studentized_range`
@@ -6322,6 +7029,8 @@ estimate within the panel's share of `1e-13`; breakpoints at
   - [REF-COPENHAVER-HOLLAND-1988](../references.md#ref-copenhaver-holland-1988): Margaret Diponzio Copenhaver and Burt Holland. "Computation of the Distribution of the Maximum Studentized Range Statistic with Application to Multiple Significance Testing of Simple Effects." *Journal of Statistical Computation and Simulation* 30(1), 1-15, 1988. Numerical evaluation of the studentized range distribution as a double integral. DOI: [10.1080/00949658808811082](https://doi.org/10.1080/00949658808811082).
   - [REF-LUND-LUND-1983](../references.md#ref-lund-lund-1983): R. E. Lund and J. R. Lund. "Algorithm AS 190: Probabilities and Upper Quantiles for the Studentized Range." *Applied Statistics* 32(2), 204ff., 1983. DOI: [10.2307/2347300](https://doi.org/10.2307/2347300).
   - [REF-HOCHBERG-TAMHANE-1987](../references.md#ref-hochberg-tamhane-1987): Yosef Hochberg and Ajit C. Tamhane. *Multiple Comparison Procedures*. Wiley Series in Probability and Statistics. Wiley, 1987. Tukey's studentized-range procedure, the Tukey-Kramer modification, and family-wise error control. DOI: [10.1002/9780470316672](https://doi.org/10.1002/9780470316672).
+- Used by:
+  - [EQ-INF-TUKEY-001](stats.inference.md#eq-inf-tukey-001--tukey-kramer-honestly-significant-differences) Tukey-Kramer honestly significant differences (code `stats.inference.testing.ksample.tukey_hsd_test` via `stats.inference.testing.studentized_range.studentized_range_quantile`)
 - Registry: [EQ-INF-SRANGE-001](../equation-registry.md#eq-inf-srange-001--studentized-range-distribution)
 
 ## Records placed on other pages

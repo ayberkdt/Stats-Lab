@@ -61,3 +61,9 @@ release-evidence/
 
 # Generated YKN catalog, native sidecars and append-only evidence
 .science/
+
+# Literature archive: PDFs stay local (redistribution rights not checked); listed in literature/manifest.json
+literature/pdf/
+
+# Text extracted from the archived PDFs (same licence status as pdf/).
+literature/text/

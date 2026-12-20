@@ -1401,7 +1401,13 @@ def _preconditioner_breakdown(value: float, iteration: int, raises: bool) -> Non
 
 @_equation("EQ-LINALG-KRY-004")
 @_equation("EQ-LINALG-KRY-011")
-@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_source(
+    "REF-HESTENES-STIEFEL-1952",
+    where="Section 3, Eq. (3:2a)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def conjugate_gradient(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1483,7 +1489,8 @@ def conjugate_gradient(
             non-positive ``r'P r`` is met.
 
     References:
-        [EQ-LINALG-KRY-004], [EQ-LINALG-KRY-011], [REF-HESTENES-STIEFEL-1952].
+        [EQ-LINALG-KRY-004], [EQ-LINALG-KRY-011],
+        [REF-HESTENES-STIEFEL-1952, Section 3, Eq. (3:2a)].
 
     """
     if not isinstance(verify_residual, bool) or not isinstance(

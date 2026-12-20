@@ -66,7 +66,13 @@ LogPrior = Callable[[Sequence[float]], float]
 
 @_equation("EQ-GEN-FM-005")
 @_equation("EQ-GEN-NRE-001")
-@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+@_source(
+    "REF-HERMANS-BEGY-LOUPPE-2020",
+    where="arXiv:1903.04057, Section 3.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def ratio_loss_and_gradient(
     network: MLP,
     parameters: Sequence[float],
@@ -92,7 +98,8 @@ def ratio_loss_and_gradient(
             length.
 
     References:
-        [EQ-GEN-NRE-001], [EQ-GEN-FM-005], [REF-HERMANS-BEGY-LOUPPE-2020].
+        [EQ-GEN-NRE-001], [EQ-GEN-FM-005],
+        [REF-HERMANS-BEGY-LOUPPE-2020, arXiv:1903.04057, Section 3.1, Algorithm 1].
 
     """
     if not joint or not product:
@@ -268,7 +275,13 @@ class RatioEstimator:
         return logit
 
     @_equation("EQ-GEN-NRE-001")
-    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+    @_source(
+        "REF-HERMANS-BEGY-LOUPPE-2020",
+        where="arXiv:1903.04057, Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_ratio(self, theta: Sequence[object], summary: Sequence[object]) -> float:
         """Return the estimated ``log p(x | theta) / p(x)``.
 
@@ -284,14 +297,21 @@ class RatioEstimator:
             ValueError: If a width is wrong or an entry is not finite.
 
         References:
-            [EQ-GEN-NRE-001], [REF-HERMANS-BEGY-LOUPPE-2020].
+            [EQ-GEN-NRE-001],
+            [REF-HERMANS-BEGY-LOUPPE-2020, arXiv:1903.04057, Section 3.1].
 
         """
         values = finite_vector(theta, "theta", self.dimension)
         return self._logit_function(summary)(values)
 
     @_equation("EQ-GEN-NRE-002")
-    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+    @_source(
+        "REF-HERMANS-BEGY-LOUPPE-2020",
+        where="arXiv:1903.04057, Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def posterior_on_grid(
         self,
         summary: Sequence[object],
@@ -322,7 +342,8 @@ class RatioEstimator:
                 density vanishes on the whole grid.
 
         References:
-            [EQ-GEN-NRE-002], [REF-HERMANS-BEGY-LOUPPE-2020].
+            [EQ-GEN-NRE-002],
+            [REF-HERMANS-BEGY-LOUPPE-2020, arXiv:1903.04057, Section 3.1].
 
         """
         if self.dimension != 1:
@@ -361,7 +382,13 @@ class RatioEstimator:
 
     @_equation("EQ-GEN-NRE-002")
     @_equation("EQ-MCMC-MH-001")
-    @_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+    @_source(
+        "REF-HERMANS-BEGY-LOUPPE-2020",
+        where="arXiv:1903.04057, Section 3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample_posterior(
         self,
         summary: Sequence[object],
@@ -409,7 +436,7 @@ class RatioEstimator:
 
         References:
             [EQ-GEN-NRE-002], [EQ-MCMC-MH-001],
-            [REF-HERMANS-BEGY-LOUPPE-2020].
+            [REF-HERMANS-BEGY-LOUPPE-2020, arXiv:1903.04057, Section 3].
 
         """
         if not callable(log_prior):
@@ -454,7 +481,13 @@ class RatioEstimator:
 
 @_equation("EQ-GEN-NRE-001")
 @_equation("EQ-OPT-ADAM-002")
-@_source("REF-HERMANS-BEGY-LOUPPE-2020", where=None, relation="background")
+@_source(
+    "REF-HERMANS-BEGY-LOUPPE-2020",
+    where="arXiv:1903.04057, Section 3.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
 def fit_ratio_estimator(
     prior_sampler: PriorSampler,
@@ -499,7 +532,8 @@ def fit_ratio_estimator(
             width or are not finite.
 
     References:
-        [EQ-GEN-NRE-001], [EQ-OPT-ADAM-002], [REF-HERMANS-BEGY-LOUPPE-2020],
+        [EQ-GEN-NRE-001], [EQ-OPT-ADAM-002],
+        [REF-HERMANS-BEGY-LOUPPE-2020, arXiv:1903.04057, Section 3.1, Algorithm 1],
         [REF-KINGMA-BA-2015].
 
     """

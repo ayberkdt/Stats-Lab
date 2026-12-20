@@ -78,15 +78,28 @@ When a function repeats its documented formula, `formula_lines` identifies the
 matching expressions. A registered implementation that returns the result of
 a formula in a helper can identify that helper's arithmetic lines and the
 delegating definition through `registry_delegate`.
+Short method names in the registry's Code field resolve under an adjacent
+qualified namespace when exactly one matching definition cites the equation.
+A registered entry point often checks its input and leaves the formula to
+helpers that cite the same equation. The index then walks the linked
+definitions the entry point reaches through calls or lexical nesting. A helper
+whose own body does arithmetic, and that declares the equation or cites no
+other, computes with basis `registry_call_tree` and names the entry point in
+`registry_entry`. An entry point computes itself only when none of those
+helpers does arithmetic. A function that encloses a computing local function
+uses the equation with basis `lexical_scope`. An entry point without
+arithmetic anywhere in its linked definitions stays unclassified.
 `classification: context_only` identifies overload signatures and docstrings
-that explicitly describe the equation as background. A link with an empty role
+that explicitly describe the equation as background ("No equation is
+evaluated.", also with "mathematical", "named", "numerical" or
+"registered"). A link with an empty role
 list and no classification awaits review. The bibliographic review status is
 recorded independently.
 
 The call query walks callers and callees to the requested depth. Edges carry
 the caller, the callee and the call-site lines. The source scan follows named
 functions, imports and re-exports, statically identified receivers and
-unambiguous single-base inheritance. The `resolution` field identifies the
+the C3 order of resolvable bases. The `resolution` field identifies the
 call-site lines resolved by name, receiver type, literal `getattr`, callable
 alias, callable instance, property access or callback argument. Property edges
 identify the individual getter, setter or deleter. Receiver inference follows
@@ -103,6 +116,44 @@ Implicit protocol edges cover arithmetic and comparisons, indexing, iteration,
 and built-ins such as `len` and `abs` when a concrete receiver type is known.
 Reflected operator edges identify candidates when Python can try the
 right-hand operand's method.
+Finite dispatch edges identify candidates from local literal dictionaries or
+observed string arguments to `getattr`, including concrete methods in known
+subclasses. The edge records the selector used to reach each candidate and
+the source call that supplied or forwarded an observed argument.
+
+The regression tests of the call graph and the role index build small
+source trees and need neither YKN nor Uncertis on `PYTHONPATH`:
+
+```powershell
+python -X utf8 -B -m pytest -q science/ykn/test_relationships.py
+```
+
+## Equation graph
+
+`prepare.py` also writes `equation_graph.json`, a dependency graph in the
+format of YKN's `schemas/revalidation_graph.schema.json`, and
+`equation_graph.evidence.json` with every reason behind each edge. An edge
+`from -> to` says that `to` rests on `from`:
+
+| Relation | From | To | Basis |
+|---|---|---|---|
+| `source` | `reference:REF-X` | `equation:EQ-Y` | the register's `Source` line names the reference |
+| `registry_reference` | `equation:EQ-A` | `equation:EQ-B` | the text of record EQ-B names EQ-A; the field is kept |
+| `uses_result` | `equation:EQ-A` | `equation:EQ-B` | a definition computing EQ-B uses EQ-A through a call to a definition computing EQ-A |
+| `computes` | `equation:EQ-Y` | `implementation:<symbol>` | the `computes` role of the definition |
+
+The schema allows one edge per ordered pair, so a pair found by both the
+register and the code carries the stronger relation, `uses_result`, and both
+reasons stay in the evidence file. An edge resting only on a `lexical_scope`
+or documented use is `certain: false`. No node claims a complete dependency
+list, because equations also rest on derivations and assumptions the register
+does not encode. `ykn.experimental.graph.graph_problems` accepts the graph.
+
+The equation-to-equation edges are also summarised in the tracked
+`docs/equation-dependencies.json`; `tools/generate_math_reference.py` renders
+them as the `Builds on` and `Used by` lines of `docs/math-reference/`. After
+`prepare.py` rewrites that file, regenerate the reference pages. The equation
+query of `equation_links.py` lists the edges as `rests_on` and `supports`.
 
 ## Querying validity and research
 

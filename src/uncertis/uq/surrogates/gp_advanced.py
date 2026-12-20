@@ -4164,7 +4164,13 @@ class LinearDifferentialOperator:
 
     @classmethod
     @_equation("EQ-SUR-GPX-013")
-    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-JIDLING-ETAL-2017",
+        where="arXiv:1703.00787, Section 9.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def derivative(cls) -> LinearDifferentialOperator:
         """Return ``L = d/dx``.
 
@@ -4172,7 +4178,7 @@ class LinearDifferentialOperator:
             The first-derivative operator.
 
         References:
-            [EQ-SUR-GPX-013], [REF-JIDLING-ETAL-2017].
+            [EQ-SUR-GPX-013], [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 9.1].
 
         """
         return cls((0.0, 1.0))
@@ -4196,7 +4202,13 @@ class LinearDifferentialOperator:
         return cls((-require_finite_real(c, name="c"), 0.0, 1.0))
 
     @_equation("EQ-SUR-GPX-013")
-    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-JIDLING-ETAL-2017",
+        where="arXiv:1703.00787, Section 9.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def apply(self, derivatives: Sequence[float]) -> float:
         """Return ``sum_m a_m u^(m)`` from the derivatives ``(u, u', u'', ...)``.
 
@@ -4210,7 +4222,7 @@ class LinearDifferentialOperator:
             ValueError: If too few derivatives are given.
 
         References:
-            [EQ-SUR-GPX-013], [REF-JIDLING-ETAL-2017].
+            [EQ-SUR-GPX-013], [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 9.1].
 
         """
         if len(derivatives) < len(self.coefficients):
@@ -4247,8 +4259,20 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
 
 
 @_equation("EQ-SUR-GPX-013")
-@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
-@_source("REF-RAISSI-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-JIDLING-ETAL-2017",
+    where="arXiv:1703.00787, Section 9.2, Eq. (23)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-RAISSI-ETAL-2017",
+    where="arXiv:1701.02440, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def operator_covariances(
     operator: LinearDifferentialOperator,
     delta: float,
@@ -4277,7 +4301,8 @@ def operator_covariances(
         [EQ-SUR-GPX-013].
 
     References:
-        [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017].
+        [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 9.2, Eq. (23)],
+        [REF-RAISSI-ETAL-2017, arXiv:1701.02440, Eq. (2)].
 
     """
     a = operator.coefficients
@@ -4378,7 +4403,13 @@ class OperatorGaussianProcess:
         )
 
     @_equation("EQ-SUR-GPX-014")
-    @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-JIDLING-ETAL-2017",
+        where="arXiv:1703.00787, Section 9.2, Eq. (23)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _cross(self, x: float, *, apply_operator: bool) -> tuple[Vector, float]:
         """Return the covariances of ``u(x)`` or ``Lu(x)`` with the data.
 
@@ -4386,7 +4417,7 @@ class OperatorGaussianProcess:
             [EQ-SUR-GPX-014].
 
         References:
-            [REF-JIDLING-ETAL-2017].
+            [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 9.2, Eq. (23)].
 
         """
         cross: list[float] = []
@@ -4474,7 +4505,13 @@ class OperatorGaussianProcess:
 
 
 @_equation("EQ-SUR-GPX-014")
-@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-JIDLING-ETAL-2017",
+    where="arXiv:1703.00787, Section 9.2, Eq. (24)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _operator_matrix(
     operator: LinearDifferentialOperator,
     operator_points: Sequence[float],
@@ -4490,7 +4527,7 @@ def _operator_matrix(
         [EQ-SUR-GPX-014].
 
     References:
-        [REF-JIDLING-ETAL-2017].
+        [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 9.2, Eq. (24)].
 
     """
     nodes = [(x, True) for x in operator_points] + [(x, False) for x in value_points]
@@ -4518,7 +4555,13 @@ def _operator_matrix(
 @_equation("EQ-SUR-GPX-013")
 @_equation("EQ-SUR-GPX-014")
 @_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
-@_source("REF-RAISSI-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-RAISSI-ETAL-2017",
+    where="arXiv:1701.02440, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_operator_gp(
     operator: LinearDifferentialOperator,
     operator_points: Sequence[float],
@@ -4574,7 +4617,7 @@ def fit_operator_gp(
         [EQ-SUR-GPX-013], [EQ-SUR-GPX-014].
 
     References:
-        [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017].
+        [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017, arXiv:1701.02440, Eq. (3)].
 
     """
     if not isinstance(operator, LinearDifferentialOperator):

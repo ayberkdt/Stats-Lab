@@ -116,7 +116,13 @@ def _open_alpha(value: float) -> float:
 
 
 @_equation("EQ-MEAS-PLAN-015")
-@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-HOWARD-ETAL-2021",
+    where="arXiv:1810.08240, Section 3.2, Lemma 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def normal_mixture_log_e_value(
     n: int, centered_sum: float, sigma: float, prior_count: float
 ) -> float:
@@ -141,7 +147,8 @@ def normal_mixture_log_e_value(
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-MEAS-PLAN-015], [REF-HOWARD-ETAL-2021].
+        [EQ-MEAS-PLAN-015],
+        [REF-HOWARD-ETAL-2021, arXiv:1810.08240, Section 3.2, Lemma 2].
 
     """
     count = _count(n, "n", 1)

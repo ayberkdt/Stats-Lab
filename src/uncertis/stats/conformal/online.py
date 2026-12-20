@@ -169,7 +169,13 @@ class OnlineQuantileTracker:
         return self._bound_violated
 
     @_equation("EQ-CONF-013")
-    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
+    @_source(
+        "REF-ANGELOPOULOS-BARBER-BATES-2024",
+        where="arXiv:2402.01139, Section 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def step_size(self, index: int) -> float:
         """Return ``eta_t = eta t^(-decay)`` for the one-based step ``t``.
 
@@ -186,7 +192,7 @@ class OnlineQuantileTracker:
             [EQ-CONF-013].
 
         References:
-            [REF-ANGELOPOULOS-BARBER-BATES-2024].
+            [REF-ANGELOPOULOS-BARBER-BATES-2024, arXiv:2402.01139, Section 2.1].
 
         """
         if isinstance(index, bool) or not isinstance(index, int) or index < 1:
@@ -195,7 +201,11 @@ class OnlineQuantileTracker:
 
     @_equation("EQ-CONF-013")
     @_source(
-        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
+        where="arXiv:2307.16895, Eq. (1)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def interval(self, prediction: float, scale: float = 1.0) -> PredictionInterval:
         """Return the current interval ``prediction +/- q_t scale``.
@@ -216,7 +226,7 @@ class OnlineQuantileTracker:
             [EQ-CONF-013].
 
         References:
-            [REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023].
+            [REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023, arXiv:2307.16895, Eq. (1)].
 
         """
         centre = require_finite_real(prediction, name="prediction")
@@ -224,9 +234,19 @@ class OnlineQuantileTracker:
         return PredictionInterval(centre - half, centre + half, centre)
 
     @_equation("EQ-CONF-013")
-    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
     @_source(
-        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+        "REF-ANGELOPOULOS-BARBER-BATES-2024",
+        where="arXiv:2402.01139, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
+        where="arXiv:2307.16895, Section 2.1, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def update_score(self, score: float) -> bool:
         """Record one revealed score and step the threshold.
@@ -261,7 +281,11 @@ class OnlineQuantileTracker:
 
     @_equation("EQ-CONF-013")
     @_source(
-        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
+        where="arXiv:2307.16895, Section 2.1, Eq. (7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def update(self, prediction: float, observation: float, scale: float = 1.0) -> bool:
         """Score a revealed response as ``|y - yhat| / scale`` and step.
@@ -290,9 +314,19 @@ class OnlineQuantileTracker:
         return self.update_score(abs(response - centre) / _positive(scale, "scale"))
 
     @_equation("EQ-CONF-014")
-    @_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
     @_source(
-        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background"
+        "REF-ANGELOPOULOS-BARBER-BATES-2024",
+        where="arXiv:2402.01139, Section 2.1, Theorem 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
+    @_source(
+        "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
+        where="arXiv:2307.16895, Section 2.1, Proposition 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def long_run_bound(self) -> float:
         """Return ``(b + eta_1) / (eta_T T)``, the bound on ``|mean(err) - alpha|``.
@@ -363,8 +397,20 @@ class OnlineQuantileResult:
 
 @_equation("EQ-CONF-013")
 @_equation("EQ-CONF-014")
-@_source("REF-ANGELOPOULOS-BARBER-BATES-2024", where=None, relation="background")
-@_source("REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023", where=None, relation="background")
+@_source(
+    "REF-ANGELOPOULOS-BARBER-BATES-2024",
+    where="arXiv:2402.01139, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
+    where="arXiv:2307.16895, Section 2.1, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def online_quantile_intervals(
     predictions: Sequence[object],
     observations: Sequence[object],

@@ -63,7 +63,13 @@ DEFAULT_LEVELS: tuple[float, ...] = (0.5, 0.8, 0.9, 0.95)
 
 
 @_equation("EQ-VAL-CAL-PIT-001")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def pit_values(
     distributions: Sequence[CumulativeDistribution], observations: Sequence[float]
 ) -> tuple[float, ...]:
@@ -85,7 +91,7 @@ def pit_values(
         [EQ-VAL-CAL-PIT-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1, Eq. (6)].
 
     """
     laws = tuple(distributions)
@@ -102,7 +108,13 @@ def pit_values(
 
 @_equation("EQ-VAL-CAL-PIT-002")
 @_source("REF-CZADO-GNEITING-HELD-2009", where=None, relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-HAMILL-2001", where=None, relation="background")
 def ensemble_pit(
     ensembles: Sequence[Sequence[float]],
@@ -136,7 +148,7 @@ def ensemble_pit(
         [EQ-VAL-CAL-PIT-002].
 
     References:
-        [REF-HAMILL-2001], [REF-GNEITING-BALABDAOUI-RAFTERY-2007],
+        [REF-HAMILL-2001], [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1],
         [REF-CZADO-GNEITING-HELD-2009].
 
     """
@@ -190,7 +202,13 @@ class PitHistogram:
         return sum(self.counts)
 
     @property
-    @_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+    @_source(
+        "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (hal.science).",
+    )
     @_source("REF-HAMILL-2001", where=None, relation="background")
     def edge_ratio(self) -> float:
         """Return the outer-bin share relative to its uniform expectation.
@@ -200,7 +218,7 @@ class PitHistogram:
         for a hump (underconfident, overdispersed forecasts).
 
         References:
-            [REF-HAMILL-2001], [REF-GNEITING-BALABDAOUI-RAFTERY-2007].
+            [REF-HAMILL-2001], [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1].
 
         """
         bins = len(self.counts)
@@ -228,7 +246,13 @@ class PitHistogram:
 @_equation("EQ-INF-CHI2-GOF-001")
 @_equation("EQ-VAL-CAL-HIST-001")
 @_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def pit_histogram(u_values: Sequence[float], *, bins: int = 10) -> PitHistogram:
     """Bin PIT values and test them for uniformity.
 
@@ -250,7 +274,8 @@ def pit_histogram(u_values: Sequence[float], *, bins: int = 10) -> PitHistogram:
         [EQ-VAL-CAL-HIST-001], [EQ-INF-CHI2-GOF-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-AGRESTI-2013, Chapter 1].
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1],
+        [REF-AGRESTI-2013, Chapter 1].
 
     """
     count = require_non_negative_integer(bins, name="bins")
@@ -366,7 +391,13 @@ def _level(value: object) -> float:
         "probability-integral transform is separately sourced."
     ),
 )
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source(
     "REF-WILSON-1927",
     where="pp. 209–210 (improved probable inference)",
@@ -403,7 +434,7 @@ def pit_coverage(
         [EQ-VAL-CAL-COV-001], [EQ-INF-CI-CP-001], [EQ-INF-CI-WILSON-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-CLOPPER-PEARSON-1934],
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-CLOPPER-PEARSON-1934],
         [REF-WILSON-1927].
 
     """
@@ -680,7 +711,13 @@ class SharpnessSummary:
 
 @_equation("EQ-STAT-QUANT-001")
 @_equation("EQ-VAL-CAL-SHARP-001")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source(
     "REF-HYNDMAN-FAN-1996",
     where="Section 3, Definition 7, p. 363",
@@ -718,7 +755,7 @@ def sharpness_summary(
         [EQ-VAL-CAL-SHARP-001], [EQ-STAT-QUANT-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-HYNDMAN-FAN-1996].
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3], [REF-HYNDMAN-FAN-1996].
 
     """
     cases = tuple(forecasts)

@@ -647,7 +647,13 @@ def _kernel_settings(
         "additional."
     ),
 )
-@_source("REF-BECT-LI-VAZQUEZ-2017", where=None, relation="background")
+@_source(
+    "REF-BECT-LI-VAZQUEZ-2017",
+    where="arXiv:1601.02557, Section 3.3, Remark 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
 @_source("REF-HUANG-CHEN-ZHU-2016", where=None, relation="background")
 @_source(
@@ -840,9 +846,10 @@ def ak_ss(
         [EQ-SUR-GP-003], [EQ-SUR-GP-004], [EQ-SUR-GP-006].
 
     References:
-        [REF-HUANG-CHEN-ZHU-2016], [REF-ECHARD-GAYTON-LEMAIRE-2011],
-        [REF-AU-BECK-2001], [REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015],
-        [REF-SCHOBI-SUDRET-MARELLI-2017], [REF-BECT-LI-VAZQUEZ-2017],
+        [REF-HUANG-CHEN-ZHU-2016], [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-AU-BECK-2001],
+        [REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015],
+        [REF-SCHOBI-SUDRET-MARELLI-2017],
+        [REF-BECT-LI-VAZQUEZ-2017, arXiv:1601.02557, Section 3.3, Remark 6],
         [REF-RASMUSSEN-WILLIAMS-2006].
 
     """

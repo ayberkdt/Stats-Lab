@@ -215,12 +215,18 @@ class MultilevelResult:
         return self.single_level_cost / self.total_cost
 
 
-@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2008",
+    where="Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+)
 def _default_path_cost(refinement: int) -> PathCost:
     """Return ``l -> M^l``, the step count of a uniformly refined path.
 
     References:
-        [REF-GILES-2008]. No named equation is evaluated.
+        [REF-GILES-2008, Theorem 1]. No named equation is evaluated.
 
     """
 
@@ -279,7 +285,13 @@ def _level_cost(path_cost: PathCost, level: int) -> float:
 
 
 @_equation("EQ-MC-MLMC-002")
-@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2008",
+    where="Section 5, Eq. (5.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+)
 @_source(
     "REF-GILES-2015",
     where="Section 1.3",
@@ -313,7 +325,7 @@ def optimal_level_allocation(
         [EQ-MC-MLMC-002].
 
     References:
-        [REF-GILES-2008], [REF-GILES-2015].
+        [REF-GILES-2008, Section 5, Eq. (5.1)], [REF-GILES-2015].
 
     """
     if len(variances) != len(costs) or not variances:
@@ -368,7 +380,13 @@ def _slope(levels: Sequence[int], values: Sequence[float], base: int) -> float:
 
 
 @_equation("EQ-MC-MLMC-003")
-@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2008",
+    where="Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+)
 @_source(
     "REF-GILES-2015",
     where="Section 3.3",
@@ -405,7 +423,7 @@ def convergence_rates(
         [EQ-MC-MLMC-003].
 
     References:
-        [REF-GILES-2008], [REF-GILES-2015].
+        [REF-GILES-2008, Theorem 1], [REF-GILES-2015].
 
     """
     base = _require_refinement(refinement)
@@ -442,7 +460,13 @@ class _LevelAccumulator:
         self.batches = 0
 
     @_equation("EQ-MC-MLMC-001")
-    @_source("REF-GILES-2008", where=None, relation="background")
+    @_source(
+        "REF-GILES-2008",
+        where="Section 2, Eq. (2.1)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+    )
     def draw(self, sampler: LevelSampler, count: int, root: RandomStream) -> None:
         """Draw ``count`` coupled samples from a fresh child stream.
 
@@ -457,7 +481,7 @@ class _LevelAccumulator:
                 non-finite values.
 
         References:
-            [EQ-MC-MLMC-001], [REF-GILES-2008].
+            [EQ-MC-MLMC-001], [REF-GILES-2008, Section 2, Eq. (2.1)].
 
         """
         stream = root.child("mlmc-level", self.level, self.batches)
@@ -615,7 +639,13 @@ def _bias_estimate(abs_means: Sequence[float], alpha: float, refinement: int) ->
 
 @_equation("EQ-MC-MLMC-001")
 @_equation("EQ-MC-MLMC-003")
-@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2008",
+    where="Section 2, Eq. (2.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+)
 @_source(
     "REF-GILES-2015",
     where="Section 2.1, Eqs. (2.2)–(2.3)",
@@ -656,7 +686,7 @@ def multilevel_monte_carlo(
         [EQ-MC-MLMC-001], [EQ-MC-MLMC-003].
 
     References:
-        [REF-GILES-2008], [REF-GILES-2015].
+        [REF-GILES-2008, Section 2, Eq. (2.1)], [REF-GILES-2015].
 
     """
     factor = _require_refinement(refinement)
@@ -678,7 +708,13 @@ def multilevel_monte_carlo(
 @_equation("EQ-MC-MLMC-001")
 @_equation("EQ-MC-MLMC-002")
 @_equation("EQ-MC-MLMC-003")
-@_source("REF-GILES-2008", where=None, relation="background")
+@_source(
+    "REF-GILES-2008",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
+)
 @_source(
     "REF-GILES-2015",
     where="Section 3.1, Algorithm 1",
@@ -736,7 +772,7 @@ def adaptive_multilevel_monte_carlo(
         [EQ-MC-MLMC-001], [EQ-MC-MLMC-002], [EQ-MC-MLMC-003].
 
     References:
-        [REF-GILES-2008], [REF-GILES-2015].
+        [REF-GILES-2008, Section 5], [REF-GILES-2015].
 
     """
     factor = _require_refinement(refinement)

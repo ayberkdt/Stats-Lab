@@ -278,7 +278,13 @@ def _direction(
 
 @_equation("EQ-INF-SVGD-001")
 @_equation("EQ-INF-SVGD-002")
-@_source("REF-LIU-WANG-2016", where=None, relation="background")
+@_source(
+    "REF-LIU-WANG-2016",
+    where="arXiv:1608.04471, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def stein_variational_gradient_descent(
     log_density: LogDensity,
     initial: Sequence[Sequence[float]],
@@ -330,7 +336,7 @@ def stein_variational_gradient_descent(
         [EQ-INF-SVGD-001], [EQ-INF-SVGD-002].
 
     References:
-        [REF-LIU-WANG-2016].
+        [REF-LIU-WANG-2016, arXiv:1608.04471, Algorithm 1].
 
     """
     if not callable(log_density):

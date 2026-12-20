@@ -34,8 +34,20 @@ from uncertis.stats.inference.testing.confidence import ConfidenceInterval
 
 
 @_equation("EQ-INF-PPI-002")
-@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
-@_source("REF-ANGELOPOULOS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-ANGELOPOULOS-DUCHI-ZRNIC-2023",
+    where="arXiv:2311.01453, Section 4, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-ANGELOPOULOS-ETAL-2023",
+    where="arXiv:2301.09633, Section 2.1, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def prediction_powered_variance(
     *,
     label_variance: float,
@@ -78,7 +90,8 @@ def prediction_powered_variance(
         [EQ-INF-PPI-002].
 
     References:
-        [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023], [REF-ANGELOPOULOS-ETAL-2023].
+        [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023],
+        [REF-ANGELOPOULOS-ETAL-2023, arXiv:2301.09633, Section 2.1, Algorithm 1].
 
     """
     var_y = require_non_negative_finite_real(label_variance, name="label_variance")
@@ -97,7 +110,13 @@ def prediction_powered_variance(
 
 @_equation("EQ-INF-PPI-002")
 @_equation("EQ-INF-PPI-003")
-@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
+@_source(
+    "REF-ANGELOPOULOS-DUCHI-ZRNIC-2023",
+    where="arXiv:2311.01453, Section 6.1, Proposition 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def prediction_powered_weight(
     *,
     prediction_variance: float,
@@ -210,8 +229,20 @@ def _mean_and_centered(sample: tuple[float, ...]) -> tuple[float, tuple[float, .
 @_equation("EQ-INF-PPI-001")
 @_equation("EQ-INF-PPI-002")
 @_equation("EQ-INF-PPI-003")
-@_source("REF-ANGELOPOULOS-DUCHI-ZRNIC-2023", where=None, relation="background")
-@_source("REF-ANGELOPOULOS-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-ANGELOPOULOS-DUCHI-ZRNIC-2023",
+    where="arXiv:2311.01453, Section 2.2, Eq. (Pλ)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-ANGELOPOULOS-ETAL-2023",
+    where="arXiv:2301.09633, Section 1.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def prediction_powered_mean(
     labels: Iterable[object],
     labelled_predictions: Iterable[object],
@@ -280,7 +311,8 @@ def prediction_powered_mean(
         [EQ-INF-PPI-001], [EQ-INF-PPI-002], [EQ-INF-PPI-003].
 
     References:
-        [REF-ANGELOPOULOS-ETAL-2023], [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023].
+        [REF-ANGELOPOULOS-ETAL-2023, arXiv:2301.09633, Section 1.3],
+        [REF-ANGELOPOULOS-DUCHI-ZRNIC-2023].
 
     """
     y = coerce_finite_sample(labels, name="labels")

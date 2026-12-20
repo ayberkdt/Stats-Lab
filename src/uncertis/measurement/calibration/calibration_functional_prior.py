@@ -264,7 +264,13 @@ class FunctionalCalibrationPosterior:
         return self.covariance((point,))[0][0]
 
     @_equation("EQ-MEAS-CAL-065")
-    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.2, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def inverse_prediction(
         self,
         z_new: float,
@@ -293,7 +299,7 @@ class FunctionalCalibrationPosterior:
                 the mean curve is not monotone on the interval.
 
         References:
-            [EQ-MEAS-CAL-065], [REF-JCGM-100-2008].
+            [EQ-MEAS-CAL-065], [REF-JCGM-100-2008, Section 5.1.2, Eq. (10)].
 
         """
         z0 = require_finite_real(z_new, name="z_new")

@@ -817,8 +817,20 @@ class LowRankGaussianPosterior:
 @_equation("EQ-INV-LG-008")
 @_equation("EQ-INV-LG-009")
 @_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
-@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
-@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="arXiv:0909.4061, Algorithm 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-SPANTINI-ETAL-2015",
+    where="arXiv:1407.3463, Section 2, Theorem 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def low_rank_posterior(
     operator: object,
     data: Sequence[float],
@@ -861,8 +873,8 @@ def low_rank_posterior(
             method is unknown.
 
     References:
-        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009],
-        [REF-BUI-THANH-ETAL-2013], [REF-SPANTINI-ETAL-2015],
+        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009], [REF-BUI-THANH-ETAL-2013],
+        [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 2, Theorem 2.3],
         [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
@@ -973,7 +985,13 @@ class PriorWhitenedInformation:
         "the eigenvalues of the transpose product."
     ),
 )
-@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-SPANTINI-ETAL-2015",
+    where="arXiv:1407.3463, Eq. (2.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def prior_whitened_information(
     operator: object,
     noise: object,
@@ -1000,7 +1018,7 @@ def prior_whitened_information(
         ValueError: If dimensions disagree or the problem is too large.
 
     References:
-        [EQ-INV-LG-009], [REF-SPANTINI-ETAL-2015],
+        [EQ-INV-LG-009], [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Eq. (2.3)],
         [REF-GOLUB-VANLOAN-2013, Section 8.6].
 
     """

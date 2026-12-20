@@ -1011,13 +1011,13 @@ def _moments_to_second_order(
 @_equation("EQ-MEAS-TIME-082")
 @_source(
     "REF-JCGM-100-2008",
-    where=None,
-    review="pending",
+    where="Section 5.1.2, NOTE",
+    review="locator_checked",
     relation="background",
     note=(
         "The second-order note has scalar independent-normal assumptions. The "
-        "matching attitude interpolation and vector error-moment formula were "
-        "not located."
+        "matching attitude interpolation and vector error-moment formula were not "
+        "located. Locator read in the archived open-access copy (www.bipm.org)."
     ),
 )
 def rotate_at_time_second_order(
@@ -1055,7 +1055,8 @@ def rotate_at_time_second_order(
             source frame of the attitude.
 
     References:
-        [EQ-MEAS-TIME-082], [EQ-MEAS-TIME-071], [REF-JCGM-100-2008].
+        [EQ-MEAS-TIME-082], [EQ-MEAS-TIME-071],
+        [REF-JCGM-100-2008, Section 5.1.2, NOTE].
 
     """
     if len(vector.values) != 3:

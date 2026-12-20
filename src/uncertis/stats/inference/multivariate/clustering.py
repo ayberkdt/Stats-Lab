@@ -62,12 +62,18 @@ class KMeansResult:
     restart_inertias: tuple[float, ...]
 
     @_equation("EQ-MVA-008")
-    @_source("REF-LLOYD-1982", where=None, relation="background")
+    @_source(
+        "REF-LLOYD-1982",
+        where="Section VI, Eq. (15)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (hal.science).",
+    )
     def predict(self, data: Iterable[object]) -> tuple[int, ...]:
         """Assign new points to the nearest centre.
 
         References:
-            [EQ-MVA-008], [REF-LLOYD-1982].
+            [EQ-MVA-008], [REF-LLOYD-1982, Section VI, Eq. (15)].
 
         """
         points = _as_points(data)
@@ -75,12 +81,18 @@ class KMeansResult:
 
 
 @_equation("EQ-MVA-008")
-@_source("REF-LLOYD-1982", where=None, relation="background")
+@_source(
+    "REF-LLOYD-1982",
+    where="Section VI, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def _nearest(point: Vector, centers: Sequence[Vector]) -> int:
     """Return the index of the nearest centre (lowest index on ties).
 
     References:
-        [REF-LLOYD-1982]. Equation [EQ-MVA-008].
+        [REF-LLOYD-1982, Section VI, Eq. (15)]. Equation [EQ-MVA-008].
 
     """
     return min(range(len(centers)), key=lambda k: _squared_distance(point, centers[k]))
@@ -92,7 +104,13 @@ def _nearest(point: Vector, centers: Sequence[Vector]) -> int:
     where="Section 14.3.6",
     relation="background",
 )
-@_source("REF-LLOYD-1982", where=None, relation="background")
+@_source(
+    "REF-LLOYD-1982",
+    where="Section VI, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def _lloyd_run(
     points: Sequence[Vector], centers: list[Vector], max_iterations: int
 ) -> tuple[list[Vector], list[int], float, int, bool]:
@@ -102,8 +120,8 @@ def _lloyd_run(
     current inertia, which strictly lowers the objective.
 
     References:
-        [REF-LLOYD-1982], [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 14.3.6].
-        Equation [EQ-MVA-008].
+        [REF-LLOYD-1982, Section VI, Eq. (15)],
+        [REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009, Section 14.3.6]. Equation [EQ-MVA-008].
 
     """
     k, p = len(centers), len(points[0])
@@ -154,7 +172,13 @@ def _lloyd_run(
 @_equation("EQ-GMM-003")
 @_equation("EQ-MVA-008")
 @_source("REF-ARTHUR-VASSILVITSKII-2007", where=None, relation="background")
-@_source("REF-LLOYD-1982", where=None, relation="background")
+@_source(
+    "REF-LLOYD-1982",
+    where="Section VI, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def kmeans(
     data: Iterable[object],
     clusters: int,
@@ -189,7 +213,7 @@ def kmeans(
         [EQ-MVA-008], [EQ-GMM-003].
 
     References:
-        [REF-LLOYD-1982], [REF-ARTHUR-VASSILVITSKII-2007].
+        [REF-LLOYD-1982, Section VI, Eq. (15)], [REF-ARTHUR-VASSILVITSKII-2007].
 
     """
     points = _as_points(data)

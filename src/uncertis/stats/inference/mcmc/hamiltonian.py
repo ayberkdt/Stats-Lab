@@ -257,7 +257,13 @@ class HamiltonianChainStatistics:
 
     @property
     @_equation("EQ-HMC-BFMI-001")
-    @_source("REF-BETANCOURT-2017", where=None, relation="background")
+    @_source(
+        "REF-BETANCOURT-2017",
+        where="arXiv:1701.02434, Section 6.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def e_bfmi(self) -> float:
         """Return the energy Bayesian fraction of missing information.
 
@@ -273,7 +279,7 @@ class HamiltonianChainStatistics:
             [EQ-HMC-BFMI-001].
 
         References:
-            [REF-BETANCOURT-2017].
+            [REF-BETANCOURT-2017, arXiv:1701.02434, Section 6.1].
 
         """
         energies = self.energies
@@ -566,12 +572,18 @@ class _Metric:
         )
 
     @_equation("EQ-HMC-H-001")
-    @_source("REF-NEAL-2011", where=None, relation="background")
+    @_source(
+        "REF-NEAL-2011",
+        where="arXiv:1206.1901, Section 2, Eq. (2.7)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def velocity(self, momentum: Vector) -> Vector:
         """Return ``dx/dt = M^-1 p``.
 
         References:
-            [EQ-HMC-H-001], [REF-NEAL-2011].
+            [EQ-HMC-H-001], [REF-NEAL-2011, arXiv:1206.1901, Section 2, Eq. (2.7)].
 
         """
         if self.dense is None:
@@ -582,19 +594,31 @@ class _Metric:
         )
 
     @_equation("EQ-HMC-H-001")
-    @_source("REF-NEAL-2011", where=None, relation="background")
+    @_source(
+        "REF-NEAL-2011",
+        where="arXiv:1206.1901, Section 2, Eq. (2.6)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def kinetic(self, momentum: Vector) -> float:
         """Return the kinetic energy ``K(p) = p' M^-1 p / 2``.
 
         References:
-            [EQ-HMC-H-001], [REF-NEAL-2011].
+            [EQ-HMC-H-001], [REF-NEAL-2011, arXiv:1206.1901, Section 2, Eq. (2.6)].
 
         """
         velocity = self.velocity(momentum)
         return 0.5 * math.fsum(a * b for a, b in zip(velocity, momentum, strict=True))
 
     @_equation("EQ-HMC-H-001")
-    @_source("REF-NEAL-2011", where=None, relation="background")
+    @_source(
+        "REF-NEAL-2011",
+        where="arXiv:1206.1901, Section 3, Eq. (3.5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample_momentum(self, generator: Random) -> Vector:
         """Draw ``p ~ N(0, M)``.
 
@@ -602,7 +626,7 @@ class _Metric:
         whose covariance is ``L^-T L^-1 = M``.
 
         References:
-            [EQ-HMC-H-001], [REF-NEAL-2011].
+            [EQ-HMC-H-001], [REF-NEAL-2011, arXiv:1206.1901, Section 3, Eq. (3.5)].
 
         """
         z = tuple(generator.gauss(0.0, 1.0) for _ in self.diagonal)
@@ -774,14 +798,20 @@ def _gradient_failure(target: _Target, where: str) -> str:
 
 
 @_equation("EQ-HMC-LEAPFROG-001")
-@_source("REF-NEAL-2011", where=None, relation="background")
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 2, Eq. (2.28)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _leapfrog_step(
     target: _Target, metric: _Metric, point: _Point, step: float
 ) -> _Point:
     """Advance one leapfrog step ``(x, p) -> (x', p')``.
 
     References:
-        [EQ-HMC-LEAPFROG-001], [REF-NEAL-2011].
+        [EQ-HMC-LEAPFROG-001], [REF-NEAL-2011, arXiv:1206.1901, Section 2, Eq. (2.28)].
 
     """
     gradient = point.gradient
@@ -799,12 +829,18 @@ def _leapfrog_step(
 
 
 @_equation("EQ-HMC-H-001")
-@_source("REF-NEAL-2011", where=None, relation="background")
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 3, Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _joint(metric: _Metric, point: _Point) -> float:
     """Return ``-H(x, p) = log p(x) - K(p)`` (``-inf`` outside the support).
 
     References:
-        [EQ-HMC-H-001], [REF-NEAL-2011].
+        [EQ-HMC-H-001], [REF-NEAL-2011, arXiv:1206.1901, Section 3, Eq. (3.3)].
 
     """
     if point.gradient is None or not math.isfinite(point.log_density):
@@ -840,8 +876,20 @@ def _optional_metric(
 
 
 @_equation("EQ-HMC-H-001")
-@_source("REF-BETANCOURT-2017", where=None, relation="background")
-@_source("REF-NEAL-2011", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="arXiv:1701.02434, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 2, Eq. (2.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def hamiltonian_energy(
     log_density: LogDensity,
     position: Sequence[float],
@@ -868,7 +916,7 @@ def hamiltonian_energy(
         [EQ-HMC-H-001].
 
     References:
-        [REF-NEAL-2011], [REF-BETANCOURT-2017].
+        [REF-NEAL-2011, arXiv:1206.1901, Section 2, Eq. (2.5)], [REF-BETANCOURT-2017].
 
     """
     x = as_vector(position, name="position")
@@ -883,8 +931,20 @@ def hamiltonian_energy(
 
 
 @_equation("EQ-HMC-LEAPFROG-001")
-@_source("REF-BETANCOURT-2017", where=None, relation="background")
-@_source("REF-NEAL-2011", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="arXiv:1701.02434, Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 2, Eq. (2.28)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def leapfrog(
     gradient: GradientFunction,
     position: Sequence[float],
@@ -921,7 +981,7 @@ def leapfrog(
         [EQ-HMC-LEAPFROG-001].
 
     References:
-        [REF-NEAL-2011], [REF-BETANCOURT-2017].
+        [REF-NEAL-2011, arXiv:1206.1901, Section 2, Eq. (2.28)], [REF-BETANCOURT-2017].
 
     """
     x = as_vector(position, name="position")
@@ -1104,7 +1164,13 @@ def _identity(dimension: int) -> Matrix:
 
 
 @_equation("EQ-HMC-METRIC-001")
-@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="arXiv:1701.02434, Section 4.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _window_metric(points: Sequence[Vector], dense: bool) -> Matrix | None:
     """Return the shrunk window covariance used as the new ``M^-1``.
 
@@ -1112,7 +1178,7 @@ def _window_metric(points: Sequence[Vector], dense: bool) -> Matrix | None:
     ``C`` of the ``n`` window draws (diagonal only for a diagonal metric).
 
     References:
-        [EQ-HMC-METRIC-001], [REF-BETANCOURT-2017].
+        [EQ-HMC-METRIC-001], [REF-BETANCOURT-2017, arXiv:1701.02434, Section 4.2.1].
 
     """
     count = len(points)
@@ -1215,7 +1281,13 @@ class _Transition:
 @_equation("EQ-HMC-ACCEPT-001")
 @_equation("EQ-HMC-H-001")
 @_equation("EQ-HMC-LEAPFROG-001")
-@_source("REF-NEAL-2011", where=None, relation="background")
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 3, Eq. (3.6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _hmc_transition(
     target: _Target,
     metric: _Metric,
@@ -1229,7 +1301,7 @@ def _hmc_transition(
 
     References:
         [EQ-HMC-H-001], [EQ-HMC-LEAPFROG-001], [EQ-HMC-ACCEPT-001],
-        [REF-NEAL-2011].
+        [REF-NEAL-2011, arXiv:1206.1901, Section 3, Eq. (3.6)].
 
     """
     momentum = metric.sample_momentum(generator)
@@ -1990,7 +2062,13 @@ def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
 @_equation("EQ-HMC-H-001")
 @_equation("EQ-HMC-LEAPFROG-001")
 @_equation("EQ-HMC-METRIC-001")
-@_source("REF-BETANCOURT-2017", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="arXiv:1701.02434, Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",
@@ -2003,8 +2081,20 @@ def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
     ),
 )
 @_source("REF-HOFFMAN-GELMAN-2014", where="Algorithm 5", relation="background")
-@_source("REF-NEAL-2011", where=None, relation="background")
-@_source("REF-NESTEROV-2009", where=None, relation="background")
+@_source(
+    "REF-NEAL-2011",
+    where="arXiv:1206.1901, Section 3, Eq. (3.6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-NESTEROV-2009",
+    where="Section 2, Eq. (2.14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (research.dial.uclouvain.be).",
+)
 def hamiltonian_monte_carlo(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -2092,8 +2182,9 @@ def hamiltonian_monte_carlo(
         [EQ-HMC-DA-001], [EQ-HMC-METRIC-001], [EQ-AD-DUAL-001].
 
     References:
-        [REF-NEAL-2011], [REF-HOFFMAN-GELMAN-2014], [REF-NESTEROV-2009],
-        [REF-BETANCOURT-2017], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [REF-NEAL-2011], [REF-HOFFMAN-GELMAN-2014],
+        [REF-NESTEROV-2009, Section 2, Eq. (2.14)], [REF-BETANCOURT-2017],
+        [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
     return _sample(
@@ -2143,7 +2234,13 @@ def hamiltonian_monte_carlo(
 )
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 @_source("REF-NEAL-2011", where=None, relation="background")
-@_source("REF-NESTEROV-2009", where=None, relation="background")
+@_source(
+    "REF-NESTEROV-2009",
+    where="Section 2, Eq. (2.14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (research.dial.uclouvain.be).",
+)
 def no_u_turn_sampler(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -2232,8 +2329,8 @@ def no_u_turn_sampler(
         [EQ-HMC-METRIC-001], [EQ-AD-DUAL-001].
 
     References:
-        [REF-HOFFMAN-GELMAN-2014], [REF-NESTEROV-2009], [REF-BETANCOURT-2017],
-        [REF-NEAL-2011], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [REF-HOFFMAN-GELMAN-2014], [REF-NESTEROV-2009, Section 2, Eq. (2.14)],
+        [REF-BETANCOURT-2017], [REF-NEAL-2011], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
     return _sample(

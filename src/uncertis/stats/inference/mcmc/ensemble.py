@@ -265,7 +265,13 @@ def _walker_matrix(initial: Sequence[Sequence[float]]) -> list[Vector]:
 
 
 @_equation("EQ-INF-STRETCH-001")
-@_source("REF-GOODMAN-WEARE-2010", where=None, relation="background")
+@_source(
+    "REF-GOODMAN-WEARE-2010",
+    where="Section 2, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (msp.org).",
+)
 def stretch_move_sampler(
     log_density: LogDensity,
     initial: Sequence[Sequence[float]],
@@ -315,7 +321,7 @@ def stretch_move_sampler(
         [EQ-INF-STRETCH-001].
 
     References:
-        [REF-GOODMAN-WEARE-2010].
+        [REF-GOODMAN-WEARE-2010, Section 2, Eq. (7)].
 
     """
     checked = _checked_log_density(log_density)
@@ -427,12 +433,19 @@ class ParallelTemperingResult:
 
     @property
     @_equation("EQ-INF-PT-001")
-    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
+    @_source(
+        "REF-HUKUSHIMA-NEMOTO-1996",
+        where="arXiv:cond-mat/9512035, Section II",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def swap_acceptance_rates(self) -> tuple[float, ...]:
         """Return ``1 - rejection rate`` for each adjacent pair.
 
         References:
-            [EQ-INF-PT-001], [REF-HUKUSHIMA-NEMOTO-1996].
+            [EQ-INF-PT-001],
+            [REF-HUKUSHIMA-NEMOTO-1996, arXiv:cond-mat/9512035, Section II].
 
         """
         return tuple(1.0 - rate for rate in self.swap_rejection_rates)
@@ -501,12 +514,19 @@ class _TemperedTarget:
         return prior, likelihood
 
     @_equation("EQ-INF-PT-001")
-    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
+    @_source(
+        "REF-HUKUSHIMA-NEMOTO-1996",
+        where="arXiv:cond-mat/9512035, Section II",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def tempered(self, prior: float, likelihood: float) -> float:
         """Return ``log p + beta log L`` (``-inf`` outside the support).
 
         References:
-            [EQ-INF-PT-001], [REF-HUKUSHIMA-NEMOTO-1996].
+            [EQ-INF-PT-001],
+            [REF-HUKUSHIMA-NEMOTO-1996, arXiv:cond-mat/9512035, Section II].
 
         """
         if prior == -math.inf:
@@ -516,24 +536,37 @@ class _TemperedTarget:
         return prior + self.beta * likelihood
 
     @_equation("EQ-INF-PT-001")
-    @_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
+    @_source(
+        "REF-HUKUSHIMA-NEMOTO-1996",
+        where="arXiv:cond-mat/9512035, Section II",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def __call__(self, point: Vector) -> float:
         """Evaluate the tempered log-density at the current ``beta``.
 
         References:
-            [EQ-INF-PT-001], [REF-HUKUSHIMA-NEMOTO-1996].
+            [EQ-INF-PT-001],
+            [REF-HUKUSHIMA-NEMOTO-1996, arXiv:cond-mat/9512035, Section II].
 
         """
         return self.tempered(*self.components(tuple(point)))
 
 
 @_equation("EQ-MCMC-MH-001")
-@_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
+@_source(
+    "REF-METROPOLIS-ETAL-1953",
+    where="Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 def _random_walk_kernel(scale: float) -> LocalKernel:
     """Return an isotropic random-walk Metropolis kernel with step ``scale``.
 
     References:
-        [EQ-MCMC-MH-001], [REF-METROPOLIS-ETAL-1953].
+        [EQ-MCMC-MH-001], [REF-METROPOLIS-ETAL-1953, Eq. (6)].
 
     """
 
@@ -595,8 +628,20 @@ def _log_mean_exp(values: Sequence[float]) -> float:
 
 @_equation("EQ-INF-PT-001")
 @_equation("EQ-INF-PT-002")
-@_source("REF-HUKUSHIMA-NEMOTO-1996", where=None, relation="background")
-@_source("REF-SYED-ETAL-2022", where=None, relation="background")
+@_source(
+    "REF-HUKUSHIMA-NEMOTO-1996",
+    where="arXiv:cond-mat/9512035, Section II",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-SYED-ETAL-2022",
+    where="arXiv:1905.02939, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def parallel_tempering(
     log_likelihood: LogDensity,
     log_prior: LogDensity,
@@ -664,7 +709,8 @@ def parallel_tempering(
         [EQ-INF-PT-001], [EQ-INF-PT-002].
 
     References:
-        [REF-HUKUSHIMA-NEMOTO-1996], [REF-SYED-ETAL-2022].
+        [REF-HUKUSHIMA-NEMOTO-1996],
+        [REF-SYED-ETAL-2022, arXiv:1905.02939, Algorithm 1].
 
     """
     likelihood = _checked_log_density(log_likelihood)

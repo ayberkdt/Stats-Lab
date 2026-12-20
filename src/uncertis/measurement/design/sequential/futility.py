@@ -1060,7 +1060,13 @@ def futility_boundaries(
 
 
 @_equation("EQ-MEAS-PLAN-013")
-@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-HOWARD-ETAL-2021",
+    where="arXiv:1810.08240, Section 3.2, Eq. (14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def normal_mixture_radius(
     n: int, sigma: float, alpha: float, prior_count: float
 ) -> float:
@@ -1086,7 +1092,8 @@ def normal_mixture_radius(
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-MEAS-PLAN-013], [REF-HOWARD-ETAL-2021].
+        [EQ-MEAS-PLAN-013],
+        [REF-HOWARD-ETAL-2021, arXiv:1810.08240, Section 3.2, Eq. (14)].
 
     """
     count = _count(n, "n", 1)
@@ -1178,7 +1185,13 @@ class ConfidenceSequence:
 
 
 @_equation("EQ-MEAS-PLAN-013")
-@_source("REF-HOWARD-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-HOWARD-ETAL-2021",
+    where="arXiv:1810.08240, Section 3.2, Eq. (14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def normal_mixture_confidence_sequence(
     observations: Sequence[float],
     sigma: float,
@@ -1215,7 +1228,8 @@ def normal_mixture_confidence_sequence(
             argument is out of range.
 
     References:
-        [EQ-MEAS-PLAN-013], [REF-HOWARD-ETAL-2021].
+        [EQ-MEAS-PLAN-013],
+        [REF-HOWARD-ETAL-2021, arXiv:1810.08240, Section 3.2, Eq. (14)].
 
     """
     if (prior_count is None) == (target_n is None):

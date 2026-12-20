@@ -302,7 +302,13 @@ def _extra_points(
         "learning and stopping are outside this attribution."
     ),
 )
-@_source("REF-SCHOBI-SUDRET-MARELLI-2017", where=None, relation="background")
+@_source(
+    "REF-SCHOBI-SUDRET-MARELLI-2017",
+    where="Eq. (18)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 def ak_mcs(
     limit_state: ModelLimitState,
     population: int = 10_000,
@@ -448,7 +454,7 @@ def ak_mcs(
 
     References:
         [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
-        [REF-LV-LU-WANG-2015], [REF-SCHOBI-SUDRET-MARELLI-2017],
+        [REF-LV-LU-WANG-2015], [REF-SCHOBI-SUDRET-MARELLI-2017, Eq. (18)],
         [REF-MORRIS-MITCHELL-1995], [REF-RASMUSSEN-WILLIAMS-2006],
         [REF-OWEN-2013, Chapters 2 and 10].
 

@@ -625,7 +625,13 @@ class InnerBudgetStudy:
 
 
 @_equation("EQ-MEAS-DES-013")
-@_source("REF-RAINFORTH-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-RAINFORTH-ETAL-2018",
+    where="Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (proceedings.mlr.press).",
+)
 @_source("REF-RYAN-2003", where=None, relation="background")
 def inner_budget_study(
     problem: MeasurementAwareDesignProblem,
@@ -670,7 +676,7 @@ def inner_budget_study(
         [EQ-MEAS-DES-013].
 
     References:
-        [REF-RAINFORTH-ETAL-2018], [REF-RYAN-2003].
+        [REF-RAINFORTH-ETAL-2018, Section 3], [REF-RYAN-2003].
 
     """
     sizes = tuple(
@@ -1003,7 +1009,13 @@ def _prior_precision(
 
 
 @_equation("EQ-MEAS-DES-014")
-@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-ATTIA-ALEXANDERIAN-SAIBABA-2018",
+    where="arXiv:1802.06517, Section 3.1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 def goal_oriented_variance(
     problem: MeasurementAwareDesignProblem,
@@ -1041,7 +1053,8 @@ def goal_oriented_variance(
         [EQ-MEAS-DES-014].
 
     References:
-        [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018], [REF-PUKELSHEIM-2006].
+        [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018, arXiv:1802.06517, Section 3.1, Eq. (11)],
+        [REF-PUKELSHEIM-2006].
 
     """
     runs = _runs(problem, design)

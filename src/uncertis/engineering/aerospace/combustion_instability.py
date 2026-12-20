@@ -915,7 +915,13 @@ class EigenvalueSensitivities:
 
 
 @_equation("EQ-AERO-CI-004")
-@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source(
+    "REF-MAGRI-JUNIPER-2013",
+    where="arXiv:1303.4267, Section 6, Eq. (6.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def eigenvalue_sensitivities(
     config: ChamberConfig, omega: complex
 ) -> EigenvalueSensitivities:
@@ -943,7 +949,7 @@ def eigenvalue_sensitivities(
         [EQ-AERO-CI-004].
 
     References:
-        [REF-MAGRI-JUNIPER-2013].
+        [REF-MAGRI-JUNIPER-2013, arXiv:1303.4267, Section 6, Eq. (6.1)].
 
     """
     if not isinstance(config, ChamberConfig):
@@ -1097,7 +1103,13 @@ def _simpson(values: Sequence[float], step: float) -> float:
 
 
 @_equation("EQ-AERO-CI-005")
-@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source(
+    "REF-MAGRI-JUNIPER-2013",
+    where="arXiv:1303.4267, Section 7.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def rayleigh_index(config: ChamberConfig, omega: complex) -> RayleighIndex:
     """Compute the Rayleigh index of a mode and the acoustic-energy balance.
@@ -1125,7 +1137,7 @@ def rayleigh_index(config: ChamberConfig, omega: complex) -> RayleighIndex:
         [EQ-AERO-CI-005].
 
     References:
-        [REF-RAYLEIGH-1878], [REF-MAGRI-JUNIPER-2013].
+        [REF-RAYLEIGH-1878], [REF-MAGRI-JUNIPER-2013, arXiv:1303.4267, Section 7.2].
 
     """
     if not isinstance(config, ChamberConfig):

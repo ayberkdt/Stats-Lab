@@ -31,6 +31,8 @@ diagonal), `R = (1, theta_1, ..., theta_(r-1))'`, `Z = e_1'`; stationary
   Chapter 13].
   - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
   - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+- Used by:
+  - [EQ-TS-LIK-001](stats.timeseries.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition) Exact likelihood by prediction-error decomposition (register Domain; code `stats.timeseries.arma._scalar_filter` via `stats.timeseries.arma._harvey_matrices`)
 - Registry: [EQ-TS-SSM-001](../equation-registry.md#eq-ts-ssm-001--harvey-state-space-form-of-arma)
 
 ### EQ-TS-LIK-001 — Exact likelihood by prediction-error decomposition
@@ -50,6 +52,12 @@ with Kalman innovations `v_t` and unit-scale variances `F_t`;
   Chapters 5 and 13].
   - [REF-DURBIN-KOOPMAN-2012](../references.md#ref-durbin-koopman-2012): James Durbin and Siem Jan Koopman. *Time Series Analysis by State Space Methods*. 2nd edition. Oxford University Press, 2012.
   - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+- Builds on:
+  - [EQ-FILT-KF-002](inverse.filtering.md#eq-filt-kf-002--kalman-measurement-update) Kalman measurement update (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
+  - [EQ-FILT-KF-004](inverse.filtering.md#eq-filt-kf-004--innovation-form-log-marginal-likelihood) Innovation-form log marginal likelihood (code `stats.timeseries.arma.ARMAStateSpace.kalman` via `inverse.filtering.kalman.linear_gaussian_update`)
+  - [EQ-TS-SSM-001](stats.timeseries.md#eq-ts-ssm-001--harvey-state-space-form-of-arma) Harvey state-space form of ARMA (register Domain; code `stats.timeseries.arma._scalar_filter` via `stats.timeseries.arma._harvey_matrices`)
+- Used by:
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.timeseries.arma._concentrated`)
 - Registry: [EQ-TS-LIK-001](../equation-registry.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition)
 
 ### EQ-TS-YW-001 — Yule-Walker estimator
@@ -65,6 +73,8 @@ gamma_hat_p`, asymptotic `Cov(phi_hat) ~ sigma^2 Gamma_p^-1 / n`.
   Chapter 7].
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
+- Builds on:
+  - [EQ-TS-PACF-001](stats.timeseries.md#eq-ts-pacf-001--durbin-levinson-recursion) Durbin-Levinson recursion (code `stats.timeseries.arma.yule_walker` via `stats.timeseries.descriptive.durbin_levinson`)
 - Registry: [EQ-TS-YW-001](../equation-registry.md#eq-ts-yw-001--yule-walker-estimator)
 
 ### EQ-TS-SE-001 — Observed-information standard errors
@@ -79,6 +89,14 @@ gamma_hat_p`, asymptotic `Cov(phi_hat) ~ sigma^2 Gamma_p^-1 / n`.
 - Source: [REF-HAMILTON-1994, Chapter 5], [REF-BOX-JENKINS-2015, Chapter 7].
   - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
+- Builds on:
+  - [EQ-INF-IC-001](stats.inference.md#eq-inf-ic-001--akaike-information-criterion) Akaike information criterion (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
+  - [EQ-INF-IC-002](stats.inference.md#eq-inf-ic-002--small-sample-corrected-aic) Small-sample corrected AIC (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
+  - [EQ-INF-IC-003](stats.inference.md#eq-inf-ic-003--bayesian-schwarz-information-criterion) Bayesian (Schwarz) information criterion (code `stats.timeseries.arma.fit_arima` via `stats.inference.estimation.fitting.information_criteria`)
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.timeseries.arma.fit_arima` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-OPT-FD-002](numerics.optimize.md#eq-opt-fd-002--central-difference-hessian) Central difference Hessian (code `stats.timeseries.arma.fit_arima` via `numerics.optimize.finite_differences.central_hessian`)
+  - [EQ-TS-LIK-001](stats.timeseries.md#eq-ts-lik-001--exact-likelihood-by-prediction-error-decomposition) Exact likelihood by prediction-error decomposition (code `stats.timeseries.arma.fit_arima` via `stats.timeseries.arma._concentrated`)
+  - [EQ-TS-PARAM-001](stats.timeseries.md#eq-ts-param-001--partial-autocorrelation-reparameterization) Partial-autocorrelation reparameterization (code `stats.timeseries.arma.fit_arima` via `stats.timeseries.arma.fit_arima.<locals>.unpack`)
 - Registry: [EQ-TS-SE-001](../equation-registry.md#eq-ts-se-001--observed-information-standard-errors)
 
 ### EQ-TS-FC-001 — Exact h-step ARIMA forecast and interval
@@ -150,6 +168,8 @@ when `C(a:b) + C(b+1:c) + K <= C(a:c)`.
 - Code: `stats.timeseries.pelt`.
 - Source: [REF-KILLICK-2012].
   - [REF-KILLICK-2012](../references.md#ref-killick-2012): R. Killick, P. Fearnhead, and I. A. Eckley. "Optimal Detection of Changepoints With a Linear Computational Cost." *Journal of the American Statistical Association* 107(500), 1590-1598, 2012. The PELT pruning rule. DOI: [10.1080/01621459.2012.737745](https://doi.org/10.1080/01621459.2012.737745).
+- Builds on:
+  - [EQ-TS-CP-003](stats.timeseries.md#eq-ts-cp-003--gaussian-segment-costs-and-bic--mbic-penalties) Gaussian segment costs and BIC / MBIC penalties (code `stats.timeseries.changepoint.pelt` via `stats.timeseries.changepoint.pelt.<locals>.cost`)
 - Registry: [EQ-TS-CP-002](../equation-registry.md#eq-ts-cp-002--penalized-segmentation-and-the-pelt-recursion)
 
 ### EQ-TS-CP-003 — Gaussian segment costs and BIC / MBIC penalties
@@ -170,7 +190,9 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
   [REF-HAMPEL-1974].
   - [REF-KILLICK-ECKLEY-2014](../references.md#ref-killick-eckley-2014): Rebecca Killick and Idris A. Eckley. "changepoint: An R Package for Changepoint Analysis." *Journal of Statistical Software* 58(3), 2014. The segment costs and the BIC and MBIC penalties reproduced by `pelt`. DOI: [10.18637/jss.v058.i03](https://doi.org/10.18637/jss.v058.i03).
   - [REF-ZHANG-SIEGMUND-2007](../references.md#ref-zhang-siegmund-2007): Nancy R. Zhang and David O. Siegmund. "A Modified Bayes Information Criterion with Applications to the Analysis of Comparative Genomic Hybridization Data." *Biometrics* 63(1), 22-32, 2007. DOI: [10.1111/j.1541-0420.2006.00662.x](https://doi.org/10.1111/j.1541-0420.2006.00662.x).
-  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974.
+  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974. DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
+- Used by:
+  - [EQ-TS-CP-002](stats.timeseries.md#eq-ts-cp-002--penalized-segmentation-and-the-pelt-recursion) Penalized segmentation and the PELT recursion (code `stats.timeseries.changepoint.pelt` via `stats.timeseries.changepoint.pelt.<locals>.cost`)
 - Registry: [EQ-TS-CP-003](../equation-registry.md#eq-ts-cp-003--gaussian-segment-costs-and-bic--mbic-penalties)
 
 ## `uncertis.stats.timeseries.descriptive`
@@ -205,6 +227,8 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
   Chapter 3].
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
+- Used by:
+  - [EQ-TS-YW-001](stats.timeseries.md#eq-ts-yw-001--yule-walker-estimator) Yule-Walker estimator (code `stats.timeseries.arma.yule_walker` via `stats.timeseries.descriptive.durbin_levinson`)
 - Registry: [EQ-TS-PACF-001](../equation-registry.md#eq-ts-pacf-001--durbin-levinson-recursion)
 
 ### EQ-TS-BAND-001 — White-noise correlogram band
@@ -248,8 +272,10 @@ segment, `d = 1` (mean or variance) or `2` (both). Robust noise scale:
   Box-Pierce statistic in small samples.
 - Code: `stats.timeseries.ljung_box`, `stats.timeseries.ARIMAFit.diagnostics`.
 - Source: [REF-LJUNG-BOX-1978], [REF-BOX-JENKINS-2015, Chapter 8].
-  - [REF-LJUNG-BOX-1978](../references.md#ref-ljung-box-1978): G. M. Ljung and G. E. P. Box. "On a Measure of Lack of Fit in Time Series Models." *Biometrika* 65(2), 297-303, 1978.
+  - [REF-LJUNG-BOX-1978](../references.md#ref-ljung-box-1978): G. M. Ljung and G. E. P. Box. "On a Measure of Lack of Fit in Time Series Models." *Biometrika* 65(2), 297-303, 1978. DOI: [10.1093/biomet/65.2.297](https://doi.org/10.1093/biomet/65.2.297).
   - [REF-BOX-JENKINS-2015](../references.md#ref-box-jenkins-2015): George E. P. Box, Gwilym M. Jenkins, Gregory C. Reinsel, and Greta M. Ljung. *Time Series Analysis: Forecasting and Control*. 5th edition. Wiley, 2015.
+- Builds on:
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.timeseries.descriptive.ljung_box` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Registry: [EQ-TS-LB-001](../equation-registry.md#eq-ts-lb-001--ljung-box-portmanteau-statistic)
 
 ### EQ-TS-DIFF-001 — Ordinary and seasonal differencing
@@ -307,6 +333,9 @@ covariance stationary iff `sum alpha_i + sum beta_j < 1`, then
 - Source: [REF-BOLLERSLEV-1986], [REF-ENGLE-1982].
   - [REF-BOLLERSLEV-1986](../references.md#ref-bollerslev-1986): Tim Bollerslev. "Generalized Autoregressive Conditional Heteroskedasticity." *Journal of Econometrics* 31(3), 307-327, 1986. The GARCH(p, q) variance recursion, the covariance-stationarity condition `sum alpha_i + sum beta_j < 1`, and the unconditional variance. DOI: [10.1016/0304-4076(86)90063-1](https://doi.org/10.1016/0304-4076(86)90063-1).
   - [REF-ENGLE-1982](../references.md#ref-engle-1982): Robert F. Engle. "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation." *Econometrica* 50(4), first page 987, 1982. The ARCH model and the Lagrange-multiplier test `n R^2` for ARCH effects. DOI: [10.2307/1912773](https://doi.org/10.2307/1912773).
+- Used by:
+  - [EQ-TS-GARCH-002](stats.timeseries.md#eq-ts-garch-002--conditional-garch-log-likelihood-normal-and-student-t) Conditional GARCH log-likelihood (normal and Student-t) (register Domain)
+  - [EQ-TS-GARCH-003](stats.timeseries.md#eq-ts-garch-003--garch-variance-forecasts) GARCH variance forecasts (register Domain)
 - Registry: [EQ-TS-GARCH-001](../equation-registry.md#eq-ts-garch-001--garchp-q-variance-recursion-and-stationarity)
 
 ### EQ-TS-GARCH-002 — Conditional GARCH log-likelihood (normal and Student-t)
@@ -324,6 +353,8 @@ Standardized Student-t with `nu > 2`:
 - Source: [REF-BOLLERSLEV-1986], [REF-BOLLERSLEV-1987].
   - [REF-BOLLERSLEV-1986](../references.md#ref-bollerslev-1986): Tim Bollerslev. "Generalized Autoregressive Conditional Heteroskedasticity." *Journal of Econometrics* 31(3), 307-327, 1986. The GARCH(p, q) variance recursion, the covariance-stationarity condition `sum alpha_i + sum beta_j < 1`, and the unconditional variance. DOI: [10.1016/0304-4076(86)90063-1](https://doi.org/10.1016/0304-4076(86)90063-1).
   - [REF-BOLLERSLEV-1987](../references.md#ref-bollerslev-1987): Tim Bollerslev. "A Conditionally Heteroskedastic Time Series Model for Speculative Prices and Rates of Return." *The Review of Economics and Statistics* 69(3), first page 542, 1987. GARCH with standardized Student-t innovations. DOI: [10.2307/1925546](https://doi.org/10.2307/1925546).
+- Builds on:
+  - [EQ-TS-GARCH-001](stats.timeseries.md#eq-ts-garch-001--garchp-q-variance-recursion-and-stationarity) GARCH(p, q) variance recursion and stationarity (register Domain)
 - Registry: [EQ-TS-GARCH-002](../equation-registry.md#eq-ts-garch-002--conditional-garch-log-likelihood-normal-and-student-t)
 
 ### EQ-TS-GARCH-003 — GARCH variance forecasts
@@ -338,6 +369,8 @@ with `E[e_s^2] = sigma_(s|n)^2` for `s > n`; for GARCH(1, 1)
 - Code: `stats.timeseries.GARCHFit.forecast`.
 - Source: [REF-BOLLERSLEV-1986].
   - [REF-BOLLERSLEV-1986](../references.md#ref-bollerslev-1986): Tim Bollerslev. "Generalized Autoregressive Conditional Heteroskedasticity." *Journal of Econometrics* 31(3), 307-327, 1986. The GARCH(p, q) variance recursion, the covariance-stationarity condition `sum alpha_i + sum beta_j < 1`, and the unconditional variance. DOI: [10.1016/0304-4076(86)90063-1](https://doi.org/10.1016/0304-4076(86)90063-1).
+- Builds on:
+  - [EQ-TS-GARCH-001](stats.timeseries.md#eq-ts-garch-001--garchp-q-variance-recursion-and-stationarity) GARCH(p, q) variance recursion and stationarity (register Domain)
 - Registry: [EQ-TS-GARCH-003](../equation-registry.md#eq-ts-garch-003--garch-variance-forecasts)
 
 ### EQ-TS-ARCHLM-001 — Engle's LM test for ARCH effects
@@ -351,6 +384,8 @@ observations; `LM = n' R^2 ~ chi^2(m)` asymptotically under no ARCH.
 - Code: `stats.timeseries.arch_lm_test`, `stats.timeseries.GARCHFit.diagnostics`.
 - Source: [REF-ENGLE-1982].
   - [REF-ENGLE-1982](../references.md#ref-engle-1982): Robert F. Engle. "Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation." *Econometrica* 50(4), first page 987, 1982. The ARCH model and the Lagrange-multiplier test `n R^2` for ARCH effects. DOI: [10.2307/1912773](https://doi.org/10.2307/1912773).
+- Builds on:
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.timeseries.garch.arch_lm_test` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
 - Registry: [EQ-TS-ARCHLM-001](../equation-registry.md#eq-ts-archlm-001--engles-lm-test-for-arch-effects)
 
 ## `uncertis.stats.timeseries.online_changepoint`
@@ -376,6 +411,9 @@ observations; `LM = n' R^2 ~ chi^2(m)` asymptotically under no ARCH.
   `stats.timeseries.OnlineChangePointResult.map_change_points`.
 - Source: [REF-ADAMS-MACKAY-2007].
   - [REF-ADAMS-MACKAY-2007](../references.md#ref-adams-mackay-2007): Ryan Prescott Adams and David J. C. MacKay. "Bayesian Online Changepoint Detection." Technical report, University of Cambridge, 2007. arXiv: [0710.3742](https://arxiv.org/abs/0710.3742). The run-length recursion with growth and change-point probabilities and conjugate predictive distributions.
+- Used by:
+  - [EQ-TS-BOCPD-002](stats.timeseries.md#eq-ts-bocpd-002--normal-inverse-gamma-predictive-and-evidence) Normal-inverse-gamma predictive and evidence (code `stats.timeseries.online_changepoint.bayesian_online_changepoint` via `stats.timeseries.online_changepoint._log_sum_exp`)
+  - [EQ-TS-BOCPD-003](stats.timeseries.md#eq-ts-bocpd-003--gamma-poisson-predictive-and-evidence) Gamma-Poisson predictive and evidence (code `stats.timeseries.online_changepoint.bayesian_online_changepoint` via `stats.timeseries.online_changepoint._log_sum_exp`)
 - Registry: [EQ-TS-BOCPD-001](../equation-registry.md#eq-ts-bocpd-001--run-length-recursion-with-a-constant-hazard)
 
 ### EQ-TS-BOCPD-002 — Normal-inverse-gamma predictive and evidence
@@ -396,6 +434,8 @@ squared scale `beta (kappa + 1) / (alpha kappa)`. Evidence:
   `stats.timeseries.bayesian_online_changepoint`.
 - Source: [REF-MURPHY-2007].
   - [REF-MURPHY-2007](../references.md#ref-murphy-2007): Kevin P. Murphy. "Conjugate Bayesian Analysis of the Gaussian Distribution." Technical report, Department of Computer Science, University of British Columbia, 2007. [https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf](https://www.cs.ubc.ca/~murphyk/Papers/bayesGauss.pdf).
+- Builds on:
+  - [EQ-TS-BOCPD-001](stats.timeseries.md#eq-ts-bocpd-001--run-length-recursion-with-a-constant-hazard) Run-length recursion with a constant hazard (code `stats.timeseries.online_changepoint.bayesian_online_changepoint` via `stats.timeseries.online_changepoint._log_sum_exp`)
 - Registry: [EQ-TS-BOCPD-002](../equation-registry.md#eq-ts-bocpd-002--normal-inverse-gamma-predictive-and-evidence)
 
 ### EQ-TS-BOCPD-003 — Gamma-Poisson predictive and evidence
@@ -414,6 +454,8 @@ Evidence: `p(x_1:n) = Gamma(a_0 + s) / Gamma(a_0) * b_0^a_0 /
   `stats.timeseries.bayesian_online_changepoint`.
 - Source: [REF-GELMAN-ETAL-2013].
   - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+- Builds on:
+  - [EQ-TS-BOCPD-001](stats.timeseries.md#eq-ts-bocpd-001--run-length-recursion-with-a-constant-hazard) Run-length recursion with a constant hazard (code `stats.timeseries.online_changepoint.bayesian_online_changepoint` via `stats.timeseries.online_changepoint._log_sum_exp`)
 - Registry: [EQ-TS-BOCPD-003](../equation-registry.md#eq-ts-bocpd-003--gamma-poisson-predictive-and-evidence)
 
 ## `uncertis.stats.timeseries.polynomials`
@@ -434,6 +476,9 @@ all roots of `theta` do.
   Chapter 3].
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
   - [REF-HAMILTON-1994](../references.md#ref-hamilton-1994): James D. Hamilton. *Time Series Analysis*. Princeton University Press, 1994.
+- Builds on:
+  - [EQ-TS-ROOT-001](stats.timeseries.md#eq-ts-root-001--durand-kerner-simultaneous-root-iteration) Durand-Kerner simultaneous root iteration (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.polynomial_roots`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.polynomial_roots`)
+  - [EQ-TS-ROOT-002](stats.timeseries.md#eq-ts-root-002--schur-cohn-step-down-stationarity-test) Schur-Cohn step-down stationarity test (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`)
 - Registry: [EQ-TS-ARMA-001](../equation-registry.md#eq-ts-arma-001--arma-model-causality-and-invertibility)
 
 ### EQ-TS-ARMA-002 — MA(infinity) weights
@@ -462,8 +507,10 @@ steps `z <- z - p(z)/p'(z)`.
   simple roots converge quadratically, repeated roots linearly.
 - Code: `stats.timeseries.polynomial_roots`.
 - Source: [REF-KERNER-1966], [REF-GOLUB-VANLOAN-2013, Section 7.4].
-  - [REF-KERNER-1966](../references.md#ref-kerner-1966): Immo O. Kerner. "Ein Gesamtschrittverfahren zur Berechnung der Nullstellen von Polynomen." *Numerische Mathematik* 8, 290-294, 1966.
+  - [REF-KERNER-1966](../references.md#ref-kerner-1966): Immo O. Kerner. "Ein Gesamtschrittverfahren zur Berechnung der Nullstellen von Polynomen." *Numerische Mathematik* 8, 290-294, 1966. DOI: [10.1007/bf02162564](https://doi.org/10.1007/bf02162564).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Used by:
+  - [EQ-TS-ARMA-001](stats.timeseries.md#eq-ts-arma-001--arma-model-causality-and-invertibility) ARMA model, causality, and invertibility (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.polynomial_roots`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.polynomial_roots`)
 - Registry: [EQ-TS-ROOT-001](../equation-registry.md#eq-ts-root-001--durand-kerner-simultaneous-root-iteration)
 
 ### EQ-TS-ROOT-002 — Schur-Cohn step-down stationarity test
@@ -479,6 +526,8 @@ steps `z <- z - p(z)/p'(z)`.
 - Source: [REF-MONAHAN-1984], [REF-BROCKWELL-DAVIS-2016, Chapter 2].
   - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+- Used by:
+  - [EQ-TS-ARMA-001](stats.timeseries.md#eq-ts-arma-001--arma-model-causality-and-invertibility) ARMA model, causality, and invertibility (code `stats.timeseries.polynomials.ar_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`; code `stats.timeseries.polynomials.ma_root_check` via `stats.timeseries.polynomials.coefficients_to_pacf`)
 - Registry: [EQ-TS-ROOT-002](../equation-registry.md#eq-ts-root-002--schur-cohn-step-down-stationarity-test)
 
 ### EQ-TS-PARAM-001 — Partial-autocorrelation reparameterization
@@ -492,8 +541,10 @@ steps `z <- z - p(z)/p'(z)`.
   region, so an unconstrained optimizer cannot leave it.
 - Code: `stats.timeseries.pacf_to_coefficients`, `stats.timeseries.fit_arima`.
 - Source: [REF-JONES-1980], [REF-MONAHAN-1984].
-  - [REF-JONES-1980](../references.md#ref-jones-1980): Richard H. Jones. "Maximum Likelihood Fitting of ARMA Models to Time Series with Missing Observations." *Technometrics* 22(3), 389-395, 1980.
+  - [REF-JONES-1980](../references.md#ref-jones-1980): Richard H. Jones. "Maximum Likelihood Fitting of ARMA Models to Time Series with Missing Observations." *Technometrics* 22(3), 389-395, 1980. DOI: [10.1080/00401706.1980.10486171](https://doi.org/10.1080/00401706.1980.10486171).
   - [REF-MONAHAN-1984](../references.md#ref-monahan-1984): John F. Monahan. "A Note on Enforcing Stationarity in Autoregressive-Moving Average Models." *Biometrika* 71(2), 403-404, 1984.
+- Used by:
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `stats.timeseries.arma.fit_arima.<locals>.unpack`)
 - Registry: [EQ-TS-PARAM-001](../equation-registry.md#eq-ts-param-001--partial-autocorrelation-reparameterization)
 
 ## `uncertis.stats.timeseries.reconciliation`
@@ -514,6 +565,8 @@ Bottom-up: `G` selects the bottom-level rows of `y_hat`.
   `stats.timeseries.ReconciliationResult.projection`.
 - Source: [REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019].
   - [REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019](../references.md#ref-wickramasuriya-athanasopoulos-hyndman-2019): Shanika L. Wickramasuriya, George Athanasopoulos, and Rob J. Hyndman. "Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization." *Journal of the American Statistical Association* 114(526), 804-819, 2019. The minimum-trace (MinT) reconciler and its OLS, WLS, and shrinkage variants. DOI: [10.1080/01621459.2018.1448825](https://doi.org/10.1080/01621459.2018.1448825).
+- Used by:
+  - [EQ-TS-RECON-002](stats.timeseries.md#eq-ts-recon-002--minimum-trace-generalized-least-squares-reconciler) Minimum-trace (generalized least squares) reconciler (register Domain)
 - Registry: [EQ-TS-RECON-001](../equation-registry.md#eq-ts-recon-001--coherence-and-linear-reconciliation)
 
 ### EQ-TS-RECON-002 — Minimum-trace (generalized least squares) reconciler
@@ -531,6 +584,8 @@ Bottom-up: `G` selects the bottom-level rows of `y_hat`.
   `stats.timeseries.ReconciliationResult.total_error_variance`.
 - Source: [REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019].
   - [REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019](../references.md#ref-wickramasuriya-athanasopoulos-hyndman-2019): Shanika L. Wickramasuriya, George Athanasopoulos, and Rob J. Hyndman. "Optimal Forecast Reconciliation for Hierarchical and Grouped Time Series Through Trace Minimization." *Journal of the American Statistical Association* 114(526), 804-819, 2019. The minimum-trace (MinT) reconciler and its OLS, WLS, and shrinkage variants. DOI: [10.1080/01621459.2018.1448825](https://doi.org/10.1080/01621459.2018.1448825).
+- Builds on:
+  - [EQ-TS-RECON-001](stats.timeseries.md#eq-ts-recon-001--coherence-and-linear-reconciliation) Coherence and linear reconciliation (register Domain)
 - Registry: [EQ-TS-RECON-002](../equation-registry.md#eq-ts-recon-002--minimum-trace-generalized-least-squares-reconciler)
 
 ### EQ-TS-RECON-003 — Covariance shrinkage towards the diagonal
@@ -574,6 +629,8 @@ chosen by least squares.
 - Source: [REF-BROCKWELL-DAVIS-2016, Chapter 10], [REF-HOLT-2004].
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
   - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. Reprint of a 1957 Office of Naval Research memorandum.
+- Builds on:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
 - Registry: [EQ-TS-ES-001](../equation-registry.md#eq-ts-es-001--simple-exponential-smoothing)
 
 ### EQ-TS-ES-002 — Holt's linear trend method
@@ -590,6 +647,8 @@ b_(t-1))`, `b_t = beta (l_t - l_(t-1)) + (1 - beta) b_(t-1)`; forecast
 - Source: [REF-HOLT-2004], [REF-BROCKWELL-DAVIS-2016, Chapter 10].
   - [REF-HOLT-2004](../references.md#ref-holt-2004): Charles C. Holt. "Forecasting Seasonals and Trends by Exponentially Weighted Moving Averages." *International Journal of Forecasting* 20(1), 5-10, 2004. Reprint of a 1957 Office of Naval Research memorandum.
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
+- Builds on:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
 - Registry: [EQ-TS-ES-002](../equation-registry.md#eq-ts-es-002--holts-linear-trend-method)
 
 ## `uncertis.stats.timeseries.unit_root`
@@ -692,6 +751,11 @@ eigenvalues are `1/(2 pi j)^2` and `1/(4 x_j^2)` with `tan x_j = x_j`
 - Code: `stats.timeseries.fit_var`, `stats.timeseries.simulate_var`.
 - Source: [REF-LUTKEPOHL-2005, Chapter 3].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
+- Builds on:
+  - [EQ-TS-VAR-003](stats.timeseries.md#eq-ts-var-003--companion-form-stability-and-hessenberg-qr-eigenvalues) Companion form, stability, and Hessenberg QR eigenvalues (code `stats.timeseries.var.simulate_var` via `stats.timeseries._eigen.eigenvalues`)
+- Used by:
+  - [EQ-TS-VAR-002](stats.timeseries.md#eq-ts-var-002--var-order-selection-criteria) VAR order-selection criteria (register Domain)
+  - [EQ-TS-VAR-006](stats.timeseries.md#eq-ts-var-006--granger-causality-wald-and-f-tests) Granger-causality Wald and F tests (register Domain)
 - Registry: [EQ-TS-VAR-001](../equation-registry.md#eq-ts-var-001--varp-least-squares-estimator)
 
 ### EQ-TS-VAR-002 — VAR order-selection criteria
@@ -710,8 +774,10 @@ On a common sample of `T = n - M` observations, for `m = 0..M`:
   [REF-SCHWARZ-1978], [REF-HANNAN-QUINN-1979].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
   - [REF-AKAIKE-1974](../references.md#ref-akaike-1974): Hirotugu Akaike. "A New Look at the Statistical Model Identification." *IEEE Transactions on Automatic Control* 19(6), 716-723, 1974.
-  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978.
+  - [REF-SCHWARZ-1978](../references.md#ref-schwarz-1978): Gideon Schwarz. "Estimating the Dimension of a Model." *The Annals of Statistics* 6(2), 461-464, 1978. DOI: [10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136).
   - [REF-HANNAN-QUINN-1979](../references.md#ref-hannan-quinn-1979): E. J. Hannan and B. G. Quinn. "The Determination of the Order of an Autoregression." *Journal of the Royal Statistical Society, Series B* 41(2), 190-195, 1979. The `2 log log T` penalty. DOI: [10.1111/j.2517-6161.1979.tb01072.x](https://doi.org/10.1111/j.2517-6161.1979.tb01072.x).
+- Builds on:
+  - [EQ-TS-VAR-001](stats.timeseries.md#eq-ts-var-001--varp-least-squares-estimator) VAR(p) least-squares estimator (register Domain)
 - Registry: [EQ-TS-VAR-002](../equation-registry.md#eq-ts-var-002--var-order-selection-criteria)
 
 ### EQ-TS-VAR-003 — Companion form, stability, and Hessenberg QR eigenvalues
@@ -731,6 +797,8 @@ double-shifted Francis QR iteration with deflation.
   Sections 7.4 and 7.5].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
+- Used by:
+  - [EQ-TS-VAR-001](stats.timeseries.md#eq-ts-var-001--varp-least-squares-estimator) VAR(p) least-squares estimator (code `stats.timeseries.var.simulate_var` via `stats.timeseries._eigen.eigenvalues`)
 - Registry: [EQ-TS-VAR-003](../equation-registry.md#eq-ts-var-003--companion-form-stability-and-hessenberg-qr-eigenvalues)
 
 ### EQ-TS-VAR-004 — Moving-average coefficients and orthogonalized impulse responses
@@ -747,6 +815,10 @@ VAR(1), `Phi_i = A_1^i`.
   `stats.timeseries.VARFit.impulse_response`.
 - Source: [REF-LUTKEPOHL-2005, Chapter 2].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
+- Used by:
+  - [EQ-TS-VAR-005](stats.timeseries.md#eq-ts-var-005--forecast-error-variance-decomposition) Forecast-error variance decomposition (register Domain)
+  - [EQ-TS-VAR-007](stats.timeseries.md#eq-ts-var-007--var-forecasts-and-their-mse) VAR forecasts and their MSE (register Domain)
+  - [EQ-TS-VAR-008](stats.timeseries.md#eq-ts-var-008--residual-bootstrap-bands-for-impulse-responses) Residual-bootstrap bands for impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit.impulse_response`)
 - Registry: [EQ-TS-VAR-004](../equation-registry.md#eq-ts-var-004--moving-average-coefficients-and-orthogonalized-impulse-responses)
 
 ### EQ-TS-VAR-005 — Forecast-error variance decomposition
@@ -759,6 +831,8 @@ VAR(1), `Phi_i = A_1^i`.
 - Code: `stats.timeseries.VARFit.fevd`.
 - Source: [REF-LUTKEPOHL-2005, Chapter 2].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
+- Builds on:
+  - [EQ-TS-VAR-004](stats.timeseries.md#eq-ts-var-004--moving-average-coefficients-and-orthogonalized-impulse-responses) Moving-average coefficients and orthogonalized impulse responses (register Domain)
 - Registry: [EQ-TS-VAR-005](../equation-registry.md#eq-ts-var-005--forecast-error-variance-decomposition)
 
 ### EQ-TS-VAR-006 — Granger-causality Wald and F tests
@@ -774,6 +848,9 @@ caused equations); `lambda_W = (C b)' [C ((Z Z')^-1 (x) Sigma_u_hat) C']^-1 (C b
 - Source: [REF-GRANGER-1969], [REF-LUTKEPOHL-2005, Chapter 3].
   - [REF-GRANGER-1969](../references.md#ref-granger-1969): C. W. J. Granger. "Investigating Causal Relations by Econometric Models and Cross-spectral Methods." *Econometrica* 37(3), first page 424, 1969. DOI: [10.2307/1912791](https://doi.org/10.2307/1912791).
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
+- Builds on:
+  - [EQ-INF-DIST-CHI2-001](stats.inference.md#eq-inf-dist-chi2-001--chi-square-upper-tail) Chi-square upper tail (code `stats.timeseries.var.VARFit.granger_causality` via `stats.inference.testing.sampling_distributions.chi_square_sf`)
+  - [EQ-TS-VAR-001](stats.timeseries.md#eq-ts-var-001--varp-least-squares-estimator) VAR(p) least-squares estimator (register Domain)
 - Registry: [EQ-TS-VAR-006](../equation-registry.md#eq-ts-var-006--granger-causality-wald-and-f-tests)
 
 ### EQ-TS-VAR-007 — VAR forecasts and their MSE
@@ -786,6 +863,8 @@ caused equations); `lambda_W = (C b)' [C ((Z Z')^-1 (x) Sigma_u_hat) C']^-1 (C b
 - Code: `stats.timeseries.VARFit.forecast`.
 - Source: [REF-LUTKEPOHL-2005, Chapter 2].
   - [REF-LUTKEPOHL-2005](../references.md#ref-lutkepohl-2005): Helmut Lütkepohl. *New Introduction to Multiple Time Series Analysis*. Springer, Berlin, Heidelberg, 2005. ISBN 978-3-540-40172-8. Vector autoregressions: stability, moving-average representation, impulse responses, forecast-error variance decomposition (Chapter 2), least-squares estimation and Granger-causality tests (Chapter 3), and order selection (Chapter 4). DOI: [10.1007/978-3-540-27752-1](https://doi.org/10.1007/978-3-540-27752-1).
+- Builds on:
+  - [EQ-TS-VAR-004](stats.timeseries.md#eq-ts-var-004--moving-average-coefficients-and-orthogonalized-impulse-responses) Moving-average coefficients and orthogonalized impulse responses (register Domain)
 - Registry: [EQ-TS-VAR-007](../equation-registry.md#eq-ts-var-007--var-forecasts-and-their-mse)
 
 ### EQ-TS-VAR-008 — Residual-bootstrap bands for impulse responses
@@ -805,6 +884,9 @@ Hall's band `[2 theta_hat - q_(1-alpha/2), 2 theta_hat - q_(alpha/2)]`.
   - [REF-RUNKLE-1987](../references.md#ref-runkle-1987): David E. Runkle. Vector autoregressions and reality. *Journal of Business & Economic Statistics*, 5(4):437-442, 1987. Bootstrap confidence intervals for impulse responses and variance decompositions of a VAR by resampling its residuals. DOI: [10.1080/07350015.1987.10509609](https://doi.org/10.1080/07350015.1987.10509609).
   - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. Small-sample confidence intervals for impulse response functions. *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
   - [REF-HALL-1992](../references.md#ref-hall-1992): Peter Hall. *The Bootstrap and Edgeworth Expansion*. Springer Series in Statistics. Springer-Verlag, New York, 1992. ISBN 0-387-97720-1.
+- Builds on:
+  - [EQ-TS-VAR-004](stats.timeseries.md#eq-ts-var-004--moving-average-coefficients-and-orthogonalized-impulse-responses) Moving-average coefficients and orthogonalized impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit.impulse_response`)
+  - [EQ-TS-VAR-009](stats.timeseries.md#eq-ts-var-009--bias-corrected-bootstrap-for-impulse-responses) Bias-corrected bootstrap for impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit._bias_corrected`)
 - Registry: [EQ-TS-VAR-008](../equation-registry.md#eq-ts-var-008--residual-bootstrap-bands-for-impulse-responses)
 
 ### EQ-TS-VAR-009 — Bias-corrected bootstrap for impulse responses
@@ -823,4 +905,6 @@ their percentile band are computed.
 - Code: `stats.timeseries.VARFit.impulse_response_bands`.
 - Source: [REF-KILIAN-1998].
   - [REF-KILIAN-1998](../references.md#ref-kilian-1998): Lutz Kilian. Small-sample confidence intervals for impulse response functions. *Review of Economics and Statistics*, 80(2):218-230, 1998. Least-squares bias of VAR coefficients and the resulting undercoverage of percentile bootstrap bands in small samples; the bias-corrected bootstrap-after-bootstrap. DOI: [10.1162/003465398557465](https://doi.org/10.1162/003465398557465).
+- Used by:
+  - [EQ-TS-VAR-008](stats.timeseries.md#eq-ts-var-008--residual-bootstrap-bands-for-impulse-responses) Residual-bootstrap bands for impulse responses (code `stats.timeseries.var.VARFit.impulse_response_bands` via `stats.timeseries.var.VARFit._bias_corrected`)
 - Registry: [EQ-TS-VAR-009](../equation-registry.md#eq-ts-var-009--bias-corrected-bootstrap-for-impulse-responses)

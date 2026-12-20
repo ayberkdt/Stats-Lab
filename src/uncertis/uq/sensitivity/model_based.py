@@ -705,11 +705,23 @@ def sobol_analysis_all(
 @_source("REF-ARCHER-SALTELLI-SOBOL-1997", where=None, relation="background")
 @_source("REF-BAUDIN-ETAL-2016", where=None, relation="background")
 @_source("REF-FISHER-1921", where=None, relation="background")
-@_source("REF-JANON-ETAL-2014", where=None, relation="background")
+@_source(
+    "REF-JANON-ETAL-2014",
+    where="arXiv:1303.6451, Section 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-JANSEN-1999", where=None, relation="background")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
 @_source("REF-R-SENSITIVITY", where=None, relation="background")
-@_source("REF-SALTELLI-2002", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2002",
+    where="Section 1, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source(
     "REF-SALTELLI-2010",
     where="Section 3, Eq. (19) and Table 2(b) and (f), p. 262",
@@ -812,9 +824,9 @@ def sobol_analysis(
 
     References:
         [REF-SALTELLI-2010], [REF-JANSEN-1999], [REF-ARCHER-SALTELLI-SOBOL-1997],
-        [REF-L-ECUYER-2018], [REF-SALTELLI-2002], [REF-SOBOL-ETAL-2007],
-        [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014], [REF-FISHER-1921],
-        [REF-R-SENSITIVITY].
+        [REF-L-ECUYER-2018], [REF-SALTELLI-2002, Section 1, Eq. (11)],
+        [REF-SOBOL-ETAL-2007], [REF-BAUDIN-ETAL-2016], [REF-JANON-ETAL-2014],
+        [REF-FISHER-1921], [REF-R-SENSITIVITY].
 
     """
     model.quantity(quantity)

@@ -441,12 +441,13 @@ def _grid_series(
 @_equation("EQ-MEAS-PLAN-070")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where=None,
-    review="pending",
+    where="arXiv:2010.09686, Section B.8, Eq. (48)",
+    review="locator_checked",
     relation="background",
     note=(
         "Appendix B.6 describes diversification; a matching per-step rebalanced "
-        "strategy and wealth update were not located."
+        "strategy and wealth update were not located. Locator read in the archived "
+        "arXiv copy."
     ),
 )
 def srp_log_capital(
@@ -486,7 +487,7 @@ def srp_log_capital(
 
     References:
         [EQ-MEAS-PLAN-070], [EQ-MEAS-PLAN-064],
-        [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section B.8, Eq. (48)].
 
     """
     rules = _mixture_specs(specs)
@@ -503,12 +504,13 @@ def srp_log_capital(
 @_equation("EQ-MEAS-PLAN-070")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where=None,
-    review="pending",
+    where="arXiv:2010.09686, Section B.6",
+    review="locator_checked",
     relation="background",
     note=(
-        "Appendix B.6 averages funded grid capitals. The per-step "
-        "self-financing rebalanced grid strategy was not located."
+        "Appendix B.6 averages funded grid capitals. The per-step self-financing "
+        "rebalanced grid strategy was not located. Locator read in the archived arXiv "
+        "copy."
     ),
 )
 def srp_grid_log_capital(
@@ -543,7 +545,7 @@ def srp_grid_log_capital(
 
     References:
         [EQ-MEAS-PLAN-070], [EQ-MEAS-PLAN-062],
-        [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section B.6].
 
     """
     g = _points(kelly_points, 2)
@@ -679,12 +681,13 @@ def srp_log_capital_from_rule(
 @_equation("EQ-MEAS-PLAN-071")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where=None,
-    review="pending",
+    where="arXiv:2010.09686, Section B.8",
+    review="locator_checked",
     relation="background",
     note=(
         "Theorem 3 supplies hedged capital inversion. A matching self-financing "
-        "rebalanced strategy and its confidence sequence were not located."
+        "rebalanced strategy and its confidence sequence were not located. Locator "
+        "read in the archived arXiv copy."
     ),
 )
 def srp_confidence_sequence(
@@ -731,7 +734,7 @@ def srp_confidence_sequence(
 
     References:
         [EQ-MEAS-PLAN-070], [EQ-MEAS-PLAN-071], [EQ-MEAS-PLAN-064],
-        [REF-WAUDBY-SMITH-RAMDAS-2024].
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section B.8].
 
     """
     if specs is not None and kelly_points is not None:

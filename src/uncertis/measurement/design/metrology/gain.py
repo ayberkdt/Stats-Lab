@@ -586,7 +586,13 @@ class MeasurementAwareDesignProblem:
         return information_matrix(design, self.weighted_basis())
 
     @_equation("EQ-MEAS-DES-003")
-    @_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+    @_source(
+        "REF-KIEFER-WOLFOWITZ-1960",
+        where="Eq. (1)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.cambridge.org).",
+    )
     @_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
     def d_optimal(
         self,
@@ -610,7 +616,8 @@ class MeasurementAwareDesignProblem:
             [EQ-MEAS-DES-003].
 
         References:
-            [REF-KIEFER-WOLFOWITZ-1960], [REF-SILVEY-TITTERINGTON-TORSNEY-1978].
+            [REF-KIEFER-WOLFOWITZ-1960, Eq. (1)],
+            [REF-SILVEY-TITTERINGTON-TORSNEY-1978].
 
         """
         return d_optimal_design(
@@ -622,7 +629,13 @@ class MeasurementAwareDesignProblem:
         )
 
     @_equation("EQ-MEAS-DES-003")
-    @_source("REF-KIEFER-WOLFOWITZ-1960", where=None, relation="background")
+    @_source(
+        "REF-KIEFER-WOLFOWITZ-1960",
+        where="Eq. (3)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.cambridge.org).",
+    )
     @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
     def certificate(
         self, design: ApproximateDesign, *, tolerance: float = 1e-3
@@ -643,7 +656,7 @@ class MeasurementAwareDesignProblem:
             [EQ-MEAS-DES-003].
 
         References:
-            [REF-KIEFER-WOLFOWITZ-1960], [REF-PUKELSHEIM-2006].
+            [REF-KIEFER-WOLFOWITZ-1960, Eq. (3)], [REF-PUKELSHEIM-2006].
 
         """
         return equivalence_check(

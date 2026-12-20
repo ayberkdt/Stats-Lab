@@ -933,9 +933,21 @@ def _project_truth(
 
 @_equation("EQ-INV-COSMO-007")
 @_equation("EQ-INV-COSMO-008")
-@_source("REF-CHEVALLIER-POLARSKI-2001", where=None, relation="background")
+@_source(
+    "REF-CHEVALLIER-POLARSKI-2001",
+    where="arXiv:gr-qc/0009008, Eq. (30)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HOGG-1999", where=None, relation="background")
-@_source("REF-LINDER-2003", where=None, relation="background")
+@_source(
+    "REF-LINDER-2003",
+    where="arXiv:astro-ph/0208512, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-STUART-2010", where=None, relation="background")
 def synthetic_expansion_history_benchmark(
     *,
@@ -1003,7 +1015,8 @@ def synthetic_expansion_history_benchmark(
 
     References:
         [EQ-INV-COSMO-008], [EQ-INV-COSMO-007], [REF-HOGG-1999],
-        [REF-CHEVALLIER-POLARSKI-2001], [REF-LINDER-2003], [REF-STUART-2010].
+        [REF-CHEVALLIER-POLARSKI-2001],
+        [REF-LINDER-2003, arXiv:astro-ph/0208512, Eq. (7)], [REF-STUART-2010].
 
     """
     if truth not in ("lcdm", "cpl", "oscillating"):

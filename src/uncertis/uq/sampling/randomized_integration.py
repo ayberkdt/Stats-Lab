@@ -259,7 +259,13 @@ def _sample_standard_deviation(values: Sequence[float]) -> float:
 @_equation("EQ-SAMP-RQMC-001")
 @_equation("EQ-SAMP-RQMC-002")
 @_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
-@_source("REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023", where=None, relation="background")
+@_source(
+    "REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023",
+    where="Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (inria.hal.science).",
+)
 @_source("REF-OWEN-1995", where=None, relation="background")
 def rqmc_mean(
     function: Integrand,
@@ -320,7 +326,7 @@ def rqmc_mean(
 
     References:
         [REF-CRANLEY-PATTERSON-1976], [REF-OWEN-1995],
-        [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023] (reliability of intervals).
+        [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023, Eq. (2)] (reliability of intervals).
 
     """
     s, n = _check_common(function, dimension, size)
@@ -418,8 +424,20 @@ def _median_result(
 
 
 @_equation("EQ-SAMP-RQMC-003")
-@_source("REF-GODA-LECUYER-2022", where=None, relation="background")
-@_source("REF-PAN-OWEN-2023", where=None, relation="background")
+@_source(
+    "REF-GODA-LECUYER-2022",
+    where="arXiv:2201.09413, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-PAN-OWEN-2023",
+    where="arXiv:2111.12676, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def rqmc_median(
     function: Integrand,
     dimension: int,
@@ -485,7 +503,7 @@ def rqmc_median(
         [EQ-SAMP-RQMC-003].
 
     References:
-        [REF-PAN-OWEN-2023], [REF-GODA-LECUYER-2022].
+        [REF-PAN-OWEN-2023, arXiv:2111.12676, Section 1], [REF-GODA-LECUYER-2022].
 
     """
     s, n = _check_common(function, dimension, size)
@@ -499,7 +517,13 @@ def rqmc_median(
 
 @_equation("EQ-SAMP-RQMC-003")
 @_equation("EQ-SAMP-RQMC-004")
-@_source("REF-GODA-LECUYER-2022", where=None, relation="background")
+@_source(
+    "REF-GODA-LECUYER-2022",
+    where="arXiv:2201.09413, Section 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def median_random_lattice(
     function: Integrand,
     dimension: int,
@@ -554,7 +578,7 @@ def median_random_lattice(
         [EQ-SAMP-RQMC-004], [EQ-SAMP-RQMC-003].
 
     References:
-        [REF-GODA-LECUYER-2022].
+        [REF-GODA-LECUYER-2022, arXiv:2201.09413, Section 2.2].
 
     """
     s, _ = _check_common(function, dimension, size)

@@ -652,7 +652,13 @@ class NeuralSDEFit:
 
 @_equation("EQ-PROC-NSDE-001")
 @_source("REF-IACUS-2008", where="Chapter 3", relation="background")
-@_source("REF-KINGMA-BA-2015", where=None, relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="arXiv:1412.6980, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 10.2", relation="background")
 def fit_neural_sde(
     model: NeuralSDE,
@@ -700,7 +706,7 @@ def fit_neural_sde(
 
     References:
         [REF-IACUS-2008, Chapter 3], [REF-KLOEDEN-PLATEN-1992, Section 10.2],
-        [REF-KINGMA-BA-2015].
+        [REF-KINGMA-BA-2015, arXiv:1412.6980, Algorithm 1].
 
     """
     d = model.dimension

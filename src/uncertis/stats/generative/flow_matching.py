@@ -112,7 +112,13 @@ def _unit_time(value: object) -> float:
 
 
 @_equation("EQ-GEN-FM-001")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (21)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def conditional_flow_path(
     x0: object, x1: object, t: float, *, sigma_min: float = 0.0
 ) -> tuple[Point, Point]:
@@ -138,7 +144,7 @@ def conditional_flow_path(
             or ``t`` or ``sigma_min`` is out of range.
 
     References:
-        [EQ-GEN-FM-001], [REF-LIPMAN-ETAL-2023].
+        [EQ-GEN-FM-001], [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (21)].
 
     """
     start = as_points([x0], name="x0")[0]
@@ -341,7 +347,13 @@ def _ode_settings(steps: object, method: object) -> tuple[int, str]:
 @_equation("EQ-GEN-FM-002")
 @_equation("EQ-NUM-ODE-001")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def integrate_flow(
     velocity: VelocityField,
     x0: object,
@@ -371,7 +383,8 @@ def integrate_flow(
             or a non-finite state.
 
     References:
-        [EQ-GEN-FM-002], [EQ-NUM-ODE-001], [REF-LIPMAN-ETAL-2023],
+        [EQ-GEN-FM-002], [EQ-NUM-ODE-001],
+        [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (1)],
         [REF-HAIRER-NORSETT-WANNER-1993, Section II.1].
 
     """
@@ -460,7 +473,13 @@ def _finite_difference_divergence(
 
 @_equation("EQ-GEN-FM-004")
 @_equation("EQ-NUM-ODE-001")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (27)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flow_log_density(
     velocity: VelocityField,
     x: object,
@@ -502,7 +521,7 @@ def flow_log_density(
 
     References:
         [EQ-GEN-FM-004] (derived there from the continuity equation),
-        [REF-LIPMAN-ETAL-2023], [EQ-NUM-ODE-001].
+        [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (27)], [EQ-NUM-ODE-001].
 
     """
     if not callable(velocity):
@@ -739,7 +758,13 @@ class VelocityNetwork:
 
 @_equation("EQ-GEN-FM-002")
 @_equation("EQ-GEN-FM-005")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flow_matching_loss_and_gradient(
     network: VelocityNetwork,
     parameters: Sequence[float],
@@ -763,7 +788,8 @@ def flow_matching_loss_and_gradient(
         ValueError: If the batch is empty or a length is wrong.
 
     References:
-        [EQ-GEN-FM-002], [EQ-GEN-FM-005], [REF-LIPMAN-ETAL-2023].
+        [EQ-GEN-FM-002], [EQ-GEN-FM-005],
+        [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (9)].
 
     """
     if not cases:
@@ -789,7 +815,13 @@ def flow_matching_loss_and_gradient(
 @_equation("EQ-GEN-FM-002")
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def train_velocity_network(
     network: VelocityNetwork,
     targets: Sequence[Sequence[float]],
@@ -831,7 +863,7 @@ def train_velocity_network(
 
     References:
         [EQ-GEN-FM-001], [EQ-GEN-FM-002], [EQ-OPT-ADAM-002],
-        [REF-LIPMAN-ETAL-2023], [REF-KINGMA-BA-2015].
+        [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (9)], [REF-KINGMA-BA-2015].
 
     """
     count = len(targets)
@@ -1060,7 +1092,13 @@ class FlowMatchingFit:
 
     @_equation("EQ-GEN-FM-002")
     @_equation("EQ-NUM-ODE-001")
-    @_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+    @_source(
+        "REF-LIPMAN-ETAL-2023",
+        where="arXiv:2210.02747, Eq. (1)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self,
         n: int,
@@ -1084,7 +1122,8 @@ class FlowMatchingFit:
             ValueError: If ``n`` or a setting is invalid.
 
         References:
-            [EQ-GEN-FM-002], [EQ-NUM-ODE-001], [REF-LIPMAN-ETAL-2023].
+            [EQ-GEN-FM-002], [EQ-NUM-ODE-001],
+            [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (1)].
 
         """
         count = positive_integer(n, name="n")
@@ -1099,7 +1138,13 @@ class FlowMatchingFit:
         )
 
     @_equation("EQ-GEN-FM-004")
-    @_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+    @_source(
+        "REF-LIPMAN-ETAL-2023",
+        where="arXiv:2210.02747, Eq. (27)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(self, x: object, *, steps: int = 20, method: str = "rk4") -> float:
         """Return the model log-density at a data point.
 
@@ -1120,7 +1165,7 @@ class FlowMatchingFit:
             ValueError: If the point or a setting is invalid.
 
         References:
-            [EQ-GEN-FM-004], [REF-LIPMAN-ETAL-2023].
+            [EQ-GEN-FM-004], [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (27)].
 
         """
         point = as_point(x, self.dimension)
@@ -1146,8 +1191,20 @@ class FlowMatchingFit:
 
 @_equation("EQ-GEN-FM-001")
 @_equation("EQ-GEN-FM-002")
-@_source("REF-KINGMA-BA-2015", where=None, relation="background")
-@_source("REF-LIPMAN-ETAL-2023", where=None, relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="arXiv:1412.6980, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-LIPMAN-ETAL-2023",
+    where="arXiv:2210.02747, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_flow_matching(
     data: object,
     *,
@@ -1187,8 +1244,8 @@ def fit_flow_matching(
             settings.
 
     References:
-        [EQ-GEN-FM-001], [EQ-GEN-FM-002], [REF-LIPMAN-ETAL-2023],
-        [REF-KINGMA-BA-2015].
+        [EQ-GEN-FM-001], [EQ-GEN-FM-002],
+        [REF-LIPMAN-ETAL-2023, arXiv:2210.02747, Eq. (9)], [REF-KINGMA-BA-2015].
 
     """
     points = as_points(data, minimum=2)

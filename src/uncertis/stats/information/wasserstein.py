@@ -619,7 +619,13 @@ def _difference(left: Matrix, right: Matrix) -> Matrix:
 
 
 @_equation("EQ-OT-BARY-002")
-@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-ESTEBAN-ETAL-2016",
+    where="arXiv:1511.05355, Section 4, Proposition 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _barycenter_map(
     covariance: Matrix, components: Sequence[Matrix], w: Vector
 ) -> Matrix:
@@ -637,7 +643,7 @@ def _barycenter_map(
         [EQ-OT-BARY-002].
 
     References:
-        [REF-ALVAREZ-ESTEBAN-ETAL-2016].
+        [REF-ALVAREZ-ESTEBAN-ETAL-2016, arXiv:1511.05355, Section 4, Proposition 4.1].
 
     """
     root = _psd_power(covariance, 0.5, name="covariance")
@@ -655,7 +661,13 @@ def _barycenter_map(
 
 
 @_equation("EQ-OT-BARY-002")
-@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-ESTEBAN-ETAL-2016",
+    where="arXiv:1511.05355, Section 4, Theorem 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def gaussian_barycenter(
     means: Sequence[Iterable[object]],
     covariances: Sequence[Iterable[Iterable[object]]],
@@ -692,7 +704,7 @@ def gaussian_barycenter(
         [EQ-OT-BARY-002].
 
     References:
-        [REF-ALVAREZ-ESTEBAN-ETAL-2016].
+        [REF-ALVAREZ-ESTEBAN-ETAL-2016, arXiv:1511.05355, Section 4, Theorem 4.2].
 
     """
     mean_vectors = [as_vector(mean, name="means") for mean in means]

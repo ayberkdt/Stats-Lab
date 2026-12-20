@@ -2745,7 +2745,13 @@ def cooke_weights(
 @_equation("EQ-INF-ELICIT-006")
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where=None, relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 def _decision_maker_item(
     weights: Sequence[float],
     rows: Sequence[tuple[float, ...]],
@@ -2766,7 +2772,7 @@ def _decision_maker_item(
         [EQ-INF-ELICIT-006], [EQ-INF-ELICIT-007].
 
     References:
-        [REF-COOKE-1991], [REF-HANEA-NANE-2021].
+        [REF-COOKE-1991], [REF-HANEA-NANE-2021, Section 3.1].
 
     """
     lower, upper = bounds

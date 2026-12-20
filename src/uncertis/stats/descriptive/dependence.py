@@ -55,7 +55,13 @@ class ChatterjeeResult:
 
 @_equation("EQ-STAT-DEP-001")
 @_equation("EQ-STAT-DEP-002")
-@_source("REF-CHATTERJEE-2021", where=None, relation="background")
+@_source(
+    "REF-CHATTERJEE-2021",
+    where="arXiv:1909.10140, Section 1, Eq. (1.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def chatterjee_correlation(
     x: Iterable[float],
     y: Iterable[float],
@@ -99,7 +105,7 @@ def chatterjee_correlation(
         [EQ-STAT-DEP-001], [EQ-STAT-DEP-002].
 
     References:
-        [REF-CHATTERJEE-2021].
+        [REF-CHATTERJEE-2021, arXiv:1909.10140, Section 1, Eq. (1.1)].
 
     """
     xs = coerce_finite_sample(x, name="x")
@@ -175,7 +181,13 @@ def _observations(values: Iterable[object], *, name: str) -> list[tuple[float, .
 
 
 @_equation("EQ-STAT-DEP-003")
-@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
+@_source(
+    "REF-SZEKELY-RIZZO-BAKIROV-2007",
+    where="arXiv:0803.4101, Eq. (2.8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _centred_distances(
     points: list[tuple[float, ...]],
 ) -> tuple[list[list[float]], int]:
@@ -200,7 +212,7 @@ def _centred_distances(
         [EQ-STAT-DEP-003].
 
     References:
-        [REF-SZEKELY-RIZZO-BAKIROV-2007].
+        [REF-SZEKELY-RIZZO-BAKIROV-2007, arXiv:0803.4101, Eq. (2.8)].
 
     """
     n = len(points)
@@ -294,7 +306,13 @@ class DistanceCorrelationResult:
 
 @_equation("EQ-STAT-DEP-003")
 @_equation("EQ-STAT-DEP-004")
-@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
+@_source(
+    "REF-SZEKELY-RIZZO-BAKIROV-2007",
+    where="arXiv:0803.4101, Eq. (2.8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def distance_correlation(
     x: Iterable[object],
     y: Iterable[object],
@@ -351,7 +369,7 @@ def distance_correlation(
         [EQ-STAT-DEP-003], [EQ-STAT-DEP-004].
 
     References:
-        [REF-SZEKELY-RIZZO-BAKIROV-2007].
+        [REF-SZEKELY-RIZZO-BAKIROV-2007, arXiv:0803.4101, Eq. (2.8)].
 
     """
     xs = _observations(x, name="x")
@@ -407,7 +425,13 @@ def distance_correlation(
 
 
 @_equation("EQ-STAT-DEP-005")
-@_source("REF-SZEKELY-RIZZO-BAKIROV-2007", where=None, relation="background")
+@_source(
+    "REF-SZEKELY-RIZZO-BAKIROV-2007",
+    where="arXiv:0803.4101, Theorem 7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def distance_correlation_bivariate_normal(rho: float) -> float:
     """Return the population distance correlation of a bivariate normal pair.
 
@@ -434,7 +458,7 @@ def distance_correlation_bivariate_normal(rho: float) -> float:
         [EQ-STAT-DEP-005].
 
     References:
-        [REF-SZEKELY-RIZZO-BAKIROV-2007].
+        [REF-SZEKELY-RIZZO-BAKIROV-2007, arXiv:0803.4101, Theorem 7].
 
     """
     r = require_finite_real(rho, name="rho")

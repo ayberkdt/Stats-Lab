@@ -926,7 +926,13 @@ def _acs_level(
 
 @_equation("EQ-REL-HMCSS-001")
 @_equation("EQ-REL-HMCSS-002")
-@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
+@_source(
+    "REF-WANG-BROCCARDO-SONG-2019",
+    where="arXiv:1706.01435, Section 4.3.1, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _hmc_level(
     evaluate: Callable[[Vector], float],
     generator: random.Random,
@@ -946,7 +952,8 @@ def _hmc_level(
     ``a > 0.5`` sets ``t_f <- arcsin(min(1, sin t_f exp((a - 0.5)/2)))``.
 
     References:
-        [EQ-REL-HMCSS-001], [EQ-REL-HMCSS-002], [REF-WANG-BROCCARDO-SONG-2019].
+        [EQ-REL-HMCSS-001], [EQ-REL-HMCSS-002],
+        [REF-WANG-BROCCARDO-SONG-2019, arXiv:1706.01435, Section 4.3.1, Algorithm 2].
 
     """
     generator.shuffle(seeds)
@@ -1041,7 +1048,13 @@ def _require_unit_interval(value: object, name: str, *, closed_low: bool) -> flo
 @_source(
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
 )
-@_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
+@_source(
+    "REF-WANG-BROCCARDO-SONG-2019",
+    where="arXiv:1706.01435, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def subset_simulation(
     limit_state: ModelLimitState,
     *,
@@ -1132,7 +1145,8 @@ def subset_simulation(
 
     References:
         [REF-AU-BECK-2001], [REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015],
-        [REF-WANG-BROCCARDO-SONG-2019], [REF-COTTER-ROBERTS-STUART-WHITE-2013].
+        [REF-WANG-BROCCARDO-SONG-2019, arXiv:1706.01435, Section 2],
+        [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """
     state = _require_limit_state(limit_state)

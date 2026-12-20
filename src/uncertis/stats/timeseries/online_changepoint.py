@@ -565,7 +565,13 @@ class OnlineChangePointResult:
         return len(self.run_length_posterior)
 
     @_equation("EQ-TS-BOCPD-001")
-    @_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
+    @_source(
+        "REF-ADAMS-MACKAY-2007",
+        where="arXiv:0710.3742, Section 2, Eq. (2)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def run_length_probability(self, time: int, run_length: int) -> float:
         """Return ``P(r_t = k | x_0..x_t)``.
 
@@ -586,7 +592,7 @@ class OnlineChangePointResult:
             [EQ-TS-BOCPD-001].
 
         References:
-            [REF-ADAMS-MACKAY-2007].
+            [REF-ADAMS-MACKAY-2007, arXiv:0710.3742, Section 2, Eq. (2)].
 
         """
         index = require_non_negative_integer(time, name="time")
@@ -676,7 +682,13 @@ class OnlineChangePointResult:
 @_equation("EQ-TS-BOCPD-001")
 @_equation("EQ-TS-BOCPD-002")
 @_equation("EQ-TS-BOCPD-003")
-@_source("REF-ADAMS-MACKAY-2007", where=None, relation="background")
+@_source(
+    "REF-ADAMS-MACKAY-2007",
+    where="arXiv:0710.3742, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GELMAN-ETAL-2013",
     where=None,
@@ -736,7 +748,8 @@ def bayesian_online_changepoint(
         [EQ-TS-BOCPD-001], [EQ-TS-BOCPD-002], [EQ-TS-BOCPD-003].
 
     References:
-        [REF-ADAMS-MACKAY-2007], [REF-MURPHY-2007], [REF-GELMAN-ETAL-2013].
+        [REF-ADAMS-MACKAY-2007, arXiv:0710.3742, Algorithm 1], [REF-MURPHY-2007],
+        [REF-GELMAN-ETAL-2013].
 
     """
     chosen = NormalInverseGammaPrior() if prior is None else prior

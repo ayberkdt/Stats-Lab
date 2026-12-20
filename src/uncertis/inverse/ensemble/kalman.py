@@ -174,7 +174,13 @@ class EnsembleInversionResult:
         return _covariance(self.ensemble)
 
     @_equation("EQ-INV-EKI-001")
-    @_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
+    @_source(
+        "REF-SCHILLINGS-STUART-2017",
+        where="arXiv:1602.02020, Theorem 3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def standard_covariance(self) -> Matrix:
         """Return the final ensemble covariance of ``u`` (divisor ``N - 1``).
 
@@ -185,8 +191,8 @@ class EnsembleInversionResult:
             [EQ-INV-EKI-001].
 
         References:
-            [REF-SCHILLINGS-STUART-2017] (collapse of this covariance under
-            ensemble Kalman inversion).
+            [REF-SCHILLINGS-STUART-2017, arXiv:1602.02020, Theorem 3] (collapse of this
+            covariance under ensemble Kalman inversion).
 
         """
         return _covariance(self.standard_ensemble)

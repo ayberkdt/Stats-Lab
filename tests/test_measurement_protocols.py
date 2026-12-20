@@ -561,7 +561,11 @@ class LayerTests(unittest.TestCase):
     """The protocol module stays at the lowest layer."""
 
     def test_protocol_module_imports_only_the_standard_library(self) -> None:
-        """``core.observation_protocols`` has no ``uncertis`` import."""
+        """``core.observation_protocols`` imports no ``uncertis`` layer.
+
+        The only exception is ``uncertis._scimeta``, the citation metadata
+        decorators, which import only the standard library themselves.
+        """
         path = ROOT / "src" / "uncertis" / "core" / "observation_protocols.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))
         modules: list[str] = []
@@ -572,7 +576,18 @@ class LayerTests(unittest.TestCase):
                 modules.append(("." * node.level) + (node.module or ""))
         self.assertEqual(
             sorted(set(modules)),
-            ["__future__", "collections.abc", "typing"],
+            ["__future__", "collections.abc", "typing", "uncertis._scimeta"],
+        )
+        scimeta = ast.parse(
+            (ROOT / "src" / "uncertis" / "_scimeta.py").read_text(encoding="utf-8")
+        )
+        self.assertFalse(
+            [
+                node.module
+                for node in ast.walk(scimeta)
+                if isinstance(node, ast.ImportFrom)
+                and (node.level or (node.module or "").startswith("uncertis"))
+            ]
         )
 
     def test_protocols_are_exported_from_foundations(self) -> None:

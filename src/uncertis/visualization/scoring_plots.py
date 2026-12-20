@@ -346,7 +346,13 @@ def plot_score_comparison(
 @_equation("EQ-INF-CI-WILSON-001")
 @_equation("EQ-VAL-CAL-COV-001")
 @_source("REF-CLOPPER-PEARSON-1934", where=None, relation="background")
-@_source("REF-GNEITING-BALABDAOUI-RAFTERY-2007", where=None, relation="background")
+@_source(
+    "REF-GNEITING-BALABDAOUI-RAFTERY-2007",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @_source(
     "REF-WILSON-1927",
@@ -384,7 +390,7 @@ def plot_coverage(
         [EQ-VAL-CAL-COV-001], [EQ-INF-CI-CP-001], [EQ-INF-CI-WILSON-001].
 
     References:
-        [REF-GNEITING-BALABDAOUI-RAFTERY-2007], [REF-CLOPPER-PEARSON-1934],
+        [REF-GNEITING-BALABDAOUI-RAFTERY-2007, Section 3.1], [REF-CLOPPER-PEARSON-1934],
         [REF-WILSON-1927], [REF-MATPLOTLIB].
 
     """

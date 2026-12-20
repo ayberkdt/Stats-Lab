@@ -36,7 +36,13 @@ _CENTRAL_STEP = _EPS ** (1.0 / 3.0)
 
 
 @_equation("EQ-OPT-LM-001")
-@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-MORE-1978",
+    where="Section 2, Algorithm (2.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where="Section 10.3, Lemma 10.2 and Eqs. (10.31)-(10.35)",
@@ -121,7 +127,8 @@ def least_squares(
         [EQ-OPT-LM-001].
 
     References:
-        [REF-MORE-1978], [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
+        [REF-MORE-1978, Section 2, Algorithm (2.5)],
+        [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
 
     """
     x = as_vector(x0, name="x0")
@@ -550,7 +557,13 @@ def _forward_transposed(
     return solution
 
 
-@_source("REF-MORE-1978", where=None, relation="background")
+@_source(
+    "REF-MORE-1978",
+    where="Section 2, Eq. (2.4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.osti.gov).",
+)
 def _trust_region_step(
     upper: Sequence[Sequence[float]],
     projected: Sequence[float],
@@ -569,7 +582,7 @@ def _trust_region_step(
     ``[l, u]`` with ``u = ||D^-1 J' r|| / delta``.
 
     References:
-        [REF-MORE-1978]. No equation is evaluated.
+        [REF-MORE-1978, Section 2, Eq. (2.4)]. No equation is evaluated.
 
     """
     size = len(diag)

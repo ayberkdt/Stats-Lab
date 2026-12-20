@@ -125,7 +125,7 @@ all satellites, `S_k = C_k + o_k` with `o_k` uniform in a ball of radius
 - Source: [REF-SMITH-UQ-2024] for the posterior of the receiver position
   from five pseudoranges; [REF-GOLUB-WELSCH-1969] for the quadrature.
   - [REF-SMITH-UQ-2024](../references.md#ref-smith-uq-2024): Ralph C. Smith. *Uncertainty Quantification: Theory, Implementation, and Applications*. 2nd edition. Society for Industrial and Applied Mathematics, 2024. DOI: [10.1137/1.9781611977844](https://doi.org/10.1137/1.9781611977844).
-  - [REF-GOLUB-WELSCH-1969](../references.md#ref-golub-welsch-1969): Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules." *Mathematics of Computation* 23(106), 221-230, 1969.
+  - [REF-GOLUB-WELSCH-1969](../references.md#ref-golub-welsch-1969): Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules." *Mathematics of Computation* 23(106), 221-230, 1969. DOI: [10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1).
 - Registry: [EQ-LAB-GPS-001](../equation-registry.md#eq-lab-gps-001--pseudorange-likelihood-with-uniform-satellite-range-and-clock-errors)
 
 ### EQ-LAB-GPS-002 — First-order covariance and dilution of precision of a pseudorange fix
@@ -162,6 +162,10 @@ the four-column `G` in East-North-Up coordinates:
   - [REF-MISRA-ENGE-2006](../references.md#ref-misra-enge-2006): Pratap Misra and Per Enge. *Global Positioning System: Signals, Measurements, and Performance*. 2nd edition. Ganga-Jamuna Press, 2006. Chapter 4 (coordinate frames and satellite orbits), Chapter 5 (pseudorange measurement model and error sources), and Chapter 6 (position, velocity, and time estimation from pseudoranges: the linearized fix with the receiver clock bias as a fourth unknown, its weighted least-squares solution, and the dilution of precision).
   - [REF-TEUNISSEN-MONTENBRUCK-2017](../references.md#ref-teunissen-montenbruck-2017): Peter J. G. Teunissen and Oliver Montenbruck (editors). *Springer Handbook of Global Navigation Satellite Systems*. Springer, 2017. Chapter 21 (the linearized positioning model and single point positioning) and Chapter 22 (least-squares estimation and Kalman filtering, by S. Verhagen and P. J. G. Teunissen). DOI: [10.1007/978-3-319-42928-1](https://doi.org/10.1007/978-3-319-42928-1).
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
+- Builds on:
+  - [EQ-OPT-LM-002](numerics.optimize.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance) Gauss-Newton asymptotic covariance (register Meaning)
+- Used by:
+  - [EQ-LAB-GPS-003](laboratories-and-tests.md#eq-lab-gps-003--residual-fault-detection-test-of-a-redundant-pseudorange-fix) Residual fault-detection test of a redundant pseudorange fix (register Meaning)
 - Registry: [EQ-LAB-GPS-002](../equation-registry.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix)
 
 ### EQ-LAB-GPS-003 — Residual fault-detection test of a redundant pseudorange fix
@@ -187,7 +191,9 @@ detectable bias solves `P_D(lambda) = P` for `b`.
   `examples.gps_positioning_lab.fault_noncentrality`,
   `examples.gps_positioning_lab.minimal_detectable_bias`.
 - Source: [REF-BROWN-1992].
-  - [REF-BROWN-1992](../references.md#ref-brown-1992): R. Grover Brown. "A Baseline GPS RAIM Scheme and a Note on the Equivalence of Three RAIM Methods." *Navigation, Journal of the Institute of Navigation* 39(3), 301-316, 1992. Fault detection from the least-squares residuals of a redundant pseudorange solution; the range-comparison, residual, and parity methods give identical decisions at equal alarm rates.
+  - [REF-BROWN-1992](../references.md#ref-brown-1992): R. Grover Brown. "A Baseline GPS RAIM Scheme and a Note on the Equivalence of Three RAIM Methods." *Navigation, Journal of the Institute of Navigation* 39(3), 301-316, 1992. Fault detection from the least-squares residuals of a redundant pseudorange solution; the range-comparison, residual, and parity methods give identical decisions at equal alarm rates. DOI: [10.1002/j.2161-4296.1992.tb02278.x](https://doi.org/10.1002/j.2161-4296.1992.tb02278.x).
+- Builds on:
+  - [EQ-LAB-GPS-002](laboratories-and-tests.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix) First-order covariance and dilution of precision of a pseudorange fix (register Meaning)
 - Registry: [EQ-LAB-GPS-003](../equation-registry.md#eq-lab-gps-003--residual-fault-detection-test-of-a-redundant-pseudorange-fix)
 
 ## `examples/imu_attitude_measurement_lab.py`
@@ -200,6 +206,8 @@ detectable bias solves `P_D(lambda) = P` for `b`.
 - Meaning: for `sigma_v = 1e-4 rad/sqrt(s)`, `sigma_u = 8e-6 rad/s/sqrt(s)` and 600 s, the angle standard deviation is 0.0680 rad against 0.00247 rad claimed by white noise only (a factor 27.6); 300 simulated runs give 0.0711 rad with standard error 0.0029.
 - Code: `examples.imu_attitude_measurement_lab.drift_variance`, `examples.imu_attitude_measurement_lab.drift_check`.
 - Source: variance of a sum of a random walk and white noise, derived here; the weights `(N - j + 1)` of the increments are those of the Allan model [EQ-AERO-ATT-005]; checked against an explicit sum and by simulation.
+- Builds on:
+  - [EQ-AERO-ATT-005](engineering.aerospace.md#eq-aero-att-005--allan-variance-of-the-sampled-gyro-model) Allan variance of the sampled gyro model (register Source)
 - Registry: [EQ-MEAS-LAB-103](../equation-registry.md#eq-meas-lab-103--angle-drift-of-a-gyro-with-white-rate-noise-and-a-rate-random-walk)
 
 ### EQ-MEAS-LAB-104 — Angle random walk equivalent of white rate noise plus quantization
@@ -210,6 +218,9 @@ detectable bias solves `P_D(lambda) = P` for `b`.
 - Meaning: for `sigma_v = 1e-4`, `dt = 0.1 s` and `Delta = 1.5e-4 rad/s`, `sigma_v,eff = 1.0094e-4` (0.94 % above `sigma_v`); the Allan fit of the simulated quantized record gives 1.008e-4 with standard error 4.6e-7.
 - Code: `examples.imu_attitude_measurement_lab.effective_arw`.
 - Source: variance of a uniform quantization error [EQ-MEAS-INST-001]; added to the sampled white-rate variance `sigma_v^2 / dt` of [EQ-AERO-ATT-005].
+- Builds on:
+  - [EQ-AERO-ATT-005](engineering.aerospace.md#eq-aero-att-005--allan-variance-of-the-sampled-gyro-model) Allan variance of the sampled gyro model (register Source)
+  - [EQ-MEAS-INST-001](measurement.md#eq-meas-inst-001--code-probabilities-likelihood-and-information-of-a-saturating-quantizer) Code probabilities, likelihood and information of a saturating quantizer (register Source)
 - Registry: [EQ-MEAS-LAB-104](../equation-registry.md#eq-meas-lab-104--angle-random-walk-equivalent-of-white-rate-noise-plus-quantization)
 
 ### EQ-MEAS-LAB-105 — A scale error common to the three axes cancels from tilt
@@ -220,7 +231,10 @@ detectable bias solves `P_D(lambda) = P` for `b`.
 - Meaning: at pitch 30 degrees and roll 20 degrees with `sigma = 0.01 m/s^2` and `u_s = 0.2 %`, `u(p)` is 0.001020 rad with white noise only and with a common scale error (`grad p . a = 2.7e-11`), and 0.001544 rad with independent scale errors.
 - Code: `examples.imu_attitude_measurement_lab.scale_comparison`, `examples.imu_attitude_measurement_lab.scale_graph`, `examples.imu_attitude_measurement_lab.tilt_jacobian`.
 - Source: Euler's identity for functions homogeneous of degree zero; variances from the source graph of [EQ-MEAS-SRC-001] and the first-order propagation of [REF-JCGM-100-2008].
-  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008.
+  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
+- Builds on:
+  - [EQ-MEAS-LAB-001](measurement.md#eq-meas-lab-001--tilt-from-gravity-and-its-first-order-uncertainty) Tilt from gravity and its first-order uncertainty (register Domain)
+  - [EQ-MEAS-SRC-001](uq.md#eq-meas-src-001--observation-covariance-from-scoped-sources) Observation covariance from scoped sources (register Source)
 - Registry: [EQ-MEAS-LAB-105](../equation-registry.md#eq-meas-lab-105--a-scale-error-common-to-the-three-axes-cancels-from-tilt)
 
 ## `examples/input_modeling_lab.py`
@@ -240,7 +254,7 @@ and `b2 = m4 / s^4 - 3 = (g2 + 3)(1 - 1/n)^2 - 3`, with
   `stats.descriptive.excess_kurtosis` return type 1.
 - Code: `examples.input_modeling_lab.describe`.
 - Source: [REF-JOANES-GILL-1998], [REF-R-E1071].
-  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998.
+  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998. DOI: [10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122).
   - [REF-R-E1071](../references.md#ref-r-e1071): David Meyer, Evgenia Dimitriadou, Kurt Hornik, Andreas Weingessel, and Friedrich Leisch. *e1071: Misc Functions of the Department of Statistics, Probability Theory Group (Formerly: E1071), TU Wien*. R package version 1.7-17, 2025. The `type` argument of `skewness` and `kurtosis` (types 1 to 3 after Joanes and Gill; type 3 is the default), read from the package help pages of version 1.7-17. DOI: [10.32614/CRAN.package.e1071](https://doi.org/10.32614/CRAN.package.e1071).
 - Registry: [EQ-LAB-INPUT-002](../equation-registry.md#eq-lab-input-002--skewness-and-kurtosis-conventions-of-rs-e1071)
 
@@ -275,6 +289,8 @@ For `M = max(X_1, ..., X_m)` with independent `X_j ~ F`:
 - Code: `examples.input_modeling_lab.integrated_squared_error`.
 - Source: [REF-BOWMAN-1984].
   - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
+- Builds on:
+  - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (register Meaning)
 - Registry: [EQ-LAB-INPUT-003](../equation-registry.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate)
 
 ## `examples/parachute_vvuq_lab.py`
@@ -324,7 +340,7 @@ the branch-point series `-1 + p - p^2/3 + 11 p^3/72`,
   that grows with the wind. The exponent is a teaching choice.
 - Code: `examples.parachute_vvuq_lab.power_law_wind`.
 - Source: [REF-PETERSON-HENNESSEY-1978].
-  - [REF-PETERSON-HENNESSEY-1978](../references.md#ref-peterson-hennessey-1978): E. W. Peterson and J. P. Hennessey Jr. "On the Use of Power Laws for Estimates of Wind Power Potential." *Journal of Applied Meteorology* 17, 390-394, 1978. Cited for the power-law wind profile `u(z) = u_r (z / z_r)^alpha` used to extrapolate a reference-height wind.
+  - [REF-PETERSON-HENNESSEY-1978](../references.md#ref-peterson-hennessey-1978): E. W. Peterson and J. P. Hennessey Jr. "On the Use of Power Laws for Estimates of Wind Power Potential." *Journal of Applied Meteorology* 17, 390-394, 1978. Cited for the power-law wind profile `u(z) = u_r (z / z_r)^alpha` used to extrapolate a reference-height wind. DOI: [10.1175/1520-0450(1978)017<0390:otuopl>2.0.co;2](https://doi.org/10.1175/1520-0450(1978)017%3C0390:otuopl%3E2.0.co;2).
 - Registry: [EQ-LAB-PARA-003](../equation-registry.md#eq-lab-para-003--power-law-wind-profile-of-the-synthetic-truth)
 
 ### EQ-LAB-PARA-004 — Euler stability limit of the drag transient
@@ -354,7 +370,9 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Code: `examples.parachute_vvuq_lab.step_bound`.
 - Source: [REF-ROACHE-1998, Chapters 4-5]; [REF-ROY-OBERKAMPF-2011].
   - [REF-ROACHE-1998](../references.md#ref-roache-1998): Patrick J. Roache. *Verification and Validation in Computational Science and Engineering*. Hermosa Publishers, 1998. ISBN 978-0-913478-08-0.
-  - [REF-ROY-OBERKAMPF-2011](../references.md#ref-roy-oberkampf-2011): Christopher J. Roy and William L. Oberkampf. "A Comprehensive Framework for Verification, Validation, and Uncertainty Quantification in Scientific Computing." *Computer Methods in Applied Mechanics and Engineering* 200(25-28), 2131-2144, 2011.
+  - [REF-ROY-OBERKAMPF-2011](../references.md#ref-roy-oberkampf-2011): Christopher J. Roy and William L. Oberkampf. "A Comprehensive Framework for Verification, Validation, and Uncertainty Quantification in Scientific Computing." *Computer Methods in Applied Mechanics and Engineering* 200(25-28), 2131-2144, 2011. DOI: [10.1016/j.cma.2011.03.016](https://doi.org/10.1016/j.cma.2011.03.016).
+- Builds on:
+  - [EQ-VV-UNUM-001](uq.md#eq-vv-unum-001--numerical-uncertainty-statement-and-standard-uncertainty) Numerical-uncertainty statement and standard uncertainty (register formula)
 - Registry: [EQ-LAB-PARA-005](../equation-registry.md#eq-lab-para-005--verified-error-bound-of-a-production-step)
 
 ### EQ-LAB-PARA-006 — Terminal speed under quadratic drag
@@ -380,9 +398,11 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: the three sources add in covariance. The common term is the same for every pixel pair, the structured term decays with distance, the noise term is diagonal. For one channel in one row it is the pixel covariance of [EQ-MEAS-LAB-004] (difference 0); for the lab grid (4 x 5, `u = (0.25, 0.22)`, `s = (0.20, 0.20)`, `L = 2`, `n = (0.30, 0.35)`, `rho_c = 0.8`, `rho_s = 0.5`) it is positive definite.
 - Code: `examples.remote_sensing_measurement_lab.grid_covariance`, `examples.remote_sensing_measurement_lab.draw_errors`.
 - Source: variance and covariance of a sum of independent error terms [REF-JCGM-100-2008]; the separation into independent, structured and common errors follows [REF-FIDUCEO-FCDR] (catalogue snippet only) and [REF-MITTAZ-2019] (abstract only); synthetic values, derived here.
-  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008.
+  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
   - [REF-FIDUCEO-FCDR](../references.md#ref-fiduceo-fcdr): FIDUCEO project. *Fidelity and uncertainty in climate data records from Earth observations: FCDR uncertainty theoretical basis*. University of Reading. <https://research.reading.ac.uk/fiduceo/fcdrs/>. Cited for the separation of independent, structured and common errors in satellite radiances; only a catalogue snippet was seen, and no FIDUCEO data are used (the pixel baseline is synthetic).
   - [REF-MITTAZ-2019](../references.md#ref-mittaz-2019): J. Mittaz, C. J. Merchant and E. R. Woolliams. "Applying principles of metrology to historical Earth observations from satellites." *Metrologia* 56(3), 032002, 2019. DOI: [10.1088/1681-7575/ab1705](https://doi.org/10.1088/1681-7575/ab1705). Cited for the principle that errors common to many pixels do not average away; only the abstract was consulted. Metadata matched against Crossref.
+- Builds on:
+  - [EQ-MEAS-LAB-004](measurement.md#eq-meas-lab-004--uncertainty-of-an-area-mean-with-common-and-structured-errors) Uncertainty of an area mean with common and structured errors (register Meaning)
 - Registry: [EQ-MEAS-LAB-111](../equation-registry.md#eq-meas-lab-111--covariance-of-a-two-channel-radiance-grid)
 
 ### EQ-MEAS-LAB-112 — Brightness temperature and the split-window quantity
@@ -403,8 +423,10 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: the vector GUM of [EQ-MEAS-GUM-003] with the full covariance gives the correct uncertainty; dropping the off-diagonal entries gives the independent-pixel value, which is too small whenever the common and structured errors share a sign in the sensitivities. For the lab grid `u = 0.376 K`, independent `0.209 K`, `n_eff = 6.2` of 20 pixels; the independent 95 % interval covers 0.73 of the simulated realizations and the covariance interval 0.96. The source variances (calibration 0.289 K, structured 0.190 K, noise 0.148 K) add to the total.
 - Code: `examples.remote_sensing_measurement_lab.analyse_case`, `examples.remote_sensing_measurement_lab.area_mean_budget`, `examples.remote_sensing_measurement_lab.CaseResult`.
 - Source: first-order propagation of a vector measurand [REF-JCGM-100-2008]; the Monte Carlo check follows [REF-JCGM-101-2008]; the effective number of pixels is defined here.
-  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008.
+  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
   - [REF-JCGM-101-2008](../references.md#ref-jcgm-101-2008): JCGM 101:2008. *Evaluation of measurement data — Supplement 1 to the "Guide to the expression of uncertainty in measurement" — Propagation of distributions using a Monte Carlo method*. Joint Committee for Guides in Metrology, 2008. Opened and read from the BIPM PDF for the uncertainty-budget module: Sections 5.3 (coverage intervals), 5.8-5.9, 6.4.2-6.4.8 (assigned distributions), 7.2-7.7 and 7.9.2-7.9.4 (Monte Carlo trials, estimates, coverage intervals, numerical tolerance), 8.1-8.2 (validation of the GUM uncertainty framework) and 9.2 (additive model). Equation numbers cited in the code (16, 17, 18, 19, 20) are those of that text.
+- Builds on:
+  - [EQ-MEAS-GUM-003](uq.md#eq-meas-gum-003--law-of-propagation-for-a-vector-model) Law of propagation for a vector model (register Meaning)
 - Registry: [EQ-MEAS-LAB-113](../equation-registry.md#eq-meas-lab-113--area-mean-with-the-covariance-kept-and-the-independent-pixel-value)
 
 ### EQ-MEAS-LAB-114 — Mean over valid pixels and the shift from dropping saturated pixels
@@ -425,7 +447,9 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: filled and resampled pixels are linear combinations of native pixels, so they are dependent and their common error is unchanged (`P 1 = 1`). For two samples with standard deviations 0.4 and 0.3, correlation 0.5, shared term 0.2 and weight 0.25 the variance is 0.158125, of which 0.04 is shared, against 0.095625 without correlation and shared term (fixture FX-09-INTERP-COV). For the lab grid the half-pixel resampled mean has `u = 0.389 K`, independent-pixel value 0.199 K.
 - Code: `examples.remote_sensing_measurement_lab.interpolation_operator`, `examples.remote_sensing_measurement_lab.apply_operator`, `examples.remote_sensing_measurement_lab.operator_covariance`, `examples.remote_sensing_measurement_lab.interpolation_check`.
 - Source: covariance of a linear map [REF-JCGM-100-2008]; the interpolation covariance is [EQ-MEAS-QC-001], whose function supplies the weights; derived here.
-  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008.
+  - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
+- Builds on:
+  - [EQ-MEAS-QC-001](measurement.md#eq-meas-qc-001--covariance-of-linearly-interpolated-values) Covariance of linearly interpolated values (register Source)
 - Registry: [EQ-MEAS-LAB-115](../equation-registry.md#eq-meas-lab-115--processing-operator-and-the-covariance-of-filled-and-resampled-pixels)
 
 ## `examples/structural_modal_measurement_lab.py`
@@ -438,6 +462,11 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: for the laboratory chain (stiffness scalings 0.93 and 1.07, accelerometer mass 0.04 kg on each mass, damping 0.012 and 0.010) the driving-point peak at mass 2 is 28.0 and 14.5 1/kg for the two modes, and 12.0 and 33.6 at mass 1, so mass 2 is the better excitation point (the weaker mode decides). The modal fit of the simulated records returns a chi-square per degree of freedom of 0.99 on average (0.91 to 1.08).
 - Code: `examples.structural_modal_measurement_lab.accelerance`, `examples.structural_modal_measurement_lab.peak_accelerance`, `examples.structural_modal_measurement_lab.fit_modes`.
 - Source: standard modal superposition of a damped linear structure, derived here for the chain; the high-frequency limit and the resonance value are tested; the generalized eigenproblem is [EQ-INV-MODAL-001].
+- Builds on:
+  - [EQ-INV-MODAL-001](inverse.md#eq-inv-modal-001--parameterized-stiffness-and-generalized-eigenproblem) Parameterized stiffness and generalized eigenproblem (register Source)
+- Used by:
+  - [EQ-MEAS-LAB-109](laboratories-and-tests.md#eq-meas-lab-109--a-force-gain-error-scales-the-mass-normalized-shapes) A force-gain error scales the mass-normalized shapes (register Source)
+  - [EQ-MEAS-LAB-123](measurement.md#eq-meas-lab-123--rayleigh-damping-its-modal-ratios-and-the-coefficients-from-two-modes) Rayleigh damping, its modal ratios and the coefficients from two modes (register Source)
 - Registry: [EQ-MEAS-LAB-106](../equation-registry.md#eq-meas-lab-106--modal-sum-of-the-accelerance-and-its-value-at-resonance)
 
 ### EQ-MEAS-LAB-107 — Random error of the H1 frequency-response estimate
@@ -448,6 +477,9 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: for `sigma = 0.5 m/s^2` at 40 Hz the noise density is 0.0125 (m/s^2)^2/Hz, and four segments give the weights of the modal fit; 15 fits with these weights have chi-square per degree of freedom 0.99, and a direct regression simulation reproduces the variance within its Monte Carlo error.
 - Code: `examples.structural_modal_measurement_lab.frf_component_sd`, `examples.structural_modal_measurement_lab.noise_density`, `examples.structural_modal_measurement_lab.fit_modes`.
 - Source: linear regression of the output spectrum on the force spectrum, derived here; the noise density is [EQ-MEAS-SIG-003] and the cross spectrum [EQ-MEAS-SIG-010]; the (1 - gamma^2) form is the commonly quoted equivalent and was not checked against a source text in this work.
+- Builds on:
+  - [EQ-MEAS-SIG-003](measurement.md#eq-meas-sig-003--one-sided-power-spectral-density-by-averaged-periodograms) One-sided power spectral density by averaged periodograms (register Source)
+  - [EQ-MEAS-SIG-010](measurement.md#eq-meas-sig-010--cross-power-spectral-density-and-magnitude-squared-coherence) Cross power spectral density and magnitude-squared coherence (register Source)
 - Registry: [EQ-MEAS-LAB-107](../equation-registry.md#eq-meas-lab-107--random-error-of-the-h1-frequency-response-estimate)
 
 ### EQ-MEAS-LAB-108 — Mass loading of a point mass and the stiffness bias of a model that ignores it
@@ -458,6 +490,10 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: two accelerometers of 0.04 kg on 1.0 kg masses lower the eigenvalues by about 4 % and bias the updated stiffness scalings by -0.0372 and -0.0428 to first order; the update of the simulated records without the sensor mass gives -0.0358 and -0.0413 (over 20 posterior standard deviations from the truth), and a 0.5 kg added mass in the held-out condition exposes it at 3.6 predictive standard deviations.
 - Code: `examples.structural_modal_measurement_lab.mass_loading_shift`, `examples.structural_modal_measurement_lab.ignored_mass_bias`.
 - Source: Rayleigh-quotient perturbation of the generalized eigenproblem, derived here from [EQ-INV-MODAL-002]; the one-degree-of-freedom exact case `lambda = k / (m + dm)` and the loaded two-mass eigenvalues are tested.
+- Builds on:
+  - [EQ-INV-MODAL-002](inverse.md#eq-inv-modal-002--eigenvalue-sensitivities) Eigenvalue sensitivities (register Source)
+- Used by:
+  - [EQ-MEAS-LAB-121](measurement.md#eq-meas-lab-121--gradient-of-the-eigenvalues-and-first-order-covariance-of-the-frequencies) Gradient of the eigenvalues and first-order covariance of the frequencies (register Source)
 - Registry: [EQ-MEAS-LAB-108](../equation-registry.md#eq-meas-lab-108--mass-loading-of-a-point-mass-and-the-stiffness-bias-of-a-model-that-ignores-it)
 
 ### EQ-MEAS-LAB-109 — A force-gain error scales the mass-normalized shapes
@@ -468,6 +504,8 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: a force transducer reading 1.5 % high lowers the identified shape norm by the factor 0.9926; the fitted norms are 0.9740 and 0.9732 against 0.9733 expected from a true norm of 0.9806, while the frequencies and the shape angle that the updating uses are unaffected.
 - Code: `examples.structural_modal_measurement_lab.force_gain_scale`.
 - Source: scaling of the modal residues in [EQ-MEAS-LAB-106], derived here.
+- Builds on:
+  - [EQ-MEAS-LAB-106](laboratories-and-tests.md#eq-meas-lab-106--modal-sum-of-the-accelerance-and-its-value-at-resonance) Modal sum of the accelerance and its value at resonance (register Source)
 - Registry: [EQ-MEAS-LAB-109](../equation-registry.md#eq-meas-lab-109--a-force-gain-error-scales-the-mass-normalized-shapes)
 
 ### EQ-MEAS-LAB-110 — Mirror symmetry of a symmetric chain
@@ -478,6 +516,8 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: for scalings 0.85 and 1.20 the two frequencies are equal to the rounding error (relative 1e-12), so frequencies alone give two solutions of equal posterior weight (0.500); a shape measured at both masses separates them (the log posterior at the mirror image is lower by more than 7e4 for a shape error of 6e-4 rad).
 - Code: `examples.structural_modal_measurement_lab.mirror_pair`, `examples.structural_modal_measurement_lab.mirror_study`.
 - Source: permutation symmetry of the stiffness and mass matrices, derived here; the posterior weights follow the Laplace evidence of [EQ-INV-MODAL-007]; the ambiguity with frequency-only data is the one noted in the module documentation of `inverse.identification.modal`.
+- Builds on:
+  - [EQ-INV-MODAL-007](inverse.md#eq-inv-modal-007--map-and-laplace-evidence) MAP and Laplace evidence (register Source)
 - Registry: [EQ-MEAS-LAB-110](../equation-registry.md#eq-meas-lab-110--mirror-symmetry-of-a-symmetric-chain)
 
 ## `examples/thermal_correlation_measurement_lab.py`
@@ -491,6 +531,10 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Code: `examples.thermal_correlation_measurement_lab.modal_response`, `examples.thermal_correlation_measurement_lab.unit_response`, `examples.thermal_correlation_measurement_lab.predict`.
 - Source: solution of a linear second-order system and a linear first-order filter, derived here; consistent with [EQ-MEAS-SIG-004] and [EQ-MEAS-LAB-003]; the single-node limit and the energy identity are tested; the network idealization follows [REF-BERGMAN-2011].
   - [REF-BERGMAN-2011](../references.md#ref-bergman-2011): Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P. DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation, the series thermal-resistance wall model and the turbulent recovery factor `Pr^(1/3)` in `uncertis.engineering.aerospace.nozzle_cooling`. Title, edition, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27, which names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited. The correlation originates with F. W. Dittus and L. M. K. Boelter (1930), reprinted as "Heat transfer in automobile radiators of the tubular type", *International Communications in Heat and Mass Transfer* 12(1), 3-22, 1985 (metadata checked against Crossref, 2026-11-27; DOI 10.1016/0735-1933(85)90003-x).
+- Builds on:
+  - [EQ-INV-THERM-003](inverse.md#eq-inv-therm-003--backward-euler-transient-and-discrete-sensitivity) Backward Euler transient and discrete sensitivity (register Meaning)
+  - [EQ-MEAS-LAB-003](measurement.md#eq-meas-lab-003--sensor-lag-after-a-heater-step) Sensor lag after a heater step (register Meaning, Source)
+  - [EQ-MEAS-SIG-004](measurement.md#eq-meas-sig-004--exact-zero-order-hold-first-order-sensor) Exact zero-order-hold first-order sensor (register Source)
 - Registry: [EQ-MEAS-LAB-101](../equation-registry.md#eq-meas-lab-101--two-node-network-step-response-read-by-a-first-order-sensor)
 
 ### EQ-MEAS-LAB-102 — First-order bias of a conductance fit that omits the sensor lag
@@ -501,6 +545,8 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Meaning: for the laboratory network (`tau_s = 20 s`, two thermocouples, 16 irregular readings each) the formula gives `delta G_bp = -0.2448 W/K` and `delta G_ps = -0.0050 W/K`; the simulated mean of 150 sessions is 1.7810 W/K for `G_bp` (bias -0.219 W/K), so the first-order value is right in sign and within about 12 % in size. The fit that ignores the lag has a Birge ratio of 2.86 on the demonstration session, against 0.83 with the sensor model.
 - Code: `examples.thermal_correlation_measurement_lab.lag_bias_first_order`, `examples.thermal_correlation_measurement_lab.fit_conductances`.
 - Source: linearization of the normal equations of [EQ-MEAS-FUS-007] at the true parameters, derived here; a standard result for least squares under model misspecification; checked by Monte Carlo.
+- Builds on:
+  - [EQ-MEAS-FUS-007](measurement.md#eq-meas-fus-007--generalized-least-squares-blue-with-the-chi-square-and-birge-statistics) Generalized least squares (BLUE) with the chi-square and Birge statistics (register Source)
 - Registry: [EQ-MEAS-LAB-102](../equation-registry.md#eq-meas-lab-102--first-order-bias-of-a-conductance-fit-that-omits-the-sensor-lag)
 
 ## `tests/test_stochastic_processes.py`
@@ -519,6 +565,8 @@ Walk on `{0..N}` with up-probability `p`, `q = 1 - p`, `r = q / p`:
 - Source: [REF-ROSS-2019, Chapter 3] and [REF-NORRIS-1997, Section 1.3].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+- Builds on:
+  - [EQ-PROC-MC-005](stats.processes.md#eq-proc-mc-005--fundamental-matrix-of-an-absorbing-chain) Fundamental matrix of an absorbing chain (register Meaning)
 - Registry: [EQ-PROC-MC-007](../equation-registry.md#eq-proc-mc-007--gamblers-ruin-validation-reference)
 
 ## `tests/test_timeseries.py`

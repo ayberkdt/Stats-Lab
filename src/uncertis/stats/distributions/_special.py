@@ -1059,7 +1059,13 @@ def _use_temme(a: float, x: float) -> bool:
 @_equation("EQ-NUM-GAMMA-004")
 @_source("REF-DEKKER-1971", where=None, relation="background")
 @_source("REF-NIST-DLMF-GAMMA", where="Section 8.12", relation="background")
-@_source("REF-TEMME-1979", where=None, relation="background")
+@_source(
+    "REF-TEMME-1979",
+    where="Eq. (1.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def _gamma_temme(a: float, x: float) -> tuple[float, float]:
     """Evaluate ``(P(a, x), Q(a, x))`` by Temme's uniform asymptotic expansion.
 
@@ -1084,7 +1090,7 @@ def _gamma_temme(a: float, x: float) -> tuple[float, float]:
         [EQ-NUM-GAMMA-004], [EQ-NUM-DD-003].
 
     References:
-        [REF-TEMME-1979], [REF-NIST-DLMF-GAMMA, Section 8.12],
+        [REF-TEMME-1979, Eq. (1.5)], [REF-NIST-DLMF-GAMMA, Section 8.12],
         [REF-DEKKER-1971].
 
     """

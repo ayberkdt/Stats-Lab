@@ -715,7 +715,13 @@ class HuberTVResult:
 @_equation("EQ-INV-SPX-005")
 @_equation("EQ-INV-SPX-006")
 @_equation("EQ-INV-SPX-015")
-@_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_source(
+    "REF-CHAMBOLLE-POCK-2011",
+    where="Section 6.2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (hal.science).",
+)
 @_source("REF-HUBER-1964", where=None, relation="background")
 def huber_total_variation_least_squares(
     operator: LinearOperator,
@@ -786,7 +792,7 @@ def huber_total_variation_least_squares(
 
     References:
         [EQ-INV-SPX-004], [EQ-INV-SPX-005], [EQ-INV-SPX-006],
-        [EQ-INV-SPX-015], [REF-HUBER-1964], [REF-CHAMBOLLE-POCK-2011].
+        [EQ-INV-SPX-015], [REF-HUBER-1964], [REF-CHAMBOLLE-POCK-2011, Section 6.2.3].
 
     """
     raw = require_operator(operator, name="operator")
@@ -1647,7 +1653,13 @@ def _penalty_parameters(
 
 
 @_equation("EQ-INV-SPX-009")
-@_source("REF-ZHANG-2010", where=None, relation="background")
+@_source(
+    "REF-ZHANG-2010",
+    where="arXiv:1002.4734, Section 2, Eq. (2.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> float:
     """Return ``sum_i p(x_i)`` for the minimax concave penalty.
 
@@ -1667,7 +1679,7 @@ def mcp_penalty(values: Sequence[float], lam: float, gamma: float = 3.0) -> floa
         ValueError: If ``lam < 0``, ``gamma <= 1`` or values are not finite.
 
     References:
-        [EQ-INV-SPX-009], [REF-ZHANG-2010].
+        [EQ-INV-SPX-009], [REF-ZHANG-2010, arXiv:1002.4734, Section 2, Eq. (2.1)].
 
     """
     level, g = _penalty_parameters(lam, gamma, 1.0, "gamma")
@@ -1919,7 +1931,13 @@ class NonconvexResult:
 @_equation("EQ-INV-SPX-015")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
 @_source("REF-FAN-LI-2001", where=None, relation="background")
-@_source("REF-ZHANG-2010", where=None, relation="background")
+@_source(
+    "REF-ZHANG-2010",
+    where="arXiv:1002.4734, Section 2, Eq. (2.6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def nonconvex_sparse_least_squares(
     operator: LinearOperator,
     data: Sequence[float],
@@ -1969,8 +1987,8 @@ def nonconvex_sparse_least_squares(
             or ``data`` or ``initial`` is not finite.
 
     References:
-        [EQ-INV-SPX-009], [EQ-INV-SPX-010], [EQ-INV-SPX-011],
-        [EQ-INV-SPX-015], [REF-ZHANG-2010], [REF-FAN-LI-2001],
+        [EQ-INV-SPX-009], [EQ-INV-SPX-010], [EQ-INV-SPX-011], [EQ-INV-SPX-015],
+        [REF-ZHANG-2010, arXiv:1002.4734, Section 2, Eq. (2.6)], [REF-FAN-LI-2001],
         [REF-BECK-TEBOULLE-2009].
 
     """

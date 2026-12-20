@@ -75,12 +75,19 @@ class CVPlusRegressor:
         return len(self.residuals)
 
     @property
-    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2021",
+        where="arXiv:1905.02928, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def folds(self) -> int:
         """Return the number ``K`` of folds (model fits).
 
         References:
-            [REF-BARBER-ETAL-2021]. No equation is evaluated.
+            [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (11)]. No equation is
+            evaluated.
 
         """
         return len(self.fold_predictors)
@@ -97,7 +104,13 @@ class CVPlusRegressor:
         return len(self.fold_predictors)
 
     @_equation("EQ-CONF-012")
-    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2021",
+        where="arXiv:1905.02928, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the CV+ interval at one input.
 
@@ -112,7 +125,7 @@ class CVPlusRegressor:
             [EQ-CONF-012].
 
         References:
-            [REF-BARBER-ETAL-2021].
+            [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (11)].
 
         """
         point = as_vector(x, name="x")
@@ -137,7 +150,13 @@ class CVPlusRegressor:
         return PredictionInterval(lower, upper, center)
 
     @_equation("EQ-CONF-012")
-    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2021",
+        where="arXiv:1905.02928, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -153,14 +172,20 @@ class CVPlusRegressor:
             [EQ-CONF-012].
 
         References:
-            [REF-BARBER-ETAL-2021].
+            [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (11)].
 
         """
         return tuple(self.interval(x) for x in xs)
 
 
 @_equation("EQ-CONF-012")
-@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2021",
+    where="arXiv:1905.02928, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def cv_plus_regression(
     fit: FitFunction,
     x_train: Sequence[Sequence[float]],
@@ -207,7 +232,7 @@ def cv_plus_regression(
         [EQ-CONF-012].
 
     References:
-        [REF-BARBER-ETAL-2021].
+        [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (11)].
 
     """
     if not callable(fit):

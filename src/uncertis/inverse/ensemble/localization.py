@@ -688,7 +688,13 @@ def _weighted_covariance(
         "attribution."
     ),
 )
-@_source("REF-REICH-2013", where=None, relation="background")
+@_source(
+    "REF-REICH-2013",
+    where="arXiv:1210.0375, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def ensemble_transform_particle_filter(
     ensemble: Sequence[Sequence[float]],
     predictions: Sequence[Sequence[float]],
@@ -735,7 +741,7 @@ def ensemble_transform_particle_filter(
         [EQ-INV-ENX-005], [EQ-INV-ENX-006], [EQ-INV-ENX-007].
 
     References:
-        [REF-REICH-2013], [REF-PEYRE-CUTURI-2019].
+        [REF-REICH-2013, arXiv:1210.0375, Eq. (5)], [REF-PEYRE-CUTURI-2019].
 
     """
     members, preds, observed = _validate_update_inputs(

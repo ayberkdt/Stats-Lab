@@ -138,7 +138,13 @@ class GeneralizedParetoFit:
 
 
 @_equation("EQ-INF-PSIS-002")
-@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="arXiv:1507.02646, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def fit_generalized_pareto(
     exceedances: Sequence[float], *, regularize: bool = True
 ) -> GeneralizedParetoFit:
@@ -175,7 +181,7 @@ def fit_generalized_pareto(
         [EQ-INF-PSIS-002].
 
     References:
-        [REF-VEHTARI-ETAL-2024].
+        [REF-VEHTARI-ETAL-2024, arXiv:1507.02646, Algorithm 1].
 
     """
     if not isinstance(regularize, bool):
@@ -266,7 +272,13 @@ def psis_tail_size(sample_size: int) -> int:
 
 
 @_equation("EQ-INF-PSIS-003")
-@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="arXiv:1507.02646, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def pareto_k_threshold(sample_size: int) -> float:
     """Return the reliability threshold ``min(1 - 1 / log10(S), 0.7)``.
 
@@ -290,7 +302,7 @@ def pareto_k_threshold(sample_size: int) -> float:
         [EQ-INF-PSIS-003].
 
     References:
-        [REF-VEHTARI-ETAL-2024].
+        [REF-VEHTARI-ETAL-2024, arXiv:1507.02646, Algorithm 1].
 
     """
     size = require_non_negative_integer(sample_size, name="sample_size")
@@ -380,18 +392,30 @@ class PSISResult:
 
     @property
     @_equation("EQ-INF-PSIS-003")
-    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2024",
+        where="arXiv:1507.02646, Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def reliable(self) -> bool:
         """Return whether ``k-hat`` is below the sample-size threshold.
 
         References:
-            [EQ-INF-PSIS-003], [REF-VEHTARI-ETAL-2024].
+            [EQ-INF-PSIS-003], [REF-VEHTARI-ETAL-2024, arXiv:1507.02646, Section 3.1].
 
         """
         return self.pareto_k < self.threshold
 
     @_equation("EQ-INF-PSIS-003")
-    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2024",
+        where="arXiv:1507.02646, Eq. (2)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def expectation(self, values: Sequence[float]) -> ImportanceEstimate:
         """Return the self-normalized estimate ``sum_s w~_s h_s``.
 
@@ -410,7 +434,7 @@ class PSISResult:
             [EQ-INF-PSIS-003].
 
         References:
-            [REF-VEHTARI-ETAL-2024].
+            [REF-VEHTARI-ETAL-2024, arXiv:1507.02646, Eq. (2)].
 
         """
         checked = tuple(require_finite_real(v, name="value") for v in values)
@@ -576,12 +600,18 @@ class PSISLOOResult:
 
     @property
     @_equation("EQ-INF-PSIS-003")
-    @_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2024",
+        where="arXiv:1507.02646, Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def reliable(self) -> bool:
         """Return whether no observation was flagged.
 
         References:
-            [EQ-INF-PSIS-003], [REF-VEHTARI-ETAL-2024].
+            [EQ-INF-PSIS-003], [REF-VEHTARI-ETAL-2024, arXiv:1507.02646, Section 3.1].
 
         """
         return not self.flagged
@@ -599,12 +629,18 @@ class PSISLOOResult:
 
 
 @_equation("EQ-INF-PSIS-004")
-@_source("REF-VEHTARI-GELMAN-GABRY-2017", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-GELMAN-GABRY-2017",
+    where="arXiv:1507.04544, Eq. (23)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _total_standard_error(values: Sequence[float]) -> float:
     """Return ``sqrt(n Var_i(v_i))`` with the ``n - 1`` variance divisor.
 
     References:
-        [EQ-INF-PSIS-004], [REF-VEHTARI-GELMAN-GABRY-2017].
+        [EQ-INF-PSIS-004], [REF-VEHTARI-GELMAN-GABRY-2017, arXiv:1507.04544, Eq. (23)].
 
     """
     count = len(values)
@@ -616,8 +652,20 @@ def _total_standard_error(values: Sequence[float]) -> float:
 
 
 @_equation("EQ-INF-PSIS-004")
-@_source("REF-VEHTARI-ETAL-2024", where=None, relation="background")
-@_source("REF-VEHTARI-GELMAN-GABRY-2017", where=None, relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="arXiv:1507.02646, Section 5.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-VEHTARI-GELMAN-GABRY-2017",
+    where="arXiv:1507.04544, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def psis_loo(log_likelihood: Sequence[Sequence[float]]) -> PSISLOOResult:
     """Estimate leave-one-out predictive accuracy from posterior draws by PSIS.
 
@@ -648,7 +696,8 @@ def psis_loo(log_likelihood: Sequence[Sequence[float]]) -> PSISLOOResult:
         [EQ-INF-PSIS-004].
 
     References:
-        [REF-VEHTARI-GELMAN-GABRY-2017], [REF-VEHTARI-ETAL-2024].
+        [REF-VEHTARI-GELMAN-GABRY-2017, arXiv:1507.04544, Section 3],
+        [REF-VEHTARI-ETAL-2024].
 
     """
     rows = tuple(

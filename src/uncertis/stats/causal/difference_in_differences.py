@@ -94,7 +94,13 @@ class DifferenceInDifferencesResult:
 
 
 @_equation("EQ-CAUSAL-DID-001")
-@_source("REF-ROTH-ET-AL-2023", where=None, relation="background")
+@_source(
+    "REF-ROTH-ET-AL-2023",
+    where="arXiv:2201.01194, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def did_two_by_two(
     outcome_pre: Iterable[object],
     outcome_post: Iterable[object],
@@ -126,7 +132,7 @@ def did_two_by_two(
         [EQ-CAUSAL-DID-001].
 
     References:
-        [REF-ROTH-ET-AL-2023].
+        [REF-ROTH-ET-AL-2023, arXiv:2201.01194, Section 2].
 
     """
     pre = as_vector(outcome_pre, name="outcome_pre")
@@ -534,7 +540,13 @@ def _groups(
 @_equation("EQ-CAUSAL-DID-002")
 @_equation("EQ-CAUSAL-DID-003")
 @_source("REF-CALLAWAY-SANTANNA-2021", where=None, relation="background")
-@_source("REF-ROTH-ET-AL-2023", where=None, relation="background")
+@_source(
+    "REF-ROTH-ET-AL-2023",
+    where="arXiv:2201.01194, Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def group_time_effects(
     outcomes: Iterable[Iterable[object]],
     first_treated: Iterable[object],
@@ -592,7 +604,8 @@ def group_time_effects(
         [EQ-CAUSAL-DID-002], [EQ-CAUSAL-DID-003].
 
     References:
-        [REF-CALLAWAY-SANTANNA-2021], [REF-ROTH-ET-AL-2023].
+        [REF-CALLAWAY-SANTANNA-2021],
+        [REF-ROTH-ET-AL-2023, arXiv:2201.01194, Section 3.1].
 
     """
     if comparison not in ("never", "notyet"):

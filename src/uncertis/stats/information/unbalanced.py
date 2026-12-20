@@ -43,7 +43,13 @@ from uncertis.stats.information.transport import _logsumexp, _weights
 
 
 @_equation("EQ-OT-UB-001")
-@_source("REF-CHIZAT-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-CHIZAT-ETAL-2018",
+    where="arXiv:1607.05816, Section 2.1, Example 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _generalized_kl(p: Sequence[float], q: Sequence[float]) -> float:
     """Return ``sum_i (p_i log(p_i/q_i) - p_i + q_i)`` with ``0 log 0 = 0``.
 
@@ -59,7 +65,7 @@ def _generalized_kl(p: Sequence[float], q: Sequence[float]) -> float:
         [EQ-OT-UB-001].
 
     References:
-        [REF-CHIZAT-ETAL-2018].
+        [REF-CHIZAT-ETAL-2018, arXiv:1607.05816, Section 2.1, Example 2.4].
 
     """
     terms: list[float] = []
@@ -145,7 +151,13 @@ class UnbalancedSinkhornResult:
 @_equation("EQ-OT-UB-001")
 @_equation("EQ-OT-UB-002")
 @_equation("EQ-OT-UB-003")
-@_source("REF-CHIZAT-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-CHIZAT-ETAL-2018",
+    where="arXiv:1607.05816, Section 4.3, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-PEYRE-CUTURI-2019",
     where="Section 10.2, Eqs. (10.8)-(10.9); Section 4.4, arXiv v4",
@@ -236,7 +248,8 @@ def unbalanced_sinkhorn(
         [EQ-OT-UB-001], [EQ-OT-UB-002], [EQ-OT-UB-003].
 
     References:
-        [REF-CHIZAT-ETAL-2018], [REF-PEYRE-CUTURI-2019].
+        [REF-CHIZAT-ETAL-2018, arXiv:1607.05816, Section 4.3, Algorithm 2],
+        [REF-PEYRE-CUTURI-2019].
 
     """
     a = _weights(source_weights, name="source_weights")

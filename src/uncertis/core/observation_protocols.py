@@ -99,22 +99,36 @@ class CovarianceLike(CovarianceOperator, Protocol):
 
     """
 
-    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, NOTE 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def diagonal(self) -> Sequence[float]:
         """Return the variances ``Sigma_ii``.
 
         References:
-            [REF-JCGM-100-2008]. The concrete class supplies the equation.
+            [REF-JCGM-100-2008, Section 5.2.2, NOTE 2]. The concrete class supplies the
+            equation.
 
         """
         ...
 
-    @_source("REF-JCGM-100-2008", where=None, relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2, NOTE 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def to_dense(self) -> Sequence[Sequence[float]]:
         """Return the full symmetric matrix ``Sigma`` as rows.
 
         References:
-            [REF-JCGM-100-2008]. The concrete class supplies the equation.
+            [REF-JCGM-100-2008, Section 5.2.2, NOTE 2]. The concrete class supplies the
+            equation.
 
         """
         ...

@@ -1695,7 +1695,13 @@ class ClaytonCopula(ArchimedeanCopula):
 
 
 @_equation("EQ-MOD-COP-GUMBEL-001")
-@_source("REF-HOFERT-MACHLER-MCNEIL-2012", where=None, relation="background")
+@_source(
+    "REF-HOFERT-MACHLER-MCNEIL-2012",
+    where="arXiv:1108.6032, Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _gumbel_coefficients(alpha: float, order: int) -> tuple[tuple[int, float], ...]:
     """Return ``(m, a_km)`` with ``|psi^(k)(t)| = e^(-t^a) sum_m a_km t^(m a - k)``.
 
@@ -1708,7 +1714,7 @@ def _gumbel_coefficients(alpha: float, order: int) -> tuple[tuple[int, float], .
         [EQ-MOD-COP-GUMBEL-001].
 
     References:
-        [REF-HOFERT-MACHLER-MCNEIL-2012].
+        [REF-HOFERT-MACHLER-MCNEIL-2012, arXiv:1108.6032, Section 3.3].
 
     """
     current: dict[int, float] = {0: 1.0}
@@ -1817,7 +1823,13 @@ class GumbelCopula(ArchimedeanCopula):
         return float((-math.log(u)) ** self.theta)
 
     @_equation("EQ-MOD-COP-GUMBEL-001")
-    @_source("REF-HOFERT-MACHLER-MCNEIL-2012", where=None, relation="background")
+    @_source(
+        "REF-HOFERT-MACHLER-MCNEIL-2012",
+        where="arXiv:1108.6032, Section 3.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _log_abs_psi_derivative(self, order: int, t: float) -> float:
         """Return ``-t^a + log sum_m a_{k,m} t^{m a - k}`` with ``a = 1/theta``.
 
@@ -1825,7 +1837,7 @@ class GumbelCopula(ArchimedeanCopula):
             [EQ-MOD-COP-GUMBEL-001].
 
         References:
-            [REF-HOFERT-MACHLER-MCNEIL-2012].
+            [REF-HOFERT-MACHLER-MCNEIL-2012, arXiv:1108.6032, Section 3.3].
 
         """
         alpha = 1.0 / self.theta
@@ -2354,7 +2366,16 @@ def _frobenius(first: Matrix, second: Matrix) -> float:
 
 
 @_equation("EQ-MOD-COP-NCM-001")
-@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+@_source(
+    "REF-HIGHAM-NCM-2002",
+    where="Theorem 3.2, Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(eprints.maths.manchester.ac.uk)."
+    ),
+)
 def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float]:
     """Project a symmetric matrix onto ``{X : lambda_min(X) >= floor}``.
 
@@ -2365,7 +2386,7 @@ def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float
         [EQ-MOD-COP-NCM-001].
 
     References:
-        [REF-HIGHAM-NCM-2002].
+        [REF-HIGHAM-NCM-2002, Theorem 3.2, Eq. (3.3)].
 
     """
     values, vectors = symmetric_eigen(matrix)
@@ -2382,7 +2403,16 @@ def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float
 
 
 @_equation("EQ-MOD-COP-NCM-001")
-@_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
+@_source(
+    "REF-HIGHAM-NCM-2002",
+    where="Algorithm 3.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(eprints.maths.manchester.ac.uk)."
+    ),
+)
 def nearest_correlation_matrix(
     matrix: Sequence[Sequence[float]],
     *,
@@ -2416,7 +2446,7 @@ def nearest_correlation_matrix(
         [EQ-MOD-COP-NCM-001].
 
     References:
-        [REF-HIGHAM-NCM-2002].
+        [REF-HIGHAM-NCM-2002, Algorithm 3.3].
 
     """
     original = symmetrize(matrix, name="matrix")

@@ -160,8 +160,10 @@ class _LeastAngle:
 
     @_source(
         "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
-        where=None,
+        where="arXiv:math/0406456, Section 2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def __init__(
         self,
@@ -179,7 +181,7 @@ class _LeastAngle:
             max_active: Largest number of active columns.
 
         References:
-            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
+            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 2].
 
         """
         self.columns = columns
@@ -210,13 +212,17 @@ class _LeastAngle:
         self.pending = self._argmax() if initial > 0.0 and max_active > 0 else None
 
     @_source(
-        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+        where="arXiv:math/0406456, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def _argmax(self) -> int | None:
         """Return the available column of largest absolute correlation.
 
         References:
-            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
+            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 2].
 
         """
         best: int | None = None
@@ -330,7 +336,11 @@ class _LeastAngle:
 
     @_equation("EQ-SUR-SPCE-001")
     @_source(
-        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+        "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+        where="arXiv:math/0406456, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def step(self) -> int | None:
         """Activate the pending column and advance to the next knot.
@@ -342,7 +352,7 @@ class _LeastAngle:
             [EQ-SUR-SPCE-001].
 
         References:
-            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
+            [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 2].
 
         """
         while self.pending is not None:
@@ -362,7 +372,11 @@ class _LeastAngle:
 
 @_equation("EQ-SUR-SPCE-001")
 @_source(
-    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+    "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004",
+    where="arXiv:math/0406456, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def least_angle_regression(
     matrix: Sequence[Sequence[float]],
@@ -397,7 +411,7 @@ def least_angle_regression(
         [EQ-SUR-SPCE-001].
 
     References:
-        [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004].
+        [REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004, arXiv:math/0406456, Section 2].
 
     """
     rows = tuple(as_vector(row, name="row") for row in matrix)

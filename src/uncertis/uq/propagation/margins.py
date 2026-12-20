@@ -289,7 +289,13 @@ class Requirement:
 
     @_equation("EQ-PROP-MARGIN-001")
     @_source("REF-HELTON-2011", where=None, relation="background")
-    @_source("REF-NASA-SEH-2016", where=None, relation="background")
+    @_source(
+        "REF-NASA-SEH-2016",
+        where="Appendix B",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.nasa.gov).",
+    )
     def margin(self, estimate: float) -> float:
         """Return the margin ``M``: the smallest signed distance to a limit.
 
@@ -311,7 +317,7 @@ class Requirement:
             [EQ-PROP-MARGIN-001].
 
         References:
-            [REF-HELTON-2011], [REF-NASA-SEH-2016].
+            [REF-HELTON-2011], [REF-NASA-SEH-2016, Appendix B].
 
         """
         value = _finite(estimate, name="estimate")

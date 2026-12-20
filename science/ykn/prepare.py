@@ -10,10 +10,12 @@ from typing import Any
 if __package__:
     from .attributions import attribution_index, documented_citations
     from .call_graph import CallGraph
+    from .equation_graph import equation_dependencies, equation_graph, registry_mentions
     from .relationships import relationship_index
 else:
     from attributions import attribution_index, documented_citations
     from call_graph import CallGraph
+    from equation_graph import equation_dependencies, equation_graph, registry_mentions
     from relationships import relationship_index
 
 REGISTERS = Path(__file__).resolve().parent
@@ -22,7 +24,7 @@ OUTPUT = ROOT / ".science" / "uncertis-pilot"
 HEADING = re.compile(r"(?m)^### (EQ-[A-Z0-9-]+)\b.*$")
 SOURCE = re.compile(r"(?m)^- Source: ([^\n]*(?:\n  [^\n]+)*)")
 CODE = re.compile(r"(?m)^- Code: ([^\n]*(?:\n  [^\n]+)*)")
-CODE_SYMBOL = re.compile(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)(?:\([^`\n]*\))?`")
+CODE_SYMBOL = re.compile(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?:\([^`\n]*\))?`")
 
 
 def _read(name: str) -> Any:
@@ -68,6 +70,7 @@ def _equation_index() -> dict[str, dict[str, object]]:
         section = content[start.end() : end.start() if end else len(content)]
         source = SOURCE.search(section)
         code = CODE.search(section)
+        code_names = set(CODE_SYMBOL.findall(code[1])) if code else set()
         source_citations = (
             {
                 key: locations
@@ -78,7 +81,8 @@ def _equation_index() -> dict[str, dict[str, object]]:
             else {}
         )
         records[equation] = {
-            "code_symbols": sorted(set(CODE_SYMBOL.findall(code[1]))) if code else [],
+            "code_symbols": sorted(name for name in code_names if "." in name),
+            "code_members": sorted(name for name in code_names if "." not in name),
             "heading": start[0].removeprefix("### "),
             "line": content.count("\n", 0, start.start()) + 1,
             "path": register.relative_to(ROOT).as_posix(),
@@ -152,6 +156,16 @@ def main() -> None:
     _write("equations.json", _json(equations))
     _write("attributions.json", _json(attributions))
     _write("relationships.json", _json(relationships))
+    register = (ROOT / "docs" / "equation-registry.md").read_text(encoding="utf-8")
+    graph, reasons = equation_graph(
+        equations, relationships, registry_mentions(register, HEADING)
+    )
+    _write("equation_graph.json", _json(graph))
+    _write("equation_graph.evidence.json", _json(reasons))
+    dependencies = ROOT / "docs" / "equation-dependencies.json"
+    content = _json(equation_dependencies(graph, reasons))
+    if not dependencies.exists() or dependencies.read_text(encoding="utf-8") != content:
+        dependencies.write_text(content, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

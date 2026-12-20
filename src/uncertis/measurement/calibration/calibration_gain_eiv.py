@@ -1072,12 +1072,13 @@ def eiv_gain_fit(
 @_equation("EQ-MEAS-CAL-072")
 @_source(
     "REF-JCGM-100-2008",
-    where=None,
-    review="pending",
+    where="Section 5.2.2, Eq. (13)",
+    review="locator_checked",
     relation="background",
     note=(
-        "Annex H.3 covers least-squares calibration; a matching "
-        "errors-in-variables gain inversion was not located."
+        "Annex H.3 covers least-squares calibration; a matching errors-in-variables "
+        "gain inversion was not located. The locator names the GUM propagation law the "
+        "code applies, read in the archived open-access copy (www.bipm.org)."
     ),
 )
 def eiv_gain_inverse_prediction(
@@ -1109,7 +1110,7 @@ def eiv_gain_inverse_prediction(
             column rank.
 
     References:
-        [EQ-MEAS-CAL-072], [REF-JCGM-100-2008].
+        [EQ-MEAS-CAL-072], [REF-JCGM-100-2008, Section 5.2.2, Eq. (13)].
 
     """
     return matrix_gain_inverse_prediction(

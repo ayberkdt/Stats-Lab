@@ -6,10 +6,10 @@ import re
 from collections import Counter, defaultdict, deque
 
 if __package__:
-    from .call_graph import CallGraph, Location, dotted_name
+    from .call_graph import CallGraph, Location, Parameter, dotted_name
     from .equation_evidence import arithmetic_result_lines, documented_formula_lines
 else:
-    from call_graph import CallGraph, Location, dotted_name
+    from call_graph import CallGraph, Location, Parameter, dotted_name
     from equation_evidence import arithmetic_result_lines, documented_formula_lines
 
 ROLES = frozenset({"computes", "uses", "displays"})
@@ -34,7 +34,7 @@ RENDER_OPERATIONS = frozenset(
     }
 )
 CONTEXT_ONLY = re.compile(
-    r"\bNo (?:mathematical |numerical )?equations? (?:is|are) "
+    r"\bNo (?:mathematical |named |numerical |registered )?equations? (?:is|are) "
     r"(?:evaluated|computed)(?: here)?\.",
     re.IGNORECASE,
 )
@@ -146,6 +146,123 @@ def _returned_calculators(
         roots.append((callee, root))
 
 
+def _registry_symbols(
+    equation: dict, linked: dict[Location, dict], graph: CallGraph
+) -> set[str]:
+    qualified = set()
+    owners = set()
+    for name in equation["code_symbols"]:
+        path = graph.canonical(
+            name if name.startswith("uncertis.") else f"uncertis.{name}"
+        )
+        if path is None:
+            continue
+        qualified.add(path)
+        owners.add(path if path in graph.namespaces else path.rpartition(".")[0])
+    cited = {symbol for symbol, _ in linked}
+    for name in equation.get("code_members", ()):
+        candidates = {graph.canonical(f"{owner}.{name}") for owner in owners} & cited
+        if len(candidates) == 1:
+            qualified.update(candidates)
+    return qualified
+
+
+def _lexical_parents(definitions: dict[str, list[dict]]) -> dict[Location, Location]:
+    """Map each local function to the definition whose body encloses it."""
+    lines: dict[str, list[int]] = defaultdict(list)
+    for symbol, records in definitions.items():
+        lines[symbol].extend(
+            record["line"] for record in records if record["role"] != "overload"
+        )
+    parents = {}
+    for symbol, starts in lines.items():
+        prefix, separator, _ = symbol.rpartition(".<locals>.")
+        if not separator:
+            continue
+        for line in starts:
+            enclosing = [start for start in lines.get(prefix, ()) if start < line]
+            if enclosing:
+                parents[symbol, line] = prefix, max(enclosing)
+    return parents
+
+
+def _registry_call_trees(
+    linked: dict[Location, dict],
+    registry_symbols: set[str],
+    children: dict[Location, set[Location]],
+    excluded: set[Location],
+    direct_computations: set[Location],
+    equation_counts: Counter,
+) -> None:
+    """Locate the arithmetic of a registered entry point among its linked callees.
+
+    The registry names an entry point, which often validates input and leaves the
+    formula to helpers that cite the same equation. A helper reached through
+    calls or lexical nesting computes when its own body does arithmetic and it
+    declares the equation or cites no other one. An entry point whose linked
+    callees do no arithmetic computes when its own body does.
+    """
+    for entry in sorted(linked):
+        if entry[0] not in registry_symbols or entry in excluded:
+            continue
+        if any(
+            role["role"] in {"computes", "displays"} for role in linked[entry]["roles"]
+        ):
+            continue
+        tree: set[Location] = set()
+        frontier = [entry]
+        while frontier:
+            node = frontier.pop()
+            for child in sorted(children.get(node, set()) & linked.keys()):
+                if child == entry or child in tree or child in excluded:
+                    continue
+                if any(role["role"] == "displays" for role in linked[child]["roles"]):
+                    continue
+                tree.add(child)
+                frontier.append(child)
+        computing = [
+            node
+            for node in sorted(tree)
+            if not linked[node]["roles"]
+            and node in direct_computations
+            and (linked[node]["declared"] or equation_counts[node] == 1)
+        ]
+        for node in computing:
+            linked[node]["roles"].append(
+                {
+                    "role": "computes",
+                    "basis": "registry_call_tree",
+                    "registry_entry": {"symbol": entry[0], "line": entry[1]},
+                }
+            )
+        tree_computes = any(
+            role["role"] == "computes"
+            for node in tree
+            for role in linked[node]["roles"]
+        )
+        if (
+            not tree_computes
+            and entry in direct_computations
+            and not linked[entry]["roles"]
+        ):
+            linked[entry]["roles"].append(
+                {"role": "computes", "basis": "registry_code_and_arithmetic"}
+            )
+
+
+def _argument_origin(origin: Location, site: int, parameter: Parameter) -> dict:
+    return {
+        "symbol": origin[0],
+        "line": origin[1],
+        "call_site": site,
+        "parameter": {
+            "symbol": parameter[0][0],
+            "line": parameter[0][1],
+            "name": parameter[1],
+        },
+    }
+
+
 def relationship_index(
     definitions: dict[str, list[dict]],
     equations: dict[str, dict],
@@ -238,15 +355,16 @@ def relationship_index(
     for caller, callee in graph.delegated_returns:
         returned[caller].add(callee)
     context_or_signature = context_only | overloads
+    parents = _lexical_parents(definitions)
+    children: dict[Location, set[Location]] = defaultdict(set)
+    for caller, targets in outgoing.items():
+        children[caller].update(targets)
+    for local, parent in parents.items():
+        children[parent].add(local)
 
     by_equation = {}
     for equation, linked in sorted(links.items()):
-        registry_symbols = {
-            graph.canonical(
-                name if name.startswith("uncertis.") else f"uncertis.{name}"
-            )
-            for name in equations[equation]["code_symbols"]
-        }
+        registry_symbols = _registry_symbols(equations[equation], linked, graph)
         reviewed_calculators = {
             location
             for location, link in linked.items()
@@ -305,6 +423,14 @@ def relationship_index(
             context_or_signature,
             graph,
         )
+        _registry_call_trees(
+            linked,
+            registry_symbols,
+            children,
+            context_or_signature,
+            direct_computations,
+            equation_counts,
+        )
         delegates = deque(
             location
             for location, link in sorted(linked.items())
@@ -313,11 +439,15 @@ def relationship_index(
         reached = set(delegates)
         while delegates:
             callee = delegates.popleft()
-            for caller in sorted(incoming[callee]):
+            callers = dict.fromkeys(incoming[callee], "static_call")
+            parent = parents.get(callee)
+            if parent in linked and parent not in callers:
+                callers[parent] = "lexical_scope"
+            for caller in sorted(callers):
                 if caller in reached:
                     continue
                 link = linked.get(caller)
-                basis = "static_call"
+                basis = callers[caller]
                 if link is None:
                     if (caller, callee) not in graph.delegated_returns:
                         continue
@@ -330,8 +460,10 @@ def relationship_index(
                     role = {"role": "uses", "basis": basis}
                     roles.append(role)
                 role["via"] = {"symbol": callee[0], "line": callee[1]}
-                methods = graph.call_resolution[caller, callee]
-                if set(methods) - {"direct"}:
+                methods = graph.call_resolution.get((caller, callee), {})
+                if basis == "lexical_scope" and not methods:
+                    role["via"]["resolution"] = ["lexical_scope"]
+                elif set(methods) - {"direct"}:
                     role["via"]["resolution"] = sorted(methods)
                 reached.add(caller)
                 delegates.append(caller)
@@ -397,17 +529,40 @@ def relationship_index(
                 },
                 **(
                     {
-                        "callback_arguments": [
+                        "dispatch_selectors": [
+                            {"call_site": site, "selector": selector}
+                            for site, selector in sorted(
+                                graph.dispatch_selectors[caller, callee]
+                            )
+                        ]
+                    }
+                    if (caller, callee) in graph.dispatch_selectors
+                    else {}
+                ),
+                **(
+                    {
+                        "dispatch_arguments": [
                             {
-                                "symbol": origin[0],
-                                "line": origin[1],
-                                "call_site": site,
-                                "parameter": {
-                                    "symbol": parameter[0][0],
-                                    "line": parameter[0][1],
-                                    "name": parameter[1],
-                                },
+                                "dispatch_site": dispatch_site,
+                                "selector": selector,
+                                **_argument_origin(origin, site, parameter),
                             }
+                            for (
+                                dispatch_site,
+                                selector,
+                                origin,
+                                site,
+                                parameter,
+                            ) in sorted(graph.dispatch_origins[caller, callee])
+                        ]
+                    }
+                    if (caller, callee) in graph.dispatch_origins
+                    else {}
+                ),
+                **(
+                    {
+                        "callback_arguments": [
+                            _argument_origin(origin, site, parameter)
                             for origin, site, parameter in sorted(
                                 graph.callback_origins[caller, callee]
                             )

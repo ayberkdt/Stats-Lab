@@ -1389,7 +1389,13 @@ def _expand(
 @_equation("EQ-INV-MFX-008")
 @_equation("EQ-INV-MFX-009")
 @_equation("EQ-INV-MFX-010")
-@_source("REF-DODWELL-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-DODWELL-ETAL-2015",
+    where="arXiv:1303.7343, Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-GILES-2015", where=None, relation="background")
 def multilevel_mcmc(
     log_densities: Sequence[LogFunction],
@@ -1451,7 +1457,7 @@ def multilevel_mcmc(
 
     References:
         [EQ-INV-MFX-008], [EQ-INV-MFX-009], [EQ-INV-MFX-010],
-        [REF-DODWELL-ETAL-2015], [REF-GILES-2015].
+        [REF-DODWELL-ETAL-2015, arXiv:1303.7343, Section 3.2], [REF-GILES-2015].
 
     """
     if len(log_densities) < 2:

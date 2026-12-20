@@ -134,7 +134,13 @@ class RegressionSensitivityResult:
 
     @_equation("EQ-SENS-RANK-001")
     @_equation("EQ-SENS-SRC-001")
-    @_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+    @_source(
+        "REF-HELTON-ETAL-2006",
+        where="Section 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+    )
     def ranking(self, *, rank: bool = False) -> tuple[str, ...]:
         """Return input names by decreasing ``|SRC_i|`` (or ``|SRRC_i|``).
 
@@ -148,7 +154,7 @@ class RegressionSensitivityResult:
             ValueError: If ``rank=True`` and the rank fit was not computed.
 
         References:
-            [EQ-SENS-SRC-001], [EQ-SENS-RANK-001], [REF-HELTON-ETAL-2006].
+            [EQ-SENS-SRC-001], [EQ-SENS-RANK-001], [REF-HELTON-ETAL-2006, Section 6].
 
         """
         values = self.src
@@ -279,7 +285,13 @@ class _LinearFit:
 @_equation("EQ-LM-OLS-001")
 @_equation("EQ-SENS-PCC-001")
 @_equation("EQ-SENS-SRC-001")
-@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source(
+    "REF-HELTON-ETAL-2006",
+    where="Section 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+)
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _standardized_fit(
     columns: Sequence[Sequence[float]],
@@ -297,7 +309,7 @@ def _standardized_fit(
         [EQ-LM-INF-001].
 
     References:
-        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006].
+        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006, Section 6].
 
     """
     n = len(y)
@@ -345,7 +357,13 @@ def _standardized_fit(
     )
 
 
-@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source(
+    "REF-HELTON-ETAL-2006",
+    where="Section 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+)
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
 def _notes(
     r_squared: float,
@@ -355,7 +373,7 @@ def _notes(
     """Return validity notes for the linear and rank indices.
 
     References:
-        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006].
+        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006, Section 6].
 
     """
     notes: list[str] = []
@@ -385,7 +403,13 @@ def _notes(
 @_equation("EQ-SENS-PCC-001")
 @_equation("EQ-SENS-RANK-001")
 @_equation("EQ-SENS-SRC-001")
-@_source("REF-HELTON-ETAL-2006", where=None, relation="background")
+@_source(
+    "REF-HELTON-ETAL-2006",
+    where="Section 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+)
 @_source("REF-IMAN-CONOVER-1979", where=None, relation="background")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
@@ -431,7 +455,7 @@ def regression_sensitivity(
         [EQ-LM-INF-001], [EQ-LM-FIT-001].
 
     References:
-        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006],
+        [REF-SALTELLI-2008, Chapter 1], [REF-HELTON-ETAL-2006, Section 6],
         [REF-IMAN-CONOVER-1979], [REF-MONTGOMERY-PECK-VINING-2021,
         Chapter 3].
 

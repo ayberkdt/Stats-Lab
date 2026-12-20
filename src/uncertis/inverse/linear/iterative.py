@@ -658,7 +658,13 @@ def _adaptive_gcv_weight(
     where="Sections 5.1, 5.3 and 5.4",
     relation="background",
 )
-@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-GAZZOLA-HANSEN-NAGY-2019",
+    where="arXiv:1712.05602, Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-GOLUB-KAHAN-1965", where=None, relation="background")
 def hybrid_lsqr(
     problem: LinearInverseProblem,
@@ -722,8 +728,8 @@ def hybrid_lsqr(
 
     References:
         [EQ-INV-ITER-003], [EQ-INV-ITER-004], [EQ-LINALG-KRY-006],
-        [REF-GAZZOLA-HANSEN-NAGY-2019], [REF-GOLUB-KAHAN-1965],
-        [REF-CHUNG-NAGY-OLEARY-2008].
+        [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 2.3],
+        [REF-GOLUB-KAHAN-1965], [REF-CHUNG-NAGY-OLEARY-2008].
 
     """
     from uncertis.numerics.linalg import IdentityOperator

@@ -14,6 +14,13 @@ target that does not resolve. Run from the repository root::
 
 ``tests/test_math_reference.py`` fails when the committed pages are stale.
 
+Each record also gets ``- Builds on:`` and ``- Used by:`` lines read from
+``docs/equation-dependencies.json``, which ``science/ykn/prepare.py``
+writes: a record builds on another when its register text names it (the field
+is given) or when a definition computing it calls a definition computing the
+other (the calling definition is given). Regenerate that file first when the
+register or the code changed.
+
 Code targets are read from the backticked spans of a ``- Code:`` line:
 
 1. A dotted path whose first segment is a top-level ``uncertis`` package,
@@ -44,6 +51,7 @@ import ast
 import dataclasses
 import importlib
 import inspect
+import json
 import pkgutil
 import re
 from dataclasses import dataclass
@@ -53,6 +61,7 @@ from types import ModuleType
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "equation-registry.md"
 REFERENCES = ROOT / "docs" / "references.md"
+DEPENDENCIES = ROOT / "docs" / "equation-dependencies.json"
 OUTPUT = ROOT / "docs" / "math-reference"
 REPOSITORY_PAGE = "laboratories-and-tests"
 FIELDS = ("Domain", "Meaning", "Code", "Source")
@@ -488,7 +497,56 @@ def _source_lines(record: Record, bibliography: dict[str, str]) -> list[str]:
     return lines
 
 
-def _entry_markdown(entry: Entry, bibliography: dict[str, str]) -> str:
+def _reason(item: dict) -> str:
+    """Return why one record builds on another, in a few words.
+
+    References:
+        [REF-PYTHON-AST]. No mathematical equation is evaluated.
+
+    """
+    parts = []
+    if item.get("register"):
+        parts.append("register " + ", ".join(item["register"]))
+    for witness in item.get("code", ()):
+        via = witness.get("via")
+        parts.append(f"code `{witness['symbol']}`" + (f" via `{via}`" if via else ""))
+    extra = item.get("code_witnesses", 0) - len(item.get("code", ()))
+    if extra > 0:
+        parts.append(f"{extra} more")
+    if not item.get("certain", True):
+        parts.append("uncertain")
+    return "; ".join(parts)
+
+
+def _link_lines(
+    label: str, items: list[dict], links: dict[str, tuple[str, str]]
+) -> list[str]:
+    """Return one ``- label:`` line with a sub-item per linked record.
+
+    References:
+        [REF-PYTHON-AST]. No mathematical equation is evaluated.
+
+    """
+    lines = []
+    for item in sorted(items, key=lambda value: value["equation"]):
+        target = links.get(item["equation"])
+        if target is None:
+            continue
+        page, heading = target
+        title = heading.partition(" — ")[2]
+        lines.append(
+            f"  - [{item['equation']}]({page}.md#{anchor(heading)}) {title}"
+            f" ({_reason(item)})"
+        )
+    return [f"- {label}:", *lines] if lines else []
+
+
+def _entry_markdown(
+    entry: Entry,
+    bibliography: dict[str, str],
+    graph: dict[str, dict[str, list[dict]]] | None = None,
+    links: dict[str, tuple[str, str]] | None = None,
+) -> str:
     """Return the Markdown block of one record on its package page.
 
     References:
@@ -506,6 +564,10 @@ def _entry_markdown(entry: Entry, bibliography: dict[str, str]) -> str:
     if entry.others:
         named = ", ".join(f"[`{other}`]({other}.md)" for other in entry.others)
         lines.append(f"- Also names: {named}")
+    if graph and links:
+        own = graph.get(record.identifier, {})
+        lines += _link_lines("Builds on", own.get("builds_on", []), links)
+        lines += _link_lines("Used by", own.get("used_by", []), links)
     lines.append(
         f"- Registry: [{record.identifier}](../equation-registry.md#{anchor(heading)})"
     )
@@ -527,6 +589,8 @@ def _page(
     entries: list[Entry],
     shared: list[Entry],
     bibliography: dict[str, str],
+    graph: dict[str, dict[str, list[dict]]] | None = None,
+    links: dict[str, tuple[str, str]] | None = None,
 ) -> str:
     """Return one package page (or the laboratories-and-tests page).
 
@@ -570,7 +634,7 @@ def _page(
     for module in sorted(modules):
         lines += [f"## `{module}`", ""]
         for entry in modules[module]:
-            lines.append(_entry_markdown(entry, bibliography))
+            lines.append(_entry_markdown(entry, bibliography, graph, links))
     if shared:
         lines += [
             "## Records placed on other pages",
@@ -666,6 +730,29 @@ def _index(entries: list[Entry], pages: dict[str, list[Entry]]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def dependency_graph() -> dict[str, dict[str, list[dict]]]:
+    """Return ``{record: {"builds_on": [...], "used_by": [...]}}``.
+
+    The edges come from ``docs/equation-dependencies.json``; a missing file
+    gives no links.
+
+    References:
+        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+    """
+    if not DEPENDENCIES.exists():
+        return {}
+    document = json.loads(DEPENDENCIES.read_text(encoding="utf-8"))
+    graph: dict[str, dict[str, list[dict]]] = {}
+    for target, items in document["equations"].items():
+        for item in items:
+            graph.setdefault(target, {"builds_on": [], "used_by": []})
+            graph[target]["builds_on"].append(item)
+            graph.setdefault(item["equation"], {"builds_on": [], "used_by": []})
+            graph[item["equation"]]["used_by"].append({**item, "equation": target})
+    return graph
+
+
 def render() -> dict[str, str]:
     """Return every page of the mathematical reference by file name.
 
@@ -684,10 +771,18 @@ def render() -> dict[str, str]:
     pages: dict[str, list[Entry]] = {}
     for entry in entries:
         pages.setdefault(entry.page, []).append(entry)
+    links = {
+        entry.record.identifier: (
+            entry.page,
+            f"{entry.record.identifier} — {entry.record.title}",
+        )
+        for entry in entries
+    }
+    graph = dependency_graph()
     files = {"index.md": _index(entries, pages)}
     for name, placed in sorted(pages.items()):
         shared = [entry for entry in entries if name in entry.others]
-        files[f"{name}.md"] = _page(name, placed, shared, bibliography)
+        files[f"{name}.md"] = _page(name, placed, shared, bibliography, graph, links)
     return files
 
 

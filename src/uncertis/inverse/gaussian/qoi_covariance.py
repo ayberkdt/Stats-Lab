@@ -221,7 +221,13 @@ class QoICovariance:
 
 @_equation("EQ-INV-LG-003")
 @_equation("EQ-INV-LG-010")
-@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_source(
+    "REF-HESTENES-STIEFEL-1952",
+    where="Section 3, Eq. (3:2a)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def qoi_posterior_covariance(
     operator: object,
     *,
@@ -269,7 +275,8 @@ def qoi_posterior_covariance(
             relative residual above ten times ``tolerance``).
 
     References:
-        [EQ-INV-LG-003], [EQ-INV-LG-010], [REF-HESTENES-STIEFEL-1952].
+        [EQ-INV-LG-003], [EQ-INV-LG-010],
+        [REF-HESTENES-STIEFEL-1952, Section 3, Eq. (3:2a)].
 
     """
     forward = require_operator(operator, name="operator")

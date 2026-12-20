@@ -484,7 +484,13 @@ def _log_kernel_mixture(
 
 @_equation("EQ-ABC-PMC-001")
 @_equation("EQ-ABC-REJ-001")
-@_source("REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009", where=None, relation="background")
+@_source(
+    "REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009",
+    where="arXiv:0805.2256, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
 def abc_smc(
     simulator: Simulator,
@@ -548,7 +554,8 @@ def abc_smc(
         [EQ-ABC-REJ-001], [EQ-ABC-PMC-001].
 
     References:
-        [REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009], [REF-PRITCHARD-ETAL-1999].
+        [REF-BEAUMONT-CORNUET-MARIN-ROBERT-2009, arXiv:0805.2256, Section 3],
+        [REF-PRITCHARD-ETAL-1999].
 
     """
     problem = _Problem(simulator, prior_sampler, observed_summary, distance)

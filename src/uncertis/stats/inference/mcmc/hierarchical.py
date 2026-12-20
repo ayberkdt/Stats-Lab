@@ -708,7 +708,13 @@ class HierarchicalNormalSamples:
 
 
 @_equation("EQ-HIER-003")
-@_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-GIROLAMI-2013",
+    where="arXiv:1312.0906, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GELMAN-ETAL-2013",
     where="Section 5.4, Eq. (5.16)",
@@ -747,7 +753,8 @@ def non_centered_log_density(
         [EQ-HIER-003].
 
     References:
-        [REF-BETANCOURT-GIROLAMI-2013], [REF-GELMAN-ETAL-2013, Chapter 5].
+        [REF-BETANCOURT-GIROLAMI-2013, arXiv:1312.0906, Eq. (4)],
+        [REF-GELMAN-ETAL-2013, Chapter 5].
 
     """
     y, s = _checked_data(estimates, standard_errors)
@@ -804,7 +811,13 @@ def non_centered_log_density(
 
 @_equation("EQ-HIER-003")
 @_equation("EQ-NUTS-UTURN-001")
-@_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
+@_source(
+    "REF-BETANCOURT-GIROLAMI-2013",
+    where="arXiv:1312.0906, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GELMAN-ETAL-2013",
     where="Section 5.4, Eqs. (5.16)-(5.21)",
@@ -851,7 +864,8 @@ def sample_hierarchical_normal(
         [EQ-HIER-003], [EQ-NUTS-UTURN-001].
 
     References:
-        [REF-HOFFMAN-GELMAN-2014], [REF-BETANCOURT-GIROLAMI-2013],
+        [REF-HOFFMAN-GELMAN-2014],
+        [REF-BETANCOURT-GIROLAMI-2013, arXiv:1312.0906, Eq. (4)],
         [REF-GELMAN-ETAL-2013, Chapter 5].
 
     """

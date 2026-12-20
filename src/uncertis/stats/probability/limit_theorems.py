@@ -365,7 +365,13 @@ def normal_summand(mean: float, standard_deviation: float) -> SummandLaw:
         " constant was located."
     ),
 )
-@_source("REF-SHEVTSOVA-2011", where=None, relation="background")
+@_source(
+    "REF-SHEVTSOVA-2011",
+    where="arXiv:1111.6554, Corollary 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def berry_esseen_bound(
     third_absolute_moment: float,
     standard_deviation: float,
@@ -396,7 +402,8 @@ def berry_esseen_bound(
         [EQ-LIM-001].
 
     References:
-        [REF-SHEVTSOVA-2011], [REF-CASELLA-BERGER-2002, Section 5.5.3].
+        [REF-SHEVTSOVA-2011, arXiv:1111.6554, Corollary 1],
+        [REF-CASELLA-BERGER-2002, Section 5.5.3].
 
     """
     rho = _positive(third_absolute_moment, name="third_absolute_moment")

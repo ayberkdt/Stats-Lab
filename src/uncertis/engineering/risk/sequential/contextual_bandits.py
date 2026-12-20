@@ -149,12 +149,18 @@ class LinUCB:
     )
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def __init__(self, n_arms: int, dimension: int, *, alpha: float = 1.0) -> None:
         """Start every arm at ``A_a = I`` and ``b_a = 0``.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010, arXiv:1003.0146, Algorithm 1].
 
         """
         self.n_arms = _positive_integer(n_arms, name="n_arms")
@@ -200,7 +206,13 @@ class LinUCB:
         return tuple(self._pulls)
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def design(self, arm: int) -> Matrix:
         """Return ``A_a = I + sum x x'`` accumulated directly.
 
@@ -214,7 +226,7 @@ class LinUCB:
             ValueError: If ``arm`` is out of range.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010, arXiv:1003.0146, Algorithm 1].
 
         """
         return tuple(tuple(row) for row in self._design[self._arm(arm)])
@@ -239,7 +251,13 @@ class LinUCB:
         return tuple(tuple(row) for row in self._inverse[self._arm(arm)])
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def response(self, arm: int) -> Vector:
         """Return ``b_a = sum r x`` of the arm.
 
@@ -253,13 +271,19 @@ class LinUCB:
             ValueError: If ``arm`` is out of range.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010, arXiv:1003.0146, Algorithm 1].
 
         """
         return tuple(self._response[self._arm(arm)])
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Section 3, Eq. (3)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def theta(self, arm: int) -> Vector:
         """Return the ridge estimate ``theta_a = A_a^-1 b_a``.
 
@@ -273,14 +297,21 @@ class LinUCB:
             ValueError: If ``arm`` is out of range.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001],
+            [REF-LI-ETAL-2010, arXiv:1003.0146, Section 3, Eq. (3)].
 
         """
         index = self._arm(arm)
         return tuple(_dot(row, self._response[index]) for row in self._inverse[index])
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Section 3, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def bonus(self, arm: int, context: Iterable[object]) -> float:
         """Return the exploration bonus ``alpha sqrt(x' A_a^-1 x)``.
 
@@ -296,7 +327,8 @@ class LinUCB:
                 wrong dimension.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001],
+            [REF-LI-ETAL-2010, arXiv:1003.0146, Section 3, Eq. (4)].
 
         """
         index = self._arm(arm)
@@ -314,7 +346,13 @@ class LinUCB:
         return _dot(x, [_dot(row, x) for row in self._inverse[arm]])
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Section 3, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def scores(self, contexts: Iterable[Iterable[object]]) -> tuple[float, ...]:
         """Return ``theta_a' x_a + alpha sqrt(x_a' A_a^-1 x_a)`` per arm.
 
@@ -328,7 +366,8 @@ class LinUCB:
             ValueError: If the number of vectors or a dimension is wrong.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001],
+            [REF-LI-ETAL-2010, arXiv:1003.0146, Section 3, Eq. (5)].
 
         """
         rows = _features(contexts, self.dimension, self.n_arms)
@@ -339,7 +378,13 @@ class LinUCB:
         )
 
     @_equation("EQ-RISK-LINUCB-001")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Section 3, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def select(self, contexts: Iterable[Iterable[object]]) -> int:
         """Return the arm with the largest score (lowest index on ties).
 
@@ -353,14 +398,21 @@ class LinUCB:
             ValueError: If the number of vectors or a dimension is wrong.
 
         References:
-            [EQ-RISK-LINUCB-001], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001],
+            [REF-LI-ETAL-2010, arXiv:1003.0146, Section 3, Eq. (5)].
 
         """
         return _argmax(self.scores(contexts))
 
     @_equation("EQ-RISK-LINUCB-001")
     @_equation("EQ-RISK-LINUCB-002")
-    @_source("REF-LI-ETAL-2010", where=None, relation="background")
+    @_source(
+        "REF-LI-ETAL-2010",
+        where="arXiv:1003.0146, Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def update(self, arm: int, context: Iterable[object], reward: float) -> None:
         """Add one observation ``(x, r)`` to the model of ``arm``.
 
@@ -377,7 +429,8 @@ class LinUCB:
                 dimension, or ``reward`` is not finite.
 
         References:
-            [EQ-RISK-LINUCB-001], [EQ-RISK-LINUCB-002], [REF-LI-ETAL-2010].
+            [EQ-RISK-LINUCB-001], [EQ-RISK-LINUCB-002],
+            [REF-LI-ETAL-2010, arXiv:1003.0146, Algorithm 1].
 
         """
         index = self._arm(arm)

@@ -274,12 +274,18 @@ class SplitConformalRegressor:
         return tuple(self.interval(x) for x in xs)
 
 
-@_source("REF-LEI-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-LEI-ETAL-2018",
+    where="arXiv:1604.04173, Eq. (13)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _positive_scale(scale: PointPredictor, x: Sequence[float]) -> float:
     """Evaluate a spread function and require a positive finite value.
 
     References:
-        [REF-LEI-ETAL-2018]. No equation is evaluated.
+        [REF-LEI-ETAL-2018, arXiv:1604.04173, Eq. (13)]. No equation is evaluated.
 
     """
     value = _evaluate(scale, x, "scale")
@@ -386,18 +392,31 @@ class ConformalizedQuantileRegressor:
 
     @property
     @_equation("EQ-CONF-005")
-    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
+    @_source(
+        "REF-ROMANO-PATTERSON-CANDES-2019",
+        where="arXiv:1905.03222, Theorem 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def guaranteed_coverage(self) -> float:
         """Return the marginal coverage ``k / (n + 1) >= 1 - alpha``.
 
         References:
-            [EQ-CONF-005], [REF-ROMANO-PATTERSON-CANDES-2019].
+            [EQ-CONF-005],
+            [REF-ROMANO-PATTERSON-CANDES-2019, arXiv:1905.03222, Theorem 1].
 
         """
         return split_conformal_coverage(len(self.scores), self.alpha)
 
     @_equation("EQ-CONF-003")
-    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
+    @_source(
+        "REF-ROMANO-PATTERSON-CANDES-2019",
+        where="arXiv:1905.03222, Section 4, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the conformalized quantile interval at one input.
 
@@ -412,7 +431,7 @@ class ConformalizedQuantileRegressor:
             [EQ-CONF-003].
 
         References:
-            [REF-ROMANO-PATTERSON-CANDES-2019].
+            [REF-ROMANO-PATTERSON-CANDES-2019, arXiv:1905.03222, Section 4, Eq. (10)].
 
         """
         point = as_vector(x, name="x")
@@ -423,7 +442,13 @@ class ConformalizedQuantileRegressor:
         )
 
     @_equation("EQ-CONF-003")
-    @_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
+    @_source(
+        "REF-ROMANO-PATTERSON-CANDES-2019",
+        where="arXiv:1905.03222, Section 4, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -439,7 +464,7 @@ class ConformalizedQuantileRegressor:
             [EQ-CONF-003].
 
         References:
-            [REF-ROMANO-PATTERSON-CANDES-2019].
+            [REF-ROMANO-PATTERSON-CANDES-2019, arXiv:1905.03222, Section 4, Eq. (10)].
 
         """
         return tuple(self.interval(x) for x in xs)
@@ -448,7 +473,13 @@ class ConformalizedQuantileRegressor:
 @_equation("EQ-CONF-001")
 @_equation("EQ-CONF-003")
 @_source("REF-ANGELOPOULOS-BATES-2023", where=None, relation="background")
-@_source("REF-ROMANO-PATTERSON-CANDES-2019", where=None, relation="background")
+@_source(
+    "REF-ROMANO-PATTERSON-CANDES-2019",
+    where="arXiv:1905.03222, Section 4, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def conformalized_quantile_regression(
     lower_predictor: PredictorLike,
     upper_predictor: PredictorLike,
@@ -482,7 +513,8 @@ def conformalized_quantile_regression(
         [EQ-CONF-001], [EQ-CONF-003].
 
     References:
-        [REF-ROMANO-PATTERSON-CANDES-2019], [REF-ANGELOPOULOS-BATES-2023].
+        [REF-ROMANO-PATTERSON-CANDES-2019, arXiv:1905.03222, Section 4, Algorithm 1],
+        [REF-ANGELOPOULOS-BATES-2023].
 
     """
     low = as_predictor(lower_predictor)
@@ -537,7 +569,13 @@ class JackknifePlusRegressor:
         return len(self.residuals)
 
     @_equation("EQ-CONF-004")
-    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2021",
+        where="arXiv:1905.02928, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
         """Return the jackknife+ interval at one input.
 
@@ -557,7 +595,7 @@ class JackknifePlusRegressor:
             [EQ-CONF-004].
 
         References:
-            [REF-BARBER-ETAL-2021].
+            [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (9)].
 
         """
         point = as_vector(x, name="x")
@@ -581,7 +619,13 @@ class JackknifePlusRegressor:
         return PredictionInterval(lower, upper, center)
 
     @_equation("EQ-CONF-004")
-    @_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+    @_source(
+        "REF-BARBER-ETAL-2021",
+        where="arXiv:1905.02928, Eq. (9)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def intervals(
         self, xs: Sequence[Sequence[float]]
     ) -> tuple[PredictionInterval, ...]:
@@ -597,14 +641,20 @@ class JackknifePlusRegressor:
             [EQ-CONF-004].
 
         References:
-            [REF-BARBER-ETAL-2021].
+            [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (9)].
 
         """
         return tuple(self.interval(x) for x in xs)
 
 
 @_equation("EQ-CONF-004")
-@_source("REF-BARBER-ETAL-2021", where=None, relation="background")
+@_source(
+    "REF-BARBER-ETAL-2021",
+    where="arXiv:1905.02928, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def jackknife_plus_regression(
     fit: FitFunction,
     x_train: Sequence[Sequence[float]],
@@ -638,7 +688,7 @@ def jackknife_plus_regression(
         [EQ-CONF-004].
 
     References:
-        [REF-BARBER-ETAL-2021].
+        [REF-BARBER-ETAL-2021, arXiv:1905.02928, Eq. (9)].
 
     """
     if not callable(fit):

@@ -1273,7 +1273,13 @@ class RandomSubjectCrossoverFit:
 
 
 @_equation("EQ-MEAS-DOE-064")
-@_source("REF-BATES-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-BATES-ETAL-2015",
+    where="arXiv:1406.5823, Section 1.1, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def analyze_crossover_random_subjects(
     design: CrossoverDesign,
     responses: Sequence[Sequence[float]],
@@ -1316,7 +1322,7 @@ def analyze_crossover_random_subjects(
             design).
 
     References:
-        [EQ-MEAS-DOE-064], [REF-BATES-ETAL-2015].
+        [EQ-MEAS-DOE-064], [REF-BATES-ETAL-2015, arXiv:1406.5823, Section 1.1, Eq. (2)].
 
     """
     t, subjects, periods = design.treatments, design.subjects, design.periods

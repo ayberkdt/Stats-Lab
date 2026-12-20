@@ -228,7 +228,13 @@ class Bijection:
 
     @_equation("EQ-PPL-TRANSFORM-001")
     @_equation("EQ-PPL-TRANSFORM-002")
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def forward(self, u: float) -> float:
         """Map an unconstrained value to the support.
 
@@ -245,7 +251,7 @@ class Bijection:
             [EQ-PPL-TRANSFORM-001], [EQ-PPL-TRANSFORM-002].
 
         References:
-            [REF-CARPENTER-ETAL-2017].
+            [REF-CARPENTER-ETAL-2017, Section 4.3].
 
         """
         if self.kind == "identity":
@@ -261,7 +267,13 @@ class Bijection:
 
     @_equation("EQ-PPL-TRANSFORM-001")
     @_equation("EQ-PPL-TRANSFORM-002")
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def log_abs_det_jacobian(self, u: float) -> float:
         """Return ``log |dT/du|`` at ``u``.
 
@@ -276,7 +288,7 @@ class Bijection:
             [EQ-PPL-TRANSFORM-001], [EQ-PPL-TRANSFORM-002].
 
         References:
-            [REF-CARPENTER-ETAL-2017].
+            [REF-CARPENTER-ETAL-2017, Section 4.3].
 
         """
         if self.kind == "identity":
@@ -288,7 +300,13 @@ class Bijection:
 
     @_equation("EQ-PPL-TRANSFORM-001")
     @_equation("EQ-PPL-TRANSFORM-002")
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def inverse(self, x: float) -> float:
         """Map a value in the interior of the support to ``R``.
 
@@ -305,7 +323,7 @@ class Bijection:
             [EQ-PPL-TRANSFORM-001], [EQ-PPL-TRANSFORM-002].
 
         References:
-            [REF-CARPENTER-ETAL-2017].
+            [REF-CARPENTER-ETAL-2017, Section 4.3].
 
         """
         if self.kind == "identity":
@@ -360,8 +378,20 @@ _CACHE_LIMIT = 4096
 
 @_equation("EQ-PPL-TRANSFORM-001")
 @_equation("EQ-PPL-TRANSFORM-002")
-@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
-@_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-CARPENTER-ETAL-2017",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
+@_source(
+    "REF-KUCUKELBIR-ETAL-2017",
+    where="arXiv:1603.00788, Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def bijection_for(support: object, *, site: str = "site") -> Bijection:
     """Choose the bijection to unconstrained space for an interval support.
 
@@ -382,7 +412,8 @@ def bijection_for(support: object, *, site: str = "site") -> Bijection:
         [EQ-PPL-TRANSFORM-001], [EQ-PPL-TRANSFORM-002].
 
     References:
-        [REF-CARPENTER-ETAL-2017], [REF-KUCUKELBIR-ETAL-2017].
+        [REF-CARPENTER-ETAL-2017, Section 4.3],
+        [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.3].
 
     """
     if isinstance(support, RealSupport):
@@ -441,12 +472,18 @@ def _support_of(distribution: object, site: str) -> object:
 
 
 @_equation("EQ-PPL-TRANSFORM-001")
-@_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-CARPENTER-ETAL-2017",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+)
 def _site_bijection(distribution: object, site: str) -> Bijection:
     """Return the bijection for one latent element's distribution.
 
     References:
-        [REF-CARPENTER-ETAL-2017]. Equation [EQ-PPL-TRANSFORM-001].
+        [REF-CARPENTER-ETAL-2017, Section 4.3]. Equation [EQ-PPL-TRANSFORM-001].
 
     """
     if type(distribution) is Normal:
@@ -1148,7 +1185,13 @@ class ModelHandle:
 
     # -- bookkeeping -------------------------------------------------------
 
-    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BINGHAM-ETAL-2019",
+        where="arXiv:1810.09538, Figure 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def add_conditions(self, data: Mapping[str, object]) -> None:
         """Register observed values by name; outer registrations win.
 
@@ -1156,7 +1199,8 @@ class ModelHandle:
             data: ``{site name: observed value}``.
 
         References:
-            [REF-BINGHAM-ETAL-2019]. No equation is evaluated.
+            [REF-BINGHAM-ETAL-2019, arXiv:1810.09538, Figure 1]. No equation is
+            evaluated.
 
         """
         for name, value in data.items():
@@ -1393,7 +1437,13 @@ class ModelHandle:
     @_equation("EQ-PPL-LOCAL-001")
     @_equation("EQ-PPL-NONCENTERED-001")
     @_equation("EQ-PPL-TRANSFORM-003")
-    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BINGHAM-ETAL-2019",
+        where="arXiv:1810.09538, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
     @_source(
         "REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007", where=None, relation="background"
@@ -1469,8 +1519,8 @@ class ModelHandle:
             [EQ-PPL-TRANSFORM-003], [EQ-PPL-ENUM-001], [EQ-PPL-ENUM-003].
 
         References:
-            [REF-BINGHAM-ETAL-2019], [REF-CARPENTER-ETAL-2017],
-            [REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007],
+            [REF-BINGHAM-ETAL-2019, arXiv:1810.09538, Section 2],
+            [REF-CARPENTER-ETAL-2017], [REF-PAPASPILIOPOULOS-ROBERTS-SKOLD-2007],
             [REF-STAN-REFERENCE-MANUAL-2-36].
 
         """
@@ -2523,7 +2573,13 @@ class ModelHandle:
 
     @_equation("EQ-PPL-JOINT-001")
     @_equation("EQ-PPL-PREDICTIVE-001")
-    @_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+    @_source(
+        "REF-BINGHAM-ETAL-2019",
+        where="arXiv:1810.09538, Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
     def observe(
         self,
@@ -2562,7 +2618,8 @@ class ModelHandle:
             [EQ-PPL-JOINT-001], [EQ-PPL-PREDICTIVE-001].
 
         References:
-            [REF-BINGHAM-ETAL-2019], [REF-GELMAN-ETAL-2013, Chapter 6].
+            [REF-BINGHAM-ETAL-2019, arXiv:1810.09538, Section 2],
+            [REF-GELMAN-ETAL-2013, Chapter 6].
 
         """
         site = self._register(name)
@@ -2695,7 +2752,13 @@ class ModelHandle:
         return packed
 
 
-@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-BINGHAM-ETAL-2019",
+    where="arXiv:1810.09538, Figure 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def condition(model: Model, data: Mapping[str, object]) -> Model:
     """Return a model in which the named sites are observed with ``data``.
 
@@ -2715,7 +2778,7 @@ def condition(model: Model, data: Mapping[str, object]) -> Model:
         TypeError: If ``model`` is not callable.
 
     References:
-        [REF-BINGHAM-ETAL-2019]. No equation is evaluated.
+        [REF-BINGHAM-ETAL-2019, arXiv:1810.09538, Figure 1]. No equation is evaluated.
 
     """
     if not callable(model):
@@ -2764,12 +2827,18 @@ class LogDensityTerms:
 
     @property
     @_equation("EQ-PPL-JOINT-001")
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def total(self) -> float:
         """Return the joint log-density on the unconstrained scale.
 
         References:
-            [EQ-PPL-JOINT-001], [REF-CARPENTER-ETAL-2017].
+            [EQ-PPL-JOINT-001], [REF-CARPENTER-ETAL-2017, Section 4.3].
 
         """
         return self.log_prior + self.log_likelihood + self.log_jacobian
@@ -3159,12 +3228,18 @@ class ModelIR:
         raise KeyError(f"unknown site {name!r}")
 
     @property
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def dimension(self) -> int:
         """Return the dimension ``d`` of the unconstrained space.
 
         References:
-            [REF-CARPENTER-ETAL-2017]. No equation is evaluated.
+            [REF-CARPENTER-ETAL-2017, Section 4.3]. No equation is evaluated.
 
         """
         return sum(site.free_length for site in self.latent_sites)
@@ -3739,8 +3814,20 @@ class ModelIR:
 
     @_equation("EQ-PPL-DYNAMIC-001")
     @_equation("EQ-PPL-JOINT-001")
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
-    @_source("REF-KUCUKELBIR-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
+    @_source(
+        "REF-KUCUKELBIR-ETAL-2017",
+        where="arXiv:1603.00788, Section 2.5, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(self, u: Sequence[float]) -> float:
         """Return the joint log-density on the unconstrained scale.
 
@@ -3771,7 +3858,8 @@ class ModelIR:
             [EQ-PPL-JOINT-001], [EQ-PPL-DYNAMIC-001].
 
         References:
-            [REF-CARPENTER-ETAL-2017], [REF-KUCUKELBIR-ETAL-2017].
+            [REF-CARPENTER-ETAL-2017, Section 4.3],
+            [REF-KUCUKELBIR-ETAL-2017, arXiv:1603.00788, Section 2.5, Eq. (5)].
 
         """
         if self._general:
@@ -3981,7 +4069,13 @@ class ModelIR:
             offset += site.length
         return result
 
-    @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-CARPENTER-ETAL-2017",
+        where="Section 4.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.jstatsoft.org).",
+    )
     def initial_point(self, stream: RandomStream, *, radius: float = 2.0) -> Vector:
         """Draw a starting point with finite log-density.
 
@@ -4000,7 +4094,7 @@ class ModelIR:
             ValueError: If no draw has a finite log-density.
 
         References:
-            [REF-CARPENTER-ETAL-2017]. No equation is evaluated.
+            [REF-CARPENTER-ETAL-2017, Section 4.7]. No equation is evaluated.
 
         """
         if not (math.isfinite(radius) and radius >= 0.0):
@@ -4109,7 +4203,13 @@ def _next_prefix(choices: Sequence[tuple[str, tuple[Any, ...], int]]) -> tuple[
 
 @_equation("EQ-PPL-DYNAMIC-001")
 @_equation("EQ-PPL-LOCAL-001")
-@_source("REF-BINGHAM-ETAL-2019", where=None, relation="background")
+@_source(
+    "REF-BINGHAM-ETAL-2019",
+    where="arXiv:1810.09538, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-CARLIN-CHIB-1995", where=None, relation="background")
 @_source("REF-CARPENTER-ETAL-2017", where=None, relation="background")
 def trace(model: Model) -> ModelIR:
@@ -4150,7 +4250,7 @@ def trace(model: Model) -> ModelIR:
             value is ``None``) but rejected by the inference functions.
 
     References:
-        [REF-BINGHAM-ETAL-2019], [REF-CARPENTER-ETAL-2017],
+        [REF-BINGHAM-ETAL-2019, arXiv:1810.09538, Section 2], [REF-CARPENTER-ETAL-2017],
         [REF-CARLIN-CHIB-1995]. Equations [EQ-PPL-DYNAMIC-001],
         [EQ-PPL-LOCAL-001].
 

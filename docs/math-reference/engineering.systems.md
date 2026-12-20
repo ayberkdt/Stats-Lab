@@ -35,6 +35,8 @@ continuous-time Markov chain).
 - Source: [REF-BARLOW-PROSCHAN-1975], [REF-RAUSAND-HOYLAND-2004].
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
+- Used by:
+  - [EQ-SYS-SMP-001](engineering.systems.md#eq-sys-smp-001--semi-markov-reliability-measures) Semi-Markov reliability measures (register Domain)
 - Registry: [EQ-SYS-ADAPT-001](../equation-registry.md#eq-sys-adapt-001--modular-decomposition-of-a-coherent-system)
 
 ## `uncertis.engineering.systems.bdd`
@@ -53,7 +55,9 @@ recursion for `P(f_n = 0)`, with `P(TRUE = 1) = 1`, `P(FALSE = 1) = 0`.
   `engineering.systems.SystemStructure.unreliability`, `engineering.systems.SystemModel.reliability`.
 - Source: [REF-BRYANT-1986], [REF-RAUZY-1993].
   - [REF-BRYANT-1986](../references.md#ref-bryant-1986): Randal E. Bryant. "Graph-Based Algorithms for Boolean Function Manipulation." *IEEE Transactions on Computers* C-35(8), 677-691, 1986. doi:10.1109/TC.1986.1676819.
-  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993.
+  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993. DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
+- Used by:
+  - [EQ-SYS-BDD-002](engineering.systems.md#eq-sys-bdd-002--conditional-probabilities-and-birnbaum-importance-in-one-pass) Conditional probabilities and Birnbaum importance in one pass (register Domain)
 - Registry: [EQ-SYS-BDD-001](../equation-registry.md#eq-sys-bdd-001--shannon-expansion-and-bdd-probability)
 
 ### EQ-SYS-BDD-002 — Conditional probabilities and Birnbaum importance in one pass
@@ -71,7 +75,10 @@ recursion for `P(f_n = 0)`, with `P(TRUE = 1) = 1`, `P(FALSE = 1) = 0`.
 - Code: `engineering.systems.BDD.variable_effects`, `engineering.systems.importance_measures`.
 - Source: [REF-BIRNBAUM-1969], [REF-RAUZY-1993].
   - [REF-BIRNBAUM-1969](../references.md#ref-birnbaum-1969): Z. W. Birnbaum. "On the Importance of Different Components in a Multicomponent System." In P. R. Krishnaiah (ed.), *Multivariate Analysis II*, Academic Press, 581-592, 1969.
-  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993.
+  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993. DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
+- Builds on:
+  - [EQ-SYS-BDD-001](engineering.systems.md#eq-sys-bdd-001--shannon-expansion-and-bdd-probability) Shannon expansion and BDD probability (register Domain)
+  - [EQ-SYS-IMP-001](engineering.systems.md#eq-sys-imp-001--birnbaum-criticality-and-structural-importance) Birnbaum, criticality, and structural importance (code `engineering.systems.importance.importance_measures` via `engineering.systems.importance._ratio`)
 - Registry: [EQ-SYS-BDD-002](../equation-registry.md#eq-sys-bdd-002--conditional-probabilities-and-birnbaum-importance-in-one-pass)
 
 ### EQ-SYS-MINSOL-001 — Minimal solutions (Rauzy)
@@ -91,7 +98,7 @@ minsol(f_0)`; `without(F, G)` keeps the sets of `F` that contain no set of
   `engineering.systems.BDD.family_function`, `engineering.systems.SystemStructure.minimal_cut_sets`,
   `engineering.systems.SystemStructure.minimal_path_sets`.
 - Source: [REF-RAUZY-1993], [REF-BARLOW-PROSCHAN-1975].
-  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993.
+  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993. DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
 - Registry: [EQ-SYS-MINSOL-001](../equation-registry.md#eq-sys-minsol-001--minimal-solutions-rauzy)
 
@@ -109,8 +116,10 @@ minsol(f_0)`; `without(F, G)` keeps the sets of `F` that contain no set of
   non-negative.
 - Code: `engineering.systems.BDD.moments`, `engineering.systems.SystemStructure.reliability_moments`.
 - Source: [REF-APOSTOLAKIS-KAPLAN-1981], [REF-RAUZY-1993].
-  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981.
-  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993.
+  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981. DOI: [10.1016/0143-8174(81)90019-6](https://doi.org/10.1016/0143-8174(81)90019-6).
+  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993. DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
+- Used by:
+  - [EQ-SYS-MOM-002](engineering.systems.md#eq-sys-mom-002--moments-with-shared-epistemic-parameters) Moments with shared epistemic parameters (code `engineering.systems.structure.SystemStructure._shared_moments` via `engineering.systems.structure._moments_result`)
 - Registry: [EQ-SYS-MOM-001](../equation-registry.md#eq-sys-mom-001--exact-epistemic-variance-of-the-reliability-polynomial)
 
 ### EQ-SYS-MOM-002 — Moments with shared epistemic parameters
@@ -132,7 +141,11 @@ prod_{i<j+k} (a + b + i)`; raw moments: `sum_i C(k, i) (-1)^i E[q^(j+i)]`.
 - Code: `engineering.systems.BDD.grouped_moments`,
   `engineering.systems.SystemStructure.reliability_moments`.
 - Source: [REF-APOSTOLAKIS-KAPLAN-1981].
-  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981.
+  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981. DOI: [10.1016/0143-8174(81)90019-6](https://doi.org/10.1016/0143-8174(81)90019-6).
+- Builds on:
+  - [EQ-SYS-MOM-001](engineering.systems.md#eq-sys-mom-001--exact-epistemic-variance-of-the-reliability-polynomial) Exact epistemic variance of the reliability polynomial (code `engineering.systems.structure.SystemStructure._shared_moments` via `engineering.systems.structure._moments_result`)
+- Used by:
+  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register formula)
 - Registry: [EQ-SYS-MOM-002](../equation-registry.md#eq-sys-mom-002--moments-with-shared-epistemic-parameters)
 
 ### EQ-SYS-SIFT-001 — Adjacent variable swap and sifting
@@ -213,6 +226,8 @@ Non-staggered testing:
 - Code: `engineering.systems.normalisation`.
 - Source: [REF-MOSLEH-ETAL-1998].
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
+- Used by:
+  - [EQ-SYS-CCF-006](engineering.systems.md#eq-sys-ccf-006--time-dependent-ccf-split-hazard-or-probability-basis) Time-dependent CCF split (hazard or probability basis) (register formula)
 - Registry: [EQ-SYS-CCF-004](../equation-registry.md#eq-sys-ccf-004--ccf-normalisation)
 
 ### EQ-SYS-CCF-005 — Exact CCF expansion
@@ -304,6 +319,9 @@ one absorbing state `FAIL`, and `F(t) = Pr(X_t = FAIL)` with
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
   - [REF-NASA-FTH-2002](../references.md#ref-nasa-fth-2002): Michael Stamatelatos, William Vesely, Joanne Dugan, Joseph Fragola, Joseph Minarick III, and Jan Railsback. *Fault Tree Handbook with Aerospace Applications*, Version 1.1. NASA Office of Safety and Mission Assurance, Washington, DC, August 2002. Chapter 8, "Dynamic Fault Tree Analysis".
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
+- Used by:
+  - [EQ-SYS-DFT-002](engineering.systems.md#eq-sys-dft-002--mean-time-to-the-top-event) Mean time to the top event (register Domain)
+  - [EQ-SYS-DFT-003](engineering.systems.md#eq-sys-dft-003--event-time-simulation-of-the-gate-semantics) Event-time simulation of the gate semantics (register Domain)
 - Registry: [EQ-SYS-DFT-001](../equation-registry.md#eq-sys-dft-001--dynamic-fault-tree-as-an-absorbing-markov-chain)
 
 ### EQ-SYS-DFT-002 — Mean time to the top event
@@ -320,6 +338,9 @@ event is then avoided forever with positive probability).
 - Source: [REF-NORRIS-1997, Section 3.3], [REF-DUGAN-BAVUSO-BOYD-1992].
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
+- Builds on:
+  - [EQ-PROC-CTMC-006](stats.processes.md#eq-proc-ctmc-006--absorption-fundamental-matrix-of-a-ctmc) Absorption: fundamental matrix of a CTMC (register Meaning)
+  - [EQ-SYS-DFT-001](engineering.systems.md#eq-sys-dft-001--dynamic-fault-tree-as-an-absorbing-markov-chain) Dynamic fault tree as an absorbing Markov chain (register Domain)
 - Registry: [EQ-SYS-DFT-002](../equation-registry.md#eq-sys-dft-002--mean-time-to-the-top-event)
 
 ### EQ-SYS-DFT-003 — Event-time simulation of the gate semantics
@@ -339,8 +360,11 @@ no unit is left. With `K` of `n` histories failing by `t`,
 - Source: [REF-DUGAN-BAVUSO-BOYD-1992], [REF-CLOPPER-PEARSON-1934],
   [REF-DEVROYE-1986, Chapter II].
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
-  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934.
+  - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
+- Builds on:
+  - [EQ-INF-CI-CP-001](stats.inference.md#eq-inf-ci-cp-001--clopper-pearson-binomial-interval) Clopper-Pearson binomial interval (register formula)
+  - [EQ-SYS-DFT-001](engineering.systems.md#eq-sys-dft-001--dynamic-fault-tree-as-an-absorbing-markov-chain) Dynamic fault tree as an absorbing Markov chain (register Domain)
 - Registry: [EQ-SYS-DFT-003](../equation-registry.md#eq-sys-dft-003--event-time-simulation-of-the-gate-semantics)
 
 ### EQ-SYS-DFT-004 — Closed forms for elementary dynamic gates
@@ -400,8 +424,14 @@ is the shared-block model of EQ-SYS-MOM-002.
 - Source: [REF-MOSLEH-ETAL-1998], [REF-APOSTOLAKIS-KAPLAN-1981],
   [REF-RAUZY-1993].
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
-  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981.
-  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993.
+  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981. DOI: [10.1016/0143-8174(81)90019-6](https://doi.org/10.1016/0143-8174(81)90019-6).
+  - [REF-RAUZY-1993](../references.md#ref-rauzy-1993): Antoine Rauzy. "New Algorithms for Fault Trees Analysis." *Reliability Engineering & System Safety* 40(3), 203-211, 1993. DOI: [10.1016/0951-8320(93)90060-c](https://doi.org/10.1016/0951-8320(93)90060-c).
+- Builds on:
+  - [EQ-SYS-ECCF-003](engineering.systems.md#eq-sys-eccf-003--monte-carlo-moments-and-centred-saltelli-first-order-estimator) Monte Carlo moments and centred Saltelli first-order estimator (register Domain)
+  - [EQ-SYS-MOM-002](engineering.systems.md#eq-sys-mom-002--moments-with-shared-epistemic-parameters) Moments with shared epistemic parameters (register formula)
+- Used by:
+  - [EQ-SYS-ECCF-002](engineering.systems.md#eq-sys-eccf-002--exact-first-order-variance-shares) Exact first-order variance shares (register Domain, formula)
+  - [EQ-SYS-ECCF-003](engineering.systems.md#eq-sys-eccf-003--monte-carlo-moments-and-centred-saltelli-first-order-estimator) Monte Carlo moments and centred Saltelli first-order estimator (register Meaning)
 - Registry: [EQ-SYS-ECCF-001](../equation-registry.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters)
 
 ### EQ-SYS-ECCF-002 — Exact first-order variance shares
@@ -423,7 +453,9 @@ parameters gives the CCF share.
 - Code: `engineering.systems.ccf_parameter_uncertainty`.
 - Source: [REF-SOBOL-1993], [REF-APOSTOLAKIS-KAPLAN-1981].
   - [REF-SOBOL-1993](../references.md#ref-sobol-1993): Ilya M. Sobol'. "Sensitivity Estimates for Nonlinear Mathematical Models." *Mathematical Modelling and Computational Experiments* 1(4), 407-414, 1993.
-  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981.
+  - [REF-APOSTOLAKIS-KAPLAN-1981](../references.md#ref-apostolakis-kaplan-1981): George Apostolakis and Stanley Kaplan. "Pitfalls in Risk Calculations." *Reliability Engineering* 2(2), 135-145, 1981. DOI: [10.1016/0143-8174(81)90019-6](https://doi.org/10.1016/0143-8174(81)90019-6).
+- Builds on:
+  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Domain, formula)
 - Registry: [EQ-SYS-ECCF-002](../equation-registry.md#eq-sys-eccf-002--exact-first-order-variance-shares)
 
 ### EQ-SYS-ECCF-003 — Monte Carlo moments and centred Saltelli first-order estimator
@@ -440,6 +472,10 @@ variance over `A` and `B`, and
 - Source: [REF-SALTELLI-2010], [REF-SOBOL-1993].
   - [REF-SALTELLI-2010](../references.md#ref-saltelli-2010): Andrea Saltelli, Paola Annoni, Ivano Azzini, Francesca Campolongo, Marco Ratto, and Stefano Tarantola. "Variance Based Sensitivity Analysis of Model Output: Design and Estimator for the Total Sensitivity Index." *Computer Physics Communications* 181(2), 259-270, 2010. DOI: [10.1016/j.cpc.2009.09.018](https://doi.org/10.1016/j.cpc.2009.09.018).
   - [REF-SOBOL-1993](../references.md#ref-sobol-1993): Ilya M. Sobol'. "Sensitivity Estimates for Nonlinear Mathematical Models." *Mathematical Modelling and Computational Experiments* 1(4), 407-414, 1993.
+- Builds on:
+  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Meaning)
+- Used by:
+  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Domain)
 - Registry: [EQ-SYS-ECCF-003](../equation-registry.md#eq-sys-eccf-003--monte-carlo-moments-and-centred-saltelli-first-order-estimator)
 
 ### EQ-SYS-ECCF-004 — Interval CCF parameters: monotone bounds and probability box
@@ -480,6 +516,9 @@ i.e. the number of critical vectors for `i` over `2^(n-1)`.
   - [REF-BIRNBAUM-1969](../references.md#ref-birnbaum-1969): Z. W. Birnbaum. "On the Importance of Different Components in a Multicomponent System." In P. R. Krishnaiah (ed.), *Multivariate Analysis II*, Academic Press, 581-592, 1969.
   - [REF-LAMBERT-1975](../references.md#ref-lambert-1975): Howard E. Lambert. "Measures of Importance of Events and Cut Sets in Fault Trees." In R. E. Barlow, J. B. Fussell, and N. D. Singpurwalla (eds.), *Reliability and Fault Tree Analysis*, Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 1975.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
+- Used by:
+  - [EQ-SYS-BDD-002](engineering.systems.md#eq-sys-bdd-002--conditional-probabilities-and-birnbaum-importance-in-one-pass) Conditional probabilities and Birnbaum importance in one pass (code `engineering.systems.importance.importance_measures` via `engineering.systems.importance._ratio`)
+  - [EQ-SYS-IMP-002](engineering.systems.md#eq-sys-imp-002--fussell-vesely-raw-and-rrw) Fussell-Vesely, RAW, and RRW (register Domain; code `engineering.systems.importance.importance_measures` via `engineering.systems.importance._ratio`)
 - Registry: [EQ-SYS-IMP-001](../equation-registry.md#eq-sys-imp-001--birnbaum-criticality-and-structural-importance)
 
 ### EQ-SYS-IMP-002 — Fussell-Vesely, RAW, and RRW
@@ -495,6 +534,8 @@ i.e. the number of critical vectors for `i` over `2^(n-1)`.
 - Source: [REF-FUSSELL-1975], [REF-RAUSAND-HOYLAND-2004].
   - [REF-FUSSELL-1975](../references.md#ref-fussell-1975): J. B. Fussell. "How to Hand-Calculate System Reliability and Safety Characteristics." *IEEE Transactions on Reliability* R-24(3), 169-174, 1975.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
+- Builds on:
+  - [EQ-SYS-IMP-001](engineering.systems.md#eq-sys-imp-001--birnbaum-criticality-and-structural-importance) Birnbaum, criticality, and structural importance (register Domain; code `engineering.systems.importance.importance_measures` via `engineering.systems.importance._ratio`)
 - Registry: [EQ-SYS-IMP-002](../equation-registry.md#eq-sys-imp-002--fussell-vesely-raw-and-rrw)
 
 ## `uncertis.engineering.systems.markov`
@@ -513,6 +554,8 @@ zero (down states absorbing).
 - Source: [REF-TRIVEDI-2002] and [REF-RAUSAND-HOYLAND-2004].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
+- Used by:
+  - [EQ-SYS-SMP-001](engineering.systems.md#eq-sys-smp-001--semi-markov-reliability-measures) Semi-Markov reliability measures (register Meaning)
 - Registry: [EQ-SYS-MKV-001](../equation-registry.md#eq-sys-mkv-001--availability-and-reliability-from-a-markov-model)
 
 ### EQ-SYS-MKV-002 — Mean time to first failure
@@ -558,6 +601,8 @@ zero (down states absorbing).
 - Source: [REF-TRIVEDI-2002] and [REF-BILLINTON-ALLAN-1992].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
   - [REF-BILLINTON-ALLAN-1992](../references.md#ref-billinton-allan-1992): Roy Billinton and Ronald N. Allan. *Reliability Evaluation of Engineering Systems: Concepts and Techniques*. 2nd edition. Plenum Press, 1992.
+- Builds on:
+  - [EQ-PROC-CTMC-004](stats.processes.md#eq-proc-ctmc-004--accumulated-reward-and-occupancy) Accumulated reward and occupancy (register formula)
 - Registry: [EQ-SYS-MKV-004](../equation-registry.md#eq-sys-mkv-004--interval-availability-downtime-and-expected-failures)
 
 ### EQ-SYS-MKV-005 — Single repairable unit
@@ -644,7 +689,7 @@ cumulative time `T_j`); `P(K_i = J + 1)` is the survival probability.
 - Code: `engineering.systems.PhasedMission`, `engineering.systems.Phase`,
   `engineering.systems.PhasedMissionResult`.
 - Source: [REF-ZANG-SUN-TRIVEDI-1999].
-  - [REF-ZANG-SUN-TRIVEDI-1999](../references.md#ref-zang-sun-trivedi-1999): Xinyu Zang, Hairong Sun, and Kishor S. Trivedi. "A BDD-Based Algorithm for Reliability Analysis of Phased-Mission Systems." *IEEE Transactions on Reliability* 48(1), 50-60, 1999.
+  - [REF-ZANG-SUN-TRIVEDI-1999](../references.md#ref-zang-sun-trivedi-1999): Xinyu Zang, Hairong Sun, and Kishor S. Trivedi. "A BDD-Based Algorithm for Reliability Analysis of Phased-Mission Systems." *IEEE Transactions on Reliability* 48(1), 50-60, 1999. DOI: [10.1109/24.765927](https://doi.org/10.1109/24.765927).
 - Registry: [EQ-SYS-PMS-001](../equation-registry.md#eq-sys-pms-001--phased-mission-reliability)
 
 ## `uncertis.engineering.systems.phased_markov`
@@ -662,7 +707,7 @@ sub-stochastic phase-change matrix `H`. `Pr(mission success) = S_last`.
   homogeneous within each phase.
 - Code: `engineering.systems.MarkovPhasedMission`, `engineering.systems.MissionPhase`.
 - Source: [REF-SMOTHERMAN-ZEMOUDEH-1989] and [REF-TRIVEDI-2002].
-  - [REF-SMOTHERMAN-ZEMOUDEH-1989](../references.md#ref-smotherman-zemoudeh-1989): Mark Smotherman and Kay Zemoudeh. "A Non-Homogeneous Markov Model for Phased-Mission Reliability Analysis." *IEEE Transactions on Reliability* 38(5), 1989.
+  - [REF-SMOTHERMAN-ZEMOUDEH-1989](../references.md#ref-smotherman-zemoudeh-1989): Mark Smotherman and Kay Zemoudeh. "A Non-Homogeneous Markov Model for Phased-Mission Reliability Analysis." *IEEE Transactions on Reliability* 38(5), 1989. DOI: [10.1109/24.46486](https://doi.org/10.1109/24.46486).
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
 - Registry: [EQ-SYS-MKPM-001](../equation-registry.md#eq-sys-mkpm-001--phased-mission-by-phase-wise-markov-propagation)
 
@@ -678,6 +723,8 @@ Stage `i` succeeds (`s_i`), retries (`r_i`), aborts (`a_i`) or fails
 - Code: `engineering.systems.discrete_mission_outcome`, `engineering.systems.MissionStageModel`.
 - Source: [REF-KEMENY-SNELL-1976, Chapter III].
   - [REF-KEMENY-SNELL-1976](../references.md#ref-kemeny-snell-1976): John G. Kemeny and J. Laurie Snell. *Finite Markov Chains*. Undergraduate Texts in Mathematics. Springer-Verlag, 1976 (reprint of the 1960 Van Nostrand edition).
+- Builds on:
+  - [EQ-PROC-MC-005](stats.processes.md#eq-proc-mc-005--fundamental-matrix-of-an-absorbing-chain) Fundamental matrix of an absorbing chain (register formula; code `engineering.systems.phased_markov.discrete_mission_outcome` via `stats.processes.markov.MarkovChain.absorption`)
 - Registry: [EQ-SYS-MKPM-002](../equation-registry.md#eq-sys-mkpm-002--discrete-mission-stages-with-absorbing-outcomes)
 
 ## `uncertis.engineering.systems.semi_markov`
@@ -700,6 +747,11 @@ process, and `A_inf = sum_(j in U) pi_j`.
 - Source: [REF-LIMNIOS-OPRISAN-2001, Chapter 5], [REF-BARLOW-PROSCHAN-1975].
   - [REF-LIMNIOS-OPRISAN-2001](../references.md#ref-limnios-oprisan-2001): Nikolaos Limnios and Gheorghe Oprişan. *Semi-Markov Processes and Reliability*. Birkhäuser, Boston, 2001. ISBN 978-1-4612-6640-2 (print), 978-1-4612-0161-8 (online). DOI: [10.1007/978-1-4612-0161-8](https://doi.org/10.1007/978-1-4612-0161-8). Chapter 2 (Markov renewal processes, pp. 31-49), Chapter 3 (semi-Markov processes, pp. 51-83), Chapter 5 (reliability of semi-Markov systems, pp. 121-151).
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
+- Builds on:
+  - [EQ-PROC-SMP-001](stats.processes.md#eq-proc-smp-001--semi-markov-kernel-and-mean-sojourn-times) Semi-Markov kernel and mean sojourn times (register Domain)
+  - [EQ-PROC-SMP-005](stats.processes.md#eq-proc-smp-005--limiting-law-of-a-semi-markov-process) Limiting law of a semi-Markov process (register Domain)
+  - [EQ-SYS-ADAPT-001](engineering.systems.md#eq-sys-adapt-001--modular-decomposition-of-a-coherent-system) Modular decomposition of a coherent system (register Domain)
+  - [EQ-SYS-MKV-001](engineering.systems.md#eq-sys-mkv-001--availability-and-reliability-from-a-markov-model) Availability and reliability from a Markov model (register Meaning)
 - Registry: [EQ-SYS-SMP-001](../equation-registry.md#eq-sys-smp-001--semi-markov-reliability-measures)
 
 ## `uncertis.engineering.systems.structure`
@@ -777,6 +829,8 @@ over minimal cut sets `K_j` and minimal path sets `P_r`.
   - [REF-ESARY-PROSCHAN-1963](../references.md#ref-esary-proschan-1963): J. D. Esary and F. Proschan. "Coherent Structures of Non-Identical Components." *Technometrics* 5(2), 191-209, 1963.
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
   - [REF-ESARY-PROSCHAN-WALKUP-1967](../references.md#ref-esary-proschan-walkup-1967): J. D. Esary, F. Proschan, and D. W. Walkup. "Association of Random Variables, with Applications." *The Annals of Mathematical Statistics* 38(5), 1466-1474, 1967. doi:10.1214/aoms/1177698701.
+- Used by:
+  - [EQ-SYS-BOUND-002](engineering.systems.md#eq-sys-bound-002--min-path-and-min-cut-bounds) Min-path and min-cut bounds (code `engineering.systems.structure.SystemStructure.bounds` via `engineering.systems.structure._product_of_complements`)
 - Registry: [EQ-SYS-BOUND-001](../equation-registry.md#eq-sys-bound-001--esary-proschan-bounds)
 
 ### EQ-SYS-BOUND-002 — Min-path and min-cut bounds
@@ -789,6 +843,8 @@ over minimal cut sets `K_j` and minimal path sets `P_r`.
 - Code: `engineering.systems.SystemStructure.bounds`.
 - Source: [REF-BARLOW-PROSCHAN-1975].
   - [REF-BARLOW-PROSCHAN-1975](../references.md#ref-barlow-proschan-1975): Richard E. Barlow and Frank Proschan. *Statistical Theory of Reliability and Life Testing: Probability Models*. Holt, Rinehart and Winston, New York, 1975.
+- Builds on:
+  - [EQ-SYS-BOUND-001](engineering.systems.md#eq-sys-bound-001--esary-proschan-bounds) Esary-Proschan bounds (code `engineering.systems.structure.SystemStructure.bounds` via `engineering.systems.structure._product_of_complements`)
 - Registry: [EQ-SYS-BOUND-002](../equation-registry.md#eq-sys-bound-002--min-path-and-min-cut-bounds)
 
 ## `uncertis.engineering.systems.system`
@@ -825,6 +881,8 @@ EQ-SYS-CCF-004); for exponential members this is the rate split
 - Source: [REF-MOSLEH-ETAL-1998], [REF-RAUSAND-HOYLAND-2004].
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
+- Builds on:
+  - [EQ-SYS-CCF-004](engineering.systems.md#eq-sys-ccf-004--ccf-normalisation) CCF normalisation (register formula)
 - Registry: [EQ-SYS-CCF-006](../equation-registry.md#eq-sys-ccf-006--time-dependent-ccf-split-hazard-or-probability-basis)
 
 ## Records placed on other pages

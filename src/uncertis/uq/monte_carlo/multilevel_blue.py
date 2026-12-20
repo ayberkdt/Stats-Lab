@@ -920,7 +920,13 @@ def _round_allocation(
 
 @_equation("EQ-MC-MF-009")
 @_equation("EQ-MC-MF-010")
-@_source("REF-CROCI-WILLCOX-WRIGHT-2023", where=None, relation="background")
+@_source(
+    "REF-CROCI-WILLCOX-WRIGHT-2023",
+    where="arXiv:2301.07831, Eq. (7)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
 def mlblue_allocation(
     covariance: Iterable[Iterable[object]],
@@ -984,9 +990,9 @@ def mlblue_allocation(
         [EQ-MC-MF-009], [EQ-MC-MF-010].
 
     References:
-        [REF-SCHADEN-ULLMANN-2020], [REF-CROCI-WILLCOX-WRIGHT-2023] (problem
-        statement only; the semidefinite program is replaced by a smooth
-        nonlinear program).
+        [REF-SCHADEN-ULLMANN-2020],
+        [REF-CROCI-WILLCOX-WRIGHT-2023, arXiv:2301.07831, Eq. (7)] (problem statement
+        only; the semidefinite program is replaced by a smooth nonlinear program).
 
     """
     matrix = _as_covariance(covariance)

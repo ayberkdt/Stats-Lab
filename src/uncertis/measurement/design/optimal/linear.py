@@ -448,7 +448,13 @@ def _noise_of_selection(
 @_equation("EQ-DES-LIN-004")
 @_equation("EQ-DES-LIN-005")
 @_equation("EQ-DES-LIN-007")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-CHALONER-VERDINELLI-1995",
     where="Sections 2.1-2.3, pp. 277-279",
@@ -509,7 +515,8 @@ def linear_design_criteria(
         [EQ-DES-LIN-004], [EQ-DES-LIN-005], [EQ-DES-LIN-007].
 
     References:
-        [REF-ALEXANDERIAN-2021], [REF-CHALONER-VERDINELLI-1995].
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.1],
+        [REF-CHALONER-VERDINELLI-1995].
 
     """
     rows, _ = _check_candidates(candidate_rows, None)
@@ -787,7 +794,13 @@ def _greedy_inputs(
 @_equation("EQ-DES-LIN-002")
 @_equation("EQ-DES-LIN-004")
 @_equation("EQ-DES-LIN-006")
-@_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_source(
+    "REF-ALEXANDERIAN-2021",
+    where="arXiv:2005.12998, Section 4.8, Algorithm 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-CHALONER-VERDINELLI-1995",
     where="Sections 2.1-2.3, pp. 277-279",
@@ -852,7 +865,8 @@ def greedy_linear_design(
         [EQ-DES-LIN-006], [EQ-DES-LIN-002], [EQ-DES-LIN-004].
 
     References:
-        [REF-ALEXANDERIAN-2021], [REF-CHALONER-VERDINELLI-1995].
+        [REF-ALEXANDERIAN-2021, arXiv:2005.12998, Section 4.8, Algorithm 2],
+        [REF-CHALONER-VERDINELLI-1995].
 
     """
     rows, variances, sigma, q = _greedy_inputs(

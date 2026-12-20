@@ -63,7 +63,13 @@ _log_table: dict[int, DoubleDouble] = {}
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 4, Eq. (4.14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 @_source("REF-HIGHAM-2002", where="Section 4.3", relation="background")
 def two_sum(a: float, b: float) -> DoubleDouble:
     """Return ``(s, e)`` with ``s = fl(a + b)`` and ``s + e = a + b`` exactly.
@@ -79,7 +85,7 @@ def two_sum(a: float, b: float) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-HIGHAM-2002, Section 4.3], [REF-DEKKER-1971].
+        [REF-HIGHAM-2002, Section 4.3], [REF-DEKKER-1971, Section 4, Eq. (4.14)].
 
     """
     total = a + b
@@ -88,7 +94,13 @@ def two_sum(a: float, b: float) -> DoubleDouble:
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 4, Eq. (4.14)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def _fast_two_sum(a: float, b: float) -> DoubleDouble:
     """Return the exact sum ``a + b`` as ``(s, e)`` when ``|a| >= |b|``.
 
@@ -103,7 +115,7 @@ def _fast_two_sum(a: float, b: float) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-DEKKER-1971].
+        [REF-DEKKER-1971, Section 4, Eq. (4.14)].
 
     """
     total = a + b
@@ -111,7 +123,13 @@ def _fast_two_sum(a: float, b: float) -> DoubleDouble:
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def two_product(a: float, b: float) -> DoubleDouble:
     """Return ``(p, e)`` with ``p = fl(a b)`` and ``p + e = a b`` exactly.
 
@@ -132,7 +150,7 @@ def two_product(a: float, b: float) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-DEKKER-1971].
+        [REF-DEKKER-1971, Section 5].
 
     """
     product = a * b
@@ -154,7 +172,13 @@ def two_product(a: float, b: float) -> DoubleDouble:
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 7, Eq. (7.4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def dd_add(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double sum ``x + y``.
 
@@ -169,7 +193,7 @@ def dd_add(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-DEKKER-1971].
+        [REF-DEKKER-1971, Section 7, Eq. (7.4)].
 
     """
     first, second = x[0], y[0]
@@ -181,7 +205,13 @@ def dd_add(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def dd_mul(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double product ``x y``.
 
@@ -196,7 +226,7 @@ def dd_mul(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-DEKKER-1971].
+        [REF-DEKKER-1971, Section 7].
 
     """
     product, error = two_product(x[0], y[0])
@@ -206,7 +236,13 @@ def dd_mul(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
 
 
 @_equation("EQ-NUM-DD-001")
-@_source("REF-DEKKER-1971", where=None, relation="background")
+@_source(
+    "REF-DEKKER-1971",
+    where="Section 7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ir.cwi.nl).",
+)
 def dd_div(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
     """Return the double-double quotient ``x / y`` by one correction step.
 
@@ -221,7 +257,7 @@ def dd_div(x: DoubleDouble, y: DoubleDouble) -> DoubleDouble:
         [EQ-NUM-DD-001].
 
     References:
-        [REF-DEKKER-1971].
+        [REF-DEKKER-1971, Section 7].
 
     """
     first = x[0] / y[0]

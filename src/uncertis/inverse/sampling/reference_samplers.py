@@ -231,7 +231,13 @@ def _failed_result(
 
 
 @_equation("EQ-INV-SMP-001")
-@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source(
+    "REF-DELMORAL-DOUCET-JASRA-2006",
+    where="arXiv:cond-mat/0212648, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
 def tempered_smc_posterior(
     prior_sampler: PriorSampler,
@@ -280,7 +286,8 @@ def tempered_smc_posterior(
         ValueError: For invalid options or ``particles < 2``.
 
     References:
-        [EQ-INV-SMP-001], [REF-DELMORAL-DOUCET-JASRA-2006],
+        [EQ-INV-SMP-001],
+        [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2],
         [REF-LEE-WHITELEY-2018].
 
     """
@@ -341,7 +348,13 @@ def tempered_smc_posterior(
 
 
 @_equation("EQ-INV-SMP-001")
-@_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_source(
+    "REF-DELMORAL-DOUCET-JASRA-2006",
+    where="arXiv:cond-mat/0212648, Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def tempered_smc_from_target(
     target: WhitenedGaussianPriorTarget,
     *,
@@ -379,7 +392,8 @@ def tempered_smc_from_target(
         ValueError: For invalid options.
 
     References:
-        [EQ-INV-SMP-001], [REF-DELMORAL-DOUCET-JASRA-2006].
+        [EQ-INV-SMP-001],
+        [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2].
 
     """
     if not isinstance(target, WhitenedGaussianPriorTarget):

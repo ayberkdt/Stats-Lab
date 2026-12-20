@@ -183,7 +183,13 @@ class PosteriorCovarianceAction:
 
 @_equation("EQ-INV-GOAL-001")
 @_equation("EQ-INV-LAPPOST-001")
-@_source("REF-HESTENES-STIEFEL-1952", where=None, relation="background")
+@_source(
+    "REF-HESTENES-STIEFEL-1952",
+    where="Section 3, Eq. (3:2a)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def posterior_covariance_action(
     hessian: GaussNewtonOperator,
     vector: Sequence[float],
@@ -221,7 +227,7 @@ def posterior_covariance_action(
             covariance.
 
     References:
-        [EQ-INV-GOAL-001], [REF-HESTENES-STIEFEL-1952].
+        [EQ-INV-GOAL-001], [REF-HESTENES-STIEFEL-1952, Section 3, Eq. (3:2a)].
 
     """
     if not isinstance(hessian, GaussNewtonOperator):
@@ -661,8 +667,20 @@ def _prior_factor_operator(prior_factor: object) -> LinearOperator:
 @_equation("EQ-INV-LAPX-003")
 @_equation("EQ-INV-LG-007")
 @_equation("EQ-INV-LG-011")
-@_source("REF-HALKO-MARTINSSON-TROPP-2011", where=None, relation="background")
-@_source("REF-SPANTINI-ETAL-2015", where=None, relation="background")
+@_source(
+    "REF-HALKO-MARTINSSON-TROPP-2011",
+    where="arXiv:0909.4061, Algorithm 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-SPANTINI-ETAL-2015",
+    where="arXiv:1407.3463, Section 2, Theorem 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def low_rank_laplace_posterior(
     jacobian: LinearOperator,
     *,
@@ -715,7 +733,8 @@ def low_rank_laplace_posterior(
 
     References:
         [EQ-INV-LG-007], [EQ-INV-LG-011], [EQ-INV-LAPX-003],
-        [REF-SPANTINI-ETAL-2015], [REF-HALKO-MARTINSSON-TROPP-2011].
+        [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 2, Theorem 2.3],
+        [REF-HALKO-MARTINSSON-TROPP-2011].
 
     """
     if method not in ("randomized", "lanczos", "dense"):

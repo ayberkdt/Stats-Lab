@@ -74,12 +74,18 @@ class ConformalRiskControlResult:
 
     @property
     @_equation("EQ-CONF-008")
-    @_source("REF-ANGELOPOULOS-ETAL-2024", where=None, relation="background")
+    @_source(
+        "REF-ANGELOPOULOS-ETAL-2024",
+        where="arXiv:2208.02814, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def adjusted_risks(self) -> Vector:
         """Return ``n/(n+1) Rhat_n(lambda) + B/(n+1)`` at every grid value.
 
         References:
-            [EQ-CONF-008], [REF-ANGELOPOULOS-ETAL-2024].
+            [EQ-CONF-008], [REF-ANGELOPOULOS-ETAL-2024, arXiv:2208.02814, Eq. (4)].
 
         """
         n = self.size
@@ -87,7 +93,13 @@ class ConformalRiskControlResult:
 
 
 @_equation("EQ-CONF-008")
-@_source("REF-ANGELOPOULOS-ETAL-2024", where=None, relation="background")
+@_source(
+    "REF-ANGELOPOULOS-ETAL-2024",
+    where="arXiv:2208.02814, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def conformal_risk_control(
     losses: Sequence[Sequence[float]],
     lambdas: Sequence[float],
@@ -133,7 +145,7 @@ def conformal_risk_control(
         [EQ-CONF-008].
 
     References:
-        [REF-ANGELOPOULOS-ETAL-2024].
+        [REF-ANGELOPOULOS-ETAL-2024, arXiv:2208.02814, Eq. (4)].
 
     """
     grid = tuple(require_finite_real(value, name="lambda") for value in lambdas)

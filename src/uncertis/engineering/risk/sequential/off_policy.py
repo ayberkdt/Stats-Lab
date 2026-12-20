@@ -361,7 +361,13 @@ def _model_table(
 
 @_equation("EQ-RISK-OPE-001")
 @_equation("EQ-RISK-OPE-005")
-@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
+@_source(
+    "REF-DUDIK-LANGFORD-LI-2011",
+    where="arXiv:1103.4601, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def inverse_propensity_score(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -395,7 +401,7 @@ def inverse_propensity_score(
         [EQ-RISK-OPE-001], [EQ-RISK-OPE-005].
 
     References:
-        [REF-DUDIK-LANGFORD-LI-2011].
+        [REF-DUDIK-LANGFORD-LI-2011, arXiv:1103.4601, Section 2.1].
 
     """
     log = _require_data(data)
@@ -498,7 +504,13 @@ def self_normalized_ips(
 
 @_equation("EQ-RISK-OPE-003")
 @_equation("EQ-RISK-OPE-005")
-@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
+@_source(
+    "REF-DUDIK-LANGFORD-LI-2011",
+    where="arXiv:1103.4601, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def direct_method(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -529,7 +541,7 @@ def direct_method(
         [EQ-RISK-OPE-003], [EQ-RISK-OPE-005].
 
     References:
-        [REF-DUDIK-LANGFORD-LI-2011].
+        [REF-DUDIK-LANGFORD-LI-2011, arXiv:1103.4601, Section 2.1].
 
     """
     log = _require_data(data)
@@ -555,7 +567,13 @@ def direct_method(
 
 @_equation("EQ-RISK-OPE-004")
 @_equation("EQ-RISK-OPE-005")
-@_source("REF-DUDIK-LANGFORD-LI-2011", where=None, relation="background")
+@_source(
+    "REF-DUDIK-LANGFORD-LI-2011",
+    where="arXiv:1103.4601, Section 2.2, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def doubly_robust(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -592,7 +610,7 @@ def doubly_robust(
         [EQ-RISK-OPE-004], [EQ-RISK-OPE-005].
 
     References:
-        [REF-DUDIK-LANGFORD-LI-2011].
+        [REF-DUDIK-LANGFORD-LI-2011, arXiv:1103.4601, Section 2.2, Eq. (1)].
 
     """
     log = _require_data(data)

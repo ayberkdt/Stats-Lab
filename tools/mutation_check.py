@@ -6970,14 +6970,12 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
             "self.defining_words)\n"
             "\n"
             "    @property\n"
-            "    def word_length_pattern"
         ),
         new=(
             '        return min(len(w.lstrip("+-")) for w in '
             "self.defining_words)\n"
             "\n"
             "    @property\n"
-            "    def word_length_pattern"
         ),
         tests=("test_assurance_guard_design_two_level.FullFactorialRelation",),
         origin="defect 21 of ADR-0500",
@@ -9285,8 +9283,8 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
     Mutant(
         name="adr0501_matrix_gain_no_power_of_two_scaling",
         path="uncertis/measurement/calibration/calibration_matrix_gain.py",
-        old="    return math.frexp(top)[1] if top > 0.0 else 0\n\n\ndef _centre_scale",
-        new="    return 0\n\n\ndef _centre_scale",
+        old="    return math.frexp(top)[1] if top > 0.0 else 0\n\n\n",
+        new="    return 0\n\n\n",
         tests=(
             "test_assurance_guard_matrix_gain_origin.ScalarLineOriginTests.test_unit_scales",
         ),
@@ -11035,11 +11033,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         path="uncertis/measurement/calibration/calibration.py",
         old=(
             "centred_covariance=((va, centred_cov_ab), (centred_cov_ab, "
-            "centred_vb)),\n    )\n\n\ndef deming_slope"
+            "centred_vb)),\n    )\n\n\n"
         ),
         new=(
             "centred_covariance=((va, cov_ab), (cov_ab, vb)),\n    "
-            ")\n\n\ndef deming_slope"
+            ")\n\n\n"
         ),
         tests=("test_assurance_guard_line_inverse_origin",),
         origin="ADR-0501",
@@ -11444,11 +11442,11 @@ DEFAULT_MUTANTS: tuple[Mutant, ...] = (
         old=(
             "            "
             "monte_carlo_draws=monte_carlo_draws,\n            "
-            "seed=seed,\n        )\n\n    def predict"
+            "seed=seed,\n        )\n\n"
         ),
         new=(
             "            monte_carlo_draws=monte_carlo_draws,\n        "
-            ")\n\n    def predict"
+            ")\n\n"
         ),
         tests=("test_assurance_guard_line_inverse_origin",),
         origin="ADR-0501",

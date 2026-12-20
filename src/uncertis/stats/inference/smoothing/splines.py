@@ -546,7 +546,13 @@ def _origin_free_design(
 @_equation("EQ-SMOOTH-005")
 @_equation("EQ-SMOOTH-006")
 @_source("REF-EILERS-MARX-1996", where=None, relation="background")
-@_source("REF-WOOD-2011", where=None, relation="background")
+@_source(
+    "REF-WOOD-2011",
+    where="Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
+)
 @_source("REF-WOOD-2017", where="Chapters 5 and 6", relation="background")
 def fit_pspline(
     x: Iterable[float],
@@ -609,7 +615,7 @@ def fit_pspline(
 
     References:
         [REF-EILERS-MARX-1996], [REF-WOOD-2017, Chapters 5 and 6],
-        [REF-WOOD-2011].
+        [REF-WOOD-2011, Section 5.1].
 
     """
     xs, ys, ws = _xy_weights(x, y, weights)

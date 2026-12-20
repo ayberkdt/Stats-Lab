@@ -372,7 +372,13 @@ def _gain_from(model: _Model, g: Matrix, noise: float) -> tuple[float, Matrix, M
 
 
 @_equation("EQ-MEAS-DES-115")
-@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-ATTIA-ALEXANDERIAN-SAIBABA-2018",
+    where="arXiv:1802.06517, Section 3.1, Theorem 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-CHALONER-VERDINELLI-1995",
     where="Sections 2.2 and 2.4, Eq. (9), pp. 277, 280",
@@ -458,7 +464,13 @@ class GoalGain:
 
 
 @_equation("EQ-MEAS-DES-115")
-@_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_source(
+    "REF-ATTIA-ALEXANDERIAN-SAIBABA-2018",
+    where="arXiv:1802.06517, Section 3.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-CHALONER-VERDINELLI-1995",
     where="Sections 2.4 and 4.4, Eq. (9)",
@@ -509,7 +521,8 @@ def linearized_goal_gain(
         [EQ-MEAS-DES-115].
 
     References:
-        [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018], [REF-CHALONER-VERDINELLI-1995].
+        [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018, arXiv:1802.06517, Section 3.5],
+        [REF-CHALONER-VERDINELLI-1995].
 
     """
     model = _model(problem, design, prior_mean, prior_covariance)

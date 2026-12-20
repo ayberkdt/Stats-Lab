@@ -43,6 +43,8 @@ For the barrier problem at a fixed `mu` let `theta(x, s) = ||T c(x)||_1 + ||T (g
 - Meaning: with `gamma_theta = 1/4`, `gamma_phi = 1/8`, `theta_k = 2`, `phi_k = 5` the added corner is `(3/2, 19/4)`; with `gamma_theta = 1/4`, `gamma_phi = 1/8`, `delta = 1`, `s_theta = s_phi = 2`, `gamma_alpha = 1/2`, `theta_min >= 1/2`, `theta_k = 1/2` and `m = -2` the bounds are `1/4`, `1/32` and `1/16`, so the minimal step is `(1/2)(1/32) = 1/64`.
 - Code: `numerics.optimize.constrained.filter_line_search.FeasibilityFilter`, `numerics.optimize.constrained.filter_line_search.FilterOptions`, `numerics.optimize.constrained.interior_point.minimize_interior_point`.
 - Source: derived here (ADR-0445); the structure follows the filter line-search methods of the literature (Fletcher and Leyffer; Waechter and Biegler 2006), classical, not read in this work.
+- Builds on:
+  - [EQ-OPT-FILTER-002](numerics.optimize.md#eq-opt-filter-002--feasibility-restoration-by-damped-gauss-newton-steps-on-the-violation) Feasibility restoration by damped Gauss-Newton steps on the violation (register formula)
 - Registry: [EQ-OPT-FILTER-001](../equation-registry.md#eq-opt-filter-001--filter-acceptance-of-a-barrier-step-corners-f-and-h-steps-minimal-step-length)
 
 ### EQ-OPT-FILTER-002 — Feasibility restoration by damped Gauss-Newton steps on the violation
@@ -53,6 +55,10 @@ When the filter line search finds no acceptable step of length at least `a_min` 
 - Meaning: for the single row `c = x1 + x2 - 1` from `(3, 3)` (`theta_k = 5`, `psi = 25/2`, `d = 1e-3`, `|J|^2 = 2`) one step gives `|c| = 5 (1e-3)/(2 + 1e-3) is about 2.5e-3, at most 0.9 theta_k`, so with an empty filter the phase exits after that one step (an exit test of `|c| <= 1e-6`, as in the unit test, needs a second step); for `c = x^2 + 1` the phase stops at `x = 0` with `psi = 1/2`.
 - Code: `numerics.optimize.constrained.filter_line_search.restore_feasibility`, `numerics.optimize.constrained.filter_line_search.RestorationOutcome`, `numerics.optimize.constrained.interior_point.minimize_interior_point`.
 - Source: the exit rule is a design choice made here and the step is the classical damped least-squares step (ADR-0445); a restoration phase is part of the filter methods of the literature (Waechter and Biegler 2006), classical, not read in this work; nothing here claims to reproduce theirs.
+- Builds on:
+  - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (register Domain)
+- Used by:
+  - [EQ-OPT-FILTER-001](numerics.optimize.md#eq-opt-filter-001--filter-acceptance-of-a-barrier-step-corners-f-and-h-steps-minimal-step-length) Filter acceptance of a barrier step: corners, f and h steps, minimal step length (register formula)
 - Registry: [EQ-OPT-FILTER-002](../equation-registry.md#eq-opt-filter-002--feasibility-restoration-by-damped-gauss-newton-steps-on-the-violation)
 
 ## `uncertis.numerics.optimize.constrained.interior_point`
@@ -66,6 +72,11 @@ With slacks `g + s = 0`, `s > 0`, `nu > 0` and barrier parameter `mu > 0` the ba
 - Code: `numerics.optimize.constrained.interior_point.minimize_interior_point`, `numerics.optimize.constrained.nlp.BarrierRecord`.
 - Source: derived here (the elimination is two lines, ADR-0421); the primal-dual barrier method and the inertia correction are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register Domain)
+- Used by:
+  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register formula)
+  - [EQ-OPT-NLP-003](numerics.optimize.md#eq-opt-nlp-003--l1-merit-function-and-the-armijo-model-of-the-barrier-step) l1 merit function and the Armijo model of the barrier step (register formula; code `numerics.optimize.constrained.interior_point.minimize_interior_point` via `numerics.optimize.constrained.interior_point._corrected_step`)
 - Registry: [EQ-OPT-NLP-002](../equation-registry.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system)
 
 ### EQ-OPT-NLP-003 — l1 merit function and the Armijo model of the barrier step
@@ -77,6 +88,9 @@ With slacks `g + s = 0`, `s > 0`, `nu > 0` and barrier parameter `mu > 0` the ba
 - Code: `numerics.optimize.constrained.interior_point.minimize_interior_point`.
 - Source: derived here (ADR-0421); the l1 merit function is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-NLP-002](numerics.optimize.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system) Primal-dual barrier Newton step and its reduced symmetric system (register formula; code `numerics.optimize.constrained.interior_point.minimize_interior_point` via `numerics.optimize.constrained.interior_point._corrected_step`)
+  - [EQ-OPT-NLP-004](numerics.optimize.md#eq-opt-nlp-004--checked-certificate-of-infeasibility-of-an-affine-system) Checked certificate of infeasibility of an affine system (code `numerics.optimize.constrained.interior_point.minimize_interior_point` via `numerics.optimize.constrained.interior_point._linear_certificate`)
 - Registry: [EQ-OPT-NLP-003](../equation-registry.md#eq-opt-nlp-003--l1-merit-function-and-the-armijo-model-of-the-barrier-step)
 
 ## `uncertis.numerics.optimize.constrained.interior_point_sparse`
@@ -90,6 +104,12 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
 - Code: `numerics.optimize.constrained.interior_point_sparse.minimize_interior_point_sparse`, `numerics.optimize.constrained.interior_point_sparse.StepSolveRecord`.
 - Source: derived here (ADR-0439); the quasi-definite factorization is EQ-LINALG-SPCHOL-004 and the inertia correction is classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-LINALG-SPCHOL-004](numerics.linalg.md#eq-linalg-spchol-004--ldl-of-a-quasi-definite-matrix-with-a-static-ordering) LDL' of a quasi-definite matrix with a static ordering (register Source)
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register Meaning)
+  - [EQ-OPT-NLP-002](numerics.optimize.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system) Primal-dual barrier Newton step and its reduced symmetric system (register formula)
+- Used by:
+  - [EQ-OPT-SPD-003](numerics.optimize.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program) Weighted constraint Hessian and the derivatives of a sparse nonlinear program (register Meaning)
 - Registry: [EQ-OPT-IPSPARSE-001](../equation-registry.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route)
 
 ## `uncertis.numerics.optimize.constrained.nlp`
@@ -103,6 +123,13 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
 - Code: `numerics.optimize.constrained.nlp.NonlinearProblem`, `numerics.optimize.constrained.nlp.ConstraintBlock`, `numerics.optimize.constrained.nlp.nlp_kkt_residual`, `numerics.optimize.constrained.nlp.NLPKKTResidual`, `numerics.optimize.constrained.nlp.NLPResult`, `numerics.optimize.constrained.nlp.check_problem_derivatives`.
 - Source: derived here (ADR-0421); the Lagrangian conditions are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference); the scale divisors follow the idea of the interior-point literature (classical, not read) and are a choice made here.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-NUM-SCALE-002](numerics.md#eq-num-scale-002--constraint-scaling-and-the-multiplier-map) Constraint scaling and the multiplier map (register formula)
+- Used by:
+  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
+  - [EQ-OPT-NLP-002](numerics.optimize.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system) Primal-dual barrier Newton step and its reduced symmetric system (register Domain)
+  - [EQ-OPT-SPD-003](numerics.optimize.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program) Weighted constraint Hessian and the derivatives of a sparse nonlinear program (register formula)
+  - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (register formula)
 - Registry: [EQ-OPT-NLP-001](../equation-registry.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales)
 
 ### EQ-OPT-NLP-004 — Checked certificate of infeasibility of an affine system
@@ -113,6 +140,9 @@ For `A_eq x + b_eq = 0`, `A_in x + b_in <= 0` (bounds are rows of the second sys
 - Meaning: for `x >= 1` and `x <= 0` the rows are `1 - x <= 0` and `x <= 0`, `y = (1/2, 1/2)` gives `A'y = 0` and `b'y = 1/2`.
 - Code: `numerics.optimize.constrained.nlp.InfeasibilityCertificate`, `numerics.optimize.constrained.interior_point.minimize_interior_point`.
 - Source: derived here (ADR-0421; the argument is the Farkas lemma in one line, classical, not read in this work).
+- Used by:
+  - [EQ-OPT-NLP-003](numerics.optimize.md#eq-opt-nlp-003--l1-merit-function-and-the-armijo-model-of-the-barrier-step) l1 merit function and the Armijo model of the barrier step (code `numerics.optimize.constrained.interior_point.minimize_interior_point` via `numerics.optimize.constrained.interior_point._linear_certificate`)
+  - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (register Domain)
 - Registry: [EQ-OPT-NLP-004](../equation-registry.md#eq-opt-nlp-004--checked-certificate-of-infeasibility-of-an-affine-system)
 
 ## `uncertis.numerics.optimize.constrained.sqp`
@@ -126,6 +156,13 @@ At `(x, lambda, nu)` the subproblem is `min_p grad f' p + 1/2 p'Bp` subject to `
 - Code: `numerics.optimize.constrained.sqp.minimize_sqp`, `numerics.optimize.constrained.sqp.SQPResult`.
 - Source: derived here (ADR-0428); the SQP method and the elastic (penalty) subproblem are classical, not read in this work ([REF-NOCEDAL-WRIGHT-2006] is the general reference).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register formula)
+  - [EQ-OPT-NLP-004](numerics.optimize.md#eq-opt-nlp-004--checked-certificate-of-infeasibility-of-an-affine-system) Checked certificate of infeasibility of an affine system (register Domain)
+  - [EQ-OPT-QP-002](numerics.optimize.md#eq-opt-qp-002--inequality-constrained-convex-qp-kkt-conditions-farkas-and-recession-certificates) Inequality-constrained convex QP: KKT conditions, Farkas and recession certificates (register Domain)
+  - [EQ-OPT-SQP-002](numerics.optimize.md#eq-opt-sqp-002--powell-damped-bfgs-approximation-of-the-hessian-of-the-lagrangian-and-convexification) Powell-damped BFGS approximation of the Hessian of the Lagrangian and convexification (code `numerics.optimize.constrained.sqp.minimize_sqp` via `numerics.optimize.constrained.sqp._bfgs_update`)
+- Used by:
+  - [EQ-OPT-FILTER-002](numerics.optimize.md#eq-opt-filter-002--feasibility-restoration-by-damped-gauss-newton-steps-on-the-violation) Feasibility restoration by damped Gauss-Newton steps on the violation (register Domain)
 - Registry: [EQ-OPT-SQP-001](../equation-registry.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem)
 
 ### EQ-OPT-SQP-002 — Powell-damped BFGS approximation of the Hessian of the Lagrangian and convexification
@@ -136,6 +173,9 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Meaning: for MI-25 `grad_x L = (2 (x - 2) + 2 nu x, 2 y + 2 nu y)`, so along any step `y = (2 + 2 nu_+) s` and `B` converges to `4` in the explored direction (`2 I + 2 nu I = 4 I` at `nu = 1`); with the multiplier sign reversed it would be `(2 - 2 nu_+) s`, near zero.
 - Code: `numerics.optimize.constrained.sqp.minimize_sqp`.
 - Source: derived here (positivity of `s'r`, ADR-0428); the damped update is Powell's (1978), classical, not read in this work.
+- Used by:
+  - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (code `numerics.optimize.constrained.sqp.minimize_sqp` via `numerics.optimize.constrained.sqp._bfgs_update`)
+  - [EQ-OPT-SQP-003](numerics.optimize.md#eq-opt-sqp-003--l1-merit-slope-model-penalty-rule-and-second-order-correction) l1 merit slope model, penalty rule and second-order correction (code `numerics.optimize.constrained.sqp.minimize_sqp` via `numerics.optimize.constrained.sqp._bfgs_update`)
 - Registry: [EQ-OPT-SQP-002](../equation-registry.md#eq-opt-sqp-002--powell-damped-bfgs-approximation-of-the-hessian-of-the-lagrangian-and-convexification)
 
 ### EQ-OPT-SQP-003 — l1 merit slope model, penalty rule and second-order correction
@@ -146,6 +186,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Meaning: from the points of the unit circle at angles `0.3` and `0.8` the correction reduces the number of rejected trials (see ADR-0428 for the counts).
 - Code: `numerics.optimize.constrained.sqp.minimize_sqp`, `numerics.optimize.constrained.sqp.SQPRecord`.
 - Source: derived here (ADR-0428); the l1 merit function (Han 1977) and the Maratos effect (a full step rejected by the merit function near a solution) are classical, not read in this work; the second-order correction used here is the classical remedy, its origin is not claimed and it was not read.
+- Builds on:
+  - [EQ-OPT-SQP-002](numerics.optimize.md#eq-opt-sqp-002--powell-damped-bfgs-approximation-of-the-hessian-of-the-lagrangian-and-convexification) Powell-damped BFGS approximation of the Hessian of the Lagrangian and convexification (code `numerics.optimize.constrained.sqp.minimize_sqp` via `numerics.optimize.constrained.sqp._bfgs_update`)
 - Registry: [EQ-OPT-SQP-003](../equation-registry.md#eq-opt-sqp-003--l1-merit-slope-model-penalty-rule-and-second-order-correction)
 
 ## `uncertis.numerics.optimize.convex.equality_qp`
@@ -172,6 +214,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.inequality_qp.solve_convex_qp`, `numerics.optimize.convex.inequality_qp.InequalityKKTResidual`, `numerics.optimize.convex.inequality_qp.QPInfeasibilityCertificate`, `numerics.optimize.convex.inequality_qp.RecessionCertificate`, `numerics.optimize.convex.inequality_qp.verify_infeasibility_certificate`, `numerics.optimize.convex.inequality_qp.verify_recession_direction`, `numerics.optimize.convex.inequality_qp.box_constraint_rows`.
 - Source: derived here (ADR-0420; the one-line arguments above are written out there); the active-set method is that of [REF-NOCEDAL-WRIGHT-2006, Section 16.5] (not read in this work), Farkas' lemma and the Lagrangian conditions are classical, not read.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (register Domain)
 - Registry: [EQ-OPT-QP-002](../equation-registry.md#eq-opt-qp-002--inequality-constrained-convex-qp-kkt-conditions-farkas-and-recession-certificates)
 
 ## `uncertis.numerics.optimize.convex.proximal`
@@ -186,6 +230,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Source: [REF-DAUBECHIES-DEFRISE-DEMOL-2004], [REF-BECK-TEBOULLE-2009].
   - [REF-DAUBECHIES-DEFRISE-DEMOL-2004](../references.md#ref-daubechies-defrise-demol-2004): Ingrid Daubechies, Michel Defrise, and Christine De Mol. "An Iterative Thresholding Algorithm for Linear Inverse Problems with a Sparsity Constraint." *Communications on Pure and Applied Mathematics* 57(11), 1413-1457, 2004. Cited for iterative soft thresholding of the `l1`-penalized least-squares problem. Metadata checked against Crossref (2026-11-26). DOI: [10.1002/cpa.20042](https://doi.org/10.1002/cpa.20042).
   - [REF-BECK-TEBOULLE-2009](../references.md#ref-beck-teboulle-2009): Amir Beck and Marc Teboulle. "A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems." *SIAM Journal on Imaging Sciences* 2(1), 183-202, 2009. Cited for ISTA with backtracking and the accelerated FISTA momentum sequence `t_(k+1) = (1 + sqrt(1 + 4 t_k^2)) / 2`. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/080716542](https://doi.org/10.1137/080716542).
+- Used by:
+  - [EQ-INV-SPARSE-001](inverse.md#eq-inv-sparse-001--l1-regularised-least-squares) L1-regularised least squares (register Meaning; code `inverse.linear.proximal.l1_regularized_least_squares.<locals>.prox` via `numerics.optimize.convex.proximal.prox_l1`)
 - Registry: [EQ-OPT-PROX-001](../equation-registry.md#eq-opt-prox-001--weighted-soft-thresholding-and-l1-prox-with-centre)
 
 ### EQ-OPT-PROX-002 — Nonnegative L1 prox and box projection
@@ -230,6 +276,9 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.project_l2_ball`, `numerics.optimize.convex.proximal.project_linf_ball`, `numerics.optimize.convex.proximal.project_pointwise_l2_ball`, `numerics.optimize.convex.proximal.prox_pointwise_l2`.
 - Source: [REF-CHAMBOLLE-POCK-2011].
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
+- Used by:
+  - [EQ-INV-SPARSE-004](inverse.md#eq-inv-sparse-004--tv-by-primal-dual-on-the-stacked-operator) TV by primal-dual on the stacked operator (register Meaning)
+  - [EQ-INV-SPARSE-005](inverse.md#eq-inv-sparse-005--tv-by-admm-with-a-cgls-x-update) TV by ADMM with a CGLS x-update (register formula)
 - Registry: [EQ-OPT-PROX-005](../equation-registry.md#eq-opt-prox-005--ball-projections-and-the-pointwise-2-norm-prox)
 
 ### EQ-OPT-PROX-006 — ISTA/FISTA step with backtracking
@@ -241,6 +290,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.ista`, `numerics.optimize.convex.proximal.fista`.
 - Source: [REF-BECK-TEBOULLE-2009].
   - [REF-BECK-TEBOULLE-2009](../references.md#ref-beck-teboulle-2009): Amir Beck and Marc Teboulle. "A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems." *SIAM Journal on Imaging Sciences* 2(1), 183-202, 2009. Cited for ISTA with backtracking and the accelerated FISTA momentum sequence `t_(k+1) = (1 + sqrt(1 + 4 t_k^2)) / 2`. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/080716542](https://doi.org/10.1137/080716542).
+- Used by:
+  - [EQ-OPT-PROX-007](numerics.optimize.md#eq-opt-prox-007--gradient-mapping) Gradient mapping (register Domain)
 - Registry: [EQ-OPT-PROX-006](../equation-registry.md#eq-opt-prox-006--istafista-step-with-backtracking)
 
 ### EQ-OPT-PROX-007 — Gradient mapping
@@ -252,6 +303,10 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.ProximalGradientResult`.
 - Source: [REF-BECK-TEBOULLE-2009].
   - [REF-BECK-TEBOULLE-2009](../references.md#ref-beck-teboulle-2009): Amir Beck and Marc Teboulle. "A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems." *SIAM Journal on Imaging Sciences* 2(1), 183-202, 2009. Cited for ISTA with backtracking and the accelerated FISTA momentum sequence `t_(k+1) = (1 + sqrt(1 + 4 t_k^2)) / 2`. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/080716542](https://doi.org/10.1137/080716542).
+- Builds on:
+  - [EQ-OPT-PROX-006](numerics.optimize.md#eq-opt-prox-006--istafista-step-with-backtracking) ISTA/FISTA step with backtracking (register Domain)
+- Used by:
+  - [EQ-OPT-BOX-002](numerics.optimize.md#eq-opt-box-002--projected-gradient-residual-and-box-kkt-conditions) Projected-gradient residual and box KKT conditions (register Source)
 - Registry: [EQ-OPT-PROX-007](../equation-registry.md#eq-opt-prox-007--gradient-mapping)
 
 ### EQ-OPT-PROX-008 — Primal-dual hybrid gradient iteration and step condition
@@ -264,6 +319,9 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Source: [REF-CHAMBOLLE-POCK-2011], [REF-CHAMBOLLE-POCK-2016].
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
   - [REF-CHAMBOLLE-POCK-2016](../references.md#ref-chambolle-pock-2016): Antonin Chambolle and Thomas Pock. "An Introduction to Continuous Optimization for Imaging." *Acta Numerica* 25, 161-319, 2016. Cited for proximal operators, Moreau's identity and convex conjugates of norms used in primal-dual splitting. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S096249291600009X](https://doi.org/10.1017/S096249291600009X).
+- Used by:
+  - [EQ-INV-SPARSE-008](inverse.md#eq-inv-sparse-008--operator-norm-bound-for-the-stacked-operator) Operator-norm bound for the stacked operator (register Meaning)
+  - [EQ-OPT-PROX-009](numerics.optimize.md#eq-opt-prox-009--pdhg-primal-and-dual-residuals) PDHG primal and dual residuals (register Domain)
 - Registry: [EQ-OPT-PROX-008](../equation-registry.md#eq-opt-prox-008--primal-dual-hybrid-gradient-iteration-and-step-condition)
 
 ### EQ-OPT-PROX-009 — PDHG primal and dual residuals
@@ -275,6 +333,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.PDHGResult`.
 - Source: [REF-CHAMBOLLE-POCK-2011].
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
+- Builds on:
+  - [EQ-OPT-PROX-008](numerics.optimize.md#eq-opt-prox-008--primal-dual-hybrid-gradient-iteration-and-step-condition) Primal-dual hybrid gradient iteration and step condition (register Domain)
 - Registry: [EQ-OPT-PROX-009](../equation-registry.md#eq-opt-prox-009--pdhg-primal-and-dual-residuals)
 
 ### EQ-OPT-PROX-010 — Scaled ADMM iteration
@@ -286,6 +346,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.admm`.
 - Source: [REF-BOYD-ETAL-2011].
   - [REF-BOYD-ETAL-2011](../references.md#ref-boyd-etal-2011): Stephen Boyd, Neal Parikh, Eric Chu, Borja Peleato, and Jonathan Eckstein. "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers." *Foundations and Trends in Machine Learning* 3(1), 1-122, 2011. Cited for scaled-form ADMM, its primal and dual residuals, and the absolute-plus-relative stopping thresholds. Metadata checked against Crossref (2026-11-26). DOI: [10.1561/2200000016](https://doi.org/10.1561/2200000016).
+- Used by:
+  - [EQ-OPT-PROX-011](numerics.optimize.md#eq-opt-prox-011--admm-residuals-stopping-and-penalty-adaptation) ADMM residuals, stopping and penalty adaptation (register Domain)
 - Registry: [EQ-OPT-PROX-010](../equation-registry.md#eq-opt-prox-010--scaled-admm-iteration)
 
 ### EQ-OPT-PROX-011 — ADMM residuals, stopping and penalty adaptation
@@ -297,6 +359,8 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.convex.proximal.ADMMResult`.
 - Source: [REF-BOYD-ETAL-2011].
   - [REF-BOYD-ETAL-2011](../references.md#ref-boyd-etal-2011): Stephen Boyd, Neal Parikh, Eric Chu, Borja Peleato, and Jonathan Eckstein. "Distributed Optimization and Statistical Learning via the Alternating Direction Method of Multipliers." *Foundations and Trends in Machine Learning* 3(1), 1-122, 2011. Cited for scaled-form ADMM, its primal and dual residuals, and the absolute-plus-relative stopping thresholds. Metadata checked against Crossref (2026-11-26). DOI: [10.1561/2200000016](https://doi.org/10.1561/2200000016).
+- Builds on:
+  - [EQ-OPT-PROX-010](numerics.optimize.md#eq-opt-prox-010--scaled-admm-iteration) Scaled ADMM iteration (register Domain)
 - Registry: [EQ-OPT-PROX-011](../equation-registry.md#eq-opt-prox-011--admm-residuals-stopping-and-penalty-adaptation)
 
 ## `uncertis.numerics.optimize.finite_differences`
@@ -312,6 +376,15 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.central_gradient`, `numerics.optimize.central_jacobian`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register Domain)
+  - [EQ-INF-BAND-002](stats.inference.md#eq-inf-band-002--delta-method-pointwise-cdf-band) Delta-method pointwise CDF band (code `stats.inference.estimation.parameter_bands._delta_error` via `numerics.optimize.finite_differences.central_gradient`)
+  - [EQ-MVN-JAC-001](stats.multivariate.md#eq-mvn-jac-001--change-of-variables-for-densities) Change of variables for densities (register Meaning)
+  - [EQ-OED-LAP-001](measurement.design.md#eq-oed-lap-001--laplace-gauss-newton-eig-in-prior-standard-space) Laplace (Gauss-Newton) EIG in prior standard space (code `measurement.design.bayesian.expected_gain.BayesianDesignProblem.standard_jacobian` via `numerics.optimize.finite_differences.central_jacobian`)
+  - [EQ-OPT-FD-003](numerics.optimize.md#eq-opt-fd-003--relative-finite-difference-steps) Relative finite-difference steps (register Domain)
+  - [EQ-OPT-FD-005](numerics.optimize.md#eq-opt-fd-005--extrapolated-central-difference-with-an-error-estimate) Extrapolated central difference with an error estimate (register Domain)
+  - [EQ-REL-HLRF-001](engineering.reliability.md#eq-rel-hlrf-001--hasofer-lind-rackwitz-fiessler-recursion) Hasofer-Lind-Rackwitz-Fiessler recursion (register Domain)
+  - [EQ-SENS-DGSM-001](uq.sensitivity.md#eq-sens-dgsm-001--derivative-based-global-sensitivity-measure) Derivative-based global sensitivity measure (code `uq.sensitivity.derivative_based.dgsm` via `numerics.optimize.finite_differences.central_gradient`)
 - Registry: [EQ-OPT-FD-001](../equation-registry.md#eq-opt-fd-001--central-difference-derivative)
 
 ### EQ-OPT-FD-002 — Central difference Hessian
@@ -325,6 +398,13 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Code: `numerics.optimize.central_hessian`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+  - [EQ-FILT-MLE-001](inverse.filtering.md#eq-filt-mle-001--filter-maximum-likelihood-and-observed-information) Filter maximum likelihood and observed information (code `inverse.filtering.parameter_estimation.fit_state_space_mle` via `numerics.optimize.finite_differences.central_hessian`)
+  - [EQ-INF-MLE-GEN-002](stats.inference.md#eq-inf-mle-gen-002--observed-information-covariance-by-the-delta-method) Observed-information covariance by the delta method (code `stats.inference.estimation.fitting._observed_information` via `numerics.optimize.finite_differences.central_hessian`)
+  - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.curvature`)
+  - [EQ-REL-SORM-001](engineering.reliability.md#eq-rel-sorm-001--principal-curvatures-at-the-design-point) Principal curvatures at the design point (register Domain)
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `numerics.optimize.finite_differences.central_hessian`)
 - Registry: [EQ-OPT-FD-002](../equation-registry.md#eq-opt-fd-002--central-difference-hessian)
 
 ### EQ-OPT-FD-003 — Relative finite-difference steps
@@ -345,6 +425,8 @@ BFGS). The rounding error of a central quotient is about `eps |f| / h_i`.
   Section 5.4].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-DENNIS-SCHNABEL-1996](../references.md#ref-dennis-schnabel-1996): J. E. Dennis, Jr. and Robert B. Schnabel. *Numerical Methods for Unconstrained Optimization and Nonlinear Equations*. Classics in Applied Mathematics 16, SIAM, Philadelphia, 1996 (unabridged republication of the 1983 Prentice-Hall edition).
+- Builds on:
+  - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (register Domain)
 - Registry: [EQ-OPT-FD-003](../equation-registry.md#eq-opt-fd-003--relative-finite-difference-steps)
 
 ### EQ-OPT-FD-004 — One-sided second-order difference
@@ -389,6 +471,8 @@ value `D_k + (D_k - D_(k-1)) / 3`, estimate `|D_k - D_(k-1)| / 3 + r_k`,
   - [REF-RIDDERS-1982](../references.md#ref-ridders-1982): C. J. F. Ridders. "Accurate computation of F'(x) and F''(x)." *Advances in Engineering Software* 4(2), 75-76, 1982. DOI: [10.1016/S0141-1195(82)80057-0](https://doi.org/10.1016/S0141-1195(82)80057-0). Cited for extrapolating a sequence of central differences with a decreasing step and reading the error from the change between successive values. Metadata checked against Crossref (2026-12-06). The article itself was not consulted: [EQ-OPT-FD-005] is derived from the `h^2` error expansion of [EQ-OPT-FD-001], and its acceptance checks are this library's own.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-DENNIS-SCHNABEL-1996](../references.md#ref-dennis-schnabel-1996): J. E. Dennis, Jr. and Robert B. Schnabel. *Numerical Methods for Unconstrained Optimization and Nonlinear Equations*. Classics in Applied Mathematics 16, SIAM, Philadelphia, 1996 (unabridged republication of the 1983 Prentice-Hall edition).
+- Builds on:
+  - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (register Domain)
 - Registry: [EQ-OPT-FD-005](../equation-registry.md#eq-opt-fd-005--extrapolated-central-difference-with-an-error-estimate)
 
 ## `uncertis.numerics.optimize.least_squares`
@@ -428,8 +512,10 @@ to every column of `J`.
   solution and the stop is a failure (ADR-0478).
 - Code: `numerics.optimize.least_squares`.
 - Source: [REF-MORE-1978] and [REF-NOCEDAL-WRIGHT-2006, Section 10.3].
-  - [REF-MORE-1978](../references.md#ref-more-1978): Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 105-116, 1978.
+  - [REF-MORE-1978](../references.md#ref-more-1978): Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 105-116, 1978. DOI: [10.1007/bfb0067700](https://doi.org/10.1007/bfb0067700).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-INV-REG-001](inverse.md#eq-inv-reg-001--tikhonov-functional-and-its-stacked-least-squares-form) Tikhonov functional and its stacked least-squares form (register formula)
 - Registry: [EQ-OPT-LM-001](../equation-registry.md#eq-opt-lm-001--levenberg-marquardt-step)
 
 ## `uncertis.numerics.optimize.least_squares.nonlinear_least_squares`
@@ -449,6 +535,10 @@ variance.
 - Code: `numerics.optimize.gauss_newton_covariance`.
 - Source: [REF-SEBER-WILD-2003, Section 2.1].
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
+- Used by:
+  - [EQ-CAL-WLS-001](inverse.md#eq-cal-wls-001--weighted-calibration-least-squares) Weighted calibration least squares (register Meaning)
+  - [EQ-LAB-GPS-002](laboratories-and-tests.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix) First-order covariance and dilution of precision of a pseudorange fix (register Meaning)
+  - [EQ-MEAS-SIG-023](measurement.md#eq-meas-sig-023--dynamic-calibration-of-a-second-order-sensor) Dynamic calibration of a second-order sensor (register Source)
 - Registry: [EQ-OPT-LM-002](../equation-registry.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance)
 
 ## `uncertis.numerics.optimize.least_squares.operator_least_squares`
@@ -463,6 +553,10 @@ variance.
 - Source: derived here; [REF-NOCEDAL-WRIGHT-2006, Section 10.3] for the damped step in the Levenberg-Marquardt method (classical, not read), [REF-PAIGE-SAUNDERS-1982] for the inner solver.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-PAIGE-SAUNDERS-1982](../references.md#ref-paige-saunders-1982): Christopher C. Paige and Michael A. Saunders. "LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares." *ACM Transactions on Mathematical Software* 8(1), 43-71, 1982. Cited for the Golub-Kahan bidiagonalization recurrence, the plane-rotation update of LSQR and its residual and normal-residual estimates. Metadata checked against Crossref (2026-11-26). DOI: [10.1145/355984.355989](https://doi.org/10.1145/355984.355989).
+- Builds on:
+  - [EQ-LINALG-KRY-006](numerics.linalg.md#eq-linalg-kry-006--golub-kahan-bidiagonalization) Golub-Kahan bidiagonalization (register Meaning)
+- Used by:
+  - [EQ-OPT-SPD-002](numerics.optimize.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian) Jacobian products of a least-squares solver from the assembled sparse Jacobian (register Domain, formula)
 - Registry: [EQ-OPT-OLM-001](../equation-registry.md#eq-opt-olm-001--damped-linearized-least-squares-step-on-j-d-1)
 
 ### EQ-OPT-OLM-002 — Predicted reduction and gain ratio of the damped step
@@ -474,6 +568,10 @@ variance.
 - Code: `numerics.optimize.operator_least_squares`.
 - Source: derived here; [REF-NOCEDAL-WRIGHT-2006] (gain ratio, classical, not read in this run).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (register Meaning)
+- Used by:
+  - [EQ-OPT-SPD-002](numerics.optimize.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian) Jacobian products of a least-squares solver from the assembled sparse Jacobian (register Domain)
 - Registry: [EQ-OPT-OLM-002](../equation-registry.md#eq-opt-olm-002--predicted-reduction-and-gain-ratio-of-the-damped-step)
 
 ## `uncertis.numerics.optimize.manifold.embedded`
@@ -496,6 +594,10 @@ variance.
 - Meaning: the sign fix makes the factor unique when `X + V` has full column rank (always so for tangent `V`, whose singular values are at least 1); a rank-deficient `X + V` is refused. `R` is a retraction, not the exponential map. An objective invariant under `X -> X Q` has minimizers that are subspaces: compare projectors `X X'`.
 - Code: `numerics.optimize.manifold.embedded.Stiefel`.
 - Source: classical, not read; `Pi_X` is derived here (the normal space at `X` is `{X S : S symmetric}`), and the QR step reuses [EQ-LINALG-009].
+- Builds on:
+  - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (register Source)
+- Used by:
+  - [EQ-OPT-RIEM-011](numerics.optimize.md#eq-opt-riem-011--stiefel-manifold-polar-retraction) Stiefel manifold: polar retraction (register Meaning)
 - Registry: [EQ-OPT-RIEM-002](../equation-registry.md#eq-opt-riem-002--stiefel-manifold-projection-and-qr-retraction)
 
 ### EQ-OPT-RIEM-003 — SO(3): projection and Rodrigues exponential retraction
@@ -546,6 +648,8 @@ variance.
 - Meaning: `Z` is the matrix with orthonormal columns closest to `A` in the Frobenius norm and `Z'A = P` is symmetric positive definite. It is a retraction, not the exponential map: `R_X(0) = X`, and `A'A = I + t^2 V'V` for the step `t V`, so `(A'A)^(-1/2) = I - t^2 V'V / 2 + O(t^4)` and `R_X(t V) = X + t V - t^2 X V'V / 2 + O(t^3)` (`D R_X(0) = id`); the `t^2` term lies in the normal space `{X S : S symmetric}` (`X V'V` is symmetric-times-`X`), so the polar retraction is a second-order retraction for the embedded metric (derived here; the limit of `||R_X(tV) - X - tV|| / t^2` is `||X V'V||_F / 2`, checked in the tests). For `p = 1` it equals the sphere retraction `(x + v)/||x + v||`; for `p > 1` it differs from the QR retraction of [EQ-OPT-RIEM-002]. It is computed from the eigendecomposition of the `p x p` matrix `A'A`; forming `A'A` squares the condition number (the orthogonality error before correction is about `eps lambda_max/lambda_min` of `A'A`, i.e. `eps (1 + s_max^2)/(1 + s_min^2)` for a tangent `V` with singular values `s`, which is about `2e-9` at `||V|| = 1e4`), so up to three Newton-Schulz steps `Z <- Z (3 I - Z'Z)/2` (error `e -> 1.5 e^2`) follow, and a result whose residual still exceeds the tolerance of the manifold is refused; a matrix whose smallest `A'A` eigenvalue is at most `1e-13` times the largest is refused too.
 - Code: `numerics.optimize.manifold.embedded.Stiefel.polar_retract`, `numerics.optimize.manifold.embedded.PolarStiefel`.
 - Source: classical, not read (polar decomposition and closest orthonormal matrix); the expansion above is derived here and checked in `tests/test_riemannian_lbfgs.py` against a Newton-Schulz iteration, the symmetric positive definite `Z'A` and a rotation block in closed form.
+- Builds on:
+  - [EQ-OPT-RIEM-002](numerics.optimize.md#eq-opt-riem-002--stiefel-manifold-projection-and-qr-retraction) Stiefel manifold: projection and QR retraction (register Meaning)
 - Registry: [EQ-OPT-RIEM-011](../equation-registry.md#eq-opt-riem-011--stiefel-manifold-polar-retraction)
 
 ## `uncertis.numerics.optimize.manifold.first_order`
@@ -583,6 +687,8 @@ variance.
 - Code: `numerics.optimize.manifold.lbfgs.riemannian_lbfgs`, `numerics.optimize.manifold.lbfgs.check_vector_transport`, `numerics.optimize.unconstrained.lbfgs.two_loop_direction`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] for the Euclidean recursion (classical, not read); the Riemannian form follows the idea of Huang, Gallivan and Absil (2015), not read; the pair bookkeeping is derived here.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-LBFGS-001](numerics.optimize.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion) Limited-memory BFGS two-loop recursion (register formula)
 - Registry: [EQ-OPT-RIEM-012](../equation-registry.md#eq-opt-riem-012--riemannian-l-bfgs-with-a-transported-memory)
 
 ## `uncertis.numerics.optimize.manifold.spd`
@@ -609,6 +715,10 @@ variance.
 - Source: [REF-NOCEDAL-WRIGHT-2006] and [REF-STEIHAUG-1983] for the Euclidean method; the Riemannian form (tangent model, retraction in the ratio test) is classical, not read; the escape step and the Taylor statement are derived here.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
+- Builds on:
+  - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
+  - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (register Meaning)
+  - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (register Meaning)
 - Registry: [EQ-OPT-RIEM-010](../equation-registry.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem)
 
 ## `uncertis.numerics.optimize.root_finding`
@@ -623,6 +733,15 @@ keeping a sign-changing bracket `[a,b]`.
 - Code: `numerics.optimize.brent_root`.
 - Source: [REF-BRENT-1973, Chapter 4].
   - [REF-BRENT-1973](../references.md#ref-brent-1973): Richard P. Brent. *Algorithms for Minimization without Derivatives*. Prentice-Hall, 1973.
+- Used by:
+  - [EQ-INF-CI-CP-002](stats.inference.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound) One-sided Clopper-Pearson bound (code `stats.inference.testing.confidence.clopper_pearson_bound` via `stats.inference.testing.confidence._beta_quantile`)
+  - [EQ-INV-REG-005](inverse.md#eq-inv-reg-005--discrepancy-principle) Discrepancy principle (register formula)
+  - [EQ-MEAS-CONF-101](engineering.risk.md#eq-meas-conf-101--guard-band-that-meets-a-target-global-consumers-risk) Guard band that meets a target global consumer's risk (register Source)
+  - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (register Meaning)
+  - [EQ-REL-DIR-002](engineering.reliability.md#eq-rel-dir-002--directional-simulation-with-several-roots-per-ray) Directional simulation with several roots per ray (code `engineering.reliability.directional._ray_probability` via `numerics.optimize.root_finding.brent_root`; code `engineering.reliability.directional.directional_simulation.<locals>.scan` via `engineering.reliability.directional._ray_probability`)
+  - [EQ-REL-LINE-001](engineering.reliability.md#eq-rel-line-001--line-sampling-estimator-and-variance) Line-sampling estimator and variance (code `engineering.reliability.adaptive._line_probability` via `numerics.optimize.root_finding.brent_root`; code `engineering.reliability.adaptive.line_sampling` via `engineering.reliability.adaptive._line_probability`)
+  - [EQ-REL-RBDO-001](engineering.reliability.md#eq-rel-rbdo-001--design-parameter-for-a-target-reliability-index) Design parameter for a target reliability index (register formula; code `engineering.reliability.model_based.design_for_target_beta` via `numerics.optimize.root_finding.brent_root`)
+  - [EQ-STAT-ROB-003](stats.descriptive.md#eq-stat-rob-003--catonis-m-estimator-of-the-mean) Catoni's M-estimator of the mean (register Source)
 - Registry: [EQ-OPT-BRENT-001](../equation-registry.md#eq-opt-brent-001--brent-root-finding)
 
 ## `uncertis.numerics.optimize.sparse_derivatives`
@@ -636,6 +755,15 @@ If the evaluation of `f` on dependency tracers at one point meets no comparison 
 - Code: `numerics.optimize.SparseJacobianProvider`, `numerics.optimize.SparseHessianProvider`.
 - Source: derived here (ADR-0563) from the definition of a structural pattern in [EQ-AD-SPARSITY-001]; compressed differentiation is [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (see [EQ-AD-COMPRESS-001]).
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
+- Builds on:
+  - [EQ-AD-COMPRESS-001](numerics.md#eq-ad-compress-001--compressed-jacobian-and-direct-recovery) Compressed Jacobian and direct recovery (register Source, formula)
+  - [EQ-AD-COMPRESS-003](numerics.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring) Direct Hessian recovery from a star coloring (register formula)
+  - [EQ-AD-SPARSITY-001](numerics.md#eq-ad-sparsity-001--structural-sparsity-pattern-and-its-graphs) Structural sparsity pattern and its graphs (register Source)
+  - [EQ-AD-SPARSITY-002](numerics.md#eq-ad-sparsity-002--dependency-propagation-for-the-jacobian-pattern) Dependency propagation for the Jacobian pattern (register formula)
+  - [EQ-AD-SPARSITY-003](numerics.md#eq-ad-sparsity-003--second-order-coupling-for-the-hessian-pattern) Second-order coupling for the Hessian pattern (register formula)
+- Used by:
+  - [EQ-OPT-SPD-002](numerics.optimize.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian) Jacobian products of a least-squares solver from the assembled sparse Jacobian (register Domain)
+  - [EQ-OPT-SPD-003](numerics.optimize.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program) Weighted constraint Hessian and the derivatives of a sparse nonlinear program (register Domain)
 - Registry: [EQ-OPT-SPD-001](../equation-registry.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points)
 
 ### EQ-OPT-SPD-002 — Jacobian products of a least-squares solver from the assembled sparse Jacobian
@@ -647,6 +775,10 @@ With the Jacobian `J(x)` of the residual held in compressed row storage, the pro
 - Code: `numerics.optimize.sparse_least_squares`, `numerics.optimize.SparseLeastSquaresResult`, `numerics.optimize.SparseJacobianProvider.jvp`, `numerics.optimize.SparseJacobianProvider.vjp`.
 - Source: derived here (ADR-0563); least squares with Jacobian products is treated in [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates with those of the products taken by differentiation.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-OLM-001](numerics.optimize.md#eq-opt-olm-001--damped-linearized-least-squares-step-on-j-d-1) Damped linearized least-squares step on `J D^-1` (register Domain, formula)
+  - [EQ-OPT-OLM-002](numerics.optimize.md#eq-opt-olm-002--predicted-reduction-and-gain-ratio-of-the-damped-step) Predicted reduction and gain ratio of the damped step (register Domain)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register Domain)
 - Registry: [EQ-OPT-SPD-002](../equation-registry.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian)
 
 ### EQ-OPT-SPD-003 — Weighted constraint Hessian and the derivatives of a sparse nonlinear program
@@ -658,6 +790,10 @@ For rows `c_i` and weights `w_i`: `sum_i w_i grad^2 c_i(x) = grad^2 (w' c)(x)`, 
 - Code: `numerics.optimize.SparseWeightedHessianProvider`, `numerics.optimize.sparse_derivative_problem`, `numerics.optimize.SparseDerivativeProblem`.
 - Source: linearity of differentiation, derived here (ADR-0563); the Lagrangian Hessian of an interior-point method is standard, see [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates of the solver with those from derivatives written by hand.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register formula)
+  - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register Domain)
 - Registry: [EQ-OPT-SPD-003](../equation-registry.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program)
 
 ## `uncertis.numerics.optimize.stochastic.adam`
@@ -677,6 +813,16 @@ fraction of the iterations.
 - Source: [REF-KINGMA-BA-2015, Algorithm 1] and [REF-POLYAK-JUDITSKY-1992].
   - [REF-KINGMA-BA-2015](../references.md#ref-kingma-ba-2015): Diederik P. Kingma and Jimmy Ba. "Adam: A Method for Stochastic Optimization." In *Proceedings of the 3rd International Conference on Learning Representations (ICLR)*, 2015. [arXiv:1412.6980](https://arxiv.org/abs/1412.6980).
   - [REF-POLYAK-JUDITSKY-1992](../references.md#ref-polyak-juditsky-1992): B. T. Polyak and A. B. Juditsky. "Acceleration of Stochastic Approximation by Averaging." *SIAM Journal on Control and Optimization* 30(4), 838-855, 1992. DOI: [10.1137/0330046](https://doi.org/10.1137/0330046).
+- Builds on:
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (register Meaning)
+- Used by:
+  - [EQ-GEN-FLOW-007](stats.generative.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow) Maximum-likelihood objective of a flow (register Meaning)
+  - [EQ-GEN-FM-001](stats.generative.md#eq-gen-fm-001--straight-line-conditional-path-and-its-target-velocity) Straight-line conditional path and its target velocity (code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
+  - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source; code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
+  - [EQ-GEN-NRE-001](stats.generative.md#eq-gen-nre-001--classifier-logit-as-the-likelihood-to-evidence-ratio) Classifier logit as the likelihood-to-evidence ratio (code `stats.generative.ratio_estimation.fit_ratio_estimator` via `numerics.optimize.stochastic.adam.adam_minimize`)
+  - [EQ-INF-NPE-001](stats.inference.md#eq-inf-npe-001--gaussian-neural-posterior-estimation) Gaussian neural posterior estimation (register Source)
+  - [EQ-OPT-SGD-001](numerics.optimize.md#eq-opt-sgd-001--projected-stochastic-gradient-step-with-heavy-ball-momentum-and-averaging) Projected stochastic gradient step with heavy-ball momentum and averaging (register Source)
+  - [EQ-SUR-DE-001](uq.surrogates.md#eq-sur-de-001--gaussian-negative-log-likelihood-of-a-mean-variance-network) Gaussian negative log-likelihood of a mean-variance network (register formula)
 - Registry: [EQ-OPT-ADAM-002](../equation-registry.md#eq-opt-adam-002--adam-descent-step)
 
 ## `uncertis.numerics.optimize.stochastic.sample_average`
@@ -719,6 +865,9 @@ Scenario `i` of block `b` in the partition `q` and replicate `r` draws from
   identifiers, seeds and weights, not the floating-point realizations.
 - Code: `numerics.optimize.ScenarioProvider.draw`, `numerics.optimize.ScenarioSet.digest`.
 - Source: [EQ-RNG-BLOCK-001] and [EQ-RNG-SPLITMIX-001]; the composition is derived here.
+- Builds on:
+  - [EQ-RNG-BLOCK-001](core.md#eq-rng-block-001--indexed-block-streams-and-canonical-merge-tree) Indexed block streams and canonical merge tree (register Source; code `numerics.optimize.stochastic.sample_average.ScenarioProvider.draw` via `core.parallel_executor.block_ranges`)
+  - [EQ-RNG-SPLITMIX-001](core.md#eq-rng-splitmix-001--splitmix64-seed-derivation) SplitMix64 seed derivation (register Source)
 - Registry: [EQ-OPT-SAA-002](../equation-registry.md#eq-opt-saa-002--scenario-stream-lineage)
 
 ### EQ-OPT-SAA-003 — Lower-bound estimate and gap estimate of replicated SAA
@@ -775,6 +924,8 @@ for `1/2 < p <= 1`.
   [REF-POLYAK-JUDITSKY-1992] (as already cited for [EQ-OPT-ADAM-002]); Robbins-Monro
   step conditions classical, not read.
   - [REF-POLYAK-JUDITSKY-1992](../references.md#ref-polyak-juditsky-1992): B. T. Polyak and A. B. Juditsky. "Acceleration of Stochastic Approximation by Averaging." *SIAM Journal on Control and Optimization* 30(4), 838-855, 1992. DOI: [10.1137/0330046](https://doi.org/10.1137/0330046).
+- Builds on:
+  - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Source)
 - Registry: [EQ-OPT-SGD-001](../equation-registry.md#eq-opt-sgd-001--projected-stochastic-gradient-step-with-heavy-ball-momentum-and-averaging)
 
 ### EQ-OPT-SGD-002 — Gradient mapping of a box
@@ -821,6 +972,8 @@ next snapshot: the last iterate (option I) or the iterate `w_t` of a `t` uniform
 - Code: `numerics.optimize.svrg_minimize`.
 - Source: [REF-JOHNSON-ZHANG-2013] (Figure 1, Theorem 1); unbiasedness also derived here.
   - [REF-JOHNSON-ZHANG-2013](../references.md#ref-johnson-zhang-2013): Rie Johnson and Tong Zhang. "Accelerating Stochastic Gradient Descent using Predictive Variance Reduction." In *Advances in Neural Information Processing Systems 26 (NIPS 2013)*. Read: the 9-page NIPS paper (a local copy of the conference version), Sections 2 and 3: the update (7) and its unbiasedness, the procedure of Figure 1 (options I and II, p. 4), the cost remark of Section 2 (`2m + n` gradients per stage) and Theorem 1 with its hypotheses (p. 3, convex smooth components, strongly convex average, option II only, the condition `alpha < 1`). The proof and the experiments were not checked. The unconstrained problem only; no projection.
+- Used by:
+  - [EQ-OPT-VR-002](numerics.optimize.md#eq-opt-vr-002--saga-step-with-a-gradient-table) SAGA step with a gradient table (register Domain)
 - Registry: [EQ-OPT-VR-001](../equation-registry.md#eq-opt-vr-001--svrg-step-with-a-snapshot-full-gradient)
 
 ### EQ-OPT-VR-002 — SAGA step with a gradient table
@@ -848,6 +1001,8 @@ and `phi_j <- g`.
 - Source: [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014] (Section 2, Theorem 1, Corollary 1,
   Theorem 2); unbiasedness also derived here.
   - [REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014](../references.md#ref-defazio-bach-lacoste-julien-2014): Aaron Defazio, Francis Bach and Simon Lacoste-Julien. "SAGA: A Fast Incremental Gradient Method With Support for Non-Strongly Convex Composite Objectives." *Advances in Neural Information Processing Systems 27 (NIPS 2014)*; [arXiv:1407.0202](https://arxiv.org/abs/1407.0202). Read: arXiv version v3 (16 December 2014), Sections 1 to 3 (algorithm, equations (1) and (2), the remark on strong convexity on average and the non-strongly convex rate on p. 2, unbiasedness in Section 3), Section 5 (Lemma 1, Theorem 1, Corollary 1) and the statement of Theorem 2 (Appendix C); the proofs of Theorems 1 and 2 were not checked line by line and the experiments were not read.
+- Builds on:
+  - [EQ-OPT-VR-001](numerics.optimize.md#eq-opt-vr-001--svrg-step-with-a-snapshot-full-gradient) SVRG step with a snapshot full gradient (register Domain)
 - Registry: [EQ-OPT-VR-002](../equation-registry.md#eq-opt-vr-002--saga-step-with-a-gradient-table)
 
 ## `uncertis.numerics.optimize.unconstrained.bfgs`
@@ -875,6 +1030,19 @@ Accept step `alpha` when `f(x + alpha p) <= f(x) + c alpha grad f(x)' p` with
 - Code: `numerics.optimize.minimize_bfgs`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 6.1].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-DA-4DVAR-001](inverse.assimilation.md#eq-da-4dvar-001--strong-constraint-4d-var-cost) Strong-constraint 4D-Var cost (code `inverse.assimilation.fourdvar._bfgs_result` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-DA-4DVAR-004](inverse.assimilation.md#eq-da-4dvar-004--weak-constraint-4d-var-cost) Weak-constraint 4D-Var cost (code `inverse.assimilation.fourdvar._bfgs_result` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-INF-MLE-GEN-001](stats.inference.md#eq-inf-mle-gen-001--generic-likelihood-maximization-in-unconstrained-coordinates) Generic likelihood maximization in unconstrained coordinates (code `stats.inference.estimation.fitting._numerical_mle` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-KOH-POST-001](inverse.md#eq-koh-post-001--posterior-of-parameters-and-log-hyperparameters) Posterior of parameters and log hyperparameters (code `inverse.nonlinear.discrepancy.DiscrepancyCalibration.fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-OPT-BOX-001](numerics.optimize.md#eq-opt-box-001--box-constraint-transformations) Box-constraint transformations (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
+  - [EQ-OPT-LBFGS-001](numerics.optimize.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion) Limited-memory BFGS two-loop recursion (register Meaning)
+  - [EQ-RISK-FRAG-MLE-001](engineering.risk.md#eq-risk-frag-mle-001--binomial-likelihood-for-fragility-fitting) Binomial likelihood for fragility fitting (code `engineering.risk.hazard.fragility.fit_lognormal_fragility` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-TS-ES-001](stats.timeseries.md#eq-ts-es-001--simple-exponential-smoothing) Simple exponential smoothing (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-TS-ES-002](stats.timeseries.md#eq-ts-es-002--holts-linear-trend-method) Holt's linear trend method (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+  - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
 - Registry: [EQ-OPT-BFGS-001](../equation-registry.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update)
 
 ### EQ-OPT-WOLFE-001 — Strong Wolfe conditions
@@ -889,6 +1057,8 @@ interpolation.
 - Code: `numerics.optimize.minimize_bfgs`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 3.5, Algorithms 3.5-3.6].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Used by:
+  - [EQ-OPT-BOX-001](numerics.optimize.md#eq-opt-box-001--box-constraint-transformations) Box-constraint transformations (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
 - Registry: [EQ-OPT-WOLFE-001](../equation-registry.md#eq-opt-wolfe-001--strong-wolfe-conditions)
 
 ### EQ-OPT-BFGS-002 — Initial inverse-Hessian scaling and stopping rules
@@ -909,6 +1079,8 @@ iteration limit, are reported as not converged.
   Section 7.2].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-DENNIS-SCHNABEL-1996](../references.md#ref-dennis-schnabel-1996): J. E. Dennis, Jr. and Robert B. Schnabel. *Numerical Methods for Unconstrained Optimization and Nonlinear Equations*. Classics in Applied Mathematics 16, SIAM, Philadelphia, 1996 (unabridged republication of the 1983 Prentice-Hall edition).
+- Used by:
+  - [EQ-OPT-BOX-001](numerics.optimize.md#eq-opt-box-001--box-constraint-transformations) Box-constraint transformations (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
 - Registry: [EQ-OPT-BFGS-002](../equation-registry.md#eq-opt-bfgs-002--initial-inverse-hessian-scaling-and-stopping-rules)
 
 ## `uncertis.numerics.optimize.unconstrained.bounds`
@@ -926,7 +1098,11 @@ in `z` with gradient `(dF/dx)(dx/dz)`.
 - Code: `numerics.optimize.BoxTransform`, `numerics.optimize.minimize_bfgs`,
   `numerics.optimize.minimize_nelder_mead`, `numerics.optimize.multi_start`.
 - Source: [REF-JAMES-ROOS-1975].
-  - [REF-JAMES-ROOS-1975](../references.md#ref-james-roos-1975): F. James and M. Roos. "Minuit - A System for Function Minimization and Analysis of the Parameter Errors and Correlations." *Computer Physics Communications* 10(6), 343-367, 1975.
+  - [REF-JAMES-ROOS-1975](../references.md#ref-james-roos-1975): F. James and M. Roos. "Minuit - A System for Function Minimization and Analysis of the Parameter Errors and Correlations." *Computer Physics Communications* 10(6), 343-367, 1975. DOI: [10.1016/0010-4655(75)90039-9](https://doi.org/10.1016/0010-4655(75)90039-9).
+- Builds on:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
+  - [EQ-OPT-BFGS-002](numerics.optimize.md#eq-opt-bfgs-002--initial-inverse-hessian-scaling-and-stopping-rules) Initial inverse-Hessian scaling and stopping rules (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
+  - [EQ-OPT-WOLFE-001](numerics.optimize.md#eq-opt-wolfe-001--strong-wolfe-conditions) Strong Wolfe conditions (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
 - Registry: [EQ-OPT-BOX-001](../equation-registry.md#eq-opt-box-001--box-constraint-transformations)
 
 ## `uncertis.numerics.optimize.unconstrained.box_projected`
@@ -955,6 +1131,8 @@ coordinate, `g_i >= 0` at a lower bound, `g_i <= 0` at an upper bound.
   system (classical, not read).
   - [REF-BECK-TEBOULLE-2009](../references.md#ref-beck-teboulle-2009): Amir Beck and Marc Teboulle. "A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems." *SIAM Journal on Imaging Sciences* 2(1), 183-202, 2009. Cited for ISTA with backtracking and the accelerated FISTA momentum sequence `t_(k+1) = (1 + sqrt(1 + 4 t_k^2)) / 2`. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/080716542](https://doi.org/10.1137/080716542).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-PROX-007](numerics.optimize.md#eq-opt-prox-007--gradient-mapping) Gradient mapping (register Source)
 - Registry: [EQ-OPT-BOX-002](../equation-registry.md#eq-opt-box-002--projected-gradient-residual-and-box-kkt-conditions)
 
 ## `uncertis.numerics.optimize.unconstrained.lbfgs`
@@ -975,6 +1153,10 @@ set `r = gamma q`; for `i = k-m` up to `k-1`: `b = rho_i y_i'r`,
 - Code: `numerics.optimize.two_loop_direction`, `numerics.optimize.minimize_lbfgs`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] (classical, not read).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (register Meaning)
+- Used by:
+  - [EQ-OPT-RIEM-012](numerics.optimize.md#eq-opt-riem-012--riemannian-l-bfgs-with-a-transported-memory) Riemannian L-BFGS with a transported memory (register formula)
 - Registry: [EQ-OPT-LBFGS-001](../equation-registry.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion)
 
 ### EQ-OPT-LBFGS-002 — Curvature safeguard by skipping or damping
@@ -1017,7 +1199,9 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Meaning: derivative-free minimization for noisy or non-smooth objectives.
 - Code: `numerics.optimize.minimize_nelder_mead`.
 - Source: [REF-NELDER-MEAD-1965].
-  - [REF-NELDER-MEAD-1965](../references.md#ref-nelder-mead-1965): J. A. Nelder and R. Mead. "A Simplex Method for Function Minimization." *The Computer Journal* 7(4), 308-313, 1965.
+  - [REF-NELDER-MEAD-1965](../references.md#ref-nelder-mead-1965): J. A. Nelder and R. Mead. "A Simplex Method for Function Minimization." *The Computer Journal* 7(4), 308-313, 1965. DOI: [10.1093/comjnl/7.4.308](https://doi.org/10.1093/comjnl/7.4.308).
+- Used by:
+  - [EQ-INF-MLE-GEN-001](stats.inference.md#eq-inf-mle-gen-001--generic-likelihood-maximization-in-unconstrained-coordinates) Generic likelihood maximization in unconstrained coordinates (code `stats.inference.estimation.fitting._numerical_mle` via `numerics.optimize.unconstrained.nelder_mead.minimize_nelder_mead`)
 - Registry: [EQ-OPT-NM-001](../equation-registry.md#eq-opt-nm-001--nelder-mead-simplex-moves)
 
 ## `uncertis.numerics.optimize.unconstrained.trust_region`
@@ -1032,6 +1216,13 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Source: [REF-STEIHAUG-1983]; [REF-NOCEDAL-WRIGHT-2006].
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-TR-002](numerics.optimize.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction) Boundary intersection of a CG direction (register Meaning)
+- Used by:
+  - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning)
+  - [EQ-INV-NTR-005](inverse.md#eq-inv-ntr-005--trust-region-reduction-of-the-inverse-problem-and-evaluation-accounting) Trust-region reduction of the inverse problem and evaluation accounting (register formula)
+  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
+  - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (register formula; code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg.<locals>.finish`)
 - Registry: [EQ-OPT-TR-001](../equation-registry.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem)
 
 ### EQ-OPT-TR-002 — Boundary intersection of a CG direction
@@ -1044,6 +1235,9 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Source: [REF-NOCEDAL-WRIGHT-2006]; [REF-STEIHAUG-1983].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
+- Used by:
+  - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
+  - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region._boundary_tau`)
 - Registry: [EQ-OPT-TR-002](../equation-registry.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction)
 
 ### EQ-OPT-TR-003 — Trust-region ratio, acceptance and radius update
@@ -1055,6 +1249,12 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Code: `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg`.
 - Source: [REF-NOCEDAL-WRIGHT-2006].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (code `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg`)
+- Used by:
+  - [EQ-INV-NTR-005](inverse.md#eq-inv-ntr-005--trust-region-reduction-of-the-inverse-problem-and-evaluation-accounting) Trust-region reduction of the inverse problem and evaluation accounting (register formula)
+  - [EQ-OPT-OLM-002](numerics.optimize.md#eq-opt-olm-002--predicted-reduction-and-gain-ratio-of-the-damped-step) Predicted reduction and gain ratio of the damped step (register Meaning)
+  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
 - Registry: [EQ-OPT-TR-003](../equation-registry.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update)
 
 ### EQ-OPT-TR-004 — Inexact-Newton forcing term for the inner CG
@@ -1066,6 +1266,12 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Code: `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg`.
 - Source: [REF-NOCEDAL-WRIGHT-2006].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
+- Builds on:
+  - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register formula; code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg.<locals>.finish`)
+  - [EQ-OPT-TR-002](numerics.optimize.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction) Boundary intersection of a CG direction (code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region._boundary_tau`)
+- Used by:
+  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
+  - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (code `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg`)
 - Registry: [EQ-OPT-TR-004](../equation-registry.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg)
 
 ## Records placed on other pages

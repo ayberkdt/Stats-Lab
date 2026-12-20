@@ -401,7 +401,13 @@ class TriangularTransportMap:
         )
 
     @_equation("EQ-INV-TMAP-001")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 5.3, Eq. (36)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def forward(self, point: Sequence[float]) -> Vector:
         """Evaluate the map.
 
@@ -418,7 +424,7 @@ class TriangularTransportMap:
             [EQ-INV-TMAP-001].
 
         References:
-            [REF-MARZOUK-ETAL-2017].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 5.3, Eq. (36)].
 
         """
         p = as_vector(point, name="point")
@@ -432,7 +438,13 @@ class TriangularTransportMap:
         return tuple(out)
 
     @_equation("EQ-INV-TMAP-003")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 5.3, Eq. (37)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_det_jacobian(self, point: Sequence[float]) -> float:
         """Return ``log |det grad map|`` at an input.
 
@@ -450,7 +462,7 @@ class TriangularTransportMap:
             [EQ-INV-TMAP-003].
 
         References:
-            [REF-MARZOUK-ETAL-2017].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 5.3, Eq. (37)].
 
         """
         p = as_vector(point, name="point")
@@ -468,7 +480,13 @@ class TriangularTransportMap:
         return total
 
     @_equation("EQ-INV-TMAP-006")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 4.3, Eq. (25)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def inverse(self, output: Sequence[float], *, head: Sequence[float] = ()) -> Vector:
         """Invert the map component by component.
@@ -497,7 +515,8 @@ class TriangularTransportMap:
             [EQ-INV-TMAP-006].
 
         References:
-            [REF-MARZOUK-ETAL-2017], [REF-ROSENBLATT-1952].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 4.3, Eq. (25)],
+            [REF-ROSENBLATT-1952].
 
         """
         known = as_vector(head, name="head") if len(head) else ()
@@ -820,7 +839,13 @@ class SampleTransportFit:
     mean_log_density: float
 
     @_equation("EQ-INV-TMAP-003")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 3.1, Eq. (6)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(self, point: Sequence[float]) -> float:
         """Return the fitted log density ``log N(S(x)) + log |det grad S|``.
 
@@ -837,7 +862,7 @@ class SampleTransportFit:
             [EQ-INV-TMAP-003].
 
         References:
-            [REF-MARZOUK-ETAL-2017].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 3.1, Eq. (6)].
 
         """
         z = self.transport_map.forward(point)
@@ -848,7 +873,13 @@ class SampleTransportFit:
         )
 
     @_equation("EQ-INV-TMAP-003")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 4.3, Eq. (25)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -868,7 +899,7 @@ class SampleTransportFit:
             [EQ-INV-TMAP-003].
 
         References:
-            [REF-MARZOUK-ETAL-2017].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 4.3, Eq. (25)].
 
         """
         n = _positive_int(count, "count")
@@ -880,7 +911,13 @@ class SampleTransportFit:
         )
 
     @_equation("EQ-INV-TMAP-006")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def conditional_sample(
         self,
@@ -913,7 +950,7 @@ class SampleTransportFit:
             [EQ-INV-TMAP-006].
 
         References:
-            [REF-MARZOUK-ETAL-2017], [REF-ROSENBLATT-1952].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 7], [REF-ROSENBLATT-1952].
 
         """
         n = _positive_int(count, "count")
@@ -1098,8 +1135,20 @@ def _fit_component(
 @_equation("EQ-INV-TMAP-001")
 @_equation("EQ-INV-TMAP-002")
 @_equation("EQ-INV-TMAP-003")
-@_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
-@_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-EL-MOSELHY-MARZOUK-2012",
+    where="arXiv:1109.1516, Section 2.4, Problem 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-MARZOUK-ETAL-2017",
+    where="arXiv:1602.05023, Section 4.1, Eq. (21)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where=None,
@@ -1156,8 +1205,8 @@ def fit_triangular_map_from_samples(
         [EQ-INV-TMAP-001], [EQ-INV-TMAP-002], [EQ-INV-TMAP-003].
 
     References:
-        [REF-MARZOUK-ETAL-2017], [REF-EL-MOSELHY-MARZOUK-2012],
-        [REF-NOCEDAL-WRIGHT-2006].
+        [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 4.1, Eq. (21)],
+        [REF-EL-MOSELHY-MARZOUK-2012], [REF-NOCEDAL-WRIGHT-2006].
 
     """
     rows = _validated_samples(samples)
@@ -1294,7 +1343,13 @@ class DensityTransportFit:
     importance_ess_fraction: float
 
     @_equation("EQ-INV-TMAP-004")
-    @_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
+    @_source(
+        "REF-EL-MOSELHY-MARZOUK-2012",
+        where="arXiv:1109.1516, Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -1314,7 +1369,7 @@ class DensityTransportFit:
             [EQ-INV-TMAP-004].
 
         References:
-            [REF-EL-MOSELHY-MARZOUK-2012].
+            [REF-EL-MOSELHY-MARZOUK-2012, arXiv:1109.1516, Section 2.2].
 
         """
         n = _positive_int(count, "count")
@@ -1326,7 +1381,13 @@ class DensityTransportFit:
         )
 
     @_equation("EQ-INV-TMAP-003")
-    @_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+    @_source(
+        "REF-MARZOUK-ETAL-2017",
+        where="arXiv:1602.05023, Section 3.1, Eq. (6)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(self, point: Sequence[float]) -> float:
         """Return the normalized log density of ``T#rho`` at a point.
 
@@ -1345,7 +1406,7 @@ class DensityTransportFit:
             [EQ-INV-TMAP-003].
 
         References:
-            [REF-MARZOUK-ETAL-2017].
+            [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 3.1, Eq. (6)].
 
         """
         z = self.transport_map.inverse(point)
@@ -1399,8 +1460,20 @@ def _reference_rule(
 @_equation("EQ-INV-TMAP-001")
 @_equation("EQ-INV-TMAP-004")
 @_equation("EQ-INV-TMAP-005")
-@_source("REF-EL-MOSELHY-MARZOUK-2012", where=None, relation="background")
-@_source("REF-MARZOUK-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-EL-MOSELHY-MARZOUK-2012",
+    where="arXiv:1109.1516, Section 2.4, Problem 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-MARZOUK-ETAL-2017",
+    where="arXiv:1602.05023, Section 3.2, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where=None,
@@ -1478,7 +1551,8 @@ def fit_triangular_map_from_density(
         [EQ-INV-TMAP-001], [EQ-INV-TMAP-004], [EQ-INV-TMAP-005].
 
     References:
-        [REF-EL-MOSELHY-MARZOUK-2012], [REF-MARZOUK-ETAL-2017],
+        [REF-EL-MOSELHY-MARZOUK-2012],
+        [REF-MARZOUK-ETAL-2017, arXiv:1602.05023, Section 3.2, Eq. (11)],
         [REF-NOCEDAL-WRIGHT-2006].
 
     """
@@ -1727,7 +1801,13 @@ class SVGDPosteriorResult:
         "algorithm has independent support."
     ),
 )
-@_source("REF-LIU-WANG-2016", where=None, relation="background")
+@_source(
+    "REF-LIU-WANG-2016",
+    where="arXiv:1608.04471, Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def svgd_posterior(
     log_density: LogDensity,
     gradient: GradientFunction,
@@ -1777,7 +1857,8 @@ def svgd_posterior(
         [EQ-INV-TMAP-006].
 
     References:
-        [REF-LIU-WANG-2016], [REF-COTTER-ROBERTS-STUART-WHITE-2013].
+        [REF-LIU-WANG-2016, arXiv:1608.04471, Algorithm 1],
+        [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """
     if not callable(log_density) or not callable(gradient):

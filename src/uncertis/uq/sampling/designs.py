@@ -462,7 +462,16 @@ def halton(
 
 @_equation("EQ-SAMP-SOBOL-001")
 @_source("REF-BRATLEY-FOX-1988", where=None, relation="background")
-@_source("REF-JOE-KUO-2008", where=None, relation="background")
+@_source(
+    "REF-JOE-KUO-2008",
+    where="Section 2, Eq. (2.3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(researchcommons.waikato.ac.nz)."
+    ),
+)
 def _sobol_directions(dimension: int) -> list[list[int]]:
     """Return 52-bit Sobol direction integers ``v_k`` for each dimension.
 
@@ -476,7 +485,7 @@ def _sobol_directions(dimension: int) -> list[list[int]]:
         [EQ-SAMP-SOBOL-001].
 
     References:
-        [REF-JOE-KUO-2008], [REF-BRATLEY-FOX-1988].
+        [REF-JOE-KUO-2008, Section 2, Eq. (2.3)], [REF-BRATLEY-FOX-1988].
 
     """
     directions: list[list[int]] = [
@@ -534,7 +543,16 @@ def _owen_scramble(
 @_equation("EQ-SAMP-OWEN-001")
 @_equation("EQ-SAMP-RQMC-001")
 @_equation("EQ-SAMP-SOBOL-001")
-@_source("REF-JOE-KUO-2008", where=None, relation="background")
+@_source(
+    "REF-JOE-KUO-2008",
+    where="Section 2, Eq. (2.4)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(researchcommons.waikato.ac.nz)."
+    ),
+)
 @_source("REF-OWEN-1995", where=None, relation="background")
 @_source(
     "REF-OWEN-2013",
@@ -597,7 +615,7 @@ def sobol(
         [EQ-SAMP-SOBOL-001], [EQ-SAMP-RQMC-001], [EQ-SAMP-OWEN-001].
 
     References:
-        [REF-SOBOL-1967], [REF-JOE-KUO-2008], [REF-OWEN-1995],
+        [REF-SOBOL-1967], [REF-JOE-KUO-2008, Section 2, Eq. (2.4)], [REF-OWEN-1995],
         [REF-OWEN-2013, Section 15.7].
 
     """
@@ -687,7 +705,13 @@ def _pair_distances(points: Sequence[Sequence[float]]) -> list[list[float]]:
 
 
 @_equation("EQ-SAMP-MAXIMIN-001")
-@_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
+@_source(
+    "REF-MORRIS-MITCHELL-1995",
+    where="Eq. (2.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (digital.library.unt.edu).",
+)
 def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
     """Return the Morris-Mitchell criterion ``phi_p = (sum_(i<j) d_ij^-p)^(1/p)``.
 
@@ -705,7 +729,7 @@ def maximin_criterion(design: SamplingDesign, *, power: int = 15) -> float:
         [EQ-SAMP-MAXIMIN-001].
 
     References:
-        [REF-MORRIS-MITCHELL-1995].
+        [REF-MORRIS-MITCHELL-1995, Eq. (2.1)].
 
     """
     if isinstance(power, bool) or not isinstance(power, int) or power < 1:

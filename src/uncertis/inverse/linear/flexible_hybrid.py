@@ -192,8 +192,20 @@ def _orthogonalize(
 @_equation("EQ-INV-FLEX-001")
 @_equation("EQ-INV-FLEX-002")
 @_equation("EQ-INV-FLEX-003")
-@_source("REF-CHUNG-GAZZOLA-2019", where=None, relation="background")
-@_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_source(
+    "REF-CHUNG-GAZZOLA-2019",
+    where="arXiv:1806.06502, Section 3.2, Eq. (20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-GAZZOLA-HANSEN-NAGY-2019",
+    where="arXiv:1712.05602, Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def flexible_hybrid_lsqr(
     problem: LinearInverseProblem,
     *,
@@ -260,7 +272,8 @@ def flexible_hybrid_lsqr(
 
     References:
         [EQ-INV-FLEX-001], [EQ-INV-FLEX-002], [EQ-INV-FLEX-003],
-        [REF-CHUNG-GAZZOLA-2019], [REF-GAZZOLA-HANSEN-NAGY-2019].
+        [REF-CHUNG-GAZZOLA-2019],
+        [REF-GAZZOLA-HANSEN-NAGY-2019, arXiv:1712.05602, Section 2.3].
 
     """
     if not isinstance(problem, LinearInverseProblem):

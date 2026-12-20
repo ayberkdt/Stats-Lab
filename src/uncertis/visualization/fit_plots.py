@@ -27,7 +27,13 @@ from uncertis.visualization.theme import (
 
 
 @_equation("EQ-VIZ-ROOT-001")
-@_source("REF-KLEIBER-ZEILEIS-2016", where=None, relation="background")
+@_source(
+    "REF-KLEIBER-ZEILEIS-2016",
+    where="arXiv:1605.01311, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def hanging_rootogram_bars(
     observed: Sequence[float], expected: Sequence[float]
 ) -> tuple[tuple[float, float], ...]:
@@ -53,7 +59,7 @@ def hanging_rootogram_bars(
         [EQ-VIZ-ROOT-001].
 
     References:
-        [REF-KLEIBER-ZEILEIS-2016].
+        [REF-KLEIBER-ZEILEIS-2016, arXiv:1605.01311, Section 2.1].
 
     """
     observed_values = coerce_finite_sample(observed, name="observed")
@@ -70,7 +76,13 @@ def hanging_rootogram_bars(
 
 @themed
 @_equation("EQ-VIZ-ROOT-001")
-@_source("REF-KLEIBER-ZEILEIS-2016", where=None, relation="background")
+@_source(
+    "REF-KLEIBER-ZEILEIS-2016",
+    where="arXiv:1605.01311, Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_rootogram(
     observed: Sequence[float],
@@ -104,7 +116,7 @@ def plot_rootogram(
         [EQ-VIZ-ROOT-001].
 
     References:
-        [REF-KLEIBER-ZEILEIS-2016], [REF-MATPLOTLIB].
+        [REF-KLEIBER-ZEILEIS-2016, arXiv:1605.01311, Section 2.1], [REF-MATPLOTLIB].
 
     """
     if isinstance(start, bool) or not isinstance(start, int):

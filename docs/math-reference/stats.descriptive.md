@@ -37,6 +37,9 @@ tends to `+inf` as `h -> 0`. Derivative:
 - Source: [REF-DUIN-1976], [REF-SILVERMAN-1986, Section 3.4].
   - [REF-DUIN-1976](../references.md#ref-duin-1976): Duin. On the choice of smoothing parameters for Parzen estimators of probability density functions. *IEEE Transactions on Computers*, C-25(11):1175-1179, 1976. Bandwidth selection by maximizing the leave-one-out likelihood. DOI: [10.1109/TC.1976.1674577](https://doi.org/10.1109/TC.1976.1674577).
   - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+- Used by:
+  - [EQ-STAT-KDE-001](stats.descriptive.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths) Gaussian kernel density estimate and rule-of-thumb bandwidths (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
+  - [EQ-STAT-KDE-003](stats.descriptive.md#eq-stat-kde-003--rs-normal-reference-bandwidth-bwnrd) R's normal-reference bandwidth `bw.nrd` (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
 - Registry: [EQ-STAT-KDE-004](../equation-registry.md#eq-stat-kde-004--leave-one-out-likelihood-cross-validation)
 
 ### EQ-STAT-KDE-005 — Unbiased and biased cross-validation scores
@@ -61,6 +64,10 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
   - [REF-SCOTT-TERRELL-1987](../references.md#ref-scott-terrell-1987): David W. Scott and George R. Terrell. Biased and unbiased cross-validation in density estimation. *Journal of the American Statistical Association*, 82(400):1131-1146, 1987. The UCV and BCV scores that R's `bw.ucv` and `bw.bcv` minimize. DOI: [10.1080/01621459.1987.10478550](https://doi.org/10.1080/01621459.1987.10478550).
   - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
   - [REF-R-CORE-TEAM](../references.md#ref-r-core-team): R Core Team. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. [https://www.R-project.org/](https://www.R-project.org/). Function defaults quoted in `docs/prerequisites/r-bridge.md` were read from the `stats` package R sources (development trunk) on 2026-10-11.
+- Used by:
+  - [EQ-LAB-INPUT-003](laboratories-and-tests.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate) Integrated squared error of a density estimate (register Meaning)
+  - [EQ-STAT-KDE-001](stats.descriptive.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths) Gaussian kernel density estimate and rule-of-thumb bandwidths (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
+  - [EQ-STAT-KDE-003](stats.descriptive.md#eq-stat-kde-003--rs-normal-reference-bandwidth-bwnrd) R's normal-reference bandwidth `bw.nrd` (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
 - Registry: [EQ-STAT-KDE-005](../equation-registry.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores)
 
 ## `uncertis.stats.descriptive.density`
@@ -83,6 +90,9 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
   `stats.descriptive.density.KernelDensity`.
 - Source: [REF-SILVERMAN-1986, Sections 3.3 and 3.4.2].
   - [REF-SILVERMAN-1986](../references.md#ref-silverman-1986): B. W. Silverman. *Density Estimation for Statistics and Data Analysis*. Chapman and Hall, 1986.
+- Builds on:
+  - [EQ-STAT-KDE-004](stats.descriptive.md#eq-stat-kde-004--leave-one-out-likelihood-cross-validation) Leave-one-out likelihood cross-validation (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
+  - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
 - Registry: [EQ-STAT-KDE-001](../equation-registry.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths)
 
 ### EQ-STAT-KDE-003 — R's normal-reference bandwidth `bw.nrd`
@@ -99,6 +109,9 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
 - Source: [REF-SCOTT-2015], [REF-R-CORE-TEAM].
   - [REF-SCOTT-2015](../references.md#ref-scott-2015): David W. Scott. *Multivariate Density Estimation: Theory, Practice, and Visualization*. Wiley, 2015. Normal-reference bandwidths and the multivariate kernel estimator. DOI: [10.1002/9781118575574](https://doi.org/10.1002/9781118575574).
   - [REF-R-CORE-TEAM](../references.md#ref-r-core-team): R Core Team. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. [https://www.R-project.org/](https://www.R-project.org/). Function defaults quoted in `docs/prerequisites/r-bridge.md` were read from the `stats` package R sources (development trunk) on 2026-10-11.
+- Builds on:
+  - [EQ-STAT-KDE-004](stats.descriptive.md#eq-stat-kde-004--leave-one-out-likelihood-cross-validation) Leave-one-out likelihood cross-validation (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
+  - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
 - Registry: [EQ-STAT-KDE-003](../equation-registry.md#eq-stat-kde-003--rs-normal-reference-bandwidth-bwnrd)
 
 ### EQ-STAT-KDE-002 — Gaussian KDE quantile and moments
@@ -160,6 +173,8 @@ distribution; `z = sqrt(5 n / 2) xi_n`, one-sided `p = 1 - Phi(z)`.
   `stats.descriptive.DistanceCorrelationResult`.
 - Source: [REF-SZEKELY-RIZZO-BAKIROV-2007].
   - [REF-SZEKELY-RIZZO-BAKIROV-2007](../references.md#ref-szekely-rizzo-bakirov-2007): Gábor J. Székely, Maria L. Rizzo, and Nail K. Bakirov. "Measuring and Testing Dependence by Correlation of Distances." *The Annals of Statistics* 35(6), 2769-2794, 2007. DOI: [10.1214/009053607000000505](https://doi.org/10.1214/009053607000000505).
+- Used by:
+  - [EQ-STAT-DEP-004](stats.descriptive.md#eq-stat-dep-004--distance-correlation-and-its-permutation-test) Distance correlation and its permutation test (register Domain; code `stats.descriptive.dependence.distance_correlation` via `stats.descriptive.dependence._centred_distances`)
 - Registry: [EQ-STAT-DEP-003](../equation-registry.md#eq-stat-dep-003--sample-distance-covariance)
 
 ### EQ-STAT-DEP-004 — Distance correlation and its permutation test
@@ -177,6 +192,8 @@ observations, `p = (1 + #{r : dCov_n^2(x, y o pi_r) >= dCov_n^2(x, y)}) /
 - Code: `stats.descriptive.distance_correlation`.
 - Source: [REF-SZEKELY-RIZZO-BAKIROV-2007].
   - [REF-SZEKELY-RIZZO-BAKIROV-2007](../references.md#ref-szekely-rizzo-bakirov-2007): Gábor J. Székely, Maria L. Rizzo, and Nail K. Bakirov. "Measuring and Testing Dependence by Correlation of Distances." *The Annals of Statistics* 35(6), 2769-2794, 2007. DOI: [10.1214/009053607000000505](https://doi.org/10.1214/009053607000000505).
+- Builds on:
+  - [EQ-STAT-DEP-003](stats.descriptive.md#eq-stat-dep-003--sample-distance-covariance) Sample distance covariance (register Domain; code `stats.descriptive.dependence.distance_correlation` via `stats.descriptive.dependence._centred_distances`)
 - Registry: [EQ-STAT-DEP-004](../equation-registry.md#eq-stat-dep-004--distance-correlation-and-its-permutation-test)
 
 ### EQ-STAT-DEP-005 — Distance correlation of a bivariate normal pair
@@ -221,6 +238,9 @@ denominator.
 - Code: `stats.descriptive.descriptive.variance`.
 - Source: [REF-NIST-EDA, Sections 1.3.5.1 and 1.3.5.2].
   - [REF-NIST-EDA](../references.md#ref-nist-eda): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3, "Exploratory Data Analysis." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm).
+- Used by:
+  - [EQ-STAT-003](stats.descriptive.md#eq-stat-003--standard-deviation) Standard deviation (register Domain)
+  - [EQ-STAT-004](stats.descriptive.md#eq-stat-004--z-score) Z-score (register Domain)
 - Registry: [EQ-STAT-002](../equation-registry.md#eq-stat-002--variance-with-degrees-of-freedom-offset)
 
 ### EQ-STAT-003 — Standard deviation
@@ -232,6 +252,8 @@ denominator.
 - Code: `stats.descriptive.descriptive.standard_deviation`.
 - Source: [REF-NIST-EDA, Section 1.3.5.2].
   - [REF-NIST-EDA](../references.md#ref-nist-eda): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3, "Exploratory Data Analysis." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm).
+- Builds on:
+  - [EQ-STAT-002](stats.descriptive.md#eq-stat-002--variance-with-degrees-of-freedom-offset) Variance with degrees-of-freedom offset (register Domain)
 - Registry: [EQ-STAT-003](../equation-registry.md#eq-stat-003--standard-deviation)
 
 ### EQ-STAT-004 — Z-score
@@ -243,6 +265,8 @@ denominator.
 - Code: `stats.descriptive.descriptive.z_scores`.
 - Source: [REF-NIST-EDA, Section 1.3.5.17].
   - [REF-NIST-EDA](../references.md#ref-nist-eda): NIST/SEMATECH. *e-Handbook of Statistical Methods*, Section 1.3, "Exploratory Data Analysis." National Institute of Standards and Technology. [https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm).
+- Builds on:
+  - [EQ-STAT-002](stats.descriptive.md#eq-stat-002--variance-with-degrees-of-freedom-offset) Variance with degrees-of-freedom offset (register Domain)
 - Registry: [EQ-STAT-004](../equation-registry.md#eq-stat-004--z-score)
 
 ### EQ-STAT-005 — Empirical cumulative distribution function
@@ -307,6 +331,8 @@ one more value `l` is the merge with the one-element chunk `(m = l, S_1 = S_2 = 
 - Code: `stats.descriptive.LogWeightAccumulator`.
 - Source: derived here (ADR-0354); the log-sum-exp shift is classical, not
   read in a source; the effective sample size is [EQ-MC-ESS-001].
+- Builds on:
+  - [EQ-MC-ESS-001](uq.monte_carlo.md#eq-mc-ess-001--weight-only-effective-sample-size-diagnostic) Weight-only effective sample size diagnostic (register Source)
 - Registry: [EQ-STAT-STREAM-008](../equation-registry.md#eq-stat-stream-008--shifted-log-weight-sums-effective-sample-size-and-merge)
 
 ## `uncertis.stats.descriptive.model_calls`
@@ -329,6 +355,8 @@ with the same declared classes merge by adding every count.
   say that dropping those samples is harmless for an estimate.
 - Code: `stats.descriptive.ModelCallCounter`.
 - Source: derived here (ADR-0366), a bookkeeping rule with no external source.
+- Used by:
+  - [EQ-STAT-STREAM-012](stats.descriptive.md#eq-stat-stream-012--exact-state-round-trip-and-the-invariants-a-restored-state-must-satisfy) Exact state round trip and the invariants a restored state must satisfy (register formula)
 - Registry: [EQ-STAT-STREAM-011](../equation-registry.md#eq-stat-stream-011--call-count-identity-and-exact-merge-of-call-counters)
 
 ## `uncertis.stats.descriptive.multivariate_density`
@@ -370,8 +398,20 @@ with zero-based `h = (n-1)p`. Type 1: `Q(p) = x_(ceil(np))` (inverse ECDF).
 - Code: `stats.descriptive.quantile`, `stats.descriptive.quantiles`, `stats.descriptive.median`,
   `uq.propagation.OutputDistribution.quantile`.
 - Source: [REF-HYNDMAN-FAN-1996].
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
 - Also names: [`uq.propagation`](uq.propagation.md)
+- Used by:
+  - [EQ-INF-BAND-001](stats.inference.md#eq-inf-band-001--parameter-draw-cdf-band) Parameter-draw CDF band (code `stats.inference.estimation.parameter_bands.parameter_uncertainty_band` via `stats.descriptive.order.quantile`)
+  - [EQ-INF-BOOT-002](stats.inference.md#eq-inf-boot-002--percentile-basic-and-normal-bootstrap-intervals) Percentile, basic, and normal bootstrap intervals (code `stats.inference.testing.resampling.bootstrap_confidence_interval` via `stats.descriptive.order.quantile`)
+  - [EQ-KOH-PRED-001](inverse.md#eq-koh-pred-001--bias-corrected-and-simulator-only-prediction) Bias-corrected and simulator-only prediction (code `inverse.nonlinear.discrepancy._mixture_quantile` via `stats.descriptive.order.quantile`)
+  - [EQ-MC-MEAN-001](uq.monte_carlo.md#eq-mc-mean-001--monte-carlo-sample-mean-estimator) Monte Carlo sample-mean estimator (code `uq.propagation.mixed._statistics_of` via `stats.descriptive.order.quantile`)
+  - [EQ-PROP-QCI-001](uq.propagation.md#eq-prop-qci-001--distribution-free-order-statistic-interval-for-a-quantile) Distribution-free order-statistic interval for a quantile (code `uq.propagation.study.order_statistic_interval` via `stats.descriptive.order.quantile`)
+  - [EQ-STAT-QUANT-002](stats.descriptive.md#eq-stat-quant-002--the-nine-hyndman-fan-sample-quantiles) The nine Hyndman-Fan sample quantiles (code `stats.descriptive._hyndman_fan.hyndman_fan_quantile` via `stats.descriptive._hyndman_fan._interpolate`)
+  - [EQ-VAL-CAL-SHARP-001](uq.validation.md#eq-val-cal-sharp-001--sharpness-summaries) Sharpness summaries (code `uq.validation.calibration.sharpness_summary` via `stats.descriptive.order.quantile`)
+  - [EQ-VAL-PRED-001](uq.validation.md#eq-val-pred-001--probabilistic-combination-of-prediction-components) Probabilistic combination of prediction components (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
+  - [EQ-VAL-PRED-002](uq.validation.md#eq-val-pred-002--interval-treatment-of-numerical-uncertainty) Interval treatment of numerical uncertainty (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
+  - [EQ-VV-UNUM-001](uq.md#eq-vv-unum-001--numerical-uncertainty-statement-and-standard-uncertainty) Numerical-uncertainty statement and standard uncertainty (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
+  - [EQ-WF-EMPIRICAL-001](workflow.md#eq-wf-empirical-001--interpolated-empirical-law-of-posterior-draws) Interpolated empirical law of posterior draws (register Meaning)
 - Registry: [EQ-STAT-QUANT-001](../equation-registry.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7)
 
 ### EQ-STAT-MAD-001 — Median absolute deviation
@@ -383,7 +423,7 @@ normal consistency.
 - Meaning: robust scale with a 50% breakdown point.
 - Code: `stats.descriptive.median_absolute_deviation`.
 - Source: [REF-HAMPEL-1974].
-  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974.
+  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974. DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
 - Registry: [EQ-STAT-MAD-001](../equation-registry.md#eq-stat-mad-001--median-absolute-deviation)
 
 ### EQ-STAT-SHAPE-001 — Moment skewness and excess kurtosis
@@ -396,7 +436,10 @@ normal consistency.
   biased moment estimators.
 - Code: `stats.descriptive.skewness`, `stats.descriptive.excess_kurtosis`.
 - Source: [REF-JOANES-GILL-1998].
-  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998.
+  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998. DOI: [10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122).
+- Used by:
+  - [EQ-STAT-SHAPE-002](stats.descriptive.md#eq-stat-shape-002--bias-adjusted-skewness-and-kurtosis-g1-g2-b1-b2) Bias-adjusted skewness and kurtosis (G1, G2, b1, b2) (register formula)
+  - [EQ-STAT-STREAM-003](stats.descriptive.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums) Pairwise merge of third and fourth central sums (register Meaning)
 - Registry: [EQ-STAT-SHAPE-001](../equation-registry.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis)
 
 ### EQ-STAT-RANK-001 — Mid-ranks and Spearman correlation
@@ -412,6 +455,8 @@ normal consistency.
 - Source: [REF-HOLLANDER-WOLFE-CHICKEN-2014, Chapter 8].
   - [REF-HOLLANDER-WOLFE-CHICKEN-2014](../references.md#ref-hollander-wolfe-chicken-2014): Myles Hollander, Douglas A. Wolfe, and Eric Chicken. *Nonparametric Statistical Methods*. 3rd edition. Wiley, 2014.
 - Also names: [`uq.propagation`](uq.propagation.md)
+- Used by:
+  - [EQ-SENS-RANK-001](uq.sensitivity.md#eq-sens-rank-001--rank-transformed-coefficients-srrc-and-prcc) Rank-transformed coefficients SRRC and PRCC (register formula)
 - Registry: [EQ-STAT-RANK-001](../equation-registry.md#eq-stat-rank-001--mid-ranks-and-spearman-correlation)
 
 ### EQ-STAT-TRIM-001 — Symmetric trimmed mean
@@ -452,7 +497,11 @@ alpha - beta)`: `h = alpha + p (n + 1 - alpha - beta)`, `j = floor(h)`,
   continuous law and type 9 approximately unbiased for normal data.
 - Code: `stats.descriptive.quantile`, `stats.descriptive.quantiles`.
 - Source: [REF-HYNDMAN-FAN-1996].
-  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996.
+  - [REF-HYNDMAN-FAN-1996](../references.md#ref-hyndman-fan-1996): Rob J. Hyndman and Yanan Fan. "Sample Quantiles in Statistical Packages." *The American Statistician* 50(4), 361-365, 1996. DOI: [10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566).
+- Builds on:
+  - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `stats.descriptive._hyndman_fan.hyndman_fan_quantile` via `stats.descriptive._hyndman_fan._interpolate`)
+- Used by:
+  - [EQ-KOH-PRED-001](inverse.md#eq-koh-pred-001--bias-corrected-and-simulator-only-prediction) Bias-corrected and simulator-only prediction (code `inverse.nonlinear.discrepancy._mixture_quantile` via `stats.descriptive.order.quantile`)
 - Registry: [EQ-STAT-QUANT-002](../equation-registry.md#eq-stat-quant-002--the-nine-hyndman-fan-sample-quantiles)
 
 ### EQ-STAT-SHAPE-002 — Bias-adjusted skewness and kurtosis (G1, G2, b1, b2)
@@ -474,7 +523,9 @@ With `g1 = m3 / m2^(3/2)` and `g2 = m4 / m2^2 - 3` [EQ-STAT-SHAPE-001]:
   and BMDP `b`.
 - Code: `stats.descriptive.skewness`, `stats.descriptive.excess_kurtosis`.
 - Source: [REF-JOANES-GILL-1998].
-  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998.
+  - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998. DOI: [10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122).
+- Builds on:
+  - [EQ-STAT-SHAPE-001](stats.descriptive.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis) Moment skewness and excess kurtosis (register formula)
 - Registry: [EQ-STAT-SHAPE-002](../equation-registry.md#eq-stat-shape-002--bias-adjusted-skewness-and-kurtosis-g1-g2-b1-b2)
 
 ## `uncertis.stats.descriptive.robust_mean`
@@ -495,6 +546,8 @@ Split `x_1..x_n` into `k` disjoint blocks `B_1..B_k` with
 - Code: `stats.descriptive.median_of_means`, `stats.descriptive.MedianOfMeansResult`.
 - Source: [REF-LUGOSI-MENDELSON-2019].
   - [REF-LUGOSI-MENDELSON-2019](../references.md#ref-lugosi-mendelson-2019): Gábor Lugosi and Shahar Mendelson. "Mean Estimation and Regression Under Heavy-Tailed Distributions: A Survey." *Foundations of Computational Mathematics* 19, 1145-1190, 2019. arXiv:1906.04280. Median-of-means and other mean estimators with sub-Gaussian deviations under a finite variance.
+- Builds on:
+  - [EQ-STAT-ROB-002](stats.descriptive.md#eq-stat-rob-002--median-of-means-deviation-bound) Median-of-means deviation bound (code `stats.descriptive.robust_mean.median_of_means` via `stats.descriptive.robust_mean.median_of_means_block_count`)
 - Registry: [EQ-STAT-ROB-001](../equation-registry.md#eq-stat-rob-001--median-of-means-estimator)
 
 ### EQ-STAT-ROB-002 — Median-of-means deviation bound
@@ -519,6 +572,8 @@ Hoeffding's inequality gives
 - Source: [REF-LUGOSI-MENDELSON-2019] (the estimator and the argument); the
   constants printed here are the ones derived above.
   - [REF-LUGOSI-MENDELSON-2019](../references.md#ref-lugosi-mendelson-2019): Gábor Lugosi and Shahar Mendelson. "Mean Estimation and Regression Under Heavy-Tailed Distributions: A Survey." *Foundations of Computational Mathematics* 19, 1145-1190, 2019. arXiv:1906.04280. Median-of-means and other mean estimators with sub-Gaussian deviations under a finite variance.
+- Used by:
+  - [EQ-STAT-ROB-001](stats.descriptive.md#eq-stat-rob-001--median-of-means-estimator) Median-of-means estimator (code `stats.descriptive.robust_mean.median_of_means` via `stats.descriptive.robust_mean.median_of_means_block_count`)
 - Registry: [EQ-STAT-ROB-002](../equation-registry.md#eq-stat-rob-002--median-of-means-deviation-bound)
 
 ### EQ-STAT-ROB-003 — Catoni's M-estimator of the mean
@@ -536,6 +591,8 @@ Hoeffding's inequality gives
   `stats.descriptive.CatoniMeanResult`.
 - Source: [REF-CATONI-2012]; the root is found with [EQ-OPT-BRENT-001].
   - [REF-CATONI-2012](../references.md#ref-catoni-2012): Olivier Catoni. "Challenging the Empirical Mean and Empirical Variance: A Deviation Study." *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 48(4), 1148-1185, 2012. DOI: [10.1214/11-AIHP454](https://doi.org/10.1214/11-AIHP454).
+- Builds on:
+  - [EQ-OPT-BRENT-001](numerics.optimize.md#eq-opt-brent-001--brent-root-finding) Brent root finding (register Source)
 - Registry: [EQ-STAT-ROB-003](../equation-registry.md#eq-stat-rob-003--catonis-m-estimator-of-the-mean)
 
 ### EQ-STAT-ROB-004 — Default scale of Catoni's estimator
@@ -596,6 +653,8 @@ reported mean is `K + a_n` and the variance `M2_n / (n - d)`.
   - [REF-WELFORD-1962](../references.md#ref-welford-1962): B. P. Welford. "Note on a Method for Calculating Corrected Sums of Squares and Products." *Technometrics* 4(3), 419-420, 1962. DOI: [10.2307/1266577](https://doi.org/10.2307/1266577).
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
 - Also names: [`uq.monte_carlo`](uq.monte_carlo.md)
+- Used by:
+  - [EQ-STAT-STREAM-002](stats.descriptive.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments) Pairwise merge of means, second central sums, and co-moments (register Meaning)
 - Registry: [EQ-STAT-STREAM-001](../equation-registry.md#eq-stat-stream-001--shifted-welford-update-of-the-mean-and-second-central-sum)
 
 ### EQ-STAT-STREAM-002 — Pairwise merge of means, second central sums, and co-moments
@@ -613,6 +672,10 @@ For disjoint chunks `A`, `B` with counts `n_A`, `n_B`, `n = n_A + n_B`, and
 - Source: [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
   - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
+- Builds on:
+  - [EQ-STAT-STREAM-001](stats.descriptive.md#eq-stat-stream-001--shifted-welford-update-of-the-mean-and-second-central-sum) Shifted Welford update of the mean and second central sum (register Meaning)
+- Used by:
+  - [EQ-STAT-STREAM-003](stats.descriptive.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums) Pairwise merge of third and fourth central sums (register Domain, formula)
 - Registry: [EQ-STAT-STREAM-002](../equation-registry.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments)
 
 ### EQ-STAT-STREAM-003 — Pairwise merge of third and fourth central sums
@@ -631,6 +694,9 @@ Then `g1 = sqrt(n) M3 / M2^(3/2)` and `g2 = n M4 / M2^2 - 3`.
 - Code: `stats.descriptive.RunningMoments`.
 - Source: [REF-PEBAY-2008].
   - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
+- Builds on:
+  - [EQ-STAT-SHAPE-001](stats.descriptive.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis) Moment skewness and excess kurtosis (register Meaning)
+  - [EQ-STAT-STREAM-002](stats.descriptive.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments) Pairwise merge of means, second central sums, and co-moments (register Domain, formula)
 - Registry: [EQ-STAT-STREAM-003](../equation-registry.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums)
 
 ### EQ-STAT-STREAM-004 — West's weighted update and weighted-variance conventions
@@ -703,6 +769,10 @@ first check `n in {n_0, n_0 + h, n_0 + 2h, ...}` with `r_n <= epsilon`, or at
 - Source: [REF-ROBERT-CASELLA-2004, Chapters 3-4] ([EQ-MC-SE-001]).
   - [REF-ROBERT-CASELLA-2004](../references.md#ref-robert-casella-2004): Christian P. Robert and George Casella. *Monte Carlo Statistical Methods*. 2nd edition. Springer, 2004. DOI: [10.1007/978-1-4757-4145-2](https://doi.org/10.1007/978-1-4757-4145-2).
 - Also names: [`uq.monte_carlo`](uq.monte_carlo.md)
+- Builds on:
+  - [EQ-MC-SE-001](uq.monte_carlo.md#eq-mc-se-001--estimated-monte-carlo-standard-error) Estimated Monte Carlo standard error (register Source)
+- Used by:
+  - [EQ-WF-SEQ-FRESH-001](workflow.md#eq-wf-seq-fresh-001--pilot-sized-fresh-sample-estimate) Pilot-sized fresh-sample estimate (register formula; code `workflow.study._propagation._PropagationStages.propagate_until` via `workflow.study._context._Accumulators.relative_error`)
 - Registry: [EQ-STAT-STREAM-007](../equation-registry.md#eq-stat-stream-007--relative-standard-error-stopping-rule)
 
 ### EQ-STAT-STREAM-009 — Counted exclusion of non-finite stream values
@@ -782,6 +852,8 @@ counter the identity of [EQ-STAT-STREAM-011].
   property of the binary64 format (classical, not read in a source here); the
   bound `M_2 <= n (max - min)^2 / 4` is Popoviciu's inequality on a variance
   (classical, not read); the Cauchy-Schwarz bound is classical, not read.
+- Builds on:
+  - [EQ-STAT-STREAM-011](stats.descriptive.md#eq-stat-stream-011--call-count-identity-and-exact-merge-of-call-counters) Call-count identity and exact merge of call counters (register formula)
 - Registry: [EQ-STAT-STREAM-012](../equation-registry.md#eq-stat-stream-012--exact-state-round-trip-and-the-invariants-a-restored-state-must-satisfy)
 
 ## Records placed on other pages

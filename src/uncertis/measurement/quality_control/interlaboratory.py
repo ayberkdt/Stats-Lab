@@ -485,7 +485,13 @@ def _dl_moment(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> 
 
 
 @_equation("EQ-MEAS-ILC-001")
-@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-PAULE-MANDEL-1982",
+    where="Section 4, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def _pm_root(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> float:
     """Solve the generalized Q equation ``Q(tau^2) = n - 1``.
 
@@ -498,7 +504,7 @@ def _pm_root(x: Sequence[float], u2: Sequence[float], corr: Matrix | None) -> fl
         The root, or zero when ``Q(0) <= n - 1``.
 
     References:
-        [EQ-MEAS-ILC-001], [REF-PAULE-MANDEL-1982].
+        [EQ-MEAS-ILC-001], [REF-PAULE-MANDEL-1982, Section 4, Eq. (5)].
 
     """
     n = len(x)
@@ -600,7 +606,13 @@ def _observed_information_u(
 @_equation("EQ-MEAS-ILC-002")
 @_equation("EQ-MEAS-ILC-003")
 @_source("REF-DERSIMONIAN-LAIRD-1986", where=None, relation="background")
-@_source("REF-PAULE-MANDEL-1982", where=None, relation="background")
+@_source(
+    "REF-PAULE-MANDEL-1982",
+    where="Section 4, Eq. (5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-POSSOLO-2015",
     where="Example E10, pp. 42-44; Example E21, pp. 68-69",
@@ -645,7 +657,7 @@ def consensus_value(
         [EQ-MEAS-ILC-001], [EQ-MEAS-ILC-002], [EQ-MEAS-ILC-003].
 
     References:
-        [REF-DERSIMONIAN-LAIRD-1986], [REF-PAULE-MANDEL-1982],
+        [REF-DERSIMONIAN-LAIRD-1986], [REF-PAULE-MANDEL-1982, Section 4, Eq. (5)],
         [REF-POSSOLO-2015, Examples E10, E21, E23 and E30].
 
     """

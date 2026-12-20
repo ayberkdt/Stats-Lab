@@ -20,8 +20,10 @@ of `{0,...,n-1}` and `V_ij ~ Uniform(0,1)` (or `1/2` when centered).
 - Code: `uq.sampling.latin_hypercube`.
 - Source: [REF-MCKAY-BECKMAN-CONOVER-1979] and
   [REF-OWEN-2013, Section 10.3].
-  - [REF-MCKAY-BECKMAN-CONOVER-1979](../references.md#ref-mckay-beckman-conover-1979): M. D. McKay, R. J. Beckman, and W. J. Conover. "A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code." *Technometrics* 21(2), 239-245, 1979.
+  - [REF-MCKAY-BECKMAN-CONOVER-1979](../references.md#ref-mckay-beckman-conover-1979): M. D. McKay, R. J. Beckman, and W. J. Conover. "A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code." *Technometrics* 21(2), 239-245, 1979. DOI: [10.2307/1268522](https://doi.org/10.2307/1268522).
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
+- Used by:
+  - [EQ-SAMP-MAXIMIN-001](uq.sampling.md#eq-samp-maximin-001--morris-mitchell-maximin-criterion) Morris-Mitchell maximin criterion (code `uq.sampling.designs.maximin_latin_hypercube` via `uq.sampling.designs.latin_hypercube`)
 - Registry: [EQ-SAMP-LHS-001](../equation-registry.md#eq-samp-lhs-001--latin-hypercube-sampling)
 
 ### EQ-SAMP-HALTON-001 — Radical inverse and Halton sequence
@@ -35,8 +37,10 @@ scrambled version replaces `d_k` by `pi(d_k)` with `pi(0) = 0`.
   dimension, which scrambling partly mitigates.
 - Code: `uq.sampling.radical_inverse`, `uq.sampling.halton`.
 - Source: [REF-HALTON-1960] and [REF-OWEN-2013, Section 15.4].
-  - [REF-HALTON-1960](../references.md#ref-halton-1960): J. H. Halton. "On the Efficiency of Certain Quasi-Random Sequences of Points in Evaluating Multi-Dimensional Integrals." *Numerische Mathematik* 2, 84-90, 1960.
+  - [REF-HALTON-1960](../references.md#ref-halton-1960): J. H. Halton. "On the Efficiency of Certain Quasi-Random Sequences of Points in Evaluating Multi-Dimensional Integrals." *Numerische Mathematik* 2, 84-90, 1960. DOI: [10.1007/bf01386213](https://doi.org/10.1007/bf01386213).
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
+- Used by:
+  - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.designs.halton` via `uq.sampling.designs.radical_inverse`)
 - Registry: [EQ-SAMP-HALTON-001](../equation-registry.md#eq-samp-halton-001--radical-inverse-and-halton-sequence)
 
 ### EQ-SAMP-SOBOL-001 — Sobol digital sequence (Gray-code construction)
@@ -52,9 +56,11 @@ polynomial of degree `s`.
   stratified at every power of two.
 - Code: `uq.sampling.sobol`.
 - Source: [REF-SOBOL-1967], [REF-BRATLEY-FOX-1988], and [REF-JOE-KUO-2008].
-  - [REF-SOBOL-1967](../references.md#ref-sobol-1967): I. M. Sobol'. "On the Distribution of Points in a Cube and the Approximate Evaluation of Integrals." *USSR Computational Mathematics and Mathematical Physics* 7(4), 86-112, 1967.
+  - [REF-SOBOL-1967](../references.md#ref-sobol-1967): I. M. Sobol'. "On the Distribution of Points in a Cube and the Approximate Evaluation of Integrals." *USSR Computational Mathematics and Mathematical Physics* 7(4), 86-112, 1967. DOI: [10.1016/0041-5553(67)90144-9](https://doi.org/10.1016/0041-5553(67)90144-9).
   - [REF-BRATLEY-FOX-1988](../references.md#ref-bratley-fox-1988): Paul Bratley and Bennett L. Fox. "Algorithm 659: Implementing Sobol's Quasirandom Sequence Generator." *ACM Transactions on Mathematical Software* 14(1), 88-100, 1988.
-  - [REF-JOE-KUO-2008](../references.md#ref-joe-kuo-2008): Stephen Joe and Frances Y. Kuo. "Constructing Sobol Sequences with Better Two-Dimensional Projections." *SIAM Journal on Scientific Computing* 30(5), 2635-2654, 2008.
+  - [REF-JOE-KUO-2008](../references.md#ref-joe-kuo-2008): Stephen Joe and Frances Y. Kuo. "Constructing Sobol Sequences with Better Two-Dimensional Projections." *SIAM Journal on Scientific Computing* 30(5), 2635-2654, 2008. DOI: [10.1137/070709359](https://doi.org/10.1137/070709359).
+- Used by:
+  - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.designs.sobol` via `uq.sampling.designs._sobol_directions`)
 - Registry: [EQ-SAMP-SOBOL-001](../equation-registry.md#eq-samp-sobol-001--sobol-digital-sequence-gray-code-construction)
 
 ### EQ-SAMP-RQMC-001 — Randomized quasi-Monte Carlo
@@ -68,9 +74,18 @@ digital shift `x' = x xor Delta` for base-2 nets.
 - Code: `uq.sampling.halton(shift=True)`, `uq.sampling.sobol(scramble=True)`,
   `uq.propagation.compare_designs`.
 - Source: [REF-CRANLEY-PATTERSON-1976] and [REF-L-ECUYER-2018].
-  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976.
-  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
+  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976. DOI: [10.1137/0713071](https://doi.org/10.1137/0713071).
+  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018. DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
 - Also names: [`uq.propagation`](uq.propagation.md)
+- Builds on:
+  - [EQ-MC-MEAN-001](uq.monte_carlo.md#eq-mc-mean-001--monte-carlo-sample-mean-estimator) Monte Carlo sample-mean estimator (code `uq.propagation.study.propagate` via `uq.monte_carlo.estimation.estimate_mean`)
+  - [EQ-SAMP-HALTON-001](uq.sampling.md#eq-samp-halton-001--radical-inverse-and-halton-sequence) Radical inverse and Halton sequence (code `uq.sampling.designs.halton` via `uq.sampling.designs.radical_inverse`)
+  - [EQ-SAMP-HALTON-002](uq.sampling.md#eq-samp-halton-002--randomized-halton-by-digit-permutations) Randomized Halton by digit permutations (code `uq.sampling.designs.halton` via `uq.sampling.designs._scrambled_radical_inverse`)
+  - [EQ-SAMP-INV-001](uq.modeling.md#eq-samp-inv-001--inverse-transform-sampling) Inverse-transform sampling (code `uq.propagation.study.propagate` via `uq.modeling.inputs.JointInput.sample_design`)
+  - [EQ-SAMP-OWEN-001](uq.sampling.md#eq-samp-owen-001--owen-nested-uniform-scrambling-of-a-digital-net) Owen nested uniform scrambling of a digital net (code `uq.sampling.designs.sobol` via `uq.sampling.designs._owen_scramble`)
+  - [EQ-SAMP-SOBOL-001](uq.sampling.md#eq-samp-sobol-001--sobol-digital-sequence-gray-code-construction) Sobol digital sequence (Gray-code construction) (code `uq.sampling.designs.sobol` via `uq.sampling.designs._sobol_directions`)
+- Used by:
+  - [EQ-SAMP-RQMC-002](uq.sampling.md#eq-samp-rqmc-002--replicate-mean-standard-error-and-t-interval) Replicate mean, standard error, and t interval (code `uq.sampling.randomized_integration.rqmc_mean` via `uq.sampling.randomized_integration._replicate_estimates`)
 - Registry: [EQ-SAMP-RQMC-001](../equation-registry.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo)
 
 ### EQ-SAMP-DISC-001 — Grid lower bound on star discrepancy
@@ -97,8 +112,10 @@ position `k` (zero included), `b_j^-K <= 2^-53`, `U ~ U(0,1)`.
   while van der Corput strata are preserved.
 - Code: `uq.sampling.halton`.
 - Source: [REF-MATOUSEK-1998], [REF-OWEN-1995].
-  - [REF-MATOUSEK-1998](../references.md#ref-matousek-1998): Jiří Matoušek. "On the L2-Discrepancy for Anchored Boxes." *Journal of Complexity* 14(4), 527-556, 1998.
-  - [REF-OWEN-1995](../references.md#ref-owen-1995): Art B. Owen. "Randomly Permuted (t,m,s)-Nets and (t,s)-Sequences." In H. Niederreiter and P. J.-S. Shiue (editors), *Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing*, Lecture Notes in Statistics 106, Springer, New York, 1995, 299-317.
+  - [REF-MATOUSEK-1998](../references.md#ref-matousek-1998): Jiří Matoušek. "On the L2-Discrepancy for Anchored Boxes." *Journal of Complexity* 14(4), 527-556, 1998. DOI: [10.1006/jcom.1998.0489](https://doi.org/10.1006/jcom.1998.0489).
+  - [REF-OWEN-1995](../references.md#ref-owen-1995): Art B. Owen. "Randomly Permuted (t,m,s)-Nets and (t,s)-Sequences." In H. Niederreiter and P. J.-S. Shiue (editors), *Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing*, Lecture Notes in Statistics 106, Springer, New York, 1995, 299-317. DOI: [10.1007/978-1-4612-2552-2_19](https://doi.org/10.1007/978-1-4612-2552-2_19).
+- Used by:
+  - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.designs.halton` via `uq.sampling.designs._scrambled_radical_inverse`)
 - Registry: [EQ-SAMP-HALTON-002](../equation-registry.md#eq-samp-halton-002--randomized-halton-by-digit-permutations)
 
 ### EQ-SAMP-OWEN-001 — Owen nested uniform scrambling of a digital net
@@ -112,7 +129,9 @@ are independent uniform.
   uniform, and reduces variance for smooth integrands.
 - Code: `uq.sampling.sobol(scramble="owen")`.
 - Source: [REF-OWEN-1995].
-  - [REF-OWEN-1995](../references.md#ref-owen-1995): Art B. Owen. "Randomly Permuted (t,m,s)-Nets and (t,s)-Sequences." In H. Niederreiter and P. J.-S. Shiue (editors), *Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing*, Lecture Notes in Statistics 106, Springer, New York, 1995, 299-317.
+  - [REF-OWEN-1995](../references.md#ref-owen-1995): Art B. Owen. "Randomly Permuted (t,m,s)-Nets and (t,s)-Sequences." In H. Niederreiter and P. J.-S. Shiue (editors), *Monte Carlo and Quasi-Monte Carlo Methods in Scientific Computing*, Lecture Notes in Statistics 106, Springer, New York, 1995, 299-317. DOI: [10.1007/978-1-4612-2552-2_19](https://doi.org/10.1007/978-1-4612-2552-2_19).
+- Used by:
+  - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.designs.sobol` via `uq.sampling.designs._owen_scramble`)
 - Registry: [EQ-SAMP-OWEN-001](../equation-registry.md#eq-samp-owen-001--owen-nested-uniform-scrambling-of-a-digital-net)
 
 ### EQ-SAMP-MAXIMIN-001 — Morris-Mitchell maximin criterion
@@ -124,7 +143,9 @@ of a Latin hypercube (kept when `phi_p` decreases).
 - Meaning: space-filling Latin hypercubes with large minimum distances.
 - Code: `uq.sampling.maximin_criterion`, `uq.sampling.maximin_latin_hypercube`.
 - Source: [REF-MORRIS-MITCHELL-1995].
-  - [REF-MORRIS-MITCHELL-1995](../references.md#ref-morris-mitchell-1995): Max D. Morris and Toby J. Mitchell. "Exploratory Designs for Computational Experiments." *Journal of Statistical Planning and Inference* 43(3), 381-402, 1995.
+  - [REF-MORRIS-MITCHELL-1995](../references.md#ref-morris-mitchell-1995): Max D. Morris and Toby J. Mitchell. "Exploratory Designs for Computational Experiments." *Journal of Statistical Planning and Inference* 43(3), 381-402, 1995. DOI: [10.1016/0378-3758(94)00035-t](https://doi.org/10.1016/0378-3758(94)00035-t).
+- Builds on:
+  - [EQ-SAMP-LHS-001](uq.sampling.md#eq-samp-lhs-001--latin-hypercube-sampling) Latin hypercube sampling (code `uq.sampling.designs.maximin_latin_hypercube` via `uq.sampling.designs.latin_hypercube`)
 - Registry: [EQ-SAMP-MAXIMIN-001](../equation-registry.md#eq-samp-maximin-001--morris-mitchell-maximin-criterion)
 
 ### EQ-SAMP-IC-001 — Iman-Conover rank-correlation induction
@@ -138,7 +159,7 @@ the matching column of `T`.
   stratum) is unchanged.
 - Code: `uq.sampling.iman_conover`.
 - Source: [REF-IMAN-CONOVER-1982].
-  - [REF-IMAN-CONOVER-1982](../references.md#ref-iman-conover-1982): Ronald L. Iman and W. J. Conover. "A Distribution-Free Approach to Inducing Rank Correlation Among Input Variables." *Communications in Statistics - Simulation and Computation* 11(3), 311-334, 1982.
+  - [REF-IMAN-CONOVER-1982](../references.md#ref-iman-conover-1982): Ronald L. Iman and W. J. Conover. "A Distribution-Free Approach to Inducing Rank Correlation Among Input Variables." *Communications in Statistics - Simulation and Computation* 11(3), 311-334, 1982. DOI: [10.1080/03610918208812265](https://doi.org/10.1080/03610918208812265).
 - Registry: [EQ-SAMP-IC-001](../equation-registry.md#eq-samp-ic-001--iman-conover-rank-correlation-induction)
 
 ## `uncertis.uq.sampling.lattice`
@@ -160,8 +181,8 @@ whole point set.
 - Source: [REF-CRANLEY-PATTERSON-1976] (the random shift);
   [REF-L-ECUYER-2018]. The character-sum identity is checked by enumeration
   in `tests/test_lattice_and_median_qmc.py`.
-  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976.
-  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
+  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976. DOI: [10.1137/0713071](https://doi.org/10.1137/0713071).
+  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018. DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
 - Registry: [EQ-SAMP-LATTICE-001](../equation-registry.md#eq-samp-lattice-001--rank-1-lattice-points-and-their-random-shift)
 
 ### EQ-SAMP-LATTICE-002 — Shift-averaged squared worst-case error
@@ -185,7 +206,10 @@ whole point set.
   property, the shift average, and the single-sum reduction are each checked
   numerically in `tests/test_lattice_and_median_qmc.py`. Random shifts:
   [REF-CRANLEY-PATTERSON-1976].
-  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976.
+  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976. DOI: [10.1137/0713071](https://doi.org/10.1137/0713071).
+- Used by:
+  - [EQ-SAMP-LATTICE-003](uq.sampling.md#eq-samp-lattice-003--component-by-component-construction) Component-by-component construction (register Source, formula)
+  - [EQ-SAMP-LATTICE-004](uq.sampling.md#eq-samp-lattice-004--korobov-generating-vectors) Korobov generating vectors (register Source)
 - Registry: [EQ-SAMP-LATTICE-002](../equation-registry.md#eq-samp-lattice-002--shift-averaged-squared-worst-case-error)
 
 ### EQ-SAMP-LATTICE-003 — Component-by-component construction
@@ -202,7 +226,9 @@ whole point set.
 - Source: specified in ADR-0118 (greedy minimization of
   [EQ-SAMP-LATTICE-002]); lattice rules for randomized quasi-Monte Carlo in
   general: [REF-L-ECUYER-2018].
-  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
+  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018. DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
+- Builds on:
+  - [EQ-SAMP-LATTICE-002](uq.sampling.md#eq-samp-lattice-002--shift-averaged-squared-worst-case-error) Shift-averaged squared worst-case error (register Source, formula)
 - Registry: [EQ-SAMP-LATTICE-003](../equation-registry.md#eq-samp-lattice-003--component-by-component-construction)
 
 ### EQ-SAMP-LATTICE-004 — Korobov generating vectors
@@ -216,7 +242,9 @@ e^2(z(a))`.
   exhaustively at `O(s n^2)` operations.
 - Code: `uq.sampling.korobov_vector`, `uq.sampling.korobov_generating_vector`.
 - Source: [REF-L-ECUYER-2018]; the criterion is [EQ-SAMP-LATTICE-002].
-  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
+  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018. DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
+- Builds on:
+  - [EQ-SAMP-LATTICE-002](uq.sampling.md#eq-samp-lattice-002--shift-averaged-squared-worst-case-error) Shift-averaged squared worst-case error (register Source)
 - Registry: [EQ-SAMP-LATTICE-004](../equation-registry.md#eq-samp-lattice-004--korobov-generating-vectors)
 
 ## `uncertis.uq.sampling.randomized_integration`
@@ -237,9 +265,13 @@ e^2(z(a))`.
 - Code: `uq.sampling.rqmc_mean`, `uq.sampling.RQMCResult`.
 - Source: [REF-CRANLEY-PATTERSON-1976], [REF-L-ECUYER-2018]; interval
   caution: [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023].
-  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976.
-  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018.
-  - [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023](../references.md#ref-lecuyer-nakayama-owen-tuffin-2023): Pierre L'Ecuyer, Marvin K. Nakayama, Art B. Owen, and Bruno Tuffin. "Confidence intervals for randomized quasi-Monte Carlo estimators." In *Proceedings of the 2023 Winter Simulation Conference*, 2023. Cited for the caution that replicate-based intervals for randomized quasi-Monte Carlo are approximate.
+  - [REF-CRANLEY-PATTERSON-1976](../references.md#ref-cranley-patterson-1976): R. Cranley and T. N. L. Patterson. "Randomization of Number Theoretic Methods for Multiple Integration." *SIAM Journal on Numerical Analysis* 13(6), 904-914, 1976. DOI: [10.1137/0713071](https://doi.org/10.1137/0713071).
+  - [REF-L-ECUYER-2018](../references.md#ref-l-ecuyer-2018): Pierre L'Ecuyer. "Randomized Quasi-Monte Carlo: An Introduction for Practitioners." In *Monte Carlo and Quasi-Monte Carlo Methods (MCQMC 2016)*, Springer Proceedings in Mathematics & Statistics 241, 29-52, 2018. DOI: [10.1007/978-3-319-91436-7_2](https://doi.org/10.1007/978-3-319-91436-7_2).
+  - [REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023](../references.md#ref-lecuyer-nakayama-owen-tuffin-2023): Pierre L'Ecuyer, Marvin K. Nakayama, Art B. Owen, and Bruno Tuffin. "Confidence intervals for randomized quasi-Monte Carlo estimators." In *Proceedings of the 2023 Winter Simulation Conference*, 2023. Cited for the caution that replicate-based intervals for randomized quasi-Monte Carlo are approximate. DOI: [10.1109/wsc60868.2023.10408613](https://doi.org/10.1109/wsc60868.2023.10408613).
+- Builds on:
+  - [EQ-SAMP-RQMC-001](uq.sampling.md#eq-samp-rqmc-001--randomized-quasi-monte-carlo) Randomized quasi-Monte Carlo (code `uq.sampling.randomized_integration.rqmc_mean` via `uq.sampling.randomized_integration._replicate_estimates`)
+- Used by:
+  - [EQ-SAMP-RQMC-003](uq.sampling.md#eq-samp-rqmc-003--median-of-independently-randomized-rules) Median of independently randomized rules (register Domain)
 - Registry: [EQ-SAMP-RQMC-002](../equation-registry.md#eq-samp-rqmc-002--replicate-mean-standard-error-and-t-interval)
 
 ### EQ-SAMP-RQMC-003 — Median of independently randomized rules
@@ -255,6 +287,10 @@ e^2(z(a))`.
 - Source: [REF-PAN-OWEN-2023], [REF-GODA-LECUYER-2022].
   - [REF-PAN-OWEN-2023](../references.md#ref-pan-owen-2023): Zexin Pan and Art B. Owen. "Super-polynomial accuracy of one dimensional randomized nets using the median of means." *Mathematics of Computation* 92(340), 805-837, 2023. arXiv:2111.12676. Median of independently randomized net estimates.
   - [REF-GODA-LECUYER-2022](../references.md#ref-goda-lecuyer-2022): Takashi Goda and Pierre L'Ecuyer. "Construction-free median quasi-Monte Carlo rules for function spaces with unspecified smoothness and general weights." *SIAM Journal on Scientific Computing* 44(4), A2765-A2788, 2022. arXiv:2201.09413. Median of rules whose generating vectors are drawn at random instead of constructed.
+- Builds on:
+  - [EQ-SAMP-RQMC-002](uq.sampling.md#eq-samp-rqmc-002--replicate-mean-standard-error-and-t-interval) Replicate mean, standard error, and t interval (register Domain)
+- Used by:
+  - [EQ-SAMP-RQMC-004](uq.sampling.md#eq-samp-rqmc-004--median-rule-with-random-generating-vectors) Median rule with random generating vectors (register formula)
 - Registry: [EQ-SAMP-RQMC-003](../equation-registry.md#eq-samp-rqmc-003--median-of-independently-randomized-rules)
 
 ### EQ-SAMP-RQMC-004 — Median rule with random generating vectors
@@ -271,4 +307,6 @@ e^2(z(a))`.
 - Source: [REF-GODA-LECUYER-2022]. The additional random shift per
   replicate is a convention of this library.
   - [REF-GODA-LECUYER-2022](../references.md#ref-goda-lecuyer-2022): Takashi Goda and Pierre L'Ecuyer. "Construction-free median quasi-Monte Carlo rules for function spaces with unspecified smoothness and general weights." *SIAM Journal on Scientific Computing* 44(4), A2765-A2788, 2022. arXiv:2201.09413. Median of rules whose generating vectors are drawn at random instead of constructed.
+- Builds on:
+  - [EQ-SAMP-RQMC-003](uq.sampling.md#eq-samp-rqmc-003--median-of-independently-randomized-rules) Median of independently randomized rules (register formula)
 - Registry: [EQ-SAMP-RQMC-004](../equation-registry.md#eq-samp-rqmc-004--median-rule-with-random-generating-vectors)

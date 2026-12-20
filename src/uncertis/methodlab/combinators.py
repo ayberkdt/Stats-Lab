@@ -273,7 +273,13 @@ def optimal_level_probabilities(
 
 
 @_equation("EQ-MLAB-RT-001")
-@_source("REF-MCLEISH-2011", where=None, relation="background")
+@_source(
+    "REF-MCLEISH-2011",
+    where="arXiv:1005.2228, Section 2, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def single_term_estimator(
     name: str, difference: LevelSampler, levels: LevelDistribution
@@ -307,8 +313,8 @@ def single_term_estimator(
         from ``("difference", n)``.
 
     References:
-        [REF-RHEE-GLYNN-2015] (single term
-        estimator), [REF-MCLEISH-2011], [EQ-MLAB-RT-001].
+        [REF-RHEE-GLYNN-2015] (single term estimator),
+        [REF-MCLEISH-2011, arXiv:1005.2228, Section 2, Eq. (1)], [EQ-MLAB-RT-001].
 
     """
     if not callable(difference):
@@ -986,7 +992,13 @@ def thinned_estimator(name: str, estimator: Estimator, probability: float) -> Es
 
 
 @_equation("EQ-MLAB-SUM-001")
-@_source("REF-GILES-2015", where=None, relation="background")
+@_source(
+    "REF-GILES-2015",
+    where="arXiv:1304.5472, Section 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
 def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
     """Derive the sum of independently drawn estimators.
@@ -1011,8 +1023,8 @@ def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
 
     References:
         [REF-RHEE-GLYNN-2015] (independent-sum construction),
-        [REF-GILES-2015] (telescoping sum of independent level estimators),
-        [EQ-MLAB-SUM-001].
+        [REF-GILES-2015, arXiv:1304.5472, Section 1.2] (telescoping sum of independent
+        level estimators), [EQ-MLAB-SUM-001].
 
     """
     members = tuple(estimators)
@@ -1269,7 +1281,13 @@ class InfluenceAnalysis:
 
 @_equation("EQ-MLAB-IF-001")
 @_equation("EQ-MLAB-IF-002")
-@_source("REF-CARONE-LUEDTKE-VANDERLAAN-2019", where=None, relation="background")
+@_source(
+    "REF-CARONE-LUEDTKE-VANDERLAAN-2019",
+    where="arXiv:1608.08717, Section 2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 @_source("REF-HAMPEL-1974", where=None, relation="background")
 def empirical_influence(
@@ -1316,10 +1334,10 @@ def empirical_influence(
             range.
 
     References:
-        [REF-HAMPEL-1974] (influence curve), [REF-EFRON-TIBSHIRANI-1993]
-        (infinitesimal jackknife), [REF-CARONE-LUEDTKE-VANDERLAAN-2019]
-        (numerical differentiation of statistical functionals),
-        [EQ-MLAB-IF-001], [EQ-MLAB-IF-002].
+        [REF-HAMPEL-1974] (influence curve), [REF-EFRON-TIBSHIRANI-1993] (infinitesimal
+        jackknife), [REF-CARONE-LUEDTKE-VANDERLAAN-2019, arXiv:1608.08717, Section 2.2]
+        (numerical differentiation of statistical functionals), [EQ-MLAB-IF-001],
+        [EQ-MLAB-IF-002].
 
     """
     sample = tuple(data)
@@ -1367,8 +1385,20 @@ class OneStepEstimate:
 
 
 @_equation("EQ-MLAB-ONESTEP-001")
-@_source("REF-HINES-ETAL-2022", where=None, relation="background")
-@_source("REF-KENNEDY-2022", where=None, relation="background")
+@_source(
+    "REF-HINES-ETAL-2022",
+    where="arXiv:2107.00681, Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-KENNEDY-2022",
+    where="arXiv:2203.06469, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def one_step_estimator(
     plug_in: float, influence_values: Sequence[float]
 ) -> OneStepEstimate:
@@ -1400,8 +1430,8 @@ def one_step_estimator(
         ValueError: If fewer than two influence values are given.
 
     References:
-        [REF-KENNEDY-2022] (one-step bias-corrected estimator),
-        [REF-HINES-ETAL-2022], [EQ-MLAB-ONESTEP-001].
+        [REF-KENNEDY-2022, arXiv:2203.06469, Eq. (9)] (one-step bias-corrected
+        estimator), [REF-HINES-ETAL-2022], [EQ-MLAB-ONESTEP-001].
 
     """
     initial = require_finite_real(plug_in, name="plug_in")

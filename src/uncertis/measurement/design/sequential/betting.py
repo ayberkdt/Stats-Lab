@@ -97,7 +97,13 @@ def _unit_sample(observations: Sequence[float]) -> tuple[float, ...]:
     return out
 
 
-@_source("REF-WAUDBY-SMITH-RAMDAS-2024", where=None, relation="background")
+@_source(
+    "REF-WAUDBY-SMITH-RAMDAS-2024",
+    where="arXiv:2010.09686, Section 3, Eq. (15)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _truncation(value: float) -> float:
     """Return the bet truncation level ``c`` checked to lie in ``(0, 1)``.
 
@@ -111,8 +117,8 @@ def _truncation(value: float) -> float:
         ValueError: If it is not strictly between 0 and 1.
 
     References:
-        [REF-WAUDBY-SMITH-RAMDAS-2024]. No mathematical equation is
-        evaluated.
+        [REF-WAUDBY-SMITH-RAMDAS-2024, arXiv:2010.09686, Section 3, Eq. (15)]. No
+        mathematical equation is evaluated.
 
     """
     level = require_finite_real(value, name="c")

@@ -26,8 +26,12 @@ outside `[L, U]`, else not refuted.
 - Code: `methodlab.interval_verdict`, `methodlab.CheckResult`,
   `methodlab.MethodCard.verdict`, `methodlab.check_coverage`.
 - Source: [REF-SCHUIRMANN-1987]; [REF-LEHMANN-ROMANO-2005].
-  - [REF-SCHUIRMANN-1987](../references.md#ref-schuirmann-1987): Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability." *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987.
+  - [REF-SCHUIRMANN-1987](../references.md#ref-schuirmann-1987): Donald J. Schuirmann. "A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability." *Journal of Pharmacokinetics and Biopharmaceutics* 15(6), 657-680, 1987. DOI: [10.1007/bf01068419](https://doi.org/10.1007/bf01068419).
   - [REF-LEHMANN-ROMANO-2005](../references.md#ref-lehmann-romano-2005): E. L. Lehmann and Joseph P. Romano. *Testing Statistical Hypotheses*. 3rd edition. Springer, 2005.
+- Used by:
+  - [EQ-MLAB-MCSE-001](methodlab.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean) Monte Carlo standard error of a replicate mean (code `methodlab.certify._wald` via `methodlab.certify.interval_verdict`)
+  - [EQ-MLAB-MCSE-002](methodlab.md#eq-mlab-mcse-002--standard-error-of-a-sample-variance-without-normality) Standard error of a sample variance without normality (code `methodlab.certify.check_variance` via `methodlab.certify._wald`)
+  - [EQ-MLAB-RATE-001](methodlab.md#eq-mlab-rate-001--fitted-decay-rate-of-the-mean-squared-error) Fitted decay rate of the mean squared error (code `methodlab.certify.check_convergence_rate` via `methodlab.certify._wald`)
 - Registry: [EQ-MLAB-VERDICT-001](../equation-registry.md#eq-mlab-verdict-001--verdict-from-a-confidence-interval)
 
 ### EQ-MLAB-STAB-001 — Largest share of the sum of squares
@@ -55,6 +59,9 @@ outside `[L, U]`, else not refuted.
   [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-OBERKAMPF-ROY-2010](../references.md#ref-oberkampf-roy-2010): William L. Oberkampf and Christopher J. Roy. *Verification and Validation in Scientific Computing*. Cambridge University Press, 2010.
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Builds on:
+  - [EQ-MLAB-MCSE-001](methodlab.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean) Monte Carlo standard error of a replicate mean (code `methodlab.certify.check_convergence_rate` via `methodlab.certify._wald`)
+  - [EQ-MLAB-VERDICT-001](methodlab.md#eq-mlab-verdict-001--verdict-from-a-confidence-interval) Verdict from a confidence interval (code `methodlab.certify.check_convergence_rate` via `methodlab.certify._wald`)
 - Registry: [EQ-MLAB-RATE-001](../equation-registry.md#eq-mlab-rate-001--fitted-decay-rate-of-the-mean-squared-error)
 
 ### EQ-MLAB-META-001 — Metamorphic relation
@@ -86,6 +93,8 @@ implied output transformation `h`.
 - Source: [REF-RHEE-GLYNN-2015]; [REF-MCLEISH-2011].
   - [REF-RHEE-GLYNN-2015](../references.md#ref-rhee-glynn-2015): Chang-han Rhee and Peter W. Glynn. "Unbiased Estimation with Square Root Convergence for SDE Models." *Operations Research* 63(5), 1026-1043, 2015. DOI: [10.1287/opre.2015.1404](https://doi.org/10.1287/opre.2015.1404). Single-term, coupled-sum, and independent-sum randomized estimators.
   - [REF-MCLEISH-2011](../references.md#ref-mcleish-2011): Don McLeish. "A General Method for Debiasing a Monte Carlo Estimator." *Monte Carlo Methods and Applications* 17(4), 301-315, 2011. arXiv:1005.2228.
+- Used by:
+  - [EQ-MLAB-RT-002](methodlab.md#eq-mlab-rt-002--independent-sum-randomized-truncation-estimator) Independent-sum randomized-truncation estimator (register Domain)
 - Registry: [EQ-MLAB-RT-001](../equation-registry.md#eq-mlab-rt-001--single-term-randomized-truncation-estimator)
 
 ### EQ-MLAB-RT-002 — Independent-sum randomized-truncation estimator
@@ -108,6 +117,8 @@ independently across levels;
   `methodlab.LevelDistribution.tail`.
 - Source: [REF-RHEE-GLYNN-2015].
   - [REF-RHEE-GLYNN-2015](../references.md#ref-rhee-glynn-2015): Chang-han Rhee and Peter W. Glynn. "Unbiased Estimation with Square Root Convergence for SDE Models." *Operations Research* 63(5), 1026-1043, 2015. DOI: [10.1287/opre.2015.1404](https://doi.org/10.1287/opre.2015.1404). Single-term, coupled-sum, and independent-sum randomized estimators.
+- Builds on:
+  - [EQ-MLAB-RT-001](methodlab.md#eq-mlab-rt-001--single-term-randomized-truncation-estimator) Single-term randomized-truncation estimator (register Domain)
 - Registry: [EQ-MLAB-RT-002](../equation-registry.md#eq-mlab-rt-002--independent-sum-randomized-truncation-estimator)
 
 ### EQ-MLAB-RT-003 — Level law minimizing second moment times cost
@@ -138,6 +149,9 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   `methodlab.extrapolated_estimator`.
 - Source: [REF-ROACHE-1998, Chapters 4-5].
   - [REF-ROACHE-1998](../references.md#ref-roache-1998): Patrick J. Roache. *Verification and Validation in Computational Science and Engineering*. Hermosa Publishers, 1998. ISBN 978-0-913478-08-0.
+- Builds on:
+  - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
+  - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
 - Registry: [EQ-MLAB-RICH-001](../equation-registry.md#eq-mlab-rich-001--extrapolation-weights-for-a-known-bias-expansion)
 
 ### EQ-MLAB-BLUE-001 — Best linear unbiased combination
@@ -218,8 +232,10 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
 - Code: `methodlab.empirical_influence`,
   `methodlab.InfluenceAnalysis.mean_influence`.
 - Source: [REF-HAMPEL-1974]; [REF-CARONE-LUEDTKE-VANDERLAAN-2019].
-  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974.
+  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974. DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
   - [REF-CARONE-LUEDTKE-VANDERLAAN-2019](../references.md#ref-carone-luedtke-vanderlaan-2019): Marco Carone, Alexander R. Luedtke, and Mark J. van der Laan. "Toward Computerized Efficient Estimation in Infinite-Dimensional Models." *Journal of the American Statistical Association* 114(527), 1174-1190, 2019. DOI: [10.1080/01621459.2018.1482752](https://doi.org/10.1080/01621459.2018.1482752).
+- Used by:
+  - [EQ-MLAB-IF-002](methodlab.md#eq-mlab-if-002--infinitesimal-jackknife-standard-error) Infinitesimal-jackknife standard error (register Domain)
 - Registry: [EQ-MLAB-IF-001](../equation-registry.md#eq-mlab-if-001--empirical-influence-value)
 
 ### EQ-MLAB-IF-002 — Infinitesimal-jackknife standard error
@@ -233,7 +249,9 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
 - Code: `methodlab.empirical_influence`.
 - Source: [REF-EFRON-TIBSHIRANI-1993]; [REF-HAMPEL-1974].
   - [REF-EFRON-TIBSHIRANI-1993](../references.md#ref-efron-tibshirani-1993): Bradley Efron and Robert J. Tibshirani. *An Introduction to the Bootstrap*. Chapman & Hall, 1993.
-  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974.
+  - [REF-HAMPEL-1974](../references.md#ref-hampel-1974): Frank R. Hampel. "The Influence Curve and Its Role in Robust Estimation." *Journal of the American Statistical Association* 69(346), 383-393, 1974. DOI: [10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962).
+- Builds on:
+  - [EQ-MLAB-IF-001](methodlab.md#eq-mlab-if-001--empirical-influence-value) Empirical influence value (register Domain)
 - Registry: [EQ-MLAB-IF-002](../equation-registry.md#eq-mlab-if-002--infinitesimal-jackknife-standard-error)
 
 ### EQ-MLAB-ONESTEP-001 — One-step correction of a plug-in estimate
@@ -262,7 +280,7 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   term and separately estimated corrections.
 - Code: `methodlab.sum_of_estimators`.
 - Source: [REF-GILES-2015]; [REF-RHEE-GLYNN-2015].
-  - [REF-GILES-2015](../references.md#ref-giles-2015): Michael B. Giles. "Multilevel Monte Carlo Methods." *Acta Numerica* 24, 259-328, 2015.
+  - [REF-GILES-2015](../references.md#ref-giles-2015): Michael B. Giles. "Multilevel Monte Carlo Methods." *Acta Numerica* 24, 259-328, 2015. DOI: [10.1017/s096249291500001x](https://doi.org/10.1017/s096249291500001x).
   - [REF-RHEE-GLYNN-2015](../references.md#ref-rhee-glynn-2015): Chang-han Rhee and Peter W. Glynn. "Unbiased Estimation with Square Root Convergence for SDE Models." *Operations Research* 63(5), 1026-1043, 2015. DOI: [10.1287/opre.2015.1404](https://doi.org/10.1287/opre.2015.1404). Single-term, coupled-sum, and independent-sum randomized estimators.
 - Registry: [EQ-MLAB-SUM-001](../equation-registry.md#eq-mlab-sum-001--sum-of-independent-estimators)
 
@@ -294,6 +312,11 @@ at `p_n` proportional to `sqrt(m_n / c_n)`, where `m_n = E[Delta_n^2]`.
   `methodlab.summarize`, `methodlab.check_unbiasedness`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Builds on:
+  - [EQ-MLAB-VERDICT-001](methodlab.md#eq-mlab-verdict-001--verdict-from-a-confidence-interval) Verdict from a confidence interval (code `methodlab.certify._wald` via `methodlab.certify.interval_verdict`)
+- Used by:
+  - [EQ-MLAB-MCSE-002](methodlab.md#eq-mlab-mcse-002--standard-error-of-a-sample-variance-without-normality) Standard error of a sample variance without normality (code `methodlab.certify.check_variance` via `methodlab.certify._wald`)
+  - [EQ-MLAB-RATE-001](methodlab.md#eq-mlab-rate-001--fitted-decay-rate-of-the-mean-squared-error) Fitted decay rate of the mean squared error (code `methodlab.certify.check_convergence_rate` via `methodlab.certify._wald`)
 - Registry: [EQ-MLAB-MCSE-001](../equation-registry.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean)
 
 ### EQ-MLAB-MCSE-002 — Standard error of a sample variance without normality
@@ -308,6 +331,9 @@ sample fourth central moment `m_4` and `S^2`.
   `methodlab.check_variance`, `methodlab.check_efficiency_gain`.
 - Source: [REF-CASELLA-BERGER-2002, Exercise 5.8].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
+- Builds on:
+  - [EQ-MLAB-MCSE-001](methodlab.md#eq-mlab-mcse-001--monte-carlo-standard-error-of-a-replicate-mean) Monte Carlo standard error of a replicate mean (code `methodlab.certify.check_variance` via `methodlab.certify._wald`)
+  - [EQ-MLAB-VERDICT-001](methodlab.md#eq-mlab-verdict-001--verdict-from-a-confidence-interval) Verdict from a confidence interval (code `methodlab.certify.check_variance` via `methodlab.certify._wald`)
 - Registry: [EQ-MLAB-MCSE-002](../equation-registry.md#eq-mlab-mcse-002--standard-error-of-a-sample-variance-without-normality)
 
 ### EQ-MLAB-WNV-001 — Work-normalized variance
@@ -357,6 +383,9 @@ Rounds `r = 0, ..., ceil(log2 n) - 1`; each survivor gets
   `methodlab.repetitions_for_standard_error`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Used by:
+  - [EQ-MLAB-ADEMP-002](methodlab.md#eq-mlab-ademp-002--empirical-standard-error) Empirical standard error (register Domain)
+  - [EQ-MLAB-ADEMP-003](methodlab.md#eq-mlab-ademp-003--mean-squared-error) Mean squared error (register Domain)
 - Registry: [EQ-MLAB-ADEMP-001](../equation-registry.md#eq-mlab-ademp-001--bias-and-its-monte-carlo-standard-error)
 
 ### EQ-MLAB-ADEMP-002 — Empirical standard error
@@ -368,6 +397,10 @@ Rounds `r = 0, ..., ceil(log2 n) - 1`; each survivor gets
 - Code: `methodlab.performance_measures`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Builds on:
+  - [EQ-MLAB-ADEMP-001](methodlab.md#eq-mlab-ademp-001--bias-and-its-monte-carlo-standard-error) Bias and its Monte Carlo standard error (register Domain)
+- Used by:
+  - [EQ-MLAB-ADEMP-005](methodlab.md#eq-mlab-ademp-005--relative-error-of-the-model-based-standard-error) Relative error of the model-based standard error (register Domain)
 - Registry: [EQ-MLAB-ADEMP-002](../equation-registry.md#eq-mlab-ademp-002--empirical-standard-error)
 
 ### EQ-MLAB-ADEMP-003 — Mean squared error
@@ -380,6 +413,8 @@ Rounds `r = 0, ..., ceil(log2 n) - 1`; each survivor gets
 - Code: `methodlab.performance_measures`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Builds on:
+  - [EQ-MLAB-ADEMP-001](methodlab.md#eq-mlab-ademp-001--bias-and-its-monte-carlo-standard-error) Bias and its Monte Carlo standard error (register Domain)
 - Registry: [EQ-MLAB-ADEMP-003](../equation-registry.md#eq-mlab-ademp-003--mean-squared-error)
 
 ### EQ-MLAB-ADEMP-004 — Average model-based standard error
@@ -391,6 +426,8 @@ Rounds `r = 0, ..., ceil(log2 n) - 1`; each survivor gets
 - Code: `methodlab.performance_measures`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Used by:
+  - [EQ-MLAB-ADEMP-005](methodlab.md#eq-mlab-ademp-005--relative-error-of-the-model-based-standard-error) Relative error of the model-based standard error (register Domain)
 - Registry: [EQ-MLAB-ADEMP-004](../equation-registry.md#eq-mlab-ademp-004--average-model-based-standard-error)
 
 ### EQ-MLAB-ADEMP-005 — Relative error of the model-based standard error
@@ -404,6 +441,9 @@ Rounds `r = 0, ..., ceil(log2 n) - 1`; each survivor gets
 - Code: `methodlab.performance_measures`.
 - Source: [REF-MORRIS-WHITE-CROWTHER-2019, Table 6].
   - [REF-MORRIS-WHITE-CROWTHER-2019](../references.md#ref-morris-white-crowther-2019): Tim P. Morris, Ian R. White, and Michael J. Crowther. "Using Simulation Studies to Evaluate Statistical Methods." *Statistics in Medicine* 38(11), 2074-2102, 2019. DOI: [10.1002/sim.8086](https://doi.org/10.1002/sim.8086). The ADEMP structure; Table 6 lists the performance measures and their Monte Carlo standard errors.
+- Builds on:
+  - [EQ-MLAB-ADEMP-002](methodlab.md#eq-mlab-ademp-002--empirical-standard-error) Empirical standard error (register Domain)
+  - [EQ-MLAB-ADEMP-004](methodlab.md#eq-mlab-ademp-004--average-model-based-standard-error) Average model-based standard error (register Domain)
 - Registry: [EQ-MLAB-ADEMP-005](../equation-registry.md#eq-mlab-ademp-005--relative-error-of-the-model-based-standard-error)
 
 ### EQ-MLAB-ADEMP-006 — Coverage and bias-eliminated coverage
