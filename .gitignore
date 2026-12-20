@@ -65,5 +65,8 @@ release-evidence/
 # Literature archive: PDFs stay local (redistribution rights not checked); listed in literature/manifest.json
 literature/pdf/
 
+# Documentation pages archived by tools/literature.py documents (same licence status as pdf/).
+literature/html/
+
 # Text extracted from the archived PDFs (same licence status as pdf/).
 literature/text/

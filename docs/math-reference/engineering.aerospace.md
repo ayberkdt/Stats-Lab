@@ -447,7 +447,7 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
 - Meaning: the first term is the Rayleigh index of the compact flame (positive when heat release is in phase with pressure, `phase_cosine > 0`); the others are the end fluxes and friction. The sum reproduces `Im(omega)` (an identity of the transfer-matrix solution), so the split shows which mechanism drives or damps the mode.
 - Code: `engineering.aerospace.combustion_instability.rayleigh_index`.
 - Source: [REF-RAYLEIGH-1878], [REF-MAGRI-JUNIPER-2013].
-  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-11-26). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
+  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-12-20). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
   - [REF-MAGRI-JUNIPER-2013](../references.md#ref-magri-juniper-2013): Magri, L., and Juniper, M. P. (2013). Sensitivity analysis of a time-delayed thermo-acoustic system via an adjoint-based approach. *Journal of Fluid Mechanics*, 719, 183-202. Cited for first-order eigenvalue sensitivities of a thermoacoustic system with a time-delayed heat-release law. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/jfm.2012.639](https://doi.org/10.1017/jfm.2012.639).
 - Builds on:
   - [EQ-AERO-CI-001](engineering.aerospace.md#eq-aero-ci-001--dispersion-function-of-a-duct-with-a-compact-n-tau-flame) Dispersion function of a duct with a compact n-tau flame (register Domain)
@@ -474,7 +474,7 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
 - Code: `engineering.aerospace.combustion_instability.instability_probability`.
 - Source: [REF-MAGRI-JUNIPER-2013], [REF-RAYLEIGH-1878].
   - [REF-MAGRI-JUNIPER-2013](../references.md#ref-magri-juniper-2013): Magri, L., and Juniper, M. P. (2013). Sensitivity analysis of a time-delayed thermo-acoustic system via an adjoint-based approach. *Journal of Fluid Mechanics*, 719, 183-202. Cited for first-order eigenvalue sensitivities of a thermoacoustic system with a time-delayed heat-release law. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/jfm.2012.639](https://doi.org/10.1017/jfm.2012.639).
-  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-11-26). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
+  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-12-20). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
 - Registry: [EQ-AERO-CI-007](../equation-registry.md#eq-aero-ci-007--probability-of-linear-instability)
 
 ## `uncertis.engineering.aerospace.conjunction`

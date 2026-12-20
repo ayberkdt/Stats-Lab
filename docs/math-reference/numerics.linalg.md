@@ -417,6 +417,7 @@ positive diagonal.
   - [EQ-MEAS-DES-115](measurement.design.md#eq-meas-des-115--gain-about-a-linear-target-and-the-linearised-gain-about-a-nonlinear-target) Gain about a linear target and the linearised gain about a nonlinear target (code `measurement.design.metrology.goal_gain._posterior_covariance` via `numerics.linalg.dense.inverse_spd`)
   - [EQ-MEAS-FUS-045](measurement.md#eq-meas-fus-045--per-reading-student-t-weights-inside-a-correlated-block) Per-reading Student-t weights inside a correlated block (code `measurement.estimation.fusion_correlated._weighted_fit` via `numerics.linalg.dense.solve_spd`)
   - [EQ-MEAS-OBS-002](numerics.linalg.md#eq-meas-obs-002--woodbury-solve-for-a-low-rank-plus-diagonal-covariance) Woodbury solve for a low-rank-plus-diagonal covariance (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve` via `numerics.linalg.dense.solve_spd`)
+  - [EQ-MOD-COPULA-FIT-005](uq.modeling.md#eq-mod-copula-fit-005--kendalls-tau-to-elliptical-latent-correlation) Kendall's tau to elliptical latent correlation (code `uq.modeling.inputs.JointInput._from_rank_targets` via `uq.modeling.inputs.JointInput.__post_init__`)
 - Registry: [EQ-LINALG-001](../equation-registry.md#eq-linalg-001--cholesky-factorization)
 
 ### EQ-LINALG-002 — Forward substitution

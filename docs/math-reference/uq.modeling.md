@@ -501,6 +501,8 @@ use the average pairwise sample tau.
 - Source: [REF-MCNEIL-FREY-EMBRECHTS-2015], [REF-DEMARTA-MCNEIL-2005].
   - [REF-MCNEIL-FREY-EMBRECHTS-2015](../references.md#ref-mcneil-frey-embrechts-2015): Alexander J. McNeil, Rüdiger Frey, and Paul Embrechts. *Quantitative Risk Management: Concepts, Techniques and Tools*. Revised edition. Princeton University Press, 2015.
   - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+- Builds on:
+  - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `uq.modeling.inputs.JointInput._from_rank_targets` via `uq.modeling.inputs.JointInput.__post_init__`)
 - Registry: [EQ-MOD-COPULA-FIT-005](../equation-registry.md#eq-mod-copula-fit-005--kendalls-tau-to-elliptical-latent-correlation)
 
 ### EQ-MOD-COPULA-FIT-006 — Maximum pseudo-likelihood

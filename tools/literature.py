@@ -10,6 +10,7 @@ allow publishing them again.
 
     python tools/literature.py resolve [--only KEY ...]
     python tools/literature.py fetch [--only KEY ...]
+    python tools/literature.py documents [--only KEY ...]
     python tools/literature.py verify
     python tools/literature.py report
 
@@ -25,8 +26,17 @@ next starts; a refused or failed service marks its records ``unavailable``.
 
 ``fetch`` downloads each recorded open-access PDF that is missing, keeps it
 only if it starts with a PDF header, and records its digest the first time;
-a later download with a different digest is refused as ``CHANGED``.
-``verify`` reads the archive offline. ``report`` prints counts.
+a later download with a different digest is refused as ``CHANGED``. When a
+candidate answers with an HTML landing page instead of a PDF, ``fetch`` looks
+for the Highwire tag ``citation_pdf_url`` and requests that address once;
+a refusal (403) is never retried and no header or cookie is added.
+
+``documents`` archives open web documentation and specifications whose only
+identifier is a URL on one of ``DOCUMENTATION_HOSTS``: the page is kept as
+``literature/html/<name>.html`` if it is HTML, and its digest is recorded the
+same way (a later difference is ``CHANGED``).
+``verify`` reads the archive offline (PDF and HTML files). ``report`` prints
+counts.
 
 Exit codes: 0 when nothing is wrong, 1 when a file is missing, differs or was
 refused, 2 on a usage error.
@@ -37,6 +47,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import hashlib
+import html.parser
 import json
 import re
 import sys
@@ -65,6 +76,20 @@ DATACITE = "https://api.datacite.org/dois"
 ARXIV_API = "https://export.arxiv.org/api/query"
 SEMANTIC_SCHOLAR = "https://api.semanticscholar.org/graph/v1/paper/batch"
 OPENALEX = "https://api.openalex.org/works"
+DOCUMENTATION_HOSTS = frozenset(
+    {
+        "docs.python.org",
+        "peps.python.org",
+        "www.w3.org",
+        "html.spec.whatwg.org",
+        "dlmf.nist.gov",
+        "www.itl.nist.gov",
+        "numpy.org",
+        "mc-stan.org",
+        "cldr.unicode.org",
+        "www.unicode.org",
+    }
+)
 OPEN_STATUSES = frozenset({"GOLD", "GREEN", "HYBRID", "BRONZE", "DIAMOND"})
 
 HEADING = re.compile(r"(?m)^## (REF-[A-Z0-9-]+)[ \t]*$")
@@ -936,13 +961,68 @@ def resolve(only: set[str] | None = None, *, title_search: bool = True) -> int:
 
 
 def _place(name: object) -> Path | None:
-    if not isinstance(name, str) or not re.fullmatch(r"pdf/[a-z0-9-]+\.pdf", name):
+    pattern = r"pdf/[a-z0-9-]+\.pdf|html/[a-z0-9-]+\.html"
+    if not isinstance(name, str) or not re.fullmatch(pattern, name):
         return None
     return ARCHIVE / name
 
 
 def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+class _PdfLink(html.parser.HTMLParser):
+    """Collect the content of ``<meta name="citation_pdf_url">``."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.url: str | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "meta" or self.url is not None:
+            return
+        found = {name.lower(): value for name, value in attrs}
+        if (found.get("name") or "").lower() == "citation_pdf_url":
+            self.url = (found.get("content") or "").strip() or None
+
+
+def citation_pdf_url(page: bytes) -> str | None:
+    """Return the ``citation_pdf_url`` address of an HTML page, if it has one."""
+    parser = _PdfLink()
+    try:
+        parser.feed(page.decode("utf-8", errors="replace"))
+        parser.close()
+    except (ValueError, AssertionError):
+        return None
+    return parser.url
+
+
+def _pause(last_request: dict[str, float], host: str) -> None:
+    """Wait until the per-host delay has passed, then note the request time."""
+    wait = last_request.get(host, 0.0) + (3.0 if host == "arxiv.org" else 1.0)
+    if wait > time.monotonic():
+        time.sleep(wait - time.monotonic())
+    last_request[host] = time.monotonic()
+
+
+def _landing_pdf(
+    body: bytes, tried: str, last_request: dict[str, float]
+) -> tuple[bytes, dict[str, str]] | None:
+    """Follow the ``citation_pdf_url`` of an HTML landing page once."""
+    if not body.lstrip()[:15].lower().startswith((b"<!doctype html", b"<html")):
+        return None
+    link = citation_pdf_url(body)
+    if link is None or not link.startswith("https://") or link == tried:
+        return None
+    host = urllib.parse.urlparse(link).netloc
+    _pause(last_request, host)
+    try:
+        pdf = _request(link, accept="application/pdf", timeout=90)
+    except (OSError, urllib.error.URLError, ValueError):
+        return None
+    if len(pdf) > LARGEST or not pdf.startswith(b"%PDF-"):
+        return None
+    return pdf, {"url": link, "host": host, "found_by": "citation_pdf_url"}
 
 
 def fetch(only: set[str] | None = None) -> int:
@@ -955,6 +1035,8 @@ def fetch(only: set[str] | None = None) -> int:
         if only is not None and key not in only:
             continue
         copy = record.get("copy")
+        if (copy or {}).get("format") == "html":
+            continue
         if copy is None and record.get("alternates"):
             copy = record["alternates"][0]
             record["file"] = _file_name(key)
@@ -995,22 +1077,22 @@ def fetch(only: set[str] | None = None) -> int:
             if not url.startswith("https://"):
                 continue
             host = candidate["host"]
-            wait = last_request.get(host, 0.0) + (3.0 if host == "arxiv.org" else 1.0)
-            if wait > time.monotonic():
-                time.sleep(wait - time.monotonic())
-            last_request[host] = time.monotonic()
+            _pause(last_request, host)
             try:
                 body = _request(url, accept="application/pdf", timeout=90)
             except (OSError, urllib.error.URLError, ValueError) as error:
                 record["fetch_error"] = str(error)[:160]
                 failed.add(url)
                 continue
-            if len(body) > LARGEST or not body.startswith(b"%PDF-"):
-                record["fetch_error"] = "response is not a PDF"
-                failed.add(url)
-                continue
-            data, copy = body, candidate
-            break
+            if len(body) <= LARGEST and body.startswith(b"%PDF-"):
+                data, copy = body, candidate
+                break
+            linked = _landing_pdf(body, url, last_request)
+            if linked is not None:
+                data, copy = linked
+                break
+            record["fetch_error"] = "response is not a PDF"
+            failed.add(url)
         if failed:
             record["failed_urls"] = sorted(failed)
         if data is None:
@@ -1030,6 +1112,64 @@ def fetch(only: set[str] | None = None) -> int:
         fetched += 1
         print(f"FETCHED  {key} ({len(data) // 1024} KiB)", flush=True)
         if fetched % 20 == 0:
+            save_manifest(manifest)
+    save_manifest(manifest)
+    return 1 if problems else 0
+
+
+def _is_html(data: bytes) -> bool:
+    return data.lstrip()[:15].lower().startswith((b"<!doctype html", b"<html"))
+
+
+def documents(only: set[str] | None = None) -> int:
+    """Archive open documentation pages that are cited by URL alone."""
+    manifest = load_manifest()
+    problems = saved = 0
+    last_request: dict[str, float] = {}
+    for key, record in manifest["references"].items():
+        if only is not None and key not in only:
+            continue
+        held = _place(record.get("file"))
+        if "sha256" in record and (held is None or held.exists()):
+            continue
+        url = record.get("identifiers", {}).get("url", "")
+        parts = urllib.parse.urlparse(url)
+        if parts.scheme != "https" or parts.netloc not in DOCUMENTATION_HOSTS:
+            continue
+        _pause(last_request, parts.netloc)
+        try:
+            body = _request(url, accept="text/html", timeout=60)
+        except (OSError, urllib.error.URLError, ValueError) as error:
+            record["fetch_error"] = str(error)[:160]
+            print(f"FAILED   {key}: {record['fetch_error'][:90]}")
+            problems += 1
+            continue
+        if len(body) > LARGEST or not _is_html(body):
+            record["fetch_error"] = "response is not HTML"
+            print(f"FAILED   {key}: response is not HTML")
+            problems += 1
+            continue
+        digest = _digest(body)
+        if record.get("sha256") and record["sha256"] != digest:
+            print(f"CHANGED  {key}: the download differs from the archived copy")
+            problems += 1
+            continue
+        name = f"html/{Path(_file_name(key)).stem}.html"
+        path = ARCHIVE / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+        record["file"] = name
+        record.update({"bytes": len(body), "sha256": digest, "retrieved_at": _today()})
+        record["copy"] = {
+            "url": url,
+            "host": parts.netloc,
+            "found_by": "documentation_page",
+            "format": "html",
+        }
+        record.pop("fetch_error", None)
+        saved += 1
+        print(f"SAVED    {key} ({len(body) // 1024} KiB)", flush=True)
+        if saved % 20 == 0:
             save_manifest(manifest)
     save_manifest(manifest)
     return 1 if problems else 0
@@ -1076,7 +1216,8 @@ def report() -> int:
     print(f"open-access copies: {sum('copy' in r for r in records.values())}")
     archived = [r for r in records.values() if "sha256" in r]
     size = sum(r["bytes"] for r in archived) / 2**20
-    print(f"archived: {len(archived)} files, {size:.1f} MiB")
+    pages = sum(r.get("copy", {}).get("format") == "html" for r in archived)
+    print(f"archived: {len(archived)} files ({pages} HTML), {size:.1f} MiB")
     return 0
 
 
@@ -1084,7 +1225,8 @@ def main(argv: list[str]) -> int:
     """Run one of the commands named in the module documentation."""
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
-        "command", choices=("resolve", "alternates", "fetch", "verify", "report")
+        "command",
+        choices=("resolve", "alternates", "fetch", "documents", "verify", "report"),
     )
     parser.add_argument("--only", nargs="+", metavar="KEY")
     parser.add_argument(
@@ -1105,6 +1247,8 @@ def main(argv: list[str]) -> int:
         return alternates(only, openalex=not arguments.no_openalex)
     if arguments.command == "fetch":
         return fetch(only)
+    if arguments.command == "documents":
+        return documents(only)
     if arguments.command == "verify":
         return verify()
     return report()

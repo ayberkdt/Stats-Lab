@@ -8640,7 +8640,7 @@
         "code": [
           {
             "symbol": "uq.monte_carlo.stein.estimate_control_functional_weights",
-            "via": "uq.monte_carlo.stein._fit_kernel"
+            "via": "uq.monte_carlo.stein.ControlFunctionalWeightsResult.__post_init__"
           }
         ],
         "code_witnesses": 1,
@@ -12077,6 +12077,13 @@
     "EQ-MEAS-DOE-033": [
       {
         "certain": true,
+        "code": [
+          {
+            "symbol": "measurement.design.blocking.crossover.affine_plane_from_mols",
+            "via": "measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.__post_init__"
+          }
+        ],
+        "code_witnesses": 1,
         "equation": "EQ-MEAS-DOE-015",
         "register": [
           "Source"
@@ -12289,6 +12296,17 @@
     "EQ-MEAS-DOE-072": [
       {
         "certain": true,
+        "code": [
+          {
+            "symbol": "measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible",
+            "via": "measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__"
+          },
+          {
+            "symbol": "measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible",
+            "via": "measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__"
+          }
+        ],
+        "code_witnesses": 2,
         "equation": "EQ-MEAS-DOE-070",
         "register": [
           "Domain"
@@ -12720,19 +12738,6 @@
         "register": [
           "Domain"
         ]
-      }
-    ],
-    "EQ-MEAS-DOE-140": [
-      {
-        "certain": true,
-        "code": [
-          {
-            "symbol": "measurement.design.blocking.three_class_blocks.cubic_scheme",
-            "via": "measurement.design.blocking.three_class_blocks.cubic_scheme.<locals>.krawtchouk"
-          }
-        ],
-        "code_witnesses": 1,
-        "equation": "EQ-MEAS-DOE-141"
       }
     ],
     "EQ-MEAS-DOE-141": [
@@ -20942,6 +20947,19 @@
         "equation": "EQ-MOD-COP-FRANK-001"
       }
     ],
+    "EQ-MOD-COPULA-FIT-005": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "uq.modeling.inputs.JointInput._from_rank_targets",
+            "via": "uq.modeling.inputs.JointInput.__post_init__"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-LINALG-001"
+      }
+    ],
     "EQ-MOD-FLOOD-002": [
       {
         "certain": true,
@@ -26898,16 +26916,33 @@
         ]
       }
     ],
+    "EQ-SUR-UK-001": [
+      {
+        "certain": true,
+        "code": [
+          {
+            "symbol": "uq.surrogates.pc_kriging._fit",
+            "via": "uq.surrogates.pc_kriging.UniversalKriging.__post_init__"
+          }
+        ],
+        "code_witnesses": 1,
+        "equation": "EQ-SUR-GP-007"
+      }
+    ],
     "EQ-SUR-UK-002": [
       {
         "certain": true,
         "code": [
           {
+            "symbol": "uq.surrogates.pc_kriging._fit",
+            "via": "uq.surrogates.pc_kriging.UniversalKriging.__post_init__"
+          },
+          {
             "symbol": "uq.surrogates.pc_kriging._objective",
             "via": "uq.surrogates.gaussian_process._inverse_factor_columns"
           }
         ],
-        "code_witnesses": 1,
+        "code_witnesses": 2,
         "equation": "EQ-SUR-GP-007"
       }
     ],

@@ -624,7 +624,7 @@ Points are the cells `(i, j)` of an `n x n` grid, numbered `i n + j`. Lines: the
 - Code: `measurement.design.blocking.crossover.affine_plane_from_mols`.
 - Source: derived here; complements the prime-order planes of [EQ-MEAS-DOE-015] and satisfies its parameter conditions.
 - Builds on:
-  - [EQ-MEAS-DOE-015](measurement.design.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions) Balanced incomplete block design: conditions and constructions (register Source)
+  - [EQ-MEAS-DOE-015](measurement.design.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions) Balanced incomplete block design: conditions and constructions (register Source; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.__post_init__`)
   - [EQ-MEAS-DOE-032](measurement.design.md#eq-meas-doe-032--finite-fields-gfq-and-complete-sets-of-orthogonal-latin-squares) Finite fields GF(q) and complete sets of orthogonal Latin squares (register Domain; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.crossover.mols`)
 - Registry: [EQ-MEAS-DOE-033](../equation-registry.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares)
 
@@ -650,7 +650,7 @@ A BIBD has `v` treatments in `b` blocks of size `k < v`, no treatment twice in a
 - Source: [REF-MONTGOMERY-2017] for the definition (not re-read here); the constructions and the identities are derived here and every listed set is verified by counting differences and pairs in the test.
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
 - Used by:
-  - [EQ-MEAS-DOE-033](measurement.design.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares) Affine plane of order n from n - 1 orthogonal Latin squares (register Source)
+  - [EQ-MEAS-DOE-033](measurement.design.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares) Affine plane of order n from n - 1 orthogonal Latin squares (register Source; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.__post_init__`)
 - Registry: [EQ-MEAS-DOE-015](../equation-registry.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions)
 
 ### EQ-MEAS-DOE-016 — Randomization of a balanced incomplete block design
@@ -931,7 +931,7 @@ For incidence `N` (treatments by blocks), replications `R = diag(r_i)` and block
   - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Source)
 - Used by:
   - [EQ-MEAS-DOE-071](measurement.design.md#eq-meas-doe-071--two-efficiency-factors-of-a-group-divisible-design-equal-to-the-balanced-result-when-the-concurrences-are-equal) Two efficiency factors of a group divisible design; equal to the balanced result when the concurrences are equal (register Domain)
-  - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Domain)
+  - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Domain; code `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; code `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`)
   - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register formula)
 - Registry: [EQ-MEAS-DOE-070](../equation-registry.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design)
 
@@ -959,7 +959,7 @@ Transversal: for a prime `n` and `2 <= m <= n`, treatments `(g, x)` numbered `g 
 - Code: `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible`, `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible`.
 - Source: derived here and verified by counting with `collections.Counter`; both constructions are classical and were not read for this record.
 - Builds on:
-  - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Domain)
+  - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Domain; code `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; code `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`)
 - Used by:
   - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Source)
 - Registry: [EQ-MEAS-DOE-072](../equation-registry.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs)
@@ -1092,8 +1092,6 @@ For `v` treatments let `A_1, A_2, A_3` be the 0-1 matrices of three symmetric re
 - Meaning: since `Q^2 = (n - 2) Q + (n - 1) I` and `P^2 = (m - 2) P + (m - 1) I`, the Kronecker products give `A_1^2 = (n - 2) A_1 + (n - 1) A_0`, `A_2^2 = (m - 2) A_2 + (m - 1) A_0`, `A_1 A_2 = A_3`, `A_1 A_3 = (n - 2) A_3 + (n - 1) A_2`, `A_2 A_3 = (m - 2) A_3 + (m - 1) A_1` and `A_3^2 = (m - 2)(n - 2) A_3 + (m - 2)(n - 1) A_2 + (m - 1)(n - 2) A_1 + (m - 1)(n - 1) A_0` (derived here). Checked in `tests/test_design_three_class_blocks.py`: the numbers `p^k_ij` of the rectangular schemes 2x2, 2x3, 3x4 and 4x5 and of the cubic schemes with `s = 2` and `s = 3` from matrix products equal a count over all triples of treatments, the closed forms above equal the counted numbers on six grids (2x2, 2x5, 3x3, 3x4, 4x5, 5x3), the cubic scheme with `s = 4` (64 treatments) satisfies the axioms with the same agreement, and a decomposition of the complete graph on 7 vertices into three 2-regular graphs whose matrices do not commute is refused.
 - Code: `measurement.design.blocking.three_class_blocks.AssociationScheme`, `measurement.design.blocking.three_class_blocks.rectangular_scheme`, `measurement.design.blocking.three_class_blocks.cubic_scheme`, `measurement.design.blocking.three_class_blocks.scheme_axioms`, `measurement.design.blocking.three_class_blocks.SchemeCheck`.
 - Source: derived here; the notion of an association scheme and its Bose-Mesner algebra are classical and were not read.
-- Builds on:
-  - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (code `measurement.design.blocking.three_class_blocks.cubic_scheme` via `measurement.design.blocking.three_class_blocks.cubic_scheme.<locals>.krawtchouk`)
 - Used by:
   - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (register Domain)
 - Registry: [EQ-MEAS-DOE-140](../equation-registry.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers)
@@ -1109,7 +1107,6 @@ The matrices `A_0, ..., A_3` of a three-class scheme commute and have four commo
 - Builds on:
   - [EQ-MEAS-DOE-140](measurement.design.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers) Association schemes with three classes and their intersection numbers (register Domain)
 - Used by:
-  - [EQ-MEAS-DOE-140](measurement.design.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers) Association schemes with three classes and their intersection numbers (code `measurement.design.blocking.three_class_blocks.cubic_scheme` via `measurement.design.blocking.three_class_blocks.cubic_scheme.<locals>.krawtchouk`)
   - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register formula)
   - [EQ-MEAS-DOE-144](measurement.design.md#eq-meas-doe-144--variance-of-an-elementary-contrast-of-each-class) Variance of an elementary contrast of each class (register Meaning)
 - Registry: [EQ-MEAS-DOE-141](../equation-registry.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes)

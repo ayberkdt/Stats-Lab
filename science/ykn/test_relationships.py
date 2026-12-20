@@ -424,3 +424,58 @@ def test_docstring_marks_a_helper_as_background(
         assert link["roles"] == [] and link["classification"] == "context_only"
     else:
         assert [role["role"] for role in link["roles"]] == ["computes"]
+
+
+def test_dataclass_construction_calls_its_post_init(tmp_path: Path) -> None:
+    """Link a dataclass construction to ``__post_init__``, own or inherited."""
+    index = _index(
+        tmp_path,
+        {
+            "records": '''
+            import dataclasses
+            from dataclasses import dataclass
+
+            @dataclass(frozen=True)
+            class Interval:
+                lower: float
+                upper: float
+
+                def __post_init__(self):
+                    """Check the order [REF-T]."""
+                    return None
+
+            @dataclass
+            class Named(Interval):
+                name: str = ""
+
+            @dataclasses.dataclass(init=False)
+            class Manual:
+                def __post_init__(self):
+                    """Never called by a generated init [REF-T]."""
+                    return None
+
+            class Plain:
+                def __post_init__(self):
+                    """Not a dataclass [REF-T]."""
+                    return None
+
+            def build():
+                """Build records [REF-T]."""
+                Interval(0.0, 1.0)
+                Named(0.0, 1.0, "x")
+                Manual()
+                return Plain()
+            '''
+        },
+    )
+    edges = _edges(index)
+    edge = edges["uncertis.records.build", "uncertis.records.Interval.__post_init__"]
+    assert edge["resolution"] == {"dataclass_post_init": [31, 32]}
+    assert (
+        "uncertis.records.build",
+        "uncertis.records.Manual.__post_init__",
+    ) not in edges
+    assert (
+        "uncertis.records.build",
+        "uncertis.records.Plain.__post_init__",
+    ) not in edges

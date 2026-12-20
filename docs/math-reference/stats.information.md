@@ -612,7 +612,7 @@ with `KL(p | q) = sum_i (p_i log(p_i/q_i) - p_i + q_i)` and `0 log 0 = 0`.
 - Code: `stats.information.unbalanced_sinkhorn`,
   `stats.information.UnbalancedSinkhornResult`.
 - Source: [REF-CHIZAT-ETAL-2018].
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Used by:
   - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (register Domain, formula; code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced._generalized_kl`)
   - [EQ-OT-UB-003](stats.information.md#eq-ot-ub-003--dual-objective-and-translation-step) Dual objective and translation step (register Domain, formula)
@@ -641,7 +641,7 @@ the same steps give `u = (a/(K v))^lambda`, `v = (b/(K' u))^lambda`).
 - Code: `stats.information.unbalanced_sinkhorn`.
 - Source: [REF-CHIZAT-ETAL-2018]; derived as stated for the reference
   measure `a b'`.
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Builds on:
   - [EQ-OT-SINK-001](stats.information.md#eq-ot-sink-001--log-domain-sinkhorn-iterations) Log-domain Sinkhorn iterations (register Meaning)
   - [EQ-OT-UB-001](stats.information.md#eq-ot-ub-001--unbalanced-entropic-transport-objective) Unbalanced entropic transport objective (register Domain, formula; code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced._generalized_kl`)
@@ -668,7 +668,7 @@ exp(-g_j/rho)) - eps sum_ij a_i b_j (exp((f_i + g_j - C_ij)/eps) - 1)`;
   `stats.information.UnbalancedSinkhornResult.duality_gap`.
 - Source: [REF-CHIZAT-ETAL-2018] (dual formulation); the closed-form
   translation step is derived here.
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Builds on:
   - [EQ-OT-UB-001](stats.information.md#eq-ot-ub-001--unbalanced-entropic-transport-objective) Unbalanced entropic transport objective (register Domain, formula)
   - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (register formula)

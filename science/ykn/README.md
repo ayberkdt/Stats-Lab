@@ -101,7 +101,9 @@ the caller, the callee and the call-site lines. The source scan follows named
 functions, imports and re-exports, statically identified receivers and
 the C3 order of resolvable bases. The `resolution` field identifies the
 call-site lines resolved by name, receiver type, literal `getattr`, callable
-alias, callable instance, property access or callback argument. Property edges
+alias, callable instance, property access or callback argument. Constructing
+a dataclass whose `__init__` the decorator writes runs its `__post_init__`,
+own or inherited; such a call is resolved as `dataclass_post_init`. Property edges
 identify the individual getter, setter or deleter. Receiver inference follows
 annotations and compatible assignments through fields, return values and
 iterable items. It can also narrow a local receiver inside a matching
@@ -141,11 +143,17 @@ format of YKN's `schemas/revalidation_graph.schema.json`, and
 | `registry_reference` | `equation:EQ-A` | `equation:EQ-B` | the text of record EQ-B names EQ-A; the field is kept |
 | `uses_result` | `equation:EQ-A` | `equation:EQ-B` | a definition computing EQ-B uses EQ-A through a call to a definition computing EQ-A |
 | `computes` | `equation:EQ-Y` | `implementation:<symbol>` | the `computes` role of the definition |
+| `calls` | `implementation:<callee>` | `implementation:<caller>` | the caller runs the callee, directly or through at most three definitions that compute no equation |
 
 The schema allows one edge per ordered pair, so a pair found by both the
 register and the code carries the stronger relation, `uses_result`, and both
 reasons stay in the evidence file. An edge resting only on a `lexical_scope`
-or documented use is `certain: false`. No node claims a complete dependency
+or documented use is `certain: false`. A `calls` edge is certain when every
+call on its chain was resolved from the code itself (a direct name, a typed
+receiver, a property, or a dataclass `__post_init__`), and uncertain when a
+step was a callback, dispatch table or protocol method. With these edges a
+change to an equation reaches every implementation that runs one that
+computes it, not only the equations it feeds. No node claims a complete dependency
 list, because equations also rest on derivations and assumptions the register
 does not encode. `ykn.experimental.graph.graph_problems` accepts the graph.
 

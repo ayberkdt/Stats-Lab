@@ -16,6 +16,7 @@ import json
 import re
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -325,6 +326,148 @@ class HandSavedCopyTests(unittest.TestCase):
         self.assertTrue(saved)
 
 
+def _fetch_with(
+    record: dict, responses: dict[str, object], archive: Path
+) -> tuple[int, dict, list[str]]:
+    """Run ``fetch`` on one record with ``_request`` answering from ``responses``."""
+    manifest = {"references": {"REF-X": record}}
+    asked: list[str] = []
+
+    def answer(url: str, **_: object) -> bytes:
+        asked.append(url)
+        reply = responses[url]
+        if isinstance(reply, Exception):
+            raise reply
+        assert isinstance(reply, bytes)
+        return reply
+
+    with (
+        mock.patch.object(TOOL, "ARCHIVE", archive),
+        mock.patch.object(TOOL, "load_manifest", return_value=manifest),
+        mock.patch.object(TOOL, "save_manifest", lambda _: None),
+        mock.patch.object(TOOL, "_request", answer),
+        mock.patch.object(TOOL.time, "sleep", lambda _: None),  # type: ignore[attr-defined]
+        contextlib.redirect_stdout(io.StringIO()),
+    ):
+        status = TOOL.fetch()  # type: ignore[attr-defined]
+    return status, record, asked
+
+
+class LandingPageTests(unittest.TestCase):
+    """A landing page that names its PDF is followed once."""
+
+    LANDING = "https://example.org/article"
+    PDF = "https://cdn.example.org/a.pdf"
+
+    def _record(self) -> dict:
+        return {
+            "copy": {"url": self.LANDING, "host": "example.org"},
+            "file": "pdf/x.pdf",
+        }
+
+    def test_meta_tag_is_found_with_either_attribute_order(self) -> None:
+        """Read ``citation_pdf_url`` whatever the attribute order and quoting."""
+        for tag in (
+            f'<meta name="citation_pdf_url" content="{self.PDF}">',
+            f"<meta content='{self.PDF}' name='citation_pdf_url'/>",
+        ):
+            with self.subTest(tag=tag), tempfile.TemporaryDirectory() as folder:
+                page = f"<!DOCTYPE html><html><head>{tag}</head></html>".encode()
+                status, record, asked = _fetch_with(
+                    self._record(),
+                    {self.LANDING: page, self.PDF: b"%PDF-1.5 body"},
+                    Path(folder),
+                )
+                self.assertEqual(status, 0)
+                self.assertEqual(asked, [self.LANDING, self.PDF])
+                self.assertEqual(
+                    record["copy"],
+                    {
+                        "url": self.PDF,
+                        "host": "cdn.example.org",
+                        "found_by": "citation_pdf_url",
+                    },
+                )
+                self.assertRegex(record["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_refused_pdf_link_is_not_retried(self) -> None:
+        """Ask once; a 403 marks the record failed and nothing is repeated."""
+        refusal = urllib.error.HTTPError(self.PDF, 403, "Forbidden", None, None)  # type: ignore[arg-type]
+        page = (
+            f'<html><meta name="citation_pdf_url" content="{self.PDF}"></html>'
+        ).encode()
+        with tempfile.TemporaryDirectory() as folder:
+            status, record, asked = _fetch_with(
+                self._record(), {self.LANDING: page, self.PDF: refusal}, Path(folder)
+            )
+        self.assertEqual(status, 1)
+        self.assertEqual(asked, [self.LANDING, self.PDF])
+        self.assertNotIn("sha256", record)
+
+
+class DocumentationTests(unittest.TestCase):
+    """Open documentation pages are kept as HTML, nothing else."""
+
+    URL = "https://docs.python.org/3/library/hashlib.html"
+
+    def _run(self, body: bytes) -> tuple[int, dict, Path | None]:
+        record = {"identifiers": {"url": self.URL}}
+        other = {"identifiers": {"url": "https://example.org/page"}}
+        manifest = {"references": {"REF-DOC-1": record, "REF-OTHER": other}}
+        asked: list[str] = []
+
+        def answer(url: str, **_: object) -> bytes:
+            asked.append(url)
+            return body
+
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)
+            with (
+                mock.patch.object(TOOL, "ARCHIVE", archive),
+                mock.patch.object(TOOL, "load_manifest", return_value=manifest),
+                mock.patch.object(TOOL, "save_manifest", lambda _: None),
+                mock.patch.object(TOOL, "_request", answer),
+                mock.patch.object(TOOL.time, "sleep", lambda _: None),  # type: ignore[attr-defined]
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                status = TOOL.documents()  # type: ignore[attr-defined]
+            self.assertEqual(asked, [self.URL])
+            self.assertNotIn("file", other)
+            written = archive / "html" / "doc-1.html"
+            saved = written.read_bytes() if written.exists() else None
+        return status, record, (None if saved is None else Path(str(len(saved))))
+
+    def test_documentation_page_is_saved_and_recorded(self) -> None:
+        """Save an HTML page and record its digest and copy."""
+        page = b"\n <!DOCTYPE HTML><html><body>docs</body></html>"
+        status, record, size = self._run(page)
+        self.assertEqual(status, 0)
+        self.assertEqual(size, Path(str(len(page))))
+        self.assertEqual(record["file"], "html/doc-1.html")
+        self.assertEqual(record["bytes"], len(page))
+        self.assertRegex(record["sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(
+            record["copy"],
+            {
+                "url": self.URL,
+                "host": "docs.python.org",
+                "found_by": "documentation_page",
+                "format": "html",
+            },
+        )
+
+    def test_non_html_response_is_refused(self) -> None:
+        """A PDF or any other body is not archived as a documentation page."""
+        status, record, size = self._run(b"%PDF-1.7 body")
+        self.assertEqual(status, 1)
+        self.assertIsNone(size)
+        self.assertNotIn("sha256", record)
+
+    def test_documentation_hosts_are_the_ten_named(self) -> None:
+        """Keep the host list exact."""
+        self.assertEqual(len(TOOL.DOCUMENTATION_HOSTS), 10)  # type: ignore[attr-defined]
+
+
 class ManifestTests(unittest.TestCase):
     """The committed manifest matches the bibliography and holds valid records."""
 
@@ -347,7 +490,9 @@ class ManifestTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertIn(record["bibliographic_check"]["status"], statuses)
                 if "sha256" in record:
-                    self.assertRegex(record["file"], r"^pdf/[a-z0-9-]+\.pdf$")
+                    self.assertRegex(
+                        record["file"], r"^(pdf/[a-z0-9-]+\.pdf|html/[a-z0-9-]+\.html)$"
+                    )
                     self.assertRegex(record["sha256"], r"^[0-9a-f]{64}$")
                     self.assertGreater(record["bytes"], 0)
                     self.assertTrue(record["copy"]["url"].startswith("https://"))

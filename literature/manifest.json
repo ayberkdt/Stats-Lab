@@ -17,7 +17,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-6/issue-4/Nonparametric-Inference-for-a-Family-of-Counting-Processes/10.1214/aos/1176344247.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-6/issue-4/Nonparametric-Inference-for-a-Family-of-Counting-Processes/10.1214/aos/1176344247.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/aalen-1978.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176344247"
@@ -56,6 +59,9 @@
         "url": "https://epub.ub.uni-muenchen.de/1855/1/paper_487.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://epub.ub.uni-muenchen.de/1855/1/paper_487.pdf"
+      ],
       "fetch_error": "<urlopen error [WinError 10060] Bağlanılan uygun olarak belli bir süre içinde yanıt vermediğinden veya kurulan\r\nbağlantı bağlanılan ana bilgisayar yanıt vermedi",
       "file": "pdf/aas-czado-frigessi-bakken-2009.pdf",
       "identifiers": {
@@ -82,6 +88,9 @@
         "url": "https://papers.nber.org/papers/w12831.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://papers.nber.org/papers/w12831.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/abadie-diamond-hainmueller-2010.pdf",
       "identifiers": {
@@ -499,6 +508,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/0304414982900515/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/0304414982900515/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/anderson-1982.pdf",
       "identifiers": {
@@ -525,6 +537,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/12/1520-0493_2001_129_2884_aeakff_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/12/1520-0493_2001_129_2884_aeakff_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/anderson-2001.pdf",
       "identifiers": {
@@ -558,21 +573,20 @@
         "status": "confirmed"
       },
       "bibliography_line": 7215,
+      "bytes": 369518,
       "copy": {
-        "found_by": "semantic_scholar",
-        "host": "doi.org",
-        "license": "CCBY",
-        "provider": "doi.org",
-        "url": "https://doi.org/10.1111/j.1600-0870.2006.00216.x",
-        "version": "hybrid"
+        "found_by": "citation_pdf_url",
+        "host": "tellusjournal.org",
+        "url": "https://tellusjournal.org/articles/861/files/submission/proof/861-1-40551-1-10-20220829.pdf"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/anderson-2007.pdf",
       "identifiers": {
         "doi": "10.1111/j.1600-0870.2006.00216.x"
       },
       "kind": "article",
       "open_access": "hybrid",
+      "retrieved_at": "2026-12-20",
+      "sha256": "0920fe221daffd8f341ca925ad7d0dd2cb76914b48c56087f5408ff8faf88483",
       "title": "An Adaptive Covariance Inflation Error Correction Algorithm for Ensemble Filters",
       "year": 2007
     },
@@ -620,7 +634,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-23/issue-2/Asymptotic-Theory-of-Certain-Goodness-of-Fit-Criteria-Based-on/10.1214/aoms/1177729437.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-23/issue-2/Asymptotic-Theory-of-Certain-Goodness-of-Fit-Criteria-Based-on/10.1214/aoms/1177729437.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/anderson-darling-1952.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177729437"
@@ -662,6 +679,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/131/4/1520-0493_2003_131_0634_allsff_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/131/4/1520-0493_2003_131_0634_allsff_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/anderson-jl-2003.pdf",
       "identifiers": {
@@ -1165,7 +1185,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-26/issue-4/An-Empirical-Distribution-Function-for-Sampling-with-Incomplete-Information/10.1214/aoms/1177728423.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-26/issue-4/An-Empirical-Distribution-Function-for-Sampling-with-Incomplete-Information/10.1214/aoms/1177728423.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/ayer-etal-1955.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177728423"
@@ -1218,6 +1241,9 @@
         "url": "https://academic.oup.com/gji/article-pdf/16/2/169/5891044/16-2-169.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://academic.oup.com/gji/article-pdf/16/2/169/5891044/16-2-169.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/backus-gilbert-1968.pdf",
       "identifiers": {
@@ -1302,7 +1328,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-probability/volume-2/issue-5/Residual-Life-Time-at-Great-Age/10.1214/aop/1176996548.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-probability/volume-2/issue-5/Residual-Life-Time-at-Great-Age/10.1214/aop/1176996548.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/balkema-dehaan-1974.pdf",
       "identifiers": {
         "doi": "10.1214/aop/1176996548"
@@ -1614,7 +1643,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-41/issue-1/A-Maximization-Technique-Occurring-in-the-Statistical-Analysis-of-Probabilistic/10.1214/aoms/1177697196.pdf",
         "version": "gold"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-41/issue-1/A-Maximization-Technique-Occurring-in-the-Statistical-Analysis-of-Probabilistic/10.1214/aoms/1177697196.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/baum-etal-1970.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177697196"
@@ -1804,7 +1836,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-30/issue-4/Vines--a-new-graphical-model-for-dependent-random-variables/10.1214/aos/1031689016.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-30/issue-4/Vines--a-new-graphical-model-for-dependent-random-variables/10.1214/aos/1031689016.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/bedford-cooke-2002.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1031689016"
@@ -2184,7 +2219,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-22/issue-4/One-Sided-Confidence-Contours-for-Probability-Distribution-Functions/10.1214/aoms/1177729550.pdf",
         "version": "hybrid"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-22/issue-4/One-Sided-Confidence-Contours-for-Probability-Distribution-Functions/10.1214/aoms/1177729550.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/birnbaum-tingey-1951.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177729550"
@@ -2303,6 +2341,9 @@
         "url": "https://eprints.whiterose.ac.uk/id/eprint/3411/1/Bland_2006_Agreement.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://eprints.whiterose.ac.uk/id/eprint/3411/1/Bland_2006_Agreement.pdf"
+      ],
       "fetch_error": "HTTP Error 404: Not Found",
       "file": "pdf/bland-altman-2007.pdf",
       "identifiers": {
@@ -2617,7 +2658,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-29/issue-2/A-Note-on-the-Generation-of-Random-Normal-Deviates/10.1214/aoms/1177706645.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-29/issue-2/A-Note-on-the-Generation-of-Random-Normal-Deviates/10.1214/aoms/1177706645.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/box-muller-1958.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177706645"
@@ -2822,6 +2866,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/wefo/22/3/waf993_1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/wefo/22/3/waf993_1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/brocker-smith-2007.pdf",
       "identifiers": {
@@ -2965,6 +3012,9 @@
         "url": "https://doi.org/10.1184/r1/6605993",
         "version": "green"
       },
+      "failed_urls": [
+        "https://doi.org/10.1184/r1/6605993"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/bryant-1986.pdf",
       "identifiers": {
@@ -3035,7 +3085,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-17/issue-2/Linear-Smoothers-and-Additive-Models/10.1214/aos/1176347115.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-17/issue-2/Linear-Smoothers-and-Additive-Models/10.1214/aos/1176347115.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/buja-hastie-tibshirani-1989.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176347115"
@@ -3077,6 +3130,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/126/6/1520-0493_1998_126_1719_asitek_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/126/6/1520-0493_1998_126_1719_asitek_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/burgers-vanleeuwen-evensen-1998.pdf",
       "identifiers": {
@@ -3224,6 +3280,9 @@
         "url": "https://re.public.polimi.it/bitstream/11311/1002492/7/11311-1002492%20Garatti.PDF",
         "version": "green"
       },
+      "failed_urls": [
+        "https://re.public.polimi.it/bitstream/11311/1002492/7/11311-1002492%20Garatti.PDF"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/campi-garatti-2018.pdf",
       "identifiers": {
@@ -3271,21 +3330,20 @@
         "status": "confirmed"
       },
       "bibliography_line": 8325,
+      "bytes": 1185131,
       "copy": {
-        "found_by": "semantic_scholar",
-        "host": "doi.org",
-        "license": "CCBY",
-        "provider": "doi.org",
-        "url": "https://doi.org/10.5194/acp-8-5477-2008",
-        "version": "gold"
+        "found_by": "citation_pdf_url",
+        "host": "acp.copernicus.org",
+        "url": "https://acp.copernicus.org/articles/8/5477/2008/acp-8-5477-2008.pdf"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/cantrell-2008.pdf",
       "identifiers": {
         "doi": "10.5194/acp-8-5477-2008"
       },
       "kind": "article",
       "open_access": "gold",
+      "retrieved_at": "2026-12-20",
+      "sha256": "d62165f2ec5ebb54715e208e08d779fa826c0ab09b8bdbc667aa0da9cbe62ac9",
       "title": "Technical Note: Review of methods for linear least-squares fitting of data and application to atmospheric chemistry problems",
       "year": 2008
     },
@@ -3504,6 +3562,9 @@
         "url": "https://asmedigitalcollection.asme.org/fluidsengineering/article-pdf/130/7/078001/5491455/078001_1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://asmedigitalcollection.asme.org/fluidsengineering/article-pdf/130/7/078001/5491455/078001_1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/celik-etal-2008.pdf",
       "identifiers": {
@@ -3530,7 +3591,10 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-10/issue-3/Bayesian-Experimental-Design-A-Review/10.1214/ss/1177009939.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-10/issue-3/Bayesian-Experimental-Design-A-Review/10.1214/ss/1177009939.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/chaloner-verdinelli-1995.pdf",
       "identifiers": {
         "doi": "10.1214/ss/1177009939"
@@ -3718,6 +3782,9 @@
         "url": "https://link.springer.com/content/pdf/10.1023/A:1013943418833.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://link.springer.com/content/pdf/10.1023/A:1013943418833.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/chapelle-vapnik-bengio-2002.pdf",
       "identifiers": {
@@ -3788,6 +3855,9 @@
         "url": "https://nottingham-repository.worktribe.com/preview/925179/__MTChallOpporCSUR.accepted.20170922.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://nottingham-repository.worktribe.com/preview/925179/__MTChallOpporCSUR.accepted.20170922.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/chen-etal-2018.pdf",
       "identifiers": {
@@ -4103,6 +4173,7 @@
         "status": "confirmed"
       },
       "bibliography_line": 2287,
+      "bytes": 867062,
       "copy": {
         "found_by": "semantic_scholar",
         "host": "www.mdpi.com",
@@ -4111,13 +4182,14 @@
         "url": "https://www.mdpi.com/1099-4300/13/1/134/pdf?version=1424784805",
         "version": "gold"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/cichocki-cruces-amari-2011.pdf",
       "identifiers": {
         "doi": "10.3390/e13010134"
       },
       "kind": "article",
       "open_access": "gold",
+      "retrieved_at": "2026-12-20",
+      "sha256": "bc4609d92a4170139fd5472404f8c8afae03f058ee3b4e9649401119d2259568",
       "title": "Generalized Alpha-Beta Divergences and Their Application to Robust Nonnegative Matrix Factorization",
       "year": 2011
     },
@@ -4137,6 +4209,9 @@
         "url": "https://rss.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/rssb.12348",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://rss.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/rssb.12348"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/cinelli-hazlett-2020.pdf",
       "identifiers": {
@@ -4446,6 +4521,9 @@
         "url": "https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/S0025-5718-1965-0178586-1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/mcom/1965-19-090/S0025-5718-1965-0178586-1/S0025-5718-1965-0178586-1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/cooley-tukey-1965.pdf",
       "identifiers": {
@@ -4777,6 +4855,9 @@
         "url": "https://link.springer.com/content/pdf/10.1007/BF02310555.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://link.springer.com/content/pdf/10.1007/BF02310555.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/cronbach-1951.pdf",
       "identifiers": {
@@ -4829,7 +4910,10 @@
         "url": "https://hdl.handle.net/2027.42/146839",
         "version": "green"
       },
-      "fetch_error": "HTTP Error 500: Internal Server Error",
+      "failed_urls": [
+        "https://hdl.handle.net/2027.42/146839"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/csorgo-faraway-1996.pdf",
       "identifiers": {
         "doi": "10.1111/j.2517-6161.1996.tb02077.x"
@@ -4911,6 +4995,9 @@
         "url": "https://pubs.aip.org/aip/jcp/article-pdf/59/8/3873/11219577/3873_1_online.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://pubs.aip.org/aip/jcp/article-pdf/59/8/3873/11219577/3873_1_online.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/cukier-1973.pdf",
       "identifiers": {
@@ -5267,6 +5354,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/0021904572900809/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/0021904572900809/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/de-boor-1972.pdf",
       "identifiers": {
@@ -5293,6 +5383,9 @@
         "url": "https://doi.org/10.18637/jss.v032.i05",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v032.i05"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/de-leeuw-hornik-mair-2009.pdf",
       "identifiers": {
@@ -5581,6 +5674,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/22721.23109",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/22721.23109"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/didonato-morris-1986.pdf",
       "identifiers": {
@@ -5607,6 +5703,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/131766.131776",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/131766.131776"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/didonato-morris-1992.pdf",
       "identifiers": {
@@ -6045,6 +6144,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-27/issue-3/Asymptotic-Minimax-Character-of-the-Sample-Distribution-Function-and-of/10.1214/aoms/1177728174.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-27/issue-3/Asymptotic-Minimax-Character-of-the-Sample-Distribution-Function-and-of/10.1214/aoms/1177728174.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/dvoretzky-kiefer-wolfowitz-1956.pdf",
       "identifiers": {
@@ -6297,6 +6399,9 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-11/issue-2/Flexible-smoothing-with-B-splines-and-penalties/10.1214/ss/1038425655.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-11/issue-2/Flexible-smoothing-with-B-splines-and-penalties/10.1214/ss/1038425655.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/eilers-marx-1996.pdf",
       "identifiers": {
@@ -6488,6 +6593,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-38/issue-5/Association-of-Random-Variables-with-Applications/10.1214/aoms/1177698701.pdf",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-38/issue-5/Association-of-Random-Variables-with-Applications/10.1214/aoms/1177698701.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/esary-proschan-walkup-1967.pdf",
       "identifiers": {
@@ -6514,6 +6622,9 @@
         "url": "https://nva.sikt.no/registration/0198f07aae30-4f6d267f-4eab-4491-9006-298d5dbebb54",
         "version": "green"
       },
+      "failed_urls": [
+        "https://nva.sikt.no/registration/0198f07aae30-4f6d267f-4eab-4491-9006-298d5dbebb54"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/evensen-1994.pdf",
       "identifiers": {
@@ -6556,6 +6667,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/128/6/1520-0493_2000_128_1852_aeksfn_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/128/6/1520-0493_2000_128_1852_aeksfn_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/evensen-vanleeuwen-2000.pdf",
       "identifiers": {
@@ -6799,6 +6913,9 @@
         "url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1469-1809.1936.tb02137.x",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1469-1809.1936.tb02137.x"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/fisher-1936.pdf",
       "identifiers": {
@@ -6900,6 +7017,9 @@
         "url": "https://www.ams.org/mcom/1988-51-184/S0025-5718-1988-0935077-0/S0025-5718-1988-0935077-0.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/mcom/1988-51-184/S0025-5718-1988-0935077-0/S0025-5718-1988-0935077-0.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/fornberg-1988.pdf",
       "identifiers": {
@@ -6952,6 +7072,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/42404.42409",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/42404.42409"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/fox-glynn-1988.pdf",
       "identifiers": {
@@ -7056,6 +7179,9 @@
         "url": "https://doi.org/10.18637/jss.v033.i01",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v033.i01"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/friedman-hastie-tibshirani-2010.pdf",
       "identifiers": {
@@ -7402,6 +7528,9 @@
         "url": "https://projecteuclid.org/journals/bayesian-analysis/volume-1/issue-3/Prior-distributions-for-variance-parameters-in-hierarchical-models-comment-on/10.1214/06-BA117A.pdf",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/bayesian-analysis/volume-1/issue-3/Prior-distributions-for-variance-parameters-in-hierarchical-models-comment-on/10.1214/06-BA117A.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/gelman-2006.pdf",
       "identifiers": {
@@ -7456,6 +7585,9 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-7/issue-4/Inference-from-Iterative-Simulation-Using-Multiple-Sequences/10.1214/ss/1177011136.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-7/issue-4/Inference-from-Iterative-Simulation-Using-Multiple-Sequences/10.1214/ss/1177011136.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/gelman-rubin-1992.pdf",
       "identifiers": {
@@ -7529,6 +7661,9 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-1/issue-1/Combining-Probability-Distributions--A-Critique-and-an-Annotated-Bibliography/10.1214/ss/1177013831.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-1/issue-1/Combining-Probability-Distributions--A-Critique-and-an-Annotated-Bibliography/10.1214/ss/1177013831.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/genest-zidek-1986.pdf",
       "identifiers": {
@@ -7584,6 +7719,9 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-7/issue-4/Practical-Markov-Chain-Monte-Carlo/10.1214/ss/1177011137.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-7/issue-4/Practical-Markov-Chain-Monte-Carlo/10.1214/ss/1177011137.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/geyer-1992.pdf",
       "identifiers": {
@@ -7730,21 +7868,20 @@
         "status": "confirmed"
       },
       "bibliography_line": 1096,
+      "bytes": 206709,
       "copy": {
-        "found_by": "semantic_scholar",
+        "found_by": "citation_pdf_url",
         "host": "zenodo.org",
-        "license": "public-domain",
-        "provider": "zenodo.org",
-        "url": "https://zenodo.org/records/1233795",
-        "version": "green"
+        "url": "https://zenodo.org/records/1233795/files/article.pdf"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/gillespie-1996.pdf",
       "identifiers": {
         "doi": "10.1103/physreve.54.2084"
       },
       "kind": "article",
       "open_access": "green",
+      "retrieved_at": "2026-12-20",
+      "sha256": "1129a4cee3587dfd55415c5eabc0fb00be22229a0bda04e6c5455dadcbbfc3c2",
       "title": "Exact Numerical Simulation of the Ornstein-Uhlenbeck Process and Its Integral",
       "year": 1996
     },
@@ -7836,6 +7973,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/133/5/mwr2904.1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/133/5/mwr2904.1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/gneiting-raftery-westveld-goldman-2005.pdf",
       "identifiers": {
@@ -8031,6 +8171,9 @@
         "url": "https://www.ams.org/mcom/1969-23-106/S0025-5718-69-99647-1/S0025-5718-69-99647-1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/mcom/1969-23-106/S0025-5718-69-99647-1/S0025-5718-69-99647-1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/golub-welsch-1969.pdf",
       "identifiers": {
@@ -8409,6 +8552,9 @@
         "url": "https://projecteuclid.org/journals/bernoulli/volume-7/issue-2/An-adaptive-Metropolis-algorithm/bj/1080222083.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/bernoulli/volume-7/issue-2/An-adaptive-Metropolis-algorithm/bj/1080222083.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/haario-saksman-tamminen-2001.pdf",
       "identifiers": {
@@ -8451,6 +8597,9 @@
         "url": "https://doi.org/10.1016/j.measen.2021.100354",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.1016/j.measen.2021.100354"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/hackel-2021-dcc.pdf",
       "identifiers": {
@@ -8536,6 +8685,9 @@
         "url": "https://doi.org/10.18637/jss.v059.i09",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v059.i09"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/halekoh-hojsgaard-2014.pdf",
       "identifiers": {
@@ -8649,6 +8801,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/3/1520-0493_2001_129_0550_iorhfv_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/3/1520-0493_2001_129_0550_iorhfv_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hamill-2001.pdf",
       "identifiers": {
@@ -9103,6 +9258,9 @@
         "url": "https://doi.org/10.1175/1520-0434(2000)015<0559:dotcrp>2.0.co;2",
         "version": "hybrid"
       },
+      "failed_urls": [
+        "https://doi.org/10.1175/1520-0434(2000)015<0559:dotcrp>2.0.co;2"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hersbach-2000.pdf",
       "identifiers": {
@@ -9221,6 +9379,9 @@
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667312/pdf/",
         "version": "green"
       },
+      "failed_urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC2667312/pdf/"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/higgins-thompson-spiegelhalter-2009.pdf",
       "identifiers": {},
@@ -9435,6 +9596,9 @@
         "url": "https://projecteuclid.org/journals/arkiv-for-matematik/volume-3/issue-5/The-significance-probability-of-the-smirnov-two-sample-test/10.1007/BF02589501.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/arkiv-for-matematik/volume-3/issue-5/The-significance-probability-of-the-smirnov-two-sample-test/10.1007/BF02589501.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hodges-1958.pdf",
       "identifiers": {
@@ -9507,6 +9671,9 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-14/issue-4/Bayesian-model-averaging--a-tutorial-with-comments-by-M/10.1214/ss/1009212519.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-14/issue-4/Bayesian-model-averaging--a-tutorial-with-comments-by-M/10.1214/ss/1009212519.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hoeting-etal-1999.pdf",
       "identifiers": {
@@ -9633,6 +9800,9 @@
         "url": "https://mediatum.ub.tum.de/1633482",
         "version": "green"
       },
+      "failed_urls": [
+        "https://mediatum.ub.tum.de/1633482"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/hohenbichler-rackwitz-1986.pdf",
       "identifiers": {
@@ -9659,6 +9829,9 @@
         "url": "https://mediatum.ub.tum.de/1633897",
         "version": "green"
       },
+      "failed_urls": [
+        "https://mediatum.ub.tum.de/1633897"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/hohenbichler-rackwitz-1988.pdf",
       "identifiers": {
@@ -9711,6 +9884,9 @@
         "url": "https://espace.curtin.edu.au/bitstream/20.500.11937/22940/2/18932_119976.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://espace.curtin.edu.au/bitstream/20.500.11937/22940/2/18932_119976.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/holmes-featherstone-2002.pdf",
       "identifiers": {
@@ -9750,6 +9926,9 @@
         "url": "https://research.wu.ac.at/de/publications/feb80d49-2db4-4305-bf0f-09b35b3f45f1",
         "version": "green"
       },
+      "failed_urls": [
+        "https://research.wu.ac.at/de/publications/feb80d49-2db4-4305-bf0f-09b35b3f45f1"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hormann-1993.pdf",
       "identifiers": {
@@ -9823,6 +10002,9 @@
         "url": "https://babel.hathitrust.org/cgi/imgsrv/download/pdf?id=wu.89097139406;orient=0;size=100;seq=4;attachment=0",
         "version": "green"
       },
+      "failed_urls": [
+        "https://babel.hathitrust.org/cgi/imgsrv/download/pdf?id=wu.89097139406;orient=0;size=100;seq=4;attachment=0"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/hotelling-1933.pdf",
       "identifiers": {
@@ -9849,6 +10031,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/320941.320947",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/320941.320947"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/householder-1958.pdf",
       "identifiers": {
@@ -9875,6 +10060,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/1/1520-0493_2001_129_0123_asekff_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/129/1/1520-0493_2001_129_0123_asekff_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/houtekamer-mitchell-2001.pdf",
       "identifiers": {
@@ -10069,21 +10257,20 @@
         "status": "confirmed"
       },
       "bibliography_line": 6640,
+      "bytes": 573872,
       "copy": {
-        "found_by": "semantic_scholar",
-        "host": "doi.org",
-        "license": "other-oa",
-        "provider": "doi.org",
-        "url": "https://doi.org/10.5445/ir/1000034848",
-        "version": "green"
+        "found_by": "citation_pdf_url",
+        "host": "publikationen.bibliothek.kit.edu",
+        "url": "https://publikationen.bibliothek.kit.edu/1000034848/2581578"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/huber-etal-2008.pdf",
       "identifiers": {
         "doi": "10.1109/mfi.2008.4648062"
       },
       "kind": "article",
       "open_access": "green",
+      "retrieved_at": "2026-12-20",
+      "sha256": "0bbfaa446fd6fa3b290709600764ad022f6dde3daa64bad133cb55965b680e3d",
       "title": "On Entropy Approximation for Gaussian Mixture Random Vectors",
       "year": 2008
     },
@@ -11307,6 +11494,9 @@
         "url": "https://doi.org/10.1016/j.cam.2005.09.027",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://doi.org/10.1016/j.cam.2005.09.027"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/kaipio-somersalo-2007.pdf",
       "identifiers": {
@@ -11365,6 +11555,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-probability/volume-3/issue-4/Stable-Densities-Under-Change-of-Scale-and-Total-Variation-Inequalities/10.1214/aop/1176996309.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-probability/volume-3/issue-4/Stable-Densities-Under-Change-of-Scale-and-Total-Variation-Inequalities/10.1214/aop/1176996309.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/kanter-1975.pdf",
       "identifiers": {
@@ -11554,6 +11747,9 @@
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1076656/pdf/pnas01761-0040.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC1076656/pdf/pnas01761-0040.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/kelley-1935.pdf",
       "identifiers": {
@@ -11580,6 +11776,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/1460299.1460318",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/1460299.1460318"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/kelley-walker-1959.pdf",
       "identifiers": {},
@@ -11738,6 +11937,9 @@
         "url": "https://www.ams.org/proc/1953-004-03/S0002-9939-1953-0055639-3/S0002-9939-1953-0055639-3.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/proc/1953-004-03/S0002-9939-1953-0055639-3/S0002-9939-1953-0055639-3.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/kiefer-1953.pdf",
       "identifiers": {
@@ -11836,6 +12038,9 @@
         "url": "https://doi.org/10.18637/jss.v058.i03",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v058.i03"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/killick-eckley-2014.pdf",
       "identifiers": {
@@ -12738,6 +12943,9 @@
         "url": "https://www.ams.org/mcom/1997-66-219/S0025-5718-97-00861-2/S0025-5718-97-00861-2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/mcom/1997-66-219/S0025-5718-97-00861-2/S0025-5718-97-00861-2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/laurie-1997.pdf",
       "identifiers": {
@@ -12912,6 +13120,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/S0047259X03000964/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/S0047259X03000964/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/ledoit-wolf-2004.pdf",
       "identifiers": {
@@ -13084,6 +13295,9 @@
         "url": "https://doi.org/10.1016/j.jmva.2009.04.008",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://doi.org/10.1016/j.jmva.2009.04.008"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/lewandowski-kurowicka-joe-2009.pdf",
       "identifiers": {
@@ -13361,6 +13575,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-27/issue-4/On-a-Measure-of-the-Information-Provided-by-an-Experiment/10.1214/aoms/1177728069.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-27/issue-4/On-a-Measure-of-the-Information-Provided-by-an-Experiment/10.1214/aoms/1177728069.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/lindley-1956.pdf",
       "identifiers": {
@@ -13674,6 +13891,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/lorenz-1963.pdf",
       "identifiers": {
@@ -13716,6 +13936,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/atsc/55/3/1520-0469_1998_055_0399_osfswo_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/atsc/55/3/1520-0469_1998_055_0399_osfswo_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/lorenz-emanuel-1998.pdf",
       "identifiers": {
@@ -13879,6 +14102,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/S0898122115003399/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/S0898122115003399/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/lv-lu-wang-2015.pdf",
       "identifiers": {
@@ -14037,6 +14263,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-18/issue-1/On-a-Test-of-Whether-one-of-Two-Random-Variables/10.1214/aoms/1177730491.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-18/issue-1/On-a-Test-of-Whether-one-of-Two-Random-Variables/10.1214/aoms/1177730491.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/mann-whitney-1947.pdf",
       "identifiers": {
@@ -14167,6 +14396,9 @@
         "url": "https://www.sciencedirect.com/science/article/am/pii/S0951832021002465",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/am/pii/S0951832021002465"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/marrel-chabridon-2021.pdf",
       "identifiers": {
@@ -14249,6 +14481,9 @@
         "url": "https://doi.org/10.18637/jss.v009.i02",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v009.i02"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/marsaglia-marsaglia-2004.pdf",
       "identifiers": {
@@ -14275,6 +14510,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/358407.358414",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/358407.358414"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/marsaglia-tsang-2000.pdf",
       "identifiers": {
@@ -14301,6 +14539,9 @@
         "url": "https://doi.org/10.18637/jss.v008.i18",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v008.i18"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/marsaglia-tsang-wang-2003.pdf",
       "identifiers": {
@@ -14371,6 +14612,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-probability/volume-18/issue-3/The-Tight-Constant-in-the-Dvoretzky-Kiefer-Wolfowitz-Inequality/10.1214/aop/1176990746.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-probability/volume-18/issue-3/The-Tight-Constant-in-the-Dvoretzky-Kiefer-Wolfowitz-Inequality/10.1214/aop/1176990746.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/massart-1990.pdf",
       "identifiers": {
@@ -14413,6 +14657,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/S0885064X98904897/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/S0885064X98904897/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/matousek-1998.pdf",
       "identifiers": {
@@ -15061,6 +15308,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/S037704270000501X/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/S037704270000501X/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/mori-sugihara-2001.pdf",
       "identifiers": {
@@ -15229,6 +15479,9 @@
         "url": "https://doi.org/10.1016/0304-4076(86)90002-3",
         "version": "hybrid"
       },
+      "failed_urls": [
+        "https://doi.org/10.1016/0304-4076(86)90002-3"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/mullahy-1986.pdf",
       "identifiers": {
@@ -15255,6 +15508,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/apme/12/4/1520-0450_1973_012_0595_anvpot_2_0_co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/apme/12/4/1520-0450_1973_012_0595_anvpot_2_0_co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/murphy-1973.pdf",
       "identifiers": {
@@ -15558,6 +15814,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-31/issue-3/Slice-sampling/10.1214/aos/1056562461.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-31/issue-3/Slice-sampling/10.1214/aos/1056562461.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/neal-2003.pdf",
       "identifiers": {
@@ -15605,21 +15864,20 @@
         "status": "confirmed"
       },
       "bibliography_line": 9728,
+      "bytes": 339319,
       "copy": {
-        "found_by": "semantic_scholar",
-        "host": "doi.org",
-        "license": "CCBY",
-        "provider": "doi.org",
-        "url": "https://doi.org/10.3934/proc.2013.2013.587",
-        "version": "hybrid"
+        "found_by": "citation_pdf_url",
+        "host": "www.aimsciences.org",
+        "url": "https://www.aimsciences.org/data/article/export-pdf?id=d5382060-9bf8-4f84-a706-a560aebf8985"
       },
-      "fetch_error": "response is not a PDF",
       "file": "pdf/neidinger-2013.pdf",
       "identifiers": {
         "doi": "10.3934/proc.2013.2013.587"
       },
       "kind": "article",
       "open_access": "hybrid",
+      "retrieved_at": "2026-12-20",
+      "sha256": "ee16025f11439bd8eba77f523465f068cf85b16d8d9e9bb80e39a71b07124944",
       "title": "Efficient recurrence relations for univariate and multivariate Taylor series coefficients",
       "year": 2013
     },
@@ -15795,10 +16053,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 67,
+      "bytes": 6194,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm"
+      },
+      "file": "html/nist-distributions.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda36.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "727989fdfab43856e96a08bc44dfbdd68fe9d701559fc632c96b2a04951d5831",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -15810,10 +16078,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 181,
+      "bytes": 26230,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/7"
+      },
+      "file": "html/nist-dlmf.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/7"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "2192b1d65cc71a932dca7f4a7fb0ab04ee748362fdce892bbfdb5ee14f019315",
       "title": "Error Functions, Dawson's and Fresnel Integrals",
       "year": null
     },
@@ -15825,10 +16103,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3431,
+      "bytes": 79663,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/24.5"
+      },
+      "file": "html/nist-dlmf-bernoulli.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/24.5"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "3ad232755b309490264981b69def9ce838db887d8af504f34bcd1ef922d52fdd",
       "title": "Bernoulli and Euler Polynomials",
       "year": null
     },
@@ -15840,10 +16128,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 187,
+      "bytes": 200485,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/8.17"
+      },
+      "file": "html/nist-dlmf-beta.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/8.17"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "dba33debe1b70745fdc476a3c725b7e82f813ec29c836f3be002658b23a5f954",
       "title": "Incomplete Beta Functions",
       "year": null
     },
@@ -15855,10 +16153,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3424,
+      "bytes": 109155,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/4.24"
+      },
+      "file": "html/nist-dlmf-elementary.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/4.24"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "85fe4fc38a5ba351998bbc8396ebbefd36f5a5b6ea9537d8841eff03effe1723",
       "title": "Elementary Functions",
       "year": null
     },
@@ -15870,10 +16178,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 193,
+      "bytes": 26759,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/5"
+      },
+      "file": "html/nist-dlmf-gamma.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/5"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "8ec91816bce74836ba8da5c925a1bc2b717742205410f6df3a4e23f93a795de1",
       "title": "Gamma Function",
       "year": null
     },
@@ -15885,10 +16203,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3145,
+      "bytes": 85424,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/35.3"
+      },
+      "file": "html/nist-dlmf-matrix-argument.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/35.3"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "90b33de6d9ee5ce78430d67e486f5e2bdb3fe0b3c11bea09c6ea5d57a829cd4e",
       "title": "Functions of Matrix Argument,",
       "year": null
     },
@@ -15900,10 +16228,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 1010,
+      "bytes": 40785,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "dlmf.nist.gov",
+        "url": "https://dlmf.nist.gov/18"
+      },
+      "file": "html/nist-dlmf-orthogonal.html",
       "identifiers": {
         "url": "https://dlmf.nist.gov/18"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "bc9070ea87b76e0361186f2347d3e73343595a6a2b10026cee76f0519da0540b",
       "title": "Orthogonal Polynomials",
       "year": null
     },
@@ -15915,10 +16253,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 200,
+      "bytes": 5230,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm"
+      },
+      "file": "html/nist-eda.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "1c5340321995fa59d22eddca50e7842ab52b43cbb08480a6ebaceb1864e9970f",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -15957,10 +16305,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 73,
+      "bytes": 14431,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm"
+      },
+      "file": "html/nist-gof.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda35.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "2a4f751ce17d2e659fd9c32d6d1d0a98f24bdba6d3a34beef393f6cb32f8ea7e",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -15972,10 +16330,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8392,
+      "bytes": 10317,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/pri/pri.htm"
+      },
+      "file": "html/nist-sematech-doe.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/pri/pri.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "398446842822da56d331698de91a86d1b6e92a42d1b7f6511e1da68005182cab",
       "title": "e-Handbook of Statistical Methods",
       "year": 2012
     },
@@ -15987,10 +16355,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 6296,
+      "bytes": 19085,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc263.htm"
+      },
+      "file": "html/nist-sematech-handbook.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc263.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "2e54b4ad42d63b42bda832ad7b22f36146a5a2f1d651acb28c562f08fced849f",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -16002,10 +16380,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8545,
+      "bytes": 7293,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm"
+      },
+      "file": "html/nist-sematech-mpc.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/mpc/mpc.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "dd89e2e4a5bc4b50ce34c5341c5b1ba3a78564b2ee4c89612f4a342527afdac8",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -16017,10 +16405,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8606,
+      "bytes": 2248,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/"
+      },
+      "file": "html/nist-sematech-sample-size.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "7870fa459c920a4dc557e6fa26b93530cf8743d45d4d0b8e760509b7e8b38615",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -16032,10 +16430,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8617,
+      "bytes": 17879,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc26.htm"
+      },
+      "file": "html/nist-sematech-sequential.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/pmc/section2/pmc26.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "06afaf09a5469fab466a48fcdbcbd077d4813ab95ece98a193648aca309d9b99",
       "title": "e-Handbook of Statistical Methods",
       "year": null
     },
@@ -16047,10 +16455,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8403,
+      "bytes": 5685,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm"
+      },
+      "file": "html/nist-sematech-sonoluminescent.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/handbook/pri/section6/pri62.htm"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "adeccdc9ed9d1d4aea5263abdad2157eef64654b35db3081ccb121432dc81558",
       "title": "e-Handbook of Statistical Methods",
       "year": 1999
     },
@@ -16062,10 +16480,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8519,
+      "bytes": 6985,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.itl.nist.gov",
+        "url": "https://www.itl.nist.gov/div898/strd/"
+      },
+      "file": "html/nist-strd-lls.html",
       "identifiers": {
         "url": "https://www.itl.nist.gov/div898/strd/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "18be62caa4d39b6861e01bb8858bd0df6ec80aae1fea4a734cd16b699d3099fd",
       "title": "Statistical Reference Datasets (StRD)",
       "year": null
     },
@@ -16098,6 +16526,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-43/issue-1/The-Calculation-of-Distributions-of-Two-Sided-Kolmogorov-Smirnov-Type/10.1214/aoms/1177692700.pdf",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-43/issue-1/The-Calculation-of-Distributions-of-Two-Sided-Kolmogorov-Smirnov-Type/10.1214/aoms/1177692700.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/noe-1972.pdf",
       "identifiers": {
@@ -16129,10 +16560,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8797,
+      "bytes": 49688,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "numpy.org",
+        "url": "https://numpy.org/doc/stable/reference/routines.fft.html"
+      },
+      "file": "html/numpy-fft.html",
       "identifiers": {
         "url": "https://numpy.org/doc/stable/reference/routines.fft.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "929ecf598038678601dc28089255633661e9ae5c11934911eb87434a79a521fb",
       "title": "Discrete Fourier Transform (`numpy.fft`)",
       "year": null
     },
@@ -16378,6 +16819,9 @@
         "url": "https://doi.org/10.1016/0024-3795(82)90112-4",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://doi.org/10.1016/0024-3795(82)90112-4"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/olkin-pukelsheim-1982.pdf",
       "identifiers": {
@@ -16511,6 +16955,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/355984.355989",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/355984.355989"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/paige-saunders-1982.pdf",
       "identifiers": {
@@ -16728,6 +17175,9 @@
         "url": "https://deepblue.lib.umich.edu/bitstreams/c43c2c18-f526-4d47-87ba-69b4fd4e2671/download",
         "version": "green"
       },
+      "failed_urls": [
+        "https://deepblue.lib.umich.edu/bitstreams/c43c2c18-f526-4d47-87ba-69b4fd4e2671/download"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/park-scheeres-2006.pdf",
       "identifiers": {
@@ -16913,6 +17363,9 @@
         "url": "https://www.sciencedirect.com/science/article/am/pii/S0045782516301104",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/am/pii/S0045782516301104"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/peherstorfer-willcox-2016.pdf",
       "identifiers": {
@@ -16939,6 +17392,9 @@
         "url": "https://dspace.mit.edu/bitstreams/83be4394-09c8-47d9-8fd5-df6dda46b7e0/download",
         "version": "green"
       },
+      "failed_urls": [
+        "https://dspace.mit.edu/bitstreams/83be4394-09c8-47d9-8fd5-df6dda46b7e0/download"
+      ],
       "fetch_error": "HTTP Error 405: Not Allowed",
       "file": "pdf/peherstorfer-willcox-gunzburger-2016.pdf",
       "identifiers": {
@@ -16985,10 +17441,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 6126,
+      "bytes": 66972,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "peps.python.org",
+        "url": "https://peps.python.org/pep-0342/"
+      },
+      "file": "html/pep-342.html",
       "identifiers": {
         "url": "https://peps.python.org/pep-0342/"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "b48220ea8d3b947931c57a6273e2eafaf78acbb3ae717cda0afbc6289d04ae44",
       "title": "PEP 342 – Coroutines via Enhanced Generators",
       "year": 2005
     },
@@ -17024,6 +17490,9 @@
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5332612/pdf/rspa20160751.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC5332612/pdf/rspa20160751.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/perdikaris-etal-2017.pdf",
       "identifiers": {
@@ -17063,6 +17532,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/apme/17/3/1520-0450_1978_017_0390_otuopl_2_0_co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/apme/17/3/1520-0450_1978_017_0390_otuopl_2_0_co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/peterson-hennessey-1978.pdf",
       "identifiers": {
@@ -17132,6 +17604,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/S1364815215000237/pdf",
         "version": "hybrid"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/S1364815215000237/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/pianosi-wagener-2015.pdf",
       "identifiers": {
@@ -17158,7 +17633,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-3/issue-1/Statistical-Inference-Using-Extreme-Order-Statistics/10.1214/aos/1176343003.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-3/issue-1/Statistical-Inference-Using-Extreme-Order-Statistics/10.1214/aos/1176343003.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/pickands-1975.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176343003"
@@ -17311,6 +17789,7 @@
         "status": "unchecked"
       },
       "bibliography_line": 3528,
+      "fetch_error": "response is not HTML",
       "identifiers": {
         "url": "https://www.w3.org/TR/2003/REC-PNG-20031110/"
       },
@@ -17425,6 +17904,9 @@
         "url": "https://academic.oup.com/mbe/article-pdf/16/12/1791/9592173/mbe1791.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://academic.oup.com/mbe/article-pdf/16/12/1791/9592173/mbe1791.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/pritchard-etal-1999.pdf",
       "identifiers": {
@@ -17481,6 +17963,9 @@
         "url": "https://opus.bibliothek.uni-augsburg.de/opus4/files/18219/18219.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://opus.bibliothek.uni-augsburg.de/opus4/files/18219/18219.pdf"
+      ],
       "fetch_error": "<urlopen error [WinError 10060] Bağlanılan uygun olarak belli bir süre içinde yanıt vermediğinden veya kurulan\r\nbağlantı bağlanılan ana bilgisayar yanıt vermedi",
       "file": "pdf/pukelsheim-rieder-1992.pdf",
       "identifiers": {
@@ -17530,10 +18015,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 222,
+      "bytes": 365054,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/ast.html"
+      },
+      "file": "html/python-ast.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/ast.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "912ad128c709045e2b77837eb516cdadc9261263bbaec61d14b8e5383efec50c",
       "title": "Abstract Syntax Trees",
       "year": null
     },
@@ -17545,10 +18040,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 260,
+      "bytes": 59209,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/cmath.html"
+      },
+      "file": "html/python-cmath.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/cmath.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "4cdc2747280443441a2866e81d620e8a3899ce1c36b8b3b44be554261c70d902",
       "title": "Mathematical functions for complex numbers",
       "year": null
     },
@@ -17560,10 +18065,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 206,
+      "bytes": 468758,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/reference/datamodel.html"
+      },
+      "file": "html/python-datamodel.html",
       "identifiers": {
         "url": "https://docs.python.org/3/reference/datamodel.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "c55a299677d9a0340583674cbe015469163408e4350cb2fb9399088b3028c625",
       "title": "Data model",
       "year": null
     },
@@ -17575,10 +18090,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3411,
+      "bytes": 309855,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/decimal.html"
+      },
+      "file": "html/python-decimal.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/decimal.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "bd2a04de3d3de81e47b4880f376b8c74e2097241a673cbc3dfd6a9257ef8c9b9",
       "title": "decimal — Decimal fixed-point and floating-point arithmetic,",
       "year": null
     },
@@ -17590,10 +18115,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 255,
+      "bytes": 145885,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/exceptions.html"
+      },
+      "file": "html/python-exceptions.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/exceptions.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "96c0115b0e2ee45501c090c5a8eece3f28c485c30d2376a4ab3fb8ac5cc43907",
       "title": "Built-in Exceptions",
       "year": null
     },
@@ -17605,10 +18140,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3741,
+      "bytes": 129745,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/string.html#format-specification-mini-language"
+      },
+      "file": "html/python-format-spec.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/string.html#format-specification-mini-language"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "1aac190f8f208efc15ca847d00b85dcec6a915868162a9b494fa1d5550f93bc1",
       "title": "Format Specification Mini-Language",
       "year": null
     },
@@ -17620,10 +18165,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3418,
+      "bytes": 51886,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/fractions.html"
+      },
+      "file": "html/python-fractions.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/fractions.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "a7844d79f72e2285f40ac86a8cc2b203cdc874d224423e27dcf11e290bfaca78",
       "title": "fractions — Rational numbers",
       "year": null
     },
@@ -17635,10 +18190,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3833,
+      "bytes": 104263,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/importlib.metadata.html"
+      },
+      "file": "html/python-importlib-metadata.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/importlib.metadata.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "1d822e32b82d2cc51f8b37b57fb95d92a3e3e7c03d3be30f0cc91d4895a376fc",
       "title": "importlib.metadata — Accessing package metadata",
       "year": null
     },
@@ -17650,10 +18215,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 211,
+      "bytes": 120219,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/math.html"
+      },
+      "file": "html/python-math.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/math.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "3b964080f76180bb806a0843a5743050bc8e94deec83b1d446427e020edd632e",
       "title": "Mathematical functions",
       "year": null
     },
@@ -17665,10 +18240,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 216,
+      "bytes": 152462,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/statistics.html"
+      },
+      "file": "html/python-statistics.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/statistics.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "ad1d10302e607aea8910bb435a752266b1a41cab84f8a9166493b67440a7caf2",
       "title": "Mathematical statistics functions,",
       "year": null
     },
@@ -17680,10 +18265,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 249,
+      "bytes": 336978,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "docs.python.org",
+        "url": "https://docs.python.org/3/library/unittest.html"
+      },
+      "file": "html/python-unittest.html",
       "identifiers": {
         "url": "https://docs.python.org/3/library/unittest.html"
       },
       "kind": "article",
+      "retrieved_at": "2026-12-20",
+      "sha256": "1414983aa54a8e8771b379313776c9745a37d2c6102b4bfa1554a73b95e536ca",
       "title": "unittest — Unit testing framework",
       "year": null
     },
@@ -17986,6 +18581,9 @@
         "url": "https://www.sciencedirect.com/science/article/am/pii/S0021999118307125",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/am/pii/S0021999118307125"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/raissi-perdikaris-karniadakis-2019.pdf",
       "identifiers": {
@@ -18056,6 +18654,9 @@
         "url": "https://academic.oup.com/bioinformatics/article-pdf/25/15/1923/16889623/btp358.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://academic.oup.com/bioinformatics/article-pdf/25/15/1923/16889623/btp358.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/raue-etal-2009.pdf",
       "identifiers": {
@@ -18367,6 +18968,9 @@
         "url": "https://www.tandfonline.com/doi/abs/10.1080/00401706.2000.10485722",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.tandfonline.com/doi/abs/10.1080/00401706.2000.10485722"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/robert-casella-2004.pdf",
       "identifiers": {
@@ -18408,7 +19012,10 @@
         "url": "https://projecteuclid.org/journals/statistical-science/volume-16/issue-4/Optimal-scaling-for-various-Metropolis-Hastings-algorithms/10.1214/ss/1015346320.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/statistical-science/volume-16/issue-4/Optimal-scaling-for-various-Metropolis-Hastings-algorithms/10.1214/ss/1015346320.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/roberts-rosenthal-2001.pdf",
       "identifiers": {
         "doi": "10.1214/ss/1015346320"
@@ -18434,7 +19041,10 @@
         "url": "https://projecteuclid.org/journals/bernoulli/volume-2/issue-4/Exponential-convergence-of-Langevin-distributions-and-their-discrete-approximations/bj/1178291835.pdf",
         "version": "green"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/bernoulli/volume-2/issue-4/Exponential-convergence-of-Langevin-distributions-and-their-discrete-approximations/bj/1178291835.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/roberts-tweedie-1996.pdf",
       "identifiers": {
         "doi": "10.2307/3318418"
@@ -18556,6 +19166,9 @@
         "url": "https://academic.oup.com/biomet/article-pdf/70/1/41/662954/70-1-41.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://academic.oup.com/biomet/article-pdf/70/1/41/662954/70-1-41.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/rosenbaum-rubin-1983.pdf",
       "identifiers": {
@@ -18582,7 +19195,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-23/issue-3/Remarks-on-a-Multivariate-Transformation/10.1214/aoms/1177729394.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-23/issue-3/Remarks-on-a-Multivariate-Transformation/10.1214/aoms/1177729394.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/rosenblatt-1952.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177729394"
@@ -18662,6 +19278,9 @@
         "url": "https://www.sciencedirect.com/science/article/pii/0377042787901257/pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.sciencedirect.com/science/article/pii/0377042787901257/pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/rousseeuw-1987.pdf",
       "identifiers": {
@@ -18768,7 +19387,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-33/issue-2/Probability-Content-of-Regions-Under-Spherical-Normal-Distributions-IV/10.1214/aoms/1177704580.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-33/issue-2/Probability-Content-of-Regions-Under-Spherical-Normal-Distributions-IV/10.1214/aoms/1177704580.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/ruben-1962.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177704580"
@@ -18810,7 +19432,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-12/issue-4/Bayesianly-Justifiable-and-Relevant-Frequency-Calculations-for-the-Applied-Statistician/10.1214/aos/1176346785.pdf",
         "version": "hybrid"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-12/issue-4/Bayesianly-Justifiable-and-Relevant-Frequency-Calculations-for-the-Applied-Statistician/10.1214/aos/1176346785.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/rubin-1984.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176346785"
@@ -19209,6 +19834,9 @@
         "url": "https://doi.org/10.1086/160554",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://doi.org/10.1086/160554"
+      ],
       "fetch_error": "HTTP Error 405: Not Allowed",
       "file": "pdf/scargle-1982.pdf",
       "identifiers": {
@@ -19313,7 +19941,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-1/issue-1/A-Statistical-Theory-of-Calibration/10.1214/aos/1193342379.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-1/issue-1/A-Statistical-Theory-of-Calibration/10.1214/aos/1193342379.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/scheffe-1973.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1193342379"
@@ -19339,6 +19970,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/mwre/143/4/mwr-d-14-00269.1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/mwre/143/4/mwr-d-14-00269.1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/scheuerer-hamill-2015.pdf",
       "identifiers": {
@@ -19494,6 +20128,9 @@
         "url": "https://zenodo.org/record/1232484",
         "version": "green"
       },
+      "failed_urls": [
+        "https://zenodo.org/record/1232484"
+      ],
       "fetch_error": "HTTP Error 406: NOT ACCEPTABLE",
       "file": "pdf/schuirmann-1987.pdf",
       "identifiers": {
@@ -19520,7 +20157,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-6/issue-2/Estimating-the-Dimension-of-a-Model/10.1214/aos/1176344136.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-6/issue-2/Estimating-the-Dimension-of-a-Model/10.1214/aos/1176344136.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/schwarz-1978.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176344136"
@@ -19546,6 +20186,9 @@
         "url": "https://www.tandfonline.com/doi/abs/10.1080/07350015.1989.10509723",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.tandfonline.com/doi/abs/10.1080/07350015.1989.10509723"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/schwert-1989.pdf",
       "identifiers": {
@@ -19823,6 +20466,9 @@
         "url": "https://doi.org/10.7916/d80s0073",
         "version": "green"
       },
+      "failed_urls": [
+        "https://doi.org/10.7916/d80s0073"
+      ],
       "fetch_error": "HTTP Error 500: Internal Server Error",
       "file": "pdf/shinozuka-etal-2000.pdf",
       "identifiers": {
@@ -19968,6 +20614,9 @@
         "url": "https://www.ams.org/qam/1987-45-03/S0033-569X-1987-0910462-6/S0033-569X-1987-0910462-6.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://www.ams.org/qam/1987-45-03/S0033-569X-1987-0910462-6/S0033-569X-1987-0910462-6.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/sirovich-1987.pdf",
       "identifiers": {
@@ -20370,10 +21019,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3678,
+      "bytes": 63240,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "mc-stan.org",
+        "url": "https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html"
+      },
+      "file": "html/stan-functions-reference-2-36.html",
       "identifiers": {
         "url": "https://mc-stan.org/docs/2_36/functions-reference/correlation_matrix_distributions.html"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "4fe4b75b893feab9750790b9731bc7b565ec8dec4e90c0a4fb9f2789da3dca00",
       "title": "Stan Functions Reference",
       "year": null
     },
@@ -20385,10 +21044,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3658,
+      "bytes": 128796,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "mc-stan.org",
+        "url": "https://mc-stan.org/docs/2_36/reference-manual/transforms.html"
+      },
+      "file": "html/stan-reference-manual-2-36.html",
       "identifiers": {
         "url": "https://mc-stan.org/docs/2_36/reference-manual/transforms.html"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "387aeb51b428206dafbf87a6bbdb540cbc2c1f81a87821291081ce3488ce30ef",
       "title": "Stan Reference Manual",
       "year": null
     },
@@ -20400,10 +21069,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3668,
+      "bytes": 148580,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "mc-stan.org",
+        "url": "https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html"
+      },
+      "file": "html/stan-users-guide-2-36.html",
       "identifiers": {
         "url": "https://mc-stan.org/docs/2_36/stan-users-guide/latent-discrete.html"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "4d013de68c5188ddb069a289367a83c43f4bb3ad80be5fcc4273ef19dc87d912",
       "title": "Stan User's Guide",
       "year": null
     },
@@ -20451,6 +21130,9 @@
         "url": "https://scholarship.rice.edu/bitstream/1911/101543/1/TR81-01.pdf",
         "version": "green"
       },
+      "failed_urls": [
+        "https://scholarship.rice.edu/bitstream/1911/101543/1/TR81-01.pdf"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/steihaug-1983.pdf",
       "identifiers": {
@@ -20477,7 +21159,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-16/issue-3/A-Two-Sample-Test-for-a-Linear-Hypothesis-Whose-Power/10.1214/aoms/1177731088.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-16/issue-3/A-Two-Sample-Test-for-a-Linear-Hypothesis-Whose-Power/10.1214/aoms/1177731088.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/stein-1945.pdf",
       "identifiers": {
         "doi": "10.1214/aoms/1177731088"
@@ -20503,7 +21188,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-9/issue-6/Estimation-of-the-Mean-of-a-Multivariate-Normal-Distribution/10.1214/aos/1176345632.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-9/issue-6/Estimation-of-the-Mean-of-a-Multivariate-Normal-Distribution/10.1214/aos/1176345632.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/stein-1981.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176345632"
@@ -20561,6 +21249,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/wefo/23/4/2007waf2006116_1.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/wefo/23/4/2007waf2006116_1.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/stephenson-coelho-jolliffe-2008.pdf",
       "identifiers": {
@@ -20616,7 +21307,10 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-5/issue-6/Do-Robust-Estimators-Work-with-Real-Data/10.1214/aos/1176343997.pdf",
         "version": "bronze"
       },
-      "fetch_error": "response is not a PDF",
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-5/issue-6/Do-Robust-Estimators-Work-with-Real-Data/10.1214/aos/1176343997.pdf"
+      ],
+      "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/stigler-1977.pdf",
       "identifiers": {
         "doi": "10.1214/aos/1176343997"
@@ -20642,6 +21336,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/1464182.1464209",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/1464182.1464209"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/stockham-1966.pdf",
       "identifiers": {
@@ -21103,6 +21800,9 @@
         "url": "https://doi.org/10.21957/r7w6008w6",
         "version": "green"
       },
+      "failed_urls": [
+        "https://doi.org/10.21957/r7w6008w6"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/temperton-1983.pdf",
       "identifiers": {
@@ -21325,6 +22025,9 @@
         "url": "https://doi.org/10.21957/hjklb84e",
         "version": "green"
       },
+      "failed_urls": [
+        "https://doi.org/10.21957/hjklb84e"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/tremolet-2006.pdf",
       "identifiers": {
@@ -21465,10 +22168,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3725,
+      "bytes": 11606,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "cldr.unicode.org",
+        "url": "https://cldr.unicode.org/"
+      },
+      "file": "html/unicode-cldr.html",
       "identifiers": {
         "url": "https://cldr.unicode.org/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "e3fc51e30c0f0d5a7fd4b131976c4932af32e32b53893bbd6dd242fe7f0514b4",
       "title": "Unicode Common Locale Data Repository (CLDR)",
       "year": null
     },
@@ -21480,10 +22193,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3733,
+      "bytes": 183054,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.unicode.org",
+        "url": "https://www.unicode.org/reports/tr35/tr35-numbers.html"
+      },
+      "file": "html/unicode-tr35.html",
       "identifiers": {
         "url": "https://www.unicode.org/reports/tr35/tr35-numbers.html"
       },
       "kind": "standard",
+      "retrieved_at": "2026-12-20",
+      "sha256": "0d93268e4b381258bc90cbdd14cf2e4f8c3db95d40c5b3c9673de26c6aa0c05b",
       "title": "Unicode Technical Standard #35: Unicode Locale Data Markup Language (LDML)",
       "year": null
     },
@@ -21604,6 +22327,9 @@
         "url": "https://ecommons.cornell.edu/bitstreams/e2b616ef-dc12-4fce-8108-edceb65db833/download",
         "version": "green"
       },
+      "failed_urls": [
+        "https://ecommons.cornell.edu/bitstreams/e2b616ef-dc12-4fce-8108-edceb65db833/download"
+      ],
       "fetch_error": "HTTP Error 405: Not Allowed",
       "file": "pdf/van-loan-1978.pdf",
       "identifiers": {
@@ -21630,6 +22356,9 @@
         "url": "https://pubsonline.informs.org/doi/pdf/10.1287/opre.11.5.839",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://pubsonline.informs.org/doi/pdf/10.1287/opre.11.5.839"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/van-slyke-1963.pdf",
       "identifiers": {
@@ -21829,6 +22558,9 @@
         "url": "https://doi.org/10.18637/jss.v036.i03",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://doi.org/10.18637/jss.v036.i03"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/viechtbauer-2010.pdf",
       "identifiers": {
@@ -21948,6 +22680,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/3147.3165",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/3147.3165"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/vitter-1985.pdf",
       "identifiers": {
@@ -22052,10 +22787,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3765,
+      "bytes": 697033,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.w3.org",
+        "url": "https://www.w3.org/TR/mediaqueries-5/"
+      },
+      "file": "html/w3c-mediaqueries-5.html",
       "identifiers": {
         "url": "https://www.w3.org/TR/mediaqueries-5/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "9e761f96f6a9935591264b470bdf5e4c1b5b15874c376b9de70e670171671c95",
       "title": "Media Queries Level 5",
       "year": null
     },
@@ -22067,10 +22812,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 8713,
+      "bytes": 34025,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.w3.org",
+        "url": "https://www.w3.org/TR/prov-overview/"
+      },
+      "file": "html/w3c-prov-2013.html",
       "identifiers": {
         "url": "https://www.w3.org/TR/prov-overview/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "fc45beed479aef763da4dd6e11d1f92e0e7b91e9c19c30a0ed9ba279de36b556",
       "title": "PROV-Overview: An Overview of the PROV Family of Documents",
       "year": 2013
     },
@@ -22082,10 +22837,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3757,
+      "bytes": 75616,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.w3.org",
+        "url": "https://www.w3.org/TR/2018/CR-SVG2-20181004/"
+      },
+      "file": "html/w3c-svg2-2018.html",
       "identifiers": {
         "url": "https://www.w3.org/TR/2018/CR-SVG2-20181004/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "462109d31d230c4345071b99a70ac06253453551f92409f2eddc64d49f00bca9",
       "title": "Scalable Vector Graphics (SVG) 2",
       "year": 2018
     },
@@ -22097,10 +22862,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3748,
+      "bytes": 1410696,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.w3.org",
+        "url": "https://www.w3.org/TR/wai-aria-1.2/"
+      },
+      "file": "html/w3c-wai-aria-12-2023.html",
       "identifiers": {
         "url": "https://www.w3.org/TR/wai-aria-1.2/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "c0fea16fc747779569ab754d2d25bca3e2b7e8a673b8ef5362aeb9ebc73a4849",
       "title": "Accessible Rich Internet Applications (WAI-ARIA) 1.2",
       "year": 2023
     },
@@ -22112,10 +22887,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3511,
+      "bytes": 311199,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "www.w3.org",
+        "url": "https://www.w3.org/TR/2018/REC-WCAG21-20180605/"
+      },
+      "file": "html/w3c-wcag21-2018.html",
       "identifiers": {
         "url": "https://www.w3.org/TR/2018/REC-WCAG21-20180605/"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "a8793e95937866bacd03d9b421e4e889bc7811b84d0ddec6ed8c790f8e7f67dd",
       "title": "Web Content Accessibility Guidelines (WCAG) 2.1",
       "year": 2018
     },
@@ -22192,6 +22977,9 @@
         "url": "https://journals.ametsoc.org/downloadpdf/journals/atsc/60/9/1520-0469_2003_060_1140_acobae_2.0.co_2.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://journals.ametsoc.org/downloadpdf/journals/atsc/60/9/1520-0469_2003_060_1140_acobae_2.0.co_2.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wang-bishop-2003.pdf",
       "identifiers": {
@@ -22455,6 +23243,9 @@
         "url": "https://dl.acm.org/doi/pdf/10.1145/359146.359153",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://dl.acm.org/doi/pdf/10.1145/359146.359153"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/west-1979.pdf",
       "identifiers": {
@@ -22486,10 +23277,20 @@
         "status": "unchecked"
       },
       "bibliography_line": 3521,
+      "bytes": 155355,
+      "copy": {
+        "format": "html",
+        "found_by": "documentation_page",
+        "host": "html.spec.whatwg.org",
+        "url": "https://html.spec.whatwg.org/multipage/"
+      },
+      "file": "html/whatwg-html.html",
       "identifiers": {
         "url": "https://html.spec.whatwg.org/multipage/"
       },
       "kind": "standard",
+      "retrieved_at": "2026-12-20",
+      "sha256": "d3729ec00f06be765c976d0e53986a3b12649d94fb973fbb8ec63cc40fffe1d7",
       "title": "HTML Living Standard",
       "year": null
     },
@@ -22572,6 +23373,9 @@
         "url": "https://figshare.com/articles/dataset/Optimal_Forecast_Reconciliation_for_Hierarchical_and_Grouped_Time_Series_Through_Trace_Minimization/7261613",
         "version": "green"
       },
+      "failed_urls": [
+        "https://figshare.com/articles/dataset/Optimal_Forecast_Reconciliation_for_Hierarchical_and_Grouped_Time_Series_Through_Trace_Minimization/7261613"
+      ],
       "fetch_error": "response is not a PDF",
       "file": "pdf/wickramasuriya-athanasopoulos-hyndman-2019.pdf",
       "identifiers": {
@@ -22657,6 +23461,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-15/issue-3/A-Note-on-Skewness-and-Kurtosis/10.1214/aoms/1177731243.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-15/issue-3/A-Note-on-Skewness-and-Kurtosis/10.1214/aoms/1177731243.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wilkins-1944.pdf",
       "identifiers": {
@@ -22697,6 +23504,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-12/issue-1/Determination-of-Sample-Sizes-for-Setting-Tolerance-Limits/10.1214/aoms/1177731788.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-12/issue-1/Determination-of-Sample-Sizes-for-Setting-Tolerance-Limits/10.1214/aoms/1177731788.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wilks-1941.pdf",
       "identifiers": {
@@ -22723,6 +23533,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-13/issue-4/Statistical-Prediction-with-Special-Reference-to-the-Problem-of-Tolerance/10.1214/aoms/1177731537.pdf",
         "version": "hybrid"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-13/issue-4/Statistical-Prediction-with-Special-Reference-to-the-Problem-of-Tolerance/10.1214/aoms/1177731537.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wilks-1942.pdf",
       "identifiers": {
@@ -22961,6 +23774,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-11/issue-1/On-the-Convergence-Properties-of-the-EM-Algorithm/10.1214/aos/1176346060.pdf",
         "version": "bronze"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-statistics/volume-11/issue-1/On-the-Convergence-Properties-of-the-EM-Algorithm/10.1214/aos/1176346060.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wu-1983.pdf",
       "identifiers": {
@@ -22987,6 +23803,9 @@
         "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-41/issue-5/The-Sequential-Generation-of-D-Optimum-Experimental-Designs/10.1214/aoms/1177696809.pdf",
         "version": "gold"
       },
+      "failed_urls": [
+        "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-41/issue-5/The-Sequential-Generation-of-D-Optimum-Experimental-Designs/10.1214/aoms/1177696809.pdf"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/wynn-1970.pdf",
       "identifiers": {
@@ -23254,6 +24073,9 @@
         "url": "https://doi.org/10.1175/1520-0493(2004)132<1238:ioieao>2.0.co;2",
         "version": "hybrid"
       },
+      "failed_urls": [
+        "https://doi.org/10.1175/1520-0493(2004)132<1238:ioieao>2.0.co;2"
+      ],
       "fetch_error": "HTTP Error 403: Forbidden",
       "file": "pdf/zhang-snyder-sun-2004.pdf",
       "identifiers": {

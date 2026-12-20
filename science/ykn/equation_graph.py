@@ -11,7 +11,13 @@ The graph follows ``schemas/revalidation_graph.schema.json`` of YKN: an edge
   computes EQ-B uses EQ-A through a call to a definition that computes EQ-A
   (the ``computes`` and ``uses`` roles of ``relationships.json``);
 * ``computes``: ``equation:EQ-Y -> implementation:<symbol>`` for every
-  definition with a ``computes`` role.
+  definition with a ``computes`` role;
+* ``calls``: ``implementation:<callee> -> implementation:<caller>`` when the
+  caller reaches the callee in the static call graph, directly or through at
+  most ``HELPER_DEPTH`` definitions that compute no equation. The edge is
+  certain when every call on the shortest such chain was resolved from the
+  code itself (``CERTAIN_CALLS``); a change to the callee's equation then
+  reaches every implementation that runs it.
 
 The schema allows one edge per ordered pair and no explanation on an edge, so
 every reason for an edge is kept in a separate evidence document keyed by
@@ -30,6 +36,12 @@ from typing import Any
 EQUATION = re.compile(r"\bEQ-[A-Z0-9]+(?:-[A-Z0-9]+)*\b")
 FIELD = re.compile(r"^- ([A-Z][A-Za-z ]+):", re.MULTILINE)
 CERTAIN_USES = frozenset({"static_call", "static_return", "reviewed"})
+#: Call resolutions read from the code itself rather than inferred.
+CERTAIN_CALLS = frozenset(
+    {"direct", "receiver_type", "property_getter", "dataclass_post_init"}
+)
+#: Most definitions that compute no equation a ``calls`` chain may pass.
+HELPER_DEPTH = 3
 #: Relations from the strongest to the weakest; a pair keeps the strongest one.
 STRENGTH = ("uses_result", "registry_reference")
 
@@ -183,6 +195,8 @@ def equation_graph(
                     },
                 )
 
+    _call_edges(relationships.get("calls", []), set(computes), edge)
+
     pairs = sorted(relation)
     graph = {
         "schema_version": "1.0",
@@ -203,6 +217,50 @@ def equation_graph(
         "edges": {f"{a} -> {b}": reasons[(a, b)] for a, b in pairs},
     }
     return graph, evidence
+
+
+def _call_edges(calls: list[dict], implementations: set[str], edge: Any) -> None:
+    """Add a ``calls`` edge for each implementation another one runs.
+
+    A breadth-first search from each implementation follows outgoing calls
+    through definitions that compute no equation and stops at the first
+    implementation on each branch, so every edge names the nearest callee and
+    the chain of helpers between.
+    """
+    outgoing: dict[str, dict[str, tuple[bool, list[int]]]] = defaultdict(dict)
+    for call in calls:
+        caller, callee = call["caller"]["symbol"], call["callee"]["symbol"]
+        if caller == callee:
+            continue
+        sure = all(kind in CERTAIN_CALLS for kind in call["resolution"])
+        lines = sorted(
+            {line for found in call["resolution"].values() for line in found}
+        )
+        before = outgoing[caller].get(callee)
+        outgoing[caller][callee] = (sure or (before[0] if before else False), lines)
+    for start in sorted(implementations):
+        seen = {start}
+        frontier: list[tuple[str, list[str], bool, list[int]]] = [(start, [], True, [])]
+        for _ in range(HELPER_DEPTH + 1):
+            following = []
+            for symbol, via, sure, lines in frontier:
+                for callee, (hop_sure, hop_lines) in sorted(outgoing[symbol].items()):
+                    if callee in seen:
+                        continue
+                    seen.add(callee)
+                    chain_sure = sure and hop_sure
+                    sites = lines or hop_lines
+                    if callee in implementations:
+                        edge(
+                            f"implementation:{callee}",
+                            f"implementation:{start}",
+                            "calls",
+                            chain_sure,
+                            {"basis": "static_call_graph", "lines": sites, "via": via},
+                        )
+                    else:
+                        following.append((callee, [*via, callee], chain_sure, sites))
+            frontier = following
 
 
 def _short(symbol: str) -> str:

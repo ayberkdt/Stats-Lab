@@ -265,7 +265,8 @@ number is `||K||_1 ||K^-1||_1`.
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
 - Used by:
   - [EQ-SUR-GP-004](uq.surrogates.md#eq-sur-gp-004--gp-log-marginal-likelihood-and-gradient) GP log marginal likelihood and gradient (code `uq.surrogates.gaussian_process.gaussian_process_log_marginal_likelihood` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
-  - [EQ-SUR-UK-002](uq.surrogates.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient) Concentrated kriging likelihood and gradient (code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
+  - [EQ-SUR-UK-001](uq.surrogates.md#eq-sur-uk-001--universal-kriging-trend-and-process-variance) Universal kriging trend and process variance (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`)
+  - [EQ-SUR-UK-002](uq.surrogates.md#eq-sur-uk-002--concentrated-kriging-likelihood-and-gradient) Concentrated kriging likelihood and gradient (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`; code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
 - Registry: [EQ-SUR-GP-007](../equation-registry.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor)
 
 ### EQ-SUR-GP-008 — Matern-3/2 ARD kernel
@@ -1046,6 +1047,8 @@ process of correlation `R(x, x'; ell)`; for `N` runs, regression matrix
 - Code: `uq.surrogates.UniversalKriging`, `uq.surrogates.fit_universal_kriging`.
 - Source: [REF-SCHOBI-SUDRET-WIART-2015].
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
+- Builds on:
+  - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`)
 - Used by:
   - [EQ-SUR-MF-002](uq.surrogates.md#eq-sur-mf-002--generalized-least-squares-scale-factor) Generalized least-squares scale factor (register formula)
   - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (register Domain, formula; code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._fit`)
@@ -1072,7 +1075,7 @@ The concentrated log-likelihood is
   - [REF-SCHOBI-SUDRET-WIART-2015](../references.md#ref-schobi-sudret-wiart-2015): Roland Schöbi, Bruno Sudret, and Joe Wiart. "Polynomial-Chaos-Based Kriging." *International Journal for Uncertainty Quantification* 5(2), 171-193, 2015. Universal kriging whose trend is a sparse set of orthonormal polynomials selected by least-angle regression, in a sequential and an optimal variant, with the generalized least-squares trend, the profiled process variance, the concentrated likelihood, the bordered-matrix prediction variance, and the closed-form leave-one-out error. DOI: [10.1615/Int.J.UncertaintyQuantification.2015012467](https://doi.org/10.1615/Int.J.UncertaintyQuantification.2015012467). Preprint: [arXiv:1502.03939](https://arxiv.org/abs/1502.03939).
   - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
 - Builds on:
-  - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
+  - [EQ-SUR-GP-007](uq.surrogates.md#eq-sur-gp-007--precision-entries-from-the-inverse-cholesky-factor) Precision entries from the inverse Cholesky factor (code `uq.surrogates.pc_kriging._fit` via `uq.surrogates.pc_kriging.UniversalKriging.__post_init__`; code `uq.surrogates.pc_kriging._objective` via `uq.surrogates.gaussian_process._inverse_factor_columns`)
 - Used by:
   - [EQ-SUR-MF-002](uq.surrogates.md#eq-sur-mf-002--generalized-least-squares-scale-factor) Generalized least-squares scale factor (register formula)
   - [EQ-SUR-PCK-001](uq.surrogates.md#eq-sur-pck-001--sequential-and-optimal-pc-kriging) Sequential and optimal PC-Kriging (code `uq.surrogates.pc_kriging.pc_kriging_from_samples` via `uq.surrogates.pc_kriging._extents`)

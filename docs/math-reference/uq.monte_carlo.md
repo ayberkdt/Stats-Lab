@@ -600,7 +600,7 @@ estimate is `c = w' f` with `w = A^-1 1 / (1' A^-1 1)`, `sum_i w_i = 1`.
   - [EQ-MC-STEIN-003](uq.monte_carlo.md#eq-mc-stein-003--cross-fitted-split-sample-stein-estimator) Cross-fitted (split-sample) Stein estimator (register Meaning)
   - [EQ-MC-STEIN-004](uq.monte_carlo.md#eq-mc-stein-004--stein-reproducing-kernel-of-a-radial-base-kernel) Stein reproducing kernel of a radial base kernel (register Domain)
 - Used by:
-  - [EQ-MC-STEIN-007](uq.monte_carlo.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics) Kernel Stein discrepancy V- and U-statistics (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._fit_kernel`)
+  - [EQ-MC-STEIN-007](uq.monte_carlo.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics) Kernel Stein discrepancy V- and U-statistics (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein.ControlFunctionalWeightsResult.__post_init__`)
 - Registry: [EQ-MC-STEIN-005](../equation-registry.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights)
 
 ### EQ-MC-STEIN-006 — Length-scale selection by median heuristic and cross-validation
@@ -648,7 +648,7 @@ points.
   - [REF-LIU-LEE-JORDAN-2016](../references.md#ref-liu-lee-jordan-2016): Qiang Liu, Jason D. Lee, and Michael I. Jordan. "A Kernelized Stein Discrepancy for Goodness-of-fit Tests." In *Proceedings of the 33rd International Conference on Machine Learning*, Proceedings of Machine Learning Research 48, 276-284, 2016. Theorem and equation numbers follow the extended version, arXiv:1602.03253v2.
 - Builds on:
   - [EQ-MC-STEIN-004](uq.monte_carlo.md#eq-mc-stein-004--stein-reproducing-kernel-of-a-radial-base-kernel) Stein reproducing kernel of a radial base kernel (register Domain; code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._stein_gram`; code `uq.monte_carlo.stein.kernel_stein_discrepancy` via `uq.monte_carlo.stein._stein_gram`)
-  - [EQ-MC-STEIN-005](uq.monte_carlo.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights) Control-functional fit and kernel-quadrature weights (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._fit_kernel`)
+  - [EQ-MC-STEIN-005](uq.monte_carlo.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights) Control-functional fit and kernel-quadrature weights (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein.ControlFunctionalWeightsResult.__post_init__`)
 - Registry: [EQ-MC-STEIN-007](../equation-registry.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics)
 
 ## `uncertis.uq.monte_carlo.two_phase_importance`

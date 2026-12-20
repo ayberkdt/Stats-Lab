@@ -304,9 +304,31 @@ class _Collect(ast.NodeVisitor):
             keyword.arg in {"metaclass", None} for keyword in node.keywords
         )
         self.graph.bases[symbol] = (outer, bases) if not metaclass_override else None
+        if any(self._generates_init(item) for item in node.decorator_list):
+            self.graph.dataclasses.add(symbol)
         for statement in node.body:
             self.visit(statement)
         self.scope, self.receiver_class = outer, receiver
+
+    def _generates_init(self, decorator: ast.expr) -> bool:
+        """Return whether a decorator is a ``dataclass`` that writes ``__init__``."""
+        call = decorator if isinstance(decorator, ast.Call) else None
+        name = dotted_name(call.func if call else decorator)
+        if name is None:
+            return False
+        first, dot, rest = name.partition(".")
+        _, bound = self.scope.lookup(first)
+        if (
+            not isinstance(bound, str)
+            or f"{bound}{dot}{rest}" != "dataclasses.dataclass"
+        ):
+            return False
+        return not any(
+            keyword.arg == "init"
+            and isinstance(keyword.value, ast.Constant)
+            and keyword.value.value is False
+            for keyword in (call.keywords if call else ())
+        )
 
     def visit_FunctionDef(self, node: Definition) -> None:
         outer, receiver = self.scope, self.receiver_class
@@ -528,6 +550,7 @@ class CallGraph:
     def __init__(self) -> None:
         """Start an empty graph; ``collect`` adds one module at a time."""
         self.modules: set[str] = set()
+        self.dataclasses: set[str] = set()
         self.namespaces: dict[str, _Scope] = {}
         self.bases: dict[str, tuple[_Scope, tuple[str | None, ...]] | None] = {}
         self._mro_cache: dict[str, tuple[tuple[str, ...], bool]] = {}
@@ -773,6 +796,19 @@ class CallGraph:
             return binding.owner, name
         return None
 
+    def _dataclass_post_init(self, owner: str) -> str | None:
+        """Return the ``__post_init__`` a generated dataclass ``__init__`` calls.
+
+        The class has no ``__init__`` written in source, its whole method
+        resolution order is known, and it or an ancestor is a dataclass whose
+        decorator generates ``__init__``; that generated method ends by calling
+        ``self.__post_init__()``.
+        """
+        order, complete = self._mro(owner)
+        if not complete or not any(base in self.dataclasses for base in order):
+            return None
+        return self.canonical(f"{owner}.__post_init__")
+
     def edges(
         self, definitions: dict[str, list[dict]]
     ) -> tuple[dict[Location, dict[Location, set[int]]], dict[Location, int]]:
@@ -804,7 +840,12 @@ class CallGraph:
                 path, evidence = self.resolve_callee(scope, node.func)
                 constructor = path in self.namespaces and path not in self.modules
                 if constructor:
-                    path = self.canonical(f"{path}.__init__")
+                    initializer = self.canonical(f"{path}.__init__")
+                    if initializer is None and (
+                        post_init := self._dataclass_post_init(path)
+                    ):
+                        initializer, evidence = post_init, "dataclass_post_init"
+                    path = initializer
                 if path in executable:
                     callee = executable[path]
                     targets[callee].add(node.lineno)

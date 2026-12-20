@@ -127,6 +127,44 @@ def test_a_lexical_scope_use_alone_is_uncertain() -> None:
     assert (edge["relation"], edge["certain"]) == ("uses_result", False)
 
 
+def test_implementations_link_through_helpers_to_the_nearest_callee() -> None:
+    """A ``calls`` edge passes helpers but stops at the first implementation."""
+    relationships = _relationships()
+    relationships["equation_links"]["EQ-T-003"] = [
+        {
+            "symbol": "uncertis.m.top",
+            "line": 20,
+            "roles": [{"role": "computes", "basis": "registry_code"}],
+        }
+    ]
+
+    def call(caller: str, callee: str, kind: str = "direct") -> dict:
+        return {
+            "caller": {"symbol": f"uncertis.m.{caller}", "line": 1},
+            "callee": {"symbol": f"uncertis.m.{callee}", "line": 1},
+            "resolution": {kind: [7]},
+        }
+
+    relationships["calls"] = [
+        call("top", "helper"),
+        call("helper", "derived", "callback_argument"),
+        call("derived", "base"),
+    ]
+    graph, evidence = equation_graph(_merged(), relationships, {})
+    calls = {
+        (e["from"], e["to"]): e["certain"]
+        for e in graph["edges"]
+        if e["relation"] == "calls"
+    }
+    implementation = "implementation:uncertis.m."
+    assert calls == {
+        (f"{implementation}derived", f"{implementation}top"): False,
+        (f"{implementation}base", f"{implementation}derived"): True,
+    }
+    reasons = evidence["edges"][f"{implementation}derived -> {implementation}top"]
+    assert reasons[0]["via"] == ["uncertis.m.helper"]
+
+
 def test_dependency_summary_lists_register_fields_and_code_witness() -> None:
     """The tracked summary keeps the register fields and the calling code."""
     graph, evidence = equation_graph(

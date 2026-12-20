@@ -4397,7 +4397,7 @@ discrepancy rule uses the expected whitened noise norm `delta = sqrt(m)`.
   approximation.
 - Code: `inverse.linear.problem.equality_constrained_least_squares`.
 - Source: [REF-LAWSON-HANSON-1995], [REF-GOLUB-VANLOAN-2013, Section 6.2].
-  - [REF-LAWSON-HANSON-1995](../references.md#ref-lawson-hanson-1995): Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*. SIAM, Philadelphia, 1995 (republication of the Prentice-Hall edition of 1974). Cited for the active-set non-negative least-squares algorithm (NNLS) and least squares with linear equality constraints. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
+  - [REF-LAWSON-HANSON-1995](../references.md#ref-lawson-hanson-1995): Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*. SIAM, Philadelphia, 1995. A republication of the Prentice-Hall edition of 1974. Cited for the active-set non-negative least-squares algorithm (NNLS) and least squares with linear equality constraints. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Registry: [EQ-INV-LIN-003](../equation-registry.md#eq-inv-lin-003--equality-constrained-least-squares-by-the-nullspace-method)
 
@@ -4412,7 +4412,7 @@ optimality: `x >= 0`, `w_i <= 0` where `x_i = 0`, `w_i = 0` where `x_i > 0`.
   solution is not the constrained optimum.
 - Code: `inverse.linear.problem.nonnegative_least_squares`.
 - Source: [REF-LAWSON-HANSON-1995, Chapter 23].
-  - [REF-LAWSON-HANSON-1995](../references.md#ref-lawson-hanson-1995): Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*. SIAM, Philadelphia, 1995 (republication of the Prentice-Hall edition of 1974). Cited for the active-set non-negative least-squares algorithm (NNLS) and least squares with linear equality constraints. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
+  - [REF-LAWSON-HANSON-1995](../references.md#ref-lawson-hanson-1995): Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*. SIAM, Philadelphia, 1995. A republication of the Prentice-Hall edition of 1974. Cited for the active-set non-negative least-squares algorithm (NNLS) and least squares with linear equality constraints. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
 - Registry: [EQ-INV-LIN-004](../equation-registry.md#eq-inv-lin-004--non-negative-least-squares-lawson-hanson-and-its-kkt-conditions)
 
 ### EQ-INV-LIN-005 — Projected gradient for box-constrained regularized least squares
