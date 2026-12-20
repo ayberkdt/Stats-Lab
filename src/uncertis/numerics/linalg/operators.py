@@ -354,7 +354,8 @@ class OperatorBase:
             [EQ-LINALG-OP-001].
 
         """
-        return TransposedOperator(self)
+        transposed: TransposedOperator = TransposedOperator(self)
+        return transposed
 
     @_equation("EQ-LINALG-OP-001")
     def _forward(self, vector: Vector) -> Sequence[float]:
@@ -468,7 +469,8 @@ def require_operator(operator: object, *, name: str = "operator") -> LinearOpera
         _require_dimension(columns, f"{name} columns", allow_zero=True)
         return operator
     if isinstance(operator, (tuple, list)):
-        return DenseOperator(operator, name=name)
+        dense: LinearOperator = DenseOperator(operator, name=name)
+        return dense
     raise TypeError(f"{name} must be a LinearOperator or a dense matrix")
 
 

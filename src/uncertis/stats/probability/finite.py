@@ -136,7 +136,8 @@ class FiniteSampleSpace(Generic[OutcomeT]):
             probability equation.
 
         """
-        return FiniteEvent(self, members)
+        event: FiniteEvent[OutcomeT] = FiniteEvent(self, members)
+        return event
 
     @_source("REF-ROSS-2019", where="Chapter 2", relation="background")
     def singleton(self, outcome: OutcomeT) -> FiniteEvent[OutcomeT]:

@@ -351,7 +351,7 @@ class DependencyTracer(_TapeOperand):
         return id(self)
 
     @_equation("EQ-AD-SPARSITY-002")
-    def __lt__(self, other: float | DependencyTracer) -> bool:
+    def __lt__(self, other: float | DependencyTracer) -> bool:  # type: ignore[has-type]
         """Compare values; recorded as a comparison.
 
         References:
@@ -361,7 +361,7 @@ class DependencyTracer(_TapeOperand):
         return self._primal_value < self._compared(other)
 
     @_equation("EQ-AD-SPARSITY-002")
-    def __le__(self, other: float | DependencyTracer) -> bool:
+    def __le__(self, other: float | DependencyTracer) -> bool:  # type: ignore[has-type]
         """Compare values; recorded as a comparison.
 
         References:

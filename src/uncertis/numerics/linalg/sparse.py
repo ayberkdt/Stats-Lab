@@ -403,7 +403,8 @@ def _rebuild(
         [EQ-LINALG-SPARSE-001]. No equation is evaluated.
 
     """
-    return cls(shape, indptr, indices, data)
+    matrix: _CompressedMatrix = cls(shape, indptr, indices, data)
+    return matrix
 
 
 class _CompressedMatrix:

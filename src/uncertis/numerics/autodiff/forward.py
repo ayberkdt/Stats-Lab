@@ -167,7 +167,7 @@ def _new(value: float | Dual, tangent: tuple[float | Dual, ...], order: int) -> 
         [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
 
     """
-    result = object.__new__(Dual)
+    result: Dual = object.__new__(Dual)
     result.value = value
     result.tangent = tangent
     result.order = order
@@ -493,7 +493,7 @@ class Dual:
         review="locator_checked",
         relation="background",
     )
-    def __lt__(self, other: float | Dual) -> bool:
+    def __lt__(self, other: float | Dual) -> bool:  # type: ignore[has-type]
         """Compare innermost values.
 
         References:
@@ -508,7 +508,7 @@ class Dual:
         review="locator_checked",
         relation="background",
     )
-    def __le__(self, other: float | Dual) -> bool:
+    def __le__(self, other: float | Dual) -> bool:  # type: ignore[has-type]
         """Compare innermost values.
 
         References:
