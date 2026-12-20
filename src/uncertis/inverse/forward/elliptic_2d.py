@@ -1318,7 +1318,13 @@ class EllipticDiffusion2D:
 
 
 @_equation("EQ-INV-PDE2-001")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def synthetic_fine_grid_data(
     model: EllipticDiffusion2D,
     log_conductivity: Callable[[float, float], float],
@@ -1353,7 +1359,7 @@ def synthetic_fine_grid_data(
         LinearSolverError: If the data-generating solve fails.
 
     References:
-        [EQ-INV-PDE2-001], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-PDE2-001], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     sd = _positive("noise_sd", noise_sd)

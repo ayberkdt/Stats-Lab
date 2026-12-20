@@ -206,7 +206,13 @@ def _order(alpha: float, *, allow_infinity: bool) -> float:
 
 
 @_equation("EQ-DIV-RENYI-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where=None, relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Section 2.1, Eq. (24)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_source(
     "REF-VAN-ERVEN-HARREMOES-2014",
     where="arXiv:1206.2459, Eq. (9)",
@@ -241,7 +247,7 @@ def _log_power_sum(
 
     References:
         [REF-VAN-ERVEN-HARREMOES-2014, arXiv:1206.2459, Eq. (9)],
-        [REF-CICHOCKI-CRUCES-AMARI-2011].
+        [REF-CICHOCKI-CRUCES-AMARI-2011, Section 2.1, Eq. (24)].
 
     """
     terms: list[float] = []

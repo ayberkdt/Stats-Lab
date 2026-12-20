@@ -87,7 +87,13 @@ class SBCResult:
         """
         return min(self.p_values)
 
-    @_source("REF-TALTS-ETAL-2018", where=None, relation="background")
+    @_source(
+        "REF-TALTS-ETAL-2018",
+        where="arXiv:1804.06788, Section 4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def calibrated(self, level: float = 0.01) -> bool:
         """Return whether no parameter rejects uniformity at a Bonferroni level.
 
@@ -102,7 +108,8 @@ class SBCResult:
             ValueError: If ``level`` is not in ``(0, 1)``.
 
         References:
-            [REF-TALTS-ETAL-2018]. No equation is evaluated.
+            [REF-TALTS-ETAL-2018, arXiv:1804.06788, Section 4.1]. No equation is
+            evaluated.
 
         """
         checked = require_finite_real(level, name="level")
@@ -167,7 +174,13 @@ def rank_statistic(
     return below + math.floor(share * (ties + 1))
 
 
-@_source("REF-TALTS-ETAL-2018", where=None, relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="arXiv:1804.06788, Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _default_bins(draws: int, replicates: int) -> int:
     """Return ``min(20, L + 1, max(2, N // 5))`` histogram bins.
 
@@ -175,7 +188,7 @@ def _default_bins(draws: int, replicates: int) -> int:
     reasonable.
 
     References:
-        [REF-TALTS-ETAL-2018]. No equation is evaluated.
+        [REF-TALTS-ETAL-2018, arXiv:1804.06788, Section 4.1]. No equation is evaluated.
 
     """
     return max(2, min(20, draws + 1, replicates // 5))

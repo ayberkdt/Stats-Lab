@@ -907,7 +907,13 @@ class CredibilityAssessment:
         return not self.unassessed
 
     @_equation("EQ-VAL-CRED-001")
-    @_source("REF-BABULA-ETAL-2009", where=None, relation="background")
+    @_source(
+        "REF-BABULA-ETAL-2009",
+        where='Section IV, "Roll-up Processes"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+    )
     @_source("REF-NASA-STD-7009B-2024", where="Appendix E.2", relation="background")
     def category_minimum(self, *, allow_partial: bool = False) -> dict[str, float]:
         """Return the lowest assessed level in each category.
@@ -931,7 +937,8 @@ class CredibilityAssessment:
             [EQ-VAL-CRED-001].
 
         References:
-            [REF-NASA-STD-7009B-2024, Appendix E.2], [REF-BABULA-ETAL-2009].
+            [REF-NASA-STD-7009B-2024, Appendix E.2],
+            [REF-BABULA-ETAL-2009, Section IV, "Roll-up Processes"].
 
         """
         self._require_rollup()
@@ -950,7 +957,13 @@ class CredibilityAssessment:
 
     @_equation("EQ-VAL-CRED-001")
     @_equation("EQ-VAL-CRED-002")
-    @_source("REF-BABULA-ETAL-2009", where=None, relation="background")
+    @_source(
+        "REF-BABULA-ETAL-2009",
+        where='Section IV, "Roll-up Processes"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+    )
     @_source(
         "REF-OBERKAMPF-PILCH-TRUCANO-2007",
         where="Section 5.2",
@@ -977,8 +990,8 @@ class CredibilityAssessment:
             [EQ-VAL-CRED-001], [EQ-VAL-CRED-002].
 
         References:
-            [REF-BABULA-ETAL-2009], [REF-OBERKAMPF-PILCH-TRUCANO-2007,
-            Section 5.2].
+            [REF-BABULA-ETAL-2009, Section IV, "Roll-up Processes"],
+            [REF-OBERKAMPF-PILCH-TRUCANO-2007, Section 5.2].
 
         """
         self._require_rollup()

@@ -291,7 +291,13 @@ class MarkovPhasedMission:
         object.__setattr__(self, "_mappings", tuple(mappings))
 
     @_equation("EQ-SYS-MKPM-001")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-SMOTHERMAN-ZEMOUDEH-1989", where=None, relation="background")
     def solve(self, tolerance: float = 1e-12) -> MarkovPhasedMissionResult:
         """Return the mission success probability and per-phase reliabilities.
@@ -313,7 +319,8 @@ class MarkovPhasedMission:
             [EQ-SYS-MKPM-001].
 
         References:
-            [REF-SMOTHERMAN-ZEMOUDEH-1989], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-SMOTHERMAN-ZEMOUDEH-1989],
+            [REF-REIBMAN-TRIVEDI-1988, Section 3, Eq. (8)].
 
         """
         vector = list(cast(tuple[float, ...], self.initial))

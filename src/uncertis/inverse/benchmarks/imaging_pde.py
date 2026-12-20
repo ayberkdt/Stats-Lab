@@ -1255,7 +1255,13 @@ def _initial_profile(s: float) -> float:
         "initial-condition benchmark."
     ),
 )
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def heat_initial_condition_benchmark(
     cells: int = 24,
     *,
@@ -1294,7 +1300,8 @@ def heat_initial_condition_benchmark(
         ValueError: On out-of-range arguments.
 
     References:
-        [EQ-INV-BENCH2-007], [REF-HANSEN-2008], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-BENCH2-007], [REF-HANSEN-2008],
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     n = _positive_int(cells, "cells", 4)

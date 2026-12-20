@@ -2108,7 +2108,13 @@ class JointInput:
     @_equation("EQ-MOD-NATAF-001")
     @_equation("EQ-SAMP-INV-001")
     @_source("REF-DEVROYE-1986", where="Section II.2", relation="background")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where="Eq. (10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def from_unit(self, point: Sequence[float]) -> Vector:
         """Map a unit-hypercube design point to a physical input vector.
@@ -2134,7 +2140,7 @@ class JointInput:
             [EQ-MOD-NATAF-001], [EQ-SAMP-INV-001], [EQ-MOD-COP-ROSEN-001].
 
         References:
-            [REF-DEVROYE-1986, Section II.2], [REF-LIU-DERKIUREGHIAN-1986],
+            [REF-DEVROYE-1986, Section II.2], [REF-LIU-DERKIUREGHIAN-1986, Eq. (10)],
             [REF-ROSENBLATT-1952].
 
         """

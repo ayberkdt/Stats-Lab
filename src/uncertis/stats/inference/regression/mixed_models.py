@@ -1440,7 +1440,13 @@ def _check_terms(
 @_source("REF-BATES-ETAL-2015", where="Sections 2-3", relation="background")
 @_source("REF-HENDERSON-1975", where=None, relation="background")
 @_source("REF-KUZNETSOVA-ETAL-2017", where="Section 3", relation="background")
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def fit_linear_mixed_model(
     design: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -1495,7 +1501,7 @@ def fit_linear_mixed_model(
 
     References:
         [REF-BATES-ETAL-2015, Sections 2-3], [REF-KUZNETSOVA-ETAL-2017],
-        [REF-PATTERSON-THOMPSON-1971], [REF-HENDERSON-1975].
+        [REF-PATTERSON-THOMPSON-1971, Section 3, Eq. (8)], [REF-HENDERSON-1975].
 
     """
     if method not in ("REML", "ML"):

@@ -518,7 +518,13 @@ class ComponentPrediction:
     ),
 )
 @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
-@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_source(
+    "REF-ROY-OBERKAMPF-2011",
+    where="Section 4.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def predict_with_uncertainty_components(
     quantity: str,
     condition: Mapping[str, float],
@@ -570,7 +576,7 @@ def predict_with_uncertainty_components(
         [EQ-VV-UNUM-001], [EQ-STAT-QUANT-001].
 
     References:
-        [REF-ROY-OBERKAMPF-2011], [REF-OBERKAMPF-ROY-2025, Part IV],
+        [REF-ROY-OBERKAMPF-2011, Section 4.6], [REF-OBERKAMPF-ROY-2025, Part IV],
         [REF-JCGM-100-2008, Sections 4.3.7 and 6.2], [REF-HYNDMAN-FAN-1996].
 
     """

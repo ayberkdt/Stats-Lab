@@ -366,7 +366,13 @@ def _acv_continuous(
 
 
 @_equation("EQ-MC-MF-008")
-@_source("REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020", where=None, relation="background")
+@_source(
+    "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
+    where="arXiv:1811.04988, Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _acv_round(
     matrix: Matrix,
     weights: Vector,
@@ -382,7 +388,8 @@ def _acv_round(
     ``None`` when ``N < 1`` or the rounded design exceeds the budget.
 
     References:
-        [EQ-MC-MF-008], [REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020].
+        [EQ-MC-MF-008],
+        [REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020, arXiv:1811.04988, Section 3.3].
 
     """
     whole = math.floor(base * (1.0 + 1e-12))

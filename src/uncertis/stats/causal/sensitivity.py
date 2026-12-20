@@ -51,7 +51,13 @@ def _positive(value: object, *, name: str) -> float:
 
 
 @_equation("EQ-CAUSAL-EVALUE-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where='Section "The E-value for sensitivity analysis"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def _e_value_of(ratio: float) -> float:
     """Return ``RR + sqrt(RR (RR - 1))`` after inverting protective ratios.
 
@@ -65,7 +71,7 @@ def _e_value_of(ratio: float) -> float:
         [EQ-CAUSAL-EVALUE-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Section "The E-value for sensitivity analysis"].
 
     """
     rr = ratio if ratio >= 1.0 else 1.0 / ratio
@@ -96,7 +102,13 @@ class EValue:
 
 
 @_equation("EQ-CAUSAL-EVALUE-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def e_value(
     risk_ratio: float, *, lower: float | None = None, upper: float | None = None
 ) -> EValue:
@@ -124,7 +136,7 @@ def e_value(
         [EQ-CAUSAL-EVALUE-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 1].
 
     """
     rr = _positive(risk_ratio, name="risk_ratio")
@@ -186,7 +198,13 @@ def confounding_bias_factor(
 
 
 @_equation("EQ-CAUSAL-RRAPPROX-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> float:
     """Approximate a risk ratio from an odds ratio for E-value purposes.
 
@@ -208,7 +226,7 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
         [EQ-CAUSAL-RRAPPROX-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 2].
 
     """
     checked = _positive(odds_ratio, name="odds_ratio")
@@ -216,7 +234,13 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
 
 
 @_equation("EQ-CAUSAL-RRAPPROX-001")
-@_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_source(
+    "REF-VANDERWEELE-DING-2017",
+    where="Table 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
 def risk_ratio_from_standardized_difference(difference: float) -> float:
     """Approximate a risk ratio from a standardized mean difference ``d``.
 
@@ -237,7 +261,7 @@ def risk_ratio_from_standardized_difference(difference: float) -> float:
         [EQ-CAUSAL-RRAPPROX-001].
 
     References:
-        [REF-VANDERWEELE-DING-2017].
+        [REF-VANDERWEELE-DING-2017, Table 2].
 
     """
     return math.exp(0.91 * require_finite_real(difference, name="difference"))

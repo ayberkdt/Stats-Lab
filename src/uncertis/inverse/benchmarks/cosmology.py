@@ -940,7 +940,13 @@ def _project_truth(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-HOGG-1999", where=None, relation="background")
+@_source(
+    "REF-HOGG-1999",
+    where="arXiv:astro-ph/9905116, Eq. (25)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-LINDER-2003",
     where="arXiv:astro-ph/0208512, Eq. (7)",
@@ -1014,7 +1020,8 @@ def synthetic_expansion_history_benchmark(
             design.
 
     References:
-        [EQ-INV-COSMO-008], [EQ-INV-COSMO-007], [REF-HOGG-1999],
+        [EQ-INV-COSMO-008], [EQ-INV-COSMO-007],
+        [REF-HOGG-1999, arXiv:astro-ph/9905116, Eq. (25)],
         [REF-CHEVALLIER-POLARSKI-2001],
         [REF-LINDER-2003, arXiv:astro-ph/0208512, Eq. (7)], [REF-STUART-2010].
 

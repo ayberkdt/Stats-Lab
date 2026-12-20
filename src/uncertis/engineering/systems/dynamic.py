@@ -681,7 +681,13 @@ class DynamicFaultTree:
     @_equation("EQ-SYS-BDD-001")
     @_equation("EQ-SYS-DFT-001")
     @_source("REF-DUGAN-BAVUSO-BOYD-1992", where=None, relation="background")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def unreliability_curve(
         self,
         times: Iterable[float],
@@ -708,7 +714,8 @@ class DynamicFaultTree:
             [EQ-SYS-DFT-001], [EQ-SYS-BDD-001].
 
         References:
-            [REF-DUGAN-BAVUSO-BOYD-1992], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-DUGAN-BAVUSO-BOYD-1992],
+            [REF-REIBMAN-TRIVEDI-1988, Section 3, Eq. (8)].
 
         """
         checked = tuple(require_non_negative_finite_real(t, name="t") for t in times)

@@ -668,13 +668,14 @@ def _replicate_start(suff: _Suff, prior: EivVariancePrior) -> EivReplicateState:
 @_equation("EQ-MEAS-CAL-051")
 @_source(
     "REF-GELMAN-ETAL-2013",
-    where=None,
-    review="pending",
+    where="Section 11.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "Gaussian regression chapters do not establish this Gibbs model with "
-        "latent true values, paired replicate measurements and distinct unknown "
-        "error variances."
+        "Gaussian regression chapters do not establish this Gibbs model with latent "
+        "true values, paired replicate measurements and distinct unknown error "
+        "variances. Locator read in the archived open-access copy "
+        "(sites.stat.columbia.edu)."
     ),
 )
 def bayesian_eiv_line_replicates(
@@ -720,7 +721,7 @@ def bayesian_eiv_line_replicates(
         ValueError: If an input is invalid.
 
     References:
-        [EQ-MEAS-CAL-050], [EQ-MEAS-CAL-051], [REF-GELMAN-ETAL-2013].
+        [EQ-MEAS-CAL-050], [EQ-MEAS-CAL-051], [REF-GELMAN-ETAL-2013, Section 11.1].
 
     """
     _xr, _zr, suff = _prepare(x_readings, z_readings)

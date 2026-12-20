@@ -139,7 +139,13 @@ def _entropy(mean: float, std: float) -> float:
 @_equation("EQ-REL-AL-EFF-001")
 @_equation("EQ-REL-AL-H-001")
 @_source("REF-BICHON-ETAL-2008", where=None, relation="background")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 3.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def learning_value(name: str, mean: float, std: float) -> float:
     """Return a learning function at one candidate with ``G ~ N(mean, std^2)``.
@@ -168,7 +174,7 @@ def learning_value(name: str, mean: float, std: float) -> float:
         [EQ-REL-AKMCS-001], [EQ-REL-AL-EFF-001], [EQ-REL-AL-H-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.3], [REF-BICHON-ETAL-2008],
         [REF-LV-LU-WANG-2015].
 
     """

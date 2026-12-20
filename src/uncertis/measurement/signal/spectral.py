@@ -1020,7 +1020,13 @@ class AllanInterval:
 
 @_equation("EQ-MEAS-SIG-013")
 @_equation("EQ-MEAS-SIG-014")
-@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def allan_deviation_interval(
     y: Sequence[float],
     tau0: float,
@@ -1056,7 +1062,7 @@ def allan_deviation_interval(
         [EQ-MEAS-SIG-013], [EQ-MEAS-SIG-014].
 
     References:
-        [EQ-MEAS-SIG-013], [EQ-MEAS-SIG-014], [REF-RILEY-2008].
+        [EQ-MEAS-SIG-013], [EQ-MEAS-SIG-014], [REF-RILEY-2008, Section 5.2.4].
 
     """
     data = _floats(y, "y")

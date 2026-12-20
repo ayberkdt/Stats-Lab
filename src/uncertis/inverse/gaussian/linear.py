@@ -822,7 +822,13 @@ class LowRankGaussianPosterior:
 @_equation("EQ-INV-LG-007")
 @_equation("EQ-INV-LG-008")
 @_equation("EQ-INV-LG-009")
-@_source("REF-BUI-THANH-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-BUI-THANH-ETAL-2013",
+    where="arXiv:1308.1313, Section 5.2, Eq. (5.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.1",
@@ -879,7 +885,8 @@ def low_rank_posterior(
             method is unknown.
 
     References:
-        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009], [REF-BUI-THANH-ETAL-2013],
+        [EQ-INV-LG-007], [EQ-INV-LG-008], [EQ-INV-LG-009],
+        [REF-BUI-THANH-ETAL-2013, arXiv:1308.1313, Section 5.2, Eq. (5.3)],
         [REF-SPANTINI-ETAL-2015, arXiv:1407.3463, Section 2, Theorem 2.3],
         [REF-HALKO-MARTINSSON-TROPP-2011].
 

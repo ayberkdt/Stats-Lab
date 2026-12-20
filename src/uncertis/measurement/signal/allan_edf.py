@@ -165,7 +165,13 @@ def _linear_edf(b: float, c: float, record_over_tau: float) -> float:
 
 @_equation("EQ-MEAS-SIG-013")
 @_equation("EQ-MEAS-SIG-026")
-@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.4.2, Table 7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def total_variance_edf(
     alpha: int,
     *,
@@ -202,7 +208,7 @@ def total_variance_edf(
         [EQ-MEAS-SIG-026].
 
     References:
-        [EQ-MEAS-SIG-026], [EQ-MEAS-SIG-013], [REF-RILEY-2008].
+        [EQ-MEAS-SIG-026], [EQ-MEAS-SIG-013], [REF-RILEY-2008, Section 5.4.2, Table 7].
 
     """
     _check_alpha(alpha, (2, 1, 0, -1, -2))
@@ -252,7 +258,13 @@ def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
 @_equation("EQ-MEAS-SIG-013")
 @_equation("EQ-MEAS-SIG-026")
 @_equation("EQ-MEAS-SIG-027")
-@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def sp1065_edf(
     estimator: str,
     alpha: int,
@@ -292,7 +304,7 @@ def sp1065_edf(
 
     References:
         [EQ-MEAS-SIG-013], [EQ-MEAS-SIG-026], [EQ-MEAS-SIG-027],
-        [REF-RILEY-2008].
+        [REF-RILEY-2008, Section 5.4.1].
 
     """
     if estimator not in SP1065_EDF_ESTIMATORS:

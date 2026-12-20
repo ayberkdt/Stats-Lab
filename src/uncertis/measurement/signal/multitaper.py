@@ -708,7 +708,13 @@ class DeviationInterval:
 
 
 @_equation("EQ-MEAS-SIG-020")
-@_source("REF-RILEY-2008", where=None, relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-SATTERTHWAITE-1946",
     where=None,
@@ -761,7 +767,7 @@ def deviation_interval(
         [EQ-MEAS-SIG-020].
 
     References:
-        [EQ-MEAS-SIG-020], [REF-SATTERTHWAITE-1946], [REF-RILEY-2008].
+        [EQ-MEAS-SIG-020], [REF-SATTERTHWAITE-1946], [REF-RILEY-2008, Section 5.3.2].
 
     """
     est = stability_estimate(y, tau0, m, estimator)

@@ -739,7 +739,13 @@ def _centers(edges: Sequence[float]) -> tuple[float, ...]:
 
 @_equation("EQ-INV-APP-GRAV-002")
 @_source("REF-BLAKELY-1995", where=None, relation="background")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def gravity_inversion_benchmark(
     *,
     x_cells: int = 12,
@@ -797,7 +803,7 @@ def gravity_inversion_benchmark(
 
     References:
         [EQ-INV-APP-GRAV-002], [REF-BLAKELY-1995],
-        [REF-KAIPIO-SOMERSALO-2007].
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     if truth not in _TRUTHS:

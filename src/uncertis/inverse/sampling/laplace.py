@@ -2550,7 +2550,13 @@ def gpcn_chain(
         "Langevin block are separate."
     ),
 )
-@_source("REF-CUI-LAW-MARZOUK-2016", where=None, relation="background")
+@_source(
+    "REF-CUI-LAW-MARZOUK-2016",
+    where="arXiv:1411.3688, Section 3.3, Proposal 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def dili_chain(
     problem: NonlinearBayesProblem,
     laplace: LaplaceApproximation,
@@ -2613,7 +2619,8 @@ def dili_chain(
             likelihood or gradient.
 
     References:
-        [EQ-INV-LAPX-010], [REF-CUI-LAW-MARZOUK-2016],
+        [EQ-INV-LAPX-010],
+        [REF-CUI-LAW-MARZOUK-2016, arXiv:1411.3688, Section 3.3, Proposal 3.2],
         [REF-COTTER-ROBERTS-STUART-WHITE-2013].
 
     """

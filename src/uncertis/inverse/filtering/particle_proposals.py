@@ -248,7 +248,13 @@ def _validated_run(
 @_equation("EQ-FILT-PF-002")
 @_equation("EQ-FILT-PF-003")
 @_source("REF-DOUCET-JOHANSEN-2011", where="Section 4.2", relation="background")
-@_source("REF-PITT-SHEPHARD-1999", where=None, relation="background")
+@_source(
+    "REF-PITT-SHEPHARD-1999",
+    where="Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.nuff.ox.ac.uk).",
+)
 def auxiliary_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -298,7 +304,7 @@ def auxiliary_particle_filter(
         [EQ-FILT-APF-001], [EQ-FILT-PF-002], [EQ-FILT-PF-003].
 
     References:
-        [REF-PITT-SHEPHARD-1999], [REF-DOUCET-JOHANSEN-2011, Section 4.2].
+        [REF-PITT-SHEPHARD-1999, Section 3], [REF-DOUCET-JOHANSEN-2011, Section 4.2].
 
     """
     count, data, plan = _validated_run(particles, observations, controls)

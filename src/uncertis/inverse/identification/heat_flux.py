@@ -1089,7 +1089,13 @@ class SyntheticIHCPData:
 
 
 @_equation("EQ-INV-IHCP-001")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def synthetic_ihcp_data(
     slab: SlabProperties,
     sensors: Sequence[float],
@@ -1133,7 +1139,7 @@ def synthetic_ihcp_data(
         ValueError: If an argument is out of range.
 
     References:
-        [EQ-INV-IHCP-001], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-IHCP-001], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     n_q = _integer("flux_intervals", flux_intervals, 1)
@@ -1803,7 +1809,13 @@ class FluxPosterior:
 
 
 @_equation("EQ-INV-IHCP-010")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 2.1, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Appendix A.2, Eqs. (A.5)-(A.6); Section 4.2.1, Eq. (4.14)",
@@ -1857,7 +1869,7 @@ def bayesian_flux_posterior(
 
     References:
         [EQ-INV-IHCP-010], [REF-RASMUSSEN-WILLIAMS-2006],
-        [REF-KAIPIO-SOMERSALO-2007].
+        [REF-KAIPIO-SOMERSALO-2007, Section 2.1, Eq. (2)].
 
     """
     sigma = _positive("noise_std", noise_std)

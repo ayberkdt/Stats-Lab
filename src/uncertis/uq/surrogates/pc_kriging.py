@@ -1302,12 +1302,18 @@ class PCKriging:
         return self.kriging.loo_error
 
     @property
-    @_source("REF-SCHOBI-SUDRET-WIART-2015", where=None, relation="background")
+    @_source(
+        "REF-SCHOBI-SUDRET-WIART-2015",
+        where="arXiv:1502.03939, Eq. (23)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def length_scales(self) -> Vector:
         """Return the fitted length scales in standardized coordinates.
 
         References:
-            [REF-SCHOBI-SUDRET-WIART-2015].
+            [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (23)].
 
         """
         return self.kriging.length_scales

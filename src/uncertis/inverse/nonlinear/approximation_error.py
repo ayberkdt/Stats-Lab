@@ -295,7 +295,13 @@ def _resolve_shrinkage(
 @_equation("EQ-INV-AE-002")
 @_equation("EQ-INV-AE-004")
 @_equation("EQ-INV-AE-005")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source("REF-LEDOIT-WOLF-2004", where=None, relation="background")
 def estimate_approximation_error(
     fine: Callable[[Sequence[float]], Sequence[float]],
@@ -354,7 +360,7 @@ def estimate_approximation_error(
 
     References:
         [EQ-INV-AE-001], [EQ-INV-AE-002], [EQ-INV-AE-004], [EQ-INV-AE-005],
-        [REF-KAIPIO-SOMERSALO-2007], [REF-LEDOIT-WOLF-2004].
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (10)], [REF-LEDOIT-WOLF-2004].
 
     """
     if not callable(fine) or not callable(coarse):

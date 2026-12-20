@@ -492,7 +492,13 @@ def analyze_split_plot(
         "and the library's numerical treatment of the boundary are separate."
     ),
 )
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def split_plot_reml(
     plan: SplitPlotPlan, response: Sequence[float]
 ) -> LinearMixedModelResult:
@@ -518,7 +524,7 @@ def split_plot_reml(
         ValueError: On one replicate or a response of the wrong length.
 
     References:
-        [EQ-MEAS-DOE-006], [REF-PATTERSON-THOMPSON-1971],
+        [EQ-MEAS-DOE-006], [REF-PATTERSON-THOMPSON-1971, Section 3, Eq. (8)],
         [REF-JONES-NACHTSHEIM-2009].
 
     """

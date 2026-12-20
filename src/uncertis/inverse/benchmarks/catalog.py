@@ -257,7 +257,13 @@ def _smooth_truth(s: float) -> float:
 
 @_equation("EQ-INV-BENCH-001")
 @_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def deconvolution_benchmark(
     size: int = 64,
     *,
@@ -292,7 +298,7 @@ def deconvolution_benchmark(
 
     References:
         [EQ-INV-BENCH-001], [REF-GAZZOLA-HANSEN-NAGY-2019],
-        [REF-KAIPIO-SOMERSALO-2007].
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     n = _positive_int(size, "size", 8)

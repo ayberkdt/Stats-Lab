@@ -590,7 +590,13 @@ def _evaluate(
 
 @_equation("EQ-AERO-CI-001")
 @_source("REF-CROCCO-1951", where=None, relation="background")
-@_source("REF-MAGRI-JUNIPER-2013", where=None, relation="background")
+@_source(
+    "REF-MAGRI-JUNIPER-2013",
+    where="arXiv:1303.4267, Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-RAYLEIGH-1878", where=None, relation="background")
 def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
     """Evaluate the complex dispersion function ``F(omega)`` of the chamber.
@@ -615,7 +621,8 @@ def dispersion_function(omega: complex, config: ChamberConfig) -> complex:
         [EQ-AERO-CI-001].
 
     References:
-        [REF-RAYLEIGH-1878], [REF-CROCCO-1951], [REF-MAGRI-JUNIPER-2013].
+        [REF-RAYLEIGH-1878], [REF-CROCCO-1951],
+        [REF-MAGRI-JUNIPER-2013, arXiv:1303.4267, Section 5].
 
     """
     if not isinstance(config, ChamberConfig):

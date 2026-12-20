@@ -4554,7 +4554,13 @@ def _operator_matrix(
 
 @_equation("EQ-SUR-GPX-013")
 @_equation("EQ-SUR-GPX-014")
-@_source("REF-JIDLING-ETAL-2017", where=None, relation="background")
+@_source(
+    "REF-JIDLING-ETAL-2017",
+    where="arXiv:1703.00787, Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-RAISSI-ETAL-2017",
     where="arXiv:1701.02440, Eq. (3)",
@@ -4617,7 +4623,8 @@ def fit_operator_gp(
         [EQ-SUR-GPX-013], [EQ-SUR-GPX-014].
 
     References:
-        [REF-JIDLING-ETAL-2017], [REF-RAISSI-ETAL-2017, arXiv:1701.02440, Eq. (3)].
+        [REF-JIDLING-ETAL-2017, arXiv:1703.00787, Section 3, Eq. (8)],
+        [REF-RAISSI-ETAL-2017, arXiv:1701.02440, Eq. (3)].
 
     """
     if not isinstance(operator, LinearDifferentialOperator):

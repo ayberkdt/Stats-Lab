@@ -713,7 +713,13 @@ def _normal_pdf(x: float, mean: float, sd: float) -> float:
 @_equation("EQ-DIST-NORM-001")
 @_equation("EQ-OT-BARY-001")
 @_equation("EQ-OT-GAUSS-001")
-@_source("REF-ALVAREZ-ESTEBAN-ETAL-2016", where=None, relation="background")
+@_source(
+    "REF-ALVAREZ-ESTEBAN-ETAL-2016",
+    where="arXiv:1511.05355, Section 2, Theorem 2.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
 @_source("REF-VILLANI-2009", where=None, relation="background")
@@ -754,7 +760,8 @@ def plot_displacement_interpolation(
 
     References:
         [REF-VILLANI-2009], [REF-PEYRE-CUTURI-2019, Section 9.2],
-        [REF-ALVAREZ-ESTEBAN-ETAL-2016], [REF-MATPLOTLIB].
+        [REF-ALVAREZ-ESTEBAN-ETAL-2016, arXiv:1511.05355, Section 2, Theorem 2.4],
+        [REF-MATPLOTLIB].
 
     """
     (m0, s0), (m1, s1) = (float(first[0]), float(first[1])), (

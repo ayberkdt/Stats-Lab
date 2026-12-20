@@ -1175,7 +1175,13 @@ class GravitySphereBenchmark:
 
 
 @_equation("EQ-INV-APP-GRAV-010")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (6)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source("REF-KAULA-1966", where=None, relation="background")
 def gravity_sphere_benchmark(
     *,
@@ -1223,7 +1229,8 @@ def gravity_sphere_benchmark(
         ValueError: On an unknown truth or invalid sizes.
 
     References:
-        [EQ-INV-APP-GRAV-010], [REF-KAULA-1966], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-APP-GRAV-010], [REF-KAULA-1966],
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (6)].
 
     """
     if truth not in _TRUTHS:

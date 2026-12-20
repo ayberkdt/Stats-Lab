@@ -1428,12 +1428,13 @@ def _sample_conditional(law: ConditionalLaw, rng: random.Random) -> tuple[float,
 @_equation("EQ-MEAS-CAL-033")
 @_source(
     "REF-GELMAN-ETAL-2013",
-    where=None,
-    review="pending",
+    where="Section 11.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The Gaussian regression and Gibbs sampling discussions do not specify "
-        "the implemented structural errors-in-variables full conditionals."
+        "The Gaussian regression and Gibbs sampling discussions do not specify the "
+        "implemented structural errors-in-variables full conditionals. Locator read "
+        "in the archived open-access copy (sites.stat.columbia.edu)."
     ),
 )
 def bayesian_eiv_line(
@@ -1479,7 +1480,7 @@ def bayesian_eiv_line(
         ValueError: If an input is invalid.
 
     References:
-        [EQ-MEAS-CAL-032], [EQ-MEAS-CAL-033], [REF-GELMAN-ETAL-2013].
+        [EQ-MEAS-CAL-032], [EQ-MEAS-CAL-033], [REF-GELMAN-ETAL-2013, Section 11.1].
 
     """
     xs, zs, ux, uz = _eiv_data(x, z, u_x, u_z)

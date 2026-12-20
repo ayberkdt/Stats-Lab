@@ -249,7 +249,13 @@ class RecursiveCoKriging:
 
     @_equation("EQ-SUR-MF-001")
     @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (11)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def level_predictions(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[tuple[float, float], ...]:
@@ -290,7 +296,13 @@ class RecursiveCoKriging:
 
     @_equation("EQ-SUR-MF-001")
     @_source("REF-KENNEDY-OHAGAN-2000", where=None, relation="background")
-    @_source("REF-LE-GRATIET-GARNIER-2014", where=None, relation="background")
+    @_source(
+        "REF-LE-GRATIET-GARNIER-2014",
+        where='arXiv:1210.0686, Section "Recursive multi-fidelity model", Eq. (12)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def predict_with_variance(
         self,
         x: Sequence[float],
