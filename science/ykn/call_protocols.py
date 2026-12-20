@@ -65,6 +65,8 @@ BUILTIN_ITERABLES = frozenset(
 
 @dataclass(frozen=True)
 class ProtocolSite:
+    """A syntax node that Python may evaluate through a special method."""
+
     receiver: ast.expr
     methods: tuple[str, ...]
     line: int
@@ -73,6 +75,7 @@ class ProtocolSite:
 
 
 def binary_sites(node: ast.BinOp | ast.AugAssign) -> tuple[ProtocolSite, ...]:
+    """Return the operand methods and reflected candidates of an operator."""
     name = BINARY.get(type(node.op))
     if name is None:
         return ()
@@ -89,6 +92,7 @@ def binary_sites(node: ast.BinOp | ast.AugAssign) -> tuple[ProtocolSite, ...]:
 
 
 def comparison_sites(node: ast.Compare) -> list[ProtocolSite]:
+    """Return the rich comparison and membership methods of a comparison chain."""
     sites = []
     for left, operator, right in zip(
         (node.left, *node.comparators[:-1]), node.ops, node.comparators, strict=True

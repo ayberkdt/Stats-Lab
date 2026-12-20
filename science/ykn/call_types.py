@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 from collections import defaultdict
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Union
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     if __package__:
@@ -19,12 +19,14 @@ class _Items:
     item: Type
 
 
-Type = Union[str, tuple["Type", ...], _Items, None]
+Type = str | tuple["Type", ...] | _Items | None
 NONE = "builtins.NoneType"
 
 
 @dataclass(frozen=True)
 class Value:
+    """An expression with how it reached a binding (annotation, item, element)."""
+
     node: ast.expr
     annotation: bool = False
     element: int | None = None
@@ -48,7 +50,10 @@ def _compatible(candidates: list[Type]) -> Type:
 
 
 class ReceiverTypes:
+    """Infer the concrete class of call receivers from annotations and bindings."""
+
     def __init__(self, graph: CallGraph) -> None:
+        """Bind the inference to the graph whose namespaces it reads."""
         self.graph = graph
         self.fields: dict[tuple[str, str], list[tuple[_Scope, Value]]] = defaultdict(
             list
@@ -62,6 +67,7 @@ class ReceiverTypes:
         self._active: set[tuple[int, Value]] = set()
 
     def type_of(self, scope: _Scope, value: Value) -> Type:
+        """Return the inferred type of an expression, or ``None`` if unknown."""
         cache_key = id(scope), value
         if cache_key in self._active:
             return None
@@ -203,6 +209,19 @@ class ReceiverTypes:
         if isinstance(node, ast.Call):
             if (
                 isinstance(node.func, ast.Name)
+                and node.func.id == "zip"
+                and node.func.id not in scope.lookup(node.func.id)[0].bindings
+                and node.args
+                and not any(isinstance(argument, ast.Starred) for argument in node.args)
+            ):
+                return _Items(
+                    tuple(
+                        _item_type(self.type_of(scope, Value(argument)))
+                        for argument in node.args
+                    )
+                )
+            if (
+                isinstance(node.func, ast.Name)
                 and node.func.id in {"tuple", "list", "set"}
                 and node.func.id not in scope.lookup(node.func.id)[0].bindings
                 and len(node.args) == 1
@@ -230,22 +249,16 @@ class ReceiverTypes:
         return self._return_type(symbol) if symbol in self.returns else None
 
     def _field_type(self, receiver: str, name: str) -> Type:
-        visited = set()
-        while receiver and receiver not in visited:
-            field = receiver, name
+        for owner in (receiver, *self.graph.ancestors(receiver)):
+            field = owner, name
             if field in self.unknown_fields:
                 break
             if field in self.fields:
                 return _compatible(
                     [self.type_of(scope, value) for scope, value in self.fields[field]]
                 )
-            if f"{receiver}.{name}" in self.properties:
-                return self._return_type(f"{receiver}.{name}")
-            if name in self.graph.namespaces[receiver].bindings:
+            if f"{owner}.{name}" in self.properties:
+                return self._return_type(f"{owner}.{name}")
+            if name in self.graph.namespaces[owner].bindings:
                 break
-            visited.add(receiver)
-            base = self.graph.base_of(receiver)
-            if base not in self.graph.namespaces or base in self.graph.modules:
-                break
-            receiver = base
         return None
