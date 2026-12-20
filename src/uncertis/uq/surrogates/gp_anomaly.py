@@ -60,6 +60,7 @@ from fractions import Fraction
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector, as_vector, cholesky, solve_spd
@@ -1369,6 +1370,9 @@ class CusumResult:
 
 @_equation("EQ-SUR-GPANOM-003")
 @_source("REF-PAGE-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cusum", operation="uq.anomaly.sequential_change_detection"
+)
 def cusum(z: Sequence[float], *, k: float = 0.5, h: float | None = None) -> CusumResult:
     """Return the two-sided CUSUM of standardized residuals.
 
@@ -1472,6 +1476,9 @@ def calibrate_cusum_threshold(
 
 @_equation("EQ-SUR-GPANOM-005")
 @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_threshold", operation="uq.anomaly.alarm_threshold"
+)
 def gaussian_threshold(alpha: float) -> float:
     """Return the two-sided Gaussian threshold for ``|z|`` at rate ``alpha``.
 
@@ -1536,6 +1543,9 @@ def student_t_threshold(alpha: float, nu: float) -> float:
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformal_threshold", operation="uq.anomaly.alarm_threshold"
+)
 def conformal_threshold(scores: Sequence[float], alpha: float) -> float:
     """Return the split-conformal threshold of a nonconformity score.
 
@@ -1647,6 +1657,7 @@ class FaultedSeries:
         "families."
     ),
 )
+@_scientific_method("uncertis.inject_fault", operation="uq.anomaly.fault_injection")
 def inject_fault(
     values: Sequence[float],
     kind: str,

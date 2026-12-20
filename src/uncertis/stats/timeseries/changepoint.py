@@ -39,6 +39,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -60,6 +61,9 @@ _VARIANCE_FLOOR = 1e-11
     relation="background",
 )
 @_source("REF-PLOBERGER-KRAMER-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kolmogorov_sf", operation="stats.inference.kolmogorov_tail"
+)
 def kolmogorov_sf(value: float) -> float:
     """Return ``P(sup_t |B(t)| > b)`` for a Brownian bridge ``B``.
 
@@ -273,6 +277,9 @@ def _median(values: list[float]) -> float:
 
 @_equation("EQ-TS-CP-003")
 @_source("REF-HAMPEL-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robust_noise_variance", operation="stats.changepoint.noise_variance"
+)
 def robust_noise_variance(series: Iterable[float]) -> float:
     """Estimate the noise variance from first differences by the MAD.
 
@@ -321,6 +328,7 @@ def robust_noise_variance(series: Iterable[float]) -> float:
 )
 @_source("REF-KILLICK-ECKLEY-2014", where=None, relation="background")
 @_source("REF-ZHANG-SIEGMUND-2007", where=None, relation="background")
+@_scientific_method("uncertis.pelt", operation="stats.changepoint.segmentation")
 def pelt(
     series: Iterable[float],
     *,

@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.uq.bayesian.correlated import gauss_hermite_rule
 from uncertis.uq.bayesian.scale_priors import gauss_legendre_rule
@@ -403,6 +404,9 @@ class SparseGridOutput:
 
 
 @_equation("EQ-MEAS-GUM-085")
+@_scientific_method(
+    "uncertis.propagate_sparse_grid", operation="uq.propagation.output_moments"
+)
 def propagate_sparse_grid(
     model: Callable[..., float], inputs: Sequence[Posterior], level: int = 3
 ) -> SparseGridOutput:

@@ -119,6 +119,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -1346,6 +1347,9 @@ class ActiveSetClassification:
 
 
 @_equation("EQ-IMPL-KKT-005")
+@_scientific_method(
+    "uncertis.classify_active_set", operation="numerics.implicit.active_set_status"
+)
 def classify_active_set(
     values: Sequence[float],
     multipliers: Sequence[float],
@@ -2164,6 +2168,10 @@ class FiniteDifferenceStudy:
 
 
 @_equation("EQ-IMPL-KKT-006")
+@_scientific_method(
+    "uncertis.finite_difference_study",
+    operation="numerics.implicit.derivative_resolve_check",
+)
 def finite_difference_study(
     solve: Callable[[Vector], Sequence[float]],
     theta: Sequence[float],

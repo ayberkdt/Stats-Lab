@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector
@@ -304,6 +305,10 @@ def _positive_scale(scale: PointPredictor, x: Sequence[float]) -> float:
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.split_conformal_regression",
+    operation="stats.conformal.prediction_interval_regression",
+)
 def split_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],
@@ -479,6 +484,10 @@ class ConformalizedQuantileRegressor:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.conformalized_quantile_regression",
+    operation="stats.conformal.adaptive_interval_regression",
 )
 def conformalized_quantile_regression(
     lower_predictor: PredictorLike,

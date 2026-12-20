@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -117,6 +118,9 @@ class WeakLawPoint:
     ),
 )
 @_source("REF-WASSERMAN-2004", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.simulate_weak_law", operation="stats.limit.weak_law_simulation"
+)
 def simulate_weak_law(
     sampler: Sampler,
     mean: float,
@@ -213,6 +217,9 @@ class RunningMeanPaths:
     ),
 )
 @_source("REF-WASSERMAN-2004", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.simulate_running_means", operation="stats.limit.running_mean_simulation"
+)
 def simulate_running_means(
     sampler: Sampler,
     mean: float,
@@ -318,6 +325,9 @@ class CLTSimulation:
 )
 @_source("REF-DVORETZKY-KIEFER-WOLFOWITZ-1956", where=None, relation="background")
 @_source("REF-MASSART-1990", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_clt_distance", operation="stats.limit.clt_error_simulation"
+)
 def simulate_clt_distance(
     sampler: Sampler,
     mean: float,

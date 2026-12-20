@@ -35,6 +35,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.optimize.convex.proximal import project_box
@@ -226,6 +227,9 @@ def _vector(values: Sequence[float], name: str) -> list[float]:
 
 
 @_equation("EQ-OPT-SGD-002")
+@_scientific_method(
+    "uncertis.box_gradient_mapping", operation="numerics.optimize.stationarity_measure"
+)
 def box_gradient_mapping(
     x: Sequence[float],
     gradient: Sequence[float],
@@ -354,6 +358,9 @@ def _step_function(step_size: StepSize) -> Callable[[int], float]:
 
 @_equation("EQ-OPT-SGD-001")
 @_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sgd_minimize", operation="numerics.optimize.stochastic_minimize"
+)
 def sgd_minimize(
     objective: StochasticObjective,
     x0: Sequence[float],

@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.measurement.estimation.consistency import _dense
@@ -126,6 +127,10 @@ class _Block:
 
 
 @_equation("EQ-MEAS-FUS-031")
+@_scientific_method(
+    "uncertis.independent_blocks",
+    operation="measurement.estimation.independent_reading_blocks",
+)
 def independent_blocks(
     estimates: Sequence[float], standard_uncertainties: Sequence[float]
 ) -> tuple[list[list[float]], list[list[list[float]]]]:

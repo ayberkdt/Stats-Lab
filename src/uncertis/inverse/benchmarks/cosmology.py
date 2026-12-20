@@ -82,6 +82,7 @@ from types import MappingProxyType
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
@@ -1313,6 +1314,10 @@ class CorrelatedExpansionBenchmark:
 
 @_equation("EQ-INV-APP-COSMO-002")
 @_source("REF-HOGG-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.correlated_calibration_benchmark",
+    operation="inverse.benchmark.correlated_noise_problem",
+)
 def correlated_calibration_benchmark(
     calibration: CalibrationNoise,
     *,
@@ -1989,6 +1994,9 @@ class WhitenedSpectrum:
 
 
 @_equation("EQ-INV-APP-COSMO-006")
+@_scientific_method(
+    "uncertis.whitened_spectrum", operation="inverse.benchmark.identifiability_spectrum"
+)
 def whitened_spectrum(
     model: Any,
     x: Sequence[float],
@@ -2072,6 +2080,10 @@ class BaoDegeneracyReport:
 
 @_equation("EQ-INV-APP-COSMO-004")
 @_source("REF-EISENSTEIN-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bao_degeneracy_report",
+    operation="inverse.benchmark.identifiability_report",
+)
 def bao_degeneracy_report(
     *,
     sn_redshifts: Sequence[float] | None = None,
@@ -2213,6 +2225,10 @@ def bao_degeneracy_report(
         "independent observation noise. The cosmological experiment and its "
         "scaling are local."
     ),
+)
+@_scientific_method(
+    "uncertis.linear_gaussian_eig",
+    operation="inverse.benchmark.expected_information_gain",
 )
 def linear_gaussian_eig(
     columns: Sequence[Sequence[float]], noise: Any, prior_sd: Sequence[float]
@@ -2512,6 +2528,10 @@ class IntervalCalibration:
 
 
 @_equation("EQ-INV-APP-COSMO-009")
+@_scientific_method(
+    "uncertis.interval_calibration",
+    operation="inverse.benchmark.posterior_spread_check",
+)
 def interval_calibration(
     model: Any,
     x: Sequence[float],

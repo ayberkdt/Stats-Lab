@@ -25,6 +25,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     coerce_finite_sample,
@@ -165,6 +166,7 @@ def _cvar_sorted(
 @_equation("EQ-RISK-EL-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
+@_scientific_method("uncertis.expected_loss", operation="engineering.risk.mean_loss")
 def expected_loss(
     losses: Iterable[float], *, weights: Iterable[float] | None = None
 ) -> float:
@@ -324,6 +326,10 @@ def expected_shortfall(
 @_equation("EQ-RISK-EXC-001")
 @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.loss_measures.exceedance_probability",
+    operation="engineering.risk.loss_exceedance",
+)
 def exceedance_probability(
     losses: Iterable[float],
     level: float,
@@ -358,6 +364,9 @@ def exceedance_probability(
 @_equation("EQ-RISK-EXC-001")
 @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.loss_exceedance_curve", operation="engineering.risk.exceedance_curve"
+)
 def loss_exceedance_curve(
     losses: Iterable[float],
     levels: Iterable[float] | None = None,
@@ -399,6 +408,10 @@ def loss_exceedance_curve(
 
 @_equation("EQ-RISK-RP-001")
 @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.loss_measures.return_period",
+    operation="engineering.risk.mean_recurrence_interval",
+)
 def return_period(annual_rate: float) -> float:
     """Return the mean recurrence interval ``T = 1 / lambda`` in years.
 
@@ -426,6 +439,10 @@ def return_period(annual_rate: float) -> float:
 
 @_equation("EQ-RISK-RP-001")
 @_source("REF-BAKER-BRADLEY-STAFFORD-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_exceedance_probability",
+    operation="engineering.risk.exceedance_probability",
+)
 def poisson_exceedance_probability(annual_rate: float, years: float = 1.0) -> float:
     """Return ``P(at least one exceedance in t years) = 1 - exp(-lambda t)``.
 
@@ -532,6 +549,9 @@ class BootstrapInterval:
         "Gives the sample quantile rule used at both bootstrap tails. Sampling "
         "with replacement and the risk statistics have other support."
     ),
+)
+@_scientific_method(
+    "uncertis.bootstrap_risk_interval", operation="engineering.risk.bootstrap_interval"
 )
 def bootstrap_risk_interval(
     losses: Iterable[float],
@@ -658,6 +678,9 @@ def _require_scale(sigma: float) -> float:
 
 @_equation("EQ-RISK-NORMAL-001")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.normal_value_at_risk", operation="engineering.risk.value_at_risk"
+)
 def normal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``VaR_alpha`` of a ``Normal(mu, sigma^2)`` loss.
 
@@ -685,6 +708,10 @@ def normal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
 @_equation("EQ-RISK-NORMAL-001")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
 @_source("REF-ROCKAFELLAR-URYASEV-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_conditional_value_at_risk",
+    operation="engineering.risk.conditional_value_at_risk",
+)
 def normal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``CVaR_alpha`` of a ``Normal(mu, sigma^2)`` loss.
 
@@ -712,6 +739,9 @@ def normal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> f
 
 @_equation("EQ-RISK-LOGNORMAL-001")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.lognormal_value_at_risk", operation="engineering.risk.value_at_risk"
+)
 def lognormal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``VaR_alpha`` of a loss with ``ln L ~ Normal(mu, sigma^2)``.
 
@@ -739,6 +769,10 @@ def lognormal_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
 
 @_equation("EQ-RISK-LOGNORMAL-001")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.lognormal_conditional_value_at_risk",
+    operation="engineering.risk.conditional_value_at_risk",
+)
 def lognormal_conditional_value_at_risk(mu: float, sigma: float, alpha: float) -> float:
     """Return ``CVaR_alpha`` of a loss with ``ln L ~ Normal(mu, sigma^2)``.
 

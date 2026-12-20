@@ -87,6 +87,7 @@ from types import MappingProxyType
 from typing import TypeAlias
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import log_beta as _log_beta
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -324,6 +325,9 @@ class DemonstrationPlan:
         "there."
     ),
 )
+@_scientific_method(
+    "uncertis.demonstration_plan", operation="engineering.reliability.success_run_plan"
+)
 def demonstration_plan(
     reliability: float,
     confidence: float,
@@ -449,6 +453,10 @@ def smallest_plan_for_producer_risk(
         "reliability limit."
     ),
 )
+@_scientific_method(
+    "uncertis.reliability_lower_bound",
+    operation="engineering.reliability.lower_confidence_bound",
+)
 def reliability_lower_bound(tests: int, failures: int, confidence: float) -> float:
     """Return the exact one-sided Clopper-Pearson lower bound on reliability.
 
@@ -498,6 +506,10 @@ def reliability_lower_bound(tests: int, failures: int, confidence: float) -> flo
         "plan and operating characteristic are application-specific."
     ),
 )
+@_scientific_method(
+    "uncertis.operating_characteristic",
+    operation="engineering.reliability.plan_acceptance_curve",
+)
 def operating_characteristic(
     tests: int, allowed_failures: int, reliabilities: Iterable[float]
 ) -> tuple[float, ...]:
@@ -537,6 +549,7 @@ def operating_characteristic(
 @_equation("EQ-AERO-REL-004")
 @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method("uncertis.heritage_prior", operation="stats.inference.power_prior")
 def heritage_prior(
     successes: int,
     failures: int,
@@ -592,6 +605,10 @@ def heritage_prior(
     ),
 )
 @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.equivalent_prior_tests",
+    operation="engineering.reliability.prior_information_count",
+)
 def equivalent_prior_tests(prior: Beta) -> float:
     """Return the equivalent number of tests ``alpha + beta`` of a Beta prior.
 
@@ -632,6 +649,10 @@ def equivalent_prior_tests(prior: Beta) -> float:
     ),
 )
 @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bayesian_demonstration_confidence",
+    operation="engineering.reliability.demonstration_confidence",
+)
 def bayesian_demonstration_confidence(
     prior: Beta, tests: int, failures: int, required_reliability: float
 ) -> float:
@@ -765,6 +786,10 @@ def bayesian_demonstration_size(
     ),
 )
 @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.predictive_pass_probability",
+    operation="engineering.reliability.plan_pass_probability",
+)
 def predictive_pass_probability(
     prior: Beta, tests: int, allowed_failures: int
 ) -> float:
@@ -837,6 +862,10 @@ class TimeOnTestPlan:
 @_equation("EQ-AERO-REL-006")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 @_source("REF-KECECIOGLU-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exponential_test_time",
+    operation="engineering.reliability.demonstration_test_time",
+)
 def exponential_test_time(
     reliability: float,
     confidence: float,
@@ -884,6 +913,10 @@ def exponential_test_time(
 @_equation("EQ-AERO-REL-006")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 @_source("REF-KECECIOGLU-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.weibull_demonstration_units",
+    operation="engineering.reliability.demonstration_sample_size",
+)
 def weibull_demonstration_units(
     reliability: float,
     confidence: float,
@@ -970,6 +1003,10 @@ class GrowthAssessment:
 @_equation("EQ-AERO-REL-007")
 @_source("REF-CROW-1974", where=None, relation="background")
 @_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nhpp_mission_reliability",
+    operation="engineering.reliability.mission_reliability",
+)
 def nhpp_mission_reliability(
     fit: CrowAMSAAFit, mission_duration: float, *, start_time: float | None = None
 ) -> float:

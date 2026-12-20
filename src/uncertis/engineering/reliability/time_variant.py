@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
@@ -172,6 +173,10 @@ def rice_upcrossing_rate(
 @_equation("EQ-REL-TV-003")
 @_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
 @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.phi2_outcrossing_probability",
+    operation="engineering.reliability.outcrossing_probability",
+)
 def phi2_outcrossing_probability(
     beta_now: float, beta_next: float, correlation: float
 ) -> float:
@@ -213,6 +218,10 @@ def phi2_outcrossing_probability(
 @_equation("EQ-REL-TV-002")
 @_equation("EQ-REL-TV-003")
 @_source("REF-ANDRIEU-RENAUD-SUDRET-LEMAIRE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.phi2_outcrossing_rate",
+    operation="engineering.reliability.outcrossing_rate",
+)
 def phi2_outcrossing_rate(
     beta_now: float, beta_next: float, correlation: float, dt: float
 ) -> float:
@@ -941,6 +950,10 @@ def _require_process(process: object) -> GaussianProcessModel:
 @_equation("EQ-REL-TV-007")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.first_passage_monte_carlo",
+    operation="engineering.reliability.first_passage_sampling",
+)
 def first_passage_monte_carlo(
     process: GaussianProcessModel,
     threshold: float | Sequence[float],
@@ -1028,6 +1041,10 @@ def first_passage_monte_carlo(
 )
 @_source(
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.first_passage_subset_simulation",
+    operation="engineering.reliability.first_passage_sampling",
 )
 def first_passage_subset_simulation(
     process: GaussianProcessModel,

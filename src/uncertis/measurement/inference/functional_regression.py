@@ -61,6 +61,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.numerics.linalg import inverse_spd, symmetric_eigen
@@ -335,6 +336,10 @@ class FunctionalPCA:
 @_equation("EQ-MEAS-INT-091")
 @_equation("EQ-MEAS-INT-102")
 @_equation("EQ-MEAS-INT-103")
+@_scientific_method(
+    "uncertis.functional_pca",
+    operation="measurement.inference.functional_principal_components",
+)
 def functional_pca(
     curves: Sequence[Sequence[float]],
     *,
@@ -625,6 +630,10 @@ def _coefficient_constants(
 
 @_equation("EQ-MEAS-INT-092")
 @_equation("EQ-MEAS-INT-093")
+@_scientific_method(
+    "uncertis.concurrent_functional_band",
+    operation="measurement.inference.simultaneous_band",
+)
 def concurrent_functional_band(
     curves: Sequence[Sequence[float]],
     design: Sequence[Sequence[float]],

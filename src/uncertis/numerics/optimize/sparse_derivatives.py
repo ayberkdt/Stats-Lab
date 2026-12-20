@@ -71,6 +71,7 @@ from numbers import Real
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.reverse import reverse_value_and_gradient
 from uncertis.numerics.autodiff.sparse import (
@@ -674,6 +675,9 @@ class SparseLeastSquaresResult:
         "Gives sparse Jacobian compression via compatible column groups and the "
         "nonlinear least-squares subproblem."
     ),
+)
+@_scientific_method(
+    "uncertis.sparse_least_squares", operation="numerics.optimize.least_squares_solve"
 )
 def sparse_least_squares(
     residual: Callable[[tuple[Any, ...]], Sequence[Any]],

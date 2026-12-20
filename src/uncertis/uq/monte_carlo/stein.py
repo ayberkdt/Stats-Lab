@@ -36,6 +36,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -808,6 +809,10 @@ def _variance_ratio(raw: float, adjusted: float) -> float:
     relation="background",
 )
 @_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.2", relation="background")
+@_scientific_method(
+    "uncertis.stein_polynomial_controls",
+    operation="uq.monte_carlo.zero_variance_controls",
+)
 def stein_polynomial_controls(
     point: Sequence[float], score: Sequence[float], *, degree: int = 2
 ) -> Vector:
@@ -1767,6 +1772,10 @@ def estimate_control_functional(
 @_equation("EQ-MC-STEIN-007")
 @_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
 @_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_scientific_method(
+    "uncertis.estimate_control_functional_weights",
+    operation="uq.monte_carlo.kernel_quadrature_weights",
+)
 def estimate_control_functional_weights(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -1870,6 +1879,9 @@ def estimate_control_functional_weights(
     "REF-LIU-LEE-JORDAN-2016",
     where="Theorem 3.6 and Section 4, Eq. (14)",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.kernel_stein_discrepancy", operation="uq.monte_carlo.sample_discrepancy"
 )
 def kernel_stein_discrepancy(
     samples: Iterable[object],

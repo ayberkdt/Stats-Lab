@@ -72,6 +72,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _positive_int
 from uncertis.core._dense import dot as _dot
@@ -189,6 +190,10 @@ class PosteriorCovarianceAction:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.posterior_covariance_action",
+    operation="inverse.gaussian.posterior_covariance_apply",
 )
 def posterior_covariance_action(
     hessian: GaussNewtonOperator,

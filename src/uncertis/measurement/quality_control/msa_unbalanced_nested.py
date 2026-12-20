@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
@@ -641,6 +642,10 @@ def _solve_free(
 @_equation("EQ-MEAS-MSA-041")
 @_equation("EQ-MEAS-MSA-042")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_nested_reml",
+    operation="measurement.quality_control.nested_variance_components",
+)
 def fit_nested_reml(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     *,

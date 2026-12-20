@@ -85,6 +85,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import (
@@ -990,6 +991,10 @@ def _apply_cost(
 @_equation("EQ-LINALG-AMG-001")
 @_equation("EQ-LINALG-AMG-002")
 @_equation("EQ-LINALG-AMG-003")
+@_scientific_method(
+    "uncertis.smoothed_aggregation_amg",
+    operation="numerics.linalg.multilevel_preconditioner",
+)
 def smoothed_aggregation_amg(
     matrix: CSRMatrix | CSCMatrix,
     *,

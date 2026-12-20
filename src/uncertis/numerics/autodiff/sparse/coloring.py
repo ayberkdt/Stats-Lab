@@ -35,6 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.sparse.pattern import Graph, SparsityPattern
 
@@ -158,6 +159,9 @@ def _check_graph(graph: Graph) -> None:
         "alternatives. Deterministic tie and natural order handling are local."
     ),
 )
+@_scientific_method(
+    "uncertis.static_order", operation="numerics.autodiff.vertex_ordering"
+)
 def static_order(graph: Graph, order: str) -> tuple[int, ...]:
     """Return the vertices in one of the three static orders.
 
@@ -233,6 +237,9 @@ def _smallest_free(forbidden: set[int]) -> int:
         "Gives proper distance-one coloring and assignment of the first color "
         "not used by already colored neighbors."
     ),
+)
+@_scientific_method(
+    "uncertis.greedy_coloring", operation="numerics.autodiff.sparse_coloring"
 )
 def greedy_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph greedily so that adjacent vertices differ.
@@ -320,6 +327,9 @@ def _dynamic(graph: Graph, colors: list[int], *, saturation: bool) -> None:
         "Gives structural column orthogonality and the equivalence to proper "
         "coloring of the column intersection graph."
     ),
+)
+@_scientific_method(
+    "uncertis.column_coloring", operation="numerics.autodiff.sparse_coloring"
 )
 def column_coloring(
     pattern: SparsityPattern, *, order: str = "largest_first"
@@ -417,6 +427,9 @@ def row_coloring(pattern: SparsityPattern, *, order: str = "largest_first") -> C
         "its own ordering and conflict checks."
     ),
 )
+@_scientific_method(
+    "uncertis.star_coloring", operation="numerics.autodiff.sparse_coloring"
+)
 def star_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph so that every path on four vertices has three colors.
 
@@ -487,6 +500,9 @@ def star_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
         "greedy construction. The implementation checks them with its own data "
         "structures."
     ),
+)
+@_scientific_method(
+    "uncertis.acyclic_coloring", operation="numerics.autodiff.sparse_coloring"
 )
 def acyclic_coloring(graph: Graph, *, order: str = "largest_first") -> Coloring:
     """Color a graph so that every cycle has at least three colors.

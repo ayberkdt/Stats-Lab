@@ -32,6 +32,7 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._scalar import fsum_mean as _mean
@@ -258,6 +259,10 @@ class CrossedGaugeStudy:
 @_equation("EQ-MEAS-MSA-001")
 @_equation("EQ-MEAS-MSA-002")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossed_gauge_study",
+    operation="measurement.msa.gauge_variance_components",
+)
 def crossed_gauge_study(y: Sequence[Sequence[Sequence[float]]]) -> CrossedGaugeStudy:
     """Fit the balanced crossed random-effects gauge study by ANOVA.
 
@@ -397,6 +402,10 @@ class OneWayComponents:
         "Uses pooled within-group and between-group variance and their F ratio "
         "for a balanced layout."
     ),
+)
+@_scientific_method(
+    "uncertis.one_way_from_summaries",
+    operation="measurement.msa.one_way_anova_components",
 )
 def one_way_from_summaries(
     means: Sequence[float], standard_deviations: Sequence[float], per_group: int
@@ -558,6 +567,9 @@ class TwoWayComponents:
 
 @_equation("EQ-MEAS-MSA-004")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_way_components", operation="measurement.msa.two_way_anova_components"
+)
 def two_way_components(table: Sequence[Sequence[float]]) -> TwoWayComponents:
     """Fit a two-way layout without replication by ANOVA.
 
@@ -657,6 +669,9 @@ class NestedLevels:
 
 @_equation("EQ-MEAS-MSA-005")
 @_source("REF-NIST-SEMATECH-MPC", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_levels", operation="measurement.msa.nested_gauge_levels"
+)
 def nested_levels(readings: Sequence[NestedReading], repetitions: int) -> NestedLevels:
     """Pool the standard deviations of a balanced run / item / day study.
 
@@ -737,6 +752,7 @@ def nested_levels(readings: Sequence[NestedReading], repetitions: int) -> Nested
 
 @_equation("EQ-MEAS-MSA-005")
 @_source("REF-NIST-SEMATECH-MPC", where=None, relation="background")
+@_scientific_method("uncertis.gauge_biases", operation="measurement.msa.gauge_bias")
 def gauge_biases(
     readings: Sequence[NestedReading], gauge: Hashable
 ) -> dict[tuple[Hashable, Hashable], float]:

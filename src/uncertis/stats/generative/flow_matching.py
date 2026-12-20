@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
@@ -118,6 +119,9 @@ def _unit_time(value: object) -> float:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.conditional_flow_path", operation="stats.generative.flow_path_target"
 )
 def conditional_flow_path(
     x0: object, x1: object, t: float, *, sigma_min: float = 0.0
@@ -354,6 +358,9 @@ def _ode_settings(steps: object, method: object) -> tuple[int, str]:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.integrate_flow", operation="stats.generative.flow_transport"
+)
 def integrate_flow(
     velocity: VelocityField,
     x0: object,
@@ -479,6 +486,9 @@ def _finite_difference_divergence(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.flow_log_density", operation="stats.density.log_density_evaluation"
 )
 def flow_log_density(
     velocity: VelocityField,

@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.earth_time import (
@@ -311,6 +312,10 @@ def mean_obliquity_arcsec(centuries_tt: float) -> float:
         "truncation to thirty terms."
     ),
 )
+@_scientific_method(
+    "uncertis.nutation_in_longitude_arcsec",
+    operation="measurement.time.nutation_in_longitude",
+)
 def nutation_in_longitude_arcsec(
     centuries_tt: float,
     terms: tuple[tuple[tuple[int, int, int, int, int], float, float, float], ...] = (
@@ -356,6 +361,10 @@ def nutation_in_longitude_arcsec(
         "Gives the nine printed complementary sine terms, including the last "
         "term proportional to TT centuries."
     ),
+)
+@_scientific_method(
+    "uncertis.equation_of_equinoxes_complementary_arcsec",
+    operation="measurement.time.equation_of_equinoxes",
 )
 def equation_of_equinoxes_complementary_arcsec(
     arguments: LunisolarArguments, centuries_tt: float
@@ -448,6 +457,10 @@ def equation_of_equinoxes_arcsec(
         "seconds of sidereal time."
     ),
 )
+@_scientific_method(
+    "uncertis.equation_of_equinoxes_seconds",
+    operation="measurement.time.equation_of_equinoxes",
+)
 def equation_of_equinoxes_seconds(
     centuries_tt: float,
     *,
@@ -491,6 +504,10 @@ def equation_of_equinoxes_seconds(
         "Adds the equation of the equinoxes expressed in seconds to Greenwich "
         "mean sidereal time."
     ),
+)
+@_scientific_method(
+    "uncertis.greenwich_apparent_sidereal_time",
+    operation="measurement.time.sidereal_time",
 )
 def greenwich_apparent_sidereal_time(
     ut1: Ut1Epoch,
@@ -543,6 +560,9 @@ def greenwich_apparent_sidereal_time(
         "Gives the east-positive longitude correction for both local mean and "
         "apparent sidereal times."
     ),
+)
+@_scientific_method(
+    "uncertis.local_sidereal_time", operation="measurement.time.sidereal_time"
 )
 def local_sidereal_time(
     greenwich_seconds: float, longitude_degrees: float, *, wrap: bool = True
@@ -612,6 +632,10 @@ def _check_geodetic(longitude_degrees: float, latitude_degrees: float) -> None:
         "Gives the first-order longitude increment as the polar-motion "
         "combination times tangent of geodetic latitude."
     ),
+)
+@_scientific_method(
+    "uncertis.polar_motion_longitude_correction_arcsec",
+    operation="measurement.frames.polar_motion_correction",
 )
 def polar_motion_longitude_correction_arcsec(
     longitude_degrees: float,
@@ -707,6 +731,10 @@ def polar_motion_longitude_degrees(
         "arcsecond-to-degree conversion."
     ),
 )
+@_scientific_method(
+    "uncertis.polar_motion_latitude_degrees",
+    operation="measurement.frames.polar_motion_correction",
+)
 def polar_motion_latitude_degrees(
     longitude_degrees: float,
     latitude_degrees: float,
@@ -752,6 +780,9 @@ def polar_motion_latitude_degrees(
         "century from J2000.0."
     ),
 )
+@_scientific_method(
+    "uncertis.tio_locator_arcsec", operation="measurement.frames.tio_locator"
+)
 def tio_locator_arcsec(centuries_tt: float) -> float:
     """Return the TIO locator ``s' = -47 microarcseconds T`` in arcseconds.
 
@@ -783,6 +814,9 @@ def tio_locator_arcsec(centuries_tt: float) -> float:
         "Gives the rotation product, the expanded matrix and the first-order "
         "polar-motion approximation."
     ),
+)
+@_scientific_method(
+    "uncertis.wobble_matrix", operation="measurement.frames.polar_motion_matrix"
 )
 def wobble_matrix(
     xp_arcsec: float,

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
@@ -100,6 +101,10 @@ class LinearCalibrationResult:
     ),
 )
 @_source("REF-TARANTOLA-2005", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.diagnose_linear_identifiability",
+    operation="inverse.identification.identifiability_diagnosis",
+)
 def diagnose_linear_identifiability(
     predictors: Iterable[object], *, condition_warning: object = 1.0e8
 ) -> IdentifiabilityDiagnostic:

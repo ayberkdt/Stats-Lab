@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, solve_spd
@@ -393,6 +394,9 @@ class KaplanMeierEstimate:
 @_source("REF-GREENWOOD-1926", where=None, relation="background")
 @_source("REF-KAPLAN-MEIER-1958", where=None, relation="background")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.kaplan_meier", operation="stats.survival.survival_curve_estimation"
+)
 def kaplan_meier(
     data: SurvivalData, *, confidence: float = 0.95
 ) -> KaplanMeierEstimate:
@@ -535,6 +539,9 @@ class NelsonAalenEstimate:
 @_source("REF-AALEN-1978", where=None, relation="background")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
 @_source("REF-NELSON-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nelson_aalen", operation="stats.survival.cumulative_hazard_estimation"
+)
 def nelson_aalen(
     data: SurvivalData, *, confidence: float = 0.95
 ) -> NelsonAalenEstimate:
@@ -622,6 +629,9 @@ class LogRankResult:
 @_equation("EQ-SURV-LR-001")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 7", relation="background")
 @_source("REF-MANTEL-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.log_rank_test", operation="stats.inference.k_sample_survival_comparison"
+)
 def log_rank_test(*samples: SurvivalData) -> LogRankResult:
     """Test equality of ``k >= 2`` survival curves by the log-rank statistic.
 

@@ -48,6 +48,7 @@ from itertools import accumulate
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
@@ -424,6 +425,10 @@ class SimulatedCost:
 
 
 @_equation("EQ-MEAS-CONF-030")
+@_scientific_method(
+    "uncertis.simulate_discrete_policy",
+    operation="engineering.risk.policy_cost_simulation",
+)
 def simulate_discrete_policy(
     problem: DiscreteConformityProblem,
     plan: DiscreteStoppingPlan,
@@ -691,6 +696,10 @@ def _standard_t(dof: float) -> StudentT:
 
 
 @_equation("EQ-MEAS-CONF-031")
+@_scientific_method(
+    "uncertis.concentrated_prior",
+    operation="engineering.risk.variance_prior_construction",
+)
 def concentrated_prior(
     mean: float, prior_sd: float, noise_sd: float, shape: float
 ) -> NormalInverseGamma:
@@ -1156,6 +1165,9 @@ def _bvn_prefix(x: float, k: float, rho: float) -> float:
         "Posterior conformance and its complement; the skew-normal likelihood "
         "is a local specialization."
     ),
+)
+@_scientific_method(
+    "uncertis.specific_risks_skew_normal", operation="engineering.risk.specific_risks"
 )
 def specific_risks_skew_normal(
     reading: float,

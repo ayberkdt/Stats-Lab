@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -144,6 +145,9 @@ def _rank(
         "discusses using the largest thinning factor across projections. "
         "Family-wise tests are local."
     ),
+)
+@_scientific_method(
+    "uncertis.vector_sbc", operation="stats.calibration.simulation_based_calibration"
 )
 def vector_sbc(
     prior_draw: Callable[[random.Random], Sequence[float]],
@@ -503,6 +507,10 @@ class PowerScaledNormal:
         "separately obtains the prior-power variant by rescaling prior "
         "precision."
     ),
+)
+@_scientific_method(
+    "uncertis.power_scaled_normal_posterior",
+    operation="stats.sensitivity.power_scaled_posterior",
 )
 def power_scaled_normal_posterior(
     *,

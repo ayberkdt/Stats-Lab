@@ -89,6 +89,7 @@ from random import Random
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -889,6 +890,9 @@ def _optional_metric(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.hamiltonian_energy", operation="stats.inference.hmc_energy"
 )
 def hamiltonian_energy(
     log_density: LogDensity,

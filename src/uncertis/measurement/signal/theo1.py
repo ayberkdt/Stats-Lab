@@ -44,6 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -105,6 +106,9 @@ class Theo1Estimate:
 
 @_equation("EQ-MEAS-SIG-028")
 @_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
+@_scientific_method(
+    "uncertis.theo1_tau", operation="measurement.signal.theo1_averaging_time"
+)
 def theo1_tau(m: int, tau0: float) -> float:
     """Return the effective averaging time ``0.75 m tau0`` of a Theo1 value.
 
@@ -133,6 +137,9 @@ def theo1_tau(m: int, tau0: float) -> float:
 
 @_equation("EQ-MEAS-SIG-028")
 @_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
+@_scientific_method(
+    "uncertis.theo1_estimate", operation="measurement.signal.theo1_variance"
+)
 def theo1_estimate(x: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     """Return the Theo1 variance and deviation of a phase record.
 
@@ -246,6 +253,9 @@ def _check_alpha(alpha: int) -> int:
 
 @_equation("EQ-MEAS-SIG-032")
 @_source("REF-RILEY-2008", where="Section 5.13, Table 12", relation="background")
+@_scientific_method(
+    "uncertis.theo1_bias", operation="measurement.signal.theo1_bias_factor"
+)
 def theo1_bias(alpha: int, m: int) -> float:
     """Return the Theo1 bias factor ``AVAR / Theo1 = a + b / m^c``.
 
@@ -305,6 +315,9 @@ def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
 
 @_equation("EQ-MEAS-SIG-033")
 @_source("REF-RILEY-2008", where="Section 5.2.15, Table 3", relation="background")
+@_scientific_method(
+    "uncertis.theo1_edf", operation="measurement.signal.theo1_equivalent_dof"
+)
 def theo1_edf(alpha: int, n_phase: int, m: int) -> float:
     """Return the SP 1065 equivalent degrees of freedom of Theo1.
 

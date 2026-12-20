@@ -77,6 +77,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import Vector
@@ -1038,6 +1039,9 @@ def _default_forward() -> AristoffBangerthForward:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.aristoff_bangerth.log_prior", operation="inverse.benchmark.prior_density"
+)
 def log_prior(theta: Sequence[float]) -> float:
     """Return the non-normalized log prior of paper Eq. (2.6).
 
@@ -1073,6 +1077,10 @@ def log_prior(theta: Sequence[float]) -> float:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.aristoff_bangerth.log_likelihood",
+    operation="inverse.benchmark.data_likelihood",
 )
 def log_likelihood(
     theta: Sequence[float],
@@ -1120,6 +1128,10 @@ def log_likelihood(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.aristoff_bangerth.log_posterior",
+    operation="inverse.benchmark.posterior_density",
+)
 def log_posterior(
     theta: Sequence[float],
     *,
@@ -1154,6 +1166,9 @@ def log_posterior(
 @_equation("EQ-INV-ABBENCH-004")
 @_equation("EQ-INV-ABBENCH-005")
 @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
+@_scientific_method(
+    "uncertis.log_posterior_gradient", operation="inverse.benchmark.posterior_gradient"
+)
 def log_posterior_gradient(
     theta: Sequence[float],
     *,
@@ -1204,6 +1219,10 @@ def log_posterior_gradient(
 @_equation("EQ-INV-ABBENCH-003")
 @_source("REF-ARISTOFF-BANGERTH-2023", where=None, relation="background")
 @_source("REF-COTTER-ROBERTS-STUART-WHITE-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.theta_from_standard_normal",
+    operation="inverse.benchmark.parameter_transform",
+)
 def theta_from_standard_normal(u: Sequence[float]) -> Vector:
     """Map standard-normal coordinates to ``theta`` for pCN-type samplers.
 

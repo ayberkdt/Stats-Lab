@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -503,6 +504,9 @@ class TailDesignResult:
 
 @_equation("EQ-MEAS-DES-122")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_tail_event_design", operation="measurement.design.tail_event_design"
+)
 def best_tail_event_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

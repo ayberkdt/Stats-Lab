@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot_unchecked as _compensated_dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -135,6 +136,10 @@ def multi_indices(
 @_equation("EQ-SUR-PCE-002")
 @_source("REF-NIST-DLMF-ORTHOGONAL", where=None, relation="background")
 @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hermite_orthonormal",
+    operation="uq.surrogates.orthonormal_polynomial_basis",
+)
 def hermite_orthonormal(x: float, degree: int) -> Vector:
     """Return orthonormal probabilists' Hermite values ``psi_0..psi_p`` at ``x``.
 
@@ -167,6 +172,10 @@ def hermite_orthonormal(x: float, degree: int) -> Vector:
 @_equation("EQ-SUR-PCE-003")
 @_source("REF-NIST-DLMF-ORTHOGONAL", where=None, relation="background")
 @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.legendre_orthonormal",
+    operation="uq.surrogates.orthonormal_polynomial_basis",
+)
 def legendre_orthonormal(x: float, degree: int) -> Vector:
     """Return orthonormal Legendre values ``psi_0..psi_p`` at ``x in [-1, 1]``.
 
@@ -945,6 +954,10 @@ def fit_polynomial_chaos(
 
 @_equation("EQ-SUR-PCE-005")
 @_source("REF-BLATMAN-SUDRET-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normalized_information_matrix",
+    operation="uq.surrogates.design_information_matrix",
+)
 def normalized_information_matrix(expansion: PolynomialChaosExpansion) -> Matrix:
     """Return the normalized information matrix ``Psi' Psi / N`` of a fit.
 

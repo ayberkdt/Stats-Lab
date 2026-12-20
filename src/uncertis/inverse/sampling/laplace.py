@@ -66,6 +66,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._dense import dot as _dot
@@ -195,6 +196,9 @@ def _positive_real(value: object, name: str) -> float:
 
 
 @_equation("EQ-INV-LAPX-007")
+@_scientific_method(
+    "uncertis.sample_moments", operation="inverse.sampling.weighted_sample_moments"
+)
 def sample_moments(
     samples: Sequence[Sequence[float]], weights: Sequence[float] | None = None
 ) -> tuple[Vector, Vector]:
@@ -1407,6 +1411,10 @@ class LaplaceApproximation:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-VILLA-PETRA-GHATTAS-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.laplace.laplace_approximation",
+    operation="inverse.sampling.gaussian_posterior_approximation",
+)
 def laplace_approximation(
     problem: NonlinearBayesProblem,
     *,
@@ -1583,6 +1591,10 @@ class RTOResult:
 @_equation("EQ-INV-LAPX-006")
 @_equation("EQ-INV-LAPX-007")
 @_source("REF-BARDSLEY-SOLONEN-HAARIO-LAINE-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomize_then_optimize",
+    operation="inverse.sampling.perturbed_optimization_proposals",
+)
 def randomize_then_optimize(
     problem: NonlinearBayesProblem,
     *,
@@ -1843,6 +1855,10 @@ class RMLResult:
 @_equation("EQ-INV-LAPX-008")
 @_source("REF-BARDSLEY-SOLONEN-HAARIO-LAINE-2014", where=None, relation="background")
 @_source("REF-KITANIDIS-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.randomized_maximum_likelihood",
+    operation="inverse.sampling.optimization_based_posterior_draws",
+)
 def randomized_maximum_likelihood(
     problem: NonlinearBayesProblem,
     *,

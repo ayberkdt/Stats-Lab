@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import (
@@ -419,6 +420,10 @@ def _validated_inputs(
 
 @_equation("EQ-MEAS-CAL-064")
 @_equation("EQ-MEAS-CAL-066")
+@_scientific_method(
+    "uncertis.functional_calibration_posterior",
+    operation="measurement.calibration.functional_posterior",
+)
 def functional_calibration_posterior(
     x: Sequence[float],
     z: Sequence[float],

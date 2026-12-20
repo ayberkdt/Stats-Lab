@@ -44,6 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -238,6 +239,9 @@ class BettingSequence:
     review="equation_read",
     relation="background",
     note="The source gives the predictable plug-in Hoeffding tuning schedule.",
+)
+@_scientific_method(
+    "uncertis.hoeffding_bets", operation="stats.inference.predictable_bet_schedule"
 )
 def hoeffding_bets(n: int, alpha: float = 0.05) -> tuple[float, ...]:
     """Return the predictable Hoeffding plug-in ``lambda_t``, ``t = 1..n``.
@@ -723,6 +727,10 @@ def _log_mix(a: float, b: float) -> float:
         "and their combination."
     ),
 )
+@_scientific_method(
+    "uncertis.hedged_capital_log_process",
+    operation="stats.inference.bounded_mean_betting_process",
+)
 def hedged_capital_log_process(
     observations: Sequence[float],
     m: float,
@@ -792,6 +800,10 @@ def hedged_capital_log_process(
     review="equation_read",
     relation="background",
     note="Inverts the hedged capital process at the reciprocal alpha threshold.",
+)
+@_scientific_method(
+    "uncertis.hedged_capital_confidence_sequence",
+    operation="stats.inference.bounded_mean_confidence_sequence",
 )
 def hedged_capital_confidence_sequence(
     observations: Sequence[float],
@@ -1049,6 +1061,10 @@ def gaussian_t_log_e_process(
     where="Equations (36) and (37); Theorem 4.9",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.gaussian_t_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def gaussian_t_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -1144,6 +1160,10 @@ def gaussian_t_confidence_sequence(
     where="Section 4.5, page 15",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.gaussian_t_tuning_scale",
+    operation="stats.inference.confidence_sequence_tuning",
+)
 def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
     """Return the scale ``c`` of equation (38) for a planned sample size ``n``.
 
@@ -1176,6 +1196,10 @@ def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
 
 @_equation("EQ-MEAS-PLAN-035")
 @_source("REF-WANG-RAMDAS-2024-TTEST", where="Page 15", relation="background")
+@_scientific_method(
+    "uncertis.gaussian_t_tuned_radius_factor",
+    operation="stats.inference.confidence_sequence_tuning",
+)
 def gaussian_t_tuned_radius_factor(n: int, alpha: float = 0.05) -> float:
     """Return the factor of equation (39): ``radius_n^2 = factor * spread``.
 

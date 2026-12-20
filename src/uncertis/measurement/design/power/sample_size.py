@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import Binomial, FisherF, StudentT
@@ -231,6 +232,10 @@ class PrecisionPlan:
 
 
 @_equation("EQ-MEAS-PLAN-002")
+@_scientific_method(
+    "uncertis.shared_bias_sample_size",
+    operation="measurement.design.precision_sample_size",
+)
 def shared_bias_sample_size(
     sigma: float, shared_u: float, target_u: float
 ) -> PrecisionPlan:
@@ -269,6 +274,10 @@ def shared_bias_sample_size(
 
 
 @_equation("EQ-MEAS-PLAN-003")
+@_scientific_method(
+    "uncertis.design_effect",
+    operation="measurement.design.clustering_variance_inflation",
+)
 def design_effect(cluster_size: int, intracluster_correlation: float) -> float:
     """Return the design effect ``1 + (m - 1) rho`` of equal equicorrelated clusters.
 
@@ -333,6 +342,9 @@ def effective_sample_size(
 
 @_equation("EQ-MEAS-PLAN-004")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tost_power", operation="measurement.design.equivalence_power"
+)
 def tost_power(
     margin: float, standard_error: float, true_difference: float, *, alpha: float = 0.05
 ) -> float:
@@ -433,6 +445,10 @@ def _panel_nodes(
 
 
 @_equation("EQ-MEAS-PLAN-005")
+@_scientific_method(
+    "uncertis.sequential_crossing_probability",
+    operation="measurement.design.sequential_rejection_probability",
+)
 def sequential_crossing_probability(
     boundaries: Sequence[float],
     information_fractions: Sequence[float],
@@ -644,6 +660,9 @@ class ShiftSampleSize:
     where="Section 7.2.2.2",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.shift_sample_size", operation="measurement.design.mean_shift_sample_size"
+)
 def shift_sample_size(
     shift_in_sd: float, *, alpha: float = 0.05, beta: float = 0.1, sided: str = "one"
 ) -> ShiftSampleSize:
@@ -697,6 +716,10 @@ def shift_sample_size(
 
 
 @_equation("EQ-MEAS-PLAN-006")
+@_scientific_method(
+    "uncertis.exact_binomial_power",
+    operation="measurement.design.exact_proportion_power",
+)
 def exact_binomial_power(
     n: int, p0: float, p1: float, *, alpha: float = 0.05, randomized: bool = False
 ) -> float:
@@ -825,6 +848,9 @@ def proportion_sample_size(
 
 @_equation("EQ-MEAS-PLAN-007")
 @_source("REF-OHAGAN-STEVENS-CAMPBELL-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_assurance", operation="measurement.design.test_assurance"
+)
 def normal_assurance(
     prior_mean: float, prior_sd: float, sigma: float, n: int, *, alpha: float = 0.05
 ) -> float:

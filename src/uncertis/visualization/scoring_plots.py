@@ -26,6 +26,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.descriptive import quantiles
@@ -486,6 +487,9 @@ def plot_coverage(
 @_equation("EQ-STAT-005")
 @_source("REF-HODGES-1958", where=None, relation="background")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ks_gap", operation="stats.inference.empirical_cdf_discrepancy"
+)
 def ks_gap(
     first: Sequence[float], second: Sequence[float]
 ) -> tuple[float, float, float, float]:

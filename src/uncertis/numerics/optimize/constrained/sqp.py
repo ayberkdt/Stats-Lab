@@ -127,6 +127,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -821,6 +822,9 @@ def _empty_result(
         "Gives the local quadratic subproblem and a line-search SQP method. The "
         "library chooses its own merit and safeguards."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_sqp", operation="numerics.optimize.nlp_minimization"
 )
 def minimize_sqp(  # noqa: C901 - one auditable loop
     problem: NonlinearProblem,

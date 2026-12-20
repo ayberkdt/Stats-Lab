@@ -64,6 +64,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -226,6 +227,9 @@ def _check_symmetric(matrix: _Rows, name: str) -> None:
 
 @_equation("EQ-LINALG-LTI-001")
 @_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.matrix_exponential", operation="numerics.linalg.exponential_evaluation"
+)
 def matrix_exponential(
     matrix: Sequence[Sequence[float | Fraction]], *, exact: bool = False
 ) -> MatrixResult:
@@ -318,6 +322,9 @@ def matrix_exponential(
     ),
 )
 @_source("REF-VAN-LOAN-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.discretize_linear_sde", operation="numerics.lti.sde_discretization"
+)
 def discretize_linear_sde(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],
@@ -456,6 +463,10 @@ def _solve_linear(system: _Rows, rhs: list[Number], exact: bool) -> list[Number]
         "algorithm was located in this edition."
     ),
 )
+@_scientific_method(
+    "uncertis.solve_continuous_lyapunov",
+    operation="numerics.lti.continuous_lyapunov_solve",
+)
 def solve_continuous_lyapunov(
     drift: Sequence[Sequence[float | Fraction]],
     diffusion: Sequence[Sequence[float | Fraction]],
@@ -536,6 +547,9 @@ def solve_continuous_lyapunov(
         "The cited edition's discrete-time treatment does not establish this "
         "continuous-time Lyapunov residual."
     ),
+)
+@_scientific_method(
+    "uncertis.lyapunov_residual", operation="numerics.lti.lyapunov_equation_residual"
 )
 def lyapunov_residual(
     drift: Sequence[Sequence[float | Fraction]],

@@ -33,6 +33,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _sym
 from uncertis.measurement.estimation._shared import vec as _vec
@@ -134,6 +135,9 @@ def _design(design: Sequence[Sequence[float]] | None, n: int) -> Matrix:
 
 @_equation("EQ-MEAS-FUS-009")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chi_square_quantile", operation="stats.distribution.quantile"
+)
 def chi_square_quantile(probability: float, degrees_of_freedom: float) -> float:
     """Return the chi-square quantile by bisection on the upper tail.
 
@@ -258,6 +262,10 @@ def _gls_core(z: Vector, a: Matrix, s: Matrix) -> tuple[Vector, Matrix, Matrix]:
 @_equation("EQ-MEAS-FUS-007")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 @_source("REF-BIRGE-1932", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gls_fusion",
+    operation="measurement.estimation.generalized_least_squares_fusion",
+)
 def gls_fusion(
     measurements: Sequence[float],
     covariance: object,
@@ -405,6 +413,10 @@ class InconsistencyScreen:
 
 @_equation("EQ-MEAS-FUS-008")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.screen_inconsistent",
+    operation="measurement.estimation.inconsistency_screening",
+)
 def screen_inconsistent(
     measurements: Sequence[float],
     covariance: object,
@@ -750,6 +762,10 @@ class ConsistencyTest:
 
 @_equation("EQ-MEAS-FUS-009")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normalized_statistics_test",
+    operation="measurement.estimation.chi_square_consistency_test",
+)
 def normalized_statistics_test(
     statistics: Sequence[float],
     dimension: int,
@@ -939,6 +955,10 @@ class NuisanceElimination:
         "Information-matrix interpretation and nuisance parameterization are "
         "separate."
     ),
+)
+@_scientific_method(
+    "uncertis.eliminate_nuisance",
+    operation="measurement.estimation.nuisance_elimination",
 )
 def eliminate_nuisance(
     information: Sequence[Sequence[float]],

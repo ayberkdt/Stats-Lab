@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 
@@ -62,6 +63,10 @@ class NormalDetectionLimits:
 
 @_equation("EQ-MEAS-DET-001")
 @_source("REF-CURRIE-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normal_detection_limits",
+    operation="measurement.detection.critical_and_minimum_detectable_values",
+)
 def normal_detection_limits(
     blank_sd: float, slope: float, *, alpha: float = 0.05, beta: float = 0.05
 ) -> NormalDetectionLimits:
@@ -265,6 +270,9 @@ class FiellerSet:
 
 @_equation("EQ-MEAS-DET-003")
 @_source("REF-FIELLER-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fieller_set", operation="stats.inference.ratio_confidence_set"
+)
 def fieller_set(
     numerator: float,
     denominator: float,

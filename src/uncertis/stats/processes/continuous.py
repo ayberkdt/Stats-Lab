@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -635,6 +636,9 @@ class BrownianMotion:
 @_equation("EQ-PROC-BM-001")
 @_source("REF-GLASSERMAN-2003", where="Section 3.1", relation="background")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.brownian_increments", operation="stats.process.gaussian_increments"
+)
 def brownian_increments(
     horizon: float, steps: int, *, seed: int | RandomStream | None = None
 ) -> tuple[float, ...]:

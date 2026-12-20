@@ -91,6 +91,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _check_count
 from uncertis.core.random_streams import derive_seed
@@ -154,6 +155,10 @@ def _check_smoothing(smoothing: float) -> float:
 
 
 @_equation("EQ-MEAS-QC-090")
+@_scientific_method(
+    "uncertis.ewma_ar1_variance",
+    operation="measurement.quality_control.ewma_statistic_variance",
+)
 def ewma_ar1_variance(smoothing: float, phi: float, t: int | None = None) -> float:
     """Variance of the EWMA statistic of a unit-variance stationary AR(1) process.
 
@@ -401,6 +406,10 @@ class EwmaRunLengthStudy:
 
 
 @_equation("EQ-MEAS-QC-091")
+@_scientific_method(
+    "uncertis.ewma_run_length_study",
+    operation="measurement.quality_control.ewma_run_length_simulation",
+)
 def ewma_run_length_study(
     phi: float,
     smoothing: float,
@@ -462,6 +471,10 @@ def ewma_run_length_study(
 
 
 @_equation("EQ-MEAS-QC-092")
+@_scientific_method(
+    "uncertis.ewma_bootstrap_limit_multiplier",
+    operation="measurement.quality_control.ewma_limit_for_estimated_baseline",
+)
 def ewma_bootstrap_limit_multiplier(
     phi: float,
     n: int,
@@ -534,6 +547,10 @@ def ewma_bootstrap_limit_multiplier(
 
 
 @_equation("EQ-MEAS-QC-093")
+@_scientific_method(
+    "uncertis.ewma_direct_limit",
+    operation="measurement.quality_control.ewma_limit_for_estimated_baseline",
+)
 def ewma_direct_limit(
     phi: float,
     n: int,
@@ -916,6 +933,10 @@ class EstimatedEwmaStudy:
 
 
 @_equation("EQ-MEAS-QC-092")
+@_scientific_method(
+    "uncertis.estimated_ewma_false_alarm_study",
+    operation="measurement.quality_control.ewma_false_alarm_rate",
+)
 def estimated_ewma_false_alarm_study(
     true_mean: float,
     true_variance: float,

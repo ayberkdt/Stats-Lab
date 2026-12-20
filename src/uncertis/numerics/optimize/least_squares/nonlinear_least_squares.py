@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from operator import mul
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -687,6 +688,10 @@ def _flat_parameter(
     ),
 )
 @_source("REF-SEBER-WILD-2003", where="Section 2.1", relation="background")
+@_scientific_method(
+    "uncertis.gauss_newton_covariance",
+    operation="numerics.optimize.parameter_covariance",
+)
 def gauss_newton_covariance(
     result: LeastSquaresResult, *, noise_variance: float | None = None
 ) -> Matrix:

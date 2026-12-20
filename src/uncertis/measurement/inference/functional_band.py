@@ -49,6 +49,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_probability
 from uncertis.stats.distributions import Normal, StudentT
 
@@ -197,6 +198,10 @@ def _band_constant(
 
 @_equation("EQ-MEAS-INT-072")
 @_equation("EQ-MEAS-INT-073")
+@_scientific_method(
+    "uncertis.simultaneous_mean_band",
+    operation="measurement.inference.simultaneous_band",
+)
 def simultaneous_mean_band(
     curves: Sequence[Sequence[float]],
     *,

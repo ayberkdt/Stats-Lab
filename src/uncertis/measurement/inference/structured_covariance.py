@@ -66,6 +66,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg import (
@@ -593,6 +594,9 @@ class SymmetricToeplitz:
         "quadratic-form notation."
     ),
 )
+@_scientific_method(
+    "uncertis.goal_variance", operation="measurement.covariance.linear_goal_variance"
+)
 def goal_variance(covariance: StructuredCovariance, goal: Sequence[float]) -> float:
     """Return the variance ``g' Sigma g`` of the linear goal ``g' theta``.
 
@@ -672,6 +676,9 @@ def covariance_trace_estimate(
 
 @_equation("EQ-MEAS-COV-004")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exact_trace", operation="measurement.covariance.matrix_trace"
+)
 def exact_trace(covariance: StructuredCovariance, *, kind: str = "covariance") -> float:
     """Return ``tr(Sigma)`` from the diagonal or ``tr(Sigma^-1)`` by ``n`` solves.
 

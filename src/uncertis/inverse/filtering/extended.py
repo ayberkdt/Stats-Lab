@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse.filtering.kalman import (
     GaussianState,
@@ -275,6 +276,9 @@ class UnscentedTransformResult:
         "Gives scaled sigma points, mean and covariance weights and propagated "
         "additive moments."
     ),
+)
+@_scientific_method(
+    "uncertis.unscented_transform", operation="inverse.filtering.unscented_moments"
 )
 def unscented_transform(
     function: Callable[[Vector], Sequence[float]],

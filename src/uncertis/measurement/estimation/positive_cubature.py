@@ -869,6 +869,9 @@ def _double_factorial(k: int) -> int:
 
 
 @_equation("EQ-MEAS-FUS-154")
+@scientific_method(
+    "uncertis.positive_rule_min_support", operation="measurement.cubature.support_bound"
+)
 def positive_rule_min_support(dimension: int, degree: int) -> int:
     """Return the fewest non-zero coordinates the densest node must have.
 

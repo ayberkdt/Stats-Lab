@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core._checks import positive_real as _require_positive
@@ -107,6 +108,9 @@ class MultipleDesignPointsResult:
 
 @_equation("EQ-REL-MDP-001")
 @_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bulge_value", operation="engineering.reliability.design_point_bulge"
+)
 def bulge_value(
     u: Sequence[float],
     centers: Sequence[Sequence[float]],
@@ -151,6 +155,10 @@ def bulge_value(
 @_source("REF-DERKIUREGHIAN-2005", where=None, relation="background")
 @_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
 @_source("REF-ZHANG-DERKIUREGHIAN-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.find_design_points",
+    operation="engineering.reliability.multiple_design_point_search",
+)
 def find_design_points(
     limit_state: ModelLimitState,
     max_points: int = 3,
@@ -573,6 +581,10 @@ def _union_by_separation_of_variables(
 @_source("REF-DERKIUREGHIAN-DAKESSIAN-1998", where=None, relation="background")
 @_source("REF-DITLEVSEN-1979", where=None, relation="background")
 @_source("REF-GENZ-BRETZ-2009", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.multi_point_form",
+    operation="engineering.reliability.series_union_failure_probability",
+)
 def multi_point_form(
     design_points: MultipleDesignPointsResult | Sequence[FORMResult],
     *,
@@ -690,6 +702,10 @@ class MixtureImportanceResult:
         "Weights samples by the total mixture proposal. Placing normal "
         "components at reliability design points is a separate choice."
     ),
+)
+@_scientific_method(
+    "uncertis.mixture_importance_sampling",
+    operation="engineering.reliability.mixture_importance_estimate",
 )
 def mixture_importance_sampling(
     limit_state: ModelLimitState,

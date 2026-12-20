@@ -37,6 +37,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, require_probability
 from uncertis.engineering.cost.life_cycle import LifeCycleCostModel
@@ -55,6 +56,10 @@ DEFAULT_LEVELS = (0.5, 0.7, 0.8, 0.9)
 @_equation("EQ-COST-MOM-002")
 @_source("REF-GARVEY-2000", where=None, relation="background")
 @_source("REF-JKB-1994", where="Chapter 14", relation="background")
+@_scientific_method(
+    "uncertis.fit_total_distribution",
+    operation="engineering.cost.moment_matched_total_law",
+)
 def fit_total_distribution(
     mean: float, standard_deviation: float, family: str = "lognormal"
 ) -> LogNormal | Normal:
@@ -281,6 +286,9 @@ class CostRiskResult:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.nasa.gov).",
+)
+@_scientific_method(
+    "uncertis.cost_risk_analysis", operation="engineering.cost.total_risk_distribution"
 )
 def cost_risk_analysis(
     elements: Sequence[RandomInput],
@@ -544,6 +552,10 @@ def _paired(
 
 @_equation("EQ-COST-JCL-001")
 @_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_scientific_method(
+    "uncertis.joint_confidence_level",
+    operation="engineering.cost.joint_confidence_assessment",
+)
 def joint_confidence_level(
     costs: Iterable[float],
     schedules: Iterable[float],
@@ -590,6 +602,10 @@ def joint_confidence_level(
 
 @_equation("EQ-COST-JCL-001")
 @_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_scientific_method(
+    "uncertis.cost_for_joint_confidence",
+    operation="engineering.cost.joint_confidence_target",
+)
 def cost_for_joint_confidence(
     costs: Iterable[float],
     schedules: Iterable[float],

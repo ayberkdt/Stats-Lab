@@ -59,6 +59,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.design.metrology.gain import (
     GaussianFisherInformation,
@@ -484,6 +485,10 @@ class ParameterGaussianModel:
 
 @_equation("EQ-MEAS-SRC-012")
 @_equation("EQ-MEAS-SRC-020")
+@_scientific_method(
+    "uncertis.fixed_covariance_model",
+    operation="measurement.design.parameter_model_from_likelihood",
+)
 def fixed_covariance_model(
     likelihood: SourceLikelihood, n_parameters: int
 ) -> ParameterGaussianModel:

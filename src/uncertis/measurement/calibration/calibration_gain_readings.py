@@ -39,6 +39,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.core._dense import zeros as _zeros
@@ -368,6 +369,10 @@ def _add(left: Matrix, right: Matrix, scale: float) -> Matrix:
 
 
 @_equation("EQ-MEAS-CAL-090")
+@_scientific_method(
+    "uncertis.replicate_gain_log_likelihood",
+    operation="measurement.calibration.gain_log_likelihood",
+)
 def replicate_gain_log_likelihood(
     x: Sequence[object],
     replicates: Sequence[object],
@@ -866,6 +871,10 @@ class ReplicateGainInverse:
         "the archived open-access copy (www.bipm.org)."
     ),
 )
+@_scientific_method(
+    "uncertis.replicate_gain_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction",
+)
 def replicate_gain_inverse_prediction(
     fit: ReplicateGainFit,
     y_new: Sequence[float],
@@ -1055,6 +1064,9 @@ class PerStandardGainFit:
 
 
 @_equation("EQ-MEAS-CAL-092")
+@_scientific_method(
+    "uncertis.per_standard_gain_fit", operation="measurement.calibration.gls_gain_fit"
+)
 def per_standard_gain_fit(
     x: Sequence[object],
     y: Sequence[object],

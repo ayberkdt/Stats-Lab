@@ -49,6 +49,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instrument_chain_inference import (
     AgingFilterResult,
@@ -701,6 +702,10 @@ class AgingVarianceInterval:
 
 
 @_equation("EQ-MEAS-INST-032")
+@_scientific_method(
+    "uncertis.aging_variance_intervals",
+    operation="measurement.signal.variance_wald_intervals",
+)
 def aging_variance_intervals(
     fit: AgingVarianceFit, level: float = 0.95, *, delta: float = 0.01
 ) -> tuple[AgingVarianceInterval, ...]:
@@ -919,6 +924,9 @@ def aging_variance_study(
 
 
 @_equation("EQ-MEAS-INST-033")
+@_scientific_method(
+    "uncertis.quantize_readings", operation="measurement.signal.reading_quantization"
+)
 def quantize_readings(
     readings: Sequence[Sequence[float]], step: float
 ) -> tuple[tuple[int, ...], ...]:
@@ -1177,6 +1185,10 @@ def code_log_likelihood(
 
 
 @_equation("EQ-MEAS-INST-033")
+@_scientific_method(
+    "uncertis.code_profile_log_likelihood",
+    operation="measurement.signal.quantized_readings_likelihood",
+)
 def code_profile_log_likelihood(
     levels: Sequence[float],
     codes: Sequence[Sequence[int]],

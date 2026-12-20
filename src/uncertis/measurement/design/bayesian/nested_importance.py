@@ -88,6 +88,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -759,6 +760,10 @@ def _evidence_from_logs(logs: Sequence[float]) -> InnerEvidence:
 
 @_equation("EQ-DES-NOED-001")
 @_equation("EQ-MEAS-DES-102")
+@_scientific_method(
+    "uncertis.nested_eig_importance",
+    operation="measurement.design.nested_expected_information_gain",
+)
 def nested_eig_importance(
     model: NonlinearExperimentModel,
     design: Sequence[float],
@@ -874,6 +879,10 @@ def nested_eig_importance(
 
 @_equation("EQ-MEAS-DES-096")
 @_equation("EQ-MEAS-DES-103")
+@_scientific_method(
+    "uncertis.importance_reduction_study",
+    operation="measurement.design.importance_inner_loop_study",
+)
 def importance_reduction_study(
     model: NonlinearExperimentModel,
     design: Sequence[float],

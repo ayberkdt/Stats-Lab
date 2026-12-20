@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -487,6 +488,9 @@ class ConvergenceStudy:
 @_equation("EQ-PROC-SDE-004")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.empirical_order", operation="numerics.convergence.observed_order"
+)
 def empirical_order(step_sizes: Sequence[float], errors: Sequence[float]) -> float:
     """Return the least-squares slope ``q`` in ``log e = log C + q log h``.
 
@@ -653,6 +657,9 @@ def _simulate_terminals(
 @_equation("EQ-PROC-SDE-004")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 9.6", relation="background")
+@_scientific_method(
+    "uncertis.strong_convergence_study", operation="stats.processes.convergence_study"
+)
 def strong_convergence_study(
     sde: ScalarSDE,
     initial: float,
@@ -724,6 +731,9 @@ def strong_convergence_study(
 @_equation("EQ-PROC-SDE-004")
 @_source("REF-HIGHAM-2001", where=None, relation="background")
 @_source("REF-KLOEDEN-PLATEN-1992", where="Section 9.7", relation="background")
+@_scientific_method(
+    "uncertis.weak_convergence_study", operation="stats.processes.convergence_study"
+)
 def weak_convergence_study(
     sde: ScalarSDE,
     initial: float,

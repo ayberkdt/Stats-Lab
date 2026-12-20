@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import (
@@ -353,6 +354,9 @@ class CrossSpectrum:
 @_equation("EQ-MEAS-SIG-003")
 @_equation("EQ-MEAS-SIG-010")
 @_source("REF-WELCH-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cross_spectrum", operation="measurement.signal.cross_spectral_density"
+)
 def cross_spectrum(
     x: Sequence[float],
     y: Sequence[float],
@@ -569,6 +573,9 @@ class ShortTimeFourier:
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-MEAS-SIG-011")
 @_source("REF-HARRIS-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stft", operation="measurement.signal.short_time_fourier_transform"
+)
 def stft(
     x: Sequence[float],
     fs: float,
@@ -662,6 +669,9 @@ class MultitaperDensity:
 @_equation("EQ-MEAS-SIG-012")
 @_source("REF-PERCIVAL-WALDEN-1993", where=None, relation="background")
 @_source("REF-THOMSON-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sine_tapers", operation="measurement.signal.spectral_tapers"
+)
 def sine_tapers(length: int, count: int) -> tuple[tuple[float, ...], ...]:
     """Return orthonormal sine tapers.
 
@@ -768,6 +778,10 @@ def multitaper_psd(
     where="Equations (44) and (45) and Table 5",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.allan_edf",
+    operation="measurement.signal.allan_equivalent_degrees_of_freedom",
+)
 def allan_edf(n_phase: int, m: int, alpha: int) -> float:
     """Return the equivalent degrees of freedom of the overlapping Allan variance.
 
@@ -851,6 +865,10 @@ def allan_edf(n_phase: int, m: int, alpha: int) -> float:
     where="Equations (44) and (45) and Table 5",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.allan_confidence_interval",
+    operation="measurement.signal.deviation_confidence_interval",
+)
 def allan_confidence_interval(
     deviation: float, edf: float, confidence: float = math.erf(1.0 / math.sqrt(2.0))
 ) -> tuple[float, float]:
@@ -924,6 +942,10 @@ class NoiseIdentification:
 
 @_equation("EQ-MEAS-SIG-014")
 @_source("REF-RILEY-2008", where="Section 5.5", relation="background")
+@_scientific_method(
+    "uncertis.identify_noise_lag1",
+    operation="measurement.signal.noise_type_identification",
+)
 def identify_noise_lag1(
     z: Sequence[float], *, dmin: int = 0, dmax: int = 2
 ) -> NoiseIdentification:

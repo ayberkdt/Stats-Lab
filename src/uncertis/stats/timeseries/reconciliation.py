@@ -39,6 +39,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -159,6 +160,10 @@ def _leaves(
 @_source(
     "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
 )
+@_scientific_method(
+    "uncertis.hierarchy_summing_matrix",
+    operation="stats.timeseries.hierarchy_aggregation",
+)
 def hierarchy_summing_matrix(
     hierarchy: Mapping[str, Sequence[str]],
 ) -> HierarchyStructure:
@@ -252,6 +257,9 @@ class ShrunkCovariance:
 @_source("REF-SCHAFER-STRIMMER-2005", where=None, relation="background")
 @_source(
     "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.shrink_covariance", operation="stats.timeseries.covariance_shrinkage"
 )
 def shrink_covariance(
     residuals: Sequence[Sequence[float]], *, intensity: float | None = None
@@ -565,6 +573,9 @@ def _bottom_rows(summing: Matrix) -> tuple[int, ...]:
 @_equation("EQ-TS-RECON-002")
 @_source(
     "REF-WICKRAMASURIYA-ATHANASOPOULOS-HYNDMAN-2019", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.reconcile_forecasts", operation="stats.timeseries.forecast_reconciliation"
 )
 def reconcile_forecasts(
     base: Sequence[float],

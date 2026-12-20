@@ -22,6 +22,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -65,6 +66,10 @@ def _open_unit(value: object, *, name: str) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.median_of_means_block_count",
+    operation="stats.estimation.robust_mean_tuning",
 )
 def median_of_means_block_count(delta: float) -> int:
     """Return the block count ``k = ceil(8 log(1/delta))``.
@@ -167,6 +172,9 @@ class MedianOfMeansResult:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.median_of_means", operation="stats.estimation.robust_mean"
 )
 def median_of_means(
     values: Iterable[float],
@@ -284,6 +292,9 @@ def median_of_means(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.catoni_influence", operation="stats.robust.influence_function"
+)
 def catoni_influence(x: float) -> float:
     """Return Catoni's influence function ``sign(x) log(1 + |x| + x^2/2)``.
 
@@ -319,6 +330,9 @@ def catoni_influence(x: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.catoni_scale", operation="stats.estimation.robust_mean_scale"
 )
 def catoni_scale(observations: int, variance_bound: float, delta: float) -> float:
     """Return the default scale ``a = sqrt(2 log(1/delta) / (n v))``.

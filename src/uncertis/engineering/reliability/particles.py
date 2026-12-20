@@ -17,6 +17,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _require_count
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -125,6 +126,10 @@ class MovingParticlesResult:
 @_equation("EQ-REL-MP-002")
 @_source("REF-GARWOOD-1936", where=None, relation="background")
 @_source("REF-GUYADER-HENGARTNER-MATZNER-LOBER-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.moving_particles_interval",
+    operation="engineering.reliability.rare_event_probability_interval",
+)
 def moving_particles_interval(
     moves: int, particles: int, confidence: float = 0.95
 ) -> tuple[float, float]:
@@ -191,6 +196,10 @@ def moving_particles_interval(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.moving_particles",
+    operation="engineering.reliability.rare_event_failure_probability",
 )
 def moving_particles(
     limit_state: ModelLimitState,

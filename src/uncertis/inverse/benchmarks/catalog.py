@@ -45,6 +45,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -416,6 +417,10 @@ def sparse_sensing_benchmark(
 
 @_equation("EQ-INV-BENCH-001")
 @_source("REF-STUART-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.correlated_gaussian_benchmark",
+    operation="inverse.benchmark.correlated_linear_gaussian",
+)
 def correlated_gaussian_benchmark(
     size: int = 20,
     observations: int = 12,

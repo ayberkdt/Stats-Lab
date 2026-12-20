@@ -46,6 +46,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -140,6 +141,9 @@ class SVGDResult:
 
 @_equation("EQ-INF-SVGD-002")
 @_source("REF-LIU-WANG-2016", where="Section 5", relation="background")
+@_scientific_method(
+    "uncertis.median_bandwidth", operation="stats.inference.kernel_bandwidth"
+)
 def median_bandwidth(particles: Sequence[Sequence[float]]) -> float:
     """Return the median-heuristic bandwidth ``h = med^2 / log n``.
 

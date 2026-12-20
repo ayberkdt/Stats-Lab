@@ -27,6 +27,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.inverse.assimilation.enkf import Ensemble, _mean
@@ -220,6 +221,9 @@ def _spread_factors(
 
 @_equation("EQ-DA-RELAX-002")
 @_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
+@_scientific_method(
+    "uncertis.relax_to_prior_spread", operation="inverse.ensemble.relaxation"
+)
 def relax_to_prior_spread(
     forecast: Ensemble, analysis: Ensemble, factor: float
 ) -> Ensemble:

@@ -11,6 +11,7 @@ from statistics import NormalDist
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import confidence_probability as _confidence_level
@@ -322,6 +323,10 @@ class EfficiencyComparison:
     relation="background",
     note="Gives the uniform pair U and 1 minus U and the paired-mean variance.",
 )
+@_scientific_method(
+    "uncertis.estimate_antithetic_uniform",
+    operation="uq.monte_carlo.expectation_estimate",
+)
 def estimate_antithetic_uniform(
     function: Callable[[float], float],
     *,
@@ -391,6 +396,10 @@ def estimate_antithetic_uniform(
     ),
 )
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.estimate_control_variate",
+    operation="uq.monte_carlo.control_variate_adjustment",
+)
 def estimate_control_variate(
     values: Iterable[object],
     controls: Iterable[object],
@@ -511,6 +520,10 @@ def estimate_conditional_expectation(
         "across strata."
     ),
 )
+@_scientific_method(
+    "uncertis.estimate_stratified_uniform",
+    operation="uq.monte_carlo.stratified_expectation_estimate",
+)
 def estimate_stratified_uniform(
     function: Callable[[float], float],
     allocations: Sequence[int],
@@ -619,6 +632,10 @@ def estimate_stratified_uniform(
     ),
 )
 @_source("REF-ROBERT-CASELLA-2004", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.estimate_importance_sampling",
+    operation="uq.monte_carlo.importance_sampling_estimate",
+)
 def estimate_importance_sampling(
     integrand: Callable[[float], float],
     target_density: Callable[[float], float],
@@ -711,6 +728,10 @@ def estimate_importance_sampling(
         "and integer rounding are local."
     ),
 )
+@_scientific_method(
+    "uncertis.allocate_stratified_budget",
+    operation="uq.monte_carlo.stratified_budget_allocation",
+)
 def allocate_stratified_budget(
     stratum_standard_deviations: Iterable[object],
     total_samples: int,
@@ -785,6 +806,9 @@ def allocate_stratified_budget(
         "Gives efficiency proportional to inverse variance times cost, the "
         "ratio underlying the comparison."
     ),
+)
+@_scientific_method(
+    "uncertis.compare_efficiency", operation="uq.monte_carlo.efficiency_comparison"
 )
 def compare_efficiency(
     baseline: CostedEstimate,

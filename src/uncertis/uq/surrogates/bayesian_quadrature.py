@@ -40,6 +40,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import require_finite_real
@@ -169,6 +170,7 @@ def _require_measure(measure: object) -> QuadratureMeasure:
     ),
 )
 @_source("REF-OHAGAN-1991", where=None, relation="background")
+@_scientific_method("uncertis.kernel_mean", operation="uq.surrogates.kernel_integral")
 def kernel_mean(measure: QuadratureMeasure, x: float, length_scale: float) -> float:
     """Return ``int exp(-(t - x)^2 / (2 ell^2)) pi(dt)`` for one coordinate.
 
@@ -226,6 +228,9 @@ def kernel_mean(measure: QuadratureMeasure, x: float, length_scale: float) -> fl
     ),
 )
 @_source("REF-OHAGAN-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kernel_double_integral", operation="uq.surrogates.kernel_integral"
+)
 def kernel_double_integral(measure: QuadratureMeasure, length_scale: float) -> float:
     """Return ``int int exp(-(t - u)^2 / (2 ell^2)) pi(dt) pi(du)``.
 

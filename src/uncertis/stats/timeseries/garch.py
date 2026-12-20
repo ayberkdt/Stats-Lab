@@ -32,6 +32,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logistic as _logistic
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -110,6 +111,9 @@ def _distribution(name: str) -> str:
 
 @_equation("EQ-TS-GARCH-001")
 @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.garch_variances", operation="stats.timeseries.conditional_variance"
+)
 def garch_variances(
     residuals: Sequence[float],
     omega: float,
@@ -382,6 +386,9 @@ class GARCHDiagnostics:
 @_equation("EQ-INF-DIST-CHI2-001")
 @_equation("EQ-TS-ARCHLM-001")
 @_source("REF-ENGLE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.arch_lm_test", operation="stats.timeseries.arch_effect_test"
+)
 def arch_lm_test(series: Iterable[float], lags: int = 5) -> ARCHTestResult:
     """Return Engle's LM test for autoregressive conditional heteroskedasticity.
 
@@ -902,6 +909,9 @@ class GARCHSimulation:
 @_equation("EQ-TS-GARCH-001")
 @_source("REF-BOLLERSLEV-1986", where=None, relation="background")
 @_source("REF-BOLLERSLEV-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_garch", operation="stats.timeseries.garch_simulation"
+)
 def simulate_garch(
     omega: float,
     alpha: Sequence[float],

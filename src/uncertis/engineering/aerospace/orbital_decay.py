@@ -80,6 +80,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.engineering.aerospace._shared import integer as _integer
@@ -586,6 +587,10 @@ def synthetic_noise_values(
 @_equation("EQ-AERO-DECAY-001")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orbital_decay.ballistic_coefficient",
+    operation="engineering.aerospace.ballistic_coefficient_model",
+)
 def ballistic_coefficient(mass: float, drag_coefficient: float, area: float) -> float:
     """Return the ballistic coefficient ``B = m / (C_D A)`` in kg/m^2.
 
@@ -1161,6 +1166,9 @@ def _shifted_tail(
 @_equation("EQ-AERO-DECAY-004")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.static_lifetime", operation="engineering.aerospace.decay_lifetime"
+)
 def static_lifetime(
     initial_altitude: float,
     ballistic: float,
@@ -1263,6 +1271,10 @@ class LifetimeBounds:
 @_equation("EQ-AERO-DECAY-005")
 @_source("REF-CURTIS-2014", where=None, relation="background")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exponential_lifetime_bounds",
+    operation="engineering.aerospace.decay_lifetime_bounds",
+)
 def exponential_lifetime_bounds(
     initial_altitude: float,
     ballistic: float,
@@ -1454,6 +1466,9 @@ _INPUT_ORDER = (
         "not run the index estimator. The source does not give its drag or "
         "lifetime law."
     ),
+)
+@_scientific_method(
+    "uncertis.orbital_lifetime_model", operation="uq.reliability.lifetime_forward_model"
 )
 def orbital_lifetime_model(
     thermosphere: SyntheticThermosphere,
@@ -1655,6 +1670,9 @@ class NoncomplianceEstimate:
 )
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.noncompliance_probability", operation="uq.reliability.failure_probability"
+)
 def noncompliance_probability(
     model: ProbabilisticModel,
     deadline_years: float,
@@ -1760,6 +1778,10 @@ class MaximumAltitude:
 @_equation("EQ-AERO-DECAY-008")
 @_source("REF-KING-HELE-1987", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.maximum_compliant_altitude",
+    operation="engineering.aerospace.compliant_altitude_design",
+)
 def maximum_compliant_altitude(
     build: Callable[[float], ProbabilisticModel],
     deadline_years: float,

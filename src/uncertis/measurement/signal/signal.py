@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import FirstOrderSensor
@@ -208,6 +209,7 @@ def _hermitian_half(spectrum: list[complex]) -> list[complex] | None:
 @_equation("EQ-MEAS-SIG-001")
 @_equation("EQ-NUM-FFT-007")
 @_source("REF-COOLEY-TUKEY-1965", where=None, relation="background")
+@_scientific_method("uncertis.dft", operation="measurement.signal.fourier_transform")
 def dft(x: Sequence[complex], *, method: str = "auto") -> tuple[complex, ...]:
     """Return the discrete Fourier transform ``X_k = sum_n x_n e^(-2 pi i k n / N)``.
 
@@ -445,6 +447,9 @@ class WindowConstants:
 
 @_equation("EQ-MEAS-SIG-002")
 @_source("REF-HARRIS-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.hann_window", operation="measurement.signal.spectral_window"
+)
 def hann_window(n: int, *, periodic: bool = True) -> tuple[float, ...]:
     """Return the Hann window ``0.5 - 0.5 cos(2 pi j / D)``.
 
@@ -474,6 +479,9 @@ def hann_window(n: int, *, periodic: bool = True) -> tuple[float, ...]:
 
 @_equation("EQ-MEAS-SIG-002")
 @_source("REF-HARRIS-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.window_constants", operation="measurement.signal.window_gains"
+)
 def window_constants(window: Sequence[float]) -> WindowConstants:
     """Return the coherent gain, power gain and ENBW of a window.
 
@@ -558,6 +566,9 @@ class SpectralDensity:
 @_equation("EQ-MEAS-SIG-003")
 @_source("REF-HARRIS-1978", where=None, relation="background")
 @_source("REF-WELCH-1967", where=None, relation="background")
+@_scientific_method(
+    "uncertis.welch_psd", operation="measurement.signal.power_spectral_density"
+)
 def welch_psd(
     x: Sequence[float],
     fs: float,
@@ -723,6 +734,10 @@ def zoh_first_order(tau: float, dt: float) -> ZohFirstOrder:
 
 
 @_equation("EQ-MEAS-SIG-004")
+@_scientific_method(
+    "uncertis.continuous_first_order_step",
+    operation="measurement.signal.first_order_step_response",
+)
 def continuous_first_order_step(t: float, tau: float, level: float = 1.0) -> float:
     """Return the continuous step response ``level (1 - exp(-t / tau))``.
 
@@ -748,6 +763,10 @@ def continuous_first_order_step(t: float, tau: float, level: float = 1.0) -> flo
 
 @_equation("EQ-MEAS-INST-004")
 @_equation("EQ-MEAS-SIG-004")
+@_scientific_method(
+    "uncertis.first_order_step_response",
+    operation="measurement.signal.sampled_step_response",
+)
 def first_order_step_response(
     tau: float, dt: float, n: int, *, level: float = 1.0, initial: float = 0.0
 ) -> tuple[float, ...]:
@@ -895,6 +914,9 @@ def _total_terms(x: list[float], m: int) -> list[float]:
 @_equation("EQ-MEAS-SIG-006")
 @_source("REF-ALLAN-1966", where=None, relation="background")
 @_source("REF-RILEY-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stability_estimate", operation="measurement.signal.frequency_stability"
+)
 def stability_estimate(
     y: Sequence[float], tau0: float, m: int, estimator: str
 ) -> StabilityEstimate:
@@ -1347,6 +1369,10 @@ def arma_mean_fit(
         "does not give this general zero-frequency large-sample variance "
         "formula."
     ),
+)
+@_scientific_method(
+    "uncertis.long_run_mean_uncertainty",
+    operation="measurement.signal.autocorrelated_mean_uncertainty",
 )
 def long_run_mean_uncertainty(
     ar: Sequence[float], ma: Sequence[float], sigma: float, n: int

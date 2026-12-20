@@ -39,6 +39,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.unscented_smoother import (
@@ -130,6 +131,10 @@ class CubatureSmoothed:
         "state dimension."
     ),
 )
+@_scientific_method(
+    "uncertis.cubature_unit_points",
+    operation="measurement.estimation.third_degree_cubature_points",
+)
 def cubature_unit_points(dimension: int) -> tuple[Vector, ...]:
     """Return the ``2n`` unit cubature points ``+-sqrt(n) e_i``.
 
@@ -205,6 +210,10 @@ def _cubature_points(mean: Vector, covariance: Matrix) -> list[Vector]:
         "Gives the third-degree spherical cubature expectation with equal "
         "weights and a covariance square root."
     ),
+)
+@_scientific_method(
+    "uncertis.cubature_expectation",
+    operation="measurement.estimation.gaussian_expectation",
 )
 def cubature_expectation(
     g: Callable[[Vector], Sequence[float]],
@@ -552,6 +561,10 @@ def cubature_kalman_filter(
     review="equation_read",
     relation="background",
     note="Gives the additive third-degree cubature RTS backward recursion.",
+)
+@_scientific_method(
+    "uncertis.cubature_rts_smoother",
+    operation="measurement.estimation.cubature_rts_smoothing",
 )
 def cubature_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],

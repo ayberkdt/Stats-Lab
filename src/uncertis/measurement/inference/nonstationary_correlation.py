@@ -50,6 +50,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.inference.correlation_builders import (
     _point,
     _scale,
@@ -196,6 +197,9 @@ def _scales(
 
 
 @_equation("EQ-MEAS-FUS-092")
+@_scientific_method(
+    "uncertis.gibbs_correlation", operation="stats.field.gibbs_correlation_matrix"
+)
 def gibbs_correlation(
     positions: Sequence[float | Sequence[float]],
     length_scale: Callable[[tuple[float, ...]], float | Sequence[float]],
@@ -377,6 +381,10 @@ def warped_covariance(
 
 
 @_equation("EQ-MEAS-FUS-094")
+@_scientific_method(
+    "uncertis.gaussian_field_posterior",
+    operation="stats.inference.gaussian_field_conditioning",
+)
 def gaussian_field_posterior(
     covariance: Sequence[Sequence[float]],
     observed: Sequence[int],

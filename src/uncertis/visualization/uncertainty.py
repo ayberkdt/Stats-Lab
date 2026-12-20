@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import coerce_finite_sample
 from uncertis.stats.descriptive import quantile
@@ -33,6 +34,9 @@ from uncertis.visualization.theme import (
 @_equation("EQ-STAT-DKW-001")
 @_source("REF-DVORETZKY-KIEFER-WOLFOWITZ-1956", where=None, relation="background")
 @_source("REF-MASSART-1990", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dkw_epsilon", operation="stats.inference.empirical_cdf_band_halfwidth"
+)
 def dkw_epsilon(size: int, confidence: float = 0.95) -> float:
     """Return the Dvoretzky-Kiefer-Wolfowitz band half-width.
 

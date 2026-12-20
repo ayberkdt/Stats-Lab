@@ -98,6 +98,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -870,6 +871,7 @@ def poisson_exact_crossing(
 
 
 @_equation("EQ-MEAS-PLAN-112")
+@_scientific_method("uncertis.rate_log_grid", operation="numerics.grid.geometric_grid")
 def rate_log_grid(low: float, high: float, size: int) -> tuple[float, ...]:
     """Return a geometric grid of rates.
 

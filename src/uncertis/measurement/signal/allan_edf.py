@@ -52,6 +52,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.spectral import allan_edf
@@ -171,6 +172,9 @@ def _linear_edf(b: float, c: float, record_over_tau: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.total_variance_edf", operation="measurement.signal.stability_variance_edf"
 )
 def total_variance_edf(
     alpha: int,

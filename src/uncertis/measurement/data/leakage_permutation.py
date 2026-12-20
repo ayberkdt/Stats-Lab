@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 
 __all__ = ["LeakagePermutationResult", "leakage_permutation_test"]
 
@@ -114,6 +115,10 @@ def _group_means(
 
 @_equation("EQ-MEAS-INT-063")
 @_equation("EQ-MEAS-INT-064")
+@_scientific_method(
+    "uncertis.leakage_permutation_test",
+    operation="measurement.validation.group_leakage_test",
+)
 def leakage_permutation_test(
     errors: Sequence[float],
     groups: Sequence[object],

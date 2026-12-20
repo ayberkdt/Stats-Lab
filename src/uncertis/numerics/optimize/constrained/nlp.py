@@ -82,6 +82,7 @@ from fractions import Fraction
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 from uncertis.numerics.optimize.results import OptimizationResult
@@ -1099,6 +1100,10 @@ class DerivativeCheck:
         "Gives centered differences and derivative approximations. The "
         "simultaneous problem-wide tolerance report is local."
     ),
+)
+@_scientific_method(
+    "uncertis.check_problem_derivatives",
+    operation="numerics.optimize.derivative_verification",
 )
 def check_problem_derivatives(
     problem: NonlinearProblem,

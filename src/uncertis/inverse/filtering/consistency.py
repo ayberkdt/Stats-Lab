@@ -59,6 +59,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_level as _confidence_level
 from uncertis.inverse.filtering.kalman import KalmanFilterResult
@@ -253,6 +254,9 @@ def _covariance_factor(covariance: Iterable[Iterable[float]], size: int) -> Matr
 @_equation("EQ-FILT-NEES-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 @_source("REF-MARDIA-KENT-BIBBY-1979", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nees", operation="inverse.filtering.covariance_consistency"
+)
 def nees(error: Iterable[float], covariance: Iterable[Iterable[float]]) -> float:
     """Return the normalised squared error ``e' P^-1 e``.
 
@@ -386,6 +390,10 @@ def _verdict(statistic: float, lower: float, upper: float) -> str:
 
 @_equation("EQ-FILT-NEES-002")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.consistency.nees_test",
+    operation="inverse.filtering.covariance_consistency",
+)
 def nees_test(
     runs: Sequence[Sequence[float]], *, dimension: int, confidence: float = 0.95
 ) -> NeesResult:
@@ -545,6 +553,10 @@ def nis_series(
 
 @_equation("EQ-FILT-NIS-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.consistency.nis_test",
+    operation="inverse.filtering.covariance_consistency",
+)
 def nis_test(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -658,6 +670,10 @@ def _burn_in(burn_in: int) -> int:
 @_equation("EQ-FILT-WHITE-001")
 @_source("REF-BAR-SHALOM-LI-KIRUBARAJAN-2001", where=None, relation="background")
 @_source("REF-LJUNG-BOX-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.innovation_whiteness_test",
+    operation="inverse.filtering.innovation_whiteness",
+)
 def innovation_whiteness_test(
     innovations: Sequence[Iterable[float] | None],
     covariances: Sequence[Iterable[Iterable[float]] | None],
@@ -786,6 +802,9 @@ def innovation_whiteness_test(
         "Cramer-von Mises approach. The callable uses seeded simulation to "
         "calibrate its test."
     ),
+)
+@_scientific_method(
+    "uncertis.covariance_realism", operation="inverse.filtering.covariance_consistency"
 )
 def covariance_realism(
     errors: Sequence[Iterable[float]],

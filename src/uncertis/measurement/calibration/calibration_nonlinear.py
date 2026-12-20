@@ -43,6 +43,7 @@ from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import (
@@ -453,6 +454,10 @@ class NonlinearCalibrationFit:
 @_equation("EQ-MEAS-CAL-015")
 @_source("REF-MORE-1978", where=None, relation="background")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nonlinear_calibration_fit",
+    operation="measurement.calibration.nonlinear_curve_fit",
+)
 def nonlinear_calibration_fit(
     model: ResponseModel,
     x: Sequence[float],
@@ -974,6 +979,10 @@ class CorrelatedStandardsFit:
     ),
 )
 @_source("REF-YORK-EVENSEN-MARTINEZ-DELGADO-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gls_line",
+    operation="measurement.calibration.correlated_standards_line_fit",
+)
 def gls_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -1336,6 +1345,10 @@ def _chi_square_lower_quantile(probability: float, dof: float) -> float:
 @_source("REF-LIEBERMAN-MILLER-HAMILTON-1967", where=None, relation="background")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
 @_source("REF-SCHEFFE-1973", where=None, relation="background")
+@_scientific_method(
+    "uncertis.calibration_inverse_interval",
+    operation="measurement.calibration.inverse_prediction_interval",
+)
 def calibration_inverse_interval(
     x: Sequence[float],
     z: Sequence[float],
@@ -1543,6 +1556,10 @@ def calibration_inverse_interval(
 
 @_equation("EQ-MEAS-CAL-018")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.design_variance_factor",
+    operation="measurement.calibration.inverse_prediction_variance_factor",
+)
 def design_variance_factor(
     levels: Sequence[float], x0: float, *, new_replicates: int = 1
 ) -> float:

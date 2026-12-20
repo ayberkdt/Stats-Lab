@@ -84,6 +84,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _count
 from uncertis.core._checks import non_negative_real as _non_negative
@@ -716,6 +717,10 @@ def augmented_model(spec: EnginePhmSpec) -> NonlinearStateSpace:
     relation="background",
 )
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_special_case",
+    operation="engineering.health.augmented_state_space_model",
+)
 def linear_special_case(spec: EnginePhmSpec) -> LinearGaussianStateSpace:
     """Return the linear-Gaussian model with the flow frozen at its command.
 
@@ -877,6 +882,10 @@ def estimate_health(
 @_equation("EQ-AERO-PHM-003")
 @_source("REF-KALMAN-1960", where=None, relation="background")
 @_source("REF-PAGE-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normalized_innovations",
+    operation="engineering.health.standardized_innovations",
+)
 def normalized_innovations(
     result: KalmanFilterResult, *, channel: int = 0
 ) -> tuple[float, ...]:
@@ -1051,6 +1060,9 @@ def cusum_monitor(
     ),
 )
 @_source("REF-SIEGMUND-1979", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cusum_arl_siegmund", operation="engineering.health.cusum_run_length"
+)
 def cusum_arl_siegmund(
     reference: float,
     threshold: float,
@@ -1136,6 +1148,9 @@ def cusum_arl_siegmund(
         "between Page's run-length analysis and this Fredholm quadrature was "
         "not verified."
     ),
+)
+@_scientific_method(
+    "uncertis.cusum_arl_numerical", operation="engineering.health.cusum_run_length"
 )
 def cusum_arl_numerical(
     reference: float, threshold: float, *, shift: float = 0.0, cells: int = 120
@@ -1395,6 +1410,10 @@ def _log_normal_cdf(x: float) -> float:
 @_equation("EQ-AERO-PHM-006")
 @_source("REF-CHHIKARA-FOLKS-1989", where=None, relation="background")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.inverse_gaussian_cdf",
+    operation="engineering.health.inverse_gaussian_first_passage",
+)
 def inverse_gaussian_cdf(t: float, mean: float, shape: float) -> float:
     """Return the cdf of the inverse Gaussian law ``IG(mean, shape)``.
 
@@ -1555,6 +1574,10 @@ def _ig_quantile(p: float, mean: float, shape: float) -> float:
 
 @_equation("EQ-AERO-PHM-006")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sample_inverse_gaussian",
+    operation="engineering.health.first_passage_sampling",
+)
 def sample_inverse_gaussian(
     generator: random.Random, mean: float, shape: float
 ) -> float:
@@ -1775,6 +1798,10 @@ class RulDistribution:
     ),
 )
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.predict_rul",
+    operation="engineering.health.remaining_useful_life_prediction",
+)
 def predict_rul(
     spec: EnginePhmSpec,
     state: GaussianState,
@@ -1908,6 +1935,10 @@ class RulCalibration:
 
 @_equation("EQ-AERO-PHM-007")
 @_source("REF-SAXENA-GOEBEL-SIMON-EKLUND-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rul_calibration",
+    operation="engineering.health.rul_predictive_calibration",
+)
 def rul_calibration(
     pit_values: Sequence[float], levels: Sequence[float] = (0.5, 0.8, 0.9)
 ) -> RulCalibration:

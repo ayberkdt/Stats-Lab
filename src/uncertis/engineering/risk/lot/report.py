@@ -31,6 +31,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, fields
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.conformity.scalar import (
     ConformityDecision,
@@ -290,6 +291,9 @@ class RequirementReport:
 @_equation("EQ-MEAS-CONF-001")
 @_equation("EQ-MEAS-CONF-002")
 @_equation("EQ-MEAS-CONF-042")
+@_scientific_method(
+    "uncertis.requirement_report", operation="engineering.risk.requirement_reporting"
+)
 def requirement_report(
     identifier: str,
     quantity: str,

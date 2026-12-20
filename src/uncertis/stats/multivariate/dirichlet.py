@@ -12,6 +12,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -32,6 +33,10 @@ _LOG_SQRT_TWO_PI = 0.5 * math.log(2.0 * math.pi)
 @_equation("EQ-DIST-DIR-007")
 @_source("REF-BISHOP-2006", where="Appendix B", relation="background")
 @_source("REF-NIST-DLMF-GAMMA", where="Sections 5.2 and 5.11", relation="background")
+@_scientific_method(
+    "uncertis.log_multivariate_beta",
+    operation="stats.distributions.normalizing_constant",
+)
 def log_multivariate_beta(alpha: Vector) -> float:
     """Return ``log B(alpha) = sum_i log Gamma(alpha_i) - log Gamma(alpha_0)``.
 

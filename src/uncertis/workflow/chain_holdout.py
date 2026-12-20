@@ -46,6 +46,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg import Matrix, Vector, as_vector, cholesky, cholesky_solve
 from uncertis.stats.inference.testing.sampling_distributions import chi_square_sf
 from uncertis.workflow.chain_inverse import ChainBuilder
@@ -99,6 +100,9 @@ class ChainHoldout:
 @_equation("EQ-INV-LAPX-003")
 @_equation("EQ-MEAS-INST-013")
 @_equation("EQ-WF-CHAININV-002")
+@_scientific_method(
+    "uncertis.chain_holdout", operation="measurement.instrument.holdout_validation"
+)
 def chain_holdout(
     build: ChainBuilder,
     q_fit: Sequence[float],
@@ -225,6 +229,10 @@ class NoiseParameterCoverage:
 @_equation("EQ-MEAS-INST-014")
 @_equation("EQ-WF-CHAININV-003")
 @_equation("EQ-WF-CHAININV-004")
+@_scientific_method(
+    "uncertis.noise_parameter_coverage",
+    operation="measurement.instrument.interval_coverage_check",
+)
 def noise_parameter_coverage(
     build: ChainBuilder,
     q: Sequence[float],

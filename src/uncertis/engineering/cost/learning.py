@@ -22,6 +22,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import integer_at_least_one as _positive_integer
@@ -32,6 +33,9 @@ THEORIES = ("unit", "cumulative_average")
 @_equation("EQ-COST-LEARN-001")
 @_source("REF-WRIGHT-1936", where=None, relation="background")
 @_source("REF-YELLE-1979", where=None, relation="background")
+@_scientific_method(
+    "uncertis.learning_exponent", operation="engineering.cost.learning_curve_parameter"
+)
 def learning_exponent(slope: float) -> float:
     """Return ``b = log2(slope)`` for a learning-curve slope.
 

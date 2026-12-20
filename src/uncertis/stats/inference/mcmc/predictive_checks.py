@@ -41,6 +41,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -240,6 +241,10 @@ def _tail_mcse(indicators: Sequence[Sequence[float]], markov: bool) -> float:
 )
 @_source("REF-GELMAN-MENG-STERN-1996", where=None, relation="background")
 @_source("REF-RUBIN-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.posterior_predictive_pvalues",
+    operation="stats.inference.posterior_predictive_check",
+)
 def posterior_predictive_pvalues(
     draws: DrawSource,
     simulate: Simulator,
@@ -368,6 +373,9 @@ def posterior_predictive_pvalues(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
+)
+@_scientific_method(
+    "uncertis.predictive_checks.pit_values", operation="stats.inference.predictive_pit"
 )
 def pit_values(
     observed: Iterable[object],

@@ -19,6 +19,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import as_vector
 from uncertis.stats.inference.bayesian.conjugate import student_t_quantile
@@ -185,6 +186,9 @@ def _quadratic(
 @_source("REF-KRAMER-1956", where=None, relation="background")
 @_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
 @_source("REF-SEARLE-SPEED-MILLIKEN-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.marginal_means", operation="stats.design.factor_level_means"
+)
 def marginal_means(
     factors: Mapping[str, Sequence[object]],
     response: Iterable[object],

@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.special.polygamma import digamma
@@ -67,6 +68,9 @@ NEAR_VERTICAL_SIGMAS = 3.0
 
 
 @_equation("EQ-MEAS-LAB-001")
+@_scientific_method(
+    "uncertis.tilt_from_gravity", operation="measurement.imu.tilt_angles"
+)
 def tilt_from_gravity(ax: float, ay: float, az: float) -> tuple[float, float]:
     """Return ``(pitch, roll)`` in radians from a static accelerometer triple.
 
@@ -122,6 +126,9 @@ class TiltUncertainty:
 
 
 @_equation("EQ-MEAS-LAB-001")
+@_scientific_method(
+    "uncertis.tilt_uncertainty", operation="measurement.attitude.tilt_error_propagation"
+)
 def tilt_uncertainty(pitch: float, sigma: float, g: float = 9.80665) -> TiltUncertainty:
     """Return the first-order uncertainty of pitch and roll.
 
@@ -340,6 +347,10 @@ def _check_thermal(
 
 @_equation("EQ-MEAS-LAB-003")
 @_equation("EQ-MEAS-SIG-004")
+@_scientific_method(
+    "uncertis.heater_step_response",
+    operation="measurement.thermal.lumped_step_response",
+)
 def heater_step_response(
     t: float, heat: float, conductance: float, capacitance: float, tau_sensor: float
 ) -> HeaterStepResponse:
@@ -417,6 +428,10 @@ def lag_peak(
 
 
 @_equation("EQ-MEAS-LAB-003")
+@_scientific_method(
+    "uncertis.node_energy_balance",
+    operation="measurement.thermal.stored_dissipated_energy",
+)
 def node_energy_balance(
     t: float, heat: float, conductance: float, capacitance: float
 ) -> tuple[float, float]:
@@ -470,6 +485,9 @@ class PixelMeanUncertainty:
 
 
 @_equation("EQ-MEAS-LAB-004")
+@_scientific_method(
+    "uncertis.pixel_covariance", operation="measurement.pixel.error_covariance"
+)
 def pixel_covariance(
     n: int,
     sd_common: float,

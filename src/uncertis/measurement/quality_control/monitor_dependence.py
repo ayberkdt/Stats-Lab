@@ -28,6 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitors import CusumMonitor, EwmaMonitor
@@ -88,6 +89,9 @@ class FalseAlarmStudy:
 
 
 @_equation("EQ-MEAS-QC-018")
+@_scientific_method(
+    "uncertis.false_alarm_study", operation="measurement.monitoring.false_alarm_rate"
+)
 def false_alarm_study(
     monitor_factory: Callable[[], CusumMonitor | EwmaMonitor],
     *,

@@ -57,6 +57,7 @@ from numbers import Real
 from typing import Literal, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core._dense import dot as _dot
 from uncertis.numerics.autodiff.reverse import ReverseVariable, reverse_gradient
 from uncertis.numerics.linalg import (
@@ -1188,6 +1189,9 @@ def _congruence(rows: Matrix, matrix: Matrix) -> Matrix:
 
 @_equation("EQ-MEAS-DES-006")
 @_equation("EQ-MEAS-SRC-028")
+@_scientific_method(
+    "uncertis.shared_offset_model", operation="measurement.design.allocation_model"
+)
 def shared_offset_model(
     readings: int,
     calibrations: int,
@@ -1314,6 +1318,10 @@ class SourceAllocationSearch:
 
 @_equation("EQ-MEAS-DES-006")
 @_equation("EQ-MEAS-SRC-028")
+@_scientific_method(
+    "uncertis.search_source_allocation",
+    operation="measurement.design.budget_allocation",
+)
 def search_source_allocation(
     budget: float,
     reading_cost: float,

@@ -47,6 +47,7 @@ from functools import cache
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._scalar import fsum_mean as _mean
@@ -727,6 +728,10 @@ def _check_subgroup_size(n: int) -> int:
         "derivation."
     ),
 )
+@_scientific_method(
+    "uncertis.c4_constant",
+    operation="measurement.quality_control.control_chart_constant",
+)
 def c4_constant(n: int) -> float:
     """Return ``c4(n) = E[s] / sigma`` for normal samples of size ``n``.
 
@@ -854,6 +859,10 @@ def d2_constant(n: int) -> float:
 
 @_equation("EQ-MEAS-MSA-007")
 @_source("REF-DAVID-NAGARAJA-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.d3_constant",
+    operation="measurement.quality_control.control_chart_constant",
+)
 def d3_constant(n: int) -> float:
     """Return ``d3(n) = sd(R) / sigma`` for the range of ``n`` normal values.
 
@@ -916,6 +925,10 @@ class ChartConstants:
 @_equation("EQ-MEAS-MSA-007")
 @_equation("EQ-MEAS-MSA-008")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chart_constants",
+    operation="measurement.quality_control.control_chart_constant",
+)
 def chart_constants(n: int, sigma_multiplier: float = 3.0) -> ChartConstants:
     """Compute ``c4``, ``d2``, ``d3`` and the chart factors for size ``n``.
 
@@ -982,6 +995,10 @@ class RuleSignal:
 @_equation("EQ-MEAS-MSA-009")
 @_source("REF-SHEWHART-1931", where=None, relation="background")
 @_source("REF-WESTERN-ELECTRIC-1956", where=None, relation="background")
+@_scientific_method(
+    "uncertis.western_electric_signals",
+    operation="measurement.control_chart.run_rule_signals",
+)
 def western_electric_signals(
     values: Sequence[float],
     center: float,
@@ -1468,6 +1485,10 @@ class VaryingTruthAgreement:
 
 @_equation("EQ-MEAS-MSA-010")
 @_source("REF-BLAND-ALTMAN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.repeated_agreement_varying_truth",
+    operation="measurement.agreement.limits_of_agreement",
+)
 def repeated_agreement_varying_truth(
     subjects: Sequence[Sequence[tuple[float, float]]],
     *,
@@ -1624,6 +1645,9 @@ class NoninferiorityResult:
 
 @_equation("EQ-MEAS-INT-007")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.noninferiority_test", operation="stats.inference.margin_noninferiority"
+)
 def noninferiority_test(
     difference: float,
     standard_error: float,
@@ -1826,6 +1850,10 @@ class RandomEffectsMeta:
 @_source("REF-HIGGINS-THOMPSON-2002", where=None, relation="background")
 @_source("REF-HIGGINS-THOMPSON-SPIEGELHALTER-2009", where=None, relation="background")
 @_source("REF-KNAPP-HARTUNG-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.random_effects_meta",
+    operation="measurement.meta_analysis.random_effects_pooling",
+)
 def random_effects_meta(
     effects: Sequence[float],
     standard_errors: Sequence[float],

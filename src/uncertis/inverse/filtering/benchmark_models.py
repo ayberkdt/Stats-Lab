@@ -34,6 +34,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_float as _positive_real
 from uncertis.inverse.filtering.state_space import NonlinearStateSpace
@@ -52,6 +53,9 @@ LORENZ96_STEP = 0.05
     "REF-LORENZ-1963",
     where="Equations 25-27 and Section 7",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.lorenz63_rhs", operation="inverse.filtering.nonlinear_tendency"
 )
 def lorenz63_rhs(
     t: float,
@@ -98,6 +102,9 @@ def lorenz63_rhs(
 @_equation("EQ-FILT-LORENZ-002")
 @_source("REF-LORENZ-2006", where=None, relation="background")
 @_source("REF-LORENZ-EMANUEL-1998", where="Equation 1", relation="background")
+@_scientific_method(
+    "uncertis.lorenz96_rhs", operation="inverse.filtering.nonlinear_tendency"
+)
 def lorenz96_rhs(
     t: float, state: Sequence[float], *, forcing: float = 8.0
 ) -> tuple[float, ...]:
@@ -372,6 +379,9 @@ def lorenz63(
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 @_source("REF-LORENZ-2006", where=None, relation="background")
 @_source("REF-LORENZ-EMANUEL-1998", where="Equation 1", relation="background")
+@_scientific_method(
+    "uncertis.lorenz96", operation="inverse.filtering.nonlinear_state_space_model"
+)
 def lorenz96(
     dimension: int = 40,
     forcing: float = 8.0,

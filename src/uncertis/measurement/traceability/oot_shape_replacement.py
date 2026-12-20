@@ -70,6 +70,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
@@ -1030,6 +1031,10 @@ def _propagated(
 
 @_equation("EQ-MEAS-TRC-082")
 @_equation("EQ-MEAS-TRC-083")
+@_scientific_method(
+    "uncertis.covariate_replacement_age",
+    operation="measurement.traceability.replacement_policy_optimization",
+)
 def covariate_replacement_age(
     fit: ShapeCovariateWeibullFit,
     scale_covariate: Sequence[float],

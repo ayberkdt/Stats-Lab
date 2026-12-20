@@ -47,6 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -2571,6 +2572,10 @@ def fit_derivative_gp(
         "to the predictive gradient distribution."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_process_gradient",
+    operation="uq.surrogates.gp_gradient_prediction",
+)
 def gaussian_process_gradient(
     model: GaussianProcessRegression, points: Sequence[Sequence[float]]
 ) -> tuple[GradientPrediction, ...]:
@@ -2660,6 +2665,10 @@ SPARSE_METHODS = ("dtc", "fitc", "vfe")
 @_equation("EQ-SUR-GPX-007")
 @_source("REF-SNELSON-GHAHRAMANI-2006", where=None, relation="background")
 @_source("REF-TITSIAS-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_inducing_points",
+    operation="uq.surrogates.inducing_point_selection",
+)
 def select_inducing_points(
     points: Sequence[Sequence[float]],
     count: int,
@@ -3193,6 +3202,7 @@ class SparseGPCost:
     ),
 )
 @_source("REF-QUINONERO-CANDELA-RASMUSSEN-2005", where=None, relation="background")
+@_scientific_method("uncertis.sparse_gp_cost", operation="uq.surrogates.gp_cost_model")
 def sparse_gp_cost(n: int, m: int, dimension: int = 1) -> SparseGPCost:
     """Return the leading-order cost model of exact versus sparse GP fitting.
 
@@ -3340,6 +3350,9 @@ class HeteroscedasticGaussianProcess:
         "mentions the model and does not derive the alternating most-likely "
         "routine."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_heteroscedastic_gp", operation="uq.surrogates.heteroscedastic_gp_fit"
 )
 def fit_heteroscedastic_gp(
     points: Sequence[Sequence[float]],

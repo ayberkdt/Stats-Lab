@@ -23,6 +23,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -255,6 +256,9 @@ def _validated_run(
     relation="background",
     note="Locator read in the archived open-access copy (www.nuff.ox.ac.uk).",
 )
+@_scientific_method(
+    "uncertis.auxiliary_particle_filter", operation="inverse.filtering.particle_filter"
+)
 def auxiliary_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -463,6 +467,10 @@ def _linear_observation_operator(
 @_equation("EQ-FILT-PF-003")
 @_source("REF-DOUCET-GODSILL-ANDRIEU-2000", where=None, relation="background")
 @_source("REF-DOUCET-JOHANSEN-2011", where="Section 4.1", relation="background")
+@_scientific_method(
+    "uncertis.optimal_proposal_particle_filter",
+    operation="inverse.filtering.particle_filter",
+)
 def optimal_proposal_particle_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],

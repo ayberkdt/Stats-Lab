@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_probability
 from uncertis.stats.inference.testing._hypothesis import check_level
@@ -71,6 +72,9 @@ class MultipleTestingResult:
 @_source("REF-BENJAMINI-YEKUTIELI-2001", where=None, relation="background")
 @_source("REF-HOLM-1979", where=None, relation="background")
 @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 9", relation="background")
+@_scientific_method(
+    "uncertis.adjust_p_values", operation="stats.inference.multiplicity_adjustment"
+)
 def adjust_p_values(
     p_values: Iterable[object],
     *,

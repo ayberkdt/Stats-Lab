@@ -68,6 +68,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import open_level as _level
 from uncertis.core._scalar import normal_cdf as _phi
@@ -727,6 +728,9 @@ class ComplianceProbability:
         "threshold definition is application-specific."
     ),
 )
+@_scientific_method(
+    "uncertis.compliance_probability", operation="uq.propagation.compliance_interval"
+)
 def compliance_probability(
     values: Sequence[float],
     limit: float | Requirement,
@@ -833,6 +837,9 @@ class ContingencyBudget:
 
 @_equation("EQ-PROP-MARGIN-002")
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.apply_contingency", operation="uq.propagation.contingency_budget"
+)
 def apply_contingency(
     basic_estimate: float,
     growth_fraction: float,
@@ -893,6 +900,9 @@ def apply_contingency(
 
 @_equation("EQ-PROP-MARGIN-002")
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.allocation_margin_fraction", operation="uq.propagation.margin_fraction"
+)
 def allocation_margin_fraction(
     predicted: float, allocation: float, *, basis: str = "estimate"
 ) -> float:
@@ -931,6 +941,10 @@ def allocation_margin_fraction(
 
 @_equation("EQ-PROP-MARGIN-002")
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.convert_margin_fraction",
+    operation="uq.propagation.margin_basis_conversion",
+)
 def convert_margin_fraction(fraction: float, *, source: str, target: str) -> float:
     """Convert a margin fraction between the two conventions.
 
@@ -1008,6 +1022,10 @@ class ContingencyLevel:
 @_equation("EQ-PROP-MARGIN-003")
 @_source("REF-NASA-SEH-2016", where=None, relation="background")
 @_source("REF-WILKS-1941", where=None, relation="background")
+@_scientific_method(
+    "uncertis.contingency_for_confidence",
+    operation="uq.propagation.confidence_contingency",
+)
 def contingency_for_confidence(
     samples: Sequence[float],
     estimate: float,

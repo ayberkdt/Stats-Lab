@@ -24,6 +24,7 @@ from collections.abc import Hashable, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Vector, as_vector
 from uncertis.stats.conformal.quantile import (
@@ -212,6 +213,10 @@ class MondrianConformalRegressor:
 @_equation("EQ-CONF-001")
 @_equation("EQ-CONF-011")
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mondrian_conformal_regression",
+    operation="stats.conformal.group_conditional_intervals",
+)
 def mondrian_conformal_regression(
     predictor: PredictorLike,
     x_calibration: Sequence[Sequence[float]],

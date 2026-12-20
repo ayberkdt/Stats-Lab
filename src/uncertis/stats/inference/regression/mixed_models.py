@@ -58,6 +58,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _symmetrized
 from uncertis.core._dense import zeros as _dense_zero
@@ -2186,6 +2187,10 @@ def _refit(fit: LinearMixedModelResult, response: Vector) -> LinearMixedModelRes
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 6", relation="background")
 @_source("REF-SELF-LIANG-1987", where=None, relation="background")
 @_source("REF-STRAM-LEE-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.mixed_model_likelihood_ratio_test",
+    operation="stats.inference.nested_model_comparison",
+)
 def mixed_model_likelihood_ratio_test(
     reduced: LinearMixedModelResult,
     full: LinearMixedModelResult,

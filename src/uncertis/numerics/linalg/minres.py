@@ -68,6 +68,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
@@ -98,6 +99,10 @@ __all__ = ["check_operator_symmetry", "minres"]
 
 
 @_equation("EQ-LINALG-KRY-012")
+@_scientific_method(
+    "uncertis.check_operator_symmetry",
+    operation="numerics.linalg.operator_symmetry_probe",
+)
 def check_operator_symmetry(
     operator: LinearOperator,
     *,

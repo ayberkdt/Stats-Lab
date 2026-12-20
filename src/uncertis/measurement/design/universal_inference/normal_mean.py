@@ -54,6 +54,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -334,6 +335,9 @@ def universal_t_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-082")
+@_scientific_method(
+    "uncertis.universal_t_log_e_process", operation="stats.inference.log_e_process"
+)
 def universal_t_log_e_process(
     observations: Sequence[float],
     mu0: float = 0.0,
@@ -488,6 +492,10 @@ def universal_t_e_process(
 
 
 @_equation("EQ-MEAS-PLAN-083")
+@_scientific_method(
+    "uncertis.universal_t_confidence_sequence",
+    operation="stats.inference.confidence_sequence",
+)
 def universal_t_confidence_sequence(
     observations: Sequence[float],
     alpha: float = 0.05,
@@ -643,6 +651,10 @@ def _mean_or_nan(values: Sequence[float]) -> float:
 @_equation("EQ-MEAS-PLAN-082")
 @_equation("EQ-MEAS-PLAN-083")
 @_equation("EQ-MEAS-PLAN-084")
+@_scientific_method(
+    "uncertis.simulate_universal_t_study",
+    operation="stats.inference.sequential_test_study",
+)
 def simulate_universal_t_study(
     true_mean: float,
     null_mean: float,

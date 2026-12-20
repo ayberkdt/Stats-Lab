@@ -13,6 +13,7 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._dense import log_det_from_lower as _log_det_from_lower
@@ -83,6 +84,9 @@ def _positive(value: float, *, name: str) -> float:
 
 @_equation("EQ-INFO-DH-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
+@_scientific_method(
+    "uncertis.normal_entropy", operation="stats.information.differential_entropy"
+)
 def normal_entropy(sigma: float, *, unit: InformationUnit = "nats") -> float:
     """Return ``h = log(sigma sqrt(2 pi e))`` for ``Normal(mu, sigma^2)``.
 
@@ -147,6 +151,10 @@ def _spd(matrix: Iterable[Iterable[object]], *, name: str) -> Matrix:
 
 @_equation("EQ-INFO-DH-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.4", relation="background")
+@_scientific_method(
+    "uncertis.multivariate_normal_entropy",
+    operation="stats.information.differential_entropy",
+)
 def multivariate_normal_entropy(
     covariance: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -177,6 +185,9 @@ def multivariate_normal_entropy(
 
 @_equation("EQ-INFO-DH-002")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
+@_scientific_method(
+    "uncertis.uniform_entropy", operation="stats.information.differential_entropy"
+)
 def uniform_entropy(
     lower: float, upper: float, *, unit: InformationUnit = "nats"
 ) -> float:
@@ -207,6 +218,9 @@ def uniform_entropy(
 
 @_equation("EQ-INFO-DH-002")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.1", relation="background")
+@_scientific_method(
+    "uncertis.exponential_entropy", operation="stats.information.differential_entropy"
+)
 def exponential_entropy(rate: float, *, unit: InformationUnit = "nats") -> float:
     """Return ``h = 1 - log lambda`` for ``Exponential(lambda)``.
 
@@ -244,6 +258,9 @@ def exponential_entropy(rate: float, *, unit: InformationUnit = "nats") -> float
         "Gives the gamma normalization and its logarithmic derivative. The "
         "gamma-law entropy is assembled from gamma-law expectations."
     ),
+)
+@_scientific_method(
+    "uncertis.gamma_entropy", operation="stats.information.differential_entropy"
 )
 def gamma_entropy(
     shape: float, rate: float = 1.0, *, unit: InformationUnit = "nats"
@@ -347,6 +364,9 @@ def beta_entropy(alpha: float, beta: float, *, unit: InformationUnit = "nats") -
 
 @_equation("EQ-INFO-DH-004")
 @_source("REF-COVER-THOMAS-2006", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.lognormal_entropy", operation="stats.information.differential_entropy"
+)
 def lognormal_entropy(
     mu: float, sigma: float, *, unit: InformationUnit = "nats"
 ) -> float:
@@ -467,6 +487,7 @@ def differential_entropy(law: object, *, unit: InformationUnit = "nats") -> floa
 @_equation("EQ-NUM-STIRLING-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 8.5", relation="background")
 @_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
+@_scientific_method("uncertis.kl_normal", operation="stats.information.kl_divergence")
 def kl_normal(
     mu0: float,
     sigma0: float,

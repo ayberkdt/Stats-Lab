@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
@@ -92,6 +93,10 @@ _STANDARD = NormalDist()
         "uncertainties."
     ),
 )
+@_scientific_method(
+    "uncertis.measurement_capability_index",
+    operation="engineering.risk.capability_ratio",
+)
 def measurement_capability_index(
     lower: float, upper: float, standard_uncertainty: float
 ) -> float:
@@ -134,6 +139,10 @@ def measurement_capability_index(
         "Both standardized normal CDF terms and their capability-index scaling "
         "match."
     ),
+)
+@_scientific_method(
+    "uncertis.capability_conformance_probability",
+    operation="engineering.risk.capability_conformance",
 )
 def capability_conformance_probability(
     relative_position: float, capability_index: float
@@ -281,6 +290,9 @@ class InspectionOutcomes:
         "tabulated by this routine."
     ),
 )
+@_scientific_method(
+    "uncertis.inspection_outcomes", operation="engineering.risk.conformity_inspection"
+)
 def inspection_outcomes(
     process_mean: float,
     process_sd: float,
@@ -380,6 +392,10 @@ class PriorDensityRisks:
         "The general prior-density integral is in 9.5.2; 9.5.4 supplies a "
         "worked specialization."
     ),
+)
+@_scientific_method(
+    "uncertis.global_risks_for_prior_density",
+    operation="engineering.risk.global_conformity_risks",
 )
 def global_risks_for_prior_density(
     prior_density: Callable[[float], float],
@@ -664,6 +680,9 @@ def _conformance(mean: float, sd: float, spec: TwoSidedSpec) -> float:
         " expected-loss minimization rule used here was not located."
     ),
 )
+@_scientific_method(
+    "uncertis.two_sided_decision", operation="engineering.risk.conformity_decision"
+)
 def two_sided_decision(
     posterior_mean: float, posterior_sd: float, spec: TwoSidedSpec
 ) -> TwoSidedDecision:
@@ -801,6 +820,9 @@ def _expected_loss_after(
 
 
 @_equation("EQ-MEAS-CONF-013")
+@_scientific_method(
+    "uncertis.two_sided_retest_gain", operation="engineering.risk.retest_value"
+)
 def two_sided_retest_gain(
     reading_mean: float,
     posterior_sd: float,
@@ -1107,6 +1129,9 @@ class PairPosterior:
 
 
 @_equation("EQ-MEAS-CONF-014")
+@_scientific_method(
+    "uncertis.pair_posterior", operation="engineering.risk.correlated_pair_inference"
+)
 def pair_posterior(model: PairModel, readings: tuple[float, float]) -> PairPosterior:
     """Return the posterior of the two true values given both readings.
 

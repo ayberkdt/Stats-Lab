@@ -37,6 +37,7 @@ from statistics import median
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.comparison.agreement import _correlation
@@ -97,6 +98,10 @@ class InterpolatedSeries:
 
 
 @_equation("EQ-MEAS-QC-001")
+@_scientific_method(
+    "uncertis.interpolate_with_covariance",
+    operation="measurement.quality.interpolate_series_covariance",
+)
 def interpolate_with_covariance(
     times: Sequence[float],
     values: Sequence[float],
@@ -220,6 +225,9 @@ class ClockAlignment:
 
 
 @_equation("EQ-MEAS-QC-002")
+@_scientific_method(
+    "uncertis.fit_clock", operation="measurement.quality.clock_offset_drift_fit"
+)
 def fit_clock(
     local_times: Sequence[float],
     reference_times: Sequence[float],
@@ -314,6 +322,9 @@ class RobustScale:
 
 
 @_equation("EQ-MEAS-QC-003")
+@_scientific_method(
+    "uncertis.robust_scale", operation="measurement.quality.robust_scale_estimates"
+)
 def robust_scale(values: Sequence[float]) -> RobustScale:
     """Return the scaled MAD, Qn and Sn of a sample.
 
@@ -492,6 +503,10 @@ class PairwiseCorrelation:
 
 
 @_equation("EQ-MEAS-QC-005")
+@_scientific_method(
+    "uncertis.pairwise_correlation",
+    operation="measurement.quality.pairwise_complete_correlation",
+)
 def pairwise_correlation(rows: Sequence[Sequence[float | None]]) -> PairwiseCorrelation:
     """Return pairwise-complete correlations; ``None`` marks a missing value.
 
@@ -559,6 +574,10 @@ class CovarianceCheck:
 
 
 @_equation("EQ-MEAS-QC-005")
+@_scientific_method(
+    "uncertis.check_covariance",
+    operation="measurement.quality.covariance_validity_check",
+)
 def check_covariance(
     matrix: Sequence[Sequence[float]], *, tolerance: float = 1e-12
 ) -> CovarianceCheck:

@@ -19,6 +19,7 @@ from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -289,6 +290,9 @@ class LinearDiscriminant:
     where="Section 4.3",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.fit_linear_discriminant", operation="stats.inference.discriminant_fit"
+)
 def fit_linear_discriminant(
     data: Iterable[Iterable[object]],
     labels: Iterable[Hashable],
@@ -486,6 +490,9 @@ class QuadraticDiscriminant:
     "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
     where="Section 4.3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.fit_quadratic_discriminant", operation="stats.inference.discriminant_fit"
 )
 def fit_quadratic_discriminant(
     data: Iterable[Iterable[object]],

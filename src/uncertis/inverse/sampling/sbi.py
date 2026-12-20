@@ -81,6 +81,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -410,6 +411,9 @@ class SimulationDataset:
 
 
 @_equation("EQ-INV-SBI-003")
+@_scientific_method(
+    "uncertis.draw_dataset", operation="stats.simulation.prior_predictive_dataset"
+)
 def draw_dataset(
     contract: SimulatorContract,
     count: int,
@@ -666,6 +670,10 @@ def _moments(summaries: Sequence[Vector]) -> tuple[Vector, Matrix]:
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
+)
+@_scientific_method(
+    "uncertis.synthetic_log_likelihood",
+    operation="stats.inference.synthetic_likelihood",
 )
 def synthetic_log_likelihood(
     contract: SimulatorContract,
@@ -1056,6 +1064,9 @@ class GridDensity:
         "uniformity. It does not give the continuous ranked probability score "
         "or the ensemble pairwise expression."
     ),
+)
+@_scientific_method(
+    "uncertis.crps_ensemble_value", operation="stats.scoring.ensemble_crps"
 )
 def crps_ensemble_value(draws: Sequence[float], truth: float) -> float:
     """Return the ensemble CRPS ``E|X - y| - E|X - X'| / 2``.
@@ -1558,6 +1569,9 @@ class ABCOutcome:
 
 @_equation("EQ-INV-SBI-001")
 @_source("REF-PRITCHARD-ETAL-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.run_abc_rejection", operation="stats.inference.abc_rejection_outcome"
+)
 def run_abc_rejection(
     contract: SimulatorContract,
     observed_summary: Sequence[float],
@@ -1835,6 +1849,9 @@ class LinearGaussianCase:
 
 
 @_equation("EQ-INV-SBI-001")
+@_scientific_method(
+    "uncertis.linear_gaussian_case", operation="stats.inference.gaussian_benchmark_case"
+)
 def linear_gaussian_case(
     *,
     n_obs: int = 5,
@@ -3271,6 +3288,9 @@ class GaussianScoreProblem:
 
 @_equation("EQ-INV-SBI-005")
 @_source("REF-SONG-ETAL-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.posterior_score_t0", operation="stats.score.posterior_at_time_zero"
+)
 def posterior_score_t0(
     problem: GaussianScoreProblem, theta: float
 ) -> tuple[float, float]:
@@ -3498,6 +3518,10 @@ class PlugAndPlayResult:
 @_equation("EQ-INV-SBI-007")
 @_source("REF-BOYD-ETAL-2011", where=None, relation="background")
 @_source("REF-VENKATAKRISHNAN-BOUMAN-WOHLBERG-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.plug_and_play_proximal_gradient",
+    operation="inverse.sampling.denoiser_fixed_point",
+)
 def plug_and_play_proximal_gradient(
     operator: Sequence[Sequence[float]],
     data: Sequence[float],
@@ -3967,6 +3991,10 @@ def _frobenius_difference(a: Matrix, b: Matrix) -> float:
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-SONG-ETAL-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.diffusion_posterior_sampling",
+    operation="stats.sampling.diffusion_posterior",
+)
 def diffusion_posterior_sampling(
     problem: LinearGaussianDiffusionProblem,
     *,

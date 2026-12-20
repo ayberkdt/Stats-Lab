@@ -27,6 +27,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -120,6 +121,7 @@ def _horner_derivative(monic: Sequence[complex], z: complex) -> complex:
     ),
 )
 @_source("REF-KERNER-1966", where=None, relation="background")
+@_scientific_method("uncertis.polynomial_roots", operation="numerics.polynomial.roots")
 def polynomial_roots(
     coefficients: Sequence[float],
     *,
@@ -268,6 +270,10 @@ class RootCheck:
 @_equation("EQ-TS-ROOT-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
 @_source("REF-MONAHAN-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.coefficients_to_pacf",
+    operation="stats.timeseries.reflection_coefficients",
+)
 def coefficients_to_pacf(ar: Sequence[float]) -> Vector | None:
     """Map AR coefficients to reflection (partial autocorrelation) coefficients.
 
@@ -311,6 +317,9 @@ def coefficients_to_pacf(ar: Sequence[float]) -> Vector | None:
 @_equation("EQ-TS-PARAM-001")
 @_source("REF-JONES-1980", where=None, relation="background")
 @_source("REF-MONAHAN-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pacf_to_coefficients", operation="stats.timeseries.ar_parameterization"
+)
 def pacf_to_coefficients(partial: Sequence[float]) -> Vector:
     """Map reflection coefficients in ``(-1, 1)`` to stationary AR coefficients.
 
@@ -349,6 +358,9 @@ def pacf_to_coefficients(partial: Sequence[float]) -> Vector:
 @_equation("EQ-TS-ROOT-002")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
 @_source("REF-HAMILTON-1994", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.ar_root_check", operation="stats.timeseries.stationarity_check"
+)
 def ar_root_check(ar: Sequence[float]) -> RootCheck:
     """Check causality (stationarity) of ``phi(z) = 1 - sum phi_j z^j``.
 
@@ -382,6 +394,9 @@ def ar_root_check(ar: Sequence[float]) -> RootCheck:
 @_equation("EQ-TS-ROOT-002")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.ma_root_check", operation="stats.timeseries.invertibility_check"
+)
 def ma_root_check(ma: Sequence[float]) -> RootCheck:
     """Check invertibility of ``theta(z) = 1 + sum theta_j z^j``.
 
@@ -467,6 +482,9 @@ def is_invertible(ma: Sequence[float]) -> bool:
 @_equation("EQ-TS-ARMA-002")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.psi_weights", operation="stats.timeseries.impulse_response_weights"
+)
 def psi_weights(ar: Sequence[float], ma: Sequence[float], count: int) -> Vector:
     """Return the MA(infinity) weights ``psi_0..psi_(count-1)`` of an ARMA model.
 

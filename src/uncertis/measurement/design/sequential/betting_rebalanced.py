@@ -65,6 +65,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
@@ -689,6 +690,10 @@ def srp_log_capital_from_rule(
         "rebalanced strategy and its confidence sequence were not located. Locator "
         "read in the archived arXiv copy."
     ),
+)
+@_scientific_method(
+    "uncertis.srp_confidence_sequence",
+    operation="stats.inference.bounded_mean_confidence_sequence",
 )
 def srp_confidence_sequence(
     observations: Sequence[float],

@@ -28,6 +28,7 @@ import math
 from collections.abc import Mapping
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.distributions import (
     Gumbel,
@@ -129,6 +130,7 @@ line with the ``7.30e-2`` reported in the literature."""
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.flood_overflow", operation="uq.model.flood_response")
 def flood_overflow(parameters: Mapping[str, float]) -> float:
     """Return the dike overflow ``S`` (m) of the flood model.
 
@@ -174,6 +176,7 @@ def flood_overflow(parameters: Mapping[str, float]) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.flood_cost", operation="uq.model.flood_response")
 def flood_cost(parameters: Mapping[str, float]) -> float:
     """Return the annual dike maintenance cost ``C`` (million euros).
 
@@ -299,6 +302,9 @@ def flood_model() -> ProbabilisticModel:
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-WAARTS-2000", where=None, relation="background")
+@_scientific_method(
+    "uncertis.four_branch", operation="uq.reliability.limit_state_value"
+)
 def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
     """Return the four-branch series limit state (failure when ``<= 0``).
 
@@ -494,6 +500,7 @@ def ishigami_model(a: float = 7.0, b: float = 0.1) -> ProbabilisticModel:
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
+@_scientific_method("uncertis.oscillator", operation="uq.reliability.limit_state_value")
 def oscillator(m: float, c1: float, c2: float, r: float, f1: float, t1: float) -> float:
     """Return the non-linear oscillator limit state (failure when ``<= 0``).
 
@@ -631,6 +638,7 @@ def oscillator_model(
     relation="background",
     note="Locator read in the archived copy saved by hand.",
 )
+@_scientific_method("uncertis.rastrigin", operation="uq.reliability.limit_state_value")
 def rastrigin(x1: float, x2: float) -> float:
     """Return the modified Rastrigin limit state (failure when ``<= 0``).
 

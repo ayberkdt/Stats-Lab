@@ -82,6 +82,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -508,6 +509,10 @@ def wishart_noise_information_gain(
         "Wishart mixing, large-degrees-of-freedom expansion, or leading "
         "coefficient."
     ),
+)
+@_scientific_method(
+    "uncertis.wishart_excess_leading_term",
+    operation="measurement.design.unknown_covariance_gain",
 )
 def wishart_excess_leading_term(
     runs: int, parameters: int, responses: int, dof: float

@@ -25,6 +25,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import normal_cdf as _normal_cdf
 from uncertis.inverse import DiscrepancyCalibration, DiscrepancyPrediction
@@ -47,6 +48,10 @@ from uncertis.visualization.theme import (
 @_equation("EQ-VIZ-MIXQ-001")
 @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
 @_source("REF-NIST-DLMF", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_mixture_interval",
+    operation="stats.inference.mixture_central_interval",
+)
 def gaussian_mixture_interval(
     means: Sequence[float],
     variances: Sequence[float],

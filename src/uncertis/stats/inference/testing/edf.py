@@ -10,6 +10,7 @@ from numbers import Real
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
@@ -228,6 +229,9 @@ class CramerVonMisesResult:
     relation="background",
 )
 @_source("REF-NOE-1972", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kolmogorov_smirnov_test", operation="stats.inference.goodness_of_fit_test"
+)
 def kolmogorov_smirnov_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,
@@ -351,6 +355,9 @@ def kolmogorov_exact_sf(count: int, statistic: float) -> float:
 
 @_equation("EQ-INF-GOF-KS-003")
 @_source("REF-BIRNBAUM-TINGEY-1951", where=None, relation="background")
+@_scientific_method(
+    "uncertis.smirnov_one_sided_sf", operation="stats.inference.ks_tail_probability"
+)
 def smirnov_one_sided_sf(count: int, statistic: float) -> float:
     """Return the exact one-sided tail ``P(D_n^+ >= d)`` (Birnbaum-Tingey).
 
@@ -494,6 +501,9 @@ def _kolmogorov_noe_cdf(count: int, statistic: float) -> float:
     relation="background",
 )
 @_source("REF-NIST-GOF", where="Anderson-Darling Test", relation="background")
+@_scientific_method(
+    "uncertis.anderson_darling_test", operation="stats.inference.goodness_of_fit_test"
+)
 def anderson_darling_test(
     values: Iterable[object],
     distribution: CumulativeDistribution,
@@ -759,6 +769,10 @@ class TwoSampleKolmogorovSmirnovResult:
     "REF-NIST-GOF",
     where="Kolmogorov-Smirnov Goodness-of-Fit Test",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.kolmogorov_smirnov_two_sample_test",
+    operation="stats.inference.distribution_equality_test",
 )
 def kolmogorov_smirnov_two_sample_test(
     first: Iterable[object],

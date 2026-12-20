@@ -40,6 +40,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.core.validation import (
@@ -264,6 +265,9 @@ def _simulated_statistics(
 @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 4", relation="background")
 @_source("REF-DICKEY-FULLER-1979", where=None, relation="background")
 @_source("REF-SAID-DICKEY-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adf_simulated_p_value", operation="stats.timeseries.unit_root_p_value"
+)
 def adf_simulated_p_value(
     statistic: float,
     nobs: int,
@@ -750,6 +754,9 @@ def kpss_critical_values(regression: str = "c") -> dict[float, float]:
 
 @_equation("EQ-TS-KPSS-001")
 @_source("REF-NEWEY-WEST-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.newey_west_variance", operation="stats.timeseries.long_run_variance"
+)
 def newey_west_variance(residuals: Sequence[float], lags: int) -> float:
     """Return the Bartlett-kernel (Newey-West) long-run variance.
 

@@ -42,6 +42,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Vector, as_vector, dot, norm
@@ -361,6 +362,7 @@ def projected_gradient_residual(
         "coordinates at box bounds."
     ),
 )
+@_scientific_method("uncertis.box_kkt_report", operation="numerics.optimize.kkt_check")
 def box_kkt_report(
     x: Sequence[float],
     gradient: Sequence[float],

@@ -36,6 +36,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.numerics.linalg import (
@@ -303,6 +304,10 @@ def _resolve_shrinkage(
     note="Locator read in the archived open-access copy (doi.org).",
 )
 @_source("REF-LEDOIT-WOLF-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_approximation_error",
+    operation="inverse.approximation.error_model",
+)
 def estimate_approximation_error(
     fine: Callable[[Sequence[float]], Sequence[float]],
     coarse: Callable[[Sequence[float]], Sequence[float]],

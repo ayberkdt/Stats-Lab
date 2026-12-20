@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector, matmul
 from uncertis.stats.causal.double_ml import _wald_interval
@@ -210,6 +211,9 @@ def _names(given: Sequence[str] | None, prefix: str, count: int) -> tuple[str, .
 @_equation("EQ-CAUSAL-IV-003")
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 16", relation="background")
 @_source("REF-WHITE-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.two_stage_least_squares", operation="stats.causal.instrumental_variables"
+)
 def two_stage_least_squares(
     outcome: Iterable[object],
     endogenous: Iterable[object] | Iterable[Iterable[object]],

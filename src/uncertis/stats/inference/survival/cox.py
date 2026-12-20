@@ -21,6 +21,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, inverse_spd, solve_spd
@@ -345,6 +346,9 @@ def _solve_step(information: Matrix, score: Vector) -> Vector:
 @_source("REF-COX-1972", where=None, relation="background")
 @_source("REF-EFRON-1977", where=None, relation="background")
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.fit_cox_model", operation="stats.survival.proportional_hazards_regression"
+)
 def fit_cox_model(
     data: SurvivalData,
     covariates: Sequence[Sequence[float]],

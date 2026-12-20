@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.inference.survival.data import SurvivalData
 from uncertis.stats.inference.survival.nonparametric import (
@@ -123,6 +124,10 @@ def restricted_mean_survival(
     ),
 )
 @_source("REF-KLEIN-MOESCHBERGER-2003", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.compare_restricted_means",
+    operation="stats.inference.restricted_mean_comparison",
+)
 def compare_restricted_means(
     first: SurvivalData,
     second: SurvivalData,

@@ -57,6 +57,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.timing_calibration import sine_fit
 from uncertis.numerics.linalg import (
@@ -240,6 +241,10 @@ def _positive(value: float, name: str) -> float:
 
 
 @_equation("EQ-MEAS-SIG-120")
+@_scientific_method(
+    "uncertis.sine_fit_frequency_jacobian",
+    operation="measurement.dynamics.sine_fit_sensitivity",
+)
 def sine_fit_frequency_jacobian(
     times: Sequence[float], sine: float, cosine: float, omega: float
 ) -> Matrix:
@@ -538,6 +543,10 @@ def sine_fit_frequency_covariance(
 
 
 @_equation("EQ-MEAS-SIG-122")
+@_scientific_method(
+    "uncertis.sine_fit_frequency.ar1_covariance",
+    operation="measurement.signal.ar1_sequence_covariance",
+)
 def ar1_covariance(n: int, sd: float, rho: float) -> Matrix:
     """Return the covariance ``sd^2 rho^|i - j|`` of a stationary AR(1) sequence.
 

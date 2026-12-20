@@ -61,6 +61,7 @@ from operator import mul
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import require_probability
 from uncertis.measurement.inference._shared import check_grid as _check_grid
 from uncertis.stats.distributions import Normal, StudentT
@@ -515,6 +516,10 @@ def _trapezoid_weights(grid: tuple[float, ...]) -> list[float]:
 
 @_equation("EQ-MEAS-INT-082")
 @_equation("EQ-MEAS-INT-083")
+@_scientific_method(
+    "uncertis.functional_permutation_test",
+    operation="measurement.inference.two_sample_mean_curve_test",
+)
 def functional_permutation_test(
     group1: Sequence[Sequence[float]],
     group2: Sequence[Sequence[float]],

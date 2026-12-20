@@ -82,6 +82,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -192,6 +193,9 @@ class VectorTransportCheck:
 
 
 @_equation("EQ-OPT-RIEM-012")
+@_scientific_method(
+    "uncertis.check_vector_transport", operation="numerics.optimize.transport_check"
+)
 def check_vector_transport(
     manifold: TransportManifold,
     x: Sequence[float],

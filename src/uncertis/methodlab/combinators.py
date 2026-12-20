@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from typing import TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -200,6 +201,9 @@ def geometric_levels(ratio: float) -> LevelDistribution:
 
 @_equation("EQ-MLAB-RT-001")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.finite_levels", operation="numerics.randomization.level_distribution"
+)
 def finite_levels(probabilities: Sequence[float]) -> LevelDistribution:
     """Return a level law with the given finite probability vector.
 
@@ -230,6 +234,9 @@ def finite_levels(probabilities: Sequence[float]) -> LevelDistribution:
 
 @_equation("EQ-MLAB-RT-003")
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_level_probabilities", operation="uq.multilevel.level_sampling_law"
+)
 def optimal_level_probabilities(
     second_moments: Sequence[float], costs: Sequence[float]
 ) -> Vector:
@@ -508,6 +515,10 @@ def truncation_design(
 
 @_equation("EQ-MLAB-RICH-001")
 @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
+@_scientific_method(
+    "uncertis.extrapolation_weights",
+    operation="numerics.extrapolation.bias_cancellation_weights",
+)
 def extrapolation_weights(steps: Sequence[float], orders: Sequence[float]) -> Vector:
     """Return weights that cancel the leading terms of a bias expansion.
 
@@ -647,6 +658,10 @@ class LinearCombination:
 @_equation("EQ-MLAB-BLUE-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where=None, relation="background")
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_linear_unbiased_weights",
+    operation="stats.estimation.best_linear_unbiased_combination",
+)
 def best_linear_unbiased_weights(covariance: Matrix) -> LinearCombination:
     """Return the minimum-variance weights for unbiased estimators of one mean.
 
@@ -1000,6 +1015,10 @@ def thinned_estimator(name: str, estimator: Estimator, probability: float) -> Es
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sum_of_estimators",
+    operation="uq.monte_carlo.combine_independent_estimators",
+)
 def sum_of_estimators(name: str, estimators: Sequence[Estimator]) -> Estimator:
     """Derive the sum of independently drawn estimators.
 
@@ -1290,6 +1309,9 @@ class InfluenceAnalysis:
 )
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 @_source("REF-HAMPEL-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.empirical_influence", operation="stats.inference.influence_standard_error"
+)
 def empirical_influence(
     functional: WeightedFunctional[T],
     data: Sequence[T],
@@ -1398,6 +1420,9 @@ class OneStepEstimate:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.one_step_estimator", operation="stats.inference.one_step_bias_correction"
 )
 def one_step_estimator(
     plug_in: float, influence_values: Sequence[float]

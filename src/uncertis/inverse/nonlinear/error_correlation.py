@@ -34,6 +34,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, as_matrix, cholesky
@@ -57,6 +58,10 @@ _SQRT5 = math.sqrt(5.0)
         "Gives the stationary squared-exponential and Mat\u00e9rn correlation "
         "families. Other available families have separate sources."
     ),
+)
+@_scientific_method(
+    "uncertis.error_correlation_kernel",
+    operation="inverse.error_correlation.stationary_correlation",
 )
 def error_correlation_kernel(kernel: str, scaled_distance: float) -> float:
     """Return the stationary correlation ``rho(h)`` at ``h = |c - c'| / ell``.

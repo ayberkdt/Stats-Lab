@@ -41,6 +41,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg import (
@@ -312,6 +313,9 @@ class _Misfit:
 
 @_equation("EQ-INV-SPARSE-002")
 @_source("REF-BECK-TEBOULLE-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lasso_zero_threshold", operation="inverse.sparse.penalty_threshold"
+)
 def lasso_zero_threshold(
     operator: LinearOperator,
     data: Sequence[float],
@@ -483,6 +487,10 @@ def _bounds_pair(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.l1_regularized_least_squares",
+    operation="inverse.sparse.penalized_least_squares",
 )
 def l1_regularized_least_squares(
     operator: LinearOperator,
@@ -822,6 +830,9 @@ def total_variation_value(
         "squared Frobenius norm as their sum of squares."
     ),
 )
+@_scientific_method(
+    "uncertis.frobenius_norm_bound", operation="inverse.linear.operator_norm_bound"
+)
 def frobenius_norm_bound(
     operator: LinearOperator, *, max_entries: int = _FROBENIUS_LIMIT
 ) -> float:
@@ -1092,6 +1103,10 @@ class _AdmmXUpdate:
     note="Locator read in the archived open-access copy (hal.science).",
 )
 @_source("REF-RUDIN-OSHER-FATEMI-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.total_variation_regularized_least_squares",
+    operation="inverse.sparse.penalized_least_squares",
+)
 def total_variation_regularized_least_squares(
     operator: LinearOperator,
     data: Sequence[float],

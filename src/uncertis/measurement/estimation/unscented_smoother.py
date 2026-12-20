@@ -39,6 +39,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.numerics.linalg import (
@@ -98,6 +99,9 @@ class UnscentedSmoothed:
         "Gives the scaling parameter and separate mean and covariance weights "
         "with a special central weight."
     ),
+)
+@_scientific_method(
+    "uncertis.unscented_weights", operation="measurement.estimation.sigma_point_weights"
 )
 def unscented_weights(
     dimension: int,

@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import nonblank_string as _text
@@ -451,6 +452,10 @@ class Fmeca:
 
 @_equation("EQ-RISK-FMECA-003")
 @_source("REF-BOWLES-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.risk_priority_number",
+    operation="engineering.risk.failure_mode_priority_score",
+)
 def risk_priority_number(severity: int, occurrence: int, detection: int) -> int:
     """Return ``RPN = S x O x D`` for ranks on 1-10 scales.
 

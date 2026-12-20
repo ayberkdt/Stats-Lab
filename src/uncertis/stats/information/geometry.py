@@ -25,6 +25,7 @@ import math
 from collections.abc import Callable, Iterable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import trigamma
@@ -125,6 +126,10 @@ def _open_probability(value: float, *, name: str) -> float:
     ),
 )
 @_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
+@_scientific_method(
+    "uncertis.normal_fisher_information",
+    operation="stats.information.fisher_information_matrix",
+)
 def normal_fisher_information(sigma: float) -> Matrix:
     """Return ``I(mu, sigma) = diag(1/sigma^2, 2/sigma^2)`` for ``N(mu, sigma^2)``.
 
@@ -386,6 +391,10 @@ def _pmf(values: Iterable[object], *, name: str) -> Vector:
 
 @_equation("EQ-IG-FISHER-002")
 @_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
+@_scientific_method(
+    "uncertis.categorical_fisher_information",
+    operation="stats.information.fisher_information_matrix",
+)
 def categorical_fisher_information(probabilities: Iterable[object]) -> Matrix:
     """Return the categorical information in the first ``k - 1`` probabilities.
 
@@ -705,6 +714,9 @@ def numerical_fisher_information(
 @_equation("EQ-IG-FR-001")
 @_source("REF-ATKINSON-MITCHELL-1981", where=None, relation="background")
 @_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
+@_scientific_method(
+    "uncertis.fisher_rao_normal", operation="stats.information.fisher_rao_distance"
+)
 def fisher_rao_normal(mu0: float, sigma0: float, mu1: float, sigma1: float) -> float:
     """Return the Fisher-Rao distance between univariate normal laws.
 
@@ -743,6 +755,9 @@ def fisher_rao_normal(mu0: float, sigma0: float, mu1: float, sigma1: float) -> f
 
 @_equation("EQ-IG-FR-002")
 @_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
+@_scientific_method(
+    "uncertis.fisher_rao_categorical", operation="stats.information.fisher_rao_distance"
+)
 def fisher_rao_categorical(
     probabilities0: Iterable[object], probabilities1: Iterable[object]
 ) -> float:

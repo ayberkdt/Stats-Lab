@@ -50,6 +50,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse import NonlinearBayesProblem
 from uncertis.measurement import (
@@ -303,6 +304,10 @@ class ChainForwardModel:
 
 @_equation("EQ-MEAS-NOISE-009")
 @_equation("EQ-WF-CHAININV-001")
+@_scientific_method(
+    "uncertis.chain_noise_covariance",
+    operation="measurement.instrument.noise_covariance_factor",
+)
 def chain_noise_covariance(chain: MeasurementChain, n_values: int) -> object:
     """Return the Gaussian noise covariance factor of a chain's record.
 

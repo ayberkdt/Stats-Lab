@@ -112,6 +112,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core.validation import (
     require_finite_real,
     require_non_negative_integer,
@@ -564,6 +565,10 @@ def bin_probabilities(
 
 
 @_equation("EQ-MEAS-DES-132")
+@_scientific_method(
+    "uncertis.subtractive_density",
+    operation="measurement.design.quantized_reading_density",
+)
 def subtractive_density(
     z: float, mean: float, sd: float, step: float
 ) -> tuple[float, float, float]:
@@ -631,6 +636,10 @@ def _point_info_subtractive(sd: float, step: float, panels: int) -> Matrix:
 @_equation("EQ-MEAS-DES-131")
 @_equation("EQ-MEAS-DES-132")
 @_equation("EQ-MEAS-DES-142")
+@_scientific_method(
+    "uncertis.quantized_point_information",
+    operation="measurement.design.quantized_reading_information",
+)
 def quantized_point_information(
     mean: float, sd: float, quantizer: Quantizer, *, panels: int = 4000
 ) -> Matrix:
@@ -677,6 +686,10 @@ def quantized_point_information(
 
 
 @_equation("EQ-MEAS-DES-133")
+@_scientific_method(
+    "uncertis.relative_information_loss",
+    operation="measurement.design.quantized_information_loss",
+)
 def relative_information_loss(
     mean: float, sd: float, quantizer: Quantizer
 ) -> tuple[float, float]:
@@ -931,6 +944,10 @@ def quantized_score(
 
 @_equation("EQ-MEAS-DES-131")
 @_equation("EQ-MEAS-DES-132")
+@_scientific_method(
+    "uncertis.simulate_quantized_readings",
+    operation="measurement.design.quantized_record_simulation",
+)
 def simulate_quantized_readings(
     model: HeteroscedasticModel,
     theta: Sequence[float],
@@ -971,6 +988,10 @@ def simulate_quantized_readings(
 
 
 @_equation("EQ-MEAS-DES-134")
+@_scientific_method(
+    "uncertis.best_quantized_design",
+    operation="measurement.design.quantized_design_search",
+)
 def best_quantized_design(
     model: HeteroscedasticModel,
     theta: Sequence[float],

@@ -93,6 +93,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.oot_covariates_modes import (
     _central_hessian,
@@ -286,6 +287,10 @@ def inverse_gaussian_frailty_moment(s: float, theta: float, order: int = 0) -> f
 
 
 @_equation("EQ-MEAS-TRC-120")
+@_scientific_method(
+    "uncertis.inverse_gaussian_frailty_density",
+    operation="stats.distribution.frailty_law_density",
+)
 def inverse_gaussian_frailty_density(z: float, theta: float) -> float:
     """Return the density of the inverse Gaussian law of mean one.
 
@@ -1131,6 +1136,9 @@ class FrailtyLawComparison:
 
 
 @_equation("EQ-MEAS-TRC-123")
+@_scientific_method(
+    "uncertis.compare_frailty_laws", operation="stats.inference.frailty_law_comparison"
+)
 def compare_frailty_laws(
     groups: Sequence[Sequence[IntervalOotRecord]],
     times: Sequence[float] = (),

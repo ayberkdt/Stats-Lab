@@ -46,6 +46,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -139,6 +140,10 @@ class ProfileAdapterResult:
 
 @_equation("EQ-MEAS-FUS-015")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.profile_likelihood_sbc.numerical_hessian",
+    operation="numerics.derivative.second_derivative_matrix",
+)
 def numerical_hessian(
     function: Callable[[Vector], float],
     point: Sequence[float],
@@ -672,6 +677,10 @@ class SbcResult:
         "ranks."
     ),
 )
+@_scientific_method(
+    "uncertis.profile_likelihood_sbc.simulation_based_calibration",
+    operation="stats.inference.posterior_calibration_check",
+)
 def simulation_based_calibration(
     prior_draw: Callable[[random.Random], float],
     simulate: Callable[[float, random.Random], Any],
@@ -762,6 +771,9 @@ def simulation_based_calibration(
         "Identifies the discrete uniform histogram null. The Pearson test and "
         "the moment-based failure tags are beyond Algorithm 1."
     ),
+)
+@_scientific_method(
+    "uncertis.sbc_from_ranks", operation="stats.inference.posterior_calibration_check"
 )
 def sbc_from_ranks(
     ranks: Sequence[int],

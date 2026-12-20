@@ -36,6 +36,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import require_finite_real
@@ -222,6 +223,9 @@ class RobustLocationResult:
 @_source("REF-HUBER-1964", where=None, relation="background")
 @_source("REF-HUBER-1981", where=None, relation="background")
 @_source("REF-MARONNA-MARTIN-YOHAI-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robust_location", operation="stats.inference.m_estimate_of_centre"
+)
 def robust_location(
     values: Iterable[object],
     *,
@@ -660,6 +664,9 @@ class TheilSenResult:
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 9", relation="background")
 @_source("REF-KENDALL-1938", where=None, relation="background")
 @_source("REF-SEN-1968", where=None, relation="background")
+@_scientific_method(
+    "uncertis.theil_sen_slope", operation="stats.regression.robust_slope_estimate"
+)
 def theil_sen_slope(
     x: Iterable[object],
     y: Iterable[object],

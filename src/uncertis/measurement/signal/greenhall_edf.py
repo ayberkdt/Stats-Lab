@@ -56,6 +56,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -189,6 +190,9 @@ class GreenhallEdf:
 
 @_equation("EQ-MEAS-SIG-040")
 @_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
+@_scientific_method(
+    "uncertis.greenhall_sw", operation="measurement.signal.difference_autocovariance"
+)
 def greenhall_sw(t: float, alpha: int) -> float:
     """Return the generalized autocovariance ``s_w(t, alpha)`` of Eq. (7).
 
@@ -233,6 +237,9 @@ def greenhall_sw(t: float, alpha: int) -> float:
 
 @_equation("EQ-MEAS-SIG-040")
 @_source("REF-GREENHALL-RILEY-2004", where="Eq. (7)", relation="background")
+@_scientific_method(
+    "uncertis.greenhall_sx", operation="measurement.signal.difference_autocovariance"
+)
 def greenhall_sx(t: float, f: float, alpha: int) -> float:
     """Return ``s_x(t, F, alpha)`` of Eq. (8).
 
@@ -446,6 +453,10 @@ def _whpm_edf(d: int, m_terms: int, r: float) -> tuple[float, str]:
 @_equation("EQ-MEAS-SIG-042")
 @_equation("EQ-MEAS-SIG-043")
 @_source("REF-GREENHALL-RILEY-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.greenhall_riley_edf",
+    operation="measurement.signal.stability_variance_edf",
+)
 def greenhall_riley_edf(
     alpha: int,
     d: int,

@@ -36,6 +36,7 @@ import math
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg import cholesky
 from uncertis.numerics.linalg.dense import Matrix
 
@@ -75,6 +76,10 @@ def _point(value: float | Sequence[float]) -> tuple[float, ...]:
 
 
 @_equation("EQ-MEAS-FUS-062")
+@_scientific_method(
+    "uncertis.exponential_correlation",
+    operation="measurement.inference.correlation_matrix",
+)
 def exponential_correlation(
     positions: Sequence[float | Sequence[float]], length_scale: float
 ) -> Matrix:
@@ -120,6 +125,9 @@ def exponential_correlation(
 
 
 @_equation("EQ-MEAS-FUS-063")
+@_scientific_method(
+    "uncertis.ar1_correlation", operation="measurement.inference.correlation_matrix"
+)
 def ar1_correlation(
     size: int, phi: float, *, indices: Sequence[int] | None = None
 ) -> Matrix:

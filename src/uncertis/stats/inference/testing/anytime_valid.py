@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from typing import Literal, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -141,6 +142,9 @@ def _coerce_e_values(values: Iterable[object], *, name: str) -> tuple[float, ...
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.calibrate_p_value", operation="stats.inference.p_value_calibration"
+)
 def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
     """Convert a p-value into an e-value with an admissible calibrator.
 
@@ -204,6 +208,9 @@ def calibrate_p_value(p_value: float, *, kappa: float | None = None) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.e_to_p_value", operation="stats.inference.e_value_to_p_value"
+)
 def e_to_p_value(e_value: float) -> float:
     """Convert an e-value into a p-value by Markov's inequality.
 
@@ -246,6 +253,9 @@ def e_to_p_value(e_value: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.merge_e_values", operation="stats.inference.e_value_merging"
 )
 def merge_e_values(
     e_values: Iterable[object],
@@ -351,6 +361,9 @@ class EBenjaminiHochbergResult:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.e_benjamini_hochberg", operation="stats.inference.false_discovery_control"
 )
 def e_benjamini_hochberg(
     e_values: Iterable[object], *, alpha: float = 0.05
@@ -734,6 +747,9 @@ class BettingTestResult:
         "Uses predictable multiplicative capital, the stopping threshold and "
         "the aGRAPA option."
     ),
+)
+@_scientific_method(
+    "uncertis.betting_mean_test", operation="stats.inference.sequential_mean_test"
 )
 def betting_mean_test(
     observations: Iterable[object],

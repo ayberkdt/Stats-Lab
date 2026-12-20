@@ -55,6 +55,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.dynamic_calibration import _covariance
@@ -384,6 +385,10 @@ def _wrap(angle: float) -> float:
         "estimator is local."
     ),
 )
+@_scientific_method(
+    "uncertis.reference_response",
+    operation="measurement.dynamics.reference_response_gain_phase",
+)
 def reference_response(
     z_device: complex,
     z_reference: complex,
@@ -492,6 +497,10 @@ def reference_response(
         "The matched reference-response estimator and an exactly known input "
         "trace were not located in the guide."
     ),
+)
+@_scientific_method(
+    "uncertis.known_reference_response",
+    operation="measurement.dynamics.reference_response_gain_phase",
 )
 def known_reference_response(
     z_device: complex,

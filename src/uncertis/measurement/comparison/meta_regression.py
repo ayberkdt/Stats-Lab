@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_probability
 from uncertis.numerics.linalg import inverse_spd
@@ -654,6 +655,10 @@ def meta_regression(
         "Gives the log risk ratio and shows its calculation from counts. The "
         "sampling-variance expression and edge-case policy are additional."
     ),
+)
+@_scientific_method(
+    "uncertis.log_risk_ratio_effects",
+    operation="measurement.comparison.effect_size_from_counts",
 )
 def log_risk_ratio_effects(
     events_treated: Sequence[int],

@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control._shared import wald as _wald
@@ -1243,6 +1244,10 @@ def _mean_se(values: Sequence[float]) -> tuple[float, float]:
 @_equation("EQ-MEAS-MSA-061")
 @_equation("EQ-MEAS-MSA-062")
 @_equation("EQ-MEAS-MSA-065")
+@_scientific_method(
+    "uncertis.simulate_unbalanced_operator_layout",
+    operation="measurement.quality_control.interval_coverage",
+)
 def simulate_unbalanced_operator_layout(
     counts: Sequence[Sequence[int]],
     *,

@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.measurement.quality_control.interlaboratory import Method, consensus_value
 from uncertis.numerics.linalg import solve_spd
@@ -44,6 +45,10 @@ Matrix = tuple[tuple[float, ...], ...]
 
 @_equation("EQ-MEAS-ILC-001")
 @_equation("EQ-MEAS-MSA-033")
+@_scientific_method(
+    "uncertis.group_effect_covariance",
+    operation="measurement.comparison.grouped_effect_covariance",
+)
 def group_effect_covariance(
     groups: Sequence[Hashable], rho: float, tau2: float, u2: Sequence[float]
 ) -> Matrix:

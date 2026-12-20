@@ -68,6 +68,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.measurement.design.metrology.gain import GaussianFisherInformation
@@ -206,6 +207,10 @@ def _require_square(operator: LinearOperator, size: int, name: str) -> None:
 @_equation("EQ-LINALG-KRY-003")
 @_equation("EQ-MEAS-DES-140")
 @_source("REF-HUTCHINSON-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_fisher_trace_term",
+    operation="measurement.design.fisher_trace_term",
+)
 def gaussian_fisher_trace_term(
     covariance: LinearOperator,
     covariance_derivatives: Sequence[LinearOperator],

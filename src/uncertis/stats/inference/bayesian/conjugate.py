@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -225,6 +226,10 @@ class PosteriorPredictiveCheck:
         "logarithm is evaluated by this routine."
     ),
 )
+@_scientific_method(
+    "uncertis.gaussian_log_likelihood",
+    operation="stats.inference.normal_likelihood_evaluation",
+)
 def gaussian_log_likelihood(
     observations: Iterable[object],
     predictions: Iterable[object],
@@ -278,6 +283,10 @@ def gaussian_log_likelihood(
         "weighted regression to the augmented rows gives the implemented "
         "information update."
     ),
+)
+@_scientific_method(
+    "uncertis.condition_linear_gaussian",
+    operation="stats.inference.linear_model_conditioning",
 )
 def condition_linear_gaussian(
     prior: MultivariateNormal,
@@ -359,6 +368,10 @@ def condition_linear_gaussian(
     ),
 )
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conjugate.posterior_predictive",
+    operation="stats.inference.predictive_distribution",
+)
 def posterior_predictive(
     posterior: GaussianLinearPosterior,
     design_matrix: Iterable[Iterable[object]],
@@ -438,6 +451,10 @@ def posterior_predictive(
         "predictive tail. The standardized quadratic discrepancy is chosen by "
         "the code."
     ),
+)
+@_scientific_method(
+    "uncertis.posterior_predictive_check",
+    operation="stats.inference.predictive_model_check",
 )
 def posterior_predictive_check(
     predictive: PosteriorPredictive,
@@ -994,6 +1011,10 @@ class NormalInverseGamma:
     ),
 )
 @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
+@_scientific_method(
+    "uncertis.condition_linear_normal_inverse_gamma",
+    operation="stats.inference.linear_model_conditioning",
+)
 def condition_linear_normal_inverse_gamma(
     prior: NormalInverseGamma,
     design_matrix: Iterable[Iterable[object]],

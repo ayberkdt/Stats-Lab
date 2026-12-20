@@ -33,6 +33,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -107,6 +108,9 @@ class JointNormalInverseGamma:
 
 @_equation("EQ-MEAS-GUM-021")
 @_equation("EQ-MEAS-GUM-025")
+@_scientific_method(
+    "uncertis.common_variance_inputs", operation="uq.bayesian.common_variance_joint_law"
+)
 def common_variance_inputs(
     inputs: Sequence[NormalInverseGamma],
 ) -> JointNormalInverseGamma:
@@ -193,6 +197,9 @@ def _coefficients(coefficients: Sequence[float], size: int) -> tuple[float, ...]
         " derivation."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_output_posterior", operation="uq.bayesian.linear_combination_law"
+)
 def linear_output_posterior(
     coefficients: Sequence[float], joint: JointNormalInverseGamma
 ) -> MeanPosterior:
@@ -267,6 +274,10 @@ class IndependentTCombination:
         "coefficient-weighted extension is local."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_output_independent",
+    operation="uq.bayesian.linear_combination_moments",
+)
 def linear_output_independent(
     coefficients: Sequence[float], components: Sequence[MeanPosterior]
 ) -> IndependentTCombination:
@@ -317,6 +328,10 @@ def linear_output_independent(
         "on each draw."
     ),
 )
+@_scientific_method(
+    "uncertis.sample_independent_output",
+    operation="uq.bayesian.linear_combination_draws",
+)
 def sample_independent_output(
     coefficients: Sequence[float],
     components: Sequence[MeanPosterior],
@@ -353,6 +368,10 @@ def sample_independent_output(
 
 @_equation("EQ-MEAS-GUM-021")
 @_equation("EQ-MEAS-GUM-025")
+@_scientific_method(
+    "uncertis.sample_common_variance_output",
+    operation="uq.bayesian.linear_combination_draws",
+)
 def sample_common_variance_output(
     coefficients: Sequence[float],
     joint: JointNormalInverseGamma,
@@ -441,6 +460,9 @@ class DrawSummary:
         "Supports the sample estimate, standard uncertainty and coverage "
         "interval; Monte Carlo error estimates are local."
     ),
+)
+@_scientific_method(
+    "uncertis.output.summarize_draws", operation="uq.bayesian.draw_summary"
 )
 def summarize_draws(
     values: Sequence[float], probabilities: Sequence[float] = (0.025, 0.5, 0.975)

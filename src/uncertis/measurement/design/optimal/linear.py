@@ -47,6 +47,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -466,6 +467,10 @@ def _noise_of_selection(
         "covariance."
     ),
 )
+@_scientific_method(
+    "uncertis.linear_design_criteria",
+    operation="measurement.design.linear_criteria_evaluation",
+)
 def linear_design_criteria(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float] | None,
@@ -811,6 +816,10 @@ def _greedy_inputs(
         "sequence is an implementation choice."
     ),
 )
+@_scientific_method(
+    "uncertis.greedy_linear_design",
+    operation="measurement.design.linear_subset_selection",
+)
 def greedy_linear_design(
     candidate_rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -1011,6 +1020,10 @@ class LinearExhaustiveResult:
         "Gives linear Gaussian design criteria. Exhaustive evaluation of finite "
         "subsets and tie handling are library choices."
     ),
+)
+@_scientific_method(
+    "uncertis.exhaustive_linear_design",
+    operation="measurement.design.linear_subset_selection",
 )
 def exhaustive_linear_design(
     candidate_rows: Sequence[Sequence[float]],

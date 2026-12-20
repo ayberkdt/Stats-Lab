@@ -50,6 +50,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.dynamics.armax import SecondOrderSection, _check_sections
 from uncertis.measurement.dynamics.dynamic_calibration import _covariance, _iir_run
@@ -277,6 +278,10 @@ def _input_covariance(
     ),
 )
 @_source("REF-LINK-ELSTER-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cascade_covariance",
+    operation="measurement.dynamics.iir_cascade_uncertainty",
+)
 def cascade_covariance(
     sections: Sequence[SecondOrderSection],
     x: Sequence[float],

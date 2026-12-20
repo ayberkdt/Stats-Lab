@@ -75,6 +75,7 @@ from itertools import accumulate
 from typing import Any, Literal, Self, SupportsIndex, TypeAlias, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg.dense import Matrix, Vector
 from uncertis.numerics.linalg.operators import _vector
@@ -1937,6 +1938,9 @@ def sparse_from_diagonal(
 
 
 @_equation("EQ-LINALG-SPARSE-004")
+@_scientific_method(
+    "uncertis.sparse_add", operation="numerics.linalg.sparse_linear_combination"
+)
 def sparse_add(
     a: _M,
     b: _M,
@@ -2003,6 +2007,9 @@ def sparse_add(
 
 
 @_equation("EQ-LINALG-SPARSE-004")
+@_scientific_method(
+    "uncertis.sparse_kron", operation="numerics.linalg.sparse_kronecker_product"
+)
 def sparse_kron(a: CSRMatrix | CSCMatrix, b: CSRMatrix | CSCMatrix) -> CSRMatrix:
     """Return the Kronecker product ``A (x) B`` as a CSR matrix.
 
@@ -2165,6 +2172,10 @@ class BarStiffness:
 
 
 @_equation("EQ-LINALG-SPARSE-004")
+@_scientific_method(
+    "uncertis.assemble_bar_stiffness",
+    operation="numerics.linalg.bar_stiffness_assembly",
+)
 def assemble_bar_stiffness(
     num_nodes: int,
     elements: Sequence[tuple[int, int]],

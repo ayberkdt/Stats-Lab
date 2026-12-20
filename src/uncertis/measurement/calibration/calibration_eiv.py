@@ -45,6 +45,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.calibration.calibration import (
@@ -1208,6 +1209,10 @@ class JointInversePrediction:
         "Addresses covariance and the common-reference mechanism; the joint "
         "inverse-calibration algorithm is local."
     ),
+)
+@_scientific_method(
+    "uncertis.joint_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction",
 )
 def joint_inverse_prediction(
     fit: MultichannelCalibrationFit,

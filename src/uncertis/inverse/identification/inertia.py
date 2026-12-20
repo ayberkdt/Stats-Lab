@@ -93,6 +93,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -254,6 +255,9 @@ def _rk4(
 
 @_equation("EQ-INV-INERTIA-009")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rotational_energy", operation="inverse.inertia.kinetic_energy"
+)
 def rotational_energy(
     inertia: Sequence[Sequence[float]], rate: Sequence[float]
 ) -> float:
@@ -485,6 +489,9 @@ class RealizabilityCheck:
 
 @_equation("EQ-INV-INERTIA-002")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_realizable", operation="inverse.inertia.realizability"
+)
 def check_realizable(inertia: Sequence[Sequence[float]]) -> RealizabilityCheck:
     """Check that a symmetric matrix can be the inertia of a rigid body.
 
@@ -545,6 +552,9 @@ def check_realizable(inertia: Sequence[Sequence[float]]) -> RealizabilityCheck:
         "Supports positive definiteness from a nonsingular triangular square "
         "root. The exponentiated inertia parameterization is local."
     ),
+)
+@_scientific_method(
+    "uncertis.inertia_from_theta", operation="inverse.inertia.parameterization"
 )
 def inertia_from_theta(theta: Sequence[float]) -> Matrix:
     """Return ``J = L L'`` for ``theta = (a_1, a_2, a_3, l_21, l_31, l_32)``.
@@ -855,6 +865,9 @@ def simulate_inertia_data(
 
 @_equation("EQ-INV-INERTIA-008")
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.excitation_torques", operation="inverse.inertia.excitation_design"
+)
 def excitation_torques(
     kind: Literal["single_axis", "sequential", "multi_axis"],
     *,
@@ -1003,6 +1016,9 @@ class RegressionEstimate:
     ),
 )
 @_source("REF-MARKLEY-CRASSIDIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.regression_estimate", operation="inverse.inertia.linear_regression"
+)
 def regression_estimate(
     data: InertiaData,
     *,
@@ -1337,6 +1353,7 @@ class InertiaProblem:
 
 @_equation("EQ-INV-INERTIA-005")
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method("uncertis.weak_prior", operation="stats.prior.gaussian_parameters")
 def weak_prior(
     nominal_inertia: Sequence[Sequence[float]],
     *,
@@ -1731,6 +1748,9 @@ class InertiaPosterior:
     ),
 )
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.inertia_laplace", operation="inverse.inertia.map_estimate"
+)
 def inertia_laplace(
     problem: InertiaProblem,
     initial: Sequence[float],

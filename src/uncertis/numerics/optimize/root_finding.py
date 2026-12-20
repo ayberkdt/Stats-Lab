@@ -6,6 +6,7 @@ import math
 from collections.abc import Callable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _finite_value
 from uncertis.core.validation import require_finite_real
@@ -14,6 +15,7 @@ from uncertis.numerics.optimize.results import RootResult
 
 @_equation("EQ-OPT-BRENT-001")
 @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
+@_scientific_method("uncertis.brent_root", operation="numerics.optimize.root_finding")
 def brent_root(
     function: Callable[[float], float],
     lower: float,

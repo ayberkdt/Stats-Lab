@@ -105,6 +105,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -266,6 +267,9 @@ def _interpolate(
 @_source(
     "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
 )
+@_scientific_method(
+    "uncertis.gaussian_bump_basis", operation="uq.validation.field_basis"
+)
 def gaussian_bump_basis(
     locations: Sequence[float], centers: Sequence[float], width: float
 ) -> Matrix:
@@ -404,6 +408,7 @@ class FieldBasis:
 @_source(
     "REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008", where=None, relation="background"
 )
+@_scientific_method("uncertis.fit_field_basis", operation="uq.validation.field_basis")
 def fit_field_basis(
     fields: Sequence[Sequence[float]],
     locations: Sequence[float] | None = None,

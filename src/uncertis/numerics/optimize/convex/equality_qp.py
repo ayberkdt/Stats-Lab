@@ -59,6 +59,7 @@ from functools import partial
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -144,6 +145,9 @@ class KKTResidual:
 
 
 @_equation("EQ-OPT-QP-001")
+@_scientific_method(
+    "uncertis.kkt_residual", operation="numerics.optimize.equality_qp_kkt_residual"
+)
 def kkt_residual(
     hessian: Sequence[Sequence[float]],
     linear: Sequence[float],

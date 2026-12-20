@@ -54,6 +54,7 @@ from itertools import combinations, permutations
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -192,6 +193,10 @@ class IndependenceReport:
 
 @_equation("EQ-MEAS-QS-001")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.independence_count",
+    operation="measurement.comparison.additivity_violation_count",
+)
 def independence_count(table: Table, *, tolerance: float = 0.0) -> IndependenceReport:
     """Count the violations of independence of the two factors.
 
@@ -278,6 +283,10 @@ class MonotonicityReport:
 
 @_equation("EQ-MEAS-QS-001")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.monotonicity_count",
+    operation="measurement.comparison.monotonicity_violation_count",
+)
 def monotonicity_count(
     table: Table,
     *,
@@ -609,6 +618,9 @@ class AdditiveFit:
 
 @_equation("EQ-MEAS-QS-004")
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.additive_fit", operation="measurement.comparison.additive_model_fit"
+)
 def additive_fit(table: Table) -> AdditiveFit:
     """Fit ``y_ij = mu + phi_i + psi_j`` by least squares.
 
@@ -720,6 +732,10 @@ def _mean_mcse(values: Sequence[int]) -> tuple[float, float]:
     ),
 )
 @_source("REF-KRANTZ-LUCE-SUPPES-TVERSKY-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.simulate_additive_violations",
+    operation="measurement.comparison.noise_violation_null_distribution",
+)
 def simulate_additive_violations(
     row_effects: Sequence[float],
     column_effects: Sequence[float],

@@ -77,6 +77,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -198,6 +199,7 @@ def generalized_eigen(stiffness: Matrix, mass: Matrix) -> tuple[Vector, Matrix]:
 
 @_equation("EQ-INV-MODAL-003")
 @_source("REF-BECK-KATAFYGIOTIS-1998", where=None, relation="background")
+@_scientific_method("uncertis.mac", operation="inverse.identification.shape_similarity")
 def mac(first: Sequence[float], second: Sequence[float]) -> float:
     """Return the modal assurance criterion of two shape vectors.
 
@@ -1377,6 +1379,9 @@ class ModalLaplace:
         "Gives the nonlinear least-squares minimization step. It does not "
         "establish the modal posterior construction."
     ),
+)
+@_scientific_method(
+    "uncertis.modal_laplace", operation="inverse.identification.posterior_approximation"
 )
 def modal_laplace(
     problem: ModalUpdatingProblem,

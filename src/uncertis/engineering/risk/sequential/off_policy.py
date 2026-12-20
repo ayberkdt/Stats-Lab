@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -434,6 +435,9 @@ def inverse_propensity_score(
         "weights and rewards."
     ),
 )
+@_scientific_method(
+    "uncertis.self_normalized_ips", operation="engineering.risk.off_policy_evaluation"
+)
 def self_normalized_ips(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -511,6 +515,9 @@ def self_normalized_ips(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.direct_method", operation="engineering.risk.off_policy_evaluation"
+)
 def direct_method(
     data: LoggedBanditData,
     target_policy: TargetPolicy,
@@ -573,6 +580,9 @@ def direct_method(
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.doubly_robust", operation="engineering.risk.off_policy_evaluation"
 )
 def doubly_robust(
     data: LoggedBanditData,

@@ -40,6 +40,7 @@ from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
@@ -122,6 +123,9 @@ def _open_alpha(value: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.normal_mixture_log_e_value", operation="stats.inference.e_value"
 )
 def normal_mixture_log_e_value(
     n: int, centered_sum: float, sigma: float, prior_count: float
@@ -491,6 +495,9 @@ def _power_at(theta: float, sigma: float, n: int, critical_z: float) -> float:
 
 @_equation("EQ-MEAS-PLAN-007")
 @_equation("EQ-MEAS-PLAN-016")
+@_scientific_method(
+    "uncertis.mixture_assurance", operation="measurement.design.assurance"
+)
 def mixture_assurance(
     prior: MixtureDesignPrior, sigma: float, n: int, *, alpha: float = 0.05
 ) -> float:

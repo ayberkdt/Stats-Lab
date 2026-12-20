@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 Cost = float | int | None
@@ -104,6 +105,9 @@ def _cost_table(
 
 @_equation("EQ-NUM-PROFILE-001")
 @_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_scientific_method(
+    "uncertis.performance_ratios", operation="numerics.benchmark.performance_profile"
+)
 def performance_ratios(
     costs: Mapping[str, Sequence[Cost]],
 ) -> dict[str, tuple[float, ...]]:
@@ -594,6 +598,9 @@ class DataProfile:
 
 @_equation("EQ-NUM-PROFILE-004")
 @_source("REF-MORE-WILD-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.data_profile", operation="numerics.benchmark.data_profile_budgets"
+)
 def data_profile(
     evaluations: Mapping[str, Sequence[Cost]],
     dimensions: Sequence[int] | None = None,
@@ -644,6 +651,10 @@ def data_profile(
 
 @_equation("EQ-NUM-PROFILE-004")
 @_source("REF-MORE-WILD-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.first_converged_evaluation",
+    operation="numerics.benchmark.convergence_test_evaluation_count",
+)
 def first_converged_evaluation(
     values: Sequence[float], *, best: float, tolerance: float
 ) -> int | None:

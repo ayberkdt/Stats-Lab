@@ -59,6 +59,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
@@ -227,6 +228,10 @@ class QoICovariance:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.qoi_posterior_covariance",
+    operation="inverse.linear_gaussian.qoi_covariance",
 )
 def qoi_posterior_covariance(
     operator: object,
@@ -415,6 +420,10 @@ class QoILowRankCovariance:
 
 @_equation("EQ-INV-LG-007")
 @_equation("EQ-INV-LG-011")
+@_scientific_method(
+    "uncertis.qoi_low_rank_covariance",
+    operation="inverse.linear_gaussian.qoi_covariance",
+)
 def qoi_low_rank_covariance(
     posterior: LowRankGaussianPosterior | MatrixFreeLIS,
     *,

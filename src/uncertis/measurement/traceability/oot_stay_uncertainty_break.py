@@ -121,6 +121,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.traceability.drift_nonlinear import DriftHistory
 from uncertis.measurement.traceability.oot_age_detection_piecewise import (
@@ -1244,6 +1245,10 @@ class BreakLikelihoodRatioTest:
 
 
 @_equation("EQ-MEAS-TRC-103")
+@_scientific_method(
+    "uncertis.break_likelihood_ratio_test",
+    operation="measurement.traceability.break_existence_test",
+)
 def break_likelihood_ratio_test(
     histories: Sequence[DriftHistory],
     *,

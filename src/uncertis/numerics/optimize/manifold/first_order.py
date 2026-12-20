@@ -57,6 +57,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_real as _positive
 from uncertis.core.validation import require_finite_real
@@ -838,6 +839,9 @@ def _options(
 
 
 @_equation("EQ-OPT-RIEM-007")
+@_scientific_method(
+    "uncertis.check_gradient", operation="numerics.optimize.gradient_check"
+)
 def check_gradient(
     manifold: Manifold,
     objective: Objective,

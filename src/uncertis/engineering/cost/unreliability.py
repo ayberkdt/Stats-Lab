@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.engineering.risk import DecisionProblem
@@ -88,6 +89,10 @@ def discounted_rate_factor(horizon: float, discount_rate: float = 0.0) -> float:
 @_equation("EQ-COST-UNREL-001")
 @_source("REF-KAPLAN-GARRICK-1981", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_failure_cost",
+    operation="engineering.cost.failure_cost_expectation",
+)
 def expected_failure_cost(
     probabilities: Iterable[float], consequences: Iterable[float]
 ) -> float:
@@ -242,6 +247,9 @@ def cost_of_unreliability(
 
 @_equation("EQ-COST-CER-001")
 @_source("REF-FABRYCKY-BLANCHARD-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.cost_effectiveness_ratio", operation="engineering.cost.cost_effectiveness"
+)
 def cost_effectiveness_ratio(cost: float, effectiveness: float) -> float:
     """Return ``cost / effectiveness`` (for example cost per unit availability).
 

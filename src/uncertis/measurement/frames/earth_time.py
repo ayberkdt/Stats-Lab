@@ -41,6 +41,7 @@ from datetime import date, timedelta
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core.timescales import TimeScale, TimeStamp
@@ -125,6 +126,7 @@ _GMST_POLYNOMIAL: Final[tuple[float, ...]] = (
 
 
 @_equation("EQ-MEAS-TIME-021")
+@_scientific_method("uncertis.mjd_of_utc", operation="measurement.time.utc_to_mjd")
 def mjd_of_utc(calendar: UtcCalendar) -> tuple[int, float]:
     """Return the modified Julian day number and the seconds of the UTC day.
 
@@ -169,6 +171,9 @@ def mjd_of_utc(calendar: UtcCalendar) -> tuple[int, float]:
         "by 36525."
     ),
 )
+@_scientific_method(
+    "uncertis.julian_centuries_tt", operation="measurement.time.julian_centuries"
+)
 def julian_centuries_tt(tt: TimeStamp) -> float:
     """Return ``T = (JD(TT) - 2451545.0) / 36525`` for a TT timestamp.
 
@@ -203,6 +208,9 @@ def julian_centuries_tt(tt: TimeStamp) -> float:
         "Gives the truncated seven-term series with amplitudes in seconds and "
         "angular arguments in radians."
     ),
+)
+@_scientific_method(
+    "uncertis.tdb_minus_tt", operation="measurement.time.tdb_tt_difference"
 )
 def tdb_minus_tt(centuries: float) -> float:
     """Return ``TDB - TT`` in seconds from the series of eq. (2.6).
@@ -505,6 +513,9 @@ def besselian_year(mjd: float) -> float:
 
 @_equation("EQ-MEAS-TIME-022")
 @_source("REF-IERS-BULLETIN-A-2026-11-26", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ut2_minus_ut1", operation="measurement.time.ut2_ut1_difference"
+)
 def ut2_minus_ut1(t_besselian: float) -> float:
     """Return ``UT2 - UT1`` in seconds as printed in Bulletin A.
 
@@ -578,6 +589,9 @@ def bulletin_a_ut1_minus_utc(
         "Gives TT minus UT1 as 32.184 seconds plus TAI minus UTC minus UT1 "
         "minus UTC."
     ),
+)
+@_scientific_method(
+    "uncertis.delta_t_seconds", operation="measurement.time.terrestrial_time_offset"
 )
 def delta_t_seconds(
     ut1_minus_utc: float,
@@ -715,6 +729,9 @@ def ut1_epoch(calendar: UtcCalendar, ut1_minus_utc: float) -> Ut1Epoch:
         "fractional UT1 Julian date."
     ),
 )
+@_scientific_method(
+    "uncertis.earth_rotation_angle", operation="measurement.time.earth_rotation"
+)
 def earth_rotation_angle(ut1: Ut1Epoch, *, form: str = "eq2.11") -> float:
     """Return the Earth rotation angle in rotations, in ``[0, 1)``.
 
@@ -766,6 +783,10 @@ def earth_rotation_angle(ut1: Ut1Epoch, *, form: str = "eq2.11") -> float:
         "rotation rate."
     ),
 )
+@_scientific_method(
+    "uncertis.earth_rotation_period_seconds",
+    operation="measurement.time.earth_rotation",
+)
 def earth_rotation_period_seconds() -> float:
     """Return the Earth rotation period ``86400 / 1.00273781191135448`` s.
 
@@ -785,6 +806,9 @@ def earth_rotation_period_seconds() -> float:
 
 @_equation("EQ-MEAS-TIME-023")
 @_equation("EQ-MEAS-TIME-026")
+@_scientific_method(
+    "uncertis.earth_angular_velocity", operation="measurement.time.earth_rotation_rate"
+)
 def earth_angular_velocity() -> float:
     """Return ``2 pi 1.00273781191135448 / 86400`` rad/s.
 
@@ -813,6 +837,9 @@ def earth_angular_velocity() -> float:
         "Gives the Earth rotation term and fifth-degree precession polynomial "
         "in TT or TDB centuries."
     ),
+)
+@_scientific_method(
+    "uncertis.greenwich_mean_sidereal_time", operation="measurement.time.sidereal_time"
 )
 def greenwich_mean_sidereal_time(
     ut1: Ut1Epoch, centuries_tt: float, *, wrap: bool = True
@@ -860,6 +887,10 @@ def greenwich_mean_sidereal_time(
         "Supplies conversion of input standard uncertainty through a scalar "
         "sensitivity; Earth-rotation constants are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.earth_rotation_angle_uncertainty",
+    operation="measurement.time.earth_rotation",
 )
 def earth_rotation_angle_uncertainty(u_ut1_minus_utc: float) -> float:
     """Return the standard uncertainty of the angle in radians.

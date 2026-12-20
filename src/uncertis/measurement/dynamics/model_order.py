@@ -59,6 +59,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import grid as _grid
 from uncertis.measurement.dynamics.armax import ArmaxFit, armax_fit
@@ -172,6 +173,9 @@ class OrderSelection:
 
 
 @_equation("EQ-MEAS-SIG-073")
+@_scientific_method(
+    "uncertis.order_criteria", operation="measurement.dynamics.order_selection_criteria"
+)
 def order_criteria(rss: float, n: int, p: int) -> OrderCriteria:
     """Return AIC, BIC and FPE from a residual sum of squares.
 

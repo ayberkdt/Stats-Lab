@@ -41,6 +41,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _int_at_least
 from uncertis.core._checks import positive_real as _positive
@@ -245,6 +246,10 @@ def _form_search(
 @_equation("EQ-REL-RSENS-002")
 @_source("REF-DITLEVSEN-MADSEN-1996", where=None, relation="background")
 @_source("REF-HOHENBICHLER-RACKWITZ-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.form_sensitivities",
+    operation="engineering.reliability.form_parameter_sensitivity",
+)
 def form_sensitivities(
     limit_state: ParametricLimitState,
     parameters: Sequence[float],
@@ -343,6 +348,10 @@ def form_sensitivities(
 @_equation("EQ-REL-RSENS-001")
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-HOHENBICHLER-RACKWITZ-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.form_sensitivities_finite_difference",
+    operation="engineering.reliability.form_parameter_sensitivity_check",
+)
 def form_sensitivities_finite_difference(
     limit_state: ParametricLimitState,
     parameters: Sequence[float],
@@ -419,6 +428,10 @@ def form_sensitivities_finite_difference(
 @_equation("EQ-REL-RSENS-003")
 @_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reliability_sensitivity.normal_scores",
+    operation="engineering.reliability.input_score_function",
+)
 def normal_scores(
     x: Sequence[float], mean: Sequence[float], std: Sequence[float]
 ) -> Vector:
@@ -459,6 +472,10 @@ def normal_scores(
 @_equation("EQ-REL-RSENS-004")
 @_source("REF-PAPAIOANNOU-BREITUNG-STRAUB-2018", where=None, relation="background")
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.score_function_estimator",
+    operation="engineering.reliability.score_function_gradient_estimate",
+)
 def score_function_estimator(
     failed: Sequence[bool], scores: Sequence[Sequence[float]]
 ) -> tuple[Vector, Vector]:
@@ -660,6 +677,10 @@ def score_function_monte_carlo(
     "REF-PAPAIOANNOU-BETZ-ZWIRGLMAIER-STRAUB-2015", where=None, relation="background"
 )
 @_source("REF-SONG-LU-QIAO-2009", where=None, relation="background")
+@_scientific_method(
+    "uncertis.score_function_subset",
+    operation="engineering.reliability.failure_probability_gradient",
+)
 def score_function_subset(
     limit_state: ScalarLimitState,
     mean: Sequence[float],
@@ -925,6 +946,10 @@ def _binned_indices(
 @_equation("EQ-REL-RSENS-006")
 @_source("REF-SALTELLI-2008", where=None, relation="background")
 @_source("REF-SOBOL-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.failure_indicator_sobol",
+    operation="engineering.reliability.failure_event_sensitivity_indices",
+)
 def failure_indicator_sobol(
     samples: Sequence[Sequence[float]],
     failed: Sequence[bool],

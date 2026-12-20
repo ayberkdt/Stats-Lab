@@ -44,6 +44,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vec
 from uncertis.measurement.estimation.consistency import _dense
@@ -183,6 +184,10 @@ def _offsets(blocks: Sequence[Matrix]) -> list[int]:
 
 
 @_equation("EQ-MEAS-FUS-043")
+@_scientific_method(
+    "uncertis.common_mode_covariance",
+    operation="measurement.estimation.common_mode_joint_covariance",
+)
 def common_mode_covariance(
     block_covariances: Sequence[Sequence[Sequence[float]]],
     systematic_scales: Sequence[float],
@@ -254,6 +259,10 @@ def common_mode_covariance(
 
 
 @_equation("EQ-MEAS-FUS-043")
+@_scientific_method(
+    "uncertis.assemble_block_covariance",
+    operation="measurement.estimation.correlated_block_covariance",
+)
 def assemble_block_covariance(
     block_covariances: Sequence[Sequence[Sequence[float]]],
     cross_covariances: Mapping[tuple[int, int], Sequence[Sequence[float]]],
@@ -358,6 +367,10 @@ def _stack(
 
 @_equation("EQ-MEAS-FUS-007")
 @_equation("EQ-MEAS-FUS-044")
+@_scientific_method(
+    "uncertis.correlated_gls_fusion",
+    operation="measurement.estimation.block_gls_fusion",
+)
 def correlated_gls_fusion(
     measurements: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]],

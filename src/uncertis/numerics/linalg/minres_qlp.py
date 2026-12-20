@@ -110,6 +110,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_int as _require_positive_int
 from uncertis.core._dense import hypot_norm as _norm
@@ -320,6 +321,9 @@ def _reflections(
     "REF-CHOI-PAIGE-SAUNDERS-2011",
     where="Algorithm 1, Table 6.1, Theorem 5.1",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.minres_qlp", operation="numerics.linalg.symmetric_system_solve"
 )
 def minres_qlp(
     operator: LinearOperator,

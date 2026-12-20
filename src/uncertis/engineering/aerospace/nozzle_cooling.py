@@ -70,6 +70,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _integer
 from uncertis.core._checks import positive_real as _positive
@@ -625,6 +626,9 @@ def conical_contour(
 
 @_equation("EQ-AERO-COOL-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.local_mach", operation="engineering.aerospace.contour_local_mach"
+)
 def local_mach(gamma: float, area_ratio: float, *, supersonic: bool) -> float:
     """Return the isentropic Mach number at a local area ratio ``A/A_t``.
 
@@ -786,6 +790,10 @@ def station_profile(
 @_equation("EQ-AERO-COOL-003")
 @_source("REF-BARTZ-1957", where=None, relation="background")
 @_source("REF-BERGMAN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adiabatic_wall_temperature",
+    operation="engineering.aerospace.recovery_temperature",
+)
 def adiabatic_wall_temperature(gas: GasProperties, mach: float) -> float:
     """Return the adiabatic-wall (recovery) temperature ``T_aw``.
 
@@ -823,6 +831,10 @@ def adiabatic_wall_temperature(gas: GasProperties, mach: float) -> float:
 @_equation("EQ-AERO-COOL-001")
 @_source("REF-BARTZ-1957", where=None, relation="background")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bartz_base_coefficient",
+    operation="engineering.aerospace.gas_side_heat_transfer",
+)
 def bartz_base_coefficient(
     *,
     gas: GasProperties,
@@ -990,6 +1002,10 @@ def bartz_heat_transfer_coefficient(
 
 @_equation("EQ-AERO-COOL-005")
 @_source("REF-BERGMAN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.coolant_side_coefficient",
+    operation="engineering.aerospace.coolant_side_heat_transfer",
+)
 def coolant_side_coefficient(
     channel: ChannelGeometry,
     coolant: CoolantProperties,
@@ -1342,6 +1358,10 @@ class CoolingSolution:
 @_equation("EQ-AERO-COOL-006")
 @_source("REF-BARTZ-1957", where=None, relation="background")
 @_source("REF-BERGMAN-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solve_regenerative_cooling",
+    operation="engineering.aerospace.regenerative_cooling_march",
+)
 def solve_regenerative_cooling(
     profile: StationProfile,
     *,

@@ -27,6 +27,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.validation import (
@@ -609,6 +610,9 @@ def fit_additive_model(
 @_equation("EQ-GAM-002")
 @_source("REF-BUJA-HASTIE-TIBSHIRANI-1989", where=None, relation="background")
 @_source("REF-HASTIE-TIBSHIRANI-1990", where=None, relation="background")
+@_scientific_method(
+    "uncertis.backfit_additive_model", operation="stats.smoothing.additive_model_fit"
+)
 def backfit_additive_model(
     data: Mapping[str, Iterable[float]],
     y: Iterable[float],
@@ -750,6 +754,9 @@ def backfit_additive_model(
     "REF-HASTIE-TIBSHIRANI-FRIEDMAN-2009",
     where="Section 10.13",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.partial_dependence", operation="stats.inference.feature_effect_curve"
 )
 def partial_dependence(
     predict: Callable[[Mapping[str, Sequence[float]]], Sequence[float]],

@@ -62,6 +62,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics.arx import arx_fit
@@ -777,6 +778,9 @@ def _oe_simulate(
         "predictor, Jacobian and Gauss-Newton outer loop have separate "
         "attribution."
     ),
+)
+@_scientific_method(
+    "uncertis.output_error_fit", operation="measurement.dynamics.nonlinear_model_fit"
 )
 def output_error_fit(
     y: Sequence[float],

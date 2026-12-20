@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -76,6 +77,9 @@ class QuadratureResult:
 
 @_equation("EQ-NUM-TRAP-001")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.composite_trapezoid", operation="numerics.quadrature.definite_integral"
+)
 def composite_trapezoid(
     function: Callable[[float], float],
     lower: float,
@@ -129,6 +133,9 @@ def composite_trapezoid(
 
 @_equation("EQ-NUM-SIMP-001")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.composite_simpson", operation="numerics.quadrature.definite_integral"
+)
 def composite_simpson(
     function: Callable[[float], float],
     lower: float,

@@ -54,6 +54,7 @@ from collections.abc import Sequence
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 __all__ = [
@@ -121,6 +122,10 @@ def _count(value: object, name: str, minimum: int) -> int:
         "count."
     ),
 )
+@_scientific_method(
+    "uncertis.monomials.coefficient_count",
+    operation="numerics.differential_algebra.monomial_count",
+)
 def coefficient_count(dimension: int, order: int) -> int:
     """Return the number of monomials of total degree at most ``order``.
 
@@ -149,6 +154,10 @@ def coefficient_count(dimension: int, order: int) -> int:
 
 @_equation("EQ-DA-PRODUCT-001")
 @_source("REF-BERZ-1999", where=None, relation="background")
+@_scientific_method(
+    "uncertis.product_term_count",
+    operation="numerics.differential_algebra.product_term_budget",
+)
 def product_term_count(dimension: int, order: int) -> int:
     """Return the number of coefficient products of one full multiplication.
 

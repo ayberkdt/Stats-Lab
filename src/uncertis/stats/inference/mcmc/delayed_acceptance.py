@@ -76,6 +76,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -196,6 +197,10 @@ def _positive_steps(step: float | Sequence[float], dimension: int) -> tuple[floa
         "acceptance formula. The surrogate screen and second-stage correction "
         "are separate."
     ),
+)
+@_scientific_method(
+    "uncertis.delayed_acceptance_metropolis",
+    operation="stats.inference.delayed_acceptance_sampling",
 )
 def delayed_acceptance_metropolis(
     log_target: LogFunction,

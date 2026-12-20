@@ -44,6 +44,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.frames.rotations import Quaternion, skew
@@ -150,6 +151,9 @@ def _cross(u: Sequence[float], v: Sequence[float]) -> Vector:
 
 
 @_equation("EQ-MEAS-TIME-070")
+@_scientific_method(
+    "uncertis.rotation_zyx", operation="measurement.frames.rotation_from_euler_angles"
+)
 def rotation_zyx(yaw: float, pitch: float, roll: float) -> Matrix:
     """Return ``R = R_z(yaw) R_y(pitch) R_x(roll)`` in closed form.
 
@@ -177,6 +181,9 @@ def rotation_zyx(yaw: float, pitch: float, roll: float) -> Matrix:
 
 
 @_equation("EQ-MEAS-TIME-070")
+@_scientific_method(
+    "uncertis.euler_rate_matrix", operation="measurement.frames.angular_rate_kinematics"
+)
 def euler_rate_matrix(yaw: float, pitch: float) -> Matrix:
     """Return ``E`` with ``omega = E (yaw', pitch', roll')`` in the target frame.
 

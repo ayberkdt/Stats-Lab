@@ -72,6 +72,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.inverse._shared import is_finite as _all_finite
@@ -503,6 +504,9 @@ def _kkt_summary(
         "optimization. The particular combination and globalization are local."
     ),
 )
+@_scientific_method(
+    "uncertis.bounded_gauss_newton", operation="inverse.nonlinear.bounded_least_squares"
+)
 def bounded_gauss_newton(
     model: DifferentiableForward,
     data: Sequence[float],
@@ -783,6 +787,7 @@ def bounded_gauss_newton(
 
 @_equation("EQ-INV-NLX-004")
 @_source("REF-HUBER-1981", where=None, relation="background")
+@_scientific_method("uncertis.robust_loss", operation="inverse.robust.loss_evaluation")
 def robust_loss(
     loss: Literal["huber", "cauchy"], threshold: float, residual: float
 ) -> float:
@@ -818,6 +823,9 @@ def robust_loss(
 
 @_equation("EQ-INV-NLX-004")
 @_source("REF-HUBER-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.robust_weight", operation="inverse.robust.irls_weight_evaluation"
+)
 def robust_weight(
     loss: Literal["huber", "cauchy"], threshold: float, residual: float
 ) -> float:
@@ -938,6 +946,9 @@ class RobustGaussNewtonResult:
         "Gauss-Newton step. The robust loss and IRLS weights are separately "
         "sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.robust_gauss_newton", operation="inverse.nonlinear.robust_least_squares"
 )
 def robust_gauss_newton(
     model: DifferentiableForward,

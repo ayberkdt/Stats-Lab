@@ -36,6 +36,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.stats.distributions import StudentT
@@ -95,6 +96,9 @@ def _canonical(word: str) -> str:
 
 @_equation("EQ-MEAS-DOE-001")
 @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.multiply_words", operation="measurement.design.effect_word_product"
+)
 def multiply_words(first: str, second: str) -> str:
     """Multiply two effect words in GF(2).
 
@@ -145,6 +149,9 @@ def full_factorial(k: int) -> tuple[Row, ...]:
     where="9th edition, Section 6.4",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.effect_column", operation="measurement.design.effect_contrast_column"
 )
 def effect_column(
     rows: Sequence[Sequence[float]], word: str, factors: str
@@ -579,6 +586,9 @@ class LenthResult:
 
 @_equation("EQ-MEAS-DOE-005")
 @_source("REF-LENTH-1989", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lenth_test", operation="measurement.design.lenth_effect_screening"
+)
 def lenth_test(contrasts: Sequence[float], level: float = 0.95) -> LenthResult:
     """Return Lenth's pseudo standard error, margin and simultaneous margin.
 
@@ -698,6 +708,9 @@ def _is_prime(q: int) -> bool:
 
 @_equation("EQ-MEAS-DOE-004")
 @_source("REF-XIAO-LIN-BAI-2012", where=None, relation="background")
+@_scientific_method(
+    "uncertis.paley_conference_matrix", operation="measurement.design.conference_matrix"
+)
 def paley_conference_matrix(order: int) -> tuple[tuple[int, ...], ...]:
     """Return a symmetric conference matrix by the Paley construction.
 
@@ -772,6 +785,9 @@ def definitive_screening(factors: int) -> tuple[Row, ...]:
 
 @_equation("EQ-MEAS-DOE-003")
 @_source("REF-BOX-WILSON-1951", where=None, relation="background")
+@_scientific_method(
+    "uncertis.central_composite", operation="measurement.design.response_surface_points"
+)
 def central_composite(
     k: int, alpha: str | float = "rotatable", center_points: int = 1
 ) -> tuple[Row, ...]:
@@ -1116,6 +1132,9 @@ def check_estimability(
 
 @_equation("EQ-MEAS-DOE-007")
 @_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.aberration_vector", operation="measurement.design.aberration_profile"
+)
 def aberration_vector(design: FractionalFactorial) -> tuple[int, ...]:
     """Return ``(A_1, A_2, ..., A_k)``, the defining words of each length.
 
@@ -1165,6 +1184,10 @@ class MinimumAberration:
 @_equation("EQ-MEAS-DOE-007")
 @_source("REF-BOX-HUNTER-1961", where=None, relation="background")
 @_source("REF-FRIES-HUNTER-1980", where=None, relation="background")
+@_scientific_method(
+    "uncertis.minimum_aberration",
+    operation="measurement.design.regular_fraction_search",
+)
 def minimum_aberration(
     factors: int, fraction: int, *, max_candidates: int = 2_000_000
 ) -> MinimumAberration:
@@ -1300,6 +1323,9 @@ class AugmentedDesign:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.foldover_design", operation="measurement.design.foldover_augmentation"
+)
 def foldover_design(
     design: FractionalFactorial, columns: Sequence[str] | None = None
 ) -> AugmentedDesign:
@@ -1434,6 +1460,10 @@ def _multiset_count(values: Sequence[float]) -> int:
 @_equation("EQ-MEAS-DOE-010")
 @_source("REF-MONTGOMERY-2017", where=None, relation="background")
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.column_randomization_test",
+    operation="measurement.design.randomization_test_effect",
+)
 def column_randomization_test(
     column: Sequence[float],
     values: Sequence[float],

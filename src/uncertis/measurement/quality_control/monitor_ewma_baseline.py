@@ -65,6 +65,7 @@ from itertools import pairwise
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core.random_streams import derive_seed
 from uncertis.measurement.quality_control.monitor_delay_ar1 import _gauss_legendre
@@ -171,6 +172,10 @@ def _check_count(value: int, name: str, upper: int) -> int:
 
 
 @_equation("EQ-MEAS-QC-084")
+@_scientific_method(
+    "uncertis.ewma_baseline_conditional_arl",
+    operation="measurement.monitoring.conditional_run_length",
+)
 def ewma_baseline_conditional_arl(
     smoothing: float,
     width: float,
@@ -217,6 +222,10 @@ def ewma_baseline_conditional_arl(
 
 
 @_equation("EQ-MEAS-QC-085")
+@_scientific_method(
+    "uncertis.ewma_width_for_arl",
+    operation="measurement.quality_control.ewma_limit_for_arl",
+)
 def ewma_width_for_arl(
     smoothing: float,
     target_arl: float,
@@ -592,6 +601,10 @@ class EstimatedBaselineLimit:
 
 @_equation("EQ-MEAS-QC-085")
 @_equation("EQ-MEAS-QC-086")
+@_scientific_method(
+    "uncertis.ewma_limit_estimated_baseline",
+    operation="measurement.monitoring.estimated_baseline_limit",
+)
 def ewma_limit_estimated_baseline(
     smoothing: float,
     m: int,

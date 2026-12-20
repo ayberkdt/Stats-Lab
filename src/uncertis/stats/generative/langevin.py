@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import positive_integer
 from uncertis.core.random_streams import RandomStream
@@ -130,6 +131,9 @@ def _checked(
 @_equation("EQ-GEN-LANG-001")
 @_equation("EQ-GEN-LANG-002")
 @_source("REF-ROBERTS-TWEEDIE-1996", where=None, relation="background")
+@_scientific_method(
+    "uncertis.langevin.sample_langevin", operation="stats.sampling.langevin_draws"
+)
 def sample_langevin(
     log_density: LogDensity,
     initial: object,

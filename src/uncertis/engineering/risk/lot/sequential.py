@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.decision.value_of_information import (
     _log_beta_binomial_mass as _log_beta_binomial,
@@ -423,6 +424,10 @@ class LotStoppingOutcome:
 
 
 @_equation("EQ-MEAS-CONF-084")
+@_scientific_method(
+    "uncertis.lot_stopping_analysis",
+    operation="engineering.risk.lot_sequential_stopping",
+)
 def lot_stopping_analysis(plan: LotStoppingPlan) -> LotStoppingOutcome:
     """Return the probabilities, expected sample size and risks of a rule.
 
@@ -501,6 +506,10 @@ def lot_stopping_analysis(plan: LotStoppingPlan) -> LotStoppingOutcome:
 
 
 @_equation("EQ-MEAS-CONF-084")
+@_scientific_method(
+    "uncertis.lot_stopping_operating_characteristic",
+    operation="engineering.risk.lot_sequential_stopping",
+)
 def lot_stopping_operating_characteristic(
     plan: LotStoppingPlan, fraction: float
 ) -> tuple[float, float, float]:

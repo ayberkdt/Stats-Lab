@@ -37,6 +37,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.design.factorial.two_level import (
@@ -171,6 +172,9 @@ class SplitPlotPlan:
         "Specifies random assignment of treatments to whole plots and separate "
         "assignment of subplots within each whole plot. Seed handling is local."
     ),
+)
+@_scientific_method(
+    "uncertis.randomized_split_plot", operation="measurement.design.split_plot_layout"
 )
 def randomized_split_plot(
     whole_factors: int,

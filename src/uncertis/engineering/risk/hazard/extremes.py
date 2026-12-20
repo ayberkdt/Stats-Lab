@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample, require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
@@ -267,6 +268,9 @@ def _delta_return_level(
 
 @_equation("EQ-EVA-BM-001")
 @_source("REF-COLES-2001", where="Section 3.1", relation="background")
+@_scientific_method(
+    "uncertis.block_maxima", operation="engineering.risk.extreme_block_summary"
+)
 def block_maxima(values: Iterable[float], block_size: int) -> tuple[float, ...]:
     """Return maxima of consecutive, non-overlapping blocks.
 
@@ -306,6 +310,9 @@ def block_maxima(values: Iterable[float], block_size: int) -> tuple[float, ...]:
 
 @_equation("EQ-EVA-RL-001")
 @_source("REF-COLES-2001", where="Section 3.3", relation="background")
+@_scientific_method(
+    "uncertis.gev_return_level", operation="engineering.risk.return_level"
+)
 def gev_return_level(mu: float, sigma: float, xi: float, return_period: float) -> float:
     """Return the GEV return level ``z_T`` exceeded with probability ``1/T``.
 
@@ -339,6 +346,10 @@ def gev_return_level(mu: float, sigma: float, xi: float, return_period: float) -
 
 @_equation("EQ-EVA-RL-002")
 @_source("REF-COLES-2001", where="Section 3.3", relation="background")
+@_scientific_method(
+    "uncertis.gev_return_level_gradient",
+    operation="engineering.risk.return_level_sensitivity",
+)
 def gev_return_level_gradient(
     mu: float, sigma: float, xi: float, return_period: float
 ) -> Vector:
@@ -826,6 +837,7 @@ def fit_gev(maxima: Iterable[float]) -> GEVFit:
 
 @_equation("EQ-EVA-LMOM-001")
 @_source("REF-HOSKING-1990", where=None, relation="background")
+@_scientific_method("uncertis.sample_l_moments", operation="stats.estimation.l_moments")
 def sample_l_moments(values: Iterable[float]) -> tuple[float, float, float, float]:
     """Return the unbiased sample L-moments ``(l1, l2, l3, l4)``.
 
@@ -1018,6 +1030,9 @@ class GPDFit:
 
 @_equation("EQ-EVA-GPD-001")
 @_source("REF-COLES-2001", where="Section 4.2", relation="background")
+@_scientific_method(
+    "uncertis.threshold_excesses", operation="engineering.risk.exceedance_sampling"
+)
 def threshold_excesses(values: Iterable[float], threshold: float) -> tuple[float, ...]:
     """Return the excesses ``x - u`` of the observations strictly above ``u``.
 
@@ -1049,6 +1064,9 @@ def threshold_excesses(values: Iterable[float], threshold: float) -> tuple[float
 @_source("REF-HOSKING-1990", where=None, relation="background")
 @_source("REF-HOSKING-WALLIS-1987", where=None, relation="background")
 @_source("REF-SMITH-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_gpd", operation="engineering.risk.threshold_excess_fit"
+)
 def fit_gpd(
     excesses: Iterable[float],
     *,
@@ -1228,6 +1246,9 @@ def _mean_excess_point(
 
 @_equation("EQ-EVA-MRL-001")
 @_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_scientific_method(
+    "uncertis.mean_residual_life", operation="engineering.risk.threshold_diagnostic"
+)
 def mean_residual_life(
     values: Iterable[float],
     thresholds: Iterable[float] | None = None,
@@ -1317,6 +1338,9 @@ class ThresholdStabilityPoint:
 
 @_equation("EQ-EVA-STAB-001")
 @_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_scientific_method(
+    "uncertis.threshold_stability", operation="engineering.risk.threshold_diagnostics"
+)
 def threshold_stability(
     values: Iterable[float],
     thresholds: Iterable[float],
@@ -1705,6 +1729,9 @@ def decluster_runs(
 
 @_equation("EQ-EVA-POT-001")
 @_source("REF-COLES-2001", where="Section 4.3", relation="background")
+@_scientific_method(
+    "uncertis.pot_return_level", operation="engineering.risk.return_level"
+)
 def pot_return_level(
     threshold: float,
     sigma: float,

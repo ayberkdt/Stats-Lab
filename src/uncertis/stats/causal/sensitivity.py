@@ -17,6 +17,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 
@@ -161,6 +162,9 @@ def e_value(
 
 @_equation("EQ-CAUSAL-BIAS-001")
 @_source("REF-VANDERWEELE-DING-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.confounding_bias_factor", operation="stats.causal.confounding_bias_bound"
+)
 def confounding_bias_factor(
     exposure_confounder_rr: float, confounder_outcome_rr: float
 ) -> float:
@@ -205,6 +209,10 @@ def confounding_bias_factor(
     relation="background",
     note="Locator read in the archived open-access copy (dash.harvard.edu).",
 )
+@_scientific_method(
+    "uncertis.risk_ratio_from_odds_ratio",
+    operation="stats.causal.risk_ratio_conversion",
+)
 def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> float:
     """Approximate a risk ratio from an odds ratio for E-value purposes.
 
@@ -240,6 +248,10 @@ def risk_ratio_from_odds_ratio(odds_ratio: float, *, common_outcome: bool) -> fl
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
+@_scientific_method(
+    "uncertis.risk_ratio_from_standardized_difference",
+    operation="stats.causal.risk_ratio_conversion",
 )
 def risk_ratio_from_standardized_difference(difference: float) -> float:
     """Approximate a risk ratio from a standardized mean difference ``d``.

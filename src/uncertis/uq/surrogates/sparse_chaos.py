@@ -32,6 +32,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -734,6 +735,10 @@ def _validated_norms(q_norms: Sequence[float]) -> tuple[float, ...]:
 @_source("REF-CHAPELLE-VAPNIK-BENGIO-2002", where=None, relation="background")
 @_source(
     "REF-EFRON-HASTIE-JOHNSTONE-TIBSHIRANI-2004", where=None, relation="background"
+)
+@_scientific_method(
+    "uncertis.sparse_polynomial_chaos_from_samples",
+    operation="uq.surrogates.sparse_polynomial_chaos_fit",
 )
 def sparse_polynomial_chaos_from_samples(
     inputs: JointInput,

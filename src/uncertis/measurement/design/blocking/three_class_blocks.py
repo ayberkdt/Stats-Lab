@@ -86,6 +86,7 @@ from fractions import Fraction
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.measurement.design.blocking.partially_balanced_blocks import (
     IntrablockFit,
     analyze_ibd_intrablock,
@@ -258,6 +259,10 @@ class AssociationScheme:
 
 @_equation("EQ-MEAS-DOE-140")
 @_equation("EQ-MEAS-DOE-141")
+@_scientific_method(
+    "uncertis.rectangular_scheme",
+    operation="measurement.design.rectangular_association_scheme",
+)
 def rectangular_scheme(m: int, n: int) -> AssociationScheme:
     """Return the rectangular scheme of the ``m x n`` grid.
 
@@ -426,6 +431,10 @@ class SchemeCheck:
 
 
 @_equation("EQ-MEAS-DOE-140")
+@_scientific_method(
+    "uncertis.scheme_axioms",
+    operation="measurement.design.association_scheme_axiom_check",
+)
 def scheme_axioms(scheme: AssociationScheme) -> SchemeCheck:
     """Check the scheme axioms from the association matrices.
 
@@ -486,6 +495,10 @@ def scheme_axioms(scheme: AssociationScheme) -> SchemeCheck:
 
 
 @_equation("EQ-MEAS-DOE-141")
+@_scientific_method(
+    "uncertis.check_scheme_eigenstructure",
+    operation="measurement.design.scheme_eigenstructure_check",
+)
 def check_scheme_eigenstructure(scheme: AssociationScheme) -> float:
     """Return the largest residual of the stored eigenvalue table.
 
@@ -606,6 +619,10 @@ class ThreeClassCheck:
 
 
 @_equation("EQ-MEAS-DOE-142")
+@_scientific_method(
+    "uncertis.check_three_class",
+    operation="measurement.design.three_class_partial_balance_check",
+)
 def check_three_class(
     blocks: Sequence[Sequence[int]], scheme: AssociationScheme
 ) -> ThreeClassCheck:
@@ -1053,6 +1070,9 @@ class ThreeClassDesign:
 
 
 @_equation("EQ-MEAS-DOE-145")
+@_scientific_method(
+    "uncertis.product_blocks", operation="measurement.design.product_block_construction"
+)
 def product_blocks(
     factors: Sequence[tuple[Sequence[Sequence[int]], int]],
 ) -> tuple[tuple[int, ...], ...]:

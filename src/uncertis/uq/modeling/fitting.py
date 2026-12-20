@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Literal, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -128,6 +129,10 @@ class JointInputFit:
 @_equation("EQ-MOD-COPULA-FIT-001")
 @_source("REF-KRUSKAL-1958", where=None, relation="background")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.spearman_to_latent_correlation",
+    operation="uq.copula.latent_correlation_from_rank_correlation",
+)
 def spearman_to_latent_correlation(spearman: float) -> float:
     """Map a Spearman correlation to the Gaussian-copula latent correlation.
 
@@ -163,6 +168,9 @@ def spearman_to_latent_correlation(spearman: float) -> float:
 @_equation("EQ-MOD-COPULA-FIT-002")
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
+@_scientific_method(
+    "uncertis.fitting.normal_scores", operation="uq.copula.rank_normal_scores"
+)
 def normal_scores(values: Iterable[object]) -> tuple[float, ...]:
     """Return van der Waerden normal scores ``Phi^-1(rank_i / (n + 1))``.
 
@@ -511,6 +519,9 @@ _GOLDEN = (math.sqrt(5.0) - 1.0) / 2.0
 @_equation("EQ-MOD-COPULA-FIT-003")
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
 @_source("REF-KENDALL-1938", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fitting.kendall_tau", operation="uq.copula.sample_rank_correlation"
+)
 def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
     """Return Kendall's tau-b of two paired samples.
 
@@ -573,6 +584,10 @@ def kendall_tau(first: Iterable[object], second: Iterable[object]) -> float:
 @_equation("EQ-MOD-COPULA-FIT-005")
 @_source("REF-DEMARTA-MCNEIL-2005", where=None, relation="background")
 @_source("REF-MCNEIL-FREY-EMBRECHTS-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kendall_to_latent_correlation",
+    operation="uq.copula.latent_correlation_from_rank_correlation",
+)
 def kendall_to_latent_correlation(tau: float) -> float:
     """Map Kendall's tau to the latent correlation of an elliptical copula.
 
@@ -705,6 +720,10 @@ def _mean_off_diagonal(matrix: Matrix) -> float:
 @_equation("EQ-MOD-COPULA-FIT-004")
 @_source("REF-GENEST-RIVEST-1993", where=None, relation="background")
 @_source("REF-NELSEN-2006", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.archimedean_theta_from_tau",
+    operation="uq.copula.archimedean_parameter_from_tau",
+)
 def archimedean_theta_from_tau(family: str, tau: float, dimension: int = 2) -> float:
     """Invert Kendall's tau for a one-parameter Archimedean family.
 

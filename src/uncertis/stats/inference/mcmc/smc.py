@@ -66,6 +66,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -432,6 +433,9 @@ def _initial_particles(
 )
 @_source("REF-JASRA-STEPHENS-DOUCET-TSAGARIS-2011", where=None, relation="background")
 @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sequential_monte_carlo", operation="stats.inference.evidence_sampling"
+)
 def sequential_monte_carlo(
     prior: PriorSampler | Sequence[Sequence[float]],
     log_prior: LogDensity | None,

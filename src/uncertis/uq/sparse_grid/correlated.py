@@ -43,6 +43,7 @@ from functools import cache
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import symmetric_eigen
 from uncertis.uq.bayesian.correlated import GaussianJointPosterior
@@ -460,6 +461,9 @@ def _smolyak(
 @_equation("EQ-MEAS-GUM-084")
 @_equation("EQ-MEAS-GUM-092")
 @_equation("EQ-MEAS-GUM-093")
+@_scientific_method(
+    "uncertis.mixed_sparse_grid_rule", operation="numerics.quadrature.sparse_grid_rule"
+)
 def mixed_sparse_grid_rule(
     inputs: Sequence[ExtendedPosterior], level: int
 ) -> SparseGridRule:
@@ -640,6 +644,10 @@ def _symmetric_root(joint: GaussianJointPosterior) -> list[list[float]]:
 @_equation("EQ-MEAS-GUM-074")
 @_equation("EQ-MEAS-GUM-084")
 @_equation("EQ-MEAS-GUM-090")
+@_scientific_method(
+    "uncertis.correlated_sparse_grid_rule",
+    operation="numerics.quadrature.sparse_grid_rule",
+)
 def correlated_sparse_grid_rule(
     joint: GaussianJointPosterior,
     level: int,

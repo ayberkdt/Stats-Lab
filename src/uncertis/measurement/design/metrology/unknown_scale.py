@@ -106,6 +106,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -408,6 +409,10 @@ class UnknownScaleGain:
         "separate."
     ),
 )
+@_scientific_method(
+    "uncertis.unknown_scale_information_gain",
+    operation="measurement.design.unknown_scale_gain",
+)
 def unknown_scale_information_gain(
     problem: MeasurementAwareDesignProblem,
     design: Sequence[object] | ExactDesign,
@@ -491,6 +496,10 @@ def unknown_scale_information_gain(
         "Gives the entropy-difference objective. The beta-prime mixing measure "
         "and numerical quadrature for unknown scale are additional."
     ),
+)
+@_scientific_method(
+    "uncertis.unknown_scale_gain_quadrature",
+    operation="measurement.design.unknown_scale_gain",
 )
 def unknown_scale_gain_quadrature(
     problem: MeasurementAwareDesignProblem,
@@ -749,6 +758,10 @@ class RankedScaleDesign:
         "excludes experimental cost from its own rule, whereas the "
         "implementation subtracts a cost."
     ),
+)
+@_scientific_method(
+    "uncertis.rank_unknown_scale_designs",
+    operation="measurement.design.unknown_scale_ranking",
 )
 def rank_unknown_scale_designs(
     problem: MeasurementAwareDesignProblem,

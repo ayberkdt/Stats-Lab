@@ -46,6 +46,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _scalar
 from uncertis.core._checks import positive_int as _positive_int
@@ -293,6 +294,9 @@ def _check_scalar(value: float, name: str) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.soft_threshold", operation="numerics.optimize.proximal_operator"
+)
 def soft_threshold(
     vector: Sequence[float], threshold: float | Sequence[float]
 ) -> Vector:
@@ -327,6 +331,7 @@ def soft_threshold(
 
 @_equation("EQ-OPT-PROX-001")
 @_equation("EQ-OPT-PROX-002")
+@_scientific_method("uncertis.prox_l1", operation="numerics.optimize.proximal_operator")
 def prox_l1(
     vector: Sequence[float],
     step: float,
@@ -382,6 +387,9 @@ def prox_l1(
 
 
 @_equation("EQ-OPT-PROX-002")
+@_scientific_method(
+    "uncertis.prox_nonnegative_l1", operation="numerics.optimize.proximal_operator"
+)
 def prox_nonnegative_l1(
     vector: Sequence[float],
     step: float,
@@ -448,6 +456,9 @@ def project_box(
 
 
 @_equation("EQ-OPT-PROX-003")
+@_scientific_method(
+    "uncertis.prox_elastic_net", operation="numerics.optimize.proximal_operator"
+)
 def prox_elastic_net(
     vector: Sequence[float],
     step: float,
@@ -532,6 +543,9 @@ def _validated_groups(
 
 
 @_equation("EQ-OPT-PROX-004")
+@_scientific_method(
+    "uncertis.prox_group_l2", operation="numerics.optimize.proximal_operator"
+)
 def prox_group_l2(
     vector: Sequence[float],
     step: float,
@@ -579,6 +593,9 @@ def prox_group_l2(
 
 
 @_equation("EQ-OPT-PROX-005")
+@_scientific_method(
+    "uncertis.project_l2_ball", operation="numerics.optimize.ball_projection"
+)
 def project_l2_ball(vector: Sequence[float], radius: float) -> Vector:
     """Return the projection onto ``{||x||_2 <= radius}``.
 
@@ -635,6 +652,9 @@ def project_linf_ball(
 
 @_equation("EQ-OPT-PROX-005")
 @_source("REF-CHAMBOLLE-POCK-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.project_pointwise_l2_ball", operation="numerics.optimize.ball_projection"
+)
 def project_pointwise_l2_ball(
     vector: Sequence[float],
     radius: float | Sequence[float],
@@ -1293,6 +1313,10 @@ class PDHGResult:
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
 )
+@_scientific_method(
+    "uncertis.primal_dual_hybrid_gradient",
+    operation="numerics.optimize.composite_convex_minimization",
+)
 def primal_dual_hybrid_gradient(
     operator: LinearOperator,
     prox_primal: ProxMap,
@@ -1531,6 +1555,9 @@ class ADMMResult:
 @_equation("EQ-OPT-PROX-010")
 @_equation("EQ-OPT-PROX-011")
 @_source("REF-BOYD-ETAL-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.admm", operation="numerics.optimize.composite_convex_minimization"
+)
 def admm(
     operator: LinearOperator,
     x_update: Callable[[Vector, float, Vector], Vector],

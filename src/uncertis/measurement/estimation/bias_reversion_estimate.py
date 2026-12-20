@@ -59,6 +59,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.estimation.bias_dynamics import MeanRevertingBiasModel
 from uncertis.numerics.linalg import inverse_spd
@@ -518,6 +519,10 @@ def reversion_log_likelihood(
 
 
 @_equation("EQ-MEAS-FUS-103")
+@_scientific_method(
+    "uncertis.reversion_score",
+    operation="measurement.estimation.bias_reversion_likelihood",
+)
 def reversion_score(
     times: Sequence[float],
     readings: Sequence[float],
@@ -594,6 +599,10 @@ def _score_at(
 
 @_equation("EQ-MEAS-FUS-082")
 @_equation("EQ-MEAS-FUS-102")
+@_scientific_method(
+    "uncertis.reversion_model",
+    operation="measurement.estimation.bias_reversion_likelihood",
+)
 def reversion_model(
     first_time: float,
     noise_variance: float,
@@ -750,6 +759,9 @@ def _start(
 @_equation("EQ-MEAS-FUS-102")
 @_equation("EQ-MEAS-FUS-103")
 @_equation("EQ-MEAS-FUS-104")
+@_scientific_method(
+    "uncertis.fit_bias_reversion", operation="measurement.estimation.bias_reversion_fit"
+)
 def fit_bias_reversion(
     times: Sequence[float],
     readings: Sequence[float],

@@ -34,6 +34,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
@@ -71,6 +72,9 @@ _BOUND_CAP = 40.0
 
 @_equation("EQ-MEAS-PLAN-008")
 @_source("REF-LAN-DEMETS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.obrien_fleming_spending", operation="measurement.design.alpha_spending"
+)
 def obrien_fleming_spending(t: float, alpha: float = 0.05) -> float:
     """Return the O'Brien-Fleming-type cumulative alpha ``2 - 2 Phi(z / sqrt(t))``.
 
@@ -96,6 +100,9 @@ def obrien_fleming_spending(t: float, alpha: float = 0.05) -> float:
 
 @_equation("EQ-MEAS-PLAN-008")
 @_source("REF-LAN-DEMETS-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pocock_spending", operation="measurement.design.alpha_spending"
+)
 def pocock_spending(t: float, alpha: float = 0.05) -> float:
     """Return the Pocock-type cumulative alpha ``alpha ln(1 + (e - 1) t)``.
 
@@ -376,6 +383,9 @@ def _nonneg(value: float, name: str) -> float:
 
 
 @_equation("EQ-MEAS-PLAN-009")
+@_scientific_method(
+    "uncertis.cluster_treatment_power", operation="measurement.design.treatment_power"
+)
 def cluster_treatment_power(
     clusters_per_arm: int,
     replicates: int,
@@ -424,6 +434,10 @@ def cluster_treatment_power(
 
 
 @_equation("EQ-MEAS-PLAN-009")
+@_scientific_method(
+    "uncertis.variance_component_power",
+    operation="measurement.design.variance_test_power",
+)
 def variance_component_power(
     clusters: int,
     replicates: int,
@@ -686,6 +700,10 @@ def simulate_variance_component_power(
 
 @_equation("EQ-MEAS-PLAN-002")
 @_equation("EQ-MEAS-PLAN-011")
+@_scientific_method(
+    "uncertis.cluster_mean_variance",
+    operation="measurement.design.nested_mean_variance",
+)
 def cluster_mean_variance(
     units: int,
     replicates: int,
@@ -723,6 +741,10 @@ def cluster_mean_variance(
 
 
 @_equation("EQ-MEAS-PLAN-011")
+@_scientific_method(
+    "uncertis.optimal_replicates",
+    operation="measurement.design.cost_optimal_replicates",
+)
 def optimal_replicates(
     sigma_between: float, sigma_within: float, setup_cost: float, run_cost: float
 ) -> float:
@@ -806,6 +828,9 @@ def _units_needed(
 
 @_equation("EQ-MEAS-PLAN-002")
 @_equation("EQ-MEAS-PLAN-011")
+@_scientific_method(
+    "uncertis.cost_by_replicates", operation="measurement.design.cost_curve"
+)
 def cost_by_replicates(
     sigma_between: float,
     sigma_within: float,
@@ -885,6 +910,10 @@ class CostOptimum:
 
 
 @_equation("EQ-MEAS-PLAN-011")
+@_scientific_method(
+    "uncertis.optimal_cost_allocation",
+    operation="measurement.design.cost_optimal_allocation",
+)
 def optimal_cost_allocation(
     sigma_between: float,
     sigma_within: float,

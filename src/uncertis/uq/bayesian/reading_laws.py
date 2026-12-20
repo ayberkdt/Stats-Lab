@@ -36,6 +36,7 @@ from functools import lru_cache
 from statistics import median
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.uq.bayesian.nonnormal import ErrorLaw, LocationPrior
 from uncertis.uq.bayesian.scale_priors import gauss_legendre_rule
@@ -1055,6 +1056,10 @@ class ReadingPosterior:
 @_equation("EQ-MEAS-GUM-101")
 @_equation("EQ-MEAS-GUM-102")
 @_equation("EQ-MEAS-GUM-104")
+@_scientific_method(
+    "uncertis.reading_posterior",
+    operation="uq.bayesian.location_posterior_from_readings",
+)
 def reading_posterior(
     readings: Sequence[float],
     law: ErrorLaw | ReadingLaw,

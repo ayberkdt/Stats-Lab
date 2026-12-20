@@ -56,6 +56,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import ols_line
@@ -677,6 +678,10 @@ def _replicate_start(suff: _Suff, prior: EivVariancePrior) -> EivReplicateState:
         "variances. Locator read in the archived open-access copy "
         "(sites.stat.columbia.edu)."
     ),
+)
+@_scientific_method(
+    "uncertis.bayesian_eiv_line_replicates",
+    operation="measurement.calibration.line_posterior",
 )
 def bayesian_eiv_line_replicates(
     x_readings: Sequence[Sequence[float]],
@@ -1396,6 +1401,10 @@ def _observed_covariance(
 @_equation("EQ-MEAS-CAL-052")
 @_equation("EQ-MEAS-CAL-053")
 @_equation("EQ-MEAS-CAL-054")
+@_scientific_method(
+    "uncertis.uncertain_reference_line",
+    operation="measurement.calibration.errors_in_variables_line",
+)
 def uncertain_reference_line(
     x: Sequence[float],
     z: Sequence[float],
@@ -1722,6 +1731,10 @@ class SharedReferenceConsensus:
 @_equation("EQ-MEAS-CAL-041")
 @_equation("EQ-MEAS-CAL-053")
 @_equation("EQ-MEAS-CAL-054")
+@_scientific_method(
+    "uncertis.consensus_with_shared_reference",
+    operation="measurement.calibration.consensus_value",
+)
 def consensus_with_shared_reference(
     x: Sequence[float],
     u: Sequence[float],

@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -253,6 +254,9 @@ def nonexchangeable_conformal_quantile(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.nonexchangeable_coverage_gap", operation="stats.conformal.coverage_gap"
 )
 def nonexchangeable_coverage_gap(
     weights: Iterable[float], total_variation_bounds: Iterable[float]

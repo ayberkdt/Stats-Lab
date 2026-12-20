@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, inverse_spd, solve_spd, symmetrize
@@ -381,6 +382,10 @@ def _start(
         "Gives BFGS for smooth optimization. The censored survival likelihood "
         "is separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.fit_parametric_survival",
+    operation="stats.survival.accelerated_failure_time_fit",
 )
 def fit_parametric_survival(
     data: SurvivalData,

@@ -80,6 +80,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.engineering.aerospace._shared import integer as _integer
@@ -194,6 +195,9 @@ def _open_probability(value: object, *, name: str) -> float:
 
 @_equation("EQ-AERO-POWER-002")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.orbital_period", operation="engineering.aerospace.orbit_timing"
+)
 def orbital_period(altitude: float) -> float:
     """Return the period of a circular orbit, ``T = 2 pi sqrt(r^3 / mu)``.
 
@@ -221,6 +225,9 @@ def orbital_period(altitude: float) -> float:
 
 @_equation("EQ-AERO-POWER-001")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.critical_beta", operation="engineering.aerospace.eclipse_geometry"
+)
 def critical_beta(altitude: float) -> float:
     """Return the beta angle above which the orbit has no eclipse.
 
@@ -251,6 +258,9 @@ def critical_beta(altitude: float) -> float:
 
 @_equation("EQ-AERO-POWER-001")
 @_source("REF-CURTIS-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.eclipse_fraction", operation="engineering.aerospace.eclipse_geometry"
+)
 def eclipse_fraction(altitude: float, beta: float) -> float:
     """Return the eclipse fraction of a circular orbit (cylindrical shadow).
 
@@ -651,6 +661,9 @@ class PowerBudgetState:
 
 @_equation("EQ-AERO-POWER-005")
 @_equation("EQ-AERO-POWER-006")
+@_scientific_method(
+    "uncertis.power_budget", operation="engineering.aerospace.power_budget_balance"
+)
 def power_budget(
     design: PowerDesign,
     years: float,
@@ -967,6 +980,10 @@ class _PowerForward:
         "are outside the article."
     ),
 )
+@_scientific_method(
+    "uncertis.power_budget_model",
+    operation="engineering.aerospace.eol_power_uncertainty_model",
+)
 def power_budget_model(
     design: PowerDesign,
     eol_years: float,
@@ -1121,6 +1138,10 @@ class PowerReliabilityEstimate:
 )
 @_source("REF-HASOFER-LIND-1974", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.power_failure_probability",
+    operation="engineering.aerospace.power_reliability_estimate",
+)
 def power_failure_probability(
     model: ProbabilisticModel,
     *,
@@ -1264,6 +1285,10 @@ def component_form_bounds(
 
 
 @_equation("EQ-AERO-POWER-009")
+@_scientific_method(
+    "uncertis.string_failure_pmf",
+    operation="engineering.aerospace.string_failure_distribution",
+)
 def string_failure_pmf(
     total_strings: int, failure_probability: float
 ) -> tuple[float, ...]:
@@ -1405,6 +1430,10 @@ class RequiredPower:
 
 @_equation("EQ-AERO-POWER-010")
 @_source("REF-MELCHERS-BECK-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.required_bol_power",
+    operation="engineering.aerospace.power_target_inversion",
+)
 def required_bol_power(
     build: Callable[[float], ProbabilisticModel],
     target_probability: float,

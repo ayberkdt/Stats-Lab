@@ -95,6 +95,7 @@ from functools import partial
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import integer_at_least as _positive_int
 from uncertis.core._checks import positive_real as _positive
@@ -1023,6 +1024,10 @@ def _filter_observation_jacobian(
     "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
 )
 @_source("REF-RAUCH-TUNG-STRIEBEL-1965", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reconstruct_entry_filter",
+    operation="engineering.entry.density_reconstruction",
+)
 def reconstruct_entry_filter(
     setup: EntryReconstructionSetup,
     measurements: EntryMeasurements,
@@ -1583,6 +1588,10 @@ def _prior_factor(setup: EntryReconstructionSetup, beta_sd: float) -> Matrix:
     "REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014", where=None, relation="background"
 )
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.reconstruct_entry_batch",
+    operation="engineering.entry.density_reconstruction",
+)
 def reconstruct_entry_batch(
     setup: EntryReconstructionSetup,
     measurements: EntryMeasurements,

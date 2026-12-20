@@ -18,6 +18,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.quadrature.result import truncation_term
 
@@ -64,6 +65,9 @@ class DEQuadrature:
 
 @_equation("EQ-VAL-QUAD-DE-001")
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tanh_sinh", operation="numerics.quadrature.definite_integral"
+)
 def tanh_sinh(
     integrand: Callable[[float, float], float],
     lower: float,
@@ -288,6 +292,9 @@ def _canonical_breakpoint(point: Breakpoint) -> tuple[float, float]:
 
 @_equation("EQ-VAL-QUAD-DE-001")
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tanh_sinh_pieces", operation="numerics.quadrature.definite_integral"
+)
 def tanh_sinh_pieces(
     integrand: Callable[[float, float], float],
     breakpoints: Sequence[Breakpoint],

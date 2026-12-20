@@ -29,6 +29,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -80,6 +81,10 @@ class GivenDataSensitivityResult:
 @_source("REF-KELLEY-1935", where=None, relation="background")
 @_source("REF-PLISCHKE-BORGONOVO-SMITH-2013", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.given_data_first_order",
+    operation="uq.sensitivity.first_order_from_sample",
+)
 def given_data_first_order(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

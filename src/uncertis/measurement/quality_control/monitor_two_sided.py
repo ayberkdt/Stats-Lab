@@ -44,6 +44,7 @@ from fractions import Fraction
 from itertools import pairwise
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import normal_cdf as _phi
@@ -339,6 +340,10 @@ def _propagate(
 
 
 @_equation("EQ-MEAS-QC-071")
+@_scientific_method(
+    "uncertis.combine_one_sided_arls",
+    operation="measurement.quality_control.two_sided_run_length_from_one_sided",
+)
 def combine_one_sided_arls(arl_upper: float, arl_lower: float) -> float:
     """Combine two one-sided average run lengths into a two-sided one.
 

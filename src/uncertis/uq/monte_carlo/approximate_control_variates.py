@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -596,6 +597,9 @@ def _acv_subset(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.acv_estimate", operation="uq.monte_carlo.multifidelity_mean"
 )
 def acv_estimate(
     models: Sequence[ModelFunction],

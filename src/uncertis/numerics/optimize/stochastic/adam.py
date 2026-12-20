@@ -18,6 +18,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 
@@ -82,6 +83,9 @@ class AdamResult:
 @_equation("EQ-OPT-ADAM-002")
 @_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
 @_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adam_minimize", operation="numerics.optimize.stochastic_minimize"
+)
 def adam_minimize(
     objective: StochasticObjective,
     x0: Sequence[float],

@@ -31,6 +31,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
@@ -409,6 +410,10 @@ class EffectEstimate:
 @_equation("EQ-CAUSAL-REG-001")
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
 @_source("REF-IMBENS-RUBIN-2015", where="Chapter 12", relation="background")
+@_scientific_method(
+    "uncertis.estimate_regression_adjustment",
+    operation="stats.causal.average_treatment_effect",
+)
 def estimate_regression_adjustment(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -508,6 +513,9 @@ def _kept(
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 12", relation="background")
 @_source("REF-IMBENS-RUBIN-2015", where="Chapter 16", relation="background")
 @_source("REF-ROSENBAUM-RUBIN-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_ipw", operation="stats.causal.average_treatment_effect"
+)
 def estimate_ipw(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -631,6 +639,9 @@ def estimate_ipw(
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 13", relation="background")
 @_source("REF-IMBENS-RUBIN-2015", where="Chapter 12", relation="background")
 @_source("REF-ROBINS-ROTNITZKY-ZHAO-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_aipw", operation="stats.causal.average_treatment_effect"
+)
 def estimate_aipw(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -891,6 +902,9 @@ class BalanceTable:
 
 @_equation("EQ-CAUSAL-SMD-001")
 @_source("REF-IMBENS-RUBIN-2015", where="Chapter 14", relation="background")
+@_scientific_method(
+    "uncertis.standardized_mean_differences", operation="stats.causal.covariate_balance"
+)
 def standardized_mean_differences(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],

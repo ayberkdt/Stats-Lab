@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.reliability import bivariate_normal_cdf
@@ -640,6 +641,10 @@ def _gaussian_inputs(
 @_equation("EQ-MEAS-VOI-001")
 @_equation("EQ-MEAS-VOI-012")
 @_source("REF-HOWARD-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_partial_evpi",
+    operation="engineering.risk.linear_gaussian_value_of_information",
+)
 def linear_gaussian_partial_evpi(
     means: Sequence[float],
     variances: Sequence[float],
@@ -693,6 +698,10 @@ def linear_gaussian_partial_evpi(
 @_equation("EQ-MEAS-VOI-001")
 @_equation("EQ-MEAS-VOI-012")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_evsi",
+    operation="engineering.risk.linear_gaussian_value_of_information",
+)
 def linear_gaussian_evsi(
     means: Sequence[float],
     variances: Sequence[float],
@@ -771,6 +780,10 @@ def linear_gaussian_evsi(
     ),
 )
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.conformity_decision_problem",
+    operation="engineering.risk.conformity_decision_states",
+)
 def conformity_decision_problem(
     posterior_mean: float, posterior_sd: float, spec: ThreeActionSpec
 ) -> DecisionProblem:

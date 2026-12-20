@@ -73,6 +73,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.design.information.covariance import DesignScore, _score
 from uncertis.numerics.linalg import (
@@ -1127,6 +1128,10 @@ class TransferFunctionModel:
 @_equation("EQ-MEAS-DES-071")
 @_equation("EQ-MEAS-DES-072")
 @_equation("EQ-MEAS-DES-073")
+@_scientific_method(
+    "uncertis.convergence_gaps",
+    operation="measurement.design.information_convergence_gap",
+)
 def convergence_gaps(
     model: TransferFunctionModel,
     theta: Sequence[float],
@@ -1209,6 +1214,9 @@ def multisine_frequency_sets(
 @_equation("EQ-MEAS-DES-075")
 @_equation("EQ-MEAS-SRC-021")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.rank_input_spectra", operation="measurement.design.input_spectrum_ranking"
+)
 def rank_input_spectra(
     model: TransferFunctionModel,
     theta: Sequence[float],

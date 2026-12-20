@@ -14,6 +14,7 @@ import random
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 
 _MASK64 = (1 << 64) - 1
@@ -23,6 +24,7 @@ _WIDE_DOMAIN = 0x3C6EF372FE94F82B
 
 @_equation("EQ-RNG-SPLITMIX-001")
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method("uncertis.splitmix64", operation="core.random.seed_mixing")
 def splitmix64(state: int) -> int:
     """Apply the SplitMix64 output finalizer to one 64-bit state.
 

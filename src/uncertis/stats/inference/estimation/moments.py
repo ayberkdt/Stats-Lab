@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, lu_solve, sandwich
 from uncertis.numerics.optimize import brent_root, central_jacobian
@@ -1104,6 +1105,9 @@ def _delta_covariance(
     note="Locator read in the archived open-access copy (www.jstatsoft.org).",
 )
 @_source("REF-VAN-DER-VAART-1998", where="Chapter 4", relation="background")
+@_scientific_method(
+    "uncertis.fit_distribution_moments", operation="stats.inference.moment_fit"
+)
 def fit_distribution_moments(
     values: Iterable[object],
     family: DistributionFamily,

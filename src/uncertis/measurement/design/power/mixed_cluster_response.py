@@ -57,6 +57,7 @@ from functools import lru_cache
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
 from uncertis.core._scalar import logistic as _expit
@@ -475,6 +476,9 @@ def _arm_moments(
 
 
 @_equation("EQ-MEAS-PLAN-101")
+@_scientific_method(
+    "uncertis.cluster_summary_power", operation="measurement.design.cluster_power"
+)
 def cluster_summary_power(
     kind: str,
     baseline: float,
@@ -549,6 +553,9 @@ def cluster_summary_power(
 
 @_equation("EQ-MEAS-PLAN-009")
 @_equation("EQ-MEAS-PLAN-103")
+@_scientific_method(
+    "uncertis.gaussian_limit_power", operation="measurement.design.cluster_power"
+)
 def gaussian_limit_power(
     kind: str,
     baseline: float,

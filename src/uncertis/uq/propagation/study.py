@@ -35,6 +35,7 @@ from concurrent.futures import Executor
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import confidence_level as _check_confidence
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -149,6 +150,9 @@ def _binomial_cdf_table(size: int, probability: float) -> list[float]:
         "calculation."
     ),
 )
+@_scientific_method(
+    "uncertis.order_statistic_interval", operation="uq.propagation.quantile_interval"
+)
 def order_statistic_interval(
     values: Sequence[float], probability: float, *, confidence: float = 0.95
 ) -> QuantileInterval:
@@ -236,6 +240,9 @@ def order_statistic_interval(
         "Gives the approximate Student-t interval from independent replicate "
         "estimates."
     ),
+)
+@_scientific_method(
+    "uncertis.replicate_interval", operation="uq.propagation.replicate_t_interval"
 )
 def replicate_interval(
     estimates: Sequence[float], *, confidence: float = 0.95, label: str = "mean"
@@ -908,6 +915,9 @@ def make_design(
     ),
 )
 @_source("REF-SMITH-UQ-2024", where="Chapters 3-4", relation="background")
+@_scientific_method(
+    "uncertis.study.propagate", operation="uq.propagation.model_output_study"
+)
 def propagate(
     model: ProbabilisticModel,
     size: int,

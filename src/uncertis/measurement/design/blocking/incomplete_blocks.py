@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.measurement.design.blocking._shared import checked_int as _check_int
@@ -159,6 +160,10 @@ class BibdCheck:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.check_bibd",
+    operation="measurement.design.balanced_incomplete_block_check",
+)
 def check_bibd(blocks: Sequence[Sequence[Hashable]]) -> BibdCheck:
     """Check the conditions of a balanced incomplete block design.
 
@@ -251,6 +256,10 @@ class BibdParameters:
     where="9th edition, Section 4.4",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.bibd_parameters",
+    operation="measurement.design.balanced_incomplete_block_parameters",
 )
 def bibd_parameters(v: int, k: int, lam: int) -> BibdParameters:
     """Derive ``r`` and ``b`` from ``(v, k, lambda)`` and test the necessary conditions.
@@ -376,6 +385,10 @@ class BalancedIncompleteBlockDesign:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.all_subsets_bibd",
+    operation="measurement.design.balanced_incomplete_block_construction",
+)
 def all_subsets_bibd(v: int, k: int) -> BalancedIncompleteBlockDesign:
     """Return the BIBD of all ``k``-subsets of ``v`` treatments.
 
@@ -432,6 +445,10 @@ do not form a BIBD.
     where="9th edition, Section 4.4",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.cyclic_bibd",
+    operation="measurement.design.balanced_incomplete_block_construction",
 )
 def cyclic_bibd(v: int, base_block: Sequence[int]) -> BalancedIncompleteBlockDesign:
     """Develop a base block modulo ``v`` into a BIBD.
@@ -498,6 +515,10 @@ def difference_set_bibd(v: int, k: int, lam: int) -> BalancedIncompleteBlockDesi
 
 
 @_equation("EQ-MEAS-DOE-015")
+@_scientific_method(
+    "uncertis.affine_plane_bibd",
+    operation="measurement.design.balanced_incomplete_block_construction",
+)
 def affine_plane_bibd(p: int) -> BalancedIncompleteBlockDesign:
     """Return the affine plane of prime order ``p`` as a BIBD.
 
@@ -622,6 +643,10 @@ class BibdPlan:
     where="9th edition, Section 4.4",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.randomized_bibd",
+    operation="measurement.design.balanced_incomplete_block_randomization",
 )
 def randomized_bibd(
     design: BalancedIncompleteBlockDesign,
@@ -759,6 +784,9 @@ class BibdAnova:
     where="9th edition, Section 4.4",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.analyze_bibd", operation="measurement.design.incomplete_block_anova"
 )
 def analyze_bibd(
     blocks: Sequence[Sequence[str]], response: Sequence[Sequence[float]]
@@ -939,6 +967,10 @@ def _gf4_multiply(a: int, b: int) -> int:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.orthogonal_latin_squares",
+    operation="measurement.design.orthogonal_latin_square_pair",
+)
 def orthogonal_latin_squares(n: int) -> tuple[Square, Square]:
     """Return two orthogonal Latin squares of order ``n``.
 
@@ -1044,6 +1076,10 @@ class GraecoLatinPlan:
     where="9th edition, Section 4.3",
     review="locator_checked",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.randomized_graeco_latin",
+    operation="measurement.design.graeco_latin_square_randomization",
 )
 def randomized_graeco_latin(
     latin_labels: Sequence[str] | int,
@@ -1388,6 +1424,10 @@ def _bounds(
 
 @_equation("EQ-MEAS-DOE-020")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.constrained_mixture_feasibility",
+    operation="measurement.design.bounded_mixture_feasibility",
+)
 def constrained_mixture_feasibility(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> MixtureFeasibility:
@@ -1570,6 +1610,10 @@ class ConstrainedMixtureDesign:
 @_equation("EQ-MEAS-DOE-020")
 @_equation("EQ-MEAS-DOE-021")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.constrained_mixture_design",
+    operation="measurement.design.bounded_mixture_extreme_vertices",
+)
 def constrained_mixture_design(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> ConstrainedMixtureDesign:
@@ -1739,6 +1783,9 @@ def audit_blocks_ext_randomization(record: RandomizationRecord) -> bool:
 
 @_equation("EQ-MEAS-DOE-014")
 @_equation("EQ-MEAS-DOE-022")
+@_scientific_method(
+    "uncertis.run_sheet_rows", operation="measurement.design.experiment_run_sheet"
+)
 def run_sheet_rows(protocol: ExperimentProtocol) -> tuple[tuple[str, ...], ...]:
     """Return the run sheet of a protocol as a header and data rows.
 

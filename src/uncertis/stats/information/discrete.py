@@ -13,6 +13,7 @@ import sys
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.stats.information._units import InformationUnit, unit_factor
@@ -197,6 +198,9 @@ def entropy(pmf: Iterable[object], *, unit: InformationUnit = "nats") -> float:
 
 @_equation("EQ-INFO-H-002")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
+@_scientific_method(
+    "uncertis.joint_entropy", operation="stats.information.discrete_entropy"
+)
 def joint_entropy(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -226,6 +230,9 @@ def joint_entropy(
 
 @_equation("EQ-INFO-H-002")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.2", relation="background")
+@_scientific_method(
+    "uncertis.conditional_entropy", operation="stats.information.discrete_entropy"
+)
 def conditional_entropy(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -262,6 +269,9 @@ def conditional_entropy(
 
 @_equation("EQ-INFO-MI-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.4", relation="background")
+@_scientific_method(
+    "uncertis.mutual_information", operation="stats.information.discrete_entropy"
+)
 def mutual_information(
     joint: Iterable[Iterable[object]], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -333,6 +343,7 @@ def _pair(
 
 @_equation("EQ-INFO-KL-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
+@_scientific_method("uncertis.kl_divergence", operation="stats.information.divergence")
 def kl_divergence(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -374,6 +385,9 @@ def kl_divergence(
 
 @_equation("EQ-INFO-KL-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
+@_scientific_method(
+    "uncertis.cross_entropy", operation="stats.information.discrete_entropy"
+)
 def cross_entropy(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:
@@ -412,6 +426,9 @@ def cross_entropy(
 @_equation("EQ-INFO-JS-001")
 @_source("REF-COVER-THOMAS-2006", where="Section 2.3", relation="background")
 @_source("REF-LIN-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.jensen_shannon_divergence", operation="stats.information.divergence"
+)
 def jensen_shannon_divergence(
     p: Iterable[object], q: Iterable[object], *, unit: InformationUnit = "nats"
 ) -> float:

@@ -76,6 +76,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -379,6 +380,9 @@ def _checked_value(value: float, label: str) -> float:
 @_equation("EQ-INF-TMCMC-004")
 @_source("REF-BETZ-PAPAIOANNOU-STRAUB-2016", where=None, relation="background")
 @_source("REF-CHING-CHEN-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.transitional_mcmc", operation="stats.inference.evidence_sampling"
+)
 def transitional_mcmc(
     prior_sampler: PriorSampler,
     log_prior: LogDensity,
@@ -689,6 +693,10 @@ class EvidenceDecomposition:
 
 @_equation("EQ-INF-TMCMC-006")
 @_source("REF-BECK-YUEN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.decompose_log_evidence",
+    operation="stats.inference.evidence_decomposition",
+)
 def decompose_log_evidence(result: TMCMCResult) -> EvidenceDecomposition:
     """Split ``log Z`` into posterior-mean log-likelihood minus relative entropy.
 

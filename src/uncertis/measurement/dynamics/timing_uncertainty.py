@@ -63,6 +63,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.signal import dft, idft
@@ -185,6 +186,9 @@ def _check_sd(sd: float) -> float:
 
 
 @_equation("EQ-MEAS-SIG-083")
+@_scientific_method(
+    "uncertis.sinusoid_samples", operation="measurement.dynamics.sinusoid_evaluation"
+)
 def sinusoid_samples(
     components: Sequence[Sinusoid], times: Sequence[float], order: int = 0
 ) -> Vector:
@@ -461,6 +465,10 @@ def sinusoid_timing_moments(
 
 
 @_equation("EQ-MEAS-SIG-083")
+@_scientific_method(
+    "uncertis.jitter_amplitude_factor",
+    operation="measurement.dynamics.jitter_attenuation",
+)
 def jitter_amplitude_factor(omega: float, sd: float) -> float:
     """Return the factor ``exp(-omega^2 s^2 / 2)`` on the mean of a sinusoid.
 
@@ -491,6 +499,10 @@ def jitter_amplitude_factor(omega: float, sd: float) -> float:
 
 
 @_equation("EQ-MEAS-SIG-082")
+@_scientific_method(
+    "uncertis.delay_phase_uncertainty",
+    operation="measurement.dynamics.timing_phase_uncertainty",
+)
 def delay_phase_uncertainty(omega: float, sd: float) -> float:
     """Return the first-order phase uncertainty ``omega s`` of a delay error.
 

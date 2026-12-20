@@ -28,6 +28,7 @@ from types import MappingProxyType
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -82,6 +83,9 @@ class DiscrepancyEstimate:
 @_source("REF-ASME-VV20-2009", where=None, relation="background")
 @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
 @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_scientific_method(
+    "uncertis.estimate_discrepancy", operation="uq.validation.model_error_estimate"
+)
 def estimate_discrepancy(
     evidence: ValidationAssessment | Sequence[AsmeComparison],
     *,
@@ -524,6 +528,10 @@ class ComponentPrediction:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived copy saved by hand.",
+)
+@_scientific_method(
+    "uncertis.predict_with_uncertainty_components",
+    operation="uq.prediction.combined_prediction_interval",
 )
 def predict_with_uncertainty_components(
     quantity: str,

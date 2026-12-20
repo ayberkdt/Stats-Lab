@@ -44,6 +44,7 @@ from statistics import NormalDist
 from typing import Any, Protocol, cast, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -1069,6 +1070,9 @@ class IntervalInput:
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.nataf_correlation", operation="uq.modeling.latent_correlation"
+)
 def nataf_correlation(
     first: ContinuousMarginal,
     second: ContinuousMarginal,

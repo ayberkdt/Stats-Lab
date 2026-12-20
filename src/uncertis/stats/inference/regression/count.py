@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix, as_vector
 from uncertis.stats.inference.estimation.fitting import information_criteria
@@ -891,6 +892,10 @@ class OverdispersionTest:
 @_equation("EQ-CNT-REG-004")
 @_source("REF-CAMERON-TRIVEDI-1990", where=None, relation="background")
 @_source("REF-CAMERON-TRIVEDI-2013", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_overdispersion_test",
+    operation="stats.inference.overdispersion_test",
+)
 def poisson_overdispersion_test(
     result: CountRegressionResult,
     *,

@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.autodiff.forward import Dual, _first_order, _new, _point
 from uncertis.numerics.autodiff.reverse import _second_order, _vector_outputs
@@ -98,6 +99,9 @@ _PROBE_TOLERANCE = 1e-9
         "Gives each seed vector as the binary membership indicator of one "
         "structural color group."
     ),
+)
+@_scientific_method(
+    "uncertis.seed_matrix", operation="numerics.autodiff.seed_construction"
 )
 def seed_matrix(
     colors: Sequence[int], count: int | None = None
@@ -296,6 +300,9 @@ def _split_by_rows(
         "Connects seed construction to structural orthogonality and row or "
         "column partitioning. Automatic orientation selection is local."
     ),
+)
+@_scientific_method(
+    "uncertis.plan_jacobian", operation="numerics.autodiff.compression_plan"
 )
 def plan_jacobian(
     pattern: SparsityPattern,
@@ -799,6 +806,9 @@ def _probe(
         "symmetric counterpart when the star condition holds."
     ),
 )
+@_scientific_method(
+    "uncertis.recover_hessian_direct", operation="numerics.autodiff.sparse_recovery"
+)
 def recover_hessian_direct(
     pattern: SparsityPattern,
     colors: Sequence[int],
@@ -990,6 +1000,9 @@ class SparseHessian:
         "Gives direct and substitution alternatives for estimating a symmetric "
         "Hessian. The autodiff and sparse output interfaces are local."
     ),
+)
+@_scientific_method(
+    "uncertis.sparse_hessian", operation="numerics.autodiff.hessian_by_compression"
 )
 def sparse_hessian(
     function: Callable[[tuple[object, ...]], object],

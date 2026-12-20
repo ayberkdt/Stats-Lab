@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -535,6 +536,10 @@ class InformationGainEstimate:
         "rationale. The particular fixed-point Jacobian approximation is local."
     ),
 )
+@_scientific_method(
+    "uncertis.linearized_information_gain",
+    operation="measurement.design.expected_information_gain_estimate",
+)
 def linearized_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -696,6 +701,10 @@ def laplace_information_gain(
     note="Locator read in the archived open-access copy (proceedings.mlr.press).",
 )
 @_source("REF-RYAN-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_monte_carlo_information_gain",
+    operation="measurement.design.nested_expected_information_gain",
+)
 def nested_monte_carlo_information_gain(
     problem: BayesianDesignProblem,
     design: Sequence[Condition],
@@ -933,6 +942,9 @@ def expected_information_gain(
         "Gives the information-gain objective for a fixed design. Conditional "
         "one-point-at-a-time selection is a separate algorithm."
     ),
+)
+@_scientific_method(
+    "uncertis.greedy_design", operation="measurement.design.condition_selection"
 )
 def greedy_design(
     problem: BayesianDesignProblem,

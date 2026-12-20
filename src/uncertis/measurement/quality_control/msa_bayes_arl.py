@@ -43,6 +43,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     RandomStream,
@@ -261,6 +262,9 @@ def one_way_layout(y: Sequence[Sequence[float]]) -> GaugeLayout:
 
 @_equation("EQ-MEAS-MSA-024")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossed_layout", operation="measurement.msa.crossed_gauge_layout"
+)
 def crossed_layout(y: Sequence[Sequence[Sequence[float]]]) -> GaugeLayout:
     """Build the layout of the balanced two-way crossed random model.
 
@@ -883,6 +887,10 @@ def _crossed_components(
 @_equation("EQ-MEAS-MSA-025")
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crossed_cluster_bootstrap",
+    operation="measurement.msa.gauge_components_bootstrap",
+)
 def crossed_cluster_bootstrap(
     y: Sequence[Sequence[Sequence[float]]],
     *,
@@ -1047,6 +1055,10 @@ def _tail(x: float) -> float:
 
 @_equation("EQ-MEAS-MSA-026")
 @_source("REF-ROBERTS-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shewhart_conditional_arl",
+    operation="measurement.quality_control.conditional_arl",
+)
 def shewhart_conditional_arl(
     mean_error: float, scale_ratio: float, *, n: int, width: float, shift: float = 0.0
 ) -> float:
@@ -1138,6 +1150,10 @@ def _solve(matrix: list[list[float]], rhs: list[float]) -> list[float]:
 @_equation("EQ-MEAS-MSA-026")
 @_source("REF-BROOK-EVANS-1972", where=None, relation="background")
 @_source("REF-ROBERTS-1959", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ewma_conditional_arl",
+    operation="measurement.quality_control.conditional_arl",
+)
 def ewma_conditional_arl(
     mean_error: float,
     scale_ratio: float,

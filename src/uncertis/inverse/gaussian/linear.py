@@ -53,6 +53,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import unit_vector as _unit
@@ -581,6 +582,9 @@ def _check_dense_limit(size: int, limit: int) -> None:
     note="Locator read in the archived open-access copy (doi.org).",
 )
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.linear_gaussian_posterior", operation="inverse.gaussian.linear_posterior"
+)
 def linear_gaussian_posterior(
     operator: object,
     data: Sequence[float],
@@ -843,6 +847,9 @@ class LowRankGaussianPosterior:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.low_rank_posterior", operation="inverse.linear_gaussian.posterior"
+)
 def low_rank_posterior(
     operator: object,
     data: Sequence[float],
@@ -1004,6 +1011,10 @@ class PriorWhitenedInformation:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.prior_whitened_information",
+    operation="inverse.linear_gaussian.information_gain",
 )
 def prior_whitened_information(
     operator: object,

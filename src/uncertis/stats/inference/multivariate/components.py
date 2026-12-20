@@ -26,6 +26,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -271,6 +272,10 @@ class PrincipalComponents:
 @_source("REF-HOTELLING-1933", where=None, relation="background")
 @_source("REF-JOLLIFFE-2002", where=None, relation="background")
 @_source("REF-PEARSON-1901", where=None, relation="background")
+@_scientific_method(
+    "uncertis.principal_components",
+    operation="stats.inference.principal_components_analysis",
+)
 def principal_components(
     data: Iterable[Iterable[object]],
     *,
@@ -597,6 +602,9 @@ def _ml_loadings(correlation: Matrix, psi: Sequence[float], factors: int) -> Mat
 @_source("REF-JORESKOG-1967", where=None, relation="background")
 @_source("REF-KAISER-1958", where=None, relation="background")
 @_source("REF-LAWLEY-MAXWELL-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.factor_analysis", operation="stats.inference.factor_model_fit"
+)
 def factor_analysis(
     data: Iterable[Iterable[object]] | None = None,
     *,

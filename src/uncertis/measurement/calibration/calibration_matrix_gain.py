@@ -42,6 +42,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.numerics.linalg import (
@@ -760,6 +761,10 @@ class MatrixGainInverse:
         "The locator names the GUM propagation law the code applies, read in the "
         "archived open-access copy (www.bipm.org)."
     ),
+)
+@_scientific_method(
+    "uncertis.matrix_gain_inverse_prediction",
+    operation="measurement.calibration.inverse_prediction",
 )
 def matrix_gain_inverse_prediction(
     fit: MatrixGainFit,

@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -103,6 +104,10 @@ class MomentTotal:
 @_equation("EQ-COST-MOM-001")
 @_source("REF-GARVEY-2000", where=None, relation="background")
 @_source("REF-NASA-CEH-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.method_of_moments_total",
+    operation="engineering.cost.total_moment_propagation",
+)
 def method_of_moments_total(
     means: Sequence[float],
     standard_deviations: Sequence[float],

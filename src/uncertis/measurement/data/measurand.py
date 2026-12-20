@@ -27,6 +27,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import ScaleType, require_finite_real
 
@@ -183,6 +184,10 @@ class VarianceShares:
 
 
 @_equation("EQ-MEAS-MND-001")
+@_scientific_method(
+    "uncertis.measurand.variance_shares",
+    operation="measurement.uncertainty.budget_shares",
+)
 def variance_shares(
     variances: Mapping[str, float],
     *,

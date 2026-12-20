@@ -25,6 +25,7 @@ from itertools import product
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_finite_real
 from uncertis.stats.causal.graphs import CausalGraph
@@ -692,6 +693,9 @@ def _adjustment_names(
 @_equation("EQ-CAUSAL-ADJ-001")
 @_source("REF-HERNAN-ROBINS-2020", where="Chapter 2", relation="background")
 @_source("REF-PEARL-2009", where="Theorem 3.3.2", relation="background")
+@_scientific_method(
+    "uncertis.backdoor_adjustment", operation="stats.causal.interventional_distribution"
+)
 def backdoor_adjustment(
     joint: JointTable,
     treatment: str,
@@ -748,6 +752,10 @@ def backdoor_adjustment(
 
 @_equation("EQ-CAUSAL-FD-001")
 @_source("REF-PEARL-2009", where="Theorem 3.3.4", relation="background")
+@_scientific_method(
+    "uncertis.frontdoor_adjustment",
+    operation="stats.causal.interventional_distribution",
+)
 def frontdoor_adjustment(
     joint: JointTable,
     treatment: str,

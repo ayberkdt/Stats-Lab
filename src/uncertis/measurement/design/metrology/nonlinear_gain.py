@@ -92,6 +92,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -227,6 +228,10 @@ def _gain_whitened(white: Matrix, prior_factor: Matrix) -> float:
 
 @_equation("EQ-MEAS-DES-051")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.correlated_noise_covariance",
+    operation="measurement.design.noise_covariance",
+)
 def correlated_noise_covariance(
     std_devs: Sequence[float],
     correlation: Sequence[Sequence[float]] | None = None,

@@ -26,6 +26,7 @@ from __future__ import annotations
 import math
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 from uncertis.stats.inference.testing._shared import (
@@ -99,6 +100,9 @@ def anderson_darling_asymptotic_cdf(statistic: float) -> float:
     "REF-MARSAGLIA-MARSAGLIA-2004",
     where="Sections 1 and 3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.anderson_darling_cdf", operation="stats.inference.finite_sample_gof_cdf"
 )
 def anderson_darling_cdf(statistic: float, sample_size: int) -> float:
     """Evaluate the finite-sample null CDF ``P(A_n^2 < z)``.

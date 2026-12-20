@@ -7,6 +7,7 @@ from collections.abc import Iterable, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.stats.inference import qq_points
@@ -33,6 +34,9 @@ from uncertis.visualization.theme import (
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.hanging_rootogram_bars", operation="stats.inference.goodness_of_fit_bars"
 )
 def hanging_rootogram_bars(
     observed: Sequence[float], expected: Sequence[float]

@@ -69,6 +69,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -220,6 +221,9 @@ def _values(target: Target, theta: Vector) -> Vector:
 
 @_equation("EQ-MEAS-DES-115")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.numerical_target_jacobian", operation="numerics.differentiation.jacobian"
+)
 def numerical_target_jacobian(
     target: Target,
     point: Sequence[float],
@@ -863,6 +867,9 @@ class GoalDesignResult:
 
 @_equation("EQ-MEAS-DES-117")
 @_source("REF-ATTIA-ALEXANDERIAN-SAIBABA-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.best_goal_design", operation="measurement.design.goal_oriented_design"
+)
 def best_goal_design(
     problem: MeasurementAwareDesignProblem,
     runs: int,

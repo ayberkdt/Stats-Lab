@@ -38,6 +38,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -305,6 +306,10 @@ def _bound_hits(
 @_equation("EQ-SUR-SK-001")
 @_equation("EQ-SUR-SK-003")
 @_source("REF-ANKENMAN-NELSON-STAUM-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.stochastic_kriging_from_summaries",
+    operation="uq.surrogates.stochastic_kriging_fit",
+)
 def stochastic_kriging_from_summaries(
     points: Sequence[Sequence[float]],
     means: Sequence[float],

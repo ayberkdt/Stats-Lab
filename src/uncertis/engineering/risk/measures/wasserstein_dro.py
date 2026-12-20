@@ -58,6 +58,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core.solver_status import (
     BREAKDOWN,
@@ -563,6 +564,10 @@ def _root(budget: Fraction, order: float) -> float:
 
 
 @_equation("EQ-RISK-DRO-003")
+@_scientific_method(
+    "uncertis.worst_case_expectation_wasserstein",
+    operation="engineering.risk.worst_case_expectation",
+)
 def worst_case_expectation_wasserstein(
     losses: Iterable[float],
     distances: Sequence[Sequence[float]],
@@ -791,6 +796,10 @@ def _as_point(value: object, *, name: str) -> tuple[float, ...]:
 
 
 @_equation("EQ-RISK-DRO-003")
+@_scientific_method(
+    "uncertis.ground_distance_matrix",
+    operation="engineering.risk.transport_cost_matrix",
+)
 def ground_distance_matrix(
     atoms: Iterable[object],
     support: Iterable[object],

@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.engineering.risk.decision.value_of_information import (
@@ -496,6 +497,9 @@ def _normal_setup(
 @_equation("EQ-MEAS-VOI-008")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 @_source("REF-RAINFORTH-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.nested_monte_carlo_evsi", operation="engineering.risk.evsi_estimation"
+)
 def nested_monte_carlo_evsi(
     prior_mean: float,
     prior_variance: float,
@@ -599,6 +603,10 @@ class NestedEvsiExpectation:
 
 @_equation("EQ-MEAS-VOI-001")
 @_equation("EQ-MEAS-VOI-008")
+@_scientific_method(
+    "uncertis.nested_evsi_expectation",
+    operation="engineering.risk.nested_monte_carlo_bias",
+)
 def nested_evsi_expectation(
     prior_mean: float,
     prior_variance: float,
@@ -1018,6 +1026,9 @@ def _terminal_loss(mean: float, sd: float, spec: ThreeActionSpec) -> float:
         "The guide's worked decisions are binary. The third retest action and "
         "its expected loss were not located."
     ),
+)
+@_scientific_method(
+    "uncertis.three_action_decision", operation="engineering.risk.retest_decision"
 )
 def three_action_decision(
     posterior_mean: float, posterior_sd: float, spec: ThreeActionSpec

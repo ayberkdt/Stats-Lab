@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.core._scalar import log_beta as _log_beta
@@ -395,6 +396,10 @@ def _lognormal_shortfall(limit: float, mean: float, variance: float) -> float:
 @_equation("EQ-MEAS-VOI-003")
 @_equation("EQ-MEAS-VOI-004")
 @_source("REF-HOWARD-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lognormal_value_of_information",
+    operation="engineering.risk.measurand_value_of_information",
+)
 def lognormal_value_of_information(
     log_mean: float,
     log_variance: float,
@@ -667,6 +672,9 @@ def _integral_count(value: float, name: str) -> int:
 
 @_equation("EQ-MEAS-VOI-005")
 @_source("REF-LOADER-2000", where="Equation 4", relation="background")
+@_scientific_method(
+    "uncertis.beta_binomial_pmf", operation="engineering.risk.beta_binomial_mass"
+)
 def beta_binomial_pmf(
     prior_a: float, prior_b: float, sample_size: int, x: int
 ) -> float:
@@ -728,6 +736,10 @@ def _beta_expectation(value: Callable[[float], float], a: float, b: float) -> fl
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
 @_source("REF-HOWARD-1966", where=None, relation="background")
 @_source("REF-RAIFFA-SCHLAIFER-1961", where=None, relation="background")
+@_scientific_method(
+    "uncertis.beta_binomial_value_of_information",
+    operation="engineering.risk.defect_rate_value_of_information",
+)
 def beta_binomial_value_of_information(
     prior_a: float,
     prior_b: float,
@@ -928,6 +940,9 @@ class SampleSizeSearch:
 
 @_equation("EQ-MEAS-VOI-006")
 @_source("REF-ADES-LU-CLAXTON-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.optimal_sample_size", operation="engineering.risk.sample_size_selection"
+)
 def optimal_sample_size(
     evsi_of_n: Callable[[int], float],
     *,

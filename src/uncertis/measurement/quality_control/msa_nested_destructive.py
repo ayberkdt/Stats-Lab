@@ -31,6 +31,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.quality_control.msa_intervals import (
@@ -143,6 +144,10 @@ def _satterthwaite_dof(terms: Sequence[float], dof: Sequence[float]) -> float:
         "verified."
     ),
 )
+@_scientific_method(
+    "uncertis.satterthwaite_interval",
+    operation="measurement.quality_control.mean_square_combination_interval",
+)
 def satterthwaite_interval(
     mean_squares: Sequence[float],
     dof: Sequence[float],
@@ -252,6 +257,10 @@ def satterthwaite_interval(
         "verified for inverting intervals of signed combinations to bound a "
         "variance ratio."
     ),
+)
+@_scientific_method(
+    "uncertis.share_interval",
+    operation="measurement.quality_control.variance_share_interval",
 )
 def share_interval(
     mean_squares: Sequence[float],
@@ -583,6 +592,10 @@ class DestructiveGaugeStudy:
 
 @_equation("EQ-MEAS-MSA-031")
 @_source("REF-SEARLE-CASELLA-MCCULLOCH-1992", where=None, relation="background")
+@_scientific_method(
+    "uncertis.destructive_gauge_study",
+    operation="measurement.quality_control.destructive_variance_components",
+)
 def destructive_gauge_study(y: Sequence[Sequence[float]]) -> DestructiveGaugeStudy:
     """Fit the balanced one-way layout of a destructive study by ANOVA.
 
@@ -678,6 +691,10 @@ class DestructiveIntervals:
         "applicability to this destructive design and its variance contrasts "
         "could not be checked."
     ),
+)
+@_scientific_method(
+    "uncertis.destructive_gauge_intervals",
+    operation="measurement.quality_control.destructive_component_intervals",
 )
 def destructive_gauge_intervals(
     y: Sequence[Sequence[float]] | DestructiveGaugeStudy,

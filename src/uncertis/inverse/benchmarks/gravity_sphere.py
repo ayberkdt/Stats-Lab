@@ -103,6 +103,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core._checks import integer_at_least as _integer
@@ -166,6 +167,10 @@ def _degree(value: object, name: str, minimum: int = 0) -> int:
 @_equation("EQ-INV-APP-GRAV-006")
 @_source("REF-HEISKANEN-MORITZ-1967", where=None, relation="background")
 @_source("REF-HOLMES-FEATHERSTONE-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normalized_legendre_table",
+    operation="inverse.harmonic.legendre_polynomial_values",
+)
 def normalized_legendre_table(max_degree: int, colatitude: float) -> list[list[float]]:
     """Return ``Pbar_lm(cos theta)`` for ``0 <= m <= l <= max_degree``.
 
@@ -574,6 +579,10 @@ def point_mass_coefficients(
 
 
 @_equation("EQ-INV-APP-GRAV-007")
+@_scientific_method(
+    "uncertis.point_mass_radial_gravity",
+    operation="inverse.forward.point_mass_radial_attraction",
+)
 def point_mass_radial_gravity(
     colatitude: float,
     longitude: float,
@@ -623,6 +632,9 @@ def point_mass_radial_gravity(
 
 @_equation("EQ-INV-APP-GRAV-008")
 @_source("REF-KAULA-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kaula_prior_sd", operation="inverse.prior.kaula_degree_scale"
+)
 def kaula_prior_sd(
     labels: Sequence[tuple[int, int, str]],
     *,
@@ -666,6 +678,9 @@ def kaula_prior_sd(
 
 
 @_equation("EQ-INV-APP-GRAV-007")
+@_scientific_method(
+    "uncertis.attenuation", operation="inverse.forward.degree_observation_scale"
+)
 def attenuation(degree: int, radius: float) -> float:
     """Return the degree-``l`` observation scale ``(l + 1) r^-(l + 2)``.
 
@@ -730,6 +745,9 @@ def degree_signal_variance(
 
 @_equation("EQ-INV-APP-GRAV-010")
 @_source("REF-KAULA-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.omission_variance", operation="inverse.harmonic.omitted_degree_variance"
+)
 def omission_variance(
     solver_degree: int,
     truth_degree: int,
@@ -820,6 +838,10 @@ def _singular_values(matrix: Matrix, method: str) -> Vector:
 
 @_equation("EQ-INV-APP-GRAV-011")
 @_source("REF-HANSEN-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gravity_sphere.gravity_spectrum",
+    operation="inverse.identifiability.singular_spectrum",
+)
 def gravity_spectrum(
     design: GravityDesign,
     sigma: float,
@@ -922,6 +944,9 @@ class GravityPosterior:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
+)
+@_scientific_method(
+    "uncertis.gravity_posterior", operation="inverse.posterior.gaussian_linear_model"
 )
 def gravity_posterior(
     design: GravityDesign,
@@ -1032,6 +1057,9 @@ class DegreeResolution:
 
 
 @_equation("EQ-INV-APP-GRAV-009")
+@_scientific_method(
+    "uncertis.degree_resolution", operation="inverse.resolution.degree_summary"
+)
 def degree_resolution(
     design: GravityDesign,
     posterior: GravityPosterior,
@@ -1183,6 +1211,10 @@ class GravitySphereBenchmark:
     note="Locator read in the archived open-access copy (doi.org).",
 )
 @_source("REF-KAULA-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gravity_sphere_benchmark",
+    operation="inverse.benchmark.gravity_sphere_case",
+)
 def gravity_sphere_benchmark(
     *,
     truth: str = "kaula",

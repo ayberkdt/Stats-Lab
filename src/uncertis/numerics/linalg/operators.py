@@ -57,6 +57,7 @@ from operator import add, mul, sub, truediv
 from typing import Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _real
 from uncertis.numerics.linalg.dense import Matrix, Vector
@@ -2096,6 +2097,9 @@ class AdjointTestResult:
 
 @_equation("EQ-LINALG-OP-001")
 @_source("REF-GAZZOLA-HANSEN-NAGY-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adjoint_test", operation="numerics.linalg.adjoint_consistency_check"
+)
 def adjoint_test(
     operator: LinearOperator,
     x: Sequence[float],

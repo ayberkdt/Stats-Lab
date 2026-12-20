@@ -50,6 +50,7 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.uq.pbox.intervals import CdfBounds, PBox, pbox_condense, pbox_negate
 
 __all__ = [
@@ -335,6 +336,7 @@ def _grid(
 
 
 @_equation("EQ-MEAS-GUM-080")
+@_scientific_method("uncertis.pbox_monotone_unary", operation="uq.pbox.monotone_image")
 def pbox_monotone_unary(
     x: PBox, func: Func1, *, direction: int = 1, cells: int | None = None
 ) -> PBox:

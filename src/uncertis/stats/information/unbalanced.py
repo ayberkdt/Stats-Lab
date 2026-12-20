@@ -36,6 +36,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
@@ -167,6 +168,9 @@ class UnbalancedSinkhornResult:
         "Gives KL-penalized marginals and the power-damped scalings. The "
         "computation uses the scalings in log variables."
     ),
+)
+@_scientific_method(
+    "uncertis.unbalanced_sinkhorn", operation="stats.information.unbalanced_transport"
 )
 def unbalanced_sinkhorn(
     source_weights: Iterable[object],

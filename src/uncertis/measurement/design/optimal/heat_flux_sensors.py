@@ -64,6 +64,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -254,6 +255,10 @@ class IHCPDesignProblem:
 @_equation("EQ-INV-IHCP-006")
 @_equation("EQ-INV-IHCP-010")
 @_source("REF-BECK-BLACKWELL-STCLAIR-1985", where=None, relation="background")
+@_scientific_method(
+    "uncertis.build_ihcp_design_problem",
+    operation="measurement.design.ihcp_sensor_problem",
+)
 def build_ihcp_design_problem(
     slab: SlabProperties,
     depths: Sequence[float],
@@ -615,6 +620,9 @@ def _selected_rows(problem: IHCPDesignProblem, selected: Sequence[int]) -> list[
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.ihcp_design_criteria", operation="measurement.design.sensor_set_criteria"
+)
 def ihcp_design_criteria(
     problem: IHCPDesignProblem, selected: Sequence[int]
 ) -> IHCPDesignEvaluation:
@@ -759,6 +767,9 @@ def _depth_conflict(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.greedy_sensor_selection", operation="measurement.design.sensor_selection"
+)
 def greedy_sensor_selection(
     problem: IHCPDesignProblem,
     size: int,
@@ -848,6 +859,10 @@ def greedy_sensor_selection(
 @_equation("EQ-DES-IHCPD-004")
 @_equation("EQ-DES-LIN-008")
 @_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.exhaustive_sensor_selection",
+    operation="measurement.design.sensor_selection",
+)
 def exhaustive_sensor_selection(
     problem: IHCPDesignProblem,
     size: int,
@@ -942,6 +957,9 @@ class IHCPGreedyGap:
 
 @_equation("EQ-DES-IHCPD-004")
 @_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.greedy_gap", operation="measurement.design.sensor_selection_gap"
+)
 def greedy_gap(
     problem: IHCPDesignProblem,
     size: int,
@@ -1126,6 +1144,10 @@ class IHCPSecondSensorValue:
 
 @_equation("EQ-DES-IHCPD-007")
 @_source("REF-ALEXANDERIAN-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.second_sensor_value",
+    operation="measurement.design.sensor_value_comparison",
+)
 def second_sensor_value(
     problem: IHCPDesignProblem, *, criterion: str = "a"
 ) -> IHCPSecondSensorValue:
@@ -1213,6 +1235,10 @@ class IHCPFrequencyProfile:
 @_equation("EQ-DES-IHCPD-006")
 @_source("REF-HANSEN-2008", where=None, relation="background")
 @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.sensor_frequency_profile",
+    operation="measurement.design.mode_resolution_profile",
+)
 def sensor_frequency_profile(
     problem: IHCPDesignProblem, selected: Sequence[int]
 ) -> IHCPFrequencyProfile:
@@ -1345,6 +1371,10 @@ class IHCPMonteCarloCheck:
 @_equation("EQ-DES-IHCPD-005")
 @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
 @_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.posterior_error_monte_carlo",
+    operation="measurement.design.design_error_check",
+)
 def posterior_error_monte_carlo(
     problem: IHCPDesignProblem,
     selected: Sequence[int],

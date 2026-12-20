@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.filtering.particle import ParticleFilterResult, _weighted_moments
@@ -93,6 +94,9 @@ def _categorical(weights: Sequence[float], uniform: float) -> int:
 @_equation("EQ-FILT-FFBS-001")
 @_source("REF-DOUCET-JOHANSEN-2011", where="Section 5.2", relation="background")
 @_source("REF-GODSILL-DOUCET-WEST-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ffbs_particle_smoother", operation="inverse.filtering.particle_smoother"
+)
 def ffbs_particle_smoother(
     model: StateSpaceModel,
     result: ParticleFilterResult,

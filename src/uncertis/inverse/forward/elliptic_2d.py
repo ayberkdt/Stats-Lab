@@ -85,6 +85,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import euclidean_norm as _norm
 from uncertis.core.random_streams import resolve_stream
@@ -1411,6 +1412,10 @@ class ExplicitStability:
 
 
 @_equation("EQ-INV-PDE2-009")
+@_scientific_method(
+    "uncertis.explicit_stability_limit",
+    operation="inverse.forward.explicit_heat_stability",
+)
 def explicit_stability_limit(
     diffusivity: float, spacing: float, *, dimension: int = 1
 ) -> float:
@@ -1442,6 +1447,10 @@ def explicit_stability_limit(
 
 
 @_equation("EQ-INV-PDE2-009")
+@_scientific_method(
+    "uncertis.explicit_amplification_factors",
+    operation="inverse.forward.explicit_heat_stability",
+)
 def explicit_amplification_factors(
     diffusivity: float,
     spacing: float,

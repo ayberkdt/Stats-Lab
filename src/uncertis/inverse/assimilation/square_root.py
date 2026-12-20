@@ -34,6 +34,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.inverse.assimilation.enkf import Ensemble, _mean
 from uncertis.numerics.linalg import (
@@ -533,6 +534,7 @@ def etkf_analysis(
 @_equation("EQ-DA-EAKF-001")
 @_source("REF-ANDERSON-2001", where=None, relation="background")
 @_source("REF-ANDERSON-JL-2003", where=None, relation="background")
+@_scientific_method("uncertis.eakf_analysis", operation="inverse.ensemble.analysis")
 def eakf_analysis(
     ensemble: Ensemble,
     observation: Sequence[float],

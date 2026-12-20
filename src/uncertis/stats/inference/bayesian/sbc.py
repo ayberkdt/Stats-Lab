@@ -28,6 +28,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -129,6 +130,9 @@ class SBCResult:
         "callable additionally supports tie allocation, which is not in that "
         "displayed rank definition."
     ),
+)
+@_scientific_method(
+    "uncertis.rank_statistic", operation="stats.inference.simulation_rank"
 )
 def rank_statistic(
     truth: float, draws: Sequence[float], *, tie_break: float = 0.5

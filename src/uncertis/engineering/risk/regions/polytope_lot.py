@@ -111,6 +111,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.engineering.risk.regions.ellipsoid import _spd, _vector
 from uncertis.engineering.risk.regions.polyhedron import (
@@ -464,6 +465,10 @@ def _lot_probability(
         "Reuses the two global risk events, with polytope regions and a "
         "multiple-item lot."
     ),
+)
+@_scientific_method(
+    "uncertis.polytope_lot_risks",
+    operation="engineering.risk.lot_consumer_producer_risks",
 )
 def polytope_lot_risks(
     items: Sequence[PolytopeLotItem],

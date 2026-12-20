@@ -45,6 +45,7 @@ from dataclasses import dataclass, replace
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import symmetric_part as _average_transpose
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -1022,6 +1023,9 @@ def random_walk_metropolis(
 @_source("REF-HAARIO-SAKSMAN-TAMMINEN-2001", where=None, relation="background")
 @_source("REF-METROPOLIS-ETAL-1953", where=None, relation="background")
 @_source("REF-ROBERTS-ROSENTHAL-2001", where=None, relation="background")
+@_scientific_method(
+    "uncertis.adaptive_metropolis", operation="stats.inference.mcmc_sampling"
+)
 def adaptive_metropolis(
     log_density: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],
@@ -1414,6 +1418,9 @@ def _rank_normalize(
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.rank_normalized_rhat", operation="stats.inference.convergence_rhat"
+)
 def rank_normalized_rhat(chains: Sequence[Sequence[float]]) -> float:
     """Return the rank-normalized, folded split ``R-hat`` of Vehtari et al.
 
@@ -1750,6 +1757,10 @@ def _sample_quantile(values: Sequence[float], probability: float) -> float:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.quantile_effective_sample_size",
+    operation="stats.inference.mcmc_quantile_diagnostic",
+)
 def quantile_effective_sample_size(
     chains: Sequence[Sequence[float]], probability: float
 ) -> float:
@@ -1836,6 +1847,7 @@ def tail_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
 @_equation("EQ-MCMC-MCSE-002")
 @_source("REF-BURKNER-ETAL-POSTERIOR", where="``mcse_quantile``", relation="background")
 @_source("REF-VEHTARI-ETAL-2021", where="Section 4.4", relation="background")
+@_scientific_method("uncertis.mcse_quantile", operation="stats.inference.quantile_mcse")
 def mcse_quantile(chains: Sequence[Sequence[float]], probability: float) -> float:
     """Return the Monte Carlo standard error of a posterior quantile.
 
@@ -2193,6 +2205,10 @@ def _damped_step(
     ),
 )
 @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
+@_scientific_method(
+    "uncertis.core.laplace_approximation",
+    operation="stats.inference.gaussian_mode_approximation",
+)
 def laplace_approximation(
     log_density: LogDensity,
     initial: Sequence[float],

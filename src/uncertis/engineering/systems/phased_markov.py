@@ -26,6 +26,7 @@ from types import MappingProxyType
 from typing import cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real, require_probability
 from uncertis.numerics.linalg import Matrix, as_matrix
@@ -417,6 +418,9 @@ class DiscreteMissionOutcome:
 @_equation("EQ-SYS-MKPM-002")
 @_source("REF-KEMENY-SNELL-1976", where="Chapter III", relation="background")
 @_source("REF-NORRIS-1997", where="Section 1.3", relation="background")
+@_scientific_method(
+    "uncertis.discrete_mission_outcome", operation="engineering.systems.mission_outcome"
+)
 def discrete_mission_outcome(
     markov_chain: MarkovChain,
     start: int | str,

@@ -26,6 +26,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg.covariance_like import LowRankPlusDiagonalCovariance
 from uncertis.uq.sources.graph import SourceGraph, SourceScope
 
@@ -143,6 +144,9 @@ class SourceGraphCovariance(LowRankPlusDiagonalCovariance):
 
 @_equation("EQ-MEAS-OBS-001")
 @_equation("EQ-MEAS-SRC-001")
+@_scientific_method(
+    "uncertis.source_graph_covariance", operation="uq.sources.structured_covariance"
+)
 def source_graph_covariance(graph: SourceGraph) -> SourceGraphCovariance:
     """Return the structured covariance of a source graph.
 

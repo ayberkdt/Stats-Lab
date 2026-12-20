@@ -95,6 +95,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import plain_dot as _dot
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -1808,6 +1809,9 @@ class SVGDPosteriorResult:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.svgd_posterior", operation="inverse.sampling.particle_posterior"
+)
 def svgd_posterior(
     log_density: LogDensity,
     gradient: GradientFunction,
@@ -1938,6 +1942,10 @@ class ReferenceComparison:
 @_equation("EQ-INV-SMP-005")
 @_equation("EQ-INV-TMAP-007")
 @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_samples_to_reference",
+    operation="inverse.validation.moment_comparison",
+)
 def compare_samples_to_reference(
     samples: Sequence[Sequence[float]], reference: QuadratureReference
 ) -> ReferenceComparison:

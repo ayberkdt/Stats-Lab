@@ -80,6 +80,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -159,6 +160,10 @@ def _positive(value: float, name: str) -> float:
     ),
 )
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.shared_offset_information_gain",
+    operation="measurement.design.shared_offset_information",
+)
 def shared_offset_information_gain(
     prior_variance: float,
     noise_variance: float,
@@ -213,6 +218,10 @@ def shared_offset_information_gain(
         "The independent Gaussian repeated-reading example grows without bound. "
         "It does not derive the finite saturation limit for a shared offset."
     ),
+)
+@_scientific_method(
+    "uncertis.shared_offset_information_limit",
+    operation="measurement.design.shared_offset_information",
 )
 def shared_offset_information_limit(
     prior_variance: float, offset_variance: float
@@ -322,6 +331,10 @@ def readings_for_information_fraction(
         "noise used here."
     ),
 )
+@_scientific_method(
+    "uncertis.shared_offset_covariance",
+    operation="measurement.design.shared_offset_information",
+)
 def shared_offset_covariance(
     readings: int, noise_variance: float, offset_variance: float
 ) -> Matrix:
@@ -386,6 +399,10 @@ class GaussianFisherInformation:
 @_equation("EQ-MEAS-DES-002")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.gaussian_fisher_information",
+    operation="measurement.design.fisher_information",
+)
 def gaussian_fisher_information(
     mean_derivatives: Sequence[Sequence[float]],
     covariance: Sequence[Sequence[float]],
@@ -733,6 +750,9 @@ class COptimalResult:
 @_equation("EQ-MEAS-DES-004")
 @_source("REF-PUKELSHEIM-2006", where=None, relation="background")
 @_source("REF-SILVEY-TITTERINGTON-TORSNEY-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.c_optimal_design", operation="measurement.design.optimal_design_weights"
+)
 def c_optimal_design(
     candidates: Sequence[object],
     basis: Basis,
@@ -865,6 +885,10 @@ def c_optimal_design(
 
 @_equation("EQ-MEAS-DES-005")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.line_prediction_variance",
+    operation="measurement.design.prediction_variance",
+)
 def line_prediction_variance(mass_plus: float, x0: float) -> float:
     """Return the prediction variance factor of an end-point line design.
 
@@ -900,6 +924,10 @@ def line_prediction_variance(mass_plus: float, x0: float) -> float:
 
 @_equation("EQ-MEAS-DES-005")
 @_source("REF-ATKINSON-DONEV-TOBIAS-2007", where=None, relation="background")
+@_scientific_method(
+    "uncertis.line_c_optimal_masses",
+    operation="measurement.design.optimal_design_weights",
+)
 def line_c_optimal_masses(x0: float) -> tuple[float, float]:
     """Return the c-optimal end-point masses for predicting at ``x0``.
 
@@ -1031,6 +1059,10 @@ def round_design_with_report(
     ),
 )
 @_source("REF-NEMHAUSER-WOLSEY-FISHER-1978", where=None, relation="background")
+@_scientific_method(
+    "uncertis.calibration_information_gain",
+    operation="measurement.design.expected_information_gain",
+)
 def calibration_information_gain(
     prior_variance: float,
     offset_variance: float,

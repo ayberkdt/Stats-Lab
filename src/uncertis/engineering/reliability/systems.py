@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -54,6 +55,9 @@ _TAIL_DEPTH = 48
         "Gives Gauss nodes from the Jacobi eigenvalues and weights from squared "
         "first components multiplied by the zeroth moment, which is two here."
     ),
+)
+@_scientific_method(
+    "uncertis.systems.gauss_legendre", operation="numerics.quadrature.gauss_rule"
 )
 def gauss_legendre(order: int) -> tuple[Vector, Vector]:
     """Return Gauss-Legendre nodes and weights on ``[-1, 1]`` by Golub-Welsch.
@@ -487,6 +491,10 @@ class SeriesSystemBounds:
 @_source("REF-CORNELL-1967", where=None, relation="background")
 @_source("REF-DITLEVSEN-1979", where=None, relation="background")
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.series_system_bounds",
+    operation="engineering.reliability.system_failure_bounds",
+)
 def series_system_bounds(forms: Sequence[FORMResult]) -> SeriesSystemBounds:
     """Bound a series-system failure probability from component FORM results.
 
@@ -647,6 +655,10 @@ def _distinct_counters(
         "Gives proposal reweighting for the system event indicator. The series "
         "or parallel event construction is separate."
     ),
+)
+@_scientific_method(
+    "uncertis.system_failure_probability",
+    operation="engineering.reliability.system_failure_sampling",
 )
 def system_failure_probability(
     components: Sequence[ModelLimitState],

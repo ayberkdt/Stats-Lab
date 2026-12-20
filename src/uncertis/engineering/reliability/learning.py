@@ -26,6 +26,7 @@ from collections.abc import Collection, Mapping, Sequence
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import standard_normal_cdf
@@ -228,6 +229,10 @@ def _value_from_variance(function: str, mean: float, variance: float) -> float:
     note="Locator read in the archived copy saved by hand.",
 )
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_learning_point",
+    operation="engineering.reliability.active_learning_selection",
+)
 def select_learning_point(
     name: str,
     means: Sequence[float],
@@ -355,6 +360,10 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
+@_scientific_method(
+    "uncertis.probability_bounds",
+    operation="engineering.reliability.failure_probability_bracket",
+)
 def probability_bounds(
     means: Sequence[float],
     variances: Sequence[float],
@@ -415,6 +424,10 @@ def probability_bounds(
     review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
+)
+@_scientific_method(
+    "uncertis.bounds_satisfied",
+    operation="engineering.reliability.failure_probability_bound_stop",
 )
 def bounds_satisfied(
     lower: float, estimate: float, upper: float, tolerance: float

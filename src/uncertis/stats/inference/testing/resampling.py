@@ -20,6 +20,7 @@ from statistics import NormalDist
 from typing import Literal, TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -138,6 +139,9 @@ class BootstrapResult:
 @_equation("EQ-INF-BOOT-001")
 @_source("REF-EFRON-1979", where=None, relation="background")
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapters 6 and 10", relation="background")
+@_scientific_method(
+    "uncertis.bootstrap", operation="stats.inference.resampling_bias_and_standard_error"
+)
 def bootstrap(
     statistic: Callable[[Sequence[T]], float],
     data: Iterable[T],
@@ -243,6 +247,9 @@ class JackknifeResult:
 
 @_equation("EQ-INF-JACK-001")
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapter 11", relation="background")
+@_scientific_method(
+    "uncertis.jackknife", operation="stats.inference.resampling_bias_and_standard_error"
+)
 def jackknife(
     statistic: Callable[[Sequence[T]], float], data: Iterable[T]
 ) -> JackknifeResult:
@@ -352,6 +359,10 @@ class BootstrapInterval:
 @_source("REF-DAVISON-HINKLEY-1997", where="Chapter 5", relation="background")
 @_source("REF-EFRON-1987", where=None, relation="background")
 @_source("REF-EFRON-TIBSHIRANI-1993", where="Chapters 12-14", relation="background")
+@_scientific_method(
+    "uncertis.bootstrap_confidence_interval",
+    operation="stats.inference.confidence_interval",
+)
 def bootstrap_confidence_interval(
     statistic: Callable[[Sequence[T]], float],
     data: Iterable[T],

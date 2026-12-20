@@ -11,6 +11,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import (
@@ -562,6 +563,9 @@ def _interpolate(
         "Gives the inverse-Hessian BFGS update and the strong Wolfe line-search "
         "and zoom procedures."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_bfgs", operation="numerics.optimize.unconstrained_minimize"
 )
 def minimize_bfgs(
     function: ScalarFunction,

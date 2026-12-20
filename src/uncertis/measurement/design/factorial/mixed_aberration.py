@@ -66,6 +66,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 
 __all__ = [
     "HadamardSearch",
@@ -87,6 +88,10 @@ __all__ = [
 
 
 @_equation("EQ-MEAS-DOE-100")
+@_scientific_method(
+    "uncertis.orthonormal_contrasts",
+    operation="measurement.design.factor_contrast_basis",
+)
 def orthonormal_contrasts(levels: int) -> tuple[tuple[float, ...], ...]:
     """Return orthonormal polynomial contrasts of a factor.
 
@@ -395,6 +400,9 @@ def _jacobsthal(q: int) -> list[list[int]]:
 
 
 @_equation("EQ-MEAS-DOE-102")
+@_scientific_method(
+    "uncertis.is_hadamard", operation="measurement.design.hadamard_matrix_check"
+)
 def is_hadamard(matrix: Sequence[Sequence[int]]) -> bool:
     """Return whether a matrix of ``-1`` and ``+1`` satisfies ``H H' = N I``.
 
@@ -674,6 +682,10 @@ class HadamardSearch:
 @_equation("EQ-MEAS-DOE-084")
 @_equation("EQ-MEAS-DOE-103")
 @_equation("EQ-MEAS-DOE-104")
+@_scientific_method(
+    "uncertis.minimum_aberration_hadamard",
+    operation="measurement.design.hadamard_subset_search",
+)
 def minimum_aberration_hadamard(
     matrix: Sequence[Sequence[int]],
     k: int,

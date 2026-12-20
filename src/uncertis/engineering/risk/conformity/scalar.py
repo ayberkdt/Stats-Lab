@@ -33,6 +33,7 @@ from functools import lru_cache
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.numerics import integrate
@@ -416,6 +417,10 @@ def normal_value_of_information(
         "Uses variance of an average and a shared uncertainty component; the "
         "common-offset formula is local."
     ),
+)
+@_scientific_method(
+    "uncertis.effective_noise_variance",
+    operation="measurement.uncertainty.averaged_noise_variance",
 )
 def effective_noise_variance(
     repeats: int,
@@ -1095,6 +1100,10 @@ def _noise_ratio_cdf(w: float, relative_sd: float) -> float:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
+)
+@_scientific_method(
+    "uncertis.global_conformity_risks_relative_noise",
+    operation="engineering.risk.global_conformity_risks",
 )
 def global_conformity_risks_relative_noise(
     prior_density: Callable[[float], float],

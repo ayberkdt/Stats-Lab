@@ -53,6 +53,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.dynamics._shared import wrap as _wrap
 from uncertis.measurement.dynamics.timing_uncertainty import (
@@ -519,6 +520,10 @@ def sine_fit_timing_effect(
 
 
 @_equation("EQ-MEAS-SIG-094")
+@_scientific_method(
+    "uncertis.first_order_response",
+    operation="measurement.dynamics.first_order_frequency_response",
+)
 def first_order_response(omega: float, gain: float, tau: float) -> tuple[float, float]:
     """Return the steady-state gain and phase of ``g / (1 + j omega tau)``.
 
@@ -549,6 +554,10 @@ def first_order_response(omega: float, gain: float, tau: float) -> tuple[float, 
 
 
 @_equation("EQ-MEAS-SIG-094")
+@_scientific_method(
+    "uncertis.first_order_parameters",
+    operation="measurement.dynamics.first_order_calibration",
+)
 def first_order_parameters(
     omega: float, gain_ratio: float, phase: float
 ) -> tuple[float, float]:

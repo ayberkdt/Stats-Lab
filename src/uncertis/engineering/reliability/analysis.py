@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -400,6 +401,10 @@ class DirectionalSamplingResult:
     review="locator_checked",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.estimate_failure_probability",
+    operation="engineering.reliability.failure_probability_estimate",
+)
 def estimate_failure_probability(
     limit_state: LimitState,
     samples: Iterable[Sequence[object]],
@@ -452,6 +457,10 @@ def estimate_failure_probability(
         "Gives the ordinary importance average and support condition with the "
         "failure indicator as integrand."
     ),
+)
+@_scientific_method(
+    "uncertis.estimate_weighted_failure_probability",
+    operation="engineering.reliability.failure_probability_estimate",
 )
 def estimate_weighted_failure_probability(
     limit_state: LimitState,
@@ -514,6 +523,9 @@ def estimate_weighted_failure_probability(
 
 @_equation("EQ-REL-FORM-001")
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.linear_normal_form", operation="engineering.reliability.linear_form_index"
+)
 def linear_normal_form(
     intercept: float,
     coefficients: Iterable[object],

@@ -40,6 +40,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -514,6 +515,9 @@ class DoubleMLResult:
 @_equation("EQ-CAUSAL-DML-001")
 @_equation("EQ-CAUSAL-DML-002")
 @_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dml_partially_linear", operation="stats.causal.partially_linear_effect"
+)
 def dml_partially_linear(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],
@@ -613,6 +617,10 @@ def dml_partially_linear(
 @_equation("EQ-CAUSAL-DML-003")
 @_source("REF-CHERNOZHUKOV-ET-AL-2018", where=None, relation="background")
 @_source("REF-ROBINS-ROTNITZKY-ZHAO-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dml_average_treatment_effect",
+    operation="stats.causal.average_treatment_effect",
+)
 def dml_average_treatment_effect(
     covariates: Iterable[Iterable[object]],
     treatment: Iterable[object],

@@ -39,6 +39,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real
 from uncertis.numerics.linalg import cholesky_semidefinite
@@ -293,6 +294,9 @@ def _covariance(
 
 
 @_equation("EQ-MEAS-GUM-027")
+@_scientific_method(
+    "uncertis.trapezoid_weights", operation="uq.quadrature.integral_weights"
+)
 def trapezoid_weights(grid: Sequence[float]) -> tuple[float, ...]:
     """Return the weights of the composite trapezoid rule.
 
@@ -326,6 +330,9 @@ def trapezoid_weights(grid: Sequence[float]) -> tuple[float, ...]:
 
 
 @_equation("EQ-MEAS-GUM-027")
+@_scientific_method(
+    "uncertis.simpson_weights", operation="uq.quadrature.integral_weights"
+)
 def simpson_weights(grid: Sequence[float]) -> tuple[float, ...]:
     """Return the weights of the composite Simpson rule.
 
@@ -514,6 +521,9 @@ def functional_cross_covariance(
         "Taking a sample coordinate as one functional gives the corresponding "
         "covariance-column expression."
     ),
+)
+@_scientific_method(
+    "uncertis.functional_sample_covariance", operation="uq.functional.linear_covariance"
 )
 def functional_sample_covariance(
     weights: Sequence[float], covariance: Sequence[Sequence[float]]
@@ -770,6 +780,9 @@ def peak_of_curve(
         "interpolation and sensitivities are local."
     ),
 )
+@_scientific_method(
+    "uncertis.peak_functional_covariance", operation="uq.functional.peak_covariance"
+)
 def peak_functional_covariance(
     peak: PeakEstimate,
     weights: Sequence[float],
@@ -860,6 +873,7 @@ def _mean_sd(xs: Sequence[float]) -> tuple[float, float]:
         "to a curve peak."
     ),
 )
+@_scientific_method("uncertis.peak_monte_carlo", operation="uq.monte_carlo.peak_check")
 def peak_monte_carlo(
     grid: Sequence[float],
     y: Sequence[float],

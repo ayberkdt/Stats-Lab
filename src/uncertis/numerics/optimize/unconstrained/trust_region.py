@@ -47,6 +47,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import bounded_real as _real
 from uncertis.core._checks import integer_at_least as _positive_int
@@ -259,6 +260,9 @@ def _boundary_tau(z: Vector, d: Vector, radius: float) -> float:
     ),
 )
 @_source("REF-STEIHAUG-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.steihaug_cg", operation="numerics.optimize.trust_region_subproblem"
+)
 def steihaug_cg(
     gradient: Sequence[float],
     hessian_action: HessianAction,
@@ -388,6 +392,10 @@ def steihaug_cg(
     ),
 )
 @_source("REF-STEIHAUG-1983", where=None, relation="background")
+@_scientific_method(
+    "uncertis.trust_region_newton_cg",
+    operation="numerics.optimize.unconstrained_minimize",
+)
 def trust_region_newton_cg(
     objective: Callable[[Vector], float],
     gradient: Callable[[Vector], Sequence[float]],

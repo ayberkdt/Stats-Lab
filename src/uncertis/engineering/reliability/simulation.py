@@ -19,6 +19,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -332,6 +333,10 @@ class DesignPointImportanceResult:
         "Gives the ordinary likelihood-ratio estimator. The normal shift to the "
         "supplied design point is application-specific."
     ),
+)
+@_scientific_method(
+    "uncertis.design_point_importance_sampling",
+    operation="engineering.reliability.shifted_normal_failure_probability",
 )
 def design_point_importance_sampling(
     limit_state: ModelLimitState,
@@ -1055,6 +1060,10 @@ def _require_unit_interval(value: object, name: str, *, closed_low: bool) -> flo
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.subset_simulation",
+    operation="engineering.reliability.subset_failure_probability",
+)
 def subset_simulation(
     limit_state: ModelLimitState,
     *,
@@ -1409,6 +1418,10 @@ class MethodComparison:
 )
 @_source("REF-RUBINSTEIN-KROESE-2004", where=None, relation="background")
 @_source("REF-WANG-BROCCARDO-SONG-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_reliability_methods",
+    operation="engineering.reliability.failure_probability_method_comparison",
+)
 def compare_reliability_methods(
     limit_state: ModelLimitState,
     *,

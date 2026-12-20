@@ -128,6 +128,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import dot as _dot
 from uncertis.core._dense import infinity_norm as _norm_inf
@@ -1620,6 +1621,10 @@ def _empty_result(
         "Gives the primal-dual barrier iteration. Sparse Jacobian storage and "
         "the library's reduced linear solver are implementation choices."
     ),
+)
+@_scientific_method(
+    "uncertis.minimize_interior_point_sparse",
+    operation="numerics.optimize.nlp_minimization",
 )
 def minimize_interior_point_sparse(  # noqa: C901 - one auditable loop
     problem: SparseNonlinearProblem,

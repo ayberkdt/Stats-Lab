@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.measurement.signal.instruments import QuantizedReading, Quantizer
 
@@ -756,6 +757,10 @@ class FlickerApproximation:
 
 
 @_equation("EQ-MEAS-NOISE-004")
+@_scientific_method(
+    "uncertis.jitter_variance_first_order",
+    operation="measurement.noise.timing_jitter_variance",
+)
 def jitter_variance_first_order(slope: float, sigma_t: float) -> float:
     """Return the first-order variance of the sample error from timing jitter.
 
@@ -778,6 +783,10 @@ def jitter_variance_first_order(slope: float, sigma_t: float) -> float:
 
 
 @_equation("EQ-MEAS-NOISE-004")
+@_scientific_method(
+    "uncertis.sinusoid_jitter_mse",
+    operation="measurement.timing.jitter_mean_square_error",
+)
 def sinusoid_jitter_mse(amplitude: float, omega: float, sigma_t: float) -> float:
     """Return the exact phase-averaged mean-square error of a jittered sinusoid.
 
@@ -808,6 +817,9 @@ def sinusoid_jitter_mse(amplitude: float, omega: float, sigma_t: float) -> float
 
 
 @_equation("EQ-MEAS-NOISE-004")
+@_scientific_method(
+    "uncertis.sample_with_jitter", operation="measurement.signal.jittered_sampling"
+)
 def sample_with_jitter(
     signal: Callable[[float], float],
     times: tuple[float, ...] | list[float],
@@ -1048,6 +1060,9 @@ class DitherMoments:
 
 
 @_equation("EQ-MEAS-NOISE-005")
+@_scientific_method(
+    "uncertis.dither_moments", operation="measurement.noise.dither_error_moments"
+)
 def dither_moments(quantizer: Quantizer, x: float, dither: Dither) -> DitherMoments:
     """Return the exact mean error and variance of a dithered reading of ``x``.
 

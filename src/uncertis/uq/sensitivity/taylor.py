@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.modeling import ProbabilisticModel
@@ -164,6 +165,10 @@ def _relative_steps(point: Sequence[float], relative_step: float) -> tuple[float
 )
 @_source("REF-FORNBERG-1988", where=None, relation="background")
 @_source("REF-SALTELLI-2008", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.quadratic_sum_importance",
+    operation="uq.sensitivity.first_order_importance",
+)
 def quadratic_sum_importance(
     function: Callable[[tuple[float, ...]], float],
     point: Sequence[float],

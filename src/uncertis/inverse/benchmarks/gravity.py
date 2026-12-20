@@ -56,6 +56,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import count_at_least as _positive_int
 from uncertis.core._checks import finite_real as _finite_real
@@ -150,6 +151,9 @@ def _primitive(a: float, b: float) -> float:
 
 @_equation("EQ-INV-APP-GRAV-001")
 @_source("REF-BLAKELY-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.prism_attraction", operation="inverse.forward.prism_gravity_attraction"
+)
 def prism_attraction(
     x_obs: float,
     height: float,
@@ -263,6 +267,9 @@ def gravity_kernel_matrix(
 
 @_equation("EQ-INV-APP-GRAV-003")
 @_source("REF-LI-OLDENBURG-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.depth_weights", operation="inverse.regularization.depth_weighting"
+)
 def depth_weights(
     depth_centers: Sequence[float], *, beta: float = 3.0, z0: float = 0.1
 ) -> Vector:
@@ -303,6 +310,10 @@ def depth_weights(
 
 
 @_equation("EQ-INV-APP-GRAV-003")
+@_scientific_method(
+    "uncertis.sensitivity_depth_exponent",
+    operation="inverse.sensitivity.depth_decay_slope",
+)
 def sensitivity_depth_exponent(matrix: Matrix, depth_centers: Sequence[float]) -> float:
     """Return the log-log slope of the column norms of ``A`` against depth.
 
@@ -464,6 +475,10 @@ def _svd_of_transpose(matrix: Matrix) -> tuple[Vector, Matrix]:
 
 
 @_equation("EQ-INV-APP-GRAV-004")
+@_scientific_method(
+    "uncertis.gravity.gravity_spectrum",
+    operation="inverse.identifiability.singular_spectrum",
+)
 def gravity_spectrum(
     matrix: Matrix,
     noise_sd: float,
@@ -508,6 +523,10 @@ def gravity_spectrum(
 
 
 @_equation("EQ-INV-APP-GRAV-004")
+@_scientific_method(
+    "uncertis.null_space_element",
+    operation="inverse.identifiability.null_space_projection",
+)
 def null_space_element(
     matrix: Matrix, vector: Sequence[float], *, rank_tolerance: float = 1e-12
 ) -> Vector:
@@ -550,6 +569,9 @@ def null_space_element(
 
 
 @_equation("EQ-INV-APP-GRAV-004")
+@_scientific_method(
+    "uncertis.distinguishability", operation="inverse.identifiability.whitened_distance"
+)
 def distinguishability(
     matrix: Matrix,
     noise_sd: float,
@@ -589,6 +611,10 @@ def distinguishability(
 
 @_equation("EQ-INV-APP-GRAV-005")
 @_source("REF-BLAKELY-1995", where=None, relation="background")
+@_scientific_method(
+    "uncertis.single_layer_fit",
+    operation="inverse.identifiability.equivalent_layer_fit",
+)
 def single_layer_fit(
     matrix: Matrix,
     data: Sequence[float],

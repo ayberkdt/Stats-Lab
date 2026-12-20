@@ -68,6 +68,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.batch import (
     BatchModel,
@@ -634,6 +635,9 @@ def _covariance_matrix(covariance: Iterable[Iterable[float]], size: int) -> Matr
     ),
 )
 @_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
+@_scientific_method(
+    "uncertis.split_gaussian", operation="inverse.filtering.gaussian_mixture_splitting"
+)
 def split_gaussian(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],
@@ -924,6 +928,10 @@ class GaussianMixturePropagation:
 @_equation("EQ-FILT-GMPROP-002")
 @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
 @_source("REF-JULIER-UHLMANN-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.propagate_gaussian_mixture_procedure",
+    operation="inverse.filtering.gaussian_mixture_propagation",
+)
 def propagate_gaussian_mixture_procedure(
     mean: Iterable[float],
     covariance: Iterable[Iterable[float]],

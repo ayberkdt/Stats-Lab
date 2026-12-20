@@ -38,6 +38,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core.validation import require_non_negative_integer
@@ -188,6 +189,10 @@ class DemandFailureEstimate:
         "The Beta posterior uses separate attribution."
     ),
 )
+@_scientific_method(
+    "uncertis.demand_failure_probability",
+    operation="engineering.reliability.demand_failure_estimate",
+)
 def demand_failure_probability(
     failures: int,
     demands: int,
@@ -275,6 +280,10 @@ class FailureRateBounds:
 @_equation("EQ-REL-DATA-003")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.failure_rate_bounds",
+    operation="engineering.reliability.failure_rate_confidence_bounds",
+)
 def failure_rate_bounds(
     failures: int,
     exposure: float,
@@ -384,6 +393,10 @@ class FailureRateEstimate:
 @_equation("EQ-REL-DATA-002")
 @_equation("EQ-REL-DATA-003")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.failure_rate_estimate",
+    operation="engineering.reliability.gamma_rate_posterior_summary",
+)
 def failure_rate_estimate(
     failures: int,
     exposure: float,
@@ -504,6 +517,10 @@ def success_run_sample_size(
 @_equation("EQ-REL-DATA-004")
 @_source("REF-ATWOOD-NUREG-6823-2003", where="Chapter 6", relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.demonstration_test_time",
+    operation="engineering.reliability.demonstration_test_duration",
+)
 def demonstration_test_time(
     failure_rate: float, confidence: float, *, allowed_failures: int = 0
 ) -> float:
@@ -639,6 +656,10 @@ class CrowAMSAAFit:
 @_source("REF-CROW-1974", where=None, relation="background")
 @_source("REF-MIL-HDBK-189C-2011", where=None, relation="background")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
+@_scientific_method(
+    "uncertis.crow_amsaa_fit",
+    operation="engineering.reliability.repairable_growth_model_fit",
+)
 def crow_amsaa_fit(
     failure_times: Iterable[float],
     *,

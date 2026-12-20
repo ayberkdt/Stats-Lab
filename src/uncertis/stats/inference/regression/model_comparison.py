@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.numerics.linalg import as_vector
 from uncertis.stats.inference.regression.linear_models import (
@@ -195,6 +196,9 @@ def _spans(full: LinearModelResult, reduced: LinearModelResult) -> bool:
 
 @_equation("EQ-LM-ANOVA-001")
 @_source("REF-MONTGOMERY-PECK-VINING-2021", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.nested_f_test", operation="stats.regression.extra_sum_of_squares_test"
+)
 def nested_f_test(reduced: LinearModelResult, full: LinearModelResult) -> NestedFTest:
     """Test whether the extra columns of ``full`` explain significant variance.
 
@@ -403,6 +407,9 @@ def linear_model_anova(
 @_equation("EQ-LM-ANOVA-002")
 @_source("REF-FOX-WEISBERG-2019", where=None, relation="background")
 @_source("REF-MONTGOMERY-2017", where="Chapter 5", relation="background")
+@_scientific_method(
+    "uncertis.factorial_design", operation="stats.design.factorial_model_matrix"
+)
 def factorial_design(
     factors: Mapping[str, Sequence[object]],
     *,
@@ -528,6 +535,9 @@ def factorial_design(
 @_equation("EQ-LM-BP-001")
 @_source("REF-BREUSCH-PAGAN-1979", where=None, relation="background")
 @_source("REF-KOENKER-1981", where=None, relation="background")
+@_scientific_method(
+    "uncertis.breusch_pagan_test", operation="stats.regression.heteroskedasticity_test"
+)
 def breusch_pagan_test(
     fit: LinearModelResult,
     variance_design: Iterable[Iterable[object]] | None = None,
@@ -602,6 +612,9 @@ def breusch_pagan_test(
 @_equation("EQ-LM-DW-001")
 @_source("REF-DURBIN-WATSON-1950", where=None, relation="background")
 @_source("REF-DURBIN-WATSON-1951", where=None, relation="background")
+@_scientific_method(
+    "uncertis.durbin_watson", operation="stats.regression.serial_correlation_statistic"
+)
 def durbin_watson(residuals: LinearModelResult | Iterable[object]) -> float:
     """Return the Durbin-Watson statistic of residuals in their natural order.
 

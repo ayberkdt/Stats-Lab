@@ -49,6 +49,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.inference._shared import (
@@ -437,6 +438,10 @@ def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
         "likelihood-informed construction belongs to the inverse-problem "
         "source."
     ),
+)
+@_scientific_method(
+    "uncertis.likelihood_informed_subspace_linear",
+    operation="inverse.linear.likelihood_informed_subspace",
 )
 def likelihood_informed_subspace_linear(
     forward: Sequence[Sequence[float]],

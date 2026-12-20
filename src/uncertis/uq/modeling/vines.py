@@ -49,6 +49,7 @@ from statistics import NormalDist
 from typing import ClassVar, Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_finite_real,
@@ -1751,6 +1752,10 @@ def _pair_log_likelihood(
 )
 @_source("REF-HOLLANDER-WOLFE-CHICKEN-2014", where="Chapter 8", relation="background")
 @_source("REF-KENDALL-1938", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kendall_independence_p_value",
+    operation="stats.inference.independence_p_value",
+)
 def kendall_independence_p_value(tau: float, size: int) -> float:
     """Return the two-sided p-value of the asymptotic Kendall's tau test.
 
@@ -2295,6 +2300,7 @@ def _validated_families(families: Sequence[str]) -> tuple[str, ...]:
 )
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
 @_source("REF-SCHWARZ-1978", where=None, relation="background")
+@_scientific_method("uncertis.fit_vine_copula", operation="uq.modeling.copula_fit")
 def fit_vine_copula(
     data_u: Sequence[Sequence[float]],
     structure: VineStructure = "c",

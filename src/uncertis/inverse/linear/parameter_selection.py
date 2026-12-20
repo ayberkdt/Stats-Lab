@@ -48,6 +48,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.inverse.linear.problem import (
@@ -425,6 +426,10 @@ class RegularizationSelection:
 @_equation("EQ-INV-SEL-002")
 @_source("REF-HANSEN-OLEARY-1993", where="Section 5.1, Eq. (8)", relation="background")
 @_source("REF-MOROZOV-1966", where=None, relation="background")
+@_scientific_method(
+    "uncertis.select_regularization",
+    operation="inverse.linear.regularization_selection",
+)
 def select_regularization(
     path: RegularizationPath, criterion: str
 ) -> RegularizationSelection:
@@ -536,6 +541,10 @@ class CrossValidationPath:
         "Section 2.9 derives generalized cross-validation. It does not"
         " give refitting by leaving out externally specified groups."
     ),
+)
+@_scientific_method(
+    "uncertis.grouped_cross_validation",
+    operation="inverse.linear.regularization_selection",
 )
 def grouped_cross_validation(
     problem: LinearInverseProblem,

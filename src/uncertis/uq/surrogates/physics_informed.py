@@ -78,6 +78,7 @@ from itertools import combinations_with_replacement
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_real as _finite
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -396,6 +397,9 @@ def _require_scalar_tanh(network: MLP) -> None:
     ),
 )
 @_source("REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.network_jet", operation="uq.surrogates.network_input_derivatives"
+)
 def network_jet(
     network: MLP, parameters: Sequence[Any], t: Any
 ) -> tuple[Any, Any, Any]:
@@ -654,6 +658,9 @@ class PINNResult:
     ),
 )
 @_source("REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_pinn_1d", operation="uq.surrogates.physics_informed_fit"
+)
 def fit_pinn_1d(
     residual: Callable[[Any, Any, Any, Any, Sequence[Any]], Any],
     domain: tuple[float, float],
@@ -1008,6 +1015,7 @@ def _hybrid_rhs(
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.fit_hybrid_ode", operation="uq.surrogate.hybrid_ode_fit")
 def fit_hybrid_ode(
     physics: Callable[[Any, Sequence[Any], Sequence[Any]], Sequence[Any]],
     times: Sequence[float],
@@ -1496,6 +1504,9 @@ def distill_sparse_regression(
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.split_conformal_halfwidth", operation="uq.surrogates.conformal_halfwidth"
+)
 def split_conformal_halfwidth(scores: Sequence[float], alpha: float) -> float:
     """Return the finite-sample split-conformal quantile of calibration scores.
 
@@ -1651,6 +1662,9 @@ def _points(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_residual_hybrid", operation="uq.surrogates.physics_residual_fit"
+)
 def fit_residual_hybrid(
     physics: Callable[[Sequence[float]], float] | None,
     x_train: Sequence[Sequence[float]],
@@ -2132,6 +2146,9 @@ def _trig_function(coefficients: tuple[float, float, float], s: float) -> float:
 
 
 @_equation("EQ-SUR-PIML-009")
+@_scientific_method(
+    "uncertis.antiderivative_exact", operation="numerics.quadrature.definite_integral"
+)
 def antiderivative_exact(coefficients: tuple[float, float, float], y: float) -> float:
     """Return ``int_0^y u(s) ds`` for ``u = a0 + a1 cos(pi s) + b1 sin(pi s)``.
 
@@ -2263,6 +2280,9 @@ class DeepONetFit:
     review="locator_checked",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.fit_deeponet", operation="uq.surrogate.operator_learning_fit"
 )
 def fit_deeponet(
     sensors: Sequence[float],

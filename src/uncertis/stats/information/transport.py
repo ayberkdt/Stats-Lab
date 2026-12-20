@@ -25,6 +25,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector, as_matrix
@@ -150,6 +151,9 @@ def _points(values: Iterable[object], *, name: str) -> tuple[Point, ...]:
     ),
 )
 @_source("REF-VILLANI-2009", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.power_cost_matrix", operation="stats.information.transport_cost_matrix"
+)
 def power_cost_matrix(
     source_points: Iterable[object], target_points: Iterable[object], *, p: float = 1.0
 ) -> Matrix:
@@ -269,6 +273,10 @@ class OptimalityCertificate:
         "Gives dual feasibility, primal-dual equality and the tightness "
         "condition on positive transport entries."
     ),
+)
+@_scientific_method(
+    "uncertis.transport_certificate",
+    operation="stats.information.transport_optimality_check",
 )
 def transport_certificate(
     plan: Iterable[Iterable[object]],
@@ -590,6 +598,9 @@ def _tree_path(
         "network-simplex pivots. The book presents the pivot sequence "
         "heuristically."
     ),
+)
+@_scientific_method(
+    "uncertis.exact_transport", operation="stats.information.discrete_optimal_transport"
 )
 def exact_transport(
     source_weights: Iterable[object],

@@ -19,6 +19,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     coerce_finite_sample,
@@ -120,6 +121,10 @@ def _level(level: float) -> float:
 @_equation("EQ-TS-ACF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.descriptive.autocovariance",
+    operation="stats.timeseries.sample_correlation_structure",
+)
 def autocovariance(series: Iterable[float], max_lag: int | None = None) -> Vector:
     """Return the sample autocovariances ``gamma_hat(0..max_lag)``.
 
@@ -210,6 +215,9 @@ class DurbinLevinsonResult:
 @_equation("EQ-TS-PACF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 3", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.durbin_levinson", operation="stats.timeseries.partial_autocorrelation"
+)
 def durbin_levinson(autocorrelations: Sequence[float]) -> DurbinLevinsonResult:
     """Run the Durbin-Levinson recursion on an autocorrelation sequence.
 
@@ -295,6 +303,9 @@ def pacf(series: Iterable[float], max_lag: int | None = None) -> Vector:
 @_equation("EQ-TS-BAND-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 1", relation="background")
+@_scientific_method(
+    "uncertis.white_noise_band", operation="stats.timeseries.correlogram_band"
+)
 def white_noise_band(sample_size: int, level: float = 0.95) -> float:
     """Return the half-width ``z_(1-alpha/2) / sqrt(n)`` of the white-noise band.
 
@@ -329,6 +340,9 @@ def white_noise_band(sample_size: int, level: float = 0.95) -> float:
 @_equation("EQ-TS-BAND-002")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 2", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 2", relation="background")
+@_scientific_method(
+    "uncertis.bartlett_band", operation="stats.timeseries.autocorrelation_significance"
+)
 def bartlett_band(
     autocorrelations: Sequence[float], sample_size: int, level: float = 0.95
 ) -> Vector:
@@ -394,6 +408,7 @@ class LjungBoxResult:
 @_equation("EQ-TS-LB-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 8", relation="background")
 @_source("REF-LJUNG-BOX-1978", where=None, relation="background")
+@_scientific_method("uncertis.ljung_box", operation="stats.timeseries.portmanteau_test")
 def ljung_box(
     series: Iterable[float], lags: int = 10, *, fitted_parameters: int = 0
 ) -> LjungBoxResult:
@@ -437,6 +452,9 @@ def ljung_box(
 @_equation("EQ-TS-DIFF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
 @_source("REF-BROCKWELL-DAVIS-2016", where="Chapter 6", relation="background")
+@_scientific_method(
+    "uncertis.descriptive.difference", operation="stats.timeseries.differencing"
+)
 def difference(series: Iterable[float], order: int = 1, *, lag: int = 1) -> Vector:
     """Apply ``(1 - B^lag)^order`` to a series.
 
@@ -507,6 +525,7 @@ def seasonal_difference(series: Iterable[float], period: int, order: int = 1) ->
 
 @_equation("EQ-TS-DIFF-001")
 @_source("REF-BOX-JENKINS-2015", where="Chapter 4", relation="background")
+@_scientific_method("uncertis.undifference", operation="stats.timeseries.integration")
 def undifference(
     differenced: Iterable[float], initial_values: Sequence[float], order: int = 1
 ) -> Vector:

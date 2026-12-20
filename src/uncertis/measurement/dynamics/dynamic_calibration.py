@@ -57,6 +57,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.inverse.linear.regularization import (
@@ -229,6 +230,10 @@ class FilterCovariance:
 
 
 @_equation("EQ-MEAS-SIG-021")
+@_scientific_method(
+    "uncertis.convolution_matrix",
+    operation="measurement.signal.causal_convolution_operator",
+)
 def convolution_matrix(
     impulse_response: Sequence[float], size: int, rows: int | None = None
 ) -> Matrix:
@@ -1082,6 +1087,10 @@ def calibrate_second_order_frequency(
 
 @_equation("EQ-MEAS-SIG-004")
 @_equation("EQ-MEAS-SIG-025")
+@_scientific_method(
+    "uncertis.first_order_exact_inverse",
+    operation="measurement.dynamics.sensor_inverse",
+)
 def first_order_exact_inverse(
     outputs: Sequence[float], tau: float, dt: float, *, sigma: float | None = None
 ) -> tuple[Vector, Vector | None]:
@@ -1132,6 +1141,9 @@ def first_order_exact_inverse(
         "Supports the general penalty operator and its role in Tikhonov "
         "regularization. The named sensor-specific penalty options are local."
     ),
+)
+@_scientific_method(
+    "uncertis.deconvolution_penalty", operation="measurement.inverse.smoothness_penalty"
 )
 def deconvolution_penalty(kind: str, size: int) -> Matrix | None:
     """Return the penalty matrix ``L`` of a named smoothness norm.

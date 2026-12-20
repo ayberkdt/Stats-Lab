@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -114,6 +115,9 @@ class CheckResult:
 @_equation("EQ-MLAB-VERDICT-001")
 @_source("REF-LEHMANN-ROMANO-2005", where=None, relation="background")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.interval_verdict", operation="core.verification.confidence_verdict"
+)
 def interval_verdict(
     lower: float, upper: float, target: float, tolerance: float | None
 ) -> str:
@@ -328,6 +332,9 @@ def check_unbiasedness(
         "repeated simulation and acceptance thresholds are local."
     ),
 )
+@_scientific_method(
+    "uncertis.check_variance", operation="core.verification.variance_claim"
+)
 def check_variance(
     estimator: Estimator,
     claimed_variance: float,
@@ -429,6 +436,10 @@ class VarianceStability:
     ),
 )
 @_source("REF-RHEE-GLYNN-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_variance_stability",
+    operation="core.verification.variance_stability",
+)
 def check_variance_stability(
     estimator: Estimator,
     *,
@@ -597,6 +608,10 @@ def check_coverage(
 @_equation("EQ-MLAB-RATE-001")
 @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
 @_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_convergence_rate",
+    operation="core.verification.mse_convergence_rate",
+)
 def check_convergence_rate(
     name: str,
     family: Callable[[int], Estimator],
@@ -825,6 +840,9 @@ class InvarianceResult:
 
 @_equation("EQ-MLAB-META-001")
 @_source("REF-CHEN-ETAL-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.check_invariance", operation="core.verification.metamorphic_relation"
+)
 def check_invariance(
     relation: str,
     procedure: Callable[[T], float],

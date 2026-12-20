@@ -52,6 +52,7 @@ from collections.abc import Callable, Sequence
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import logsumexp as _logsumexp
 from uncertis.core._scalar import softplus as _softplus
@@ -1483,6 +1484,10 @@ class HuberLaw(ObservationLaw):
 @_equation("EQ-INV-OLX-008")
 @_source("REF-HUBER-1981", where=None, relation="background")
 @_source("REF-WHITE-1982", where=None, relation="background")
+@_scientific_method(
+    "uncertis.huber_sandwich_covariance",
+    operation="inverse.regression.robust_covariance",
+)
 def huber_sandwich_covariance(
     operator: LinearOperator | Sequence[Sequence[float]],
     data: Sequence[float],

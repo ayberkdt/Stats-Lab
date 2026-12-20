@@ -25,6 +25,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.stats.distributions import StudentT
@@ -277,6 +278,9 @@ def _centred_sums(readings: Sequence[float]) -> tuple[int, float, list[float], f
         " normal-inverse-gamma update."
     ),
 )
+@_scientific_method(
+    "uncertis.normal_inverse_gamma_update", operation="stats.inference.conjugate_update"
+)
 def normal_inverse_gamma_update(
     prior: NormalInverseGamma, readings: Sequence[float]
 ) -> NormalInverseGamma:
@@ -326,6 +330,9 @@ def normal_inverse_gamma_update(
         " normal-inverse-gamma prior parameterization used here was not"
         " established."
     ),
+)
+@_scientific_method(
+    "uncertis.mean_posterior", operation="stats.inference.posterior_of_mean"
 )
 def mean_posterior(posterior: NormalInverseGamma) -> MeanPosterior:
     """Return the marginal posterior of the mean of a proper law.
@@ -383,6 +390,9 @@ def _open_probability(probability: float) -> float:
     review="locator_checked",
     relation="background",
     note="Uses symmetric interval quantiles of the assigned Student-t law.",
+)
+@_scientific_method(
+    "uncertis.credible_interval", operation="stats.inference.posterior_interval"
 )
 def credible_interval(
     posterior: MeanPosterior, probability: float
@@ -444,6 +454,9 @@ class BayesianTypeA:
         "Repeated independent normal indications lead to a t-law assigned to "
         "the measurand."
     ),
+)
+@_scientific_method(
+    "uncertis.bayesian_type_a", operation="stats.inference.posterior_of_mean"
 )
 def bayesian_type_a(
     readings: Sequence[float], prior: NormalInverseGamma | None = None
@@ -567,6 +580,10 @@ class TypeAComparisonRow:
         "Supports the assigned t-law column; the comparison table and GUM "
         "column are local."
     ),
+)
+@_scientific_method(
+    "uncertis.type_a_comparison_table",
+    operation="stats.inference.type_a_uncertainty_comparison",
 )
 def type_a_comparison_table(
     sample_sizes: Sequence[int] = (2, 3, 4, 5, 6, 8, 10, 15, 20, 30),

@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -200,6 +201,7 @@ def _mean_minus_one(products: Sequence[float]) -> float:
 @_equation("EQ-SAMP-RQMC-001")
 @_source("REF-CRANLEY-PATTERSON-1976", where=None, relation="background")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_scientific_method("uncertis.rank1_lattice", operation="uq.sampling.lattice_design")
 def rank1_lattice(
     size: int,
     generating_vector: Sequence[int],
@@ -477,6 +479,9 @@ def cbc_generating_vector(
 
 @_equation("EQ-SAMP-LATTICE-004")
 @_source("REF-L-ECUYER-2018", where=None, relation="background")
+@_scientific_method(
+    "uncertis.korobov_vector", operation="uq.sampling.lattice_generating_vector"
+)
 def korobov_vector(size: int, dimension: int, multiplier: int) -> tuple[int, ...]:
     """Return the Korobov vector ``(1, a, a^2, ..., a^(s-1)) mod n``.
 

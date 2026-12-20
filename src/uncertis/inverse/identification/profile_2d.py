@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from typing import TypeVar
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -736,6 +737,10 @@ class BootstrapCalibrationResult:
 @_source("REF-DAVISON-HINKLEY-1997", where=None, relation="background")
 @_source("REF-RAUE-ETAL-2009", where=None, relation="background")
 @_source("REF-SELF-LIANG-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.bootstrap_lr_calibration",
+    operation="inverse.identification.likelihood_ratio_threshold",
+)
 def bootstrap_lr_calibration(
     simulate: Callable[[Vector, random.Random], _Data],
     nll_factory: Callable[[_Data], Callable[[Vector], float]],
@@ -1033,6 +1038,10 @@ def _fd_jacobian(
 @_equation("EQ-INV-PLX-006")
 @_source("REF-HAIRER-NORSETT-WANNER-1993", where="Section II.1", relation="background")
 @_source("REF-SEBER-WILD-2003", where=None, relation="background")
+@_scientific_method(
+    "uncertis.ode_sensitivity",
+    operation="inverse.identification.identifiability_diagnosis",
+)
 def ode_sensitivity(
     rhs: OdeRhs,
     theta: Sequence[float],

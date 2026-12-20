@@ -33,6 +33,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import fsum_mean as _mean
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -1055,6 +1056,10 @@ def mlblue_allocation(
     relation="background",
 )
 @_source("REF-SCHADEN-ULLMANN-2020", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_multifidelity_estimators",
+    operation="uq.monte_carlo.estimator_comparison",
+)
 def compare_multifidelity_estimators(
     covariance: Iterable[Iterable[object]],
     costs: Sequence[float],

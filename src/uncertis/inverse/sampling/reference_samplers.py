@@ -71,6 +71,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._scalar import sorted_quantile as _sample_quantile
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -472,6 +473,9 @@ class SMCRepeatSummary:
 
 @_equation("EQ-INV-SMP-002")
 @_source("REF-DELMORAL-DOUCET-JASRA-2006", where=None, relation="background")
+@_scientific_method(
+    "uncertis.repeat_tempered_smc", operation="inverse.sampling.repeated_run_summary"
+)
 def repeat_tempered_smc(
     run: Callable[[RandomStream], TemperedSMCPosterior],
     *,
@@ -1277,6 +1281,9 @@ def _tail_estimate(panel_masses: list[float]) -> tuple[float, bool]:
 @_equation("EQ-INV-SMP-004")
 @_equation("EQ-INV-SMP-005")
 @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
+@_scientific_method(
+    "uncertis.quadrature_reference", operation="inverse.reference.box_quadrature"
+)
 def quadrature_reference(
     log_density: LogFunction,
     bounds: Sequence[tuple[float, float]],
@@ -1534,6 +1541,10 @@ class ReferenceComparison:
 
 
 @_equation("EQ-INV-SMP-006")
+@_scientific_method(
+    "uncertis.reference_samplers.compare_to_reference",
+    operation="inverse.validation.sample_reference_comparison",
+)
 def compare_to_reference(
     samples: Sequence[Sequence[float]],
     reference: QuadratureReference,
@@ -1636,6 +1647,9 @@ def compare_to_reference(
 
 
 @_equation("EQ-INV-SMP-006")
+@_scientific_method(
+    "uncertis.chain_region_fractions", operation="inverse.sampling.chain_diagnostics"
+)
 def chain_region_fractions(
     result: MCMCResult, predicate: Callable[[Vector], bool]
 ) -> tuple[float, ...]:

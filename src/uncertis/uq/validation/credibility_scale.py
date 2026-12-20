@@ -72,6 +72,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.uq.validation.credibility import CredibilityRecord
@@ -1122,6 +1123,9 @@ class CredibilityAssessment:
 
 @_equation("EQ-VAL-CRED-002")
 @_source("REF-OBERKAMPF-PILCH-TRUCANO-2007", where="Section 5.2", relation="background")
+@_scientific_method(
+    "uncertis.pcmm_aggregate_triple", operation="uq.validation.score_aggregation"
+)
 def pcmm_aggregate_triple(scores: Sequence[float]) -> tuple[float, float, float]:
     """Return the PCMM aggregation triple (minimum, mean, maximum).
 
@@ -1155,6 +1159,10 @@ def pcmm_aggregate_triple(scores: Sequence[float]) -> tuple[float, float, float]
 
 @_equation("EQ-VAL-CRED-004")
 @_source("REF-BABULA-ETAL-2009", where="Roll-up Processes", relation="background")
+@_scientific_method(
+    "uncertis.weighted_evidence_review_level",
+    operation="uq.validation.factor_level_rollup",
+)
 def weighted_evidence_review_level(
     evidence: float, review: float, review_weight: float
 ) -> float:
@@ -1428,6 +1436,9 @@ def _validated_requirements(
     where="Appendix E.5; Section 4.3.8.4",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.level_gaps", operation="uq.validation.credibility_gap_analysis"
+)
 def level_gaps(
     assessment: CredibilityAssessment, profile: TargetProfile
 ) -> tuple[LevelGap, ...]:
@@ -1655,6 +1666,9 @@ class CriticalityAssessment:
 
 @_equation("EQ-VAL-CRED-006")
 @_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
+@_scientific_method(
+    "uncertis.criticality_assessment", operation="uq.validation.criticality_rating"
+)
 def criticality_assessment(consequence: int, influence: int) -> CriticalityAssessment:
     """Look up the M&S criticality rating in the matrix of NASA-STD-7009B.
 
@@ -1697,6 +1711,10 @@ def criticality_assessment(consequence: int, influence: int) -> CriticalityAsses
 
 @_equation("EQ-VAL-CRED-006")
 @_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
+@_scientific_method(
+    "uncertis.credibility_scale.criticality_matrix",
+    operation="uq.validation.criticality_rating",
+)
 def criticality_matrix() -> dict[tuple[int, int], str]:
     """Return the whole matrix as ``{(consequence, influence): rating}``.
 

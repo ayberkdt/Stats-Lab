@@ -58,6 +58,7 @@ from enum import StrEnum
 from typing import Final
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -219,6 +220,10 @@ def _check_rule(
     where="Section 3, Method 1",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.staircase_step",
+    operation="measurement.traceability.calibration_interval_review",
+)
 def staircase_step(
     deviation: float,
     tolerance: float,
@@ -371,6 +376,9 @@ class UsageStatus:
     where="Section 3, Method 3",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.usage_status", operation="measurement.traceability.usage_due_status"
+)
 def usage_status(used: float, limit: float) -> UsageStatus:
     """Return whether an elapsed-time indicator has reached its limit.
 
@@ -428,6 +436,10 @@ class CheckTrigger:
     "REF-ILAC-G24-OIML-D10-2007",
     where="Section 3, Method 4",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.check_trigger",
+    operation="measurement.traceability.in_service_check_decision",
 )
 def check_trigger(
     deviations: Sequence[float],

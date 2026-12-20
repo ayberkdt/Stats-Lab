@@ -28,6 +28,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core.protocols import CumulativeDistribution
@@ -262,6 +263,9 @@ def normality_tests(values: Iterable[object]) -> NormalityTests:
 @_source("REF-DALLAL-WILKINSON-1986", where=None, relation="background")
 @_source("REF-GROSS-LIGGES-2015", where=None, relation="background")
 @_source("REF-STEPHENS-1974", where=None, relation="background")
+@_scientific_method(
+    "uncertis.lilliefors_p_value", operation="stats.inference.goodness_of_fit_p_value"
+)
 def lilliefors_p_value(statistic: float, sample_size: int) -> float:
     """Return the Lilliefors p-value of a fitted-normal KS distance.
 

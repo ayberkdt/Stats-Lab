@@ -43,6 +43,7 @@ from statistics import NormalDist
 from typing import Literal
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import deming_slope, ols_line
@@ -502,6 +503,9 @@ def _fit_parameters(
 
 @_equation("EQ-MEAS-CAL-031")
 @_source("REF-EFRON-TIBSHIRANI-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.structural_bootstrap", operation="stats.inference.pairs_bootstrap"
+)
 def structural_bootstrap(
     x: Sequence[float],
     z: Sequence[float],
@@ -1213,6 +1217,10 @@ def _conditional_law(
 
 
 @_equation("EQ-MEAS-CAL-033")
+@_scientific_method(
+    "uncertis.calibration_structural.effective_sample_size",
+    operation="stats.inference.mcmc_effective_sample_size",
+)
 def effective_sample_size(chain: Sequence[float]) -> float:
     """Return the effective sample size of a chain.
 
@@ -1436,6 +1444,10 @@ def _sample_conditional(law: ConditionalLaw, rng: random.Random) -> tuple[float,
         "implemented structural errors-in-variables full conditionals. Locator read "
         "in the archived open-access copy (sites.stat.columbia.edu)."
     ),
+)
+@_scientific_method(
+    "uncertis.bayesian_eiv_line",
+    operation="stats.inference.errors_in_variables_posterior",
 )
 def bayesian_eiv_line(
     x: Sequence[float],

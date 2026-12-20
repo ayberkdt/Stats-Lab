@@ -74,6 +74,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.engineering.aerospace.liquid_engine import SUMMERFIELD_RATIO
@@ -246,6 +247,10 @@ def _require_gamma(gamma: object) -> float:
 
 @_equation("EQ-AERO-SRM-001")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.burn_rate_coefficient",
+    operation="engineering.aerospace.burn_rate_temperature_correction",
+)
 def burn_rate_coefficient(
     coefficient: float,
     temperature_sensitivity: float,
@@ -289,6 +294,9 @@ def burn_rate_coefficient(
 
 @_equation("EQ-AERO-SRM-001")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.burn_rate", operation="engineering.aerospace.solid_propellant_regression"
+)
 def burn_rate(
     pressure: float,
     coefficient: float,
@@ -328,6 +336,9 @@ def burn_rate(
 
 @_equation("EQ-AERO-SRM-002")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.klemmung", operation="engineering.aerospace.klemmung_area_ratio"
+)
 def klemmung(burning_area: float, throat_area: float) -> float:
     """Return the ratio ``Kn = A_b / A_t`` of burning area to throat area.
 
@@ -356,6 +367,10 @@ def klemmung(burning_area: float, throat_area: float) -> float:
 
 @_equation("EQ-AERO-SRM-002")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solid_motor.equilibrium_pressure",
+    operation="engineering.aerospace.quasi_steady_chamber_pressure",
+)
 def equilibrium_pressure(
     coefficient: float,
     exponent: float,
@@ -412,6 +427,9 @@ def equilibrium_pressure(
 
 @_equation("EQ-AERO-SRM-003")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chamber_rt", operation="engineering.aerospace.chamber_gas_energy_factor"
+)
 def chamber_rt(characteristic_velocity: float, gamma: float) -> float:
     """Return ``R T_c = (c* Gamma(gamma))^2`` of the combustion gas.
 
@@ -2081,6 +2099,10 @@ class _SolidMotorForward:
 @_equation("EQ-AERO-SRM-001")
 @_equation("EQ-AERO-SRM-007")
 @_source("REF-SUTTON-BIBLARZ-2017", where=None, relation="background")
+@_scientific_method(
+    "uncertis.solid_motor_model",
+    operation="engineering.aerospace.solid_motor_uncertainty_model",
+)
 def solid_motor_model(
     grain: GrainGeometry,
     nominal: SolidMotorParameters,

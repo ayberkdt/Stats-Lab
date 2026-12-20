@@ -29,6 +29,7 @@ from numbers import Real
 from typing import Literal, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import (
     CumulativeDistribution,
@@ -111,6 +112,7 @@ def _positive(value: object, *, name: str) -> float:
 )
 @_source("REF-HERSBACH-2000", where=None, relation="background")
 @_source("REF-MATHESON-WINKLER-1976", where=None, relation="background")
+@_scientific_method("uncertis.crps_ensemble", operation="uq.validation.crps_score")
 def crps_ensemble(
     members: Sequence[float], observation: float, *, fair: bool = False
 ) -> float:
@@ -180,6 +182,7 @@ def crps_ensemble(
 @_source(
     "REF-GNEITING-RAFTERY-WESTVELD-GOLDMAN-2005", where=None, relation="background"
 )
+@_scientific_method("uncertis.crps_normal", operation="uq.validation.crps_score")
 def crps_normal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Normal(mu, sigma)``.
 
@@ -228,6 +231,7 @@ def crps_normal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> floa
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.crps_lognormal", operation="uq.validation.crps_score")
 def crps_lognormal(observation: float, mu: float = 0.0, sigma: float = 1.0) -> float:
     """Return the closed-form CRPS of ``LogNormal(mu, sigma)``.
 
@@ -330,6 +334,7 @@ def crps_logistic(observation: float, mu: float = 0.0, s: float = 1.0) -> float:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.crps_exponential", operation="uq.validation.crps_score")
 def crps_exponential(observation: float, rate: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Exponential(rate)``.
 
@@ -375,6 +380,7 @@ def crps_exponential(observation: float, rate: float = 1.0) -> float:
     ),
 )
 @_source("REF-JORDAN-KRUGER-LERCH-2019", where=None, relation="background")
+@_scientific_method("uncertis.crps_uniform", operation="uq.validation.crps_score")
 def crps_uniform(observation: float, lower: float = 0.0, upper: float = 1.0) -> float:
     """Return the closed-form CRPS of ``Uniform(lower, upper)``.
 
@@ -428,6 +434,7 @@ def crps_uniform(observation: float, lower: float = 0.0, upper: float = 1.0) -> 
     ),
 )
 @_source("REF-TAKAHASI-MORI-1974", where=None, relation="background")
+@_scientific_method("uncertis.crps_quadrature", operation="uq.validation.crps_score")
 def crps_quadrature(
     distribution: CumulativeDistribution,
     observation: float,
@@ -594,6 +601,7 @@ def crps_distribution(
         "loss and handles zero density explicitly."
     ),
 )
+@_scientific_method("uncertis.log_score", operation="uq.validation.predictive_score")
 def log_score(distribution: object, observation: float) -> float:
     """Return the logarithmic (ignorance) score ``-log f(y)``.
 
@@ -646,6 +654,9 @@ def log_score(distribution: object, observation: float) -> float:
         "Gives the scalar score as the negative standardized squared error "
         "minus log variance. The code returns the loss-oriented sign."
     ),
+)
+@_scientific_method(
+    "uncertis.dawid_sebastiani_score", operation="uq.validation.predictive_score"
 )
 def dawid_sebastiani_score(observation: float, mean: float, variance: float) -> float:
     """Return the Dawid-Sebastiani score ``(y - mu)^2 / s^2 + ln s^2``.
@@ -734,6 +745,7 @@ def _euclidean(first: Sequence[float], second: Sequence[float]) -> float:
     ),
 )
 @_source("REF-GNEITING-STANBERRY-ETAL-2008", where=None, relation="background")
+@_scientific_method("uncertis.energy_score", operation="uq.validation.ensemble_score")
 def energy_score(
     members: Sequence[Sequence[float]],
     observation: Sequence[float],
@@ -782,6 +794,9 @@ def energy_score(
 
 @_equation("EQ-VAL-SCORE-VS-001")
 @_source("REF-SCHEUERER-HAMILL-2015", where=None, relation="background")
+@_scientific_method(
+    "uncertis.variogram_score", operation="uq.validation.ensemble_score"
+)
 def variogram_score(
     members: Sequence[Sequence[float]],
     observation: Sequence[float],
@@ -856,6 +871,9 @@ def variogram_score(
         "produce the routine's nonnegative loss."
     ),
 )
+@_scientific_method(
+    "uncertis.pinball_loss", operation="uq.validation.quantile_forecast_score"
+)
 def pinball_loss(quantile: float, observation: float, level: float) -> float:
     """Return the pinball (quantile) loss of a level-``tau`` quantile forecast.
 
@@ -925,6 +943,9 @@ def _alpha(value: object) -> float:
         "Gives interval width plus distance outside either endpoint penalized "
         "by two divided by the tail error rate."
     ),
+)
+@_scientific_method(
+    "uncertis.interval_score", operation="uq.validation.interval_forecast_score"
 )
 def interval_score(
     lower: float, upper: float, observation: float, alpha: float
@@ -1003,6 +1024,10 @@ class WeightedIntervalScore:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.weighted_interval_score",
+    operation="uq.validation.interval_forecast_score",
 )
 def weighted_interval_score(
     observation: float,
@@ -1236,6 +1261,9 @@ def _bin_index(value: float, edges: Sequence[float]) -> int:
 @_equation("EQ-VAL-SCORE-BSDEC-002")
 @_source("REF-MURPHY-1973", where=None, relation="background")
 @_source("REF-STEPHENSON-COELHO-JOLLIFFE-2008", where=None, relation="background")
+@_scientific_method(
+    "uncertis.brier_decomposition", operation="uq.validation.brier_score_decomposition"
+)
 def brier_decomposition(
     probabilities: Sequence[float],
     outcomes: Sequence[object],

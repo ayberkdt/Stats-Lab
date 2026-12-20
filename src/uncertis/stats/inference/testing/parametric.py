@@ -21,6 +21,7 @@ from fractions import Fraction
 from numbers import Integral, Real
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import coerce_finite_sample
 from uncertis.core._checks import clamp_probability
@@ -133,6 +134,10 @@ class TTestResult:
     ),
 )
 @_source("REF-WELCH-1947", where=None, relation="background")
+@_scientific_method(
+    "uncertis.welch_satterthwaite_df",
+    operation="stats.inference.welch_degrees_of_freedom",
+)
 def welch_satterthwaite_df(
     first_variance: float, first_size: int, second_variance: float, second_size: int
 ) -> float:
@@ -698,6 +703,9 @@ class EquivalenceTestResult:
 @_equation("EQ-INF-TOST-001")
 @_source("REF-LEHMANN-ROMANO-2005", where="Chapter 3", relation="background")
 @_source("REF-SCHUIRMANN-1987", where=None, relation="background")
+@_scientific_method(
+    "uncertis.tost_equivalence_test", operation="stats.inference.equivalence_test"
+)
 def tost_equivalence_test(
     first: Iterable[object],
     second: Iterable[object] | None = None,
@@ -959,6 +967,10 @@ def _warn_small(expected: Sequence[float]) -> bool:
 @_equation("EQ-INF-DIST-CHI2-001")
 @_source("REF-AGRESTI-2013", where="Chapter 1", relation="background")
 @_source("REF-COCHRAN-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chi_square_goodness_of_fit",
+    operation="stats.inference.goodness_of_fit_test",
+)
 def chi_square_goodness_of_fit(
     observed: Iterable[object],
     probabilities: Iterable[object] | None = None,
@@ -1075,6 +1087,10 @@ def _table(table: Iterable[Iterable[object]]) -> tuple[tuple[float, ...], ...]:
 @_equation("EQ-INF-DIST-CHI2-001")
 @_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
 @_source("REF-COCHRAN-1954", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chi_square_independence_test",
+    operation="stats.inference.independence_test",
+)
 def chi_square_independence_test(
     table: Iterable[Iterable[object]],
     *,
@@ -1185,6 +1201,9 @@ class FisherExactResult:
 
 @_equation("EQ-INF-FISHER-001")
 @_source("REF-AGRESTI-2013", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.fisher_exact_test", operation="stats.inference.exact_contingency_test"
+)
 def fisher_exact_test(
     table: Iterable[Iterable[object]],
     *,
@@ -1618,6 +1637,9 @@ def _rounding_sensitivity(
         "Gives the one-way ANOVA F statistic and its null distribution under "
         "independent normal equal-variance errors."
     ),
+)
+@_scientific_method(
+    "uncertis.one_way_anova", operation="stats.inference.mean_equality_test"
 )
 def one_way_anova(*groups: Iterable[object]) -> AnovaResult:
     """Test equality of several normal means with a one-way ANOVA F test.

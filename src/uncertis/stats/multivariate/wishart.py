@@ -14,6 +14,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._dense import log_det_from_lower as log_det_from_factor
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -38,6 +39,10 @@ from uncertis.stats.multivariate._support import (
 @_equation("EQ-NUM-MVLGAMMA-001")
 @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
 @_source("REF-NIST-DLMF-MATRIX-ARGUMENT", where="Section 35.3", relation="background")
+@_scientific_method(
+    "uncertis.multivariate_log_gamma",
+    operation="stats.distributions.normalizing_constant",
+)
 def multivariate_log_gamma(a: float, dimension: int) -> float:
     """Return the multivariate log-gamma function ``log Gamma_p(a)``.
 

@@ -21,6 +21,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core.validation import require_non_negative_integer
@@ -58,6 +59,9 @@ def _non_negative(value: object, *, name: str) -> float:
 @_equation("EQ-COST-SPARE-001")
 @_source("REF-RAUSAND-BARROS-HOYLAND-2021", where=None, relation="background")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.spare_demand_mean", operation="engineering.cost.spares_demand_rate"
+)
 def spare_demand_mean(failure_rate: float, units: int, period: float) -> float:
     """Return the Poisson demand mean ``mu = lambda n T``.
 
@@ -137,6 +141,9 @@ def protection_level(mean: float, spares: int) -> float:
 
 @_equation("EQ-COST-SPARE-002")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expected_backorders", operation="engineering.cost.spares_shortage"
+)
 def expected_backorders(mean: float, spares: int) -> float:
     """Return ``EBO(s) = E[(D - s)^+] = mu P(D >= s) - s P(D >= s + 1)``.
 
@@ -162,6 +169,9 @@ def expected_backorders(mean: float, spares: int) -> float:
 
 @_equation("EQ-COST-SPARE-001")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.minimum_spares", operation="engineering.cost.spares_protection_level"
+)
 def minimum_spares(mean: float, target: float) -> int:
     """Return the smallest ``s`` with ``P(D <= s) >= target``.
 
@@ -231,6 +241,9 @@ class SparePlan:
 @_equation("EQ-COST-SPARE-002")
 @_equation("EQ-COST-SPARE-003")
 @_source("REF-SHERBROOKE-2004", where=None, relation="background")
+@_scientific_method(
+    "uncertis.spare_plan_cost", operation="engineering.cost.spares_plan_evaluation"
+)
 def spare_plan_cost(
     mean: float, spares: int, unit_cost: float, shortage_cost: float
 ) -> SparePlan:

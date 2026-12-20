@@ -59,6 +59,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import finite_value as _real
 from uncertis.core._checks import positive_real as _positive
@@ -354,6 +355,7 @@ def _per_channel_positive(values: Sequence[float], count: int, name: str) -> Vec
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method("uncertis.lfm_mean", operation="uq.surrogate.latent_force_mean")
 def lfm_mean(
     t: float, decay: float, basal: float, initial: float | None = None
 ) -> float:
@@ -1568,6 +1570,9 @@ class LatentForceChannel:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
+@_scientific_method(
+    "uncertis.mass_spring_damper_channel", operation="uq.surrogate.latent_force_channel"
+)
 def mass_spring_damper_channel(
     mass: float,
     damping: float,
@@ -1633,6 +1638,9 @@ def mass_spring_damper_channel(
     ),
 )
 @_source("REF-SARKKA-ALVAREZ-LAWRENCE-2019", where=None, relation="background")
+@_scientific_method(
+    "uncertis.matern_state_space", operation="uq.surrogate.state_space_realization"
+)
 def matern_state_space(
     smoothness: float, lengthscale: float
 ) -> tuple[_Matrix, float, _Matrix]:

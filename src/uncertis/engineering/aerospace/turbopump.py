@@ -55,6 +55,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import non_negative_real as _non_negative
 from uncertis.core._checks import positive_real as _positive
@@ -187,6 +188,10 @@ class VapourPressureModel:
 
 
 @_equation("EQ-AERO-PUMP-001")
+@_scientific_method(
+    "uncertis.clausius_clapeyron_model",
+    operation="measurement.thermo.vapour_pressure_law",
+)
 def clausius_clapeyron_model(
     *,
     reference_pressure: float,
@@ -258,6 +263,9 @@ DEMONSTRATION_VAPOUR_MODEL = clausius_clapeyron_model(
 
 
 @_equation("EQ-AERO-PUMP-002")
+@_scientific_method(
+    "uncertis.line_loss_head", operation="engineering.hydraulics.pipe_friction_loss"
+)
 def line_loss_head(
     *,
     volumetric_flow: float,
@@ -331,6 +339,10 @@ class NpshBudget:
 @_equation("EQ-AERO-PUMP-003")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.npsh_available",
+    operation="engineering.hydraulics.inlet_suction_head_budget",
+)
 def npsh_available(
     *,
     tank_pressure: float,
@@ -395,6 +407,10 @@ def npsh_available(
 @_equation("EQ-AERO-PUMP-004")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.suction_specific_speed",
+    operation="engineering.hydraulics.inducer_suction_specific_speed",
+)
 def suction_specific_speed(
     *, speed: float, volumetric_flow: float, npsh_required: float
 ) -> float:
@@ -427,6 +443,10 @@ def suction_specific_speed(
 
 
 @_equation("EQ-AERO-PUMP-004")
+@_scientific_method(
+    "uncertis.suction_specific_speed_dimensional",
+    operation="engineering.hydraulics.inducer_suction_specific_speed_metric",
+)
 def suction_specific_speed_dimensional(s_star: float) -> float:
     """Convert ``S*`` to the dimensional form ``N sqrt(Q) / NPSH^(3/4)``.
 
@@ -455,6 +475,10 @@ def suction_specific_speed_dimensional(s_star: float) -> float:
 
 
 @_equation("EQ-AERO-PUMP-004")
+@_scientific_method(
+    "uncertis.suction_specific_speed_from_dimensional",
+    operation="engineering.hydraulics.inducer_suction_specific_speed_metric",
+)
 def suction_specific_speed_from_dimensional(s_metric: float) -> float:
     """Convert the (rpm, m^3/s, m) suction specific speed to ``S*``.
 
@@ -482,6 +506,10 @@ def suction_specific_speed_from_dimensional(s_metric: float) -> float:
 @_equation("EQ-AERO-PUMP-004")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.npsh_required_from_suction_specific_speed",
+    operation="engineering.hydraulics.inducer_required_suction_head",
+)
 def npsh_required_from_suction_specific_speed(
     *, speed: float, volumetric_flow: float, s_star: float
 ) -> float:
@@ -518,6 +546,10 @@ def npsh_required_from_suction_specific_speed(
 @_equation("EQ-AERO-PUMP-005")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.npsh_required_from_thoma",
+    operation="engineering.hydraulics.thoma_required_suction_head",
+)
 def npsh_required_from_thoma(*, thoma_number: float, pump_head: float) -> float:
     """Return ``NPSH_r = sigma H`` in m from a cavitation (Thoma) number.
 
@@ -545,6 +577,9 @@ def npsh_required_from_thoma(*, thoma_number: float, pump_head: float) -> float:
 @_equation("EQ-AERO-PUMP-006")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
 @_source("REF-NASA-SP-8052-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.suction_margin", operation="engineering.hydraulics.suction_head_margin"
+)
 def suction_margin(available: float, required: float) -> tuple[float, float]:
     """Return the margin ratio ``NPSH_a / NPSH_r`` and the head margin in m.
 
@@ -603,6 +638,10 @@ class OperatingPoint:
 
 @_equation("EQ-AERO-PUMP-007")
 @_source("REF-BRENNEN-1994", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pump_operating_point",
+    operation="engineering.hydraulics.pump_system_operating_point",
+)
 def pump_operating_point(
     *,
     pump_coefficients: tuple[float, float, float],

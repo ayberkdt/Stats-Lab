@@ -23,6 +23,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_finite_real
@@ -280,6 +281,9 @@ class RidgeResult:
     relation="background",
 )
 @_source("REF-HOERL-KENNARD-1970", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_ridge", operation="stats.regression.penalized_coefficient_fit"
+)
 def fit_ridge(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -654,6 +658,9 @@ def _result(
 )
 @_source("REF-TIBSHIRANI-1996", where=None, relation="background")
 @_source("REF-ZOU-HASTIE-2005", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_elastic_net", operation="stats.regression.penalized_coefficient_fit"
+)
 def fit_elastic_net(
     predictors: DesignMatrix | Iterable[Iterable[object]],
     response: Iterable[object],
@@ -905,6 +912,9 @@ class CrossValidationResult:
     relation="background",
 )
 @_source("REF-STEELE-LEA-FLOOD-2014", where=None, relation="background")
+@_scientific_method(
+    "uncertis.kfold_assignment", operation="stats.resampling.cross_validation_folds"
+)
 def kfold_assignment(
     size: int, folds: int, seed: int | RandomStream | None = 0
 ) -> tuple[int, ...]:

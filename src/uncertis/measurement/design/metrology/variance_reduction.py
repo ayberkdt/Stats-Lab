@@ -97,6 +97,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -278,6 +279,9 @@ class GainIntegrand:
 
 @_equation("EQ-MEAS-DES-012")
 @_equation("EQ-MEAS-DES-039")
+@_scientific_method(
+    "uncertis.gain_integrand", operation="measurement.design.expected_information_gain"
+)
 def gain_integrand(
     rows: Sequence[Sequence[float]],
     noise_variances: Sequence[float],
@@ -578,6 +582,10 @@ class OptimalControlVariate:
         "coefficient and residual variance."
     ),
 )
+@_scientific_method(
+    "uncertis.optimal_control_variate",
+    operation="numerics.integration.control_variate_coefficients",
+)
 def optimal_control_variate(
     variance: float,
     cross: Sequence[float],
@@ -660,6 +668,10 @@ class ControlVariateMean:
         "Establishes adjustment by the centered controls and their "
         "least-squares calibration."
     ),
+)
+@_scientific_method(
+    "uncertis.control_variate_normal_mean",
+    operation="measurement.variance_reduction.control_variate_mean",
 )
 def control_variate_normal_mean(
     function: Integrand,
@@ -791,6 +803,10 @@ class ImportanceSamplingMean:
         "target-to-proposal ratio, with normal densities in this "
         "implementation."
     ),
+)
+@_scientific_method(
+    "uncertis.importance_sampling_normal_mean",
+    operation="numerics.integration.normal_expectation",
 )
 def importance_sampling_normal_mean(
     function: Integrand,
@@ -979,6 +995,10 @@ class ReductionErrorStudy:
         "source passage for this exact-reference multi-estimator study was not "
         "found."
     ),
+)
+@_scientific_method(
+    "uncertis.reduction_error_study",
+    operation="numerics.integration.estimator_error_study",
 )
 def reduction_error_study(
     estimators: Mapping[str, Callable[[RandomStream], tuple[float, float]]],

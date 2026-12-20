@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_finite_real
 from uncertis.numerics.linalg import Matrix, Vector
@@ -105,6 +106,9 @@ def _apply(matrix: Matrix, vector: Vector) -> Vector:
         "is a different Volterra problem from the implemented semigroup."
     ),
 )
+@_scientific_method(
+    "uncertis.backward_heat_problem", operation="inverse.linear.benchmark_problem"
+)
 def backward_heat_problem(
     size: int = 32, *, time: float = 0.005
 ) -> DiscreteIllPosedProblem:
@@ -187,6 +191,9 @@ def backward_heat_problem(
         "Gives the piecewise Green function and the benchmark's reference "
         "solutions on the unit interval."
     ),
+)
+@_scientific_method(
+    "uncertis.second_derivative_problem", operation="inverse.linear.benchmark_problem"
 )
 def second_derivative_problem(size: int = 32) -> DiscreteIllPosedProblem:
     """Return the ``deriv2`` integral equation discretized by the midpoint rule.

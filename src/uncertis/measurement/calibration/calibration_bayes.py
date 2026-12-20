@@ -52,6 +52,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import RandomStream, require_finite_real, resolve_stream
 from uncertis.measurement.calibration.calibration import deming_slope, ols_line
@@ -567,6 +568,10 @@ class InverseEstimatorComparison:
 @_equation("EQ-MEAS-CAL-004")
 @_equation("EQ-MEAS-CAL-025")
 @_source("REF-OSBORNE-1991", where=None, relation="background")
+@_scientific_method(
+    "uncertis.compare_inverse_estimators",
+    operation="measurement.calibration.inverse_prediction",
+)
 def compare_inverse_estimators(
     x: Sequence[float], z: Sequence[float], z_new: float
 ) -> InverseEstimatorComparison:
@@ -1400,6 +1405,10 @@ class DarkUncertaintyPosterior:
 
 @_equation("EQ-MEAS-CAL-028")
 @_source("REF-POSSOLO-KOEPKE-NEWTON-WINCHESTER-2022", where=None, relation="background")
+@_scientific_method(
+    "uncertis.dark_uncertainty_posterior",
+    operation="measurement.calibration.posterior_summary",
+)
 def dark_uncertainty_posterior(
     x: Sequence[float],
     z: Sequence[float],
@@ -1547,6 +1556,10 @@ class CalibrationCoverageStudy:
 
 @_equation("EQ-MEAS-CAL-017")
 @_equation("EQ-MEAS-CAL-029")
+@_scientific_method(
+    "uncertis.calibration_coverage_study",
+    operation="measurement.calibration.coverage_study",
+)
 def calibration_coverage_study(
     x_design: Sequence[float],
     slope: float,

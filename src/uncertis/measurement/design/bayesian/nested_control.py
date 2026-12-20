@@ -99,6 +99,7 @@ from statistics import NormalDist
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import require_non_negative_integer
@@ -283,6 +284,10 @@ def _positive_int(value: object, name: str, *, minimum: int) -> int:
 
 
 @_equation("EQ-MEAS-DES-093")
+@_scientific_method(
+    "uncertis.linearize_experiment",
+    operation="measurement.design.linearized_gain_control",
+)
 def linearize_experiment(
     model: NonlinearExperimentModel,
     design: Sequence[float],

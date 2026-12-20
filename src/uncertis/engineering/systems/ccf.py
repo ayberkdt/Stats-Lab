@@ -45,6 +45,7 @@ from types import MappingProxyType
 from typing import Literal, Protocol, runtime_checkable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import (
     require_non_negative_finite_real,
@@ -121,6 +122,10 @@ class CCFGroup(Protocol):
 @_equation("EQ-SYS-CCF-002")
 @_equation("EQ-SYS-CCF-003")
 @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.order_probabilities",
+    operation="engineering.systems.common_cause_probabilities",
+)
 def order_probabilities(group: CCFGroup, total: float) -> tuple[float, ...]:
     """Return ``Q_1^(m), ..., Q_m^(m)`` for a total failure probability.
 
@@ -144,6 +149,9 @@ def order_probabilities(group: CCFGroup, total: float) -> tuple[float, ...]:
 
 @_equation("EQ-SYS-CCF-004")
 @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
+@_scientific_method(
+    "uncertis.normalisation", operation="engineering.systems.common_cause_normalisation"
+)
 def normalisation(group: CCFGroup) -> float:
     """Return ``sum_k C(m-1, k-1) c_k`` (one for a valid model).
 
@@ -418,6 +426,10 @@ class CommonCauseExpansion:
 @_equation("EQ-SYS-CCF-005")
 @_source("REF-MOSLEH-ETAL-1998", where=None, relation="background")
 @_source("REF-RAUZY-1993", where=None, relation="background")
+@_scientific_method(
+    "uncertis.expand_common_cause",
+    operation="engineering.systems.common_cause_expansion",
+)
 def expand_common_cause(
     expression: Expression, groups: Sequence[CCFGroup]
 ) -> CommonCauseExpansion:

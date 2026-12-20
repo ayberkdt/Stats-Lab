@@ -55,6 +55,7 @@ from types import MappingProxyType
 from typing import Any, cast
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -524,6 +525,9 @@ class CalibrationPosterior:
 )
 @_source("REF-SEBER-WILD-2003", where="Section 3.4", relation="background")
 @_source("REF-TARANTOLA-2005", where="Chapter 3", relation="background")
+@_scientific_method(
+    "uncertis.fisher_identifiability", operation="inverse.calibration.identifiability"
+)
 def fisher_identifiability(
     jacobian: Sequence[Sequence[float]],
     names: Sequence[str],

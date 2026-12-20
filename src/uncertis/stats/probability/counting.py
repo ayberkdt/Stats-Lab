@@ -6,12 +6,14 @@ import math
 from collections.abc import Iterable
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.validation import require_non_negative_integer
 
 
 @_equation("EQ-COMB-001")
 @_source("REF-ROSS-2019", where="Section 1.2", relation="background")
+@_scientific_method("uncertis.factorial", operation="stats.probability.exact_count")
 def factorial(n: int) -> int:
     """Return the number of orderings of ``n`` distinct objects.
 
@@ -67,6 +69,7 @@ def permutations(n: int, r: int) -> int:
 
 @_equation("EQ-COMB-003")
 @_source("REF-ROSS-2019", where="Section 1.5", relation="background")
+@_scientific_method("uncertis.combinations", operation="stats.probability.exact_count")
 def combinations(n: int, r: int) -> int:
     """Return unordered selections of ``r`` objects from ``n`` distinct objects.
 
@@ -97,6 +100,9 @@ def combinations(n: int, r: int) -> int:
 
 @_equation("EQ-COMB-004")
 @_source("REF-ROSS-2019", where="Section 1.1", relation="background")
+@_scientific_method(
+    "uncertis.multiplication_rule", operation="stats.probability.exact_count"
+)
 def multiplication_rule(stage_counts: Iterable[int]) -> int:
     """Return the count for a sequence of finite independent choices.
 

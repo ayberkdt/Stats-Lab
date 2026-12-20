@@ -65,6 +65,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 from uncertis.measurement.design.blocking.crossover import (
@@ -161,6 +162,10 @@ def _exact_lower(lower: Sequence[float | int | Fraction]) -> list[Fraction]:
 
 @_equation("EQ-MEAS-DOE-060")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.to_pseudo_components",
+    operation="measurement.design.mixture_pseudo_components",
+)
 def to_pseudo_components(
     rows: Sequence[Sequence[float]],
     lower: Sequence[float],
@@ -391,6 +396,10 @@ def _apply(matrix: Matrix, vector: Sequence[float]) -> tuple[float, ...]:
 @_equation("EQ-MEAS-DOE-061")
 @_source("REF-CORNELL-2002", where=None, relation="background")
 @_source("REF-SCHEFFE-1958", where=None, relation="background")
+@_scientific_method(
+    "uncertis.pseudo_coefficient_map",
+    operation="measurement.design.mixture_pseudo_component_coefficient_map",
+)
 def pseudo_coefficient_map(
     lower: Sequence[float | int | Fraction], model: str = "quadratic"
 ) -> PseudoCoefficientMap:
@@ -599,6 +608,10 @@ def fit_scheffe_bounded(
 
 @_equation("EQ-MEAS-DOE-062")
 @_source("REF-CORNELL-2002", where=None, relation="background")
+@_scientific_method(
+    "uncertis.enumerate_vertices_bruteforce",
+    operation="measurement.design.bounded_mixture_vertex_enumeration",
+)
 def enumerate_vertices_bruteforce(
     lower: Sequence[float | int | Fraction], upper: Sequence[float | int | Fraction]
 ) -> tuple[tuple[Fraction, ...], ...]:
@@ -764,6 +777,10 @@ def bounded_mixture_candidates(
 
 
 @_equation("EQ-MEAS-DOE-063")
+@_scientific_method(
+    "uncertis.prime_power_factors",
+    operation="measurement.design.prime_power_factorization",
+)
 def prime_power_factors(order: int) -> tuple[int, ...]:
     """Split an order into its prime-power factors.
 
@@ -803,6 +820,10 @@ def prime_power_factors(order: int) -> tuple[int, ...]:
 
 @_equation("EQ-MEAS-DOE-018")
 @_equation("EQ-MEAS-DOE-063")
+@_scientific_method(
+    "uncertis.graeco_latin_direct_product",
+    operation="measurement.design.graeco_latin_composite_order_construction",
+)
 def graeco_latin_direct_product(
     first: tuple[Square, Square], second: tuple[Square, Square]
 ) -> tuple[Square, Square]:
@@ -949,6 +970,10 @@ class GraecoLatinCount:
 
 
 @_equation("EQ-MEAS-DOE-063")
+@_scientific_method(
+    "uncertis.count_graeco_latin_pairs",
+    operation="measurement.design.graeco_latin_pair_count",
+)
 def count_graeco_latin_pairs(
     latin: Sequence[Sequence[int]], greek: Sequence[Sequence[int]]
 ) -> GraecoLatinCount:
@@ -1058,6 +1083,10 @@ def _coded_rows(design: CrossoverDesign, carryover: bool) -> list[list[list[int]
 
 
 @_equation("EQ-MEAS-DOE-064")
+@_scientific_method(
+    "uncertis.subject_mean_spread",
+    operation="measurement.design.crossover_subject_balance",
+)
 def subject_mean_spread(
     design: CrossoverDesign, *, carryover: bool = False
 ) -> Fraction:

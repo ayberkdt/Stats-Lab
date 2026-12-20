@@ -65,6 +65,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream
 from uncertis.measurement.inference.sbc_thinning import ThinningRule, thin_chain
@@ -167,6 +168,10 @@ class InitialSequence:
     "REF-GEYER-2011-MCMC-HANDBOOK-CH1",
     where="Section 1.10.2, p. 16",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.greatest_convex_minorant",
+    operation="numerics.convex.lower_convex_envelope",
 )
 def greatest_convex_minorant(values: Sequence[float]) -> list[float]:
     """Return the greatest convex minorant of a sequence on its indices.
@@ -355,6 +360,10 @@ def _min_indicator_ess(chain: Sequence[float], quantiles: int, method: str) -> f
         "stride. The implementation instead rounds and estimates ESS with a "
         "separate Geyer rule."
     ),
+)
+@_scientific_method(
+    "uncertis.initial_sequence_thinning_rule",
+    operation="measurement.inference.autocorrelation_thinning_rule",
 )
 def initial_sequence_thinning_rule(
     chain: Sequence[float], *, method: str = "convex", quantiles: int = 19

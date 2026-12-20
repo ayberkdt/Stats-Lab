@@ -39,6 +39,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core._checks import nonzero_count as _positive_integer
 from uncertis.core.random_streams import RandomStream, resolve_stream
@@ -528,6 +529,10 @@ class VarianceExplodingSDE:
 
 @_equation("EQ-PROC-DIFF-001")
 @_equation("EQ-PROC-DIFF-002")
+@_scientific_method(
+    "uncertis.perturbation_moments",
+    operation="stats.processes.forward_perturbation_kernel",
+)
 def perturbation_moments(
     sde: ForwardSDE, x0: Sequence[float], t: float
 ) -> tuple[Point, float]:
@@ -1376,6 +1381,9 @@ def reverse_sde_sample(
     where="Section 4.2 and Appendix G, Algorithms 2-5",
     relation="background",
 )
+@_scientific_method(
+    "uncertis.predictor_corrector_sample", operation="stats.diffusion.reverse_sampling"
+)
 def predictor_corrector_sample(
     sde: ForwardSDE,
     score: ScoreFunction,
@@ -1539,6 +1547,10 @@ def _ode_step(
     "REF-SONG-ETAL-2021",
     where="Equation 13 and Section 4.3",
     relation="background",
+)
+@_scientific_method(
+    "uncertis.probability_flow_map",
+    operation="stats.diffusion.probability_flow_transport",
 )
 def probability_flow_map(
     sde: ForwardSDE,

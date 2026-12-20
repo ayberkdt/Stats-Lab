@@ -103,6 +103,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg._shared import check_rhs as _check_rhs
 from uncertis.numerics.linalg.sparse import CSCMatrix, CSRMatrix
 
@@ -360,6 +361,10 @@ def _pseudo_peripheral(adjacency: Sequence[Sequence[int]], start: int) -> int:
 
 
 @_equation("EQ-LINALG-SPCHOL-003")
+@_scientific_method(
+    "uncertis.reverse_cuthill_mckee",
+    operation="numerics.linalg.bandwidth_reducing_ordering",
+)
 def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     """Return the reverse Cuthill-McKee ordering of a symmetric pattern.
 
@@ -412,6 +417,10 @@ def reverse_cuthill_mckee(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
 
 
 @_equation("EQ-LINALG-SPCHOL-003")
+@_scientific_method(
+    "uncertis.minimum_degree_ordering",
+    operation="numerics.linalg.fill_reducing_ordering",
+)
 def minimum_degree_ordering(matrix: CSRMatrix | CSCMatrix) -> tuple[int, ...]:
     """Return a minimum-degree ordering by explicit graph elimination.
 

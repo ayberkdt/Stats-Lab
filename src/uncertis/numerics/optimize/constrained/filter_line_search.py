@@ -65,6 +65,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, fields
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.numerics.linalg.dense import Vector, solve_spd
 from uncertis.numerics.optimize.constrained.nlp import NLPEvaluationError, NLPResult
 
@@ -451,6 +452,10 @@ def _all_finite(resid: Sequence[float], rows: Sequence[Sequence[float]]) -> bool
 
 
 @_equation("EQ-OPT-FILTER-002")
+@_scientific_method(
+    "uncertis.restore_feasibility",
+    operation="numerics.optimize.feasibility_restoration",
+)
 def restore_feasibility(
     measure: Callable[[Vector], tuple[list[float], list[Vector]]],
     x: Sequence[float],

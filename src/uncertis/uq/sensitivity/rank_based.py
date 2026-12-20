@@ -45,6 +45,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.uq.modeling import ProbabilisticModel
@@ -288,6 +289,9 @@ def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
     review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
+)
+@_scientific_method(
+    "uncertis.rank_sobol_indices", operation="uq.sensitivity.rank_first_order_indices"
 )
 def rank_sobol_indices(
     inputs: Sequence[Sequence[float]],
@@ -561,6 +565,9 @@ def chatterjee_xi(
     note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-PHIPSON-SMYTH-2010", where=None, relation="background")
+@_scientific_method(
+    "uncertis.chatterjee_indices", operation="stats.dependence.chatterjee_correlation"
+)
 def chatterjee_indices(
     inputs: Sequence[Sequence[float]],
     outputs: Sequence[float],

@@ -34,6 +34,7 @@ from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real
 
@@ -423,6 +424,10 @@ class GroupCorrelationFit:
 @_equation("EQ-MEAS-MSA-050")
 @_equation("EQ-MEAS-MSA-051")
 @_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_scientific_method(
+    "uncertis.fit_group_correlation_consensus",
+    operation="measurement.comparison.consensus_value",
+)
 def fit_group_correlation_consensus(
     x: Sequence[float],
     u: Sequence[float],

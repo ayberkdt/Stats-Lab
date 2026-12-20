@@ -56,6 +56,7 @@ import math
 from collections.abc import Callable, Sequence
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.measurement.estimation._shared import vec as _vector
 from uncertis.measurement.estimation.cubature_seventh_degree import (
@@ -300,6 +301,10 @@ def cubature7_kalman_filter(
         "Gives the additive Gaussian smoothing recurrence. This seventh-degree "
         "rule is separately sourced."
     ),
+)
+@_scientific_method(
+    "uncertis.cubature7_rts_smoother",
+    operation="measurement.estimation.cubature_rts_smoothing",
 )
 def cubature7_rts_smoother(
     transition: Callable[[Vector], Sequence[float]],

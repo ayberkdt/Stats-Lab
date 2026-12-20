@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from numbers import Integral
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core.random_streams import RandomStream, resolve_stream
 from uncertis.core.validation import (
@@ -578,6 +579,9 @@ def _size_curvature(table: dict[int, int], size: float, mean: float, n: int) -> 
 
 @_equation("EQ-INF-COUNT-003")
 @_source("REF-GARWOOD-1936", where=None, relation="background")
+@_scientific_method(
+    "uncertis.poisson_mean_interval", operation="stats.inference.confidence_interval"
+)
 def poisson_mean_interval(
     values: Iterable[object], confidence: float = 0.95
 ) -> ConfidenceInterval:

@@ -54,6 +54,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis.core import require_finite_real
 from uncertis.core._checks import count_at_least as _count
 from uncertis.measurement.design.power.sample_size import _positive
@@ -202,6 +203,9 @@ def _project(value: float, centre: float, alternative: str) -> float:
 
 
 @_equation("EQ-MEAS-PLAN-090")
+@_scientific_method(
+    "uncertis.one_sided_t_log_e_process", operation="stats.inference.log_e_process"
+)
 def one_sided_t_log_e_process(
     observations: Sequence[float],
     mu0: float = 0.0,
@@ -493,6 +497,9 @@ def _beta_prior(a: float, b: float) -> tuple[float, float]:
 
 
 @_equation("EQ-MEAS-PLAN-091")
+@_scientific_method(
+    "uncertis.bernoulli_log_numerator", operation="stats.inference.log_numerator"
+)
 def bernoulli_log_numerator(
     observations: Sequence[float],
     *,
@@ -549,6 +556,9 @@ def bernoulli_log_numerator(
 
 
 @_equation("EQ-MEAS-PLAN-091")
+@_scientific_method(
+    "uncertis.bernoulli_log_e_process", operation="stats.inference.log_e_process"
+)
 def bernoulli_log_e_process(
     observations: Sequence[float],
     p0: float,
@@ -686,6 +696,10 @@ class BernoulliExactCrossing:
 
 
 @_equation("EQ-MEAS-PLAN-092")
+@_scientific_method(
+    "uncertis.bernoulli_exact_crossing",
+    operation="stats.inference.exact_crossing_probability",
+)
 def bernoulli_exact_crossing(
     true_rate: float,
     null_rate: float,

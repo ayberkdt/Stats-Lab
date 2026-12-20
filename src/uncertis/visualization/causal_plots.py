@@ -14,6 +14,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.stats.causal import BalanceTable, EValue
 from uncertis.visualization._layout import halo
@@ -227,6 +228,9 @@ def plot_covariate_balance(
     review="locator_checked",
     relation="background",
     note="Locator read in the archived open-access copy (dash.harvard.edu).",
+)
+@_scientific_method(
+    "uncertis.explain_away_curve", operation="stats.causal.confounder_strength_curve"
 )
 def explain_away_curve(
     risk_ratio: float, strengths: Sequence[float]

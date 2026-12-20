@@ -36,6 +36,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from uncertis._scimeta import equation as _equation
+from uncertis._scimeta import scientific_method as _scientific_method
 from uncertis._scimeta import source as _source
 from uncertis.core import require_finite_real, require_probability
 from uncertis.core._checks import count_at_least as _count
@@ -294,6 +295,9 @@ def posterior_probability_assurance(
 
 
 @_equation("EQ-MEAS-PLAN-019")
+@_scientific_method(
+    "uncertis.width_assurance", operation="measurement.design.width_criterion_assurance"
+)
 def width_assurance(
     priors: NormalMeanPriors, n: int, max_width: float, *, alpha: float = 0.05
 ) -> float:
@@ -327,6 +331,10 @@ def width_assurance(
 
 
 @_equation("EQ-MEAS-PLAN-019")
+@_scientific_method(
+    "uncertis.unknown_variance_width_assurance",
+    operation="measurement.design.width_criterion_assurance",
+)
 def unknown_variance_width_assurance(
     sigma: float, n: int, max_width: float, *, alpha: float = 0.05
 ) -> float:
@@ -754,6 +762,10 @@ def monte_carlo_decision_loss_assurance(
 
 
 @_equation("EQ-MEAS-PLAN-019")
+@_scientific_method(
+    "uncertis.monte_carlo_unknown_variance_width_assurance",
+    operation="measurement.design.width_criterion_assurance",
+)
 def monte_carlo_unknown_variance_width_assurance(
     sigma: float,
     n: int,
@@ -844,6 +856,9 @@ class AssuranceSampleSize:
 
 
 @_equation("EQ-MEAS-PLAN-021")
+@_scientific_method(
+    "uncertis.assurance_sample_size", operation="measurement.design.minimum_sample_size"
+)
 def assurance_sample_size(
     assurance_at: Callable[[int], float],
     target: float,
