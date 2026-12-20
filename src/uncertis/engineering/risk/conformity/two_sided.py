@@ -1237,7 +1237,7 @@ class PairConformance:
 @_source(
     "REF-JCGM-106-2012",
     where="Section 7.1.1, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The source defines conformance mass for one item; joint mass for a "
@@ -1313,7 +1313,7 @@ class PairGlobalRisks:
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The event definitions are reused for a pair; their bivariate "

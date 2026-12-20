@@ -1202,7 +1202,7 @@ class JointInversePrediction:
 @_source(
     "REF-JCGM-100-2008",
     where="Sections 5.2.2 and 5.2.4, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Addresses covariance and the common-reference mechanism; the joint "

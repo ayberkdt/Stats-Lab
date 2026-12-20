@@ -105,7 +105,7 @@ class ACVDesign:
     @_source(
         "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
         where="arXiv:1811.04988, Section 2, Eq. (2.10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -175,7 +175,7 @@ def _as_kind(kind: str) -> ACVKind:
 @_source(
     "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
     where="arXiv:1811.04988, Section 3, Theorem 3.2, Eq. (3.2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -335,7 +335,7 @@ def _softmax(logits: Sequence[float]) -> list[float]:
 @_source(
     "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
     where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -403,7 +403,7 @@ def _acv_round(
 @_source(
     "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
     where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -504,7 +504,7 @@ def acv_allocation(
 @_source(
     "REF-GORODETSKY-GERACI-ELDRED-JAKEMAN-2020",
     where="arXiv:1811.04988, Section 3.3, Eq. (3.17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

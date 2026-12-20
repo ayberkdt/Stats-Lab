@@ -321,7 +321,13 @@ class LogNormal(ContinuousDistribution):
 
     @_equation("EQ-DIST-ISF-001")
     @_source("REF-NIST-DLMF", where="Section 7.17", relation="background")
-    @_source("REF-PYTHON-STATISTICS", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-STATISTICS",
+        where='Section "NormalDist objects": NormalDist.inv_cdf',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 
@@ -342,7 +348,8 @@ class LogNormal(ContinuousDistribution):
             [EQ-DIST-ISF-001].
 
         References:
-            [REF-NIST-DLMF, Section 7.17], [REF-PYTHON-STATISTICS].
+            [REF-NIST-DLMF, Section 7.17],
+            [REF-PYTHON-STATISTICS, Section "NormalDist objects": NormalDist.inv_cdf].
 
         """
         q = (

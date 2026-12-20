@@ -414,7 +414,7 @@ when `same_discretization`, otherwise `b = P_coarse(A_fine x_fine)` from an
 - Source: [REF-HOGG-1999], [REF-STUART-2010].
   - [REF-HOGG-1999](../references.md#ref-hogg-1999): David W. Hogg. "Distance Measures in Cosmology." arXiv:astro-ph/9905116, 1999. Cited for the comoving and luminosity distances, the distance modulus and the Hubble distance `c / H0` of a flat Friedmann-Lemaitre-Robertson-Walker model. Metadata checked against DataCite (2026-11-26). DOI: [10.48550/arXiv.astro-ph/9905116](https://doi.org/10.48550/arXiv.astro-ph/9905116).
   - [REF-STUART-2010](../references.md#ref-stuart-2010): Andrew M. Stuart. "Inverse Problems: A Bayesian Perspective." *Acta Numerica* 19, 451-559, 2010. Cited for the Gaussian linear inverse problem, its posterior mean and covariance, function-space priors, and weighted inner products. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S0962492910000061](https://doi.org/10.1017/S0962492910000061).
-- Used by:
+- See also:
   - [EQ-INV-APP-COSMO-004](inverse.md#eq-inv-app-cosmo-004--bao-derivatives-and-the-h0-r_s-degeneracy) BAO derivatives and the H0-r_s degeneracy (register Meaning)
 - Registry: [EQ-INV-COSMO-007](../equation-registry.md#eq-inv-cosmo-007--offset-and-h0-degeneracy)
 
@@ -504,6 +504,7 @@ when `same_discretization`, otherwise `b = P_coarse(A_fine x_fine)` from an
 - Builds on:
   - [EQ-INV-APP-COSMO-003](inverse.md#eq-inv-app-cosmo-003--simplified-bao-observable) Simplified BAO observable (register Domain)
   - [EQ-INV-COSMO-005](inverse.md#eq-inv-cosmo-005--exact-derivative-of-the-discrete-distance-modulus) Exact derivative of the discrete distance modulus (register Domain)
+- See also:
   - [EQ-INV-COSMO-007](inverse.md#eq-inv-cosmo-007--offset-and-h0-degeneracy) Offset and H0 degeneracy (register Meaning)
 - Registry: [EQ-INV-APP-COSMO-004](../equation-registry.md#eq-inv-app-cosmo-004--bao-derivatives-and-the-h0-r_s-degeneracy)
 
@@ -657,7 +658,7 @@ truth `Avg_r(x_fine)`; counts are `y_i ~ Poisson(bar y_i)` from the `noise` stre
 - Code: `inverse.benchmarks.count_functional.discrepancy_benchmark`, `inverse.benchmarks.count_functional.DiscrepancyBenchmark`.
 - Source: [REF-KENNEDY-OHAGAN-2001], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-INV-BENCH3-005](../equation-registry.md#eq-inv-bench3-005--m01-model-linear-simulator-gp-discrepancy-ar1-noise)
 
 ### EQ-INV-BENCH3-006 — Marginalised Gaussian conditional of the parameters
@@ -674,7 +675,7 @@ With `C = K + nu I + Sigma_e`, `theta ~ N(m0, P0)`:
   `inverse.benchmarks.count_functional.GaussianConditionalReference`,
   `inverse.benchmarks.count_functional.DiscrepancyBenchmark.conditional_reference`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2], [REF-KENNEDY-OHAGAN-2001].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
 - Used by:
   - [EQ-INV-BENCH3-007](inverse.md#eq-inv-bench3-007--measured-interval-coverage-over-predeclared-seeds) Measured interval coverage over predeclared seeds (code `inverse.benchmarks.count_functional.DiscrepancyBenchmark.conditional_reference` via `inverse.benchmarks.count_functional.gaussian_conditional_reference`)
@@ -1171,10 +1172,10 @@ truth and noise come from distinct children of one random stream.
 - Code: `inverse.benchmarks.orbit.TwoBodyRangeModel`, `inverse.benchmarks.orbit.orbit_determination_benchmark`.
 - Source: [REF-TAPLEY-SCHUTZ-BORN-2004].
   - [REF-TAPLEY-SCHUTZ-BORN-2004](../references.md#ref-tapley-schutz-born-2004): Byron D. Tapley, Bob E. Schutz, and George H. Born. *Statistical Orbit Determination*. Elsevier Academic Press, Burlington, 2004. Cited for batch least-squares orbit determination, the state transition matrix `Phi' = F Phi` and range observation partials. Metadata checked against Crossref (2026-11-26; chapter "Fundamentals of Orbit Determination"). DOI: [10.1016/B978-012683630-1/50023-0](https://doi.org/10.1016/B978-012683630-1/50023-0).
-- Builds on:
-  - [EQ-INV-APP-ORBIT-002](inverse.md#eq-inv-app-orbit-002--whitened-identifiability-of-orbit-and-bias-parameters) Whitened identifiability of orbit and bias parameters (register Meaning)
 - Used by:
   - [EQ-INV-ORBIT-005](inverse.md#eq-inv-orbit-005--benchmark-a01) Benchmark A01 (code `inverse.benchmarks.orbit.orbit_determination_benchmark` via `inverse.benchmarks.orbit.TwoBodyRangeModel.__init__`)
+- See also:
+  - [EQ-INV-APP-ORBIT-002](inverse.md#eq-inv-app-orbit-002--whitened-identifiability-of-orbit-and-bias-parameters) Whitened identifiability of orbit and bias parameters (register Meaning)
 - Registry: [EQ-INV-APP-ORBIT-001](../equation-registry.md#eq-inv-app-orbit-001--per-station-range-bias-nuisance)
 
 ### EQ-INV-APP-ORBIT-002 — Whitened identifiability of orbit and bias parameters
@@ -1187,7 +1188,7 @@ truth and noise come from distinct children of one random stream.
 - Source: [REF-TAPLEY-SCHUTZ-BORN-2004], [REF-SEBER-WILD-2003].
   - [REF-TAPLEY-SCHUTZ-BORN-2004](../references.md#ref-tapley-schutz-born-2004): Byron D. Tapley, Bob E. Schutz, and George H. Born. *Statistical Orbit Determination*. Elsevier Academic Press, Burlington, 2004. Cited for batch least-squares orbit determination, the state transition matrix `Phi' = F Phi` and range observation partials. Metadata checked against Crossref (2026-11-26; chapter "Fundamentals of Orbit Determination"). DOI: [10.1016/B978-012683630-1/50023-0](https://doi.org/10.1016/B978-012683630-1/50023-0).
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
-- Used by:
+- See also:
   - [EQ-INV-APP-ORBIT-001](inverse.md#eq-inv-app-orbit-001--per-station-range-bias-nuisance) Per-station range bias nuisance (register Meaning)
 - Registry: [EQ-INV-APP-ORBIT-002](../equation-registry.md#eq-inv-app-orbit-002--whitened-identifiability-of-orbit-and-bias-parameters)
 
@@ -1745,9 +1746,10 @@ are the sigma-point moments of `G_a` under `N(m^, C^)`
   - [REF-HUANG-SCHNEIDER-STUART-2022](../references.md#ref-huang-schneider-stuart-2022): Daniel Zhengyu Huang, Tapio Schneider, and Andrew M. Stuart. "Iterated Kalman Methodology for Inverse Problems." *Journal of Computational Physics* 463, 111262, 2022. Unscented Kalman inversion: a Gaussian approximation iterated by a prediction step and a sigma-point Kalman analysis step. DOI: [10.1016/j.jcp.2022.111262](https://doi.org/10.1016/j.jcp.2022.111262).
 - Builds on:
   - [EQ-INV-UKI-002](inverse.md#eq-inv-uki-002--sigma-points-and-weights-of-the-unscented-transform) Sigma points and weights of the unscented transform (register formula)
-  - [EQ-INV-UKI-003](inverse.md#eq-inv-uki-003--linear-fixed-point-of-unscented-kalman-inversion) Linear fixed point of unscented Kalman inversion (register Meaning)
 - Used by:
   - [EQ-INV-UKI-003](inverse.md#eq-inv-uki-003--linear-fixed-point-of-unscented-kalman-inversion) Linear fixed point of unscented Kalman inversion (code `inverse.ensemble.unscented.unscented_kalman_inversion` via `inverse.ensemble.unscented._diagonal_roots`)
+- See also:
+  - [EQ-INV-UKI-003](inverse.md#eq-inv-uki-003--linear-fixed-point-of-unscented-kalman-inversion) Linear fixed point of unscented Kalman inversion (register Meaning)
 - Registry: [EQ-INV-UKI-001](../equation-registry.md#eq-inv-uki-001--unscented-kalman-inversion-iteration)
 
 ### EQ-INV-UKI-002 — Sigma points and weights of the unscented transform
@@ -1790,7 +1792,7 @@ For `G(u) = A u + b`, `P = A' Gamma^-1 A + I`:
 - Builds on:
   - [EQ-INV-UKI-001](inverse.md#eq-inv-uki-001--unscented-kalman-inversion-iteration) Unscented Kalman inversion iteration (code `inverse.ensemble.unscented.unscented_kalman_inversion` via `inverse.ensemble.unscented._diagonal_roots`)
   - [EQ-INV-UKI-002](inverse.md#eq-inv-uki-002--sigma-points-and-weights-of-the-unscented-transform) Sigma points and weights of the unscented transform (code `inverse.ensemble.unscented.unscented_kalman_inversion` via `inverse.ensemble.unscented._physical_moments`)
-- Used by:
+- See also:
   - [EQ-INV-UKI-001](inverse.md#eq-inv-uki-001--unscented-kalman-inversion-iteration) Unscented Kalman inversion iteration (register Meaning)
 - Registry: [EQ-INV-UKI-003](../equation-registry.md#eq-inv-uki-003--linear-fixed-point-of-unscented-kalman-inversion)
 
@@ -2455,7 +2457,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Code: `inverse.forward.non_gaussian_laws.MultivariateStudentTLaw`.
 - Source: [REF-KOTZ-NADARAJAH-2004], [REF-GELMAN-ETAL-2013].
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Used by:
   - [EQ-INV-OLX-010](inverse.md#eq-inv-olx-010--multivariate-t-score-information-em-weight-and-marginal) Multivariate t score, information, EM weight and marginal (register Domain)
 - Registry: [EQ-INV-OLX-009](../equation-registry.md#eq-inv-olx-009--multivariate-student-t-observation-law-with-scatter-matrix)
@@ -2519,7 +2521,7 @@ tridiagonal solves (`HeatSolveCounts`).
 - Meaning: heavy tails arise from scale uncertainty; the law is a multivariate t with `nu = 2 alpha` and scatter `(beta/alpha) Gamma0`, verified against 1D quadrature over `sigma^2`. Score `(alpha + m/2)/(beta + q/2) Gamma0^-1 r`.
 - Code: `inverse.forward.non_gaussian_laws.MarginalScaleGaussianLaw`.
 - Source: [REF-GELMAN-ETAL-2013], [REF-KOTZ-NADARAJAH-2004].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-KOTZ-NADARAJAH-2004](../references.md#ref-kotz-nadarajah-2004): Samuel Kotz and Saralees Nadarajah. *Multivariate t Distributions and Their Applications*. Cambridge University Press, Cambridge, 2004. ISBN 978-0-521-82654-9.
 - Registry: [EQ-INV-OLX-014](../equation-registry.md#eq-inv-olx-014--inverse-gamma-marginalisation-of-the-noise-scale)
 
@@ -2867,7 +2869,7 @@ Exact `Sigma = (I + H)^-1`, projected `Sigma_r`; `2 KL(N_exact || N_r) = tr(S_r^
 - Meaning: `C_alpha` is the Matern covariance of smoothness `alpha - 1/2` (exponential and `3/2`); the image sum is the covariance of `(kappa^2 - Laplacian_BC)^-alpha`, valid for any power because the operator commutes with reflection. The cosine spectral covariance `sum_k a^2 (kappa^2 + (k pi/L)^2)^-alpha phi_k(s) phi_k(t)` converges to the Neumann case, with the omitted modes contributing at most `2 a^2 L / (pi^2 (n-1))` for `alpha = 1`.
 - Code: `inverse.function_space.subspaces.matern_covariance`, `inverse.function_space.subspaces.WhittleMaternPrior1D`, `inverse.function_space.subspaces.cosine_spectral_prior`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-LINDGREN-RUE-LINDSTROM-2011].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-LINDGREN-RUE-LINDSTROM-2011](../references.md#ref-lindgren-rue-lindstrom-2011): Finn Lindgren, Havard Rue and Johan Lindstrom. An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach. *Journal of the Royal Statistical Society: Series B*, 73(4):423-498, 2011. Cited for the Whittle-Matern field as the solution of a fractional SPDE `(kappa^2 - Laplacian)^(alpha/2) u = white noise` and its sparse precision discretization. Metadata checked against Crossref (2026-11-26). DOI: [10.1111/j.1467-9868.2011.00777.x](https://doi.org/10.1111/j.1467-9868.2011.00777.x).
 - Registry: [EQ-INV-LIS-010](../equation-registry.md#eq-inv-lis-010--matern-covariance-and-its-method-of-images)
 
@@ -2969,12 +2971,13 @@ Variance ratio `Var_h(s_i)/C(0)`, decay distance `max{ min(s_i, L - s_i) : |Var_
 - Code: `inverse.gaussian.laplace.LowRankLaplacePosterior`, `inverse.gaussian.laplace.SpectralInformationGain`.
 - Source: classical, not read for this entry; related: [EQ-INV-LG-009], [EQ-OED-LAP-001].
 - Builds on:
+  - [EQ-INV-LG-009](inverse.md#eq-inv-lg-009--information-gain-and-effective-dimension) Information gain and effective dimension (register Source)
+  - [EQ-OED-LAP-001](measurement.design.md#eq-oed-lap-001--laplace-gauss-newton-eig-in-prior-standard-space) Laplace (Gauss-Newton) EIG in prior standard space (register Source)
+- See also:
   - [EQ-INV-LAPX-003](inverse.md#eq-inv-lapx-003--low-rank-laplace-posterior-covariance-actions-and-samples) Low-rank Laplace posterior, covariance actions and samples (register Meaning)
   - [EQ-INV-LG-007](inverse.md#eq-inv-lg-007--low-rank-posterior-covariance-and-mean) Low-rank posterior covariance and mean (register Meaning)
   - [EQ-INV-LG-008](inverse.md#eq-inv-lg-008--low-rank-posterior-sampling) Low-rank posterior sampling (register Meaning)
-  - [EQ-INV-LG-009](inverse.md#eq-inv-lg-009--information-gain-and-effective-dimension) Information gain and effective dimension (register Source)
   - [EQ-INV-LG-011](inverse.md#eq-inv-lg-011--truncation-bound-of-the-low-rank-qoi-covariance) Truncation bound of the low-rank QoI covariance (register Meaning)
-  - [EQ-OED-LAP-001](measurement.design.md#eq-oed-lap-001--laplace-gauss-newton-eig-in-prior-standard-space) Laplace (Gauss-Newton) EIG in prior standard space (register Source)
 - Registry: [EQ-INV-LAPPOST-002](../equation-registry.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values)
 
 ### EQ-INV-LAPPOST-003 — Self-normalized importance sampling around the Laplace Gaussian
@@ -2987,6 +2990,7 @@ Variance ratio `Var_h(s_i)/C(0)`, decay distance `max{ min(s_i, L - s_i) : |Var_
 - Source: derived here (ADR-0444); self-normalized importance sampling and its delta-method variance are classical, not read.
 - Builds on:
   - [EQ-INV-LAPX-003](inverse.md#eq-inv-lapx-003--low-rank-laplace-posterior-covariance-actions-and-samples) Low-rank Laplace posterior, covariance actions and samples (register Domain)
+- See also:
   - [EQ-INV-LAPX-004](inverse.md#eq-inv-lapx-004--laplace-log-evidence) Laplace log-evidence (register Meaning)
 - Registry: [EQ-INV-LAPPOST-003](../equation-registry.md#eq-inv-lappost-003--self-normalized-importance-sampling-around-the-laplace-gaussian)
 
@@ -3095,9 +3099,10 @@ Variance ratio `Var_h(s_i)/C(0)`, decay distance `max{ min(s_i, L - s_i) : |Var_
   - [REF-SPANTINI-ETAL-2015](../references.md#ref-spantini-etal-2015): Alessio Spantini, Antti Solonen, Tiangang Cui, James Martin, Luis Tenorio, and Youssef Marzouk. "Optimal Low-Rank Approximations of Bayesian Linear Inverse Problems." *SIAM Journal on Scientific Computing* 37(6), A2451-A2487, 2015. Cited for the update `C_post = P (I - V diag(lambda / (1 + lambda)) V') P'` in prior-whitened coordinates, and for the optimal low-rank approximations of the posterior mean: Theorem 2.3 (2.8)-(2.10), the Bayes risk and the classes of (4.1)-(4.3), Theorem 4.1 (4.4)-(4.5), Remark 4, Theorem 4.2 (4.7)-(4.8) and the difference of the two risks printed after it, read in the arXiv text (arXiv:1407.3463); the proofs in the appendix (and the Sondermann and Friedland-Torokhti result they rest on) were not read. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/140977308](https://doi.org/10.1137/140977308).
 - Used by:
   - [EQ-INV-GOAL-003](inverse.md#eq-inv-goal-003--low-rank-goal-variance-and-its-truncation-bound) Low-rank goal variance and its truncation bound (register Meaning, Source; code `inverse.gaussian.goal_oriented._low_rank_goal` via `inverse.gaussian.linear.low_rank_posterior`)
-  - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
   - [EQ-INV-LG-008](inverse.md#eq-inv-lg-008--low-rank-posterior-sampling) Low-rank posterior sampling (register Domain)
   - [EQ-INV-LG-011](inverse.md#eq-inv-lg-011--truncation-bound-of-the-low-rank-qoi-covariance) Truncation bound of the low-rank QoI covariance (register Domain, Source)
+- See also:
+  - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
 - Registry: [EQ-INV-LG-007](../equation-registry.md#eq-inv-lg-007--low-rank-posterior-covariance-and-mean)
 
 ### EQ-INV-LG-008 — Low-rank posterior sampling
@@ -3111,7 +3116,7 @@ Variance ratio `Var_h(s_i)/C(0)`, decay distance `max{ min(s_i, L - s_i) : |Var_
   - [REF-BUI-THANH-ETAL-2013](../references.md#ref-bui-thanh-etal-2013): Tan Bui-Thanh, Omar Ghattas, James Martin, and Georg Stadler. "A Computational Framework for Infinite-Dimensional Bayesian Inverse Problems Part I: The Linearized Case, with Application to Global Seismic Inversion." *SIAM Journal on Scientific Computing* 35(6), A2494-A2523, 2013. Cited for the low-rank prior-preconditioned Hessian approximation of the posterior covariance. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/12089586X](https://doi.org/10.1137/12089586X).
 - Builds on:
   - [EQ-INV-LG-007](inverse.md#eq-inv-lg-007--low-rank-posterior-covariance-and-mean) Low-rank posterior covariance and mean (register Domain)
-- Used by:
+- See also:
   - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
 - Registry: [EQ-INV-LG-008](../equation-registry.md#eq-inv-lg-008--low-rank-posterior-sampling)
 
@@ -3158,6 +3163,7 @@ Variance ratio `Var_h(s_i)/C(0)`, decay distance `max{ min(s_i, L - s_i) : |Var_
   - [EQ-INV-LG-007](inverse.md#eq-inv-lg-007--low-rank-posterior-covariance-and-mean) Low-rank posterior covariance and mean (register Domain, Source)
 - Used by:
   - [EQ-INV-GOAL-003](inverse.md#eq-inv-goal-003--low-rank-goal-variance-and-its-truncation-bound) Low-rank goal variance and its truncation bound (register Meaning, Source; code `inverse.gaussian.goal_oriented._low_rank_goal` via `inverse.gaussian.qoi_covariance.qoi_low_rank_covariance`)
+- See also:
   - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
 - Registry: [EQ-INV-LG-011](../equation-registry.md#eq-inv-lg-011--truncation-bound-of-the-low-rank-qoi-covariance)
 
@@ -3358,7 +3364,7 @@ Prior `q ~ N(m0 1, C)`, `C_ij = s^2 k_nu(|t_i - t_j| / l)` with
   `inverse.identification.heat_flux.select_gp_hyperparameters`,
   `inverse.identification.heat_flux.matern_covariance`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-KAIPIO-SOMERSALO-2007].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
 - Used by:
   - [EQ-DES-IHCPD-001](measurement.design.md#eq-des-ihcpd-001--candidate-reading-rows-and-exact-posterior-covariance) Candidate reading rows and exact posterior covariance (code `measurement.design.optimal.heat_flux_sensors.build_ihcp_design_problem` via `inverse.identification.heat_flux.matern_covariance`)
@@ -3765,7 +3771,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
 - Source: [REF-RAUE-ETAL-2009], [REF-SEBER-WILD-2003].
   - [REF-RAUE-ETAL-2009](../references.md#ref-raue-etal-2009): A. Raue, C. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmüller, and J. Timmer. "Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood." *Bioinformatics* 25(15), 1923-1929, 2009. Cited for profile-likelihood confidence intervals and the distinction between structural and practical non-identifiability. Metadata checked against Crossref (2026-11-26). DOI: [10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358).
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
-- Used by:
+- See also:
   - [EQ-INV-PLX-001](inverse.md#eq-inv-plx-001--two-dimensional-profile-negative-log-likelihood) Two-dimensional profile negative log-likelihood (register Meaning)
 - Registry: [EQ-INV-PROF-002](../equation-registry.md#eq-inv-prof-002--profile-likelihood-ratio-and-baseline-refit)
 
@@ -3791,7 +3797,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
 - Source: [REF-SEBER-WILD-2003], [REF-NOCEDAL-WRIGHT-2006].
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
-- Used by:
+- See also:
   - [EQ-INV-PLX-001](inverse.md#eq-inv-plx-001--two-dimensional-profile-negative-log-likelihood) Two-dimensional profile negative log-likelihood (register Meaning)
 - Registry: [EQ-INV-PROF-004](../equation-registry.md#eq-inv-prof-004--efficient-nuisance-corrected-information)
 
@@ -3830,7 +3836,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
 - Source: [REF-RAUE-ETAL-2009], [REF-NOCEDAL-WRIGHT-2006].
   - [REF-RAUE-ETAL-2009](../references.md#ref-raue-etal-2009): A. Raue, C. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmüller, and J. Timmer. "Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood." *Bioinformatics* 25(15), 1923-1929, 2009. Cited for profile-likelihood confidence intervals and the distinction between structural and practical non-identifiability. Metadata checked against Crossref (2026-11-26). DOI: [10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
-- Builds on:
+- See also:
   - [EQ-INV-PROF-002](inverse.md#eq-inv-prof-002--profile-likelihood-ratio-and-baseline-refit) Profile likelihood ratio and baseline refit (register Meaning)
   - [EQ-INV-PROF-004](inverse.md#eq-inv-prof-004--efficient-nuisance-corrected-information) Efficient (nuisance-corrected) information (register Meaning)
 - Registry: [EQ-INV-PLX-001](../equation-registry.md#eq-inv-plx-001--two-dimensional-profile-negative-log-likelihood)
@@ -3845,7 +3851,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
 - Source: [REF-RAUE-ETAL-2009], [REF-SEBER-WILD-2003].
   - [REF-RAUE-ETAL-2009](../references.md#ref-raue-etal-2009): A. Raue, C. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmüller, and J. Timmer. "Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood." *Bioinformatics* 25(15), 1923-1929, 2009. Cited for profile-likelihood confidence intervals and the distinction between structural and practical non-identifiability. Metadata checked against Crossref (2026-11-26). DOI: [10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358).
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
-- Builds on:
+- See also:
   - [EQ-INV-PLX-003](inverse.md#eq-inv-plx-003--parametric-bootstrap-likelihood-ratio-statistic) Parametric-bootstrap likelihood-ratio statistic (register Meaning)
 - Registry: [EQ-INV-PLX-002](../equation-registry.md#eq-inv-plx-002--joint-chi-square2-likelihood-ratio-region)
 
@@ -3860,7 +3866,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
   - [REF-DAVISON-HINKLEY-1997](../references.md#ref-davison-hinkley-1997): A. C. Davison and D. V. Hinkley. *Bootstrap Methods and Their Application*. Cambridge University Press, 1997.
   - [REF-SELF-LIANG-1987](../references.md#ref-self-liang-1987): Steven G. Self and Kung-Yee Liang. "Asymptotic Properties of Maximum Likelihood Estimators and Likelihood Ratio Tests under Nonstandard Conditions." *Journal of the American Statistical Association* 82(398), 605-610, 1987. Mixtures of chi-square laws as the limit of the likelihood ratio when the null parameter lies on the boundary. DOI: [10.1080/01621459.1987.10478472](https://doi.org/10.1080/01621459.1987.10478472).
   - [REF-RAUE-ETAL-2009](../references.md#ref-raue-etal-2009): A. Raue, C. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmüller, and J. Timmer. "Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood." *Bioinformatics* 25(15), 1923-1929, 2009. Cited for profile-likelihood confidence intervals and the distinction between structural and practical non-identifiability. Metadata checked against Crossref (2026-11-26). DOI: [10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358).
-- Used by:
+- See also:
   - [EQ-INV-PLX-002](inverse.md#eq-inv-plx-002--joint-chi-square2-likelihood-ratio-region) Joint chi-square(2) likelihood-ratio region (register Meaning)
 - Registry: [EQ-INV-PLX-003](../equation-registry.md#eq-inv-plx-003--parametric-bootstrap-likelihood-ratio-statistic)
 
@@ -3884,7 +3890,7 @@ EQ-INV-MODAL-006 truncated to `theta_j <= 1`, `Z_j` by TMCMC).
 - Code: `inverse.identification.profile_2d.ode_sensitivity`.
 - Source: [REF-HAIRER-NORSETT-WANNER-1993].
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
-- Builds on:
+- See also:
   - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning)
   - [EQ-NUM-ODE-003](numerics.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon) Fixed-step trajectory over a fixed horizon (register Meaning)
 - Registry: [EQ-INV-PLX-005](../equation-registry.md#eq-inv-plx-005--forward-sensitivity-equations)
@@ -3962,7 +3968,7 @@ steady sensitivity when the start is the steady state under `Q(0)`.
 - Source: [REF-BERGMAN-2011], [REF-BECK-BLACKWELL-STCLAIR-1985].
   - [REF-BERGMAN-2011](../references.md#ref-bergman-2011): Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P. DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation, the series thermal-resistance wall model and the turbulent recovery factor `Pr^(1/3)` in `uncertis.engineering.aerospace.nozzle_cooling`. Title, edition, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27, which names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited. The correlation originates with F. W. Dittus and L. M. K. Boelter (1930), reprinted as "Heat transfer in automobile radiators of the tubular type", *International Communications in Heat and Mass Transfer* 12(1), 3-22, 1985 (metadata checked against Crossref, 2026-11-27; DOI 10.1016/0735-1933(85)90003-x).
   - [REF-BECK-BLACKWELL-STCLAIR-1985](../references.md#ref-beck-blackwell-stclair-1985): James V. Beck, Ben Blackwell, and Charles R. St. Clair Jr. *Inverse Heat Conduction: Ill-Posed Problems*. Wiley-Interscience, 1985. ISBN 0-471-08319-4. Cited for the sensitivity coefficients of the inverse heat conduction problem, the sequential function specification method with future time steps and the discussion of the time lag and smoothing caused by sensor depth. The book has no DOI; title, subtitle, the three authors, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27.
-- Used by:
+- See also:
   - [EQ-MEAS-LAB-101](laboratories-and-tests.md#eq-meas-lab-101--two-node-network-step-response-read-by-a-first-order-sensor) Two-node network step response read by a first-order sensor (register Meaning)
 - Registry: [EQ-INV-THERM-003](../equation-registry.md#eq-inv-therm-003--backward-euler-transient-and-discrete-sensitivity)
 
@@ -4352,12 +4358,12 @@ discrepancy rule uses the expected whitened noise norm `delta = sqrt(m)`.
 - Source: [REF-HANSEN-2008, Section 2.7.1], [REF-TARANTOLA-2005].
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
   - [REF-TARANTOLA-2005](../references.md#ref-tarantola-2005): Albert Tarantola. *Inverse Problem Theory and Methods for Model Parameter Estimation*. Society for Industrial and Applied Mathematics, 2005. DOI: [10.1137/1.9780898717921](https://doi.org/10.1137/1.9780898717921).
-- Builds on:
-  - [EQ-INV-REG-001](inverse.md#eq-inv-reg-001--tikhonov-functional-and-its-stacked-least-squares-form) Tikhonov functional and its stacked least-squares form (register Meaning)
 - Used by:
   - [EQ-INV-LIN-002](inverse.md#eq-inv-lin-002--gain-resolution-influence-and-covariances-of-the-linear-estimator) Gain, resolution, influence and covariances of the linear estimator (register Domain)
   - [EQ-INV-LIN-005](inverse.md#eq-inv-lin-005--projected-gradient-for-box-constrained-regularized-least-squares) Projected gradient for box-constrained regularized least squares (register Domain)
+- See also:
   - [EQ-INV-LIN-007](inverse.md#eq-inv-lin-007--one-factorization-of-the-stacked-operator-for-many-data-vectors) One factorization of the stacked operator for many data vectors (register Meaning)
+  - [EQ-INV-REG-001](inverse.md#eq-inv-reg-001--tikhonov-functional-and-its-stacked-least-squares-form) Tikhonov functional and its stacked least-squares form (register Meaning)
 - Registry: [EQ-INV-LIN-001](../equation-registry.md#eq-inv-lin-001--weighted-affine-tikhonov-functional-and-its-stacked-form)
 
 ### EQ-INV-LIN-002 — Gain, resolution, influence and covariances of the linear estimator
@@ -4466,7 +4472,7 @@ when `sigma_n(A) > sigma_(n+1)([A, y])`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 5.3], [REF-HANSEN-2008].
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
-- Builds on:
+- See also:
   - [EQ-INV-LIN-001](inverse.md#eq-inv-lin-001--weighted-affine-tikhonov-functional-and-its-stacked-form) Weighted affine Tikhonov functional and its stacked form (register Meaning)
 - Registry: [EQ-INV-LIN-007](../equation-registry.md#eq-inv-lin-007--one-factorization-of-the-stacked-operator-for-many-data-vectors)
 
@@ -4531,6 +4537,7 @@ when `sigma_n(A) > sigma_(n+1)([A, y])`.
 - Builds on:
   - [EQ-INV-SPARSE-003](inverse.md#eq-inv-sparse-003--discrete-total-variation) Discrete total variation (register Domain; code `inverse.linear.proximal.total_variation_regularized_least_squares` via `inverse.linear.proximal._TVProxies.__init__`)
   - [EQ-INV-SPARSE-008](inverse.md#eq-inv-sparse-008--operator-norm-bound-for-the-stacked-operator) Operator-norm bound for the stacked operator (code `inverse.linear.proximal.total_variation_regularized_least_squares` via `inverse.linear.proximal._gradient_bound`)
+- See also:
   - [EQ-OPT-PROX-005](numerics.optimize.md#eq-opt-prox-005--ball-projections-and-the-pointwise-2-norm-prox) Ball projections and the pointwise 2-norm prox (register Meaning)
 - Registry: [EQ-INV-SPARSE-004](../equation-registry.md#eq-inv-sparse-004--tv-by-primal-dual-on-the-stacked-operator)
 
@@ -4573,11 +4580,11 @@ Split `z = D x`; `x+ = argmin 1/2 ||W (A x - y)||^2 + rho/2 ||D x - z + u||^2` i
 - Source: [REF-GOLUB-VANLOAN-2013], [REF-CHAMBOLLE-POCK-2011].
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
-- Builds on:
-  - [EQ-OPT-PROX-008](numerics.optimize.md#eq-opt-prox-008--primal-dual-hybrid-gradient-iteration-and-step-condition) Primal-dual hybrid gradient iteration and step condition (register Meaning)
 - Used by:
   - [EQ-INV-SPARSE-004](inverse.md#eq-inv-sparse-004--tv-by-primal-dual-on-the-stacked-operator) TV by primal-dual on the stacked operator (code `inverse.linear.proximal.total_variation_regularized_least_squares` via `inverse.linear.proximal._gradient_bound`)
   - [EQ-INV-SPARSE-005](inverse.md#eq-inv-sparse-005--tv-by-admm-with-a-cgls-x-update) TV by ADMM with a CGLS x-update (code `inverse.linear.proximal.total_variation_regularized_least_squares` via `inverse.linear.proximal._gradient_bound`)
+- See also:
+  - [EQ-OPT-PROX-008](numerics.optimize.md#eq-opt-prox-008--primal-dual-hybrid-gradient-iteration-and-step-condition) Primal-dual hybrid gradient iteration and step condition (register Meaning)
 - Registry: [EQ-INV-SPARSE-008](../equation-registry.md#eq-inv-sparse-008--operator-norm-bound-for-the-stacked-operator)
 
 ## `uncertis.inverse.linear.regularization`
@@ -4611,8 +4618,9 @@ stacked residual `[r(x); lambda L (x - x_bar)]` [EQ-OPT-LM-001].
   - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (register formula)
   - [EQ-OPT-LM-001](numerics.optimize.md#eq-opt-lm-001--levenberg-marquardt-step) Levenberg-Marquardt step (register formula)
 - Used by:
-  - [EQ-INV-LIN-001](inverse.md#eq-inv-lin-001--weighted-affine-tikhonov-functional-and-its-stacked-form) Weighted affine Tikhonov functional and its stacked form (register Meaning)
   - [EQ-MEAS-SIG-024](measurement.md#eq-meas-sig-024--tikhonov-deconvolution-with-sampling-covariance-resolution-and-bias) Tikhonov deconvolution with sampling covariance, resolution and bias (register Domain, Source)
+- See also:
+  - [EQ-INV-LIN-001](inverse.md#eq-inv-lin-001--weighted-affine-tikhonov-functional-and-its-stacked-form) Weighted affine Tikhonov functional and its stacked form (register Meaning)
 - Registry: [EQ-INV-REG-001](../equation-registry.md#eq-inv-reg-001--tikhonov-functional-and-its-stacked-least-squares-form)
 
 ### EQ-INV-REG-002 — Tikhonov filter factors
@@ -5001,10 +5009,10 @@ column norms of `Q_L V`.
   - [REF-VAN-LOAN-1976](../references.md#ref-van-loan-1976): Charles F. Van Loan. "Generalizing the Singular Value Decomposition." *SIAM Journal on Numerical Analysis* 13(1), 76-83, 1976. Cited for the generalized singular value decomposition of a matrix pair. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0713009](https://doi.org/10.1137/0713009).
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Builds on:
-  - [EQ-INV-SPEC-004](inverse.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace) GSVD restricted to the complement of a common nullspace (register Domain)
+  - [EQ-INV-SPEC-004](inverse.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace) GSVD restricted to the complement of a common nullspace (register Domain; uncertain)
 - Used by:
   - [EQ-INV-SPEC-003](inverse.md#eq-inv-spec-003--general-form-tikhonov-in-gsvd-coordinates) General-form Tikhonov in GSVD coordinates (register Domain)
-  - [EQ-INV-SPEC-004](inverse.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace) GSVD restricted to the complement of a common nullspace (register formula)
+  - [EQ-INV-SPEC-004](inverse.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace) GSVD restricted to the complement of a common nullspace (register formula; uncertain)
 - Registry: [EQ-INV-SPEC-002](../equation-registry.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack)
 
 ### EQ-INV-SPEC-003 — General-form Tikhonov in GSVD coordinates
@@ -5019,7 +5027,7 @@ column norms of `Q_L V`.
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
 - Builds on:
   - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register Domain)
-- Used by:
+- See also:
   - [EQ-INV-SPEC-004](inverse.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace) GSVD restricted to the complement of a common nullspace (register Meaning)
 - Registry: [EQ-INV-SPEC-003](../equation-registry.md#eq-inv-spec-003--general-form-tikhonov-in-gsvd-coordinates)
 
@@ -5039,10 +5047,11 @@ GSVD of `(A P, L P)` by [EQ-INV-SPEC-002], `X = P X_r`; `N = V_s[:, r:]` spans
   - [REF-VAN-LOAN-1976](../references.md#ref-van-loan-1976): Charles F. Van Loan. "Generalizing the Singular Value Decomposition." *SIAM Journal on Numerical Analysis* 13(1), 76-83, 1976. Cited for the generalized singular value decomposition of a matrix pair. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0713009](https://doi.org/10.1137/0713009).
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
 - Builds on:
-  - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register formula)
-  - [EQ-INV-SPEC-003](inverse.md#eq-inv-spec-003--general-form-tikhonov-in-gsvd-coordinates) General-form Tikhonov in GSVD coordinates (register Meaning)
+  - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register formula; uncertain)
 - Used by:
-  - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register Domain)
+  - [EQ-INV-SPEC-002](inverse.md#eq-inv-spec-002--generalized-svd-of-a-pair-by-qr-of-the-stack) Generalized SVD of a pair by QR of the stack (register Domain; uncertain)
+- See also:
+  - [EQ-INV-SPEC-003](inverse.md#eq-inv-spec-003--general-form-tikhonov-in-gsvd-coordinates) General-form Tikhonov in GSVD coordinates (register Meaning)
 - Registry: [EQ-INV-SPEC-004](../equation-registry.md#eq-inv-spec-004--gsvd-restricted-to-the-complement-of-a-common-nullspace)
 
 ## `uncertis.inverse.nonlinear.approximation_error`
@@ -5143,7 +5152,7 @@ observations.
   `inverse.CalibrationProblem.log_likelihood`.
 - Source: [REF-GELMAN-ETAL-2013, Section 17.2],
   [REF-LANGE-LITTLE-TAYLOR-1989], and [REF-KENNEDY-OHAGAN-2001].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-LANGE-LITTLE-TAYLOR-1989](../references.md#ref-lange-little-taylor-1989): Kenneth L. Lange, Roderick J. A. Little, and Jeremy M. G. Taylor. "Robust Statistical Modeling Using the t Distribution." *Journal of the American Statistical Association* 84(408), 881-896, 1989.
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
 - Used by:
@@ -5163,7 +5172,7 @@ observations.
   `inverse.CalibrationProblem.log_posterior`.
 - Source: [REF-GELMAN-ETAL-2013, Section 1.3] and
   [REF-CASELLA-BERGER-2002, Section 4.3].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
 - Builds on:
   - [EQ-MOD-COPULA-001](uq.modeling.md#eq-mod-copula-001--gaussian-copula-joint-density) Gaussian-copula joint density (code `inverse.nonlinear.calibration.CalibrationProblem.log_prior` via `uq.modeling.inputs.JointInput.log_pdf`)
@@ -5209,7 +5218,7 @@ scale of observation `i`; unknown scales are re-estimated as
 - Source: [REF-SEBER-WILD-2003, Chapter 2] and [REF-MORE-1978].
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
   - [REF-MORE-1978](../references.md#ref-more-1978): Jorge J. Moré. "The Levenberg-Marquardt Algorithm: Implementation and Theory." In *Numerical Analysis*, Lecture Notes in Mathematics 630, Springer, 105-116, 1978. DOI: [10.1007/bfb0067700](https://doi.org/10.1007/bfb0067700).
-- Builds on:
+- See also:
   - [EQ-OPT-LM-002](numerics.optimize.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance) Gauss-Newton asymptotic covariance (register Meaning)
 - Registry: [EQ-CAL-WLS-001](../equation-registry.md#eq-cal-wls-001--weighted-calibration-least-squares)
 
@@ -5337,7 +5346,7 @@ derivative through `x~ = x_0 + (g - g_0)` with `g = c sum_k L_ik u_k`
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
 - Builds on:
   - [EQ-DIST-AD-001](stats.distributions.md#eq-dist-ad-001--accurate-value-with-closed-form-derivatives) Accurate value with closed-form derivatives (register formula)
-- Used by:
+- See also:
   - [EQ-SENS-ACTIVE-004](uq.sensitivity.md#eq-sens-active-004--gradient-in-standard-normal-space) Gradient in standard-normal space (register Meaning)
 - Registry: [EQ-CAL-AD-001](../equation-registry.md#eq-cal-ad-001--first-derivative-of-the-priors-standard-normal-map)
 
@@ -5457,7 +5466,7 @@ the subset of the conditions `c_i` the discrepancy depends on.
 - Code: `inverse.discrepancy_kernel`,
   `inverse.DiscrepancyCalibration.discrepancy_covariance`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-KOH-KERNEL-001](../equation-registry.md#eq-koh-kernel-001--discrepancy-covariance-kernels)
 
 ### EQ-KOH-MARG-001 — Marginal likelihood with the discrepancy integrated out
@@ -5476,7 +5485,7 @@ value is `sum_i -(1/2)(log 2pi + 2 log sigma_i + r_i^2/sigma_i^2)`.
 - Source: [REF-KENNEDY-OHAGAN-2001] and
   [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-KOH-MARG-001](../equation-registry.md#eq-koh-marg-001--marginal-likelihood-with-the-discrepancy-integrated-out)
 
 ### EQ-KOH-POST-001 — Posterior of parameters and log hyperparameters
@@ -5499,7 +5508,7 @@ value is `sum_i -(1/2)(log 2pi + 2 log sigma_i + r_i^2/sigma_i^2)`.
   [REF-GELMAN-ETAL-2013, Section 1.3].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
   - [REF-HIGDON-ETAL-2004](../references.md#ref-higdon-etal-2004): Dave Higdon, Marc Kennedy, James C. Cavendish, John A. Cafeo, and Robert D. Ryne. "Combining Field Data and Computer Simulations for Calibration and Prediction." *SIAM Journal on Scientific Computing* 26(2), 448-466, 2004. DOI: [10.1137/S1064827503426693](https://doi.org/10.1137/S1064827503426693).
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Builds on:
   - [EQ-MOD-NATAF-001](uq.modeling.md#eq-mod-nataf-001--nataf-isoprobabilistic-transformation) Nataf isoprobabilistic transformation (code `inverse.nonlinear.discrepancy.DiscrepancyCalibration.standard_log_posterior` via `uq.modeling.inputs.JointInput.from_standard_normal`)
   - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (code `inverse.nonlinear.discrepancy.DiscrepancyCalibration.fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
@@ -5523,7 +5532,7 @@ the simulator alone is the sample `eta(c*, theta_s)`; a new observation adds
 - Source: [REF-KENNEDY-OHAGAN-2001] and
   [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `inverse.nonlinear.discrepancy._mixture_quantile` via `stats.descriptive.order.quantile`)
   - [EQ-STAT-QUANT-002](stats.descriptive.md#eq-stat-quant-002--the-nine-hyndman-fan-sample-quantiles) The nine Hyndman-Fan sample quantiles (code `inverse.nonlinear.discrepancy._mixture_quantile` via `stats.descriptive.order.quantile`)
@@ -5578,7 +5587,7 @@ with `rho(h) = exp(-h)` (exponential, Matern 1/2),
   `inverse.ErrorCorrelation.correlation_matrix`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2] (Matern class with
   `nu = 1/2, 3/2, 5/2`).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-CAL-CORR-001](../equation-registry.md#eq-cal-corr-001--stationary-correlation-of-measurement-errors)
 
 ## `uncertis.inverse.nonlinear.gauss_newton`
@@ -5652,7 +5661,7 @@ Accept the first `t in {1, f, f^2, ...}` with `Phi(x + t p) <= Phi(x) + c t grad
   - [EQ-INV-GN-003](inverse.md#eq-inv-gn-003--penalized-nonlinear-least-squares-objective-and-gradient) Penalized nonlinear least-squares objective and gradient (code `inverse.nonlinear.gauss_newton.gauss_newton_krylov` via `inverse.nonlinear.gauss_newton._Problem.__init__`)
   - [EQ-INV-GN-004](inverse.md#eq-inv-gn-004--gauss-newton-step-as-a-stacked-linearized-least-squares-problem) Gauss-Newton step as a stacked linearized least-squares problem (code `inverse.nonlinear.gauss_newton.gauss_newton_krylov` via `inverse.nonlinear.gauss_newton._Problem.linear_step`)
   - [EQ-INV-GN-008](inverse.md#eq-inv-gn-008--inexact-forcing-term-inner-tolerance) Inexact (forcing-term) inner tolerance (code `inverse.nonlinear.gauss_newton.gauss_newton_krylov` via `inverse.nonlinear.gauss_newton._Problem.linear_step`)
-- Used by:
+- See also:
   - [EQ-INV-GN-007](inverse.md#eq-inv-gn-007--iteratively-regularized-gauss-newton-irgnm) Iteratively regularized Gauss-Newton (IRGNM) (register Meaning)
 - Registry: [EQ-INV-GN-005](../equation-registry.md#eq-inv-gn-005--armijo-backtracking-on-the-full-objective)
 
@@ -5668,7 +5677,7 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
   - [REF-ENGL-HANKE-NEUBAUER-1996](../references.md#ref-engl-hanke-neubauer-1996): Heinz W. Engl, Martin Hanke, and Andreas Neubauer. *Regularization of Inverse Problems*. Kluwer Academic Publishers (now Springer Netherlands), Dordrecht, 1996. Cited for iterative regularization, the discrepancy principle as a stopping rule, and Landweber's semi-convergence. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/978-94-009-1740-8](https://doi.org/10.1007/978-94-009-1740-8).
 - Builds on:
   - [EQ-INV-GN-004](inverse.md#eq-inv-gn-004--gauss-newton-step-as-a-stacked-linearized-least-squares-problem) Gauss-Newton step as a stacked linearized least-squares problem (code `inverse.nonlinear.gauss_newton.iteratively_regularized_gauss_newton` via `inverse.nonlinear.gauss_newton._Problem.linear_step`)
-- Used by:
+- See also:
   - [EQ-INV-GN-007](inverse.md#eq-inv-gn-007--iteratively-regularized-gauss-newton-irgnm) Iteratively regularized Gauss-Newton (IRGNM) (register Meaning)
 - Registry: [EQ-INV-GN-006](../equation-registry.md#eq-inv-gn-006--discrepancy-stopping-rule)
 
@@ -5683,6 +5692,7 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
   - [REF-ENGL-HANKE-NEUBAUER-1996](../references.md#ref-engl-hanke-neubauer-1996): Heinz W. Engl, Martin Hanke, and Andreas Neubauer. *Regularization of Inverse Problems*. Kluwer Academic Publishers (now Springer Netherlands), Dordrecht, 1996. Cited for iterative regularization, the discrepancy principle as a stopping rule, and Landweber's semi-convergence. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/978-94-009-1740-8](https://doi.org/10.1007/978-94-009-1740-8).
 - Builds on:
   - [EQ-INV-GN-004](inverse.md#eq-inv-gn-004--gauss-newton-step-as-a-stacked-linearized-least-squares-problem) Gauss-Newton step as a stacked linearized least-squares problem (register Meaning; code `inverse.nonlinear.gauss_newton.iteratively_regularized_gauss_newton` via `inverse.nonlinear.gauss_newton._Problem.linear_step`)
+- See also:
   - [EQ-INV-GN-005](inverse.md#eq-inv-gn-005--armijo-backtracking-on-the-full-objective) Armijo backtracking on the full objective (register Meaning)
   - [EQ-INV-GN-006](inverse.md#eq-inv-gn-006--discrepancy-stopping-rule) Discrepancy stopping rule (register Meaning)
 - Registry: [EQ-INV-GN-007](../equation-registry.md#eq-inv-gn-007--iteratively-regularized-gauss-newton-irgnm)
@@ -5751,7 +5761,7 @@ Stop when `||W (G(x_k) - y)|| <= tau delta`.
 - Meaning: posterior density (up to a constant) times predictive variance of the log-density; large where the posterior has mass and the surrogate is uncertain. A heuristic, not an optimal design; it does not account for the variance of the exponentiated surrogate.
 - Code: `inverse.nonlinear.multifidelity.active_surrogate_posterior`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-LI-MARZOUK-2014].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-LI-MARZOUK-2014](../references.md#ref-li-marzouk-2014): Jinglai Li and Youssef M. Marzouk. "Adaptive Construction of Surrogates for the Bayesian Solution of Inverse Problems." *SIAM Journal on Scientific Computing* 36(3), A1163-A1186, 2014. Cited for refining a surrogate of the forward map or log-posterior where the posterior mass is, rather than uniformly over the prior. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/130938189](https://doi.org/10.1137/130938189).
 - Registry: [EQ-INV-MFX-004](../equation-registry.md#eq-inv-mfx-004--acquisition-for-active-surrogate-refinement)
 
@@ -5774,7 +5784,7 @@ Stop at the first of: `RMSE_val <= tau_val`; no candidate left; `max a <= tau_a`
 - Meaning: a geometric heuristic for "no training data nearby"; it says nothing about the actual surrogate error.
 - Code: `inverse.nonlinear.multifidelity.extrapolation_report`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-INV-MFX-006](../equation-registry.md#eq-inv-mfx-006--extrapolation-indicator)
 
 ### EQ-INV-MFX-007 — Grid KL divergence and moment errors
@@ -5785,7 +5795,7 @@ Stop at the first of: `RMSE_val <= tau_val`; no candidate left; `max a <= tau_a`
 - Meaning: measured accuracy of a surrogate posterior against an exact one in 1-3 dimensions; quadrature error is not estimated.
 - Code: `inverse.nonlinear.multifidelity.grid_posterior_error`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-INV-MFX-007](../equation-registry.md#eq-inv-mfx-007--grid-kl-divergence-and-moment-errors)
 
 ### EQ-INV-MFX-008 — Multilevel MCMC telescoping estimator
@@ -5878,7 +5888,7 @@ predictive intervals.
 - Code: `inverse.predict`, `inverse.PredictedQuantity`.
 - Source: [REF-GELMAN-ETAL-2013, Section 6.3] and
   [REF-SMITH-UQ-2024, Chapter 8].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-SMITH-UQ-2024](../references.md#ref-smith-uq-2024): Ralph C. Smith. *Uncertainty Quantification: Theory, Implementation, and Applications*. 2nd edition. Society for Industrial and Applied Mathematics, 2024. DOI: [10.1137/1.9781611977844](https://doi.org/10.1137/1.9781611977844).
 - Builds on:
   - [EQ-CAL-CORR-002](inverse.md#eq-cal-corr-002--correlated-gaussian-calibration-log-likelihood) Correlated Gaussian calibration log-likelihood (code `inverse.nonlinear.prediction.predict` via `inverse.nonlinear.prediction._correlated_draw`)
@@ -5899,7 +5909,7 @@ predictive intervals.
 - Used by:
   - [EQ-INV-NLX-007](inverse.md#eq-inv-nlx-007--discrepancy-stop-of-the-newton-trust-region-inversion) Discrepancy stop of the Newton trust-region inversion (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
   - [EQ-INV-NTR-002](inverse.md#eq-inv-ntr-002--gauss-newton-hessian-action) Gauss-Newton Hessian action (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
-  - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning; code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`)
+  - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning; code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
   - [EQ-INV-NTR-004](inverse.md#eq-inv-ntr-004--central-difference-of-the-gradient-as-hessian-action) Central difference of the gradient as Hessian action (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
   - [EQ-INV-NTR-005](inverse.md#eq-inv-ntr-005--trust-region-reduction-of-the-inverse-problem-and-evaluation-accounting) Trust-region reduction of the inverse problem and evaluation accounting (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
 - Registry: [EQ-INV-NTR-001](../equation-registry.md#eq-inv-ntr-001--penalized-least-squares-objective-and-gradient)
@@ -5915,6 +5925,7 @@ predictive intervals.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
   - [EQ-INV-NTR-001](inverse.md#eq-inv-ntr-001--penalized-least-squares-objective-and-gradient) Penalized least-squares objective and gradient (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
+- See also:
   - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning)
 - Registry: [EQ-INV-NTR-002](../equation-registry.md#eq-inv-ntr-002--gauss-newton-hessian-action)
 
@@ -5928,11 +5939,11 @@ predictive intervals.
 - Source: [REF-NOCEDAL-WRIGHT-2006].
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
-  - [EQ-INV-NTR-001](inverse.md#eq-inv-ntr-001--penalized-least-squares-objective-and-gradient) Penalized least-squares objective and gradient (register Meaning; code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`)
+  - [EQ-INV-NTR-001](inverse.md#eq-inv-ntr-001--penalized-least-squares-objective-and-gradient) Penalized least-squares objective and gradient (register Meaning; code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
+- See also:
+  - [EQ-INV-NTR-002](inverse.md#eq-inv-ntr-002--gauss-newton-hessian-action) Gauss-Newton Hessian action (register Meaning)
   - [EQ-INV-NTR-004](inverse.md#eq-inv-ntr-004--central-difference-of-the-gradient-as-hessian-action) Central difference of the gradient as Hessian action (register Meaning)
   - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
-- Used by:
-  - [EQ-INV-NTR-002](inverse.md#eq-inv-ntr-002--gauss-newton-hessian-action) Gauss-Newton Hessian action (register Meaning)
 - Registry: [EQ-INV-NTR-003](../equation-registry.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative)
 
 ### EQ-INV-NTR-004 — Central difference of the gradient as Hessian action
@@ -5946,7 +5957,7 @@ predictive intervals.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
   - [EQ-INV-NTR-001](inverse.md#eq-inv-ntr-001--penalized-least-squares-objective-and-gradient) Penalized least-squares objective and gradient (code `inverse.nonlinear.trust_region.newton_trust_region_inversion` via `inverse.nonlinear.trust_region.newton_trust_region_inversion.<locals>.gradient`; uncertain)
-- Used by:
+- See also:
   - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning)
 - Registry: [EQ-INV-NTR-004](../equation-registry.md#eq-inv-ntr-004--central-difference-of-the-gradient-as-hessian-action)
 
@@ -6025,10 +6036,11 @@ Stop at the first accepted iterate `x` with `||W (G(x) - y)|| <= tau delta`, `ta
 - Builds on:
   - [EQ-INV-LAPX-002](inverse.md#eq-inv-lapx-002--map-point-and-prior-preconditioned-gauss-newton-hessian) MAP point and prior-preconditioned Gauss-Newton Hessian (register Domain)
 - Used by:
-  - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
   - [EQ-INV-LAPPOST-003](inverse.md#eq-inv-lappost-003--self-normalized-importance-sampling-around-the-laplace-gaussian) Self-normalized importance sampling around the Laplace Gaussian (register Domain)
   - [EQ-INV-LAPX-005](inverse.md#eq-inv-lapx-005--marginal-posterior-variances-by-exact-formula-and-probing) Marginal posterior variances by exact formula and probing (register Domain)
   - [EQ-MEAS-INST-013](workflow.md#eq-meas-inst-013--hold-out-prediction-and-standardized-prediction-errors) Hold-out prediction and standardized prediction errors (register formula)
+- See also:
+  - [EQ-INV-LAPPOST-002](inverse.md#eq-inv-lappost-002--information-gain-from-the-prior-whitened-spectrum-with-the-status-of-the-retained-values) Information gain from the prior-whitened spectrum, with the status of the retained values (register Meaning)
 - Registry: [EQ-INV-LAPX-003](../equation-registry.md#eq-inv-lapx-003--low-rank-laplace-posterior-covariance-actions-and-samples)
 
 ### EQ-INV-LAPX-004 — Laplace log-evidence
@@ -6043,7 +6055,7 @@ Stop at the first accepted iterate `x` with `||W (G(x) - y)|| <= tau delta`, `ta
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
 - Builds on:
   - [EQ-INV-LAPX-002](inverse.md#eq-inv-lapx-002--map-point-and-prior-preconditioned-gauss-newton-hessian) MAP point and prior-preconditioned Gauss-Newton Hessian (register Domain)
-- Used by:
+- See also:
   - [EQ-INV-LAPPOST-003](inverse.md#eq-inv-lappost-003--self-normalized-importance-sampling-around-the-laplace-gaussian) Self-normalized importance sampling around the Laplace Gaussian (register Meaning)
 - Registry: [EQ-INV-LAPX-004](../equation-registry.md#eq-inv-lapx-004--laplace-log-evidence)
 
@@ -6229,7 +6241,7 @@ from a store fixed before the run.
 - Code: `inverse.sampling.local_approximation.local_approximation_delayed_acceptance`.
 - Source: [REF-CHRISTEN-FOX-2005].
   - [REF-CHRISTEN-FOX-2005](../references.md#ref-christen-fox-2005): J. Andrés Christen and Colin Fox. "Markov Chain Monte Carlo Using an Approximation." *Journal of Computational and Graphical Statistics* 14(4), 795-810, 2005. Cited for two-stage delayed-acceptance Metropolis-Hastings with a cheap approximate target. Metadata checked against Crossref (2026-11-26). DOI: [10.1198/106186005X76983](https://doi.org/10.1198/106186005X76983).
-- Builds on:
+- See also:
   - [EQ-INF-DA-004](stats.inference.md#eq-inf-da-004--detailed-balance-of-the-delayed-acceptance-kernel) Detailed balance of the delayed-acceptance kernel (register Meaning)
 - Registry: [EQ-INV-LOCAL-005](../equation-registry.md#eq-inv-local-005--delayed-acceptance-with-a-frozen-local-surrogate)
 
@@ -6478,7 +6490,7 @@ with `v = (1/s0^2 + a^2/sigma^2)^-1`, `mu = v (m0/s0^2 + a y/sigma^2)`.
   `inverse.sampling.sbi.GaussianScoreProblem`.
 - Source: [REF-SONG-ETAL-2021].
   - [REF-SONG-ETAL-2021](../references.md#ref-song-etal-2021): Yang Song, Jascha Sohl-Dickstein, Diederik P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole. "Score-Based Generative Modeling through Stochastic Differential Equations." In *International Conference on Learning Representations (ICLR)*, 2021. Equation, section, appendix, and algorithm numbers follow arXiv:2011.13456v2.
-- Used by:
+- See also:
   - [EQ-INV-SBI-009](inverse.md#eq-inv-sbi-009--variance-preserving-noising-and-the-exact-noisy-posterior-score-gaussian-case) Variance-preserving noising and the exact noisy posterior score (Gaussian case) (register Meaning)
 - Registry: [EQ-INV-SBI-005](../equation-registry.md#eq-inv-sbi-005--posterior-score-at-diffusion-time-zero-gaussian-case)
 
@@ -6562,11 +6574,11 @@ for `theta | y ~ N(mu, Sigma_p)` the noisy marginal is
   `inverse.sampling.sbi.LinearGaussianDiffusionProblem`.
 - Source: [REF-SONG-ETAL-2021].
   - [REF-SONG-ETAL-2021](../references.md#ref-song-etal-2021): Yang Song, Jascha Sohl-Dickstein, Diederik P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole. "Score-Based Generative Modeling through Stochastic Differential Equations." In *International Conference on Learning Representations (ICLR)*, 2021. Equation, section, appendix, and algorithm numbers follow arXiv:2011.13456v2.
-- Builds on:
-  - [EQ-INV-SBI-005](inverse.md#eq-inv-sbi-005--posterior-score-at-diffusion-time-zero-gaussian-case) Posterior score at diffusion time zero (Gaussian case) (register Meaning)
 - Used by:
   - [EQ-INV-SBI-010](inverse.md#eq-inv-sbi-010--euler-maruyama-of-the-reverse-sde-and-euler-of-the-probability-flow-ode-exact-moment-recursion) Euler-Maruyama of the reverse SDE and Euler of the probability-flow ODE; exact moment recursion (register Domain)
   - [EQ-INV-SBI-011](inverse.md#eq-inv-sbi-011--dps-style-approximate-noisy-posterior-score-approximate) DPS-style approximate noisy posterior score (approximate) (register Domain)
+- See also:
+  - [EQ-INV-SBI-005](inverse.md#eq-inv-sbi-005--posterior-score-at-diffusion-time-zero-gaussian-case) Posterior score at diffusion time zero (Gaussian case) (register Meaning)
 - Registry: [EQ-INV-SBI-009](../equation-registry.md#eq-inv-sbi-009--variance-preserving-noising-and-the-exact-noisy-posterior-score-gaussian-case)
 
 ### EQ-INV-SBI-010 — Euler-Maruyama of the reverse SDE and Euler of the probability-flow ODE; exact moment recursion
@@ -6681,7 +6693,7 @@ likelihood constant `-m/2 log 2 pi - 1/2 log det Gamma` and prior constant
   - [REF-STUART-2010](../references.md#ref-stuart-2010): Andrew M. Stuart. "Inverse Problems: A Bayesian Perspective." *Acta Numerica* 19, 451-559, 2010. Cited for the Gaussian linear inverse problem, its posterior mean and covariance, function-space priors, and weighted inner products. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S0962492910000061](https://doi.org/10.1017/S0962492910000061).
   - [REF-COTTER-ROBERTS-STUART-WHITE-2013](../references.md#ref-cotter-roberts-stuart-white-2013): Simon L. Cotter, Gareth O. Roberts, Andrew M. Stuart, and David White. "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster." *Statistical Science* 28(3), 424-446, 2013. The preconditioned Crank-Nicolson proposal. DOI: [10.1214/13-STS421](https://doi.org/10.1214/13-STS421).
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
-- Builds on:
+- See also:
   - [EQ-INV-TGT-003](inverse.md#eq-inv-tgt-003--pcn-acceptance-uses-the-likelihood-of-the-whitened-target-only) pCN acceptance uses the likelihood of the whitened target only (register Meaning)
 - Registry: [EQ-INV-TGT-001](../equation-registry.md#eq-inv-tgt-001--prior-whitened-coordinates-and-posterior-density)
 
@@ -6716,7 +6728,7 @@ likelihood constant `-m/2 log 2 pi - 1/2 log det Gamma` and prior constant
 - Source: [REF-COTTER-ROBERTS-STUART-WHITE-2013], [REF-STUART-2010].
   - [REF-COTTER-ROBERTS-STUART-WHITE-2013](../references.md#ref-cotter-roberts-stuart-white-2013): Simon L. Cotter, Gareth O. Roberts, Andrew M. Stuart, and David White. "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster." *Statistical Science* 28(3), 424-446, 2013. The preconditioned Crank-Nicolson proposal. DOI: [10.1214/13-STS421](https://doi.org/10.1214/13-STS421).
   - [REF-STUART-2010](../references.md#ref-stuart-2010): Andrew M. Stuart. "Inverse Problems: A Bayesian Perspective." *Acta Numerica* 19, 451-559, 2010. Cited for the Gaussian linear inverse problem, its posterior mean and covariance, function-space priors, and weighted inner products. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S0962492910000061](https://doi.org/10.1017/S0962492910000061).
-- Used by:
+- See also:
   - [EQ-INV-TGT-001](inverse.md#eq-inv-tgt-001--prior-whitened-coordinates-and-posterior-density) Prior-whitened coordinates and posterior density (register Meaning)
 - Registry: [EQ-INV-TGT-003](../equation-registry.md#eq-inv-tgt-003--pcn-acceptance-uses-the-likelihood-of-the-whitened-target-only)
 
@@ -6817,7 +6829,7 @@ a fixed Gauss-Hermite tensor rule (or fixed Monte Carlo points).
 - Source: [REF-EL-MOSELHY-MARZOUK-2012], [REF-MARZOUK-ETAL-2017].
   - [REF-EL-MOSELHY-MARZOUK-2012](../references.md#ref-el-moselhy-marzouk-2012): Tarek A. El Moselhy and Youssef M. Marzouk. "Bayesian Inference with Optimal Maps." *Journal of Computational Physics* 231(23), 7815-7850, 2012. Cited for the construction of a transport map from the reference to the posterior by optimization. Metadata checked against Crossref (2026-11-26). DOI: [10.1016/j.jcp.2012.07.022](https://doi.org/10.1016/j.jcp.2012.07.022).
   - [REF-MARZOUK-ETAL-2017](../references.md#ref-marzouk-etal-2017): Youssef Marzouk, Tarek Moselhy, Matthew Parno, and Alessio Spantini. "Sampling via Measure Transport: An Introduction." In *Handbook of Uncertainty Quantification*, edited by Roger Ghanem, David Higdon, and Houman Owhadi, Springer, 2017. Title of the published chapter as the Crossref record gives it (read 2026-12-20); the preprint arXiv:1602.05023 is titled "An Introduction to Sampling via Measure Transport". Cited for triangular monotone transport maps, the KL objective of a map from samples or from an unnormalized density, and the variance diagnostic. Pages 785-825. Metadata checked against Crossref (2026-11-27). DOI: [10.1007/978-3-319-12385-1_23](https://doi.org/10.1007/978-3-319-12385-1_23).
-- Builds on:
+- See also:
   - [EQ-INV-TMAP-005](inverse.md#eq-inv-tmap-005--variance-diagnostic-and-normalizer-bound) Variance diagnostic and normalizer bound (register Meaning)
 - Registry: [EQ-INV-TMAP-004](../equation-registry.md#eq-inv-tmap-004--kl-objective-of-a-map-to-an-unnormalized-density)
 
@@ -6835,7 +6847,7 @@ and `KL ~ Var_rho[w] / 2` for small variance.
 - Code: `inverse.sampling.transport_maps.DensityTransportFit`.
 - Source: [REF-MARZOUK-ETAL-2017].
   - [REF-MARZOUK-ETAL-2017](../references.md#ref-marzouk-etal-2017): Youssef Marzouk, Tarek Moselhy, Matthew Parno, and Alessio Spantini. "Sampling via Measure Transport: An Introduction." In *Handbook of Uncertainty Quantification*, edited by Roger Ghanem, David Higdon, and Houman Owhadi, Springer, 2017. Title of the published chapter as the Crossref record gives it (read 2026-12-20); the preprint arXiv:1602.05023 is titled "An Introduction to Sampling via Measure Transport". Cited for triangular monotone transport maps, the KL objective of a map from samples or from an unnormalized density, and the variance diagnostic. Pages 785-825. Metadata checked against Crossref (2026-11-27). DOI: [10.1007/978-3-319-12385-1_23](https://doi.org/10.1007/978-3-319-12385-1_23).
-- Used by:
+- See also:
   - [EQ-INV-TMAP-004](inverse.md#eq-inv-tmap-004--kl-objective-of-a-map-to-an-unnormalized-density) KL objective of a map to an unnormalized density (register Meaning)
 - Registry: [EQ-INV-TMAP-005](../equation-registry.md#eq-inv-tmap-005--variance-diagnostic-and-normalizer-bound)
 

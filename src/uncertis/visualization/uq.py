@@ -167,7 +167,13 @@ def plot_method_comparison(
 @_equation("EQ-SENS-FIRST-001")
 @_equation("EQ-SENS-TOTAL-001")
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-SALTELLI-2010", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 2, Eq. (4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def plot_sobol_indices(
     names: Sequence[str],
     first_order: Sequence[float],
@@ -200,7 +206,7 @@ def plot_sobol_indices(
         [EQ-SENS-FIRST-001], [EQ-SENS-TOTAL-001].
 
     References:
-        [REF-SALTELLI-2010], [REF-MATPLOTLIB].
+        [REF-SALTELLI-2010, Section 2, Eq. (4)], [REF-MATPLOTLIB].
 
     """
     if not names or not len(names) == len(first_order) == len(total_effect):

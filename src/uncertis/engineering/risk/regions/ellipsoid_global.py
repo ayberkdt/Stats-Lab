@@ -1227,7 +1227,7 @@ def _inverse_lower(lower: Mat) -> Mat:
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Uses the published risk events, generalized from scalar intervals to "

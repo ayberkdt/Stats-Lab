@@ -553,7 +553,7 @@ def _recompute_scores(
 @_source(
     "REF-ALEXANDERIAN-2021",
     where="arXiv:2005.12998, Section 4.8, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

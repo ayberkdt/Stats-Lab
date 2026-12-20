@@ -591,7 +591,7 @@ class AngularVelocity:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The source gives propagation of correlated input errors; the rotation "
@@ -666,7 +666,7 @@ def rotate_at_time(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The small-angle sensitivities are propagated by the covariance law; "
@@ -714,7 +714,7 @@ def attitude_error_covariance(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Supplies the sensitivity-covariance form; the angular velocity "

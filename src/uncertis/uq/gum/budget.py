@@ -2649,7 +2649,13 @@ def _finite_batch_outputs(values: Sequence[object], count: int) -> list[float]:
     relation="background",
     note="The adaptive procedure is exposed through a local batch-oriented API.",
 )
-@_source("REF-PEP-342", where=None, relation="background")
+@_source(
+    "REF-PEP-342",
+    where='Section "Specification Summary"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (peps.python.org).",
+)
 def adaptive_monte_carlo_budget_procedure(
     distributions: Sequence[_InputLaw],
     *,
@@ -2708,7 +2714,8 @@ def adaptive_monte_carlo_budget_procedure(
         [EQ-UQ-BUDGET-010], [EQ-UQ-BUDGET-007].
 
     References:
-        [REF-JCGM-101-2008, Section 7.9.4], [REF-PEP-342].
+        [REF-JCGM-101-2008, Section 7.9.4],
+        [REF-PEP-342, Section "Specification Summary"].
 
     """
     laws = _checked_laws(distributions)

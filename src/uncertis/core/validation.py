@@ -113,7 +113,13 @@ def require_finite_real(value: object, *, name: str) -> float:
     return result
 
 
-@_source("REF-PYTHON-CMATH", where=None, relation="background")
+@_source(
+    "REF-PYTHON-CMATH",
+    where='Section "Classification functions": cmath.isfinite',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def require_finite_complex(value: object, *, name: str) -> complex:
     """Validate and return a finite complex number.
 
@@ -129,8 +135,8 @@ def require_finite_complex(value: object, *, name: str) -> complex:
         ValueError: If its real or imaginary component is NaN or infinite.
 
     References:
-        [REF-PYTHON-CMATH]. This is a numerical-domain validator and evaluates
-        no mathematical equation.
+        [REF-PYTHON-CMATH, Section "Classification functions": cmath.isfinite]. This is
+        a numerical-domain validator and evaluates no mathematical equation.
 
     """
     if isinstance(value, bool) or not isinstance(value, Complex):

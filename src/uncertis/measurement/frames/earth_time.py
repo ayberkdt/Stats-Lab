@@ -854,7 +854,7 @@ def greenwich_mean_sidereal_time(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.1.2, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Supplies conversion of input standard uncertainty through a scalar "

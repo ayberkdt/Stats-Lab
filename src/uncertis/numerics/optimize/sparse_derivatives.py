@@ -580,7 +580,13 @@ class SparseHessianProvider:
         return self.evaluate(x).matrix
 
     @_equation("EQ-AD-COMPRESS-003")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 7.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def gradient(self, x: Sequence[float]) -> tuple[float, ...]:
         """Return the gradient at ``x``, a by-product of the Hessian sweep.
 
@@ -588,7 +594,7 @@ class SparseHessianProvider:
             [EQ-AD-COMPRESS-003].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 7.3].
 
         """
         return self.evaluate(x).gradient

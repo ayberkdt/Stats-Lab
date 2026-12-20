@@ -72,7 +72,7 @@ def _check_size(size: int) -> int:
 @_source(
     "REF-LEI-ETAL-2018",
     where="Section 2.2, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
@@ -108,7 +108,7 @@ def conformal_rank(size: int, alpha: float) -> int:
 @_source(
     "REF-BARBER-ETAL-2021",
     where="arXiv:1905.02928, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -143,7 +143,7 @@ def lower_conformal_rank(size: int, alpha: float) -> int:
 @_source(
     "REF-LEI-ETAL-2018",
     where="Section 2.2, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")

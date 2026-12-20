@@ -97,7 +97,13 @@ class ThreadOwnershipError(RuntimeError):
     """
 
 
-@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Section 3.3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _canon(value: object) -> object:
     """Return a canonical form that tells apart type and sign of zero.
 
@@ -106,7 +112,7 @@ def _canon(value: object) -> object:
     canonicalized element by element.
 
     References:
-        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+        [REF-PYTHON-DATAMODEL, Section 3.3.1]. No mathematical equation is evaluated.
 
     """
     if value is None:
@@ -127,12 +133,18 @@ def _canon(value: object) -> object:
     return ("object", kind.__module__, kind.__qualname__, value)
 
 
-@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Section 3.3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _field(value: object, name: str) -> object:
     """Validate one environment field: hashable and not a float NaN.
 
     References:
-        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+        [REF-PYTHON-DATAMODEL, Section 3.3.1]. No mathematical equation is evaluated.
 
     """
     try:

@@ -948,7 +948,7 @@ class InverseStudy:
     @_source(
         "REF-BUI-THANH-ETAL-2013",
         where="arXiv:1308.1313, Section 5.1, Eq. (5.3)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1274,7 +1274,7 @@ class InverseStudy:
     @_source(
         "REF-BUI-THANH-ETAL-2013",
         where="arXiv:1308.1313, Section 5.2, Eq. (5.4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1411,7 +1411,7 @@ class InverseStudy:
     @_source(
         "REF-COTTER-ROBERTS-STUART-WHITE-2013",
         where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

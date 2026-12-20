@@ -243,7 +243,7 @@ class CalibrationCertificate:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 6.2.1, Eq. (18)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def expanded_uncertainty(self) -> float:

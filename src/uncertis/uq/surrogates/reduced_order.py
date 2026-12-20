@@ -487,7 +487,7 @@ class FeatureDictionary:
 @_source(
     "REF-BRUNTON-PROCTOR-KUTZ-2016",
     where="arXiv:1509.03580, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2222,7 +2222,7 @@ class DMDResult:
     @_source(
         "REF-SCHMID-2010",
         where="Section 2.1, Eq. (2.7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note=(
             "Locator read in the archived open-access copy "
@@ -2291,14 +2291,14 @@ class DMDResult:
 @_source(
     "REF-SCHMID-2010",
     where="Section 2.1, Eq. (2.7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (polytechnique.hal.science).",
 )
 @_source(
     "REF-TU-ETAL-2014",
     where="arXiv:1312.0041, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2423,7 +2423,7 @@ class EDMDResult:
     @_source(
         "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
         where="arXiv:1408.4408, Eq. (12)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -2500,7 +2500,7 @@ class EDMDResult:
 @_source(
     "REF-WILLIAMS-KEVREKIDIS-ROWLEY-2015",
     where="arXiv:1408.4408, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2779,7 +2779,7 @@ class SINDyResult:
     @_source(
         "REF-BRUNTON-PROCTOR-KUTZ-2016",
         where="arXiv:1509.03580, Eq. (9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -2930,7 +2930,7 @@ def _require_representable_gram(
 @_source(
     "REF-BRUNTON-PROCTOR-KUTZ-2016",
     where="arXiv:1509.03580, Eq. (7), Code (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -3063,7 +3063,7 @@ def _library_units(coefficients: list[float], shifts: list[int]) -> list[float]:
 @_source(
     "REF-BRUNTON-PROCTOR-KUTZ-2016",
     where="arXiv:1509.03580, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -3205,7 +3205,7 @@ def _prepare_sindy(
 @_source(
     "REF-BRUNTON-PROCTOR-KUTZ-2016",
     where="arXiv:1509.03580, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

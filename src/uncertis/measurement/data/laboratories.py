@@ -255,7 +255,7 @@ class TwoDofChain:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.1.2, Eq. (10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def omega_uncertainty(

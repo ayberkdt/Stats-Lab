@@ -78,7 +78,13 @@ _FRANK_THETA_LIMIT = 700.0
 
 
 @_equation("EQ-DIST-NORM-006")
-@_source("REF-PYTHON-STATISTICS", where=None, relation="background")
+@_source(
+    "REF-PYTHON-STATISTICS",
+    where='Section "NormalDist objects": NormalDist.inv_cdf',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``p`` clamped into the open unit interval.
 
@@ -86,7 +92,7 @@ def _normal_quantile(probability: float) -> float:
         [EQ-DIST-NORM-006].
 
     References:
-        [REF-PYTHON-STATISTICS].
+        [REF-PYTHON-STATISTICS, Section "NormalDist objects": NormalDist.inv_cdf].
 
     """
     return _NORMAL.inv_cdf(min(max(probability, _TINY), _ONE_MINUS))
@@ -2406,7 +2412,7 @@ def _eigen_floor_projection(matrix: Matrix, floor: float) -> tuple[Matrix, float
 @_source(
     "REF-HIGHAM-NCM-2002",
     where="Algorithm 3.3",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "

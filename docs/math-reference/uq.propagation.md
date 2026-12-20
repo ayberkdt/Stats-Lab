@@ -172,7 +172,7 @@ sample (common to every `j` with common random numbers); statistics
   - [REF-DAVID-NAGARAJA-2003](../references.md#ref-david-nagaraja-2003): H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
 - Builds on:
   - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `uq.propagation.study.order_statistic_interval` via `stats.descriptive.order.quantile`)
-- Used by:
+- See also:
   - [EQ-PROP-WILKS-001](uq.propagation.md#eq-prop-wilks-001--wilks-one-sided-order-statistic-bound-of-a-quantile) Wilks one-sided order-statistic bound of a quantile (register Meaning)
 - Registry: [EQ-PROP-QCI-001](../equation-registry.md#eq-prop-qci-001--distribution-free-order-statistic-interval-for-a-quantile)
 
@@ -208,7 +208,7 @@ sample (common to every `j` with common random numbers); statistics
 - Code: `uq.propagation.OutputDistribution.variance_interval`.
 - Source: [REF-CASELLA-BERGER-2002, Chapter 9].
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-- Builds on:
+- See also:
   - [EQ-INF-BOOT-002](stats.inference.md#eq-inf-boot-002--percentile-basic-and-normal-bootstrap-intervals) Percentile, basic, and normal bootstrap intervals (register Meaning)
 - Registry: [EQ-PROP-VARCI-001](../equation-registry.md#eq-prop-varci-001--chi-square-interval-for-a-normal-variance)
 
@@ -324,7 +324,7 @@ with this probability at least `beta`.
 - Source: [REF-WILKS-1941], [REF-DAVID-NAGARAJA-2003, Section 7.1].
   - [REF-WILKS-1941](../references.md#ref-wilks-1941): S. S. Wilks. "Determination of Sample Sizes for Setting Tolerance Limits." *The Annals of Mathematical Statistics* 12(1), 91-96, 1941. The binomial order-statistic argument behind distribution-free quantile bounds and the 59-run 95 %/95 % sample size. DOI: [10.1214/aoms/1177731788](https://doi.org/10.1214/aoms/1177731788).
   - [REF-DAVID-NAGARAJA-2003](../references.md#ref-david-nagaraja-2003): H. A. David and H. N. Nagaraja. *Order Statistics*. Third edition. Wiley Series in Probability and Statistics. John Wiley & Sons, Hoboken, NJ, 2003.
-- Builds on:
+- See also:
   - [EQ-PROP-QCI-001](uq.propagation.md#eq-prop-qci-001--distribution-free-order-statistic-interval-for-a-quantile) Distribution-free order-statistic interval for a quantile (register Meaning)
 - Registry: [EQ-PROP-WILKS-001](../equation-registry.md#eq-prop-wilks-001--wilks-one-sided-order-statistic-bound-of-a-quantile)
 
@@ -346,10 +346,10 @@ smallest `n` with `P(Binomial(n, a) >= m) >= beta`.
 - Source: [REF-WILKS-1941], [REF-NUTT-WALLIS-2004].
   - [REF-WILKS-1941](../references.md#ref-wilks-1941): S. S. Wilks. "Determination of Sample Sizes for Setting Tolerance Limits." *The Annals of Mathematical Statistics* 12(1), 91-96, 1941. The binomial order-statistic argument behind distribution-free quantile bounds and the 59-run 95 %/95 % sample size. DOI: [10.1214/aoms/1177731788](https://doi.org/10.1214/aoms/1177731788).
   - [REF-NUTT-WALLIS-2004](../references.md#ref-nutt-wallis-2004): William T. Nutt and Graham B. Wallis. "Evaluation of Nuclear Safety from the Outputs of Computer Codes in the Presence of Uncertainties." *Reliability Engineering and System Safety* 83, 57-77, 2004. Higher-order Wilks sample sizes (59, 93, 124, 153 runs at 95 %/95 %) in best-estimate-plus-uncertainty safety analysis. DOI: [10.1016/j.ress.2003.08.008](https://doi.org/10.1016/j.ress.2003.08.008).
-- Builds on:
-  - [EQ-REL-DATA-004](engineering.reliability.md#eq-rel-data-004--demonstration-testing) Demonstration testing (register Meaning)
 - Used by:
   - [EQ-PROP-WILKS-003](uq.propagation.md#eq-prop-wilks-003--two-sided-distribution-free-tolerance-interval) Two-sided distribution-free tolerance interval (code `uq.propagation.wilks.wilks_sample_size` via `uq.propagation.wilks.wilks_sample_size.<locals>.passes`)
+- See also:
+  - [EQ-REL-DATA-004](engineering.reliability.md#eq-rel-data-004--demonstration-testing) Demonstration testing (register Meaning)
 - Registry: [EQ-PROP-WILKS-002](../equation-registry.md#eq-prop-wilks-002--wilks-sample-size-for-an-order-m-quantile-bound)
 
 ### EQ-PROP-WILKS-003 — Two-sided distribution-free tolerance interval

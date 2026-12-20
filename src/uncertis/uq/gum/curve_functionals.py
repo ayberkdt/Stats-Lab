@@ -464,7 +464,7 @@ def integral_of_curve(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The bilinear covariance is the cross term obtained from the guide's "
@@ -508,7 +508,7 @@ def functional_cross_covariance(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Taking a sample coordinate as one functional gives the corresponding "
@@ -614,7 +614,7 @@ def _sensitivities(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.1.2, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Supplies first-order sensitivity propagation; the local interpolation "
@@ -624,7 +624,7 @@ def _sensitivities(
 @_source(
     "REF-JCGM-102-2011",
     where="Section 6.3.1.3, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The published covariance law applies after local differentiation of "
@@ -763,7 +763,7 @@ def peak_of_curve(
 @_source(
     "REF-JCGM-102-2011",
     where="Section 6.3.1.3, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The vector covariance law is the propagation step; the peak "
@@ -814,7 +814,7 @@ def peak_functional_covariance(
 @_source(
     "REF-JCGM-101-2008",
     where="Section 7.6, Eqs. (16) and (17), pp. 29–30",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 def _mean_sd(xs: Sequence[float]) -> tuple[float, float]:

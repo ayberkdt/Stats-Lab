@@ -136,12 +136,18 @@ class ModelSobolResult:
         )
 
     @_equation("EQ-SENS-TOTAL-001")
-    @_source("REF-SALTELLI-2010", where=None, relation="background")
+    @_source(
+        "REF-SALTELLI-2010",
+        where="Section 2, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def ranking(self) -> tuple[str, ...]:
         """Return input names in descending total-effect order.
 
         References:
-            [EQ-SENS-TOTAL-001], [REF-SALTELLI-2010].
+            [EQ-SENS-TOTAL-001], [REF-SALTELLI-2010, Section 2, Eq. (4)].
 
         """
         return tuple(self.input_names[index] for index in self.result.ranking())
@@ -718,7 +724,7 @@ def sobol_analysis_all(
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

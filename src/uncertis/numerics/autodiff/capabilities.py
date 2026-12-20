@@ -157,12 +157,19 @@ class CapabilityError(ValueError):
 
     """
 
-    @_source("REF-PYTHON-EXCEPTIONS", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-EXCEPTIONS",
+        where='Section "Base classes": Exception',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def __init__(self, capability: str, reason: str, message: str) -> None:
         """Store the capability, the reason code and the message.
 
         References:
-            [REF-PYTHON-EXCEPTIONS]. No mathematical equation is evaluated.
+            [REF-PYTHON-EXCEPTIONS, Section "Base classes": Exception]. No mathematical
+            equation is evaluated.
 
         """
         super().__init__(f"{capability}: {reason}: {message}")
@@ -296,7 +303,13 @@ class _BadShape(Exception):
     """
 
 
-@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Section 3.2.4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _real_entries(items: Iterable[object], who: str) -> tuple[float, ...]:
     """Convert the entries of a callback result to floats.
 
@@ -317,7 +330,7 @@ def _real_entries(items: Iterable[object], who: str) -> tuple[float, ...]:
         _BadShape: If an entry is not a real number.
 
     References:
-        [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+        [REF-PYTHON-DATAMODEL, Section 3.2.4.2]. No mathematical equation is evaluated.
 
     """
     out = []

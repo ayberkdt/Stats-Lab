@@ -386,7 +386,7 @@ function `Q`, drawn as `V = Q(U)` for `U ~ Uniform(0, 1)`.
 - Code: `engineering.cost.ScheduleRiskEvent`.
 - Source: [REF-GAO-16-89G], [REF-NASA-PRA-2011].
   - [REF-GAO-16-89G](../references.md#ref-gao-16-89g): U.S. Government Accountability Office. *Schedule Assessment Guide: Best Practices for Project Schedules*. GAO-16-89G, December 2015. Read in this work (the PDF text of Best Practice 8): schedule risk analysis by Monte Carlo simulation, correlation between activity durations, risk criticality as the percentage of iterations in which an activity is on the critical path, sensitivity indexes, and the cumulative distribution as the probability of finishing on or before a date.
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Registry: [EQ-COST-SRA-003](../equation-registry.md#eq-cost-sra-003--discrete-schedule-risk-event)
 
 ### EQ-COST-LOAD-001 — Cost loading and joint cost-schedule confidence

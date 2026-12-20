@@ -498,7 +498,13 @@ class TruncatedSeries(_TapeOperand):
         return Fraction(0) if self._exact else 0.0
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def partial_derivative(self, exponents: Sequence[int]) -> Coefficient:
         """Return the raw partial derivative ``d^alpha f(x0)``.
 
@@ -516,7 +522,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.3].
 
         """
         coefficient = self.taylor_coefficient(exponents)
@@ -524,7 +530,13 @@ class TruncatedSeries(_TapeOperand):
         return coefficient * factor
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def gradient(self) -> tuple[Coefficient, ...]:
         """Return the first partial derivatives at the expansion point.
 
@@ -536,7 +548,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         d = self._basis.dimension
@@ -546,7 +558,13 @@ class TruncatedSeries(_TapeOperand):
         )
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def hessian(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return the matrix of second partial derivatives.
 
@@ -562,7 +580,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.3].
 
         """
         d = self._basis.dimension
@@ -578,7 +596,13 @@ class TruncatedSeries(_TapeOperand):
         return tuple(rows)
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def derivative_tensor(self, order: int) -> dict[tuple[int, ...], Coefficient]:
         """Return the nonzero partial derivatives of one order.
 
@@ -600,7 +624,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.3].
 
         """
         if isinstance(order, bool) or not isinstance(order, int):
@@ -619,7 +643,13 @@ class TruncatedSeries(_TapeOperand):
         return tensor
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def directional_derivative(
         self, direction: Sequence[float | Fraction], order: int = 1
     ) -> Coefficient:
@@ -643,7 +673,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.1].
 
         """
         if isinstance(order, bool) or not isinstance(order, int):
@@ -757,7 +787,13 @@ class TruncatedSeries(_TapeOperand):
             raise OverflowError("the value of the series is not finite")
         return result
 
-    @_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-DATAMODEL",
+        where="Section 3.3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def same_terms(self, other: object) -> bool:
         """Return whether two series have the same basis and coefficients.
 
@@ -765,7 +801,7 @@ class TruncatedSeries(_TapeOperand):
         coefficient-by-coefficient comparison.
 
         References:
-            [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+            [REF-PYTHON-DATAMODEL, Section 3.3.1]. No equation is evaluated.
 
         """
         return (
@@ -1350,7 +1386,13 @@ class TruncatedSeries(_TapeOperand):
 
     @_equation("EQ-DA-PRODUCT-001")
     @_source("REF-BERZ-1999", where=None, relation="background")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2, Table 13.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __mul__(self, other: object) -> TruncatedSeries:
         """Return the truncated product.
 
@@ -1362,7 +1404,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-PRODUCT-001].
 
         References:
-            [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008].
+            [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008, Section 13.2, Table 13.1].
 
         """
         if isinstance(other, TruncatedSeries):
@@ -1388,7 +1430,13 @@ class TruncatedSeries(_TapeOperand):
 
     @_equation("EQ-DA-QUOTIENT-001")
     @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
-    @_source("REF-NEIDINGER-2013", where=None, relation="background")
+    @_source(
+        "REF-NEIDINGER-2013",
+        where="Section 2.1, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.aimsciences.org).",
+    )
     def __truediv__(self, other: object) -> TruncatedSeries:
         """Return the truncated quotient.
 
@@ -1402,7 +1450,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-QUOTIENT-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008], [REF-NEIDINGER-2013].
+            [REF-GRIEWANK-WALTHER-2008], [REF-NEIDINGER-2013, Section 2.1, Eq. (4)].
 
         """
         if isinstance(other, TruncatedSeries):
@@ -1469,7 +1517,13 @@ class TruncatedSeries(_TapeOperand):
 
     @_equation("EQ-DA-FUNCTION-001")
     @_source("REF-BERZ-1999", where=None, relation="background")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2, Table 13.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __pow__(self, other: object) -> TruncatedSeries:
         """Return a power of the series.
 
@@ -1489,7 +1543,7 @@ class TruncatedSeries(_TapeOperand):
             [EQ-DA-FUNCTION-001].
 
         References:
-            [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008].
+            [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008, Section 13.2, Table 13.2].
 
         """
         if isinstance(other, TruncatedSeries):
@@ -1850,7 +1904,13 @@ def _multiply(
 
 @_equation("EQ-DA-QUOTIENT-001")
 @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
-@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-NEIDINGER-2013",
+    where="Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.aimsciences.org).",
+)
 def _divide(
     basis: MonomialBasis,
     numerator: TruncatedSeries,
@@ -1872,7 +1932,7 @@ def _divide(
         [EQ-DA-QUOTIENT-001].
 
     References:
-        [REF-GRIEWANK-WALTHER-2008], [REF-NEIDINGER-2013].
+        [REF-GRIEWANK-WALTHER-2008], [REF-NEIDINGER-2013, Section 3].
 
     """
     if not denominator._positions or denominator._positions[0] != 0:
@@ -2259,7 +2319,13 @@ def _tanh(x: TruncatedSeries) -> TruncatedSeries:
 
 @_equation("EQ-DA-RADIAL-001")
 @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
-@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-NEIDINGER-2013",
+    where="Section 2.2, Theorem 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.aimsciences.org).",
+)
 def _radial(
     x: TruncatedSeries, constant: float, slope: TruncatedSeries
 ) -> TruncatedSeries:
@@ -2274,19 +2340,25 @@ def _radial(
         [EQ-DA-RADIAL-001].
 
     References:
-        [REF-NEIDINGER-2013], [REF-GRIEWANK-WALTHER-2008].
+        [REF-NEIDINGER-2013, Section 2.2, Theorem 2.1], [REF-GRIEWANK-WALTHER-2008].
 
     """
     return (slope * x._euler())._radial_integral()._with_constant(constant)
 
 
 @_equation("EQ-DA-RADIAL-001")
-@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-NEIDINGER-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.aimsciences.org).",
+)
 def _atan(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arctangent of a series; ``g' = 1 / (1 + f^2)``.
 
     References:
-        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013].
+        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013, Section 2.3].
 
     """
     return _radial(x, math.atan(x.value), 1.0 / (x * x + 1.0))
@@ -2312,7 +2384,13 @@ def _asin_slope(x: TruncatedSeries, name: str) -> TruncatedSeries:
 
 
 @_equation("EQ-DA-RADIAL-001")
-@_source("REF-NEIDINGER-2013", where=None, relation="background")
+@_source(
+    "REF-NEIDINGER-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.aimsciences.org).",
+)
 def _asin(x: TruncatedSeries) -> TruncatedSeries:
     """Return the arcsine of a series; ``g' = 1 / sqrt(1 - f^2)``.
 
@@ -2321,7 +2399,7 @@ def _asin(x: TruncatedSeries) -> TruncatedSeries:
         NonDifferentiableError: At ``+-1`` for an order above 0.
 
     References:
-        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013].
+        [EQ-DA-RADIAL-001], [REF-NEIDINGER-2013, Section 2.3].
 
     """
     constant = math.asin(x.value)
@@ -2590,12 +2668,13 @@ _UNARY_RULES: dict[str, Callable[[TruncatedSeries], TruncatedSeries]] = {
 @_source("REF-BERZ-1999", where=None, relation="background")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 13.2, Eq. (13.4)",
+    review="locator_checked",
     relation="background",
     note=(
         "The available chapter preview did not expose the initialization and "
-        "truncation convention for independent expansion variables."
+        "truncation convention for independent expansion variables. Locator read in "
+        "the archived copy saved by hand."
     ),
 )
 def series_variables(
@@ -2632,7 +2711,7 @@ def series_variables(
         [EQ-DA-SERIES-001].
 
     References:
-        [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008].
+        [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008, Section 13.2, Eq. (13.4)].
 
     """
     if isinstance(center, str | bytes) or not isinstance(center, Sequence):

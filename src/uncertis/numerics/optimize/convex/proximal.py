@@ -289,7 +289,7 @@ def _check_scalar(value: float, name: str) -> float:
 @_source(
     "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
     where="arXiv:math/0307152, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1064,7 +1064,7 @@ def _proximal_gradient_checked(
 @_source(
     "REF-DAUBECHIES-DEFRISE-DEMOL-2004",
     where="arXiv:math/0307152, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1289,7 +1289,7 @@ class PDHGResult:
 @_source(
     "REF-CHAMBOLLE-POCK-2016",
     where="Section 5, Algorithm 6",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
 )

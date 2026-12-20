@@ -428,7 +428,13 @@ class BayesianDesignProblem:
     @_equation("EQ-MOD-NATAF-001")
     @_equation("EQ-OED-LAP-001")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def standard_jacobian(
         self, u: Sequence[float], design: Sequence[Condition]
@@ -449,7 +455,8 @@ class BayesianDesignProblem:
             [EQ-OED-LAP-001], [EQ-MOD-NATAF-001], [EQ-OPT-FD-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-NOCEDAL-WRIGHT-2006, Section 8.1].
 
         """
         conditions = self._checked_design(design)
@@ -684,7 +691,7 @@ def laplace_information_gain(
 @_source(
     "REF-RAINFORTH-ETAL-2018",
     where="Eq. (4b)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (proceedings.mlr.press).",
 )

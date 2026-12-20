@@ -664,7 +664,7 @@ class SbcResult:
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the calibrated rank experiment for scalar projections. The "
@@ -756,7 +756,7 @@ def simulation_based_calibration(
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Identifies the discrete uniform histogram null. The Pearson test and "
@@ -861,7 +861,7 @@ def sbc_from_ranks(
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the prior-truth rank procedure used by this scalar test. The "

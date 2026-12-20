@@ -123,17 +123,30 @@ class _ExactSum:
 
     __slots__ = ("_partials",)
 
-    @_source("REF-PYTHON-MATH", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-MATH",
+        where='Section "Summation and product functions": math.fsum',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def __init__(self) -> None:
         """Start an empty sum.
 
         References:
-            [REF-PYTHON-MATH]. No equation is evaluated.
+            [REF-PYTHON-MATH, Section "Summation and product functions": math.fsum]. No
+            equation is evaluated.
 
         """
         self._partials: list[float] = []
 
-    @_source("REF-PYTHON-MATH", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-MATH",
+        where='Section "Summation and product functions": math.fsum',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def add(self, x: float) -> None:
         """Add ``x`` exactly.
 
@@ -141,7 +154,8 @@ class _ExactSum:
             x: Finite float.
 
         References:
-            [REF-PYTHON-MATH]. No equation is evaluated.
+            [REF-PYTHON-MATH, Section "Summation and product functions": math.fsum]. No
+            equation is evaluated.
 
         """
         partials = self._partials

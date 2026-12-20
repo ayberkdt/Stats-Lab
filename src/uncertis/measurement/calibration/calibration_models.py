@@ -2353,7 +2353,7 @@ class OriginLineFit:
 @_source(
     "REF-JCGM-GUM-5-2026",
     where="Section 9.3, Eq. (9.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
 )
@@ -2682,7 +2682,7 @@ def _below(log_density: Callable[[float], float], t: float, floor: float) -> boo
 @_source(
     "REF-JCGM-GUM-5-2026",
     where="Section 9.5.2.2, Eq. (9.10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.bipm.org).",
 )

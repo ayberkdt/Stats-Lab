@@ -304,7 +304,13 @@ def _thin(count: int, limit: int) -> list[int]:
         "deduplication are local."
     ),
 )
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def posterior_joint_input(
     prior: JointInput,
     draws: Sequence[Mapping[str, float]],
@@ -339,8 +345,8 @@ def posterior_joint_input(
         [EQ-WF-EMPIRICAL-001].
 
     References:
-        [REF-GENEST-GHOUDI-RIVEST-1995], [REF-LIU-DERKIUREGHIAN-1986],
-        [REF-HYNDMAN-FAN-1996].
+        [REF-GENEST-GHOUDI-RIVEST-1995],
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL"], [REF-HYNDMAN-FAN-1996].
 
     """
     if method not in POSTERIOR_METHODS:

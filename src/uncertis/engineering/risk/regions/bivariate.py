@@ -1121,7 +1121,7 @@ def _mass_and_complement(
 @_source(
     "REF-JCGM-106-2012",
     where="Sections 7.1.1 and 9.3.2, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Conditional tolerance-region mass generalizes the guide's scalar "
@@ -1322,7 +1322,7 @@ def _joint(
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Integrates the same joint risk events over a multidimensional "

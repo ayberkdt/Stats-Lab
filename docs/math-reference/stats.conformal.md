@@ -93,7 +93,7 @@ if it exceeds `n`), over `i = 1..n`.
   `stats.conformal.CVPlusRegressor.interval`.
 - Source: [REF-BARBER-ETAL-2021].
   - [REF-BARBER-ETAL-2021](../references.md#ref-barber-etal-2021): Rina Foygel Barber, Emmanuel J. Candès, Aaditya Ramdas, and Ryan J. Tibshirani. "Predictive Inference with the Jackknife+." *The Annals of Statistics* 49(1), 486-507, 2021. DOI: [10.1214/20-aos1965](https://doi.org/10.1214/20-aos1965).
-- Builds on:
+- See also:
   - [EQ-CONF-004](stats.conformal.md#eq-conf-004--jackknife-interval) Jackknife+ interval (register Meaning)
 - Registry: [EQ-CONF-012](../equation-registry.md#eq-conf-012--cv-interval)
 
@@ -238,10 +238,11 @@ empirical `(1 - alpha)(n + 1)/n` quantile.
 - Used by:
   - [EQ-CONF-002](stats.conformal.md#eq-conf-002--split-conformal-regression-intervals) Split conformal regression intervals (code `stats.conformal.regression.split_conformal_regression` via `stats.conformal.quantile.conformal_rank`)
   - [EQ-CONF-003](stats.conformal.md#eq-conf-003--conformalized-quantile-regression) Conformalized quantile regression (register formula; code `stats.conformal.regression.conformalized_quantile_regression` via `stats.conformal.quantile.conformal_rank`)
-  - [EQ-CONF-006](stats.conformal.md#eq-conf-006--weighted-conformal-quantile-under-covariate-shift) Weighted conformal quantile under covariate shift (register Meaning)
-  - [EQ-CONF-008](stats.conformal.md#eq-conf-008--conformal-risk-control) Conformal risk control (register Meaning)
   - [EQ-CONF-011](stats.conformal.md#eq-conf-011--mondrian-group-conditional-split-conformal) Mondrian (group-conditional) split conformal (register Meaning; code `stats.conformal.grouped.mondrian_conformal_regression` via `stats.conformal.quantile.conformal_rank`)
   - [EQ-CONF-ACI-002](stats.conformal.md#eq-conf-aci-002--adaptive-conformal-score-threshold-and-interval) Adaptive conformal score threshold and interval (register Source)
+- See also:
+  - [EQ-CONF-006](stats.conformal.md#eq-conf-006--weighted-conformal-quantile-under-covariate-shift) Weighted conformal quantile under covariate shift (register Meaning)
+  - [EQ-CONF-008](stats.conformal.md#eq-conf-008--conformal-risk-control) Conformal risk control (register Meaning)
   - [EQ-SUR-PIML-007](uq.surrogates.md#eq-sur-piml-007--split-conformal-quantile-local-copy) Split-conformal quantile (local copy) (register Meaning)
 - Registry: [EQ-CONF-001](../equation-registry.md#eq-conf-001--finite-sample-conformal-quantile)
 
@@ -326,7 +327,7 @@ exceeds `n`).
   `stats.conformal.quantile.lower_conformal_rank`.
 - Source: [REF-BARBER-ETAL-2021].
   - [REF-BARBER-ETAL-2021](../references.md#ref-barber-etal-2021): Rina Foygel Barber, Emmanuel J. Candès, Aaditya Ramdas, and Ryan J. Tibshirani. "Predictive Inference with the Jackknife+." *The Annals of Statistics* 49(1), 486-507, 2021. DOI: [10.1214/20-aos1965](https://doi.org/10.1214/20-aos1965).
-- Used by:
+- See also:
   - [EQ-CONF-012](stats.conformal.md#eq-conf-012--cv-interval) CV+ interval (register Meaning)
 - Registry: [EQ-CONF-004](../equation-registry.md#eq-conf-004--jackknife-interval)
 
@@ -352,7 +353,7 @@ and `E[L_(n+1)(lambda_hat)] <= alpha`.
   `stats.conformal.ConformalRiskControlResult`.
 - Source: [REF-ANGELOPOULOS-ETAL-2024].
   - [REF-ANGELOPOULOS-ETAL-2024](../references.md#ref-angelopoulos-etal-2024): Anastasios N. Angelopoulos, Stephen Bates, Adam Fisch, Lihua Lei, and Tal Schuster. "Conformal Risk Control." In *International Conference on Learning Representations* (ICLR 2024), 2024. Control of the expected value of a bounded loss that is monotone in a tuning parameter. arXiv: [2208.02814](https://arxiv.org/abs/2208.02814).
-- Builds on:
+- See also:
   - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (register Meaning)
 - Registry: [EQ-CONF-008](../equation-registry.md#eq-conf-008--conformal-risk-control)
 
@@ -378,7 +379,7 @@ quantile of `sum_i p_i(x) delta_(S_i) + p_(n+1)(x) delta_(+inf)`; interval
   `stats.conformal.WeightedConformalRegressor.interval`.
 - Source: [REF-TIBSHIRANI-ETAL-2019].
   - [REF-TIBSHIRANI-ETAL-2019](../references.md#ref-tibshirani-etal-2019): Ryan J. Tibshirani, Rina Foygel Barber, Emmanuel J. Candès, and Aaditya Ramdas. "Conformal Prediction Under Covariate Shift." In *Advances in Neural Information Processing Systems 32* (NeurIPS 2019), 2019. Weighted conformal prediction with likelihood-ratio weights and the weighted-exchangeability argument behind its coverage. arXiv: [1904.06019](https://arxiv.org/abs/1904.06019).
-- Builds on:
+- See also:
   - [EQ-CONF-001](stats.conformal.md#eq-conf-001--finite-sample-conformal-quantile) Finite-sample conformal quantile (register Meaning)
 - Registry: [EQ-CONF-006](../equation-registry.md#eq-conf-006--weighted-conformal-quantile-under-covariate-shift)
 

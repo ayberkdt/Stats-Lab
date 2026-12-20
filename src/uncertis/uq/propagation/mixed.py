@@ -229,7 +229,13 @@ class MixedPropagationResult:
         return len(self.epistemic_points)
 
     @_equation("EQ-STAT-005")
-    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+    @_source(
+        "REF-ROY-OBERKAMPF-2011",
+        where="Section 4.4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def cdf(self, index: int, y: float) -> float:
         """Return the empirical output CDF of one outer point.
 
@@ -244,7 +250,7 @@ class MixedPropagationResult:
             [EQ-STAT-005].
 
         References:
-            [REF-ROY-OBERKAMPF-2011].
+            [REF-ROY-OBERKAMPF-2011, Section 4.4.2].
 
         """
         outputs = self.pbox.sorted_outputs[index]
@@ -366,7 +372,13 @@ def _statistics_of(
 @_source("REF-FERSON-ET-AL-2003", where=None, relation="background")
 @_source("REF-MCKAY-BECKMAN-CONOVER-1979", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2010", where=None, relation="background")
-@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_source(
+    "REF-ROY-OBERKAMPF-2011",
+    where="Section 4.4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def nested_propagation(
     model: ProbabilisticModel,
     quantity: str,
@@ -432,7 +444,7 @@ def nested_propagation(
         [EQ-PROP-MIXED-001], [EQ-PROP-PBOX-001].
 
     References:
-        [REF-OBERKAMPF-ROY-2010], [REF-ROY-OBERKAMPF-2011],
+        [REF-OBERKAMPF-ROY-2010], [REF-ROY-OBERKAMPF-2011, Section 4.4.2],
         [REF-FERSON-ET-AL-2003], [REF-MCKAY-BECKMAN-CONOVER-1979].
 
     """

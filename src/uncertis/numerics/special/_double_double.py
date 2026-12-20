@@ -97,7 +97,7 @@ def two_sum(a: float, b: float) -> DoubleDouble:
 @_source(
     "REF-DEKKER-1971",
     where="Section 4, Eq. (4.14)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (ir.cwi.nl).",
 )

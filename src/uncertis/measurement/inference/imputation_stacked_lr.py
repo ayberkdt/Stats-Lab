@@ -183,7 +183,7 @@ def _nonnegative_difference(
 @_source(
     "REF-CHAN-MENG-2021",
     where="arXiv:1711.08822, Section 3.1, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

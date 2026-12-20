@@ -548,7 +548,13 @@ def assess_predictions(
 @_equation("EQ-VAL-UPOOL-002")
 @_source("REF-FERSON-OBERKAMPF-GINZBURG-2008", where=None, relation="background")
 @_source("REF-OBERKAMPF-ROY-2025", where="Part IV", relation="background")
-@_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+@_source(
+    "REF-ROY-OBERKAMPF-2011",
+    where="Section 4.5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def assess_validation(
     model: ProbabilisticModel,
     quantity: str,
@@ -606,7 +612,7 @@ def assess_validation(
         [EQ-UQ-001], [EQ-VAL-AREA-001], [EQ-VAL-UPOOL-002], [EQ-VAL-ASME-001].
 
     References:
-        [REF-FERSON-OBERKAMPF-GINZBURG-2008], [REF-ROY-OBERKAMPF-2011],
+        [REF-FERSON-OBERKAMPF-GINZBURG-2008], [REF-ROY-OBERKAMPF-2011, Section 4.5.1],
         [REF-OBERKAMPF-ROY-2025, Part IV].
 
     """

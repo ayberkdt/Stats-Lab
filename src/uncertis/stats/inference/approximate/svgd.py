@@ -281,7 +281,7 @@ def _direction(
 @_source(
     "REF-LIU-WANG-2016",
     where="arXiv:1608.04471, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

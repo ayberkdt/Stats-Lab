@@ -147,14 +147,14 @@ def _sorted_pairs(
 @_source(
     "REF-BARBER-ETAL-2023",
     where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-TIBSHIRANI-ETAL-2019",
     where="arXiv:1904.06019, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -205,7 +205,7 @@ def weighted_conformal_quantile(
 @_source(
     "REF-BARBER-ETAL-2023",
     where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -376,14 +376,14 @@ class WeightedConformalRegressor:
     @_source(
         "REF-BARBER-ETAL-2023",
         where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
     @_source(
         "REF-TIBSHIRANI-ETAL-2019",
         where="arXiv:1904.06019, Eq. (8)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -417,14 +417,14 @@ class WeightedConformalRegressor:
     @_source(
         "REF-BARBER-ETAL-2023",
         where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
     @_source(
         "REF-TIBSHIRANI-ETAL-2019",
         where="arXiv:1904.06019, Eq. (8)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -477,14 +477,14 @@ class WeightedConformalRegressor:
     @_source(
         "REF-BARBER-ETAL-2023",
         where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
     @_source(
         "REF-TIBSHIRANI-ETAL-2019",
         where="arXiv:1904.06019, Eq. (8)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -573,7 +573,7 @@ def _build(
 @_source(
     "REF-TIBSHIRANI-ETAL-2019",
     where="arXiv:1904.06019, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -646,7 +646,7 @@ def weighted_split_conformal_regression(
 @_source(
     "REF-BARBER-ETAL-2023",
     where="arXiv:2202.13415, Section 3.1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

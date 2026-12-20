@@ -570,7 +570,7 @@ def direct_method(
 @_source(
     "REF-DUDIK-LANGFORD-LI-2011",
     where="arXiv:1103.4601, Section 2.2, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

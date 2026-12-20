@@ -350,7 +350,7 @@ def _per_channel_positive(values: Sequence[float], count: int, name: str) -> Vec
 @_source(
     "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
     where="arXiv:1107.2699, Section 3.1, Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -758,7 +758,7 @@ def _evaluate(
 @_source(
     "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
     where="arXiv:1107.2699, Section 3.2, Eq. (13)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1062,7 +1062,7 @@ class LatentForceModel:
     @_source(
         "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
         where="arXiv:1107.2699, Section 3.2, Eq. (15)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1238,7 +1238,7 @@ def _default_start(
 @_source(
     "REF-ALVAREZ-LUENGO-LAWRENCE-2013",
     where="arXiv:1107.2699, Section 3.2, Eq. (13)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

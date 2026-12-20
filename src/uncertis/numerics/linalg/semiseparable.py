@@ -760,7 +760,7 @@ class SymmetricSemiseparable:
     @_source(
         "REF-FOREMAN-MACKEY-2017",
         where="arXiv:1703.09710, Section 5.1, Eq. (34)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

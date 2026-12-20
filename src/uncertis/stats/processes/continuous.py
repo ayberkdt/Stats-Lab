@@ -891,7 +891,13 @@ class OrnsteinUhlenbeck:
         )
 
     @_equation("EQ-PROC-OU-001")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section II, Eq. 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     def mean(self, initial: float, time: float) -> float:
         """Return ``E[X_t | X_0] = mu + (X_0 - mu) e^(-theta t)``.
 
@@ -906,7 +912,7 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-001].
 
         References:
-            [REF-GILLESPIE-1996].
+            [REF-GILLESPIE-1996, Section II, Eq. 2.2].
 
         """
         t = _non_negative(time, name="time")
@@ -914,7 +920,13 @@ class OrnsteinUhlenbeck:
         return self.level + (x0 - self.level) * math.exp(-self.reversion * t)
 
     @_equation("EQ-PROC-OU-001")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section II, Eq. 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     def variance(self, time: float) -> float:
         """Return ``Var[X_t | X_0] = sigma^2 (1 - e^(-2 theta t)) / (2 theta)``.
 
@@ -928,7 +940,7 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-001].
 
         References:
-            [REF-GILLESPIE-1996].
+            [REF-GILLESPIE-1996, Section II, Eq. 2.3].
 
         """
         t = _non_negative(time, name="time")
@@ -940,7 +952,13 @@ class OrnsteinUhlenbeck:
 
     @property
     @_equation("EQ-PROC-OU-002")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section II, Eq. 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     def stationary_variance(self) -> float:
         """Return the stationary variance ``sigma^2 / (2 theta)``.
 
@@ -948,13 +966,19 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-002].
 
         References:
-            [REF-GILLESPIE-1996].
+            [REF-GILLESPIE-1996, Section II, Eq. 2.3].
 
         """
         return self.volatility**2 / (2.0 * self.reversion)
 
     @_equation("EQ-PROC-OU-002")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section I",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
     def stationary_covariance(self, lag: float) -> float:
         """Return ``Cov(X_t, X_(t+s)) = sigma^2 e^(-theta |s|) / (2 theta)``.
@@ -969,7 +993,7 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-002].
 
         References:
-            [REF-GILLESPIE-1996], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
+            [REF-GILLESPIE-1996, Section I], [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
 
         """
         s = abs(require_finite_real(lag, name="lag"))
@@ -977,7 +1001,13 @@ class OrnsteinUhlenbeck:
 
     @_equation("EQ-PROC-OU-001")
     @_equation("EQ-PROC-OU-002")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section III, Eq. 3.5a",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     def path(
         self,
         horizon: float,
@@ -1001,7 +1031,7 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-001], [EQ-PROC-OU-002].
 
         References:
-            [REF-GILLESPIE-1996].
+            [REF-GILLESPIE-1996, Section III, Eq. 3.5a].
 
         """
         times = uniform_grid(horizon, steps)
@@ -1020,7 +1050,13 @@ class OrnsteinUhlenbeck:
         return SamplePath(times, tuple(values))
 
     @_equation("EQ-PROC-OU-001")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section II, Eq. 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     def sample_terminal(
         self,
         initial: float,
@@ -1044,7 +1080,7 @@ class OrnsteinUhlenbeck:
             [EQ-PROC-OU-001].
 
         References:
-            [REF-GILLESPIE-1996].
+            [REF-GILLESPIE-1996, Section II, Eq. 2.2].
 
         """
         t = _positive(time, name="time")

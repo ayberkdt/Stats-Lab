@@ -166,7 +166,7 @@ def _janon_ratio(first: Sequence[float], second: Sequence[float]) -> float:
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -242,7 +242,7 @@ def closed_index(
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -321,7 +321,7 @@ def total_index(
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

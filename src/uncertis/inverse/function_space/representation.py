@@ -783,7 +783,7 @@ class SpectralGaussianPrior:
     @_source(
         "REF-STUART-2010",
         where="Section 6, Eq. (6.9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note=(
             "Locator read in the archived open-access copy "

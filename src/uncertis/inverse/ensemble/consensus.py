@@ -133,7 +133,7 @@ class ConsensusSamplingResult:
     @_source(
         "REF-CARRILLO-ETAL-2022",
         where="arXiv:2106.02519, Section 2, Eq. (2.2b)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -267,7 +267,7 @@ class ConsensusSamplingResult:
 @_source(
     "REF-CARRILLO-ETAL-2022",
     where="arXiv:2106.02519, Section 2.5, Eq. (2.26)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -541,7 +541,7 @@ def _tempered_weights(
 @_source(
     "REF-CARRILLO-ETAL-2022",
     where="arXiv:2106.02519, Section 2.5, Eq. (2.26)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

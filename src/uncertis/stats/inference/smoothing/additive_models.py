@@ -540,7 +540,7 @@ def _smoothing_list(
 @_source(
     "REF-WOOD-2011",
     where="Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
 )

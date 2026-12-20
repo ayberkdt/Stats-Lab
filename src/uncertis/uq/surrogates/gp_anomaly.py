@@ -1532,7 +1532,7 @@ def student_t_threshold(alpha: float, nu: float) -> float:
 @_source(
     "REF-LEI-ETAL-2018",
     where="Section 2.2, Algorithm 2 (order-statistic step)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")

@@ -279,7 +279,13 @@ def _extra_points(
 @_equation("EQ-SUR-GP-003")
 @_equation("EQ-SUR-GP-004")
 @_source("REF-BICHON-ETAL-2008", where=None, relation="background")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 @_source("REF-MORRIS-MITCHELL-1995", where=None, relation="background")
 @_source(
@@ -305,7 +311,7 @@ def _extra_points(
 @_source(
     "REF-SCHOBI-SUDRET-MARELLI-2017",
     where="Eq. (18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -453,7 +459,7 @@ def ak_mcs(
         [EQ-SUR-GP-004], [EQ-SAMP-MAXIMIN-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.2], [REF-BICHON-ETAL-2008],
         [REF-LV-LU-WANG-2015], [REF-SCHOBI-SUDRET-MARELLI-2017, Eq. (18)],
         [REF-MORRIS-MITCHELL-1995], [REF-RASMUSSEN-WILLIAMS-2006],
         [REF-OWEN-2013, Chapters 2 and 10].

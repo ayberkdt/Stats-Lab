@@ -123,7 +123,13 @@ class ScalarSDE:
 
     @classmethod
     @_equation("EQ-PROC-OU-001")
-    @_source("REF-GILLESPIE-1996", where=None, relation="background")
+    @_source(
+        "REF-GILLESPIE-1996",
+        where="Section I, Eq. 1.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (zenodo.org).",
+    )
     @_source("REF-KLOEDEN-PLATEN-1992", where="Chapter 10", relation="background")
     def ornstein_uhlenbeck(
         cls, reversion: float, level: float, volatility: float
@@ -143,7 +149,8 @@ class ScalarSDE:
             [EQ-PROC-OU-001].
 
         References:
-            [REF-GILLESPIE-1996], [REF-KLOEDEN-PLATEN-1992, Chapter 10].
+            [REF-GILLESPIE-1996, Section I, Eq. 1.2],
+            [REF-KLOEDEN-PLATEN-1992, Chapter 10].
 
         """
         theta = require_finite_real(reversion, name="reversion")

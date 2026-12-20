@@ -647,7 +647,7 @@ def _kpss_eigenvalues(regression: str) -> tuple[Vector, float, float, float]:
 @_source(
     "REF-IMHOF-1961",
     where="Section 3, Eq. (3-2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "

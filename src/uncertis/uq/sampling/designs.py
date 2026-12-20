@@ -465,7 +465,7 @@ def halton(
 @_source(
     "REF-JOE-KUO-2008",
     where="Section 2, Eq. (2.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "
@@ -546,7 +546,7 @@ def _owen_scramble(
 @_source(
     "REF-JOE-KUO-2008",
     where="Section 2, Eq. (2.4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "

@@ -389,7 +389,13 @@ def spread(
     review="locator_checked",
     relation="background",
 )
-@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source(
+    "REF-W3C-WAI-ARIA-12-2023",
+    where="Section 5.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 @_source(
     "REF-W3C-WCAG21-2018",
     where="Success Criterion 1.1.1",
@@ -416,8 +422,8 @@ def svg_chart(
         ``<svg role="img">`` markup labelled by its ``title`` and ``desc``.
 
     References:
-        [REF-W3C-SVG2-2018], [REF-W3C-WCAG21-2018], [REF-W3C-WAI-ARIA-12-2023].
-        No equation is evaluated.
+        [REF-W3C-SVG2-2018], [REF-W3C-WCAG21-2018],
+        [REF-W3C-WAI-ARIA-12-2023, Section 5.4]. No equation is evaluated.
 
     """
     return tag(
@@ -467,8 +473,20 @@ def _palette_tokens(palette: ChartPalette, surface: str) -> str:
     return "; ".join(tokens) + ";"
 
 
-@_source("REF-W3C-MEDIAQUERIES-5", where=None, relation="background")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-MEDIAQUERIES-5",
+    where="Section 12.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 2.5.5, Target Size",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 def stylesheet() -> str:
     """Return the page stylesheet with light and dark palette tokens.
 
@@ -477,7 +495,8 @@ def stylesheet() -> str:
     control is at least 44 px high and shows a 3 px focus ring.
 
     References:
-        [REF-W3C-MEDIAQUERIES-5], [REF-W3C-WCAG21-2018]. No equation is evaluated.
+        [REF-W3C-MEDIAQUERIES-5], [REF-W3C-WCAG21-2018, Section 2.5.5, Target Size]. No
+        equation is evaluated.
 
     """
     light = _palette_tokens(PORCELAIN, "#FFFFFF")

@@ -711,7 +711,7 @@ class HierarchicalNormalSamples:
 @_source(
     "REF-BETANCOURT-GIROLAMI-2013",
     where="arXiv:1312.0906, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -814,7 +814,7 @@ def non_centered_log_density(
 @_source(
     "REF-BETANCOURT-GIROLAMI-2013",
     where="arXiv:1312.0906, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

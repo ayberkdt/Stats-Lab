@@ -362,7 +362,7 @@ def ensemble_kalman_update(
 @_source(
     "REF-IGLESIAS-LAW-STUART-2013",
     where="arXiv:1209.2736, Eq. (34)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

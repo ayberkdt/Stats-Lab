@@ -39,7 +39,7 @@ _CENTRAL_STEP = _EPS ** (1.0 / 3.0)
 @_source(
     "REF-MORE-1978",
     where="Section 2, Algorithm (2.5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.osti.gov).",
 )
@@ -560,7 +560,7 @@ def _forward_transposed(
 @_source(
     "REF-MORE-1978",
     where="Section 2, Eq. (2.4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.osti.gov).",
 )

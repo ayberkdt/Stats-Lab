@@ -864,7 +864,7 @@ def distribution_wasserstein_distance(
 @_source(
     "REF-PANARETOS-ZEMEL-2019",
     where="arXiv:1806.05500, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

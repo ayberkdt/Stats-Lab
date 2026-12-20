@@ -56,10 +56,10 @@ a strong neighbour is a singleton aggregate.
   read, so the details (threshold form, tie rules, handling of leftovers) are
   this module's own choices and are not claimed to reproduce the paper.
   Checked on a hand-derived 1D case. Experimental.
-- Builds on:
-  - [EQ-LINALG-AMG-002](numerics.linalg.md#eq-linalg-amg-002--smoothed-prolongator-and-galerkin-coarse-operator) Smoothed prolongator and Galerkin coarse operator (register Meaning)
 - Used by:
   - [EQ-LINALG-AMG-003](numerics.linalg.md#eq-linalg-amg-003--symmetric-v-cycle-as-an-spd-preconditioner) Symmetric V-cycle as an SPD preconditioner (code `numerics.linalg.amg.smoothed_aggregation_amg` via `numerics.linalg.amg._strong_rows`)
+- See also:
+  - [EQ-LINALG-AMG-002](numerics.linalg.md#eq-linalg-amg-002--smoothed-prolongator-and-galerkin-coarse-operator) Smoothed prolongator and Galerkin coarse operator (register Meaning)
 - Registry: [EQ-LINALG-AMG-001](../equation-registry.md#eq-linalg-amg-001--strength-of-connection-and-greedy-aggregation)
 
 ### EQ-LINALG-AMG-002 — Smoothed prolongator and Galerkin coarse operator
@@ -93,11 +93,11 @@ dropped (`tol = 1e-14` by default).
   arithmetic on a 1D hand case (`P = [[2/3, 0], [2/3, 1/3], [1/3, 2/3], [0, 1],
   [0, 1], [0, 2/3]]`, `A_c = [[2/3, -2/9], [-2/9, 8/9]]`) and on the 2D
   five-point matrix. Experimental.
-- Builds on:
-  - [EQ-LINALG-AMG-003](numerics.linalg.md#eq-linalg-amg-003--symmetric-v-cycle-as-an-spd-preconditioner) Symmetric V-cycle as an SPD preconditioner (register Meaning)
 - Used by:
-  - [EQ-LINALG-AMG-001](numerics.linalg.md#eq-linalg-amg-001--strength-of-connection-and-greedy-aggregation) Strength of connection and greedy aggregation (register Meaning)
   - [EQ-LINALG-AMG-003](numerics.linalg.md#eq-linalg-amg-003--symmetric-v-cycle-as-an-spd-preconditioner) Symmetric V-cycle as an SPD preconditioner (code `numerics.linalg.amg.smoothed_aggregation_amg` via `numerics.linalg.amg._galerkin`)
+- See also:
+  - [EQ-LINALG-AMG-001](numerics.linalg.md#eq-linalg-amg-001--strength-of-connection-and-greedy-aggregation) Strength of connection and greedy aggregation (register Meaning)
+  - [EQ-LINALG-AMG-003](numerics.linalg.md#eq-linalg-amg-003--symmetric-v-cycle-as-an-spd-preconditioner) Symmetric V-cycle as an SPD preconditioner (register Meaning)
 - Registry: [EQ-LINALG-AMG-002](../equation-registry.md#eq-linalg-amg-002--smoothed-prolongator-and-galerkin-coarse-operator)
 
 ### EQ-LINALG-AMG-003 — Symmetric V-cycle as an SPD preconditioner
@@ -160,7 +160,7 @@ reached. The preconditioner is `M^-1 = B_0`.
 - Builds on:
   - [EQ-LINALG-AMG-001](numerics.linalg.md#eq-linalg-amg-001--strength-of-connection-and-greedy-aggregation) Strength of connection and greedy aggregation (code `numerics.linalg.amg.smoothed_aggregation_amg` via `numerics.linalg.amg._strong_rows`)
   - [EQ-LINALG-AMG-002](numerics.linalg.md#eq-linalg-amg-002--smoothed-prolongator-and-galerkin-coarse-operator) Smoothed prolongator and Galerkin coarse operator (code `numerics.linalg.amg.smoothed_aggregation_amg` via `numerics.linalg.amg._galerkin`)
-- Used by:
+- See also:
   - [EQ-LINALG-AMG-002](numerics.linalg.md#eq-linalg-amg-002--smoothed-prolongator-and-galerkin-coarse-operator) Smoothed prolongator and Galerkin coarse operator (register Meaning)
 - Registry: [EQ-LINALG-AMG-003](../equation-registry.md#eq-linalg-amg-003--symmetric-v-cycle-as-an-spd-preconditioner)
 
@@ -233,7 +233,7 @@ With unit roundoff `u = 2^-53` and `gamma_k = k u / (1 - k u)`:
 - Source: [REF-JCGM-100-2008] for the covariance of shared error sources; the algebra is a direct expansion of the definition.
   - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
 - Also names: [`uq`](uq.md)
-- Builds on:
+- See also:
   - [EQ-MEAS-SRC-001](uq.md#eq-meas-src-001--observation-covariance-from-scoped-sources) Observation covariance from scoped sources (register Meaning)
 - Registry: [EQ-MEAS-OBS-001](../equation-registry.md#eq-meas-obs-001--low-rank-plus-diagonal-covariance-product-and-diagonal)
 
@@ -286,7 +286,7 @@ With unit roundoff `u = 2^-53` and `gamma_k = k u / (1 - k u)`:
 - Also names: [`uq`](uq.md)
 - Builds on:
   - [EQ-MEAS-SRC-001](uq.md#eq-meas-src-001--observation-covariance-from-scoped-sources) Observation covariance from scoped sources (register Source)
-- Used by:
+- See also:
   - [EQ-MEAS-OBS-005](core.md#eq-meas-obs-005--canonical-record-serialization-and-digest) Canonical record serialization and digest (register Meaning)
 - Registry: [EQ-MEAS-OBS-004](../equation-registry.md#eq-meas-obs-004--covariance-of-a-subset-of-observations)
 
@@ -431,7 +431,6 @@ positive diagonal.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Used by:
   - [EQ-INV-TEKI-002](inverse.md#eq-inv-teki-002--observation-space-and-ensemble-space-woodbury-solves) Observation-space and ensemble-space (Woodbury) solves (code `inverse.ensemble.regularized_eki._make_solver.<locals>.ensemble_space` via `numerics.linalg.dense.cholesky_solve`)
-  - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (register Meaning)
   - [EQ-LINALG-011](numerics.linalg.md#eq-linalg-011--inverse-from-a-cholesky-factor) Inverse from a Cholesky factor (register formula; code `numerics.linalg.dense._inverse_from_cholesky` via `numerics.linalg.dense._inverse_from_cholesky_reference`; code `numerics.linalg.dense._inverse_from_cholesky_reference` via `numerics.linalg.dense.cholesky_solve`)
   - [EQ-MEAS-DES-115](measurement.design.md#eq-meas-des-115--gain-about-a-linear-target-and-the-linearised-gain-about-a-nonlinear-target) Gain about a linear target and the linearised gain about a nonlinear target (code `measurement.design.metrology.goal_gain._posterior_covariance` via `numerics.linalg.dense.inverse_spd`)
   - [EQ-MEAS-FUS-045](measurement.md#eq-meas-fus-045--per-reading-student-t-weights-inside-a-correlated-block) Per-reading Student-t weights inside a correlated block (code `measurement.estimation.fusion_correlated._weighted_fit` via `numerics.linalg.dense.solve_spd`)
@@ -439,6 +438,8 @@ positive diagonal.
   - [EQ-MOD-COP-ROSEN-001](uq.modeling.md#eq-mod-cop-rosen-001--rosenblatt-transformation) Rosenblatt transformation (code `uq.modeling.inputs.JointInput.to_standard_normal` via `numerics.linalg.dense.solve_lower`)
   - [EQ-MOD-NATAF-001](uq.modeling.md#eq-mod-nataf-001--nataf-isoprobabilistic-transformation) Nataf isoprobabilistic transformation (code `uq.modeling.inputs.JointInput.to_standard_normal` via `numerics.linalg.dense.solve_lower`)
   - [EQ-SUR-PCE-001](uq.surrogates.md#eq-sur-pce-001--polynomial-chaos-expansion) Polynomial chaos expansion (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
+- See also:
+  - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (register Meaning)
 - Registry: [EQ-LINALG-002](../equation-registry.md#eq-linalg-002--forward-substitution)
 
 ### EQ-LINALG-003 — Back substitution
@@ -450,8 +451,6 @@ positive diagonal.
 - Code: `numerics.linalg.solve_upper`, `numerics.linalg.cholesky_solve`, `numerics.linalg.solve_spd`.
 - Source: [REF-GOLUB-VANLOAN-2013, Section 3.1].
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-- Builds on:
-  - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (register Meaning)
 - Used by:
   - [EQ-INV-TEKI-002](inverse.md#eq-inv-teki-002--observation-space-and-ensemble-space-woodbury-solves) Observation-space and ensemble-space (Woodbury) solves (code `inverse.ensemble.regularized_eki._make_solver.<locals>.ensemble_space` via `numerics.linalg.dense.cholesky_solve`)
   - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (code `numerics.linalg.dense._lu_solve_with_floor` via `numerics.linalg.dense.solve_upper`)
@@ -462,6 +461,8 @@ positive diagonal.
   - [EQ-MEAS-OBS-002](numerics.linalg.md#eq-meas-obs-002--woodbury-solve-for-a-low-rank-plus-diagonal-covariance) Woodbury solve for a low-rank-plus-diagonal covariance (code `numerics.linalg.covariance_like.LowRankPlusDiagonalCovariance.solve` via `numerics.linalg.dense.solve_spd`)
   - [EQ-MLAB-RICH-001](methodlab.md#eq-mlab-rich-001--extrapolation-weights-for-a-known-bias-expansion) Extrapolation weights for a known bias expansion (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
+- See also:
+  - [EQ-LINALG-002](numerics.linalg.md#eq-linalg-002--forward-substitution) Forward substitution (register Meaning)
 - Registry: [EQ-LINALG-003](../equation-registry.md#eq-linalg-003--back-substitution)
 
 ### EQ-LINALG-004 — Gaussian elimination with partial pivoting
@@ -482,9 +483,10 @@ remaining pivot magnitude before subtracting multiples of it.
 - Builds on:
   - [EQ-LINALG-003](numerics.linalg.md#eq-linalg-003--back-substitution) Back substitution (code `numerics.linalg.dense._lu_solve_with_floor` via `numerics.linalg.dense.solve_upper`)
 - Used by:
-  - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Meaning)
   - [EQ-MLAB-RICH-001](methodlab.md#eq-mlab-rich-001--extrapolation-weights-for-a-known-bias-expansion) Extrapolation weights for a known bias expansion (code `methodlab.combinators.extrapolation_weights` via `numerics.linalg.dense.lu_solve`)
   - [EQ-RISK-MDP-001](engineering.risk.md#eq-risk-mdp-001--policy-evaluation) Policy evaluation (code `engineering.risk.sequential.markov_decision.policy_evaluation` via `numerics.linalg.dense.lu_solve_probability_scale`)
+- See also:
+  - [EQ-IMPL-CERT-001](numerics.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative) Residuals that certify an implicit derivative (register Meaning)
 - Registry: [EQ-LINALG-004](../equation-registry.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting)
 
 ### EQ-LINALG-FACT-001 — Normwise backward error of a computed solution
@@ -908,7 +910,7 @@ With `T` square and invertible (`M^-1 = T'T` for a symmetric positive definite p
 - Code: `numerics.linalg.conjugate_gradient`.
 - Source: [REF-HESTENES-STIEFEL-1952].
   - [REF-HESTENES-STIEFEL-1952](../references.md#ref-hestenes-stiefel-1952): Magnus R. Hestenes and Eduard Stiefel. "Methods of Conjugate Gradients for Solving Linear Systems." *Journal of Research of the National Bureau of Standards* 49(6), 409-436, 1952. Cited for the conjugate gradient method and its least-squares variant CGLS. Metadata checked against Crossref (2026-11-26; Crossref lists the first page only). DOI: [10.6028/jres.049.044](https://doi.org/10.6028/jres.049.044).
-- Used by:
+- See also:
   - [EQ-LINALG-KRY-011](numerics.linalg.md#eq-linalg-kry-011--preconditioned-conjugate-gradients) Preconditioned conjugate gradients (register Meaning)
   - [EQ-LINALG-KRY-012](numerics.linalg.md#eq-linalg-kry-012--minres-for-a-symmetric-indefinite-system) MINRES for a symmetric indefinite system (register Meaning)
 - Registry: [EQ-LINALG-KRY-004](../equation-registry.md#eq-linalg-kry-004--conjugate-gradients-for-an-spd-system)
@@ -949,12 +951,13 @@ For `min ||b - A x||^2 + d^2 ||x||^2`: `r = b - A x`, `s = A'r - d^2 x`,
   - [REF-GOLUB-KAHAN-1965](../references.md#ref-golub-kahan-1965): Gene H. Golub and William Kahan. "Calculating the Singular Values and Pseudo-Inverse of a Matrix." *Journal of the Society for Industrial and Applied Mathematics, Series B: Numerical Analysis* 2(2), 205-224, 1965. Cited for the bidiagonalization `A V_k = U_(k+1) B_k`. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0702016](https://doi.org/10.1137/0702016).
   - [REF-PAIGE-SAUNDERS-1982](../references.md#ref-paige-saunders-1982): Christopher C. Paige and Michael A. Saunders. "LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares." *ACM Transactions on Mathematical Software* 8(1), 43-71, 1982. Cited for the Golub-Kahan bidiagonalization recurrence, the plane-rotation update of LSQR and its residual and normal-residual estimates. Metadata checked against Crossref (2026-11-26). DOI: [10.1145/355984.355989](https://doi.org/10.1145/355984.355989).
 - Builds on:
-  - [EQ-LINALG-KRY-007](numerics.linalg.md#eq-linalg-kry-007--lsqr-rotations-and-stopping-tests) LSQR rotations and stopping tests (code `numerics.linalg.krylov.lsqr` via `numerics.linalg.krylov._sym_ortho`)
+  - [EQ-LINALG-KRY-007](numerics.linalg.md#eq-linalg-kry-007--lsqr-rotations-and-stopping-tests) LSQR rotations and stopping tests (code `numerics.linalg.krylov.lsqr` via `numerics.linalg.krylov._sym_ortho`; uncertain)
 - Used by:
   - [EQ-INV-GN-004](inverse.md#eq-inv-gn-004--gauss-newton-step-as-a-stacked-linearized-least-squares-problem) Gauss-Newton step as a stacked linearized least-squares problem (code `inverse.nonlinear.gauss_newton._Problem.linear_step` via `numerics.linalg.krylov.lsqr`)
   - [EQ-INV-GN-008](inverse.md#eq-inv-gn-008--inexact-forcing-term-inner-tolerance) Inexact (forcing-term) inner tolerance (code `inverse.nonlinear.gauss_newton._Problem.linear_step` via `numerics.linalg.krylov.lsqr`)
   - [EQ-LINALG-KRY-007](numerics.linalg.md#eq-linalg-kry-007--lsqr-rotations-and-stopping-tests) LSQR rotations and stopping tests (register Domain)
   - [EQ-LINALG-KRY-008](numerics.linalg.md#eq-linalg-kry-008--lsmr) LSMR (register Domain, formula)
+- See also:
   - [EQ-OPT-OLM-001](numerics.optimize.md#eq-opt-olm-001--damped-linearized-least-squares-step-on-j-d-1) Damped linearized least-squares step on `J D^-1` (register Meaning)
 - Registry: [EQ-LINALG-KRY-006](../equation-registry.md#eq-linalg-kry-006--golub-kahan-bidiagonalization)
 
@@ -978,7 +981,7 @@ condition estimate exceeds `conlim`.
 - Used by:
   - [EQ-INV-GN-004](inverse.md#eq-inv-gn-004--gauss-newton-step-as-a-stacked-linearized-least-squares-problem) Gauss-Newton step as a stacked linearized least-squares problem (code `inverse.nonlinear.gauss_newton._Problem.linear_step` via `numerics.linalg.krylov.lsqr`)
   - [EQ-INV-GN-008](inverse.md#eq-inv-gn-008--inexact-forcing-term-inner-tolerance) Inexact (forcing-term) inner tolerance (code `inverse.nonlinear.gauss_newton._Problem.linear_step` via `numerics.linalg.krylov.lsqr`)
-  - [EQ-LINALG-KRY-006](numerics.linalg.md#eq-linalg-kry-006--golub-kahan-bidiagonalization) Golub-Kahan bidiagonalization (code `numerics.linalg.krylov.lsqr` via `numerics.linalg.krylov._sym_ortho`)
+  - [EQ-LINALG-KRY-006](numerics.linalg.md#eq-linalg-kry-006--golub-kahan-bidiagonalization) Golub-Kahan bidiagonalization (code `numerics.linalg.krylov.lsqr` via `numerics.linalg.krylov._sym_ortho`; uncertain)
 - Registry: [EQ-LINALG-KRY-007](../equation-registry.md#eq-linalg-kry-007--lsqr-rotations-and-stopping-tests)
 
 ### EQ-LINALG-KRY-008 — LSMR
@@ -1047,10 +1050,10 @@ block-Jacobi choice is `P = blockdiag(B_1, ..., B_k)^-1` for diagonal blocks
   unpreconditioned recursion is [REF-HESTENES-STIEFEL-1952]. No paper is cited
   for the preconditioned form. Experimental.
   - [REF-HESTENES-STIEFEL-1952](../references.md#ref-hestenes-stiefel-1952): Magnus R. Hestenes and Eduard Stiefel. "Methods of Conjugate Gradients for Solving Linear Systems." *Journal of Research of the National Bureau of Standards* 49(6), 409-436, 1952. Cited for the conjugate gradient method and its least-squares variant CGLS. Metadata checked against Crossref (2026-11-26; Crossref lists the first page only). DOI: [10.6028/jres.049.044](https://doi.org/10.6028/jres.049.044).
-- Builds on:
-  - [EQ-LINALG-KRY-004](numerics.linalg.md#eq-linalg-kry-004--conjugate-gradients-for-an-spd-system) Conjugate gradients for an SPD system (register Meaning)
 - Used by:
   - [EQ-LINALG-COVPRE-001](numerics.linalg.md#eq-linalg-covpre-001--prior-preconditioning-of-a-gauss-newton-hessian-left-and-symmetric-split) Prior preconditioning of a Gauss-Newton Hessian, left and symmetric split (code `numerics.linalg.covariance_preconditioner.solve_prior_preconditioned` via `numerics.linalg.krylov.conjugate_gradient`)
+- See also:
+  - [EQ-LINALG-KRY-004](numerics.linalg.md#eq-linalg-kry-004--conjugate-gradients-for-an-spd-system) Conjugate gradients for an SPD system (register Meaning)
 - Registry: [EQ-LINALG-KRY-011](../equation-registry.md#eq-linalg-kry-011--preconditioned-conjugate-gradients)
 
 ### EQ-LINALG-PMR-002 — Normwise backward error of a computed solution
@@ -1102,10 +1105,10 @@ For `dx = F x dt + dw` with `E[dw dw'] = Q_c dt` and a step `h`: `x(t + h) = A x
 - Code: `numerics.linalg.discretize_linear_sde`.
 - Source: the block form is due to [REF-VAN-LOAN-1978], not read; it is verified here (ADR-0562) by differentiating the block exponential with respect to `h`. Checked in rational arithmetic on a nilpotent drift and against multiprecision quadrature.
   - [REF-VAN-LOAN-1978](../references.md#ref-van-loan-1978): C. Van Loan. "Computing Integrals Involving the Matrix Exponential." *IEEE Transactions on Automatic Control* 23(3), 395-404, 1978. DOI: [10.1109/TAC.1978.1101743](https://doi.org/10.1109/TAC.1978.1101743). Cited for attribution of the block-matrix exponential that gives the transition matrix and the accumulated noise covariance of a linear stochastic differential equation together. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-LINALG-LTI-002] is verified in the equation registry and checked in rational arithmetic.
-- Builds on:
-  - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register Meaning)
 - Used by:
   - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register formula)
+- See also:
+  - [EQ-LINALG-LTI-003](numerics.linalg.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance) Continuous Lyapunov equation and stationary covariance (register Meaning)
 - Registry: [EQ-LINALG-LTI-002](../equation-registry.md#eq-linalg-lti-002--discretization-of-a-linear-stochastic-differential-equation)
 
 ### EQ-LINALG-LTI-003 — Continuous Lyapunov equation and stationary covariance
@@ -1116,13 +1119,14 @@ For `dx = F x dt + dw` with `E[dw dw'] = Q_c dt` and a step `h`: `x(t + h) = A x
 - Meaning: meant for the state dimension of a model, not for the number of observations: the dense system has `O(n^2)` unknowns and costs `O(n^6)` operations.
 - Code: `numerics.linalg.solve_continuous_lyapunov`, `numerics.linalg.stationary_covariance`, `numerics.linalg.lyapunov_residual`.
 - Source: the stationary covariance of a linear stochastic differential equation is treated in [REF-SARKKA-2013] (not consulted for this record); the condition of unique solvability is the spectrum of the Kronecker sum `F (x) I + I (x) F`, whose eigenvalues are the pairwise sums. Checked in rational arithmetic by the residual.
-  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013.
+  - [REF-SARKKA-2013](../references.md#ref-sarkka-2013): Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made available with the publisher's permission for personal use: <https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
 - Builds on:
   - [EQ-LINALG-LTI-002](numerics.linalg.md#eq-linalg-lti-002--discretization-of-a-linear-stochastic-differential-equation) Discretization of a linear stochastic differential equation (register formula)
 - Used by:
-  - [EQ-LINALG-LTI-002](numerics.linalg.md#eq-linalg-lti-002--discretization-of-a-linear-stochastic-differential-equation) Discretization of a linear stochastic differential equation (register Meaning)
   - [EQ-SUR-SSGP-001](uq.surrogates.md#eq-sur-ssgp-001--covariance-function-of-a-stationary-state-space-model) Covariance function of a stationary state-space model (register formula)
   - [EQ-SUR-SSGP-003](uq.surrogates.md#eq-sur-ssgp-003--stationary-covariance-of-the-matern-state) Stationary covariance of the Matern state (register Source)
+- See also:
+  - [EQ-LINALG-LTI-002](numerics.linalg.md#eq-linalg-lti-002--discretization-of-a-linear-stochastic-differential-equation) Discretization of a linear stochastic differential equation (register Meaning)
 - Registry: [EQ-LINALG-LTI-003](../equation-registry.md#eq-linalg-lti-003--continuous-lyapunov-equation-and-stationary-covariance)
 
 ## `uncertis.numerics.linalg.minres`
@@ -1168,11 +1172,11 @@ with `phi_k = c_k phibar_(k-1)`, and the residual norm
   reproduced, and no equivalence of numerical behaviour with it is claimed.
   Experimental.
   - [REF-LANCZOS-1950](../references.md#ref-lanczos-1950): Cornelius Lanczos. "An Iteration Method for the Solution of the Eigenvalue Problem of Linear Differential and Integral Operators." *Journal of Research of the National Bureau of Standards* 45(4), 255-282, 1950. Cited for the symmetric Lanczos tridiagonalization. Metadata checked against Crossref (2026-11-26; Crossref lists the first page only). DOI: [10.6028/jres.045.026](https://doi.org/10.6028/jres.045.026).
-- Builds on:
-  - [EQ-LINALG-KRY-004](numerics.linalg.md#eq-linalg-kry-004--conjugate-gradients-for-an-spd-system) Conjugate gradients for an SPD system (register Meaning)
 - Used by:
   - [EQ-LINALG-PMR-001](numerics.linalg.md#eq-linalg-pmr-001--minres-in-the-preconditioner-inner-product) MINRES in the preconditioner inner product (register formula)
   - [EQ-LINALG-QLP-001](numerics.linalg.md#eq-linalg-qlp-001--minres-qlp-for-a-symmetric-possibly-singular-system) MINRES-QLP for a symmetric, possibly singular system (register formula)
+- See also:
+  - [EQ-LINALG-KRY-004](numerics.linalg.md#eq-linalg-kry-004--conjugate-gradients-for-an-spd-system) Conjugate gradients for an SPD system (register Meaning)
 - Registry: [EQ-LINALG-KRY-012](../equation-registry.md#eq-linalg-kry-012--minres-for-a-symmetric-indefinite-system)
 
 ### EQ-LINALG-PMR-001 — MINRES in the preconditioner inner product
@@ -1279,6 +1283,7 @@ The residual norm is `phi_k = |s_k| phi_(k-1)` and `||A r_(k-1)|| = phi_(k-1)
   - [REF-GAZZOLA-HANSEN-NAGY-2019](../references.md#ref-gazzola-hansen-nagy-2019): Silvia Gazzola, Per Christian Hansen, and James G. Nagy. "IR Tools: A MATLAB Package of Iterative Regularization Methods and Large-Scale Test Problems." *Numerical Algorithms* 81(3), 773-811, 2019. Cited for matrix-free operators, iterative regularization by early stopping, hybrid projection methods and their test problems. No code was copied. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s11075-018-0570-7](https://doi.org/10.1007/s11075-018-0570-7).
 - Used by:
   - [EQ-DERIVCAP-001](numerics.md#eq-derivcap-001--adjoint-test-of-a-jvpvjp-pair-and-symmetry-test-of-an-hvp) Adjoint test of a JVP/VJP pair and symmetry test of an HVP (register Source)
+- See also:
   - [EQ-LINALG-SPARSE-002](numerics.linalg.md#eq-linalg-sparse-002--products-and-transpose-of-compressed-matrices) Products and transpose of compressed matrices (register Meaning)
 - Registry: [EQ-LINALG-OP-001](../equation-registry.md#eq-linalg-op-001--euclidean-transpose-and-the-adjoint-dot-product-identity)
 
@@ -1514,7 +1519,7 @@ sum, and the placement of the entries in increasing row order.
   methods of `numerics.linalg.CSCMatrix`.
 - Source: derived here; classical, not read. Checked against exact rational
   products and against the dot-product test. Experimental.
-- Builds on:
+- See also:
   - [EQ-LINALG-OP-001](numerics.linalg.md#eq-linalg-op-001--euclidean-transpose-and-the-adjoint-dot-product-identity) Euclidean transpose and the adjoint (dot-product) identity (register Meaning)
 - Registry: [EQ-LINALG-SPARSE-002](../equation-registry.md#eq-linalg-sparse-002--products-and-transpose-of-compressed-matrices)
 

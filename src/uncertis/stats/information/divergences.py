@@ -210,7 +210,7 @@ def _order(alpha: float, *, allow_infinity: bool) -> float:
 @_source(
     "REF-VAN-ERVEN-HARREMOES-2014",
     where="arXiv:1206.2459, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -267,7 +267,7 @@ def _log_power_sum(
 @_source(
     "REF-VAN-ERVEN-HARREMOES-2014",
     where="arXiv:1206.2459, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -468,7 +468,7 @@ def _gaussian_log_affinity(
 @_source(
     "REF-VAN-ERVEN-HARREMOES-2014",
     where="arXiv:1206.2459, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

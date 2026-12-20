@@ -923,7 +923,7 @@ def _round_allocation(
 @_source(
     "REF-CROCI-WILLCOX-WRIGHT-2023",
     where="arXiv:2301.07831, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

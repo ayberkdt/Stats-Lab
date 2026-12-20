@@ -1022,7 +1022,7 @@ class LinearModelResult:
     @_source(
         "REF-MACKINNON-WHITE-1985",
         where="Section 2, Eq. (5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (www.econstor.eu).",
     )
@@ -1104,7 +1104,7 @@ class LinearModelResult:
     @_source(
         "REF-MACKINNON-WHITE-1985",
         where="Section 2, Eq. (5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (www.econstor.eu).",
     )

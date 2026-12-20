@@ -953,7 +953,13 @@ class _FilterRun:
     review="locator_checked",
     relation="background",
 )
-@_source("REF-SARKKA-2013", where=None, relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 4.3, Eq. (4.20)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (users.aalto.fi).",
+)
 def _run_filter(
     parts: _Parts,
     times: Sequence[float],
@@ -979,7 +985,8 @@ def _run_filter(
             above that level.
 
     References:
-        [EQ-SUR-SSGP-005], [REF-KALMAN-1960], [REF-SARKKA-2013].
+        [EQ-SUR-SSGP-005], [REF-KALMAN-1960],
+        [REF-SARKKA-2013, Section 4.3, Eq. (4.20)].
 
     """
     measurement, stationary, _, transition = parts
@@ -1468,7 +1475,7 @@ def _observed(
 @_source(
     "REF-FOREMAN-MACKEY-2017",
     where="arXiv:1703.09710, Section 5.2, Eq. (42)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1548,7 +1555,7 @@ def semiseparable_gp_covariance(
 @_source(
     "REF-FOREMAN-MACKEY-2017",
     where="arXiv:1703.09710, Section 2, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

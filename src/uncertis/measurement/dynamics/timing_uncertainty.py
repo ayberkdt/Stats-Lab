@@ -232,7 +232,7 @@ def sinusoid_samples(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.1.2, Eq. (10) and Note",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Addresses Taylor propagation and neglected nonlinear terms; the "

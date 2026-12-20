@@ -85,7 +85,13 @@ class NumpyComplexKernel:
         return 0
 
     @_equation("EQ-NUM-FFT-001")
-    @_source("REF-NUMPY-FFT", where=None, relation="background")
+    @_source(
+        "REF-NUMPY-FFT",
+        where='Section "Implementation details"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (numpy.org).",
+    )
     def run(self, data: list[complex]) -> list[complex]:
         """Return the forward sums of ``data``.
 
@@ -99,7 +105,7 @@ class NumpyComplexKernel:
             [EQ-NUM-FFT-001].
 
         References:
-            [EQ-NUM-FFT-001], [REF-NUMPY-FFT].
+            [EQ-NUM-FFT-001], [REF-NUMPY-FFT, Section "Implementation details"].
 
         """
         numpy = self._numpy
@@ -149,7 +155,13 @@ class NumpyRealKernel:
         return 0
 
     @_equation("EQ-NUM-FFT-006")
-    @_source("REF-NUMPY-FFT", where=None, relation="background")
+    @_source(
+        "REF-NUMPY-FFT",
+        where='Section "Real and Hermitian transforms"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (numpy.org).",
+    )
     def forward(self, data: list[float]) -> list[complex]:
         """Return bins ``0 .. N // 2`` of a real signal.
 
@@ -164,7 +176,7 @@ class NumpyRealKernel:
             [EQ-NUM-FFT-006].
 
         References:
-            [EQ-NUM-FFT-006], [REF-NUMPY-FFT].
+            [EQ-NUM-FFT-006], [REF-NUMPY-FFT, Section "Real and Hermitian transforms"].
 
         """
         numpy = self._numpy
@@ -176,7 +188,13 @@ class NumpyRealKernel:
         return out
 
     @_equation("EQ-NUM-FFT-006")
-    @_source("REF-NUMPY-FFT", where=None, relation="background")
+    @_source(
+        "REF-NUMPY-FFT",
+        where='Section "Normalization"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (numpy.org).",
+    )
     def inverse_sum(self, spectrum: list[complex]) -> list[float]:
         """Return ``N`` times the real signal whose half spectrum is given.
 
@@ -190,7 +208,7 @@ class NumpyRealKernel:
             [EQ-NUM-FFT-006].
 
         References:
-            [EQ-NUM-FFT-006], [REF-NUMPY-FFT].
+            [EQ-NUM-FFT-006], [REF-NUMPY-FFT, Section "Normalization"].
 
         """
         numpy = self._numpy

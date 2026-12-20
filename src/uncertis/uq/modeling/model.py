@@ -1059,7 +1059,13 @@ class ProbabilisticModel:
 
     @_equation("EQ-SAMP-INV-001")
     @_equation("EQ-UQ-001")
-    @_source("REF-SALTELLI-2010", where=None, relation="background")
+    @_source(
+        "REF-SALTELLI-2010",
+        where="Section 2, Eq. (5)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def unit_function(self, quantity: str) -> Callable[[Sequence[float]], float]:
         """Return ``p -> g_q(F^-1(p))`` on the unit hypercube.
 
@@ -1073,7 +1079,7 @@ class ProbabilisticModel:
             [EQ-UQ-001], [EQ-SAMP-INV-001].
 
         References:
-            [REF-SALTELLI-2010].
+            [REF-SALTELLI-2010, Section 2, Eq. (5)].
 
         """
         physical = self.scalar_function(quantity)

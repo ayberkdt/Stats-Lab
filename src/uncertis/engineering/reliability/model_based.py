@@ -234,7 +234,13 @@ class ModelLimitState:
 
     @_equation("EQ-MOD-NATAF-001")
     @_equation("EQ-REL-MLS-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     def standard(self, u: Sequence[float]) -> float:
         """Evaluate ``G(u) = g(T^-1(u))`` in standard-normal space.
@@ -249,7 +255,8 @@ class ModelLimitState:
             [EQ-REL-MLS-001], [EQ-MOD-NATAF-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-MELCHERS-BECK-2018, Chapter 5].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-MELCHERS-BECK-2018, Chapter 5].
 
         """
         return self.physical(self.model.inputs.from_standard_normal(u))
@@ -417,7 +424,13 @@ def _gradient_at(
 
 @_equation("EQ-REL-FORM-AD-001")
 @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (10)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _dual_standard_gradient(
     limit_state: ModelLimitState, point: Vector
 ) -> tuple[float, Vector]:
@@ -434,7 +447,8 @@ def _dual_standard_gradient(
             input density is zero at ``x``.
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+        [REF-GRIEWANK-WALTHER-2008, Chapter 3].
 
     """
     model = limit_state.model

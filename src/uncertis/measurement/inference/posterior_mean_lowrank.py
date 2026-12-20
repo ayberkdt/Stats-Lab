@@ -383,7 +383,7 @@ class LowRankMeanBasis:
     @_source(
         "REF-SPANTINI-ETAL-2015",
         where="arXiv:1407.3463, Eq. (2.2)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

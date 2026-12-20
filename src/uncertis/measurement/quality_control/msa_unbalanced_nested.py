@@ -182,7 +182,13 @@ def _abc(variances: Sequence[float], stages: int) -> tuple[float, float, float]:
 
 
 @_equation("EQ-MEAS-MSA-040")
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def nested_restricted_loglik(
     y: Sequence[Sequence[Sequence[float]]] | Sequence[Sequence[float]],
     variances: Sequence[float],
@@ -213,7 +219,7 @@ def nested_restricted_loglik(
         [EQ-MEAS-MSA-040].
 
     References:
-        [REF-PATTERSON-THOMPSON-1971] (named, not read for this record).
+        [REF-PATTERSON-THOMPSON-1971, Section 3] (named, not read for this record).
 
     """
     groups, stages = _layout(y)

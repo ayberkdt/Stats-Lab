@@ -1576,7 +1576,13 @@ class DiscrepancyCalibration:
         )
 
     @_equation("EQ-MOD-NATAF-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def to_vector(self, coordinates: Sequence[float]) -> Vector:
         """Map sampling coordinates ``(u, ...)`` to vector coordinates ``(theta, ...)``.
 
@@ -1584,7 +1590,7 @@ class DiscrepancyCalibration:
             [EQ-MOD-NATAF-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)].
 
         """
         vector = as_vector(coordinates, name="coordinates")

@@ -808,7 +808,7 @@ def _rows(basis: Basis, points: Sequence[Vector]) -> tuple[Vector, ...]:
 @_source(
     "REF-KIEFER-WOLFOWITZ-1960",
     where="Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
 )
@@ -1052,7 +1052,7 @@ class EquivalenceCheck:
 @_source(
     "REF-KIEFER-WOLFOWITZ-1960",
     where="Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.cambridge.org).",
 )

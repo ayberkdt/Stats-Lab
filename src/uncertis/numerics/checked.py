@@ -227,7 +227,13 @@ def _dyadic_vector(values: Sequence[float]) -> tuple[list[int], int]:
     return [num << (shift - (den.bit_length() - 1)) for num, den in ratios], shift
 
 
-@_source("REF-PYTHON-FRACTIONS", where=None, relation="background")
+@_source(
+    "REF-PYTHON-FRACTIONS",
+    where='Section "fractions — Rational numbers": class fractions.Fraction(number)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _dyadic_matrix(rows: Matrix) -> tuple[list[list[int]], int]:
     """Return an integer matrix and a shift with ``rows = integers / 2**shift``.
 

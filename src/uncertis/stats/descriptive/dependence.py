@@ -58,7 +58,7 @@ class ChatterjeeResult:
 @_source(
     "REF-CHATTERJEE-2021",
     where="arXiv:1909.10140, Section 1, Eq. (1.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -184,7 +184,7 @@ def _observations(values: Iterable[object], *, name: str) -> list[tuple[float, .
 @_source(
     "REF-SZEKELY-RIZZO-BAKIROV-2007",
     where="arXiv:0803.4101, Eq. (2.8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -309,7 +309,7 @@ class DistanceCorrelationResult:
 @_source(
     "REF-SZEKELY-RIZZO-BAKIROV-2007",
     where="arXiv:0803.4101, Eq. (2.8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

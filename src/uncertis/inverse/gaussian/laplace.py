@@ -670,7 +670,7 @@ def _prior_factor_operator(prior_factor: object) -> LinearOperator:
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -1045,13 +1045,13 @@ def _canonical_family(family: str) -> str:
 @_source("REF-MORE-1978", where=None, relation="background")
 @_source(
     "REF-NASA-PRA-2011",
-    where=None,
-    review="pending",
+    where="Section 6.7",
+    review="locator_checked",
     relation="background",
     note=(
-        "The guide describes assessing uncertain input distributions, but no "
-        "matching method for fitting the supported families to elicited "
-        "quantiles was located."
+        "The guide describes assessing uncertain input distributions, but no matching "
+        "method for fitting the supported families to elicited quantiles was located. "
+        "Locator read in the archived open-access copy (ntrs.nasa.gov)."
     ),
 )
 @_source("REF-OHAGAN-ETAL-2006", where=None, relation="background")
@@ -1115,7 +1115,7 @@ def fit_from_quantiles(
 
     References:
         [REF-OHAGAN-ETAL-2006], [REF-SHELF-OAKLEY-OHAGAN],
-        [REF-NASA-PRA-2011], [REF-MORE-1978].
+        [REF-NASA-PRA-2011, Section 6.7], [REF-MORE-1978].
 
     """
     name = _canonical_family(family)

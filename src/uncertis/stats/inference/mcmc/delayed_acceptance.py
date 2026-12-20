@@ -189,7 +189,7 @@ def _positive_steps(step: float | Sequence[float], dimension: int) -> tuple[floa
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
     where="Section 4.2, Eqs. (4.8) and (4.11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the optional pCN proposal and its one-stage Gaussian-reference "

@@ -492,7 +492,7 @@ class SourceGraph:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.2.2, Note 2; Annex H.2.3, Eq. (H.9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def design_matrix(self) -> tuple[tuple[str, ...], tuple[tuple[float, ...], ...]]:
@@ -520,7 +520,7 @@ class SourceGraph:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.2.2, Note 2; Annex H.2.3, Eq. (H.9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def covariance(self) -> tuple[tuple[float, ...], ...]:
@@ -551,7 +551,7 @@ class SourceGraph:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.2.2, Eq. (16)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def combination_variance(

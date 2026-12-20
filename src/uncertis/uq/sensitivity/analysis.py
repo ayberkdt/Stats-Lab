@@ -200,12 +200,18 @@ class SobolResult:
         object.__setattr__(self, "evaluations", evaluations)
 
     @_equation("EQ-SENS-TOTAL-001")
-    @_source("REF-SALTELLI-2010", where=None, relation="background")
+    @_source(
+        "REF-SALTELLI-2010",
+        where="Section 2, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def ranking(self) -> tuple[int, ...]:
         """Return input indices in descending total-effect order.
 
         References:
-            [EQ-SENS-TOTAL-001], [REF-SALTELLI-2010].
+            [EQ-SENS-TOTAL-001], [REF-SALTELLI-2010, Section 2, Eq. (4)].
 
         """
         return tuple(
@@ -318,7 +324,7 @@ def central_difference_gradient(
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -724,7 +730,7 @@ def _alternative_errors(
 @_source(
     "REF-SALTELLI-2002",
     where="Section 1, Eq. (21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

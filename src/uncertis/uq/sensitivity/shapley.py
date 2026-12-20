@@ -120,7 +120,7 @@ def exact_shapley_values(
 @_source(
     "REF-IOOSS-PRIEUR-2019",
     where="arXiv:1707.01334, Section 3.1, Eq. (13)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -336,7 +336,7 @@ class _ConditionalSampler:
 @_source(
     "REF-IOOSS-PRIEUR-2019",
     where="arXiv:1707.01334, Section 2, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

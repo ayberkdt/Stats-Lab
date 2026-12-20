@@ -195,7 +195,7 @@ def _orthogonalize(
 @_source(
     "REF-CHUNG-GAZZOLA-2019",
     where="arXiv:1806.06502, Section 3.2, Eq. (20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

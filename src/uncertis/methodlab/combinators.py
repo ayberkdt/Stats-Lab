@@ -276,7 +276,7 @@ def optimal_level_probabilities(
 @_source(
     "REF-MCLEISH-2011",
     where="arXiv:1005.2228, Section 2, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1395,7 +1395,7 @@ class OneStepEstimate:
 @_source(
     "REF-KENNEDY-2022",
     where="arXiv:2203.06469, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

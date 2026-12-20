@@ -106,9 +106,9 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
   - [EQ-LINALG-SPCHOL-004](numerics.linalg.md#eq-linalg-spchol-004--ldl-of-a-quasi-definite-matrix-with-a-static-ordering) LDL' of a quasi-definite matrix with a static ordering (register Source)
-  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register Meaning)
   - [EQ-OPT-NLP-002](numerics.optimize.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system) Primal-dual barrier Newton step and its reduced symmetric system (register formula)
-- Used by:
+- See also:
+  - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register Meaning)
   - [EQ-OPT-SPD-003](numerics.optimize.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program) Weighted constraint Hessian and the derivatives of a sparse nonlinear program (register Meaning)
 - Registry: [EQ-OPT-IPSPARSE-001](../equation-registry.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route)
 
@@ -126,10 +126,11 @@ The reduced system of EQ-OPT-NLP-002 is `T z = r` with `T = [H + delta I, Jc'; J
 - Builds on:
   - [EQ-NUM-SCALE-002](numerics.md#eq-num-scale-002--constraint-scaling-and-the-multiplier-map) Constraint scaling and the multiplier map (register formula)
 - Used by:
-  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
   - [EQ-OPT-NLP-002](numerics.optimize.md#eq-opt-nlp-002--primal-dual-barrier-newton-step-and-its-reduced-symmetric-system) Primal-dual barrier Newton step and its reduced symmetric system (register Domain)
   - [EQ-OPT-SPD-003](numerics.optimize.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program) Weighted constraint Hessian and the derivatives of a sparse nonlinear program (register formula)
   - [EQ-OPT-SQP-001](numerics.optimize.md#eq-opt-sqp-001--sqp-subproblem-multiplier-update-and-the-elastic-subproblem) SQP subproblem, multiplier update and the elastic subproblem (register formula)
+- See also:
+  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
 - Registry: [EQ-OPT-NLP-001](../equation-registry.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales)
 
 ### EQ-OPT-NLP-004 — Checked certificate of infeasibility of an affine system
@@ -277,8 +278,9 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Source: [REF-CHAMBOLLE-POCK-2011].
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
 - Used by:
-  - [EQ-INV-SPARSE-004](inverse.md#eq-inv-sparse-004--tv-by-primal-dual-on-the-stacked-operator) TV by primal-dual on the stacked operator (register Meaning)
   - [EQ-INV-SPARSE-005](inverse.md#eq-inv-sparse-005--tv-by-admm-with-a-cgls-x-update) TV by ADMM with a CGLS x-update (register formula)
+- See also:
+  - [EQ-INV-SPARSE-004](inverse.md#eq-inv-sparse-004--tv-by-primal-dual-on-the-stacked-operator) TV by primal-dual on the stacked operator (register Meaning)
 - Registry: [EQ-OPT-PROX-005](../equation-registry.md#eq-opt-prox-005--ball-projections-and-the-pointwise-2-norm-prox)
 
 ### EQ-OPT-PROX-006 — ISTA/FISTA step with backtracking
@@ -320,8 +322,9 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
   - [REF-CHAMBOLLE-POCK-2011](../references.md#ref-chambolle-pock-2011): Antonin Chambolle and Thomas Pock. "A First-Order Primal-Dual Algorithm for Convex Problems with Applications to Imaging." *Journal of Mathematical Imaging and Vision* 40(1), 120-145, 2011. Cited for the primal-dual hybrid gradient iteration with over-relaxation, its step condition `tau sigma ||K||^2 < 1`, and the forward-difference discrete gradient used for total variation. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/s10851-010-0251-1](https://doi.org/10.1007/s10851-010-0251-1).
   - [REF-CHAMBOLLE-POCK-2016](../references.md#ref-chambolle-pock-2016): Antonin Chambolle and Thomas Pock. "An Introduction to Continuous Optimization for Imaging." *Acta Numerica* 25, 161-319, 2016. Cited for proximal operators, Moreau's identity and convex conjugates of norms used in primal-dual splitting. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/S096249291600009X](https://doi.org/10.1017/S096249291600009X).
 - Used by:
-  - [EQ-INV-SPARSE-008](inverse.md#eq-inv-sparse-008--operator-norm-bound-for-the-stacked-operator) Operator-norm bound for the stacked operator (register Meaning)
   - [EQ-OPT-PROX-009](numerics.optimize.md#eq-opt-prox-009--pdhg-primal-and-dual-residuals) PDHG primal and dual residuals (register Domain)
+- See also:
+  - [EQ-INV-SPARSE-008](inverse.md#eq-inv-sparse-008--operator-norm-bound-for-the-stacked-operator) Operator-norm bound for the stacked operator (register Meaning)
 - Registry: [EQ-OPT-PROX-008](../equation-registry.md#eq-opt-prox-008--primal-dual-hybrid-gradient-iteration-and-step-condition)
 
 ### EQ-OPT-PROX-009 — PDHG primal and dual residuals
@@ -379,12 +382,13 @@ After an accepted step `s = x_+ - x` with new multipliers `(lambda_+, nu_+)` let
 - Used by:
   - [EQ-FILT-EKF-001](inverse.filtering.md#eq-filt-ekf-001--extended-kalman-filter-linearization) Extended Kalman filter linearization (register Domain)
   - [EQ-INF-BAND-002](stats.inference.md#eq-inf-band-002--delta-method-pointwise-cdf-band) Delta-method pointwise CDF band (code `stats.inference.estimation.parameter_bands._delta_error` via `numerics.optimize.finite_differences.central_gradient`)
-  - [EQ-MVN-JAC-001](stats.multivariate.md#eq-mvn-jac-001--change-of-variables-for-densities) Change of variables for densities (register Meaning)
   - [EQ-OED-LAP-001](measurement.design.md#eq-oed-lap-001--laplace-gauss-newton-eig-in-prior-standard-space) Laplace (Gauss-Newton) EIG in prior standard space (code `measurement.design.bayesian.expected_gain.BayesianDesignProblem.standard_jacobian` via `numerics.optimize.finite_differences.central_jacobian`)
   - [EQ-OPT-FD-003](numerics.optimize.md#eq-opt-fd-003--relative-finite-difference-steps) Relative finite-difference steps (register Domain)
   - [EQ-OPT-FD-005](numerics.optimize.md#eq-opt-fd-005--extrapolated-central-difference-with-an-error-estimate) Extrapolated central difference with an error estimate (register Domain)
   - [EQ-REL-HLRF-001](engineering.reliability.md#eq-rel-hlrf-001--hasofer-lind-rackwitz-fiessler-recursion) Hasofer-Lind-Rackwitz-Fiessler recursion (register Domain)
   - [EQ-SENS-DGSM-001](uq.sensitivity.md#eq-sens-dgsm-001--derivative-based-global-sensitivity-measure) Derivative-based global sensitivity measure (code `uq.sensitivity.derivative_based.dgsm` via `numerics.optimize.finite_differences.central_gradient`)
+- See also:
+  - [EQ-MVN-JAC-001](stats.multivariate.md#eq-mvn-jac-001--change-of-variables-for-densities) Change of variables for densities (register Meaning)
 - Registry: [EQ-OPT-FD-001](../equation-registry.md#eq-opt-fd-001--central-difference-derivative)
 
 ### EQ-OPT-FD-002 — Central difference Hessian
@@ -536,9 +540,10 @@ variance.
 - Source: [REF-SEBER-WILD-2003, Section 2.1].
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
 - Used by:
+  - [EQ-MEAS-SIG-023](measurement.md#eq-meas-sig-023--dynamic-calibration-of-a-second-order-sensor) Dynamic calibration of a second-order sensor (register Source)
+- See also:
   - [EQ-CAL-WLS-001](inverse.md#eq-cal-wls-001--weighted-calibration-least-squares) Weighted calibration least squares (register Meaning)
   - [EQ-LAB-GPS-002](laboratories-and-tests.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix) First-order covariance and dilution of precision of a pseudorange fix (register Meaning)
-  - [EQ-MEAS-SIG-023](measurement.md#eq-meas-sig-023--dynamic-calibration-of-a-second-order-sensor) Dynamic calibration of a second-order sensor (register Source)
 - Registry: [EQ-OPT-LM-002](../equation-registry.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance)
 
 ## `uncertis.numerics.optimize.least_squares.operator_least_squares`
@@ -553,10 +558,10 @@ variance.
 - Source: derived here; [REF-NOCEDAL-WRIGHT-2006, Section 10.3] for the damped step in the Levenberg-Marquardt method (classical, not read), [REF-PAIGE-SAUNDERS-1982] for the inner solver.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-PAIGE-SAUNDERS-1982](../references.md#ref-paige-saunders-1982): Christopher C. Paige and Michael A. Saunders. "LSQR: An Algorithm for Sparse Linear Equations and Sparse Least Squares." *ACM Transactions on Mathematical Software* 8(1), 43-71, 1982. Cited for the Golub-Kahan bidiagonalization recurrence, the plane-rotation update of LSQR and its residual and normal-residual estimates. Metadata checked against Crossref (2026-11-26). DOI: [10.1145/355984.355989](https://doi.org/10.1145/355984.355989).
-- Builds on:
-  - [EQ-LINALG-KRY-006](numerics.linalg.md#eq-linalg-kry-006--golub-kahan-bidiagonalization) Golub-Kahan bidiagonalization (register Meaning)
 - Used by:
   - [EQ-OPT-SPD-002](numerics.optimize.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian) Jacobian products of a least-squares solver from the assembled sparse Jacobian (register Domain, formula)
+- See also:
+  - [EQ-LINALG-KRY-006](numerics.linalg.md#eq-linalg-kry-006--golub-kahan-bidiagonalization) Golub-Kahan bidiagonalization (register Meaning)
 - Registry: [EQ-OPT-OLM-001](../equation-registry.md#eq-opt-olm-001--damped-linearized-least-squares-step-on-j-d-1)
 
 ### EQ-OPT-OLM-002 — Predicted reduction and gain ratio of the damped step
@@ -568,10 +573,10 @@ variance.
 - Code: `numerics.optimize.operator_least_squares`.
 - Source: derived here; [REF-NOCEDAL-WRIGHT-2006] (gain ratio, classical, not read in this run).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
-- Builds on:
-  - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (register Meaning)
 - Used by:
   - [EQ-OPT-SPD-002](numerics.optimize.md#eq-opt-spd-002--jacobian-products-of-a-least-squares-solver-from-the-assembled-sparse-jacobian) Jacobian products of a least-squares solver from the assembled sparse Jacobian (register Domain)
+- See also:
+  - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (register Meaning)
 - Registry: [EQ-OPT-OLM-002](../equation-registry.md#eq-opt-olm-002--predicted-reduction-and-gain-ratio-of-the-damped-step)
 
 ## `uncertis.numerics.optimize.manifold.embedded`
@@ -596,7 +601,7 @@ variance.
 - Source: classical, not read; `Pi_X` is derived here (the normal space at `X` is `{X S : S symmetric}`), and the QR step reuses [EQ-LINALG-009].
 - Builds on:
   - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (register Source)
-- Used by:
+- See also:
   - [EQ-OPT-RIEM-011](numerics.optimize.md#eq-opt-riem-011--stiefel-manifold-polar-retraction) Stiefel manifold: polar retraction (register Meaning)
 - Registry: [EQ-OPT-RIEM-002](../equation-registry.md#eq-opt-riem-002--stiefel-manifold-projection-and-qr-retraction)
 
@@ -648,7 +653,7 @@ variance.
 - Meaning: `Z` is the matrix with orthonormal columns closest to `A` in the Frobenius norm and `Z'A = P` is symmetric positive definite. It is a retraction, not the exponential map: `R_X(0) = X`, and `A'A = I + t^2 V'V` for the step `t V`, so `(A'A)^(-1/2) = I - t^2 V'V / 2 + O(t^4)` and `R_X(t V) = X + t V - t^2 X V'V / 2 + O(t^3)` (`D R_X(0) = id`); the `t^2` term lies in the normal space `{X S : S symmetric}` (`X V'V` is symmetric-times-`X`), so the polar retraction is a second-order retraction for the embedded metric (derived here; the limit of `||R_X(tV) - X - tV|| / t^2` is `||X V'V||_F / 2`, checked in the tests). For `p = 1` it equals the sphere retraction `(x + v)/||x + v||`; for `p > 1` it differs from the QR retraction of [EQ-OPT-RIEM-002]. It is computed from the eigendecomposition of the `p x p` matrix `A'A`; forming `A'A` squares the condition number (the orthogonality error before correction is about `eps lambda_max/lambda_min` of `A'A`, i.e. `eps (1 + s_max^2)/(1 + s_min^2)` for a tangent `V` with singular values `s`, which is about `2e-9` at `||V|| = 1e4`), so up to three Newton-Schulz steps `Z <- Z (3 I - Z'Z)/2` (error `e -> 1.5 e^2`) follow, and a result whose residual still exceeds the tolerance of the manifold is refused; a matrix whose smallest `A'A` eigenvalue is at most `1e-13` times the largest is refused too.
 - Code: `numerics.optimize.manifold.embedded.Stiefel.polar_retract`, `numerics.optimize.manifold.embedded.PolarStiefel`.
 - Source: classical, not read (polar decomposition and closest orthonormal matrix); the expansion above is derived here and checked in `tests/test_riemannian_lbfgs.py` against a Newton-Schulz iteration, the symmetric positive definite `Z'A` and a rotation block in closed form.
-- Builds on:
+- See also:
   - [EQ-OPT-RIEM-002](numerics.optimize.md#eq-opt-riem-002--stiefel-manifold-projection-and-qr-retraction) Stiefel manifold: projection and QR retraction (register Meaning)
 - Registry: [EQ-OPT-RIEM-011](../equation-registry.md#eq-opt-riem-011--stiefel-manifold-polar-retraction)
 
@@ -715,7 +720,7 @@ variance.
 - Source: [REF-NOCEDAL-WRIGHT-2006] and [REF-STEIHAUG-1983] for the Euclidean method; the Riemannian form (tangent model, retraction in the ratio test) is classical, not read; the escape step and the Taylor statement are derived here.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
-- Builds on:
+- See also:
   - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
   - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (register Meaning)
   - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (register Meaning)
@@ -737,11 +742,12 @@ keeping a sign-changing bracket `[a,b]`.
   - [EQ-INF-CI-CP-002](stats.inference.md#eq-inf-ci-cp-002--one-sided-clopper-pearson-bound) One-sided Clopper-Pearson bound (code `stats.inference.testing.confidence.clopper_pearson_bound` via `stats.inference.testing.confidence._beta_quantile`)
   - [EQ-INV-REG-005](inverse.md#eq-inv-reg-005--discrepancy-principle) Discrepancy principle (register formula)
   - [EQ-MEAS-CONF-101](engineering.risk.md#eq-meas-conf-101--guard-band-that-meets-a-target-global-consumers-risk) Guard band that meets a target global consumer's risk (register Source)
-  - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (register Meaning)
   - [EQ-REL-DIR-002](engineering.reliability.md#eq-rel-dir-002--directional-simulation-with-several-roots-per-ray) Directional simulation with several roots per ray (code `engineering.reliability.directional._ray_probability` via `numerics.optimize.root_finding.brent_root`; code `engineering.reliability.directional.directional_simulation.<locals>.scan` via `engineering.reliability.directional._ray_probability`)
   - [EQ-REL-LINE-001](engineering.reliability.md#eq-rel-line-001--line-sampling-estimator-and-variance) Line-sampling estimator and variance (code `engineering.reliability.adaptive._line_probability` via `numerics.optimize.root_finding.brent_root`; code `engineering.reliability.adaptive.line_sampling` via `engineering.reliability.adaptive._line_probability`)
   - [EQ-REL-RBDO-001](engineering.reliability.md#eq-rel-rbdo-001--design-parameter-for-a-target-reliability-index) Design parameter for a target reliability index (register formula; code `engineering.reliability.model_based.design_for_target_beta` via `numerics.optimize.root_finding.brent_root`)
   - [EQ-STAT-ROB-003](stats.descriptive.md#eq-stat-rob-003--catonis-m-estimator-of-the-mean) Catoni's M-estimator of the mean (register Source)
+- See also:
+  - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (register Meaning)
 - Registry: [EQ-OPT-BRENT-001](../equation-registry.md#eq-opt-brent-001--brent-root-finding)
 
 ## `uncertis.numerics.optimize.sparse_derivatives`
@@ -791,9 +797,10 @@ For rows `c_i` and weights `w_i`: `sum_i w_i grad^2 c_i(x) = grad^2 (w' c)(x)`, 
 - Source: linearity of differentiation, derived here (ADR-0563); the Lagrangian Hessian of an interior-point method is standard, see [REF-NOCEDAL-WRIGHT-2006] (not consulted for this record). Checked by comparing the iterates of the solver with those from derivatives written by hand.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
-  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
   - [EQ-OPT-NLP-001](numerics.optimize.md#eq-opt-nlp-001--nonlinear-program-one-lagrangian-sign-convention-kkt-residuals-and-their-scales) Nonlinear program, one Lagrangian sign convention, KKT residuals and their scales (register formula)
   - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register Domain)
+- See also:
+  - [EQ-OPT-IPSPARSE-001](numerics.optimize.md#eq-opt-ipsparse-001--reduced-barrier-system-on-sparse-storage-quasi-definite-regularization-refinement-and-the-matrix-free-convex-route) Reduced barrier system on sparse storage: quasi-definite regularization, refinement and the matrix-free convex route (register Meaning)
 - Registry: [EQ-OPT-SPD-003](../equation-registry.md#eq-opt-spd-003--weighted-constraint-hessian-and-the-derivatives-of-a-sparse-nonlinear-program)
 
 ## `uncertis.numerics.optimize.stochastic.adam`
@@ -813,16 +820,16 @@ fraction of the iterations.
 - Source: [REF-KINGMA-BA-2015, Algorithm 1] and [REF-POLYAK-JUDITSKY-1992].
   - [REF-KINGMA-BA-2015](../references.md#ref-kingma-ba-2015): Diederik P. Kingma and Jimmy Ba. "Adam: A Method for Stochastic Optimization." In *Proceedings of the 3rd International Conference on Learning Representations (ICLR)*, 2015. [arXiv:1412.6980](https://arxiv.org/abs/1412.6980).
   - [REF-POLYAK-JUDITSKY-1992](../references.md#ref-polyak-juditsky-1992): B. T. Polyak and A. B. Juditsky. "Acceleration of Stochastic Approximation by Averaging." *SIAM Journal on Control and Optimization* 30(4), 838-855, 1992. DOI: [10.1137/0330046](https://doi.org/10.1137/0330046).
-- Builds on:
-  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (register Meaning)
 - Used by:
-  - [EQ-GEN-FLOW-007](stats.generative.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow) Maximum-likelihood objective of a flow (register Meaning)
   - [EQ-GEN-FM-001](stats.generative.md#eq-gen-fm-001--straight-line-conditional-path-and-its-target-velocity) Straight-line conditional path and its target velocity (code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
   - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source; code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
   - [EQ-GEN-NRE-001](stats.generative.md#eq-gen-nre-001--classifier-logit-as-the-likelihood-to-evidence-ratio) Classifier logit as the likelihood-to-evidence ratio (code `stats.generative.ratio_estimation.fit_ratio_estimator` via `numerics.optimize.stochastic.adam.adam_minimize`)
   - [EQ-INF-NPE-001](stats.inference.md#eq-inf-npe-001--gaussian-neural-posterior-estimation) Gaussian neural posterior estimation (register Source)
   - [EQ-OPT-SGD-001](numerics.optimize.md#eq-opt-sgd-001--projected-stochastic-gradient-step-with-heavy-ball-momentum-and-averaging) Projected stochastic gradient step with heavy-ball momentum and averaging (register Source)
   - [EQ-SUR-DE-001](uq.surrogates.md#eq-sur-de-001--gaussian-negative-log-likelihood-of-a-mean-variance-network) Gaussian negative log-likelihood of a mean-variance network (register formula)
+- See also:
+  - [EQ-GEN-FLOW-007](stats.generative.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow) Maximum-likelihood objective of a flow (register Meaning)
+  - [EQ-OPT-ADAM-001](stats.inference.md#eq-opt-adam-001--adam-update-with-polyak-ruppert-tail-averaging) Adam update with Polyak-Ruppert tail averaging (register Meaning)
 - Registry: [EQ-OPT-ADAM-002](../equation-registry.md#eq-opt-adam-002--adam-descent-step)
 
 ## `uncertis.numerics.optimize.stochastic.sample_average`
@@ -1038,11 +1045,12 @@ Accept step `alpha` when `f(x + alpha p) <= f(x) + c alpha grad f(x)' p` with
   - [EQ-KOH-POST-001](inverse.md#eq-koh-post-001--posterior-of-parameters-and-log-hyperparameters) Posterior of parameters and log hyperparameters (code `inverse.nonlinear.discrepancy.DiscrepancyCalibration.fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
   - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
   - [EQ-OPT-BOX-001](numerics.optimize.md#eq-opt-box-001--box-constraint-transformations) Box-constraint transformations (code `numerics.optimize.unconstrained.bfgs.minimize_bfgs` via `numerics.optimize.unconstrained.bfgs._bfgs_core`)
-  - [EQ-OPT-LBFGS-001](numerics.optimize.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion) Limited-memory BFGS two-loop recursion (register Meaning)
   - [EQ-RISK-FRAG-MLE-001](engineering.risk.md#eq-risk-frag-mle-001--binomial-likelihood-for-fragility-fitting) Binomial likelihood for fragility fitting (code `engineering.risk.hazard.fragility.fit_lognormal_fragility` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
   - [EQ-TS-ES-001](stats.timeseries.md#eq-ts-es-001--simple-exponential-smoothing) Simple exponential smoothing (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
   - [EQ-TS-ES-002](stats.timeseries.md#eq-ts-es-002--holts-linear-trend-method) Holt's linear trend method (code `stats.timeseries.smoothing._fit` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
   - [EQ-TS-SE-001](stats.timeseries.md#eq-ts-se-001--observed-information-standard-errors) Observed-information standard errors (code `stats.timeseries.arma.fit_arima` via `numerics.optimize.unconstrained.bfgs.minimize_bfgs`)
+- See also:
+  - [EQ-OPT-LBFGS-001](numerics.optimize.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion) Limited-memory BFGS two-loop recursion (register Meaning)
 - Registry: [EQ-OPT-BFGS-001](../equation-registry.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update)
 
 ### EQ-OPT-WOLFE-001 — Strong Wolfe conditions
@@ -1153,10 +1161,10 @@ set `r = gamma q`; for `i = k-m` up to `k-1`: `b = rho_i y_i'r`,
 - Code: `numerics.optimize.two_loop_direction`, `numerics.optimize.minimize_lbfgs`.
 - Source: [REF-NOCEDAL-WRIGHT-2006, Section 7.2] (classical, not read).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
-- Builds on:
-  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (register Meaning)
 - Used by:
   - [EQ-OPT-RIEM-012](numerics.optimize.md#eq-opt-riem-012--riemannian-l-bfgs-with-a-transported-memory) Riemannian L-BFGS with a transported memory (register formula)
+- See also:
+  - [EQ-OPT-BFGS-001](numerics.optimize.md#eq-opt-bfgs-001--bfgs-inverse-hessian-update) BFGS inverse-Hessian update (register Meaning)
 - Registry: [EQ-OPT-LBFGS-001](../equation-registry.md#eq-opt-lbfgs-001--limited-memory-bfgs-two-loop-recursion)
 
 ### EQ-OPT-LBFGS-002 — Curvature safeguard by skipping or damping
@@ -1216,13 +1224,13 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
 - Source: [REF-STEIHAUG-1983]; [REF-NOCEDAL-WRIGHT-2006].
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
-- Builds on:
-  - [EQ-OPT-TR-002](numerics.optimize.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction) Boundary intersection of a CG direction (register Meaning)
 - Used by:
-  - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning)
   - [EQ-INV-NTR-005](inverse.md#eq-inv-ntr-005--trust-region-reduction-of-the-inverse-problem-and-evaluation-accounting) Trust-region reduction of the inverse problem and evaluation accounting (register formula)
-  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
   - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (register formula; code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg.<locals>.finish`)
+- See also:
+  - [EQ-INV-NTR-003](inverse.md#eq-inv-ntr-003--full-newton-hessian-action-with-residual-weighted-second-derivative) Full Newton Hessian action with residual-weighted second derivative (register Meaning)
+  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
+  - [EQ-OPT-TR-002](numerics.optimize.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction) Boundary intersection of a CG direction (register Meaning)
 - Registry: [EQ-OPT-TR-001](../equation-registry.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem)
 
 ### EQ-OPT-TR-002 — Boundary intersection of a CG direction
@@ -1236,8 +1244,9 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
   - [REF-STEIHAUG-1983](../references.md#ref-steihaug-1983): Trond Steihaug. "The Conjugate Gradient Method and Trust Regions in Large Scale Optimization." *SIAM Journal on Numerical Analysis* 20(3), 626-637, 1983. Cited for truncated conjugate gradients inside a trust region with termination on negative curvature or the boundary. Metadata checked against Crossref (2026-11-26). DOI: [10.1137/0720042](https://doi.org/10.1137/0720042).
 - Used by:
-  - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
   - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region._boundary_tau`)
+- See also:
+  - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register Meaning)
 - Registry: [EQ-OPT-TR-002](../equation-registry.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction)
 
 ### EQ-OPT-TR-003 — Trust-region ratio, acceptance and radius update
@@ -1253,6 +1262,7 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
   - [EQ-OPT-TR-004](numerics.optimize.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg) Inexact-Newton forcing term for the inner CG (code `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg`)
 - Used by:
   - [EQ-INV-NTR-005](inverse.md#eq-inv-ntr-005--trust-region-reduction-of-the-inverse-problem-and-evaluation-accounting) Trust-region reduction of the inverse problem and evaluation accounting (register formula)
+- See also:
   - [EQ-OPT-OLM-002](numerics.optimize.md#eq-opt-olm-002--predicted-reduction-and-gain-ratio-of-the-damped-step) Predicted reduction and gain ratio of the damped step (register Meaning)
   - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
 - Registry: [EQ-OPT-TR-003](../equation-registry.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update)
@@ -1270,8 +1280,9 @@ contraction `t=+-1/2`, followed by shrinkage toward the best vertex.
   - [EQ-OPT-TR-001](numerics.optimize.md#eq-opt-tr-001--steihaug-truncated-cg-for-the-trust-region-subproblem) Steihaug truncated CG for the trust-region subproblem (register formula; code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg.<locals>.finish`)
   - [EQ-OPT-TR-002](numerics.optimize.md#eq-opt-tr-002--boundary-intersection-of-a-cg-direction) Boundary intersection of a CG direction (code `numerics.optimize.unconstrained.trust_region.steihaug_cg` via `numerics.optimize.unconstrained.trust_region._boundary_tau`)
 - Used by:
-  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
   - [EQ-OPT-TR-003](numerics.optimize.md#eq-opt-tr-003--trust-region-ratio-acceptance-and-radius-update) Trust-region ratio, acceptance and radius update (code `numerics.optimize.unconstrained.trust_region.trust_region_newton_cg` via `numerics.optimize.unconstrained.trust_region.steihaug_cg`)
+- See also:
+  - [EQ-OPT-RIEM-010](numerics.optimize.md#eq-opt-riem-010--riemannian-trust-region-with-a-steihaug-tangent-subproblem) Riemannian trust region with a Steihaug tangent subproblem (register Meaning)
 - Registry: [EQ-OPT-TR-004](../equation-registry.md#eq-opt-tr-004--inexact-newton-forcing-term-for-the-inner-cg)
 
 ## Records placed on other pages

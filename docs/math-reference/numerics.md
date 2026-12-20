@@ -242,13 +242,14 @@ with local partials `c_ij = d phi_i / d v_j`, seed `vbar_y = 1` (or
   - [EQ-AD-PROD-001](numerics.md#eq-ad-prod-001--jacobian-vector-product-by-one-forward-tangent) Jacobian-vector product by one forward tangent (register formula)
   - [EQ-AD-PROD-002](numerics.md#eq-ad-prod-002--convention-and-strict-refusal-at-a-kink) Convention and strict refusal at a kink (register formula)
   - [EQ-DA-4DVAR-002](inverse.assimilation.md#eq-da-4dvar-002--strong-constraint-4d-var-gradient-adjoint) Strong-constraint 4D-Var gradient (adjoint) (register Meaning; code `inverse.assimilation.fourdvar.FourDimensionalVariationalCost._jacobian_gradient` via `numerics.autodiff.reverse.vector_jacobian_product`)
-  - [EQ-GEN-FM-005](stats.generative.md#eq-gen-fm-005--backpropagation-through-a-tanh-network) Backpropagation through a tanh network (register Meaning)
   - [EQ-LAPLACE-001](stats.inference.md#eq-laplace-001--laplace-approximation) Laplace approximation (code `stats.inference.mcmc.core.laplace_approximation` via `stats.inference.mcmc.core.laplace_approximation.<locals>.negative_tape`; uncertain)
   - [EQ-MEAS-SRC-027](uq.md#eq-meas-src-027--maximum-a-posteriori-point-by-newton-and-by-gradient-iterations) Maximum a posteriori point by Newton and by gradient iterations (register Source)
   - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
   - [EQ-NUM-ODE-008](numerics.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep) Storage and work of uniform checkpointing for the RK4 reverse sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
   - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (code `numerics.ode.event_adjoint._cost_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`; code `numerics.ode.event_adjoint._event_data` via `numerics.autodiff.reverse.reverse_value_and_gradient`)
   - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (code `numerics.ode.event_reset._reset_pullback` via `numerics.autodiff.reverse.vector_jacobian_product`)
+- See also:
+  - [EQ-GEN-FM-005](stats.generative.md#eq-gen-fm-005--backpropagation-through-a-tanh-network) Backpropagation through a tanh network (register Meaning)
 - Registry: [EQ-AD-REVERSE-001](../equation-registry.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep)
 
 ### EQ-AD-FOR-001 — Forward-over-reverse Hessian and Hessian-vector product
@@ -307,7 +308,7 @@ A star coloring is a proper coloring in which every path on four vertices uses a
 - Code: `numerics.autodiff.sparse.star_coloring`, `numerics.autodiff.sparse.is_star_coloring`.
 - Source: [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part: the definition). The greedy rule is derived here (ADR-0560) and checked by a validator that enumerates the paths, written without this code.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
-- Builds on:
+- See also:
   - [EQ-AD-COMPRESS-003](numerics.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring) Direct Hessian recovery from a star coloring (register Meaning)
 - Registry: [EQ-AD-COLOR-002](../equation-registry.md#eq-ad-color-002--star-coloring)
 
@@ -360,9 +361,10 @@ Let `H` be symmetric, `c` a star coloring of its adjacency graph and `B = H S` w
 - Source: the proof above is written here (ADR-0560); the result is that of the star-coloring literature [REF-GEBREMEDHIN-MANNE-POTHEN-2005] (read in part). Checked with exactly computed products.
   - [REF-GEBREMEDHIN-MANNE-POTHEN-2005](../references.md#ref-gebremedhin-manne-pothen-2005): Assefaw Hadish Gebremedhin, Fredrik Manne, and Alex Pothen. "What Color Is Your Jacobian? Graph Coloring for Computing Derivatives." *SIAM Review* 47(4), 629-705, 2005. DOI: [10.1137/S0036144504444711](https://doi.org/10.1137/S0036144504444711). Cited for the definitions of a structurally orthogonal partition, of the column intersection graph, and of star and acyclic colorings, and for direct determination of the entries from a compressed matrix. Metadata checked against Crossref (2026-12-08). Read in part only (the definitions and the statements named above); the greedy rules, the proofs written in [EQ-AD-COMPRESS-003] and [EQ-AD-COMPRESS-004] and all acceptance checks are this library's own.
 - Used by:
-  - [EQ-AD-COLOR-002](numerics.md#eq-ad-color-002--star-coloring) Star coloring (register Meaning)
   - [EQ-AD-COMPRESS-004](numerics.md#eq-ad-compress-004--hessian-recovery-by-substitution-from-an-acyclic-coloring) Hessian recovery by substitution from an acyclic coloring (register Domain, Meaning; code `numerics.autodiff.sparse.compression.sparse_hessian` via `numerics.autodiff.sparse.compression.recover_hessian_direct`)
   - [EQ-OPT-SPD-001](numerics.optimize.md#eq-opt-spd-001--reuse-of-a-detected-sparsity-pattern-across-points) Reuse of a detected sparsity pattern across points (register formula)
+- See also:
+  - [EQ-AD-COLOR-002](numerics.md#eq-ad-color-002--star-coloring) Star coloring (register Meaning)
 - Registry: [EQ-AD-COMPRESS-003](../equation-registry.md#eq-ad-compress-003--direct-hessian-recovery-from-a-star-coloring)
 
 ### EQ-AD-COMPRESS-004 — Hessian recovery by substitution from an acyclic coloring
@@ -562,6 +564,7 @@ extra digits carried in `v`.
   - [REF-HIGHAM-2002](../references.md#ref-higham-2002): Nicholas J. Higham. *Accuracy and Stability of Numerical Algorithms*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), 2002.
 - Used by:
   - [EQ-NUM-REFERENCE-002](numerics.md#eq-num-reference-002--error-function-series-and-laplace-continued-fraction) Error function series and Laplace continued fraction (code `numerics.benchmark.reference._erfc_value` via `numerics.benchmark.reference._complement`)
+- See also:
   - [EQ-NUM-REFERENCE-006](numerics.md#eq-num-reference-006--incomplete-gamma-series-and-continued-fraction) Incomplete gamma series and continued fraction (register Meaning)
 - Registry: [EQ-NUM-REFERENCE-003](../equation-registry.md#eq-num-reference-003--modified-lentz-evaluation-and-complements)
 
@@ -615,7 +618,7 @@ for `x >= a + 1`.
   `numerics.reference_regularized_gamma_q`.
 - Source: [REF-NIST-DLMF-GAMMA, Equations 8.7.1 and 8.9.2].
   - [REF-NIST-DLMF-GAMMA](../references.md#ref-nist-dlmf-gamma): NIST Digital Library of Mathematical Functions, Chapters 5 and 8, "Gamma Function" and "Incomplete Gamma and Related Functions." National Institute of Standards and Technology. [Chapter 5](https://dlmf.nist.gov/5) and [Chapter 8](https://dlmf.nist.gov/8).
-- Builds on:
+- See also:
   - [EQ-NUM-REFERENCE-003](numerics.md#eq-num-reference-003--modified-lentz-evaluation-and-complements) Modified Lentz evaluation and complements (register Meaning)
 - Registry: [EQ-NUM-REFERENCE-006](../equation-registry.md#eq-num-reference-006--incomplete-gamma-series-and-continued-fraction)
 
@@ -667,12 +670,13 @@ Let `y_(k+1) = Phi(t_k, y_k, h_k; theta)` be one step of an explicit one-step me
   - [REF-PARK-SCHEERES-2006](../references.md#ref-park-scheeres-2006): Ryan S. Park and Daniel J. Scheeres. "Nonlinear Mapping of Gaussian Statistics: Theory and Applications to Spacecraft Trajectory Design." *Journal of Guidance, Control, and Dynamics* 29(6), 1367-1375, 2006. DOI: [10.2514/1.20177](https://doi.org/10.2514/1.20177). Cited for attribution of state transition tensors and of the propagation of Gaussian statistics through a Taylor expansion of a flow. Metadata checked against Crossref (2026-12-08). The article itself was not consulted: [EQ-DA-FLOW-001], [EQ-DA-STT-001], [EQ-DA-MOMENT-001] and [EQ-DA-MOMENT-002] are derived in the equation registry and their acceptance checks are this library's own.
 - Builds on:
   - [EQ-DA-COMPOSE-001](numerics.md#eq-da-compose-001--composition-of-truncated-maps) Composition of truncated maps (register Source)
-  - [EQ-DA-FLOW-002](numerics.md#eq-da-flow-002--change-of-the-coefficients-under-step-halving) Change of the coefficients under step halving (register Meaning)
   - [EQ-DA-FUNCTION-001](numerics.md#eq-da-function-001--elementary-function-of-a-series-by-a-finite-sum-in-its-nilpotent-part) Elementary function of a series by a finite sum in its nilpotent part (register Domain)
   - [EQ-DA-MAP-001](numerics.md#eq-da-map-001--taylor-map-of-a-program) Taylor map of a program (register Source)
   - [EQ-DA-PRODUCT-001](numerics.md#eq-da-product-001--truncated-product-in-the-quotient-ring) Truncated product in the quotient ring (register Domain)
 - Used by:
   - [EQ-DA-STT-001](numerics.md#eq-da-stt-001--state-transition-matrix-and-tensors-from-the-coefficients) State transition matrix and tensors from the coefficients (register Source, formula)
+- See also:
+  - [EQ-DA-FLOW-002](numerics.md#eq-da-flow-002--change-of-the-coefficients-under-step-halving) Change of the coefficients under step halving (register Meaning)
 - Registry: [EQ-DA-FLOW-001](../equation-registry.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic)
 
 ### EQ-DA-FLOW-002 — Change of the coefficients under step halving
@@ -684,7 +688,7 @@ For a method of order `q` on a mesh with steps `h` and on the mesh with every st
 - Code: `numerics.differential_algebra.flow_step_halving`, `numerics.differential_algebra.FlowRefinement`.
 - Source: Richardson extrapolation of the global error, a classical device treated in [REF-HAIRER-NORSETT-WANNER-1993] (not consulted for this record). That the derivatives of the discrete flow have an expansion of the same form is assumed, not proved here; the observed order of the coefficients is measured in a test.
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
-- Used by:
+- See also:
   - [EQ-DA-FLOW-001](numerics.md#eq-da-flow-001--taylor-expansion-of-a-discrete-flow-by-series-arithmetic) Taylor expansion of a discrete flow by series arithmetic (register Meaning)
 - Registry: [EQ-DA-FLOW-002](../equation-registry.md#eq-da-flow-002--change-of-the-coefficients-under-step-halving)
 
@@ -914,9 +918,10 @@ The Euler operator `E = sum_i dx_i d/dx_i` multiplies a term of degree `m` by `m
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
 - Used by:
   - [EQ-IMPL-KKT-002](numerics.md#eq-impl-kkt-002--adjoint-gradient-of-an-outer-goal-through-a-kkt-point) Adjoint gradient of an outer goal through a KKT point (register Domain, Source)
+  - [EQ-IMPL-NLP-003](numerics.md#eq-impl-nlp-003--batched-directions-and-the-two-assemblies-of-dxdtheta) Batched directions and the two assemblies of dx/dtheta (register Source)
+- See also:
   - [EQ-IMPL-KKT-008](numerics.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point) Tikhonov-regularized tangent and adjoint of a KKT point (register Meaning)
   - [EQ-IMPL-NLP-001](numerics.md#eq-impl-nlp-001--parameter-derivative-of-the-lagrangian-gradient-of-a-nonlinear-program) Parameter derivative of the Lagrangian gradient of a nonlinear program (register Meaning)
-  - [EQ-IMPL-NLP-003](numerics.md#eq-impl-nlp-003--batched-directions-and-the-two-assemblies-of-dxdtheta) Batched directions and the two assemblies of dx/dtheta (register Source)
 - Registry: [EQ-IMPL-KKT-001](../equation-registry.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters)
 
 ### EQ-IMPL-KKT-002 — Adjoint gradient of an outer goal through a KKT point
@@ -974,7 +979,7 @@ from alternating solves with `K` and `K'` on sign vectors of 1-norm one.
 - Code: `numerics.implicit.kkt.ImplicitSolutionMap`,
   `numerics.implicit.kkt.DotTestResult`.
 - Source: derived here (definition of the adjoint, ADR-0422).
-- Used by:
+- See also:
   - [EQ-IMPL-KKT-008](numerics.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point) Tikhonov-regularized tangent and adjoint of a KKT point (register Meaning)
 - Registry: [EQ-IMPL-KKT-004](../equation-registry.md#eq-impl-kkt-004--dot-product-identity-between-tangent-and-adjoint)
 
@@ -1060,7 +1065,7 @@ most `alpha |K^-1|_2^3 |R_theta d|_2`, and it is linear in `alpha` as
 - Source: derived here (ADR-0449): `(K'K + alpha I) K^-1 - K' = alpha K^-1`
   gives the error identity above. The ridge form of Tikhonov regularization is
   classical and was not read in this work.
-- Builds on:
+- See also:
   - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Meaning)
   - [EQ-IMPL-KKT-004](numerics.md#eq-impl-kkt-004--dot-product-identity-between-tangent-and-adjoint) Dot-product identity between tangent and adjoint (register Meaning)
 - Registry: [EQ-IMPL-KKT-008](../equation-registry.md#eq-impl-kkt-008--tikhonov-regularized-tangent-and-adjoint-of-a-kkt-point)
@@ -1116,7 +1121,7 @@ and `l_j <= x_j` stacked after the user inequality rows as the rows
   `numerics.implicit.nlp_adapter.check_parameter_derivatives`.
 - Source: derived here (product rule on `grad f + Jc' lambda + Jg' nu`,
   ADR-0429).
-- Builds on:
+- See also:
   - [EQ-IMPL-KKT-001](numerics.md#eq-impl-kkt-001--tangent-of-a-kkt-point-with-respect-to-parameters) Tangent of a KKT point with respect to parameters (register Meaning)
 - Registry: [EQ-IMPL-NLP-001](../equation-registry.md#eq-impl-nlp-001--parameter-derivative-of-the-lagrangian-gradient-of-a-nonlinear-program)
 
@@ -1315,11 +1320,11 @@ inputs and scaled the same way.
   classical and was not read in this work; the use as a refusal rule and the
   Newton-correction test for a residual solve are conventions of this module,
   ADR-0344).
-- Builds on:
-  - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (register Meaning)
 - Used by:
   - [EQ-IMPL-KKT-003](numerics.md#eq-impl-kkt-003--scaled-residuals-and-the-condition-estimate-of-a-solution-derivative) Scaled residuals and the condition estimate of a solution derivative (register Source)
   - [EQ-IMPL-KKT-007](numerics.md#eq-impl-kkt-007--newton-correction-test-of-a-kkt-record) Newton-correction test of a KKT record (register Source)
+- See also:
+  - [EQ-LINALG-004](numerics.linalg.md#eq-linalg-004--gaussian-elimination-with-partial-pivoting) Gaussian elimination with partial pivoting (register Meaning)
 - Registry: [EQ-IMPL-CERT-001](../equation-registry.md#eq-impl-cert-001--residuals-that-certify-an-implicit-derivative)
 
 ## `uncertis.numerics.ode.adjoint`
@@ -1363,11 +1368,12 @@ points `y_4 = x + h f_3`, `y_3 = x + (h/2) f_2`, `y_2 = x + (h/2) f_1`,
 - Builds on:
   - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._cost_gradient`)
   - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula; code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
-  - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Meaning)
 - Used by:
   - [EQ-NUM-ODE-008](numerics.md#eq-num-ode-008--storage-and-work-of-uniform-checkpointing-for-the-rk4-reverse-sweep) Storage and work of uniform checkpointing for the RK4 reverse sweep (code `numerics.ode.adjoint.rk4_adjoint_gradient`)
   - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Meaning, Source, formula)
   - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
+- See also:
+  - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Meaning)
 - Registry: [EQ-NUM-ODE-007](../equation-registry.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow)
 
 ### EQ-NUM-ODE-008 — Storage and work of uniform checkpointing for the RK4 reverse sweep
@@ -1586,8 +1592,9 @@ grid times `t_n = t_0 + n h` and stage times `t_n`, `t_n + h/2`, `t_n + h/2`,
 - Builds on:
   - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Source, formula)
 - Used by:
-  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Meaning)
   - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
+- See also:
+  - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Meaning)
 - Registry: [EQ-NUM-ODE-004](../equation-registry.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step)
 
 ### EQ-NUM-ODE-005 — Event-time and event-state sensitivity of a fixed-step RK4 flow
@@ -1684,11 +1691,8 @@ Runge-Kutta `k_2 = f(t_n + h/2, y_n + h k_1 / 2)`,
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-HAIRER-WANNER-1996](../references.md#ref-hairer-wanner-1996): Ernst Hairer and Gerhard Wanner. *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems*. Second revised edition. Springer Series in Computational Mathematics 14. Springer, Berlin, Heidelberg, 1996. ISBN 978-3-540-60452-5. Section IV.2 gives the stability analysis of explicit Runge-Kutta methods, including the stability region `|1 + h lambda| <= 1` of explicit Euler.
 - Used by:
-  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
   - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Source; code `stats.generative.flow_matching.integrate_flow` via `numerics.ode.fixed_step.integrate_fixed_step`)
   - [EQ-GEN-FM-004](stats.generative.md#eq-gen-fm-004--log-density-by-the-instantaneous-change-of-variables) Log-density by the instantaneous change of variables (register Meaning; code `stats.generative.flow_matching.flow_log_density` via `numerics.ode.fixed_step.integrate_fixed_step`)
-  - [EQ-INV-PLX-005](inverse.md#eq-inv-plx-005--forward-sensitivity-equations) Forward sensitivity equations (register Meaning)
-  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Meaning)
   - [EQ-NUM-ODE-003](numerics.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon) Fixed-step trajectory over a fixed horizon (register Domain, formula; code `numerics.ode.fixed_step.integrate_fixed_step` via `numerics.ode.fixed_step._advance`)
   - [EQ-NUM-ODE-004](numerics.md#eq-num-ode-004--exact-tangent-of-one-fixed-step-rk4-step) Exact tangent of one fixed-step RK4 step (register Source, formula)
   - [EQ-NUM-ODE-007](numerics.md#eq-num-ode-007--reverse-sweep-through-the-fixed-step-rk4-flow) Reverse sweep through the fixed-step RK4 flow (register Source, formula; code `numerics.ode.adjoint.rk4_adjoint_gradient` via `numerics.ode.adjoint._forward_step`)
@@ -1696,6 +1700,10 @@ Runge-Kutta `k_2 = f(t_n + h/2, y_n + h k_1 / 2)`,
   - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Source, formula)
   - [EQ-NUM-ODE-010](numerics.md#eq-num-ode-010--a-state-reset-at-the-located-event-of-a-fixed-step-rk4-flow-forward-and-reverse-derivative) A state reset at the located event of a fixed-step RK4 flow: forward and reverse derivative (register Source, formula)
   - [EQ-SUR-PIML-004](uq.surrogates.md#eq-sur-piml-004--hybrid-ode-with-an-rk4-shooting-loss) Hybrid ODE with an RK4 shooting loss (code `uq.surrogates.physics_informed.fit_hybrid_ode` via `uq.surrogates.physics_informed.fit_hybrid_ode.<locals>.loss`; uncertain)
+- See also:
+  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
+  - [EQ-INV-PLX-005](inverse.md#eq-inv-plx-005--forward-sensitivity-equations) Forward sensitivity equations (register Meaning)
+  - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Meaning)
 - Registry: [EQ-NUM-ODE-001](../equation-registry.md#eq-num-ode-001--explicit-one-step-methods)
 
 ### EQ-NUM-ODE-002 — Event location inside the last step
@@ -1720,13 +1728,13 @@ method; `t* = t_n + theta* h`, `y* = u(theta*)`.
   event location); [REF-DOWELL-JARRATT-1971] (Illinois method).
   - [REF-HAIRER-NORSETT-WANNER-1993](../references.md#ref-hairer-norsett-wanner-1993): Ernst Hairer, Syvert P. Nørsett, and Gerhard Wanner. *Solving Ordinary Differential Equations I: Nonstiff Problems*. Second revised edition. Springer Series in Computational Mathematics 8. Springer, Berlin, Heidelberg, 1993. ISBN 978-3-540-56670-0. DOI: [10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1).
   - [REF-DOWELL-JARRATT-1971](../references.md#ref-dowell-jarratt-1971): M. Dowell and P. Jarratt. "A Modified Regula Falsi Method for Computing the Root of an Equation." *BIT Numerical Mathematics* 11, 168-174, 1971. The Illinois method: regula falsi that halves the retained end-point value when the same end is kept twice, restoring superlinear convergence. DOI: [10.1007/BF01934364](https://doi.org/10.1007/BF01934364).
-- Builds on:
-  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning)
 - Used by:
-  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
   - [EQ-NUM-ODE-005](numerics.md#eq-num-ode-005--event-time-and-event-state-sensitivity-of-a-fixed-step-rk4-flow) Event-time and event-state sensitivity of a fixed-step RK4 flow (register Source, formula; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
   - [EQ-NUM-ODE-006](numerics.md#eq-num-ode-006--refusal-rules-for-a-non-transversal-or-unresolved-event) Refusal rules for a non-transversal or unresolved event (register Source; code `numerics.ode.event_sensitivity._locate` via `numerics.ode.fixed_step._hermite`)
   - [EQ-NUM-ODE-009](numerics.md#eq-num-ode-009--reverse-gradient-of-a-cost-at-the-terminal-event-of-a-fixed-step-rk4-flow) Reverse gradient of a cost at the terminal event of a fixed-step RK4 flow (register Source, formula)
+- See also:
+  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
+  - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning)
 - Registry: [EQ-NUM-ODE-002](../equation-registry.md#eq-num-ode-002--event-location-inside-the-last-step)
 
 ### EQ-NUM-ODE-003 — Fixed-step trajectory over a fixed horizon
@@ -1752,6 +1760,7 @@ is `(t_n, y_n)` for `n = 0..N`.
 - Used by:
   - [EQ-FILT-LORENZ-001](inverse.filtering.md#eq-filt-lorenz-001--lorenz-63-system) Lorenz-63 system (register Domain)
   - [EQ-FILT-LORENZ-002](inverse.filtering.md#eq-filt-lorenz-002--lorenz-96-system) Lorenz-96 system (register Domain; code `inverse.filtering.benchmark_models.lorenz96` via `inverse.filtering.benchmark_models._assemble`)
+- See also:
   - [EQ-INV-PLX-005](inverse.md#eq-inv-plx-005--forward-sensitivity-equations) Forward sensitivity equations (register Meaning)
 - Registry: [EQ-NUM-ODE-003](../equation-registry.md#eq-num-ode-003--fixed-step-trajectory-over-a-fixed-horizon)
 

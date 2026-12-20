@@ -176,7 +176,7 @@ def moving_particles_interval(
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
     where="Section 4.2, Eq. (4.8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the Gaussian-preserving pCN proposal used as a mutation. The "
@@ -188,7 +188,7 @@ def moving_particles_interval(
 @_source(
     "REF-WALTER-2015",
     where="arXiv:1405.2800, Algorithm 5",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

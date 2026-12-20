@@ -292,7 +292,13 @@ class PowerLawFlux:
             )
 
     @_equation("EQ-AERO-MMOD-003")
-    @_source("REF-NASA-PRA-2011", where=None, relation="background")
+    @_source(
+        "REF-NASA-PRA-2011",
+        where="Section 10.5.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+    )
     def cumulative(self, diameter: float) -> float:
         """Return ``F(>d)``.
 
@@ -310,7 +316,7 @@ class PowerLawFlux:
             [EQ-AERO-MMOD-003].
 
         References:
-            [REF-NASA-PRA-2011].
+            [REF-NASA-PRA-2011, Section 10.5.3].
 
         """
         d = _positive(diameter, name="diameter")
@@ -370,7 +376,13 @@ class TabulatedFlux:
         object.__setattr__(self, "extrapolate", bool(self.extrapolate))
 
     @_equation("EQ-AERO-MMOD-003")
-    @_source("REF-NASA-PRA-2011", where=None, relation="background")
+    @_source(
+        "REF-NASA-PRA-2011",
+        where="Section 10.5.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+    )
     def cumulative(self, diameter: float) -> float:
         """Return ``F(>d)`` by log-log interpolation.
 
@@ -388,7 +400,7 @@ class TabulatedFlux:
             [EQ-AERO-MMOD-003].
 
         References:
-            [REF-NASA-PRA-2011].
+            [REF-NASA-PRA-2011, Section 10.5.3].
 
         """
         d = _positive(diameter, name="diameter")
@@ -1761,13 +1773,14 @@ class QuadraturePNP:
 @_equation("EQ-AERO-MMOD-007")
 @_source(
     "REF-GELMAN-ETAL-2013",
-    where=None,
-    review="pending",
+    where="Section 10.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The book's Gamma and predictive distribution discussions do not supply "
-        "the tensor Gauss-Hermite calculation of this no-penetration "
-        "expectation and Jensen gap."
+        "The book's Gamma and predictive distribution discussions do not supply the "
+        "tensor Gauss-Hermite calculation of this no-penetration expectation and "
+        "Jensen gap. Locator read in the archived open-access copy "
+        "(sites.stat.columbia.edu)."
     ),
 )
 @_source(
@@ -1815,7 +1828,7 @@ def mean_pnp_quadrature(
         [EQ-AERO-MMOD-007].
 
     References:
-        [REF-GOLUB-WELSCH-1969], [REF-GELMAN-ETAL-2013].
+        [REF-GOLUB-WELSCH-1969], [REF-GELMAN-ETAL-2013, Section 10.1].
 
     """
     items = _check_surfaces(surfaces)
@@ -2453,7 +2466,13 @@ class FluxFactorPosterior:
         return mean_pnp_gamma_flux(expected_penetrations, self.shape, self.rate)
 
     @_equation("EQ-AERO-MMOD-010")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def pnp_credible_bound(
         self, expected_penetrations: float, credibility: float
     ) -> float:
@@ -2473,14 +2492,20 @@ class FluxFactorPosterior:
             [EQ-AERO-MMOD-010].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 2.3].
 
         """
         n0 = _non_negative(expected_penetrations, name="expected_penetrations")
         return math.exp(-n0 * self.quantile(credibility))
 
     @_equation("EQ-AERO-MMOD-010")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def predictive_count_pmf(self, count: int, baseline_expected: float) -> float:
         """Return the negative-binomial predictive ``P(K = k)`` of a future count.
 
@@ -2498,7 +2523,7 @@ class FluxFactorPosterior:
             [EQ-AERO-MMOD-010].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 2.6].
 
         """
         k = _integer(count, name="count", minimum=0)

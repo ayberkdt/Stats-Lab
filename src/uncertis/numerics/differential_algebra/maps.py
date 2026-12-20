@@ -350,7 +350,13 @@ class TaylorMap:
     # -- derivatives -------------------------------------------------------
 
     @_equation("EQ-DA-DERIVATIVE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def jacobian(self) -> tuple[tuple[Coefficient, ...], ...]:
         """Return the Jacobian ``d F_i / d x_j`` at the centre.
 
@@ -362,7 +368,7 @@ class TaylorMap:
             [EQ-DA-DERIVATIVE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         return tuple(part.gradient() for part in self._components)
@@ -498,13 +504,13 @@ class TaylorMap:
 @_source("REF-BERZ-1999", where=None, relation="background")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 13.2, Eq. (13.5)",
+    review="locator_checked",
     relation="background",
     note=(
         "The publisher confirms a section on Taylor polynomial propagation. The "
-        "available chapter preview did not expose the recurrence for comparison "
-        "with this implementation."
+        "available chapter preview did not expose the recurrence for comparison with "
+        "this implementation. Locator read in the archived copy saved by hand."
     ),
 )
 def taylor_expand(
@@ -554,7 +560,7 @@ def taylor_expand(
         [EQ-DA-MAP-001].
 
     References:
-        [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008].
+        [REF-BERZ-1999], [REF-GRIEWANK-WALTHER-2008, Section 13.2, Eq. (13.5)].
 
     """
     variables = series_variables(

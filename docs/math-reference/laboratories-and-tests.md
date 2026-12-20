@@ -92,7 +92,7 @@ and `P(K = k) = binom(n, k) p^k (1 - p)^(n - k)`.
   implying that generated data validate the fitted model.
 - Code: `examples/bayesian_calibration_lab.py`.
 - Source: [REF-GELMAN-ETAL-2013, Chapter 3].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-LAB-CAL-001](../equation-registry.md#eq-lab-cal-001--calibration-laboratory-data-generator)
 
 ## `examples/gps_positioning_lab.py`
@@ -162,10 +162,9 @@ the four-column `G` in East-North-Up coordinates:
   - [REF-MISRA-ENGE-2006](../references.md#ref-misra-enge-2006): Pratap Misra and Per Enge. *Global Positioning System: Signals, Measurements, and Performance*. 2nd edition. Ganga-Jamuna Press, 2006. Chapter 4 (coordinate frames and satellite orbits), Chapter 5 (pseudorange measurement model and error sources), and Chapter 6 (position, velocity, and time estimation from pseudoranges: the linearized fix with the receiver clock bias as a fourth unknown, its weighted least-squares solution, and the dilution of precision).
   - [REF-TEUNISSEN-MONTENBRUCK-2017](../references.md#ref-teunissen-montenbruck-2017): Peter J. G. Teunissen and Oliver Montenbruck (editors). *Springer Handbook of Global Navigation Satellite Systems*. Springer, 2017. Chapter 21 (the linearized positioning model and single point positioning) and Chapter 22 (least-squares estimation and Kalman filtering, by S. Verhagen and P. J. G. Teunissen). DOI: [10.1007/978-3-319-42928-1](https://doi.org/10.1007/978-3-319-42928-1).
   - [REF-SEBER-WILD-2003](../references.md#ref-seber-wild-2003): G. A. F. Seber and C. J. Wild. *Nonlinear Regression*. Wiley, 2003.
-- Builds on:
-  - [EQ-OPT-LM-002](numerics.optimize.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance) Gauss-Newton asymptotic covariance (register Meaning)
-- Used by:
+- See also:
   - [EQ-LAB-GPS-003](laboratories-and-tests.md#eq-lab-gps-003--residual-fault-detection-test-of-a-redundant-pseudorange-fix) Residual fault-detection test of a redundant pseudorange fix (register Meaning)
+  - [EQ-OPT-LM-002](numerics.optimize.md#eq-opt-lm-002--gauss-newton-asymptotic-covariance) Gauss-Newton asymptotic covariance (register Meaning)
 - Registry: [EQ-LAB-GPS-002](../equation-registry.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix)
 
 ### EQ-LAB-GPS-003 — Residual fault-detection test of a redundant pseudorange fix
@@ -192,7 +191,7 @@ detectable bias solves `P_D(lambda) = P` for `b`.
   `examples.gps_positioning_lab.minimal_detectable_bias`.
 - Source: [REF-BROWN-1992].
   - [REF-BROWN-1992](../references.md#ref-brown-1992): R. Grover Brown. "A Baseline GPS RAIM Scheme and a Note on the Equivalence of Three RAIM Methods." *Navigation, Journal of the Institute of Navigation* 39(3), 301-316, 1992. Fault detection from the least-squares residuals of a redundant pseudorange solution; the range-comparison, residual, and parity methods give identical decisions at equal alarm rates. DOI: [10.1002/j.2161-4296.1992.tb02278.x](https://doi.org/10.1002/j.2161-4296.1992.tb02278.x).
-- Builds on:
+- See also:
   - [EQ-LAB-GPS-002](laboratories-and-tests.md#eq-lab-gps-002--first-order-covariance-and-dilution-of-precision-of-a-pseudorange-fix) First-order covariance and dilution of precision of a pseudorange fix (register Meaning)
 - Registry: [EQ-LAB-GPS-003](../equation-registry.md#eq-lab-gps-003--residual-fault-detection-test-of-a-redundant-pseudorange-fix)
 
@@ -289,7 +288,7 @@ For `M = max(X_1, ..., X_m)` with independent `X_j ~ F`:
 - Code: `examples.input_modeling_lab.integrated_squared_error`.
 - Source: [REF-BOWMAN-1984].
   - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
-- Builds on:
+- See also:
   - [EQ-STAT-KDE-005](stats.descriptive.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores) Unbiased and biased cross-validation scores (register Meaning)
 - Registry: [EQ-LAB-INPUT-003](../equation-registry.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate)
 
@@ -401,7 +400,7 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
   - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
   - [REF-FIDUCEO-FCDR](../references.md#ref-fiduceo-fcdr): FIDUCEO project. *Fidelity and uncertainty in climate data records from Earth observations: FCDR uncertainty theoretical basis*. University of Reading. <https://research.reading.ac.uk/fiduceo/fcdrs/>. Cited for the separation of independent, structured and common errors in satellite radiances; only a catalogue snippet was seen, and no FIDUCEO data are used (the pixel baseline is synthetic).
   - [REF-MITTAZ-2019](../references.md#ref-mittaz-2019): J. Mittaz, C. J. Merchant and E. R. Woolliams. "Applying principles of metrology to historical Earth observations from satellites." *Metrologia* 56(3), 032002, 2019. DOI: [10.1088/1681-7575/ab1705](https://doi.org/10.1088/1681-7575/ab1705). Cited for the principle that errors common to many pixels do not average away; only the abstract was consulted. Metadata matched against Crossref.
-- Builds on:
+- See also:
   - [EQ-MEAS-LAB-004](measurement.md#eq-meas-lab-004--uncertainty-of-an-area-mean-with-common-and-structured-errors) Uncertainty of an area mean with common and structured errors (register Meaning)
 - Registry: [EQ-MEAS-LAB-111](../equation-registry.md#eq-meas-lab-111--covariance-of-a-two-channel-radiance-grid)
 
@@ -425,7 +424,7 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Source: first-order propagation of a vector measurand [REF-JCGM-100-2008]; the Monte Carlo check follows [REF-JCGM-101-2008]; the effective number of pixels is defined here.
   - [REF-JCGM-100-2008](../references.md#ref-jcgm-100-2008): JCGM 100:2008. *Evaluation of Measurement Data — Guide to the Expression of Uncertainty in Measurement* (GUM 1995 with minor corrections). Joint Committee for Guides in Metrology, 2008. [DOI 10.59161/JCGM100-2008E](https://doi.org/10.59161/JCGM100-2008E).
   - [REF-JCGM-101-2008](../references.md#ref-jcgm-101-2008): JCGM 101:2008. *Evaluation of measurement data — Supplement 1 to the "Guide to the expression of uncertainty in measurement" — Propagation of distributions using a Monte Carlo method*. Joint Committee for Guides in Metrology, 2008. Opened and read from the BIPM PDF for the uncertainty-budget module: Sections 5.3 (coverage intervals), 5.8-5.9, 6.4.2-6.4.8 (assigned distributions), 7.2-7.7 and 7.9.2-7.9.4 (Monte Carlo trials, estimates, coverage intervals, numerical tolerance), 8.1-8.2 (validation of the GUM uncertainty framework) and 9.2 (additive model). Equation numbers cited in the code (16, 17, 18, 19, 20) are those of that text.
-- Builds on:
+- See also:
   - [EQ-MEAS-GUM-003](uq.md#eq-meas-gum-003--law-of-propagation-for-a-vector-model) Law of propagation for a vector model (register Meaning)
 - Registry: [EQ-MEAS-LAB-113](../equation-registry.md#eq-meas-lab-113--area-mean-with-the-covariance-kept-and-the-independent-pixel-value)
 
@@ -532,9 +531,10 @@ verification of the grids `dt, dt/2, dt/4` [EQ-VV-UNUM-001].
 - Source: solution of a linear second-order system and a linear first-order filter, derived here; consistent with [EQ-MEAS-SIG-004] and [EQ-MEAS-LAB-003]; the single-node limit and the energy identity are tested; the network idealization follows [REF-BERGMAN-2011].
   - [REF-BERGMAN-2011](../references.md#ref-bergman-2011): Theodore L. Bergman, Adrienne S. Lavine, Frank P. Incropera and David P. DeWitt. *Fundamentals of Heat and Mass Transfer*, 7th ed. Wiley, 2011. ISBN 978-0-470-50197-9. Cited for the Dittus-Boelter forced-convection correlation, the series thermal-resistance wall model and the turbulent recovery factor `Pr^(1/3)` in `uncertis.engineering.aerospace.nozzle_cooling`. Title, edition, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27, which names "Theodore L. Bergman ... [et al.]"; the co-authors are as commonly cited. The correlation originates with F. W. Dittus and L. M. K. Boelter (1930), reprinted as "Heat transfer in automobile radiators of the tubular type", *International Communications in Heat and Mass Transfer* 12(1), 3-22, 1985 (metadata checked against Crossref, 2026-11-27; DOI 10.1016/0735-1933(85)90003-x).
 - Builds on:
-  - [EQ-INV-THERM-003](inverse.md#eq-inv-therm-003--backward-euler-transient-and-discrete-sensitivity) Backward Euler transient and discrete sensitivity (register Meaning)
   - [EQ-MEAS-LAB-003](measurement.md#eq-meas-lab-003--sensor-lag-after-a-heater-step) Sensor lag after a heater step (register Meaning, Source)
   - [EQ-MEAS-SIG-004](measurement.md#eq-meas-sig-004--exact-zero-order-hold-first-order-sensor) Exact zero-order-hold first-order sensor (register Source)
+- See also:
+  - [EQ-INV-THERM-003](inverse.md#eq-inv-therm-003--backward-euler-transient-and-discrete-sensitivity) Backward Euler transient and discrete sensitivity (register Meaning)
 - Registry: [EQ-MEAS-LAB-101](../equation-registry.md#eq-meas-lab-101--two-node-network-step-response-read-by-a-first-order-sensor)
 
 ### EQ-MEAS-LAB-102 — First-order bias of a conductance fit that omits the sensor lag
@@ -565,7 +565,7 @@ Walk on `{0..N}` with up-probability `p`, `q = 1 - p`, `r = q / p`:
 - Source: [REF-ROSS-2019, Chapter 3] and [REF-NORRIS-1997, Section 1.3].
   - [REF-ROSS-2019](../references.md#ref-ross-2019): Sheldon M. Ross. *A First Course in Probability*. 10th edition. Pearson, 2019.
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
-- Builds on:
+- See also:
   - [EQ-PROC-MC-005](stats.processes.md#eq-proc-mc-005--fundamental-matrix-of-an-absorbing-chain) Fundamental matrix of an absorbing chain (register Meaning)
 - Registry: [EQ-PROC-MC-007](../equation-registry.md#eq-proc-mc-007--gamblers-ruin-validation-reference)
 

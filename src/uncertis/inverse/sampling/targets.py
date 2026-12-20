@@ -779,7 +779,7 @@ class LinearGaussianSBCResult:
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives repeated prior/data/posterior draws and a uniform rank null. The "

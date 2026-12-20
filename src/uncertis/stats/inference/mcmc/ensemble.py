@@ -268,7 +268,7 @@ def _walker_matrix(initial: Sequence[Sequence[float]]) -> list[Vector]:
 @_source(
     "REF-GOODMAN-WEARE-2010",
     where="Section 2, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (msp.org).",
 )
@@ -638,7 +638,7 @@ def _log_mean_exp(values: Sequence[float]) -> float:
 @_source(
     "REF-SYED-ETAL-2022",
     where="arXiv:1905.02939, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

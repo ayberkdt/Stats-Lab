@@ -187,7 +187,7 @@ def _default_bins(draws: int, replicates: int) -> int:
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the prior/data/posterior sampling sequence and uniform rank "

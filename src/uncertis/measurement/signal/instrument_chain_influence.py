@@ -1067,7 +1067,7 @@ class InfluenceResponseStage(ChainStage):
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.2.2, Eq. (16); Annex H.2.3, Eq. (H.9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def propagate(

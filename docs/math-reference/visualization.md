@@ -66,7 +66,7 @@ bisection because `F` is continuous and non-decreasing.
 - Code: `visualization.calibration_plots.gaussian_mixture_interval`,
   `visualization.hierarchical_plots.theta_intervals`.
 - Source: [REF-GELMAN-ETAL-2013, Section 6.3] and [REF-NIST-DLMF].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-NIST-DLMF](../references.md#ref-nist-dlmf): NIST Digital Library of Mathematical Functions, Chapter 7, "Error Functions, Dawson's and Fresnel Integrals." National Institute of Standards and Technology. [https://dlmf.nist.gov/7](https://dlmf.nist.gov/7).
 - Registry: [EQ-VIZ-MIXQ-001](../equation-registry.md#eq-viz-mixq-001--central-interval-of-a-weighted-gaussian-mixture)
 
@@ -176,7 +176,7 @@ the posterior under the uniform `Beta(1, 1)` prior.
   large.
 - Code: `visualization.interactive.bayesian_updating_explainer`.
 - Source: [REF-GELMAN-ETAL-2013, Chapter 2].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-VIZ-LIK-001](../equation-registry.md#eq-viz-lik-001--binomial-likelihood-scaled-to-unit-area)
 
 ## `uncertis.visualization.uncertainty`

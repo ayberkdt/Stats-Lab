@@ -183,7 +183,7 @@ def _covariance_matrix(
 @_source(
     "REF-ISSERLIS-1918",
     where="Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (archive.org).",
 )
@@ -240,7 +240,7 @@ def _monomial_moments(
 @_source(
     "REF-ISSERLIS-1918",
     where="Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (archive.org).",
 )
@@ -303,7 +303,7 @@ def gaussian_monomial_moments(
 @_source(
     "REF-ISSERLIS-1918",
     where="Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (archive.org).",
 )

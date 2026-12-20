@@ -1063,7 +1063,7 @@ def futility_boundaries(
 @_source(
     "REF-HOWARD-ETAL-2021",
     where="arXiv:1810.08240, Section 3.2, Eq. (14)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1188,7 +1188,7 @@ class ConfidenceSequence:
 @_source(
     "REF-HOWARD-ETAL-2021",
     where="arXiv:1810.08240, Section 3.2, Eq. (14)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

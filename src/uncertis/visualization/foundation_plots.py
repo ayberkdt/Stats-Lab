@@ -205,7 +205,13 @@ def plot_bernoulli_pmf(distribution: Bernoulli, *, ax: Any | None = None) -> Any
     return axes
 
 
-@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Section 3.2.4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _require_integer(value: object, *, name: str) -> int:
     """Return ``value`` when it is an integer of any sign.
 
@@ -220,8 +226,8 @@ def _require_integer(value: object, *, name: str) -> int:
         TypeError: If ``value`` is not an integer.
 
     References:
-        [REF-PYTHON-DATAMODEL]. This is a software-domain validator and does
-        not evaluate a mathematical equation.
+        [REF-PYTHON-DATAMODEL, Section 3.2.4.1]. This is a software-domain validator and
+        does not evaluate a mathematical equation.
 
     """
     if isinstance(value, bool) or not isinstance(value, int):

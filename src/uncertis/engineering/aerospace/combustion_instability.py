@@ -918,7 +918,7 @@ class EigenvalueSensitivities:
 @_source(
     "REF-MAGRI-JUNIPER-2013",
     where="arXiv:1303.4267, Section 6, Eq. (6.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

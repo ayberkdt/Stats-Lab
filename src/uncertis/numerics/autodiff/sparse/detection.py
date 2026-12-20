@@ -483,7 +483,13 @@ class DependencyTracer(_TapeOperand):
     # -- nonlinear operations -------------------------------------------
 
     @_equation("EQ-AD-SPARSITY-003")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 7.3, Eq. (7.19)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __mul__(self, other: object) -> DependencyTracer:
         """Product: union of the sets; the two factors are coupled.
 
@@ -491,7 +497,7 @@ class DependencyTracer(_TapeOperand):
             [EQ-AD-SPARSITY-003].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 7.3, Eq. (7.19)].
 
         """
         operand = self._operand(other)
@@ -550,7 +556,13 @@ class DependencyTracer(_TapeOperand):
         )
 
     @_equation("EQ-AD-SPARSITY-003")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 7.3, Eq. (7.18)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __pow__(self, other: object) -> DependencyTracer:
         """Power: every input of base and exponent may couple with every other.
 
@@ -560,7 +572,7 @@ class DependencyTracer(_TapeOperand):
             [EQ-AD-SPARSITY-003].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 7.3, Eq. (7.18)].
 
         """
         operand = self._operand(other)
@@ -573,7 +585,13 @@ class DependencyTracer(_TapeOperand):
         return self._result(self._primal_value**value, union, self._own() + parents)
 
     @_equation("EQ-AD-SPARSITY-003")
-    @_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 7.3, Eq. (7.18)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __rpow__(self, other: object) -> DependencyTracer:
         """Reflected power ``other ** self``.
 
@@ -581,7 +599,7 @@ class DependencyTracer(_TapeOperand):
             [EQ-AD-SPARSITY-003].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008].
+            [REF-GRIEWANK-WALTHER-2008, Section 7.3, Eq. (7.18)].
 
         """
         operand = self._operand(other)
@@ -785,7 +803,13 @@ def jacobian_sparsity(
 
 
 @_equation("EQ-AD-SPARSITY-002")
-@_source("REF-GRIEWANK-WALTHER-2008", where=None, relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 7.2, Table 7.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _reverse_rows(
     trace: _Trace, outputs: Sequence[DependencyTracer | None], size: int
 ) -> list[tuple[int, ...]]:
@@ -798,7 +822,7 @@ def _reverse_rows(
         [EQ-AD-SPARSITY-002].
 
     References:
-        [REF-GRIEWANK-WALTHER-2008].
+        [REF-GRIEWANK-WALTHER-2008, Section 7.2, Table 7.2].
 
     """
     parents = cast(list[tuple[int, ...]], trace.parents)

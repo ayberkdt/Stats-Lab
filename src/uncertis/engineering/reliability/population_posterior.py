@@ -435,7 +435,13 @@ class SurrogatePopulationPosterior:
 
     """
 
-    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+    @_source(
+        "REF-ECHARD-GAYTON-LEMAIRE-2011",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __init__(
         self,
         factory: SurrogateFactory,
@@ -454,7 +460,7 @@ class SurrogatePopulationPosterior:
                 finite.
 
         References:
-            [REF-ECHARD-GAYTON-LEMAIRE-2011]. No equation is evaluated.
+            [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.2]. No equation is evaluated.
 
         """
         if not callable(factory):
@@ -488,12 +494,18 @@ class SurrogatePopulationPosterior:
             )
         return surrogate
 
-    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+    @_source(
+        "REF-ECHARD-GAYTON-LEMAIRE-2011",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def _refit(self, previous: ProbabilisticSurrogate | None) -> ProbabilisticSurrogate:
         """Call the factory on the current training set.
 
         References:
-            [REF-ECHARD-GAYTON-LEMAIRE-2011]. No equation is evaluated.
+            [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.2]. No equation is evaluated.
 
         """
         self.fits += 1
@@ -558,12 +570,18 @@ class SurrogatePopulationPosterior:
         return self.training
 
     @_equation("EQ-SUR-GP-003")
-    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+    @_source(
+        "REF-ECHARD-GAYTON-LEMAIRE-2011",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def add_training(self, point: Sequence[float], value: float) -> None:
         """Append one observation, refit, and re-predict the population.
 
         References:
-            [EQ-SUR-GP-003], [REF-ECHARD-GAYTON-LEMAIRE-2011].
+            [EQ-SUR-GP-003], [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.2].
 
         """
         self.training.append(tuple(float(c) for c in point))
