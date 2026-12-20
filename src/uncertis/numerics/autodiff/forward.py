@@ -493,7 +493,7 @@ class Dual:
         review="locator_checked",
         relation="background",
     )
-    def __lt__(self, other: float | Dual) -> bool:  # type: ignore[has-type]
+    def __lt__(self, other: float | Dual) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare innermost values.
 
         References:
@@ -508,7 +508,7 @@ class Dual:
         review="locator_checked",
         relation="background",
     )
-    def __le__(self, other: float | Dual) -> bool:  # type: ignore[has-type]
+    def __le__(self, other: float | Dual) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare innermost values.
 
         References:

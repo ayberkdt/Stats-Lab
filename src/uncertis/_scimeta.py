@@ -14,9 +14,11 @@ Type checking: mypy (2.1) types a method decorated with a call such as
 ``@source(...)`` only when it reaches the method. Calling a class whose
 decorated ``__init__`` comes later in the module therefore gives ``Any``, and
 a comparison method whose decorated reflection comes later cannot be checked
-(``has-type``). The callers annotate such results, and those comparison
-methods carry ``# type: ignore[has-type]``; strict mode reports the ignore as
-unused once mypy no longer needs it.
+(``has-type``). mypy 2.5 no longer has the second problem. The callers
+annotate such results, and those comparison methods carry
+``# type: ignore[has-type, unused-ignore]``, which every supported mypy
+accepts: 2.1 needs the ignore, and 2.5 would report it as unused without the
+``unused-ignore`` code.
 """
 
 from __future__ import annotations

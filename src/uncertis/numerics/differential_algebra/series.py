@@ -1122,7 +1122,7 @@ class TruncatedSeries(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __lt__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type]
+    def __lt__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare constant terms.
 
         References:
@@ -1137,7 +1137,7 @@ class TruncatedSeries(_TapeOperand):
         review="locator_checked",
         relation="background",
     )
-    def __le__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type]
+    def __le__(self, other: float | TruncatedSeries) -> bool:  # type: ignore[has-type, unused-ignore]
         """Compare constant terms.
 
         References:
