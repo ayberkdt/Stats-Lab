@@ -113,6 +113,9 @@ ITALIC = re.compile(r"(?<!\*)\*([^*\n][^*]*?)\*(?!\*)")
 # Public-domain or open documents whose direct PDF links can be archived.
 OPEN_HOSTS = (
     "arxiv.org",
+    "gaussianprocess.org",
+    "sites.stat.columbia.edu",
+    "users.aalto.fi",
     "dlmf.nist.gov",
     "nvlpubs.nist.gov",
     "www.itl.nist.gov",
@@ -946,7 +949,7 @@ def resolve(only: set[str] | None = None, *, title_search: bool = True) -> int:
         copy = _copy(entries[key], found)
         old_copy = record.get("copy")
         if copy is None:
-            if old_copy is None or "sha256" not in record:
+            if "sha256" not in record:  # a copy saved by hand keeps its file
                 record.pop("copy", None)
                 record.pop("file", None)
             continue
@@ -1040,8 +1043,10 @@ def fetch(only: set[str] | None = None) -> int:
         if copy is None and record.get("alternates"):
             copy = record["alternates"][0]
             record["file"] = _file_name(key)
+        if record.get("file") is None and (ARCHIVE / _file_name(key)).exists():
+            record["file"] = _file_name(key)  # saved by hand: no open copy known
         path = _place(record.get("file"))
-        if copy is None or path is None:
+        if path is None:
             continue
         if path.exists() and record.get("sha256") == _digest(path.read_bytes()):
             continue
@@ -1062,6 +1067,8 @@ def fetch(only: set[str] | None = None) -> int:
             record.pop("fetch_error", None)
             print(f"RECORDED {key}: copy saved by hand", flush=True)
             fetched += 1
+            continue
+        if copy is None:
             continue
         failed = set(record.get("failed_urls", ()))
         rejected = {c["url"] for c in record.get("rejected_copies", ())}

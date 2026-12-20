@@ -325,6 +325,33 @@ class HandSavedCopyTests(unittest.TestCase):
         self.assertNotIn("sha256", manifest["references"]["REF-BAD"])
         self.assertTrue(saved)
 
+    def test_saved_pdf_of_a_closed_work_is_recorded_under_its_key(self) -> None:
+        """A PDF saved under the key's file name is recorded with no open copy."""
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder)
+            (archive / "pdf").mkdir()
+            (archive / "pdf" / "closed-2001.pdf").write_bytes(b"%PDF-1.3 body")
+            manifest = {
+                "references": {
+                    "REF-CLOSED-2001": {"open_access": "closed"},
+                    "REF-NONE": {},
+                }
+            }
+            with (
+                mock.patch.object(TOOL, "ARCHIVE", archive),
+                mock.patch.object(TOOL, "load_manifest", return_value=manifest),
+                mock.patch.object(TOOL, "save_manifest", lambda _: None),
+                mock.patch.object(TOOL, "_request", side_effect=AssertionError),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                status = TOOL.fetch()  # type: ignore[attr-defined]
+        closed = manifest["references"]["REF-CLOSED-2001"]
+        self.assertEqual(status, 0)
+        self.assertEqual(closed["file"], "pdf/closed-2001.pdf")
+        self.assertEqual(closed["retrieved_by"], "hand")
+        self.assertNotIn("copy", closed)
+        self.assertEqual(manifest["references"]["REF-NONE"], {})
+
 
 def _fetch_with(
     record: dict, responses: dict[str, object], archive: Path
@@ -495,7 +522,10 @@ class ManifestTests(unittest.TestCase):
                     )
                     self.assertRegex(record["sha256"], r"^[0-9a-f]{64}$")
                     self.assertGreater(record["bytes"], 0)
-                    self.assertTrue(record["copy"]["url"].startswith("https://"))
+                    if "copy" in record:
+                        self.assertTrue(record["copy"]["url"].startswith("https://"))
+                    else:  # a closed work a person saved: no open copy to name
+                        self.assertEqual(record.get("retrieved_by"), "hand")
                 if "suggested_doi" in record:
                     self.assertNotIn("doi", record["identifiers"])
                     self.assertTrue(re.match(r"^10\.\d{4,9}/", record["suggested_doi"]))

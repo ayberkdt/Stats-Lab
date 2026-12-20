@@ -6194,11 +6194,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 2150,
+      "bytes": 964002,
+      "file": "pdf/echard-gayton-lemaire-2011.pdf",
       "identifiers": {
         "doi": "10.1016/j.strusafe.2011.01.002"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "020a65ab619cd380f6033da41e998294409a3b85d8ee65dffbaea543eeb147b3",
       "title": "AK-MCS: An Active Learning Reliability Method Combining Kriging and Monte Carlo Simulation",
       "year": 2011
     },
@@ -7549,10 +7554,23 @@
         "status": "unchecked"
       },
       "bibliography_line": 17,
+      "bytes": 55911785,
+      "copy": {
+        "found_by": "bibliography_url",
+        "host": "sites.stat.columbia.edu",
+        "license": null,
+        "provider": "sites.stat.columbia.edu",
+        "url": "https://sites.stat.columbia.edu/gelman/book/BDA3.pdf",
+        "version": null
+      },
+      "file": "pdf/gelman-etal-2013.pdf",
       "identifiers": {
-        "isbn": "978-1-4398-4095-5"
+        "isbn": "978-1-4398-4095-5",
+        "url": "https://sites.stat.columbia.edu/gelman/book/BDA3.pdf"
       },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "246f7d34daad4971d40fa247f1045bf3fce4f912dcea9b4267b161ee7a70b306",
       "title": "Bayesian Data Analysis",
       "year": 2013
     },
@@ -8481,11 +8499,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 2944,
+      "bytes": 3475222,
+      "file": "pdf/griewank-walther-2008.pdf",
       "identifiers": {
         "doi": "10.1137/1.9780898717761"
       },
       "kind": "book",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "ee20e01c59b39d9200e66495c1976b3f9b328ff3bb873f5a6ba9de613ac58125",
       "title": "Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation",
       "year": 2008
     },
@@ -11486,6 +11509,7 @@
         "status": "confirmed"
       },
       "bibliography_line": 5352,
+      "bytes": 365370,
       "copy": {
         "found_by": "semantic_scholar",
         "host": "doi.org",
@@ -11497,13 +11521,15 @@
       "failed_urls": [
         "https://doi.org/10.1016/j.cam.2005.09.027"
       ],
-      "fetch_error": "response is not a PDF",
       "file": "pdf/kaipio-somersalo-2007.pdf",
       "identifiers": {
         "doi": "10.1016/j.cam.2005.09.027"
       },
       "kind": "article",
       "open_access": "bronze",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "e23466ff6fb032542848273b026bfb83212ecbf3dd1fd48a46887d7c6b1a94b0",
       "title": "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes",
       "year": 2007
     },
@@ -11881,11 +11907,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 23,
+      "bytes": 478093,
+      "file": "pdf/kennedy-ohagan-2001.pdf",
       "identifiers": {
         "doi": "10.1111/1467-9868.00294"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "580d589f960ba5b596141e0bd855b00cfc8466252f0a87824ba73efc7ffd0104",
       "title": "Bayesian Calibration of Computer Models",
       "year": 2001
     },
@@ -13704,11 +13735,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 346,
+      "bytes": 779552,
+      "file": "pdf/liu-derkiureghian-1986.pdf",
       "identifiers": {
         "doi": "10.1016/0266-8920(86)90033-0"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "b792c5d45c34ab6b752b99441da8c19aaf8809bbd8487961b5b1307f3ab1c879",
       "title": "Multivariate Distribution Models with Prescribed Marginals and Covariances",
       "year": 1986
     },
@@ -15682,9 +15718,23 @@
         "source": null,
         "status": "unchecked"
       },
-      "bibliography_line": 3004,
-      "identifiers": {},
+      "bibliography_line": 3008,
+      "bytes": 6256337,
+      "copy": {
+        "found_by": "bibliography_url",
+        "host": "ntrs.nasa.gov",
+        "license": null,
+        "provider": "ntrs.nasa.gov",
+        "url": "https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf",
+        "version": null
+      },
+      "file": "pdf/nasa-pra-2011.pdf",
+      "identifiers": {
+        "url": "https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf"
+      },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "a391e0d13fa8e0ef9c6b474efc2bd92a61b17f0a4266035902e2c52ad829a9d7",
       "title": "Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners",
       "year": 2011
     },
@@ -17196,11 +17246,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 4293,
+      "bytes": 507042,
+      "file": "pdf/patterson-thompson-1971.pdf",
       "identifiers": {
         "doi": "10.1093/biomet/58.3.545"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "6d6a528b7d71fa3ded15f29fe82b376cd2f7206a6dd35f1afb77de993291e916",
       "title": "Recovery of Inter-Block Information when Block Sizes are Unequal",
       "year": 1971
     },
@@ -18616,9 +18671,23 @@
         "source": null,
         "status": "unchecked"
       },
-      "bibliography_line": 1005,
-      "identifiers": {},
+      "bibliography_line": 1008,
+      "bytes": 4052292,
+      "copy": {
+        "found_by": "bibliography_url",
+        "host": "gaussianprocess.org",
+        "license": null,
+        "provider": "gaussianprocess.org",
+        "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf",
+        "version": null
+      },
+      "file": "pdf/rasmussen-williams-2006.pdf",
+      "identifiers": {
+        "url": "https://gaussianprocess.org/gpml/chapters/RW.pdf"
+      },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "20355ed64b3df27c4477850dd5fcff8bfc25f56dcde043dbd08d1e5d5582db25",
       "title": "Gaussian Processes for Machine Learning",
       "year": 2006
     },
@@ -18749,11 +18818,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 2559,
+      "bytes": 1808845,
+      "file": "pdf/reibman-trivedi-1988.pdf",
       "identifiers": {
         "doi": "10.1016/0305-0548(88)90026-3"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "520c86283dc93a1c08ea80c6b1263c792230d58cd6bebe56db784489e7c9fdfd",
       "title": "Numerical Transient Analysis of Markov Models",
       "year": 1988
     },
@@ -19331,11 +19405,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 1023,
+      "bytes": 898884,
+      "file": "pdf/roy-oberkampf-2011.pdf",
       "identifiers": {
         "doi": "10.1016/j.cma.2011.03.016"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "9de6bc9db4be73ce68f4f5c3c14a7b9901d3afe4d938058a295cedfae1ce8835",
       "title": "A Comprehensive Framework for Verification, Validation, and Uncertainty Quantification in Scientific Computing",
       "year": 2011
     },
@@ -19704,11 +19783,16 @@
         "status": "confirmed"
       },
       "bibliography_line": 168,
+      "bytes": 509572,
+      "file": "pdf/saltelli-2010.pdf",
       "identifiers": {
         "doi": "10.1016/j.cpc.2009.09.018"
       },
       "kind": "article",
       "open_access": "closed",
+      "retrieved_at": "2026-12-20",
+      "retrieved_by": "hand",
+      "sha256": "efe9659485fe1218f6ae0e031a8cea78205a7f2cf60088509bca5e33d4b51749",
       "title": "Variance Based Sensitivity Analysis of Model Output: Design and Estimator for the Total Sensitivity Index",
       "year": 2010
     },
@@ -19750,9 +19834,23 @@
         "source": null,
         "status": "unchecked"
       },
-      "bibliography_line": 711,
-      "identifiers": {},
+      "bibliography_line": 712,
+      "bytes": 4498379,
+      "copy": {
+        "found_by": "bibliography_url",
+        "host": "users.aalto.fi",
+        "license": null,
+        "provider": "users.aalto.fi",
+        "url": "https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf",
+        "version": null
+      },
+      "file": "pdf/sarkka-2013.pdf",
+      "identifiers": {
+        "url": "https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf"
+      },
       "kind": "book",
+      "retrieved_at": "2026-12-20",
+      "sha256": "41c30a59b4e6d2418634959a5991f60b1e6cba881eb2643adba3f432394b23f2",
       "title": "Bayesian Filtering and Smoothing",
       "year": 2013
     },

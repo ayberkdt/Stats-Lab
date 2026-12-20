@@ -18,7 +18,8 @@ DOI: [10.1088/0266-5611/30/11/114007](https://doi.org/10.1088/0266-5611/30/11/11
 
 Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and
 Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013.
-ISBN 978-1-4398-4095-5.
+ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use:
+<https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 
 ## REF-KENNEDY-OHAGAN-2001
 
@@ -711,7 +712,9 @@ DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
 ## REF-SARKKA-2013
 
 Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical
-Statistics Textbooks. Cambridge University Press, 2013.
+Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made
+available with the publisher's permission for personal use:
+<https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
 
 ## REF-SARKKA-2012-BOOKLET
 
@@ -1005,7 +1008,8 @@ DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
 ## REF-RASMUSSEN-WILLIAMS-2006
 
 Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for
-Machine Learning*. MIT Press, 2006.
+Machine Learning*. MIT Press, 2006. The authors' electronic edition:
+<https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 
 ## REF-NIST-DLMF-ORTHOGONAL
 
@@ -3007,7 +3011,9 @@ Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline,
 Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and
 Curtis Smith. *Probabilistic Risk Assessment
 Procedures Guide for NASA Managers and Practitioners*, 2nd edition.
-NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports
+Server 20120001369:
+<https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 
 ## REF-DENNIS-SCHNABEL-1996
 

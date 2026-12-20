@@ -13,7 +13,7 @@ declarations can be read without depending on publishers' servers.
 | `suggested_doi` | A DOI Crossref found for an article without one: the only record whose title, year, first author and journal or proceedings name all agree with the entry. It is not in the bibliography until a person adds it |
 | `open_access` | Open-access status reported by Semantic Scholar |
 | `copy` | Where the open-access copy comes from (URL, host, licence if known, how it was found: for example `citation_pdf_url`, the PDF link a landing page names, or `documentation_page` with `format: html`) |
-| `file`, `bytes`, `sha256`, `retrieved_at` | The archived file and its digest |
+| `file`, `bytes`, `sha256`, `retrieved_at` | The archived file and its digest; `retrieved_by: hand` marks a copy a person saved. A work with no open copy, such as a closed article or book, is recorded too when its PDF is saved under `pdf/<key without REF-, lower case>.pdf` and `fetch` runs; `resolve` keeps such a file |
 | `fetch_error` | Why the last download failed. Most failures are publisher pages that refuse automated clients (HTTP 403); such a copy can be saved from a browser into `pdf/` under the `file` name and recorded with `fetch`, which then only checks it |
 
 Titles are compared after removing typesetting: case, punctuation, HTML,
