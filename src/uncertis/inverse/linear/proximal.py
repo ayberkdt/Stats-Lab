@@ -1087,7 +1087,7 @@ class _AdmmXUpdate:
 @_source(
     "REF-CHAMBOLLE-POCK-2011",
     where="Eq. (72)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

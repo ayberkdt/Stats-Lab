@@ -1,0 +1,18 @@
+{
+  "schema": "uncertis-literature-reviewed/1",
+  "description": "Mismatches between a bibliography entry and its external catalogue record that were read against the record and found to be the catalogue's convention, not an error in the entry. tools/literature.py accepts only the exact mismatch text listed here.",
+  "entries": {
+    "REF-BARTZ-1957": {
+      "accepted": ["title: 'Technical Notes'"],
+      "reason": "Crossref registers DOI 10.2514/8.12572 for the Technical Notes section of Journal of Jet Propulsion 27(1), January 1957, pages 49-53, with no author; Bartz's note is in that section and the entry says so.",
+      "read": "api.crossref.org/works/10.2514/8.12572",
+      "reviewed_at": "2026-12-20"
+    },
+    "REF-R-E1071": {
+      "accepted": ["year: 1999"],
+      "reason": "The CRAN DOI names the e1071 package across all its versions, and Crossref dates it by its first registration (1999); the entry cites version 1.7-17 of 2025, whose help pages were read.",
+      "read": "api.crossref.org/works/10.32614/CRAN.package.e1071",
+      "reviewed_at": "2026-12-20"
+    }
+  }
+}

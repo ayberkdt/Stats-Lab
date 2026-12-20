@@ -261,7 +261,13 @@ class MarkovReliabilityModel:
 
     # ---------------------------------------------------------------- time
     @_equation("EQ-SYS-MKV-001")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 2, Eq. (6)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-TRIVEDI-2002", where=None, relation="background")
     def availability(self, t: float, tolerance: float = 1e-12) -> BoundedValue:
         """Return the point availability ``A(t) = sum_(i in U) pi_i(t)``.
@@ -277,7 +283,7 @@ class MarkovReliabilityModel:
             [EQ-SYS-MKV-001].
 
         References:
-            [REF-TRIVEDI-2002], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-TRIVEDI-2002], [REF-REIBMAN-TRIVEDI-1988, Section 2, Eq. (6)].
 
         """
         return self.chain.transient(self.initial, t, tolerance).total(self.up_states)
@@ -304,7 +310,13 @@ class MarkovReliabilityModel:
         return self.chain.transient(self.initial, t, tolerance).total(self.down_states)
 
     @_equation("EQ-SYS-MKV-001")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def availability_curve(
         self, times: Iterable[float], tolerance: float = 1e-12
     ) -> tuple[BoundedValue, ...]:
@@ -321,7 +333,7 @@ class MarkovReliabilityModel:
             [EQ-SYS-MKV-001].
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 3.1, Eq. (8)].
 
         """
         solutions = self.chain.transient_many(self.initial, times, tolerance)
@@ -381,7 +393,13 @@ class MarkovReliabilityModel:
         return solution.total(self.down_states)
 
     @_equation("EQ-SYS-MKV-001")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def reliability_curve(
         self, times: Iterable[float], tolerance: float = 1e-12
     ) -> tuple[BoundedValue, ...]:
@@ -398,7 +416,7 @@ class MarkovReliabilityModel:
             [EQ-SYS-MKV-001].
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 3.1, Eq. (8)].
 
         """
         solutions = self._absorbed.transient_many(self.initial, times, tolerance)

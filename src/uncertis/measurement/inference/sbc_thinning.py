@@ -205,7 +205,7 @@ def thin_chain(
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 5.1, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives generation, thinning and truncation by ESS. Deterministic "

@@ -436,7 +436,7 @@ def _lot_sums(
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The false-accept and false-reject event integrals are generalized to a "

@@ -111,7 +111,13 @@ def prior_lower(inputs: JointInput) -> Matrix | None:
 @_equation("EQ-CAL-AD-001")
 @_equation("EQ-MOD-NATAF-001")
 @_source("REF-CASELLA-BERGER-2002", where="Section 2.1", relation="background")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (10)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def from_standard_normal(
     inputs: JointInput, lower: Matrix | None, u: Sequence[float]
 ) -> tuple[float, ...]:
@@ -138,7 +144,8 @@ def from_standard_normal(
         [EQ-CAL-AD-001], [EQ-MOD-NATAF-001].
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986], [REF-CASELLA-BERGER-2002, Section 2.1].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+        [REF-CASELLA-BERGER-2002, Section 2.1].
 
     """
     if not any_variable(*u):
@@ -170,7 +177,13 @@ def from_standard_normal(
 
 @_equation("EQ-CAL-AD-001")
 @_equation("EQ-MOD-COPULA-001")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
 def log_prior(inputs: JointInput, theta: Sequence[float]) -> float:
     """Return the prior log-density ``log pi(theta)``, traceably.
@@ -195,7 +208,8 @@ def log_prior(inputs: JointInput, theta: Sequence[float]) -> float:
         [EQ-MOD-COPULA-001], [EQ-CAL-AD-001].
 
     References:
-        [REF-NELSEN-2006, Section 2.3], [REF-LIU-DERKIUREGHIAN-1986].
+        [REF-NELSEN-2006, Section 2.3],
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL"].
 
     """
     terms: list[float] = []

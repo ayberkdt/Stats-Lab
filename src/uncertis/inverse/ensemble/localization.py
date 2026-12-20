@@ -492,7 +492,13 @@ def localized_ensemble_kalman_update(
 
 
 @_equation("EQ-INV-ENX-003")
-@_source("REF-ANDERSON-2007", where=None, relation="background")
+@_source(
+    "REF-ANDERSON-2007",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (tellusjournal.org).",
+)
 @_source("REF-WANG-BISHOP-2003", where=None, relation="background")
 def estimate_inflation(
     ensemble: Sequence[Sequence[float]],
@@ -543,7 +549,7 @@ def estimate_inflation(
         [EQ-INV-ENX-003].
 
     References:
-        [REF-WANG-BISHOP-2003], [REF-ANDERSON-2007].
+        [REF-WANG-BISHOP-2003], [REF-ANDERSON-2007, Section 5].
 
     """
     members, preds, observed = _validate_update_inputs(
@@ -584,7 +590,13 @@ def estimate_inflation(
 
 @_equation("EQ-INV-ENX-003")
 @_equation("EQ-INV-ENX-004")
-@_source("REF-ANDERSON-2007", where=None, relation="background")
+@_source(
+    "REF-ANDERSON-2007",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (tellusjournal.org).",
+)
 @_source("REF-WANG-BISHOP-2003", where=None, relation="background")
 def adaptive_inflation(
     ensemble: Sequence[Sequence[float]],
@@ -623,7 +635,7 @@ def adaptive_inflation(
         [EQ-INV-ENX-003], [EQ-INV-ENX-004].
 
     References:
-        [REF-ANDERSON-2007], [REF-WANG-BISHOP-2003].
+        [REF-ANDERSON-2007, Section 5], [REF-WANG-BISHOP-2003].
 
     """
     report = estimate_inflation(
@@ -691,7 +703,7 @@ def _weighted_covariance(
 @_source(
     "REF-REICH-2013",
     where="arXiv:1210.0375, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

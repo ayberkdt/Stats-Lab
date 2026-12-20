@@ -100,7 +100,7 @@ def _unit_sample(observations: Sequence[float]) -> tuple[float, ...]:
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section 3, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -128,7 +128,7 @@ class ActiveSubspaceResult:
     @_source(
         "REF-CONSTANTINE-DOW-WANG-2014",
         where="arXiv:1304.2070, Section 2, Eq. (2.4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -171,7 +171,7 @@ class ActiveSubspaceResult:
     @_source(
         "REF-CONSTANTINE-DOW-WANG-2014",
         where="arXiv:1304.2070, Section 2, Eq. (2.7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -240,7 +240,7 @@ class ActiveSubspaceResult:
 @_source(
     "REF-CONSTANTINE-DOW-WANG-2014",
     where="arXiv:1304.2070, Section 2, Eq. (2.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -325,7 +325,7 @@ def _subspace_distance(first: Matrix, second: Matrix) -> float:
 @_source(
     "REF-CONSTANTINE-DOW-WANG-2014",
     where="arXiv:1304.2070, Section 2.2, Eq. (2.15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -503,7 +503,7 @@ def active_subspace_from_gradients(
 @_source(
     "REF-CONSTANTINE-DOW-WANG-2014",
     where="arXiv:1304.2070, Section 2.2, Eq. (2.15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

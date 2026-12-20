@@ -950,7 +950,13 @@ def _exact_analysis(
 
 # ---------------------------------------------------------- Monte Carlo path
 @_equation("EQ-SYS-ECCF-003")
-@_source("REF-SALTELLI-2010", where=None, relation="background")
+@_source(
+    "REF-SALTELLI-2010",
+    where="Section 3, Eq. (12)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-SOBOL-1993", where=None, relation="background")
 def _monte_carlo_analysis(
     evaluator: _Evaluator,
@@ -967,7 +973,7 @@ def _monte_carlo_analysis(
     ``E[R]``, which dominates when ``R`` is close to one.
 
     References:
-        [EQ-SYS-ECCF-003], [REF-SALTELLI-2010], [REF-SOBOL-1993].
+        [EQ-SYS-ECCF-003], [REF-SALTELLI-2010, Section 3, Eq. (12)], [REF-SOBOL-1993].
 
     """
     keys = list(uncertain)

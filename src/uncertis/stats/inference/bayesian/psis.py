@@ -141,7 +141,7 @@ class GeneralizedParetoFit:
 @_source(
     "REF-VEHTARI-ETAL-2024",
     where="arXiv:1507.02646, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -275,7 +275,7 @@ def psis_tail_size(sample_size: int) -> int:
 @_source(
     "REF-VEHTARI-ETAL-2024",
     where="arXiv:1507.02646, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -412,7 +412,7 @@ class PSISResult:
     @_source(
         "REF-VEHTARI-ETAL-2024",
         where="arXiv:1507.02646, Eq. (2)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -632,7 +632,7 @@ class PSISLOOResult:
 @_source(
     "REF-VEHTARI-GELMAN-GABRY-2017",
     where="arXiv:1507.04544, Eq. (23)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

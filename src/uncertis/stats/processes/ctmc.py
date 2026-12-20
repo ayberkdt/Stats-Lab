@@ -231,7 +231,13 @@ class TransientSolution:
             raise ValueError(f"unknown state {state!r}")
         return self.probabilities[self.states.index(state)]
 
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def total(self, states: Iterable[State]) -> BoundedValue:
         """Return ``sum_(i in states) pi_i(t)`` with its error bound.
 
@@ -248,7 +254,7 @@ class TransientSolution:
             ValueError: If a label is unknown.
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 2].
 
         """
         chosen = set(states)
@@ -268,7 +274,13 @@ class TransientSolution:
         )
         return BoundedValue(value, bound)
 
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def weighted(self, values: Sequence[float]) -> BoundedValue:
         """Return ``sum_i pi_i(t) r_i`` for per-state values ``r`` with a bound.
 
@@ -285,7 +297,7 @@ class TransientSolution:
             ValueError: If the length is wrong.
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 2].
 
         """
         return _weighted_bound(
@@ -1402,7 +1414,13 @@ class ContinuousTimeMarkovChain:
         return tuple(rows)
 
     @_equation("EQ-PROC-CTMC-002")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1, Eq. (10)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def _series(
         self,
         vector: Sequence[float],
@@ -1436,7 +1454,7 @@ class ContinuousTimeMarkovChain:
             [EQ-PROC-CTMC-002].
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 3.1, Eq. (10)].
 
         """
         rows = self._uniformized_rows(rate)
@@ -1569,7 +1587,13 @@ class ContinuousTimeMarkovChain:
         return (0, coefficients), truncation, span, left, right
 
     @_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def _plan(self, rate: float, horizon: float, method: str) -> int:
         """Return the number of squarings ``s`` (0 means the direct series).
 
@@ -1589,7 +1613,7 @@ class ContinuousTimeMarkovChain:
             ValueError: If the method is unknown.
 
         References:
-            [REF-MOLER-VAN-LOAN-2003], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-MOLER-VAN-LOAN-2003], [REF-REIBMAN-TRIVEDI-1988, Section 3.1.2].
 
         """
         if method not in ("auto", "series", "squaring"):
@@ -1611,7 +1635,13 @@ class ContinuousTimeMarkovChain:
 
     @_equation("EQ-PROC-CTMC-008")
     @_source("REF-MOLER-VAN-LOAN-2003", where=None, relation="background")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def _squared(
         self,
         rate: float,
@@ -1650,7 +1680,7 @@ class ContinuousTimeMarkovChain:
             [EQ-PROC-CTMC-008].
 
         References:
-            [REF-MOLER-VAN-LOAN-2003], [REF-REIBMAN-TRIVEDI-1988].
+            [REF-MOLER-VAN-LOAN-2003], [REF-REIBMAN-TRIVEDI-1988, Section 3.1.2].
 
         """
         size = self.size
@@ -1721,7 +1751,13 @@ class ContinuousTimeMarkovChain:
     @_source("REF-FOX-GLYNN-1988", where=None, relation="background")
     @_source("REF-GRASSMANN-1977", where=None, relation="background")
     @_source("REF-JENSEN-1953", where=None, relation="background")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1, Eq. (8)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def transient(
         self,
         initial: object,
@@ -1769,8 +1805,8 @@ class ContinuousTimeMarkovChain:
             [EQ-PROC-CTMC-002], [EQ-PROC-CTMC-003], [EQ-PROC-CTMC-008].
 
         References:
-            [REF-JENSEN-1953], [REF-GRASSMANN-1977], [REF-REIBMAN-TRIVEDI-1988],
-            [REF-FOX-GLYNN-1988].
+            [REF-JENSEN-1953], [REF-GRASSMANN-1977],
+            [REF-REIBMAN-TRIVEDI-1988, Section 3.1, Eq. (8)], [REF-FOX-GLYNN-1988].
 
         """
         return self.transient_many(
@@ -1781,7 +1817,13 @@ class ContinuousTimeMarkovChain:
     @_equation("EQ-PROC-CTMC-003")
     @_equation("EQ-PROC-CTMC-008")
     @_source("REF-FOX-GLYNN-1988", where=None, relation="background")
-    @_source("REF-REIBMAN-TRIVEDI-1988", where=None, relation="background")
+    @_source(
+        "REF-REIBMAN-TRIVEDI-1988",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def transient_many(
         self,
         initial: object,
@@ -1815,7 +1857,7 @@ class ContinuousTimeMarkovChain:
             [EQ-PROC-CTMC-002], [EQ-PROC-CTMC-003], [EQ-PROC-CTMC-008].
 
         References:
-            [REF-REIBMAN-TRIVEDI-1988], [REF-FOX-GLYNN-1988].
+            [REF-REIBMAN-TRIVEDI-1988, Section 3.1], [REF-FOX-GLYNN-1988].
 
         """
         start = self.distribution(initial)

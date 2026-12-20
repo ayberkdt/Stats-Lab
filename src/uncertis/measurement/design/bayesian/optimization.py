@@ -289,7 +289,7 @@ def expected_improvement(
 @_source(
     "REF-AMENT-ETAL-2023",
     where="arXiv:2310.20708, Section 4.1, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -336,7 +336,7 @@ def log_expected_improvement(
 @_source(
     "REF-SRINIVAS-ETAL-2010",
     where="arXiv:0912.3995, Section 3, Eq. (6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -888,7 +888,7 @@ class BayesianOptimizationResult:
 @_source(
     "REF-SRINIVAS-ETAL-2010",
     where="arXiv:0912.3995, Section 3, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

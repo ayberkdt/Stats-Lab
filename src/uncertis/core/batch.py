@@ -258,7 +258,13 @@ class AskTellSession(Generic[ResultT]):
     """
 
     @_equation("EQ-BATCH-001")
-    @_source("REF-PEP-342", where=None, relation="background")
+    @_source(
+        "REF-PEP-342",
+        where='Section "New generator method: send(value)"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (peps.python.org).",
+    )
     def __init__(self, procedure: Procedure[ResultT]) -> None:
         """Start the procedure and stop at its first request.
 
@@ -270,7 +276,7 @@ class AskTellSession(Generic[ResultT]):
                 :class:`EvaluationRequest`.
 
         References:
-            [EQ-BATCH-001], [REF-PEP-342].
+            [EQ-BATCH-001], [REF-PEP-342, Section "New generator method: send(value)"].
 
         """
         self._procedure = procedure
@@ -281,7 +287,13 @@ class AskTellSession(Generic[ResultT]):
         self.requests = 0
         self._advance(None)
 
-    @_source("REF-PEP-342", where=None, relation="background")
+    @_source(
+        "REF-PEP-342",
+        where='Section "New generator method: send(value)"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (peps.python.org).",
+    )
     def _advance(self, values: Sequence[Any] | None) -> None:
         """Resume the procedure until its next request or its return.
 
@@ -292,7 +304,7 @@ class AskTellSession(Generic[ResultT]):
             TypeError: If the procedure yields a non-request object.
 
         References:
-            [REF-PEP-342].
+            [REF-PEP-342, Section "New generator method: send(value)"].
 
         """
         try:
@@ -352,7 +364,13 @@ class AskTellSession(Generic[ResultT]):
         return self._pending
 
     @_equation("EQ-BATCH-001")
-    @_source("REF-PEP-342", where=None, relation="background")
+    @_source(
+        "REF-PEP-342",
+        where='Section "New generator method: send(value)"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (peps.python.org).",
+    )
     def tell(self, values: Iterable[Any]) -> None:
         """Answer the pending request and advance the procedure.
 
@@ -365,7 +383,7 @@ class AskTellSession(Generic[ResultT]):
                 requested points.
 
         References:
-            [EQ-BATCH-001], [REF-PEP-342].
+            [EQ-BATCH-001], [REF-PEP-342, Section "New generator method: send(value)"].
 
         """
         pending = self._pending
@@ -404,7 +422,13 @@ class AskTellSession(Generic[ResultT]):
 
 
 @_equation("EQ-BATCH-001")
-@_source("REF-PEP-342", where=None, relation="background")
+@_source(
+    "REF-PEP-342",
+    where='Section "Motivation"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (peps.python.org).",
+)
 def run_procedure(
     procedure: Procedure[ResultT],
     models: BatchModel | Mapping[str, BatchModel],
@@ -430,7 +454,7 @@ def run_procedure(
             model returns the wrong number of outputs.
 
     References:
-        [EQ-BATCH-001], [REF-PEP-342].
+        [EQ-BATCH-001], [REF-PEP-342, Section "Motivation"].
 
     """
     if max_batch_size is not None and (

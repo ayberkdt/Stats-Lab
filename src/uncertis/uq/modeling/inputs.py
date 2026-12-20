@@ -246,7 +246,13 @@ class DiscreteMarginal(Protocol):
 Marginal = ContinuousMarginal | DiscreteMarginal
 
 
-@_source("REF-PYTHON-DATAMODEL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DATAMODEL",
+    where="Section 3.3.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _has_static(law: object, attribute: str) -> bool:
     """Return whether ``law`` defines ``attribute`` without evaluating it.
 
@@ -255,7 +261,7 @@ def _has_static(law: object, attribute: str) -> bool:
     make the attribute look missing.
 
     References:
-        [REF-PYTHON-DATAMODEL]. No equation is evaluated.
+        [REF-PYTHON-DATAMODEL, Section 3.3.2.2]. No equation is evaluated.
 
     """
     try:
@@ -558,7 +564,13 @@ def standard_normal_cdf(z: float) -> float:
 
 
 @_equation("EQ-DIST-NORM-006")
-@_source("REF-PYTHON-STATISTICS", where=None, relation="background")
+@_source(
+    "REF-PYTHON-STATISTICS",
+    where='Section "NormalDist objects": NormalDist.inv_cdf',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def standard_normal_quantile(probability: float) -> float:
     """Return ``Phi^-1(p)`` for ``0 < p < 1``.
 
@@ -575,7 +587,7 @@ def standard_normal_quantile(probability: float) -> float:
         [EQ-DIST-NORM-006].
 
     References:
-        [REF-PYTHON-STATISTICS].
+        [REF-PYTHON-STATISTICS, Section "NormalDist objects": NormalDist.inv_cdf].
 
     """
     if not 0.0 < probability < 1.0:
@@ -730,7 +742,13 @@ def gauss_hermite(order: int) -> tuple[Vector, Vector]:
 
 @_equation("EQ-DIST-ISF-001")
 @_equation("EQ-MOD-NATAF-001")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (10)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _marginal_from_latent(law: Marginal, z: float) -> float:
     """Return ``F^-1(Phi(z))`` with full accuracy in both tails.
 
@@ -751,7 +769,7 @@ def _marginal_from_latent(law: Marginal, z: float) -> float:
         [EQ-MOD-NATAF-001], [EQ-DIST-ISF-001].
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)].
 
     """
     return _latent_value(law, is_discrete_law(law), z)
@@ -759,7 +777,13 @@ def _marginal_from_latent(law: Marginal, z: float) -> float:
 
 @_equation("EQ-DIST-ISF-001")
 @_equation("EQ-MOD-NATAF-001")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (10)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _latent_value(law: Marginal, discrete: bool, z: float) -> float:
     """Return ``F^-1(Phi(z))`` for a law whose discreteness is already known.
 
@@ -771,7 +795,7 @@ def _latent_value(law: Marginal, discrete: bool, z: float) -> float:
         [EQ-MOD-NATAF-001], [EQ-DIST-ISF-001].
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)].
 
     """
     inverse_survival = None if discrete else getattr(law, "isf", None)
@@ -1037,7 +1061,13 @@ class IntervalInput:
 
 @_equation("EQ-MOD-GH-001")
 @_equation("EQ-MOD-NATAF-002")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (12)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
 def nataf_correlation(
     first: ContinuousMarginal,
@@ -1068,7 +1098,8 @@ def nataf_correlation(
         [EQ-MOD-NATAF-002], [EQ-MOD-GH-001].
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986], [REF-MELCHERS-BECK-2018, Chapter 5].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (12)],
+        [REF-MELCHERS-BECK-2018, Chapter 5].
 
     """
     target = require_finite_real(pearson, name="pearson")
@@ -1185,7 +1216,7 @@ def _validated_names(inputs: tuple[RandomInput, ...]) -> None:
 @_source(
     "REF-HIGHAM-NCM-2002",
     where="Algorithm 3.3",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Locator read in the archived open-access copy "
@@ -1381,7 +1412,13 @@ class JointInput:
     @_equation("EQ-MOD-COP-NCM-001")
     @_equation("EQ-MOD-NATAF-002")
     @_source("REF-HIGHAM-NCM-2002", where=None, relation="background")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (12)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def from_pearson(
         cls,
         inputs: Sequence[RandomInput],
@@ -1417,7 +1454,8 @@ class JointInput:
             [EQ-MOD-NATAF-002], [EQ-MOD-COP-NCM-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-HIGHAM-NCM-2002].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (12)],
+            [REF-HIGHAM-NCM-2002].
 
         """
         materialized = tuple(inputs)
@@ -1863,7 +1901,13 @@ class JointInput:
 
     @_equation("EQ-MOD-DISC-001")
     @_equation("EQ-MOD-NATAF-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-RUSCHENDORF-2009", where=None, relation="background")
     def to_latent(
         self, x: Sequence[float], *, seed: int | RandomStream | None = None
@@ -1890,7 +1934,8 @@ class JointInput:
             [EQ-MOD-NATAF-001], [EQ-MOD-DISC-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-RUSCHENDORF-2009].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-RUSCHENDORF-2009].
 
         """
         vector = as_vector(x, name="x")
@@ -1934,7 +1979,13 @@ class JointInput:
     @_equation("EQ-MOD-COP-ROSEN-001")
     @_equation("EQ-MOD-NATAF-001")
     @_source("REF-HOHENBICHLER-RACKWITZ-1981", where=None, relation="background")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-MELCHERS-BECK-2018", where="Chapter 5", relation="background")
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def to_standard_normal(
@@ -1960,8 +2011,9 @@ class JointInput:
             [EQ-MOD-NATAF-001], [EQ-LINALG-002], [EQ-MOD-COP-ROSEN-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-MELCHERS-BECK-2018, Chapter 5],
-            [REF-ROSENBLATT-1952], [REF-HOHENBICHLER-RACKWITZ-1981].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-MELCHERS-BECK-2018, Chapter 5], [REF-ROSENBLATT-1952],
+            [REF-HOHENBICHLER-RACKWITZ-1981].
 
         """
         if not self._rosenblatt:
@@ -2000,7 +2052,13 @@ class JointInput:
 
     @_equation("EQ-MOD-COP-ROSEN-001")
     @_equation("EQ-MOD-NATAF-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-ROSENBLATT-1952", where=None, relation="background")
     def from_standard_normal(self, u: Sequence[float]) -> Vector:
         """Map independent standard normals ``u`` to physical inputs.
@@ -2020,7 +2078,8 @@ class JointInput:
             [EQ-MOD-NATAF-001], [EQ-MOD-COP-ROSEN-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-ROSENBLATT-1952].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-ROSENBLATT-1952].
 
         """
         vector = _checked_vector(u, "u")
@@ -2207,7 +2266,13 @@ class JointInput:
     @_equation("EQ-MOD-COP-SKLAR-001")
     @_equation("EQ-MOD-COPULA-001")
     @_equation("EQ-MOD-DISC-002")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_pdf(self, x: Sequence[float]) -> float:
         """Return the joint log-density of physical inputs.
@@ -2234,7 +2299,8 @@ class JointInput:
             [EQ-MOD-COPULA-001], [EQ-MOD-COP-SKLAR-001], [EQ-MOD-DISC-002].
 
         References:
-            [REF-NELSEN-2006, Section 2.3], [REF-LIU-DERKIUREGHIAN-1986].
+            [REF-NELSEN-2006, Section 2.3],
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL"].
 
         """
         vector = as_vector(x, name="x")

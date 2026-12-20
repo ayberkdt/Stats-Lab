@@ -753,7 +753,7 @@ class MatrixGainInverse:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.1.2, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "A matching matrix-gain calibration inversion was not located in the guide. "

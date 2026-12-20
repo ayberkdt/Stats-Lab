@@ -447,7 +447,7 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
 - Meaning: the first term is the Rayleigh index of the compact flame (positive when heat release is in phase with pressure, `phase_cosine > 0`); the others are the end fluxes and friction. The sum reproduces `Im(omega)` (an identity of the transfer-matrix solution), so the split shows which mechanism drives or damps the mode.
 - Code: `engineering.aerospace.combustion_instability.rayleigh_index`.
 - Source: [REF-RAYLEIGH-1878], [REF-MAGRI-JUNIPER-2013].
-  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-11-26). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
+  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-12-20). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
   - [REF-MAGRI-JUNIPER-2013](../references.md#ref-magri-juniper-2013): Magri, L., and Juniper, M. P. (2013). Sensitivity analysis of a time-delayed thermo-acoustic system via an adjoint-based approach. *Journal of Fluid Mechanics*, 719, 183-202. Cited for first-order eigenvalue sensitivities of a thermoacoustic system with a time-delayed heat-release law. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/jfm.2012.639](https://doi.org/10.1017/jfm.2012.639).
 - Builds on:
   - [EQ-AERO-CI-001](engineering.aerospace.md#eq-aero-ci-001--dispersion-function-of-a-duct-with-a-compact-n-tau-flame) Dispersion function of a duct with a compact n-tau flame (register Domain)
@@ -474,7 +474,7 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
 - Code: `engineering.aerospace.combustion_instability.instability_probability`.
 - Source: [REF-MAGRI-JUNIPER-2013], [REF-RAYLEIGH-1878].
   - [REF-MAGRI-JUNIPER-2013](../references.md#ref-magri-juniper-2013): Magri, L., and Juniper, M. P. (2013). Sensitivity analysis of a time-delayed thermo-acoustic system via an adjoint-based approach. *Journal of Fluid Mechanics*, 719, 183-202. Cited for first-order eigenvalue sensitivities of a thermoacoustic system with a time-delayed heat-release law. Metadata checked against Crossref (2026-11-26). DOI: [10.1017/jfm.2012.639](https://doi.org/10.1017/jfm.2012.639).
-  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-11-26). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
+  - [REF-RAYLEIGH-1878](../references.md#ref-rayleigh-1878): Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it. Metadata checked against Crossref (2026-12-20). DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
 - Registry: [EQ-AERO-CI-007](../equation-registry.md#eq-aero-ci-007--probability-of-linear-instability)
 
 ## `uncertis.engineering.aerospace.conjunction`
@@ -501,7 +501,7 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
   - [REF-FOSTER-ESTES-1992](../references.md#ref-foster-estes-1992): J. L. Foster and H. S. Estes. "A Parametric Analysis of Orbital Debris Collision Probability and Maneuver Rate for Space Vehicles." NASA/JSC-25898, August 1992. The report itself was not opened (no open copy found). Its bibliographic details, and its role as the origin of the conjunction-plane method, were confirmed from Appendix N of [REF-NASA-CARA-HANDBOOK], which gives the two-dimensional integral of a Gaussian density over the hard-body disc (its Eq. N-1) and attributes its quadrature evaluation to this report; that integral is what `stats.multivariate.gaussian_disc_probability` evaluates.
   - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
   - [REF-AKELLA-ALFRIEND-2000](../references.md#ref-akella-alfriend-2000): Maruthi R. Akella and Kyle T. Alfriend. "Probability of Collision Between Space Objects." *Journal of Guidance, Control, and Dynamics* 23(5), 769-772, 2000. Cited for the short-encounter assumptions of `uncertis.engineering.aerospace.conjunction` (rectilinear relative motion at constant speed, constant Gaussian position uncertainty, collision probability as the integral of the planar density over the combined hard-body disc). The paper was not opened; title, authors, journal, volume, issue, pages and year were checked against Crossref (2026-11-27). DOI: [10.2514/2.4611](https://doi.org/10.2514/2.4611).
-- Used by:
+- See also:
   - [EQ-AERO-PC-008](engineering.aerospace.md#eq-aero-pc-008--crude-monte-carlo-collision-estimate) Crude Monte Carlo collision estimate (register Meaning)
 - Registry: [EQ-AERO-PC-001](../equation-registry.md#eq-aero-pc-001--encounter-plane-projection)
 
@@ -524,9 +524,9 @@ requirement is met when `3 u_c <= r_req`; coverage of the RSS interval
   - [REF-NASA-CARA-HANDBOOK](../references.md#ref-nasa-cara-handbook): *NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook*, Office of the Chief Engineer, NASA/SP-20230002470 Rev 1, February 2023 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20230002470)), and its Appendix N, "Pc Calculation Approaches", update of 20 March 2024 ([ntrs.nasa.gov](https://ntrs.nasa.gov/citations/20240003468)). Opened and read: Appendix I of the handbook (position errors normalised by the covariance, the squared Mahalanobis distance compared with a chi-square law of three degrees of freedom, the first-moment test whose expected value is 3 and from which a single scale factor is read, empirical-distribution-function tests with the Cramer-von Mises statistic recommended over Anderson-Darling because of outliers in practice, resampling to a standard sample size, and p-value thresholds of 5, 2 and 1 percent), Section M.4 (probability dilution, with the term and the maximum probability attributed to Alfano 2005b), and Appendix N (Eq. N-1, the disc integral of Foster and Estes, and Eq. N-2, the error-function form attributed to Alfano 2005a). No threshold or factor of the handbook is encoded in this library; the realism procedure is compared in ADR-0140.
 - Builds on:
   - [EQ-AERO-PC-003](engineering.aerospace.md#eq-aero-pc-003--chans-series-for-equal-variances) Chan's series for equal variances (code `engineering.aerospace.conjunction._plane_probability` via `engineering.aerospace.conjunction.chan_series_probability`)
-  - [EQ-MVN-DISC-001](stats.multivariate.md#eq-mvn-disc-001--gaussian-probability-of-a-disc-by-rotated-one-dimensional-quadrature) Gaussian probability of a disc by rotated one-dimensional quadrature (register Meaning)
-- Used by:
+- See also:
   - [EQ-AERO-PC-008](engineering.aerospace.md#eq-aero-pc-008--crude-monte-carlo-collision-estimate) Crude Monte Carlo collision estimate (register Meaning)
+  - [EQ-MVN-DISC-001](stats.multivariate.md#eq-mvn-disc-001--gaussian-probability-of-a-disc-by-rotated-one-dimensional-quadrature) Gaussian probability of a disc by rotated one-dimensional quadrature (register Meaning)
 - Registry: [EQ-AERO-PC-002](../equation-registry.md#eq-aero-pc-002--collision-probability-as-a-disc-integral)
 
 ### EQ-AERO-PC-003 — Chan's series for equal variances
@@ -633,7 +633,7 @@ likewise `dPc/d ln c` with `D(h) = (p(e^h) - p(e^-h))/(2 h)`; elasticities
 - Code: `engineering.aerospace.conjunction.monte_carlo_collision_probability`.
 - Source: [REF-WILSON-1927].
   - [REF-WILSON-1927](../references.md#ref-wilson-1927): Edwin B. Wilson. "Probable Inference, the Law of Succession, and Statistical Inference." *Journal of the American Statistical Association* 22(158), 209-212, 1927. DOI: [10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953).
-- Builds on:
+- See also:
   - [EQ-AERO-PC-001](engineering.aerospace.md#eq-aero-pc-001--encounter-plane-projection) Encounter-plane projection (register Meaning)
   - [EQ-AERO-PC-002](engineering.aerospace.md#eq-aero-pc-002--collision-probability-as-a-disc-integral) Collision probability as a disc integral (register Meaning)
 - Registry: [EQ-AERO-PC-008](../equation-registry.md#eq-aero-pc-008--crude-monte-carlo-collision-estimate)
@@ -675,7 +675,7 @@ likewise `dPc/d ln c` with `D(h) = (p(e^h) - p(e^-h))/(2 h)`; elasticities
   damage). Penetration counts can be simulated (`simulate_penetration_counts`).
 - Code: `engineering.aerospace.debris_risk.penetration_risk`.
 - Source: [REF-NASA-PRA-2011].
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Registry: [EQ-AERO-MMOD-001](../equation-registry.md#eq-aero-mmod-001--poisson-penetration-count-and-probability-of-no-penetration)
 
 ### EQ-AERO-MMOD-002 — Angle and speed discretisation
@@ -696,7 +696,7 @@ with weights `1/n`.
 - Code: `engineering.aerospace.debris_risk.ImpactEnvironment`,
   `engineering.aerospace.debris_risk.isotropic_angle_bins`.
 - Source: [REF-NASA-PRA-2011].
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Registry: [EQ-AERO-MMOD-002](../equation-registry.md#eq-aero-mmod-002--angle-and-speed-discretisation)
 
 ### EQ-AERO-MMOD-003 — Cumulative flux laws
@@ -712,7 +712,7 @@ Power law `F(>d) = F_ref (d / d_ref)^(-q)` (optionally `0` for
 - Code: `engineering.aerospace.debris_risk.PowerLawFlux`,
   `engineering.aerospace.debris_risk.TabulatedFlux`, `engineering.aerospace.debris_risk.demonstration_flux`.
 - Source: [REF-NASA-PRA-2011].
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Registry: [EQ-AERO-MMOD-003](../equation-registry.md#eq-aero-mmod-003--cumulative-flux-laws)
 
 ### EQ-AERO-MMOD-004 — Single-wall ballistic limit (parameterised power law)
@@ -770,7 +770,7 @@ each regime `d = K t_b^a t_w^b S^c rho_p^d rho_w^e V^f cos(theta)^g`.
 - Code: `engineering.aerospace.debris_risk.EpistemicFactors`,
   `engineering.aerospace.debris_risk.pnp_distribution`.
 - Source: [REF-GELMAN-ETAL-2013], [REF-SMITH-UQ-2024].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-SMITH-UQ-2024](../references.md#ref-smith-uq-2024): Ralph C. Smith. *Uncertainty Quantification: Theory, Implementation, and Applications*. 2nd edition. Society for Industrial and Applied Mathematics, 2024. DOI: [10.1137/1.9781611977844](https://doi.org/10.1137/1.9781611977844).
 - Registry: [EQ-AERO-MMOD-006](../equation-registry.md#eq-aero-mmod-006--epistemic-factors-and-the-nested-pnp-distribution)
 
@@ -786,7 +786,7 @@ each regime `d = K t_b^a t_w^b S^c rho_p^d rho_w^e V^f cos(theta)^g`.
 - Code: `engineering.aerospace.debris_risk.mean_pnp_quadrature`.
 - Source: [REF-GOLUB-WELSCH-1969], [REF-GELMAN-ETAL-2013].
   - [REF-GOLUB-WELSCH-1969](../references.md#ref-golub-welsch-1969): Gene H. Golub and John H. Welsch. "Calculation of Gauss Quadrature Rules." *Mathematics of Computation* 23(106), 221-230, 1969. DOI: [10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1).
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-AERO-MMOD-007](../equation-registry.md#eq-aero-mmod-007--deterministic-mean-pnp-by-gauss-hermite-quadrature)
 
 ### EQ-AERO-MMOD-008 — Required thickness for a PNP requirement
@@ -804,8 +804,8 @@ draws, or the epistemic mean of PNP.
   `s = sqrt(s_f^2 + q^2 s_g^2)` (tested).
 - Code: `engineering.aerospace.debris_risk.required_thickness`.
 - Source: [REF-NASA-PRA-2011], [REF-GELMAN-ETAL-2013].
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-AERO-MMOD-008](../equation-registry.md#eq-aero-mmod-008--required-thickness-for-a-pnp-requirement)
 
 ### EQ-AERO-MMOD-009 — Gamma-Poisson update of the flux factor
@@ -822,7 +822,7 @@ draws, or the epistemic mean of PNP.
   `engineering.aerospace.debris_risk.baseline_impact_count`,
   `engineering.aerospace.debris_risk.gamma_prior_from_mean_cv`.
 - Source: [REF-GELMAN-ETAL-2013].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-AERO-MMOD-009](../equation-registry.md#eq-aero-mmod-009--gamma-poisson-update-of-the-flux-factor)
 
 ### EQ-AERO-MMOD-010 — Posterior predictive PNP and count
@@ -840,7 +840,7 @@ draws, or the epistemic mean of PNP.
 - Code: `engineering.aerospace.debris_risk.FluxFactorPosterior`,
   `engineering.aerospace.debris_risk.mean_pnp_gamma_flux`.
 - Source: [REF-GELMAN-ETAL-2013].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Registry: [EQ-AERO-MMOD-010](../equation-registry.md#eq-aero-mmod-010--posterior-predictive-pnp-and-count)
 
 ### EQ-AERO-MMOD-011 — MMOD risk as a probabilistic model
@@ -879,11 +879,12 @@ Inputs `(f, g, T)` (the first two tagged epistemic), quantities
 - Code: `engineering.aerospace.engine_reliability.demonstration_plan`.
 - Source: [REF-ATWOOD-NUREG-6823-2003], [REF-NASA-PRA-2011].
   - [REF-ATWOOD-NUREG-6823-2003](../references.md#ref-atwood-nureg-6823-2003): C. L. Atwood, J. L. LaChance, H. F. Martz, et al. *Handbook of Parameter Estimation for Probabilistic Risk Assessment*. NUREG/CR-6823 (SAND2003-3348P). U.S. Nuclear Regulatory Commission, Washington, DC, 2003.
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Used by:
-  - [EQ-AERO-REL-002](engineering.aerospace.md#eq-aero-rel-002--clopper-pearson-lower-bound-on-reliability) Clopper-Pearson lower bound on reliability (register Meaning)
   - [EQ-AERO-REL-003](engineering.aerospace.md#eq-aero-rel-003--operating-characteristic-consumer-and-producer-risk) Operating characteristic, consumer and producer risk (code `engineering.aerospace.engine_reliability.demonstration_plan` via `engineering.aerospace.engine_reliability._binomial_cdf`)
   - [EQ-AERO-REL-006](engineering.aerospace.md#eq-aero-rel-006--time-on-test-equivalents-for-exponential-and-weibull-lives) Time-on-test equivalents for exponential and Weibull lives (register formula)
+- See also:
+  - [EQ-AERO-REL-002](engineering.aerospace.md#eq-aero-rel-002--clopper-pearson-lower-bound-on-reliability) Clopper-Pearson lower bound on reliability (register Meaning)
 - Registry: [EQ-AERO-REL-001](../equation-registry.md#eq-aero-rel-001--binomial-and-success-run-demonstration-plan)
 
 ### EQ-AERO-REL-002 — Clopper-Pearson lower bound on reliability
@@ -900,7 +901,7 @@ that is `R_L = Beta^{-1}_{1-C}(s, f + 1)`; `R_L = 0` for `s = 0` and
 - Source: [REF-CLOPPER-PEARSON-1934], [REF-ATWOOD-NUREG-6823-2003].
   - [REF-CLOPPER-PEARSON-1934](../references.md#ref-clopper-pearson-1934): C. J. Clopper and E. S. Pearson. "The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial." *Biometrika* 26(4), 404-413, 1934. DOI: [10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
   - [REF-ATWOOD-NUREG-6823-2003](../references.md#ref-atwood-nureg-6823-2003): C. L. Atwood, J. L. LaChance, H. F. Martz, et al. *Handbook of Parameter Estimation for Probabilistic Risk Assessment*. NUREG/CR-6823 (SAND2003-3348P). U.S. Nuclear Regulatory Commission, Washington, DC, 2003.
-- Builds on:
+- See also:
   - [EQ-AERO-REL-001](engineering.aerospace.md#eq-aero-rel-001--binomial-and-success-run-demonstration-plan) Binomial and success-run demonstration plan (register Meaning)
 - Registry: [EQ-AERO-REL-002](../equation-registry.md#eq-aero-rel-002--clopper-pearson-lower-bound-on-reliability)
 
@@ -917,7 +918,7 @@ producer risk `1 - P_a(R_design)`.
   `engineering.aerospace.engine_reliability.smallest_plan_for_producer_risk`.
 - Source: [REF-ATWOOD-NUREG-6823-2003], [REF-NASA-PRA-2011].
   - [REF-ATWOOD-NUREG-6823-2003](../references.md#ref-atwood-nureg-6823-2003): C. L. Atwood, J. L. LaChance, H. F. Martz, et al. *Handbook of Parameter Estimation for Probabilistic Risk Assessment*. NUREG/CR-6823 (SAND2003-3348P). U.S. Nuclear Regulatory Commission, Washington, DC, 2003.
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 - Builds on:
   - [EQ-AERO-REL-001](engineering.aerospace.md#eq-aero-rel-001--binomial-and-success-run-demonstration-plan) Binomial and success-run demonstration plan (code `engineering.aerospace.engine_reliability.demonstration_plan` via `engineering.aerospace.engine_reliability._binomial_cdf`)
 - Registry: [EQ-AERO-REL-003](../equation-registry.md#eq-aero-rel-003--operating-characteristic-consumer-and-producer-risk)
@@ -940,7 +941,7 @@ demonstration holds when `P(R >= R_req) = 1 - I_{R_req}(a + n - r, b + r) >= C`.
 - Source: [REF-HAMADA-ETAL-2008], [REF-GELMAN-ETAL-2013],
   [REF-RAIFFA-SCHLAIFER-1961].
   - [REF-HAMADA-ETAL-2008](../references.md#ref-hamada-etal-2008): Michael S. Hamada, Alyson G. Wilson, C. Shane Reese, and Harry F. Martz. *Bayesian Reliability*. Springer Series in Statistics. Springer, New York, 2008. Cited for Beta-binomial reliability demonstration, informative (heritage) priors for pass/fail test data, and mixture priors in `uncertis.engineering.aerospace.engine_reliability`. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/978-0-387-77950-8](https://doi.org/10.1007/978-0-387-77950-8).
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-RAIFFA-SCHLAIFER-1961](../references.md#ref-raiffa-schlaifer-1961): Howard Raiffa and Robert Schlaifer. *Applied Statistical Decision Theory*. Division of Research, Graduate School of Business Administration, Harvard University, 1961.
 - Registry: [EQ-AERO-REL-004](../equation-registry.md#eq-aero-rel-004--heritage-prior-and-bayesian-demonstration)
 
@@ -955,7 +956,7 @@ with probability `P(X <= r)`.
   operating characteristic averaged over the prior.
 - Code: `engineering.aerospace.engine_reliability.predictive_pass_probability`.
 - Source: [REF-GELMAN-ETAL-2013], [REF-HAMADA-ETAL-2008].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-HAMADA-ETAL-2008](../references.md#ref-hamada-etal-2008): Michael S. Hamada, Alyson G. Wilson, C. Shane Reese, and Harry F. Martz. *Bayesian Reliability*. Springer Series in Statistics. Springer, New York, 2008. Cited for Beta-binomial reliability demonstration, informative (heritage) priors for pass/fail test data, and mixture priors in `uncertis.engineering.aerospace.engine_reliability`. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/978-0-387-77950-8](https://doi.org/10.1007/978-0-387-77950-8).
 - Registry: [EQ-AERO-REL-005](../equation-registry.md#eq-aero-rel-005--beta-binomial-predictive-pass-probability)
 
@@ -1015,7 +1016,7 @@ of the observed sequence is `ln sum_j w_j B(a_j + e, b_j + m)/B(a_j, b_j)`.
   the choice of the components and need a sensitivity study.
 - Code: `engineering.aerospace.engine_reliability.BetaMixture`.
 - Source: [REF-GELMAN-ETAL-2013], [REF-HAMADA-ETAL-2008].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
   - [REF-HAMADA-ETAL-2008](../references.md#ref-hamada-etal-2008): Michael S. Hamada, Alyson G. Wilson, C. Shane Reese, and Harry F. Martz. *Bayesian Reliability*. Springer Series in Statistics. Springer, New York, 2008. Cited for Beta-binomial reliability demonstration, informative (heritage) priors for pass/fail test data, and mixture priors in `uncertis.engineering.aerospace.engine_reliability`. Metadata checked against Crossref (2026-11-26). DOI: [10.1007/978-0-387-77950-8](https://doi.org/10.1007/978-0-387-77950-8).
 - Registry: [EQ-AERO-REL-008](../equation-registry.md#eq-aero-rel-008--beta-mixture-prior-and-its-conjugate-update)
 
@@ -1041,7 +1042,7 @@ With `q_i = (1 - beta) q` and `q_c = beta q`,
 - Source: [REF-MOSLEH-ETAL-1998], [REF-NASA-PRA-2011],
   [REF-RAUSAND-HOYLAND-2004].
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
 - Used by:
   - [EQ-AERO-REL-010](engineering.aerospace.md#eq-aero-rel-010--exact-moments-of-cluster-reliability-under-beta-inputs) Exact moments of cluster reliability under Beta inputs (register formula)
@@ -1064,7 +1065,7 @@ the polynomial, with `E[x^m] = prod_{i<m} (a + i)/(a + b + i)` for
 - Code: `engineering.aerospace.engine_reliability.cluster_reliability_moments`.
 - Source: [REF-MOSLEH-ETAL-1998], [REF-GELMAN-ETAL-2013].
   - [REF-MOSLEH-ETAL-1998](../references.md#ref-mosleh-etal-1998): A. Mosleh, D. M. Rasmuson, and F. M. Marshall. *Guidelines on Modeling Common-Cause Failures in Probabilistic Risk Assessment*. NUREG/CR-5485 (INEEL/EXT-97-01327), U.S. Nuclear Regulatory Commission, 1998.
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Builds on:
   - [EQ-AERO-REL-009](engineering.aerospace.md#eq-aero-rel-009--clustered-engine-outcomes-with-common-cause-and-catastrophic-split) Clustered-engine outcomes with common cause and catastrophic split (register formula)
 - Registry: [EQ-AERO-REL-010](../equation-registry.md#eq-aero-rel-010--exact-moments-of-cluster-reliability-under-beta-inputs)
@@ -1111,7 +1112,7 @@ probabilities `C_1, C_2`.
   `engineering.aerospace.engine_reliability.vehicle_outcome_probabilities`,
   `engineering.aerospace.engine_reliability.vehicle_reliability_distribution`.
 - Source: [REF-NASA-PRA-2011], [REF-KAPLAN-GARRICK-1981].
-  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+  - [REF-NASA-PRA-2011](../references.md#ref-nasa-pra-2011): Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline, Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and Curtis Smith. *Probabilistic Risk Assessment Procedures Guide for NASA Managers and Practitioners*, 2nd edition. NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports Server 20120001369: <https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
   - [REF-KAPLAN-GARRICK-1981](../references.md#ref-kaplan-garrick-1981): Stanley Kaplan and B. John Garrick. "On the Quantitative Definition of Risk." *Risk Analysis* 1(1), 11-27, 1981. DOI: [10.1111/j.1539-6924.1981.tb01350.x](https://doi.org/10.1111/j.1539-6924.1981.tb01350.x).
 - Builds on:
   - [EQ-AERO-REL-009](engineering.aerospace.md#eq-aero-rel-009--clustered-engine-outcomes-with-common-cause-and-catastrophic-split) Clustered-engine outcomes with common cause and catastrophic split (register formula)
@@ -1141,9 +1142,8 @@ atmosphere `rho = rho_0 exp(-h/H)`.
   - [REF-ALLEN-EGGERS-1958](../references.md#ref-allen-eggers-1958): H. Julian Allen and A. J. Eggers Jr. "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds." NACA Report 1381, National Advisory Committee for Aeronautics, 1958. Record read on the NASA Technical Reports Server (19930091020) on 2026-11-27 (title, authors, report number, year); no DOI. The formulas used were derived again and are verified against quadrature and the integrator in `tests/test_aerospace_entry.py`. Cited for the closed-form ballistic-entry solution in an exponential atmosphere: the velocity-altitude relation, the peak deceleration and its altitude, and the steep-versus-shallow trade-off used in `uncertis.engineering.aerospace.entry`.
   - [REF-CURTIS-2014](../references.md#ref-curtis-2014): Howard D. Curtis. *Orbital Mechanics for Engineering Students*. Butterworth-Heinemann (Elsevier), 2014. ISBN 978-0-08-097747-8. Catalogue record read on Open Library on 2026-11-27 (title, author, publishers, ISBN; LC classification TL1050 .C87 2014); the record states no edition and lists the publication date as 2013. Cited for the planar two-body relations used by `uncertis.engineering.aerospace.ascent`: specific energy, angular momentum, eccentricity, perigee and apogee radii from a state given by radius, speed and flight-path angle, and the point-mass planar equations of motion of a launch vehicle in a central gravity field.
   - [REF-US-STANDARD-ATMOSPHERE-1976](../references.md#ref-us-standard-atmosphere-1976): National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, and United States Air Force. *U.S. Standard Atmosphere, 1976.* NOAA-S/T 76-1562, NASA-TM-X-74335. U.S. Government Printing Office, Washington, D.C., October 1976 (no DOI). NASA Technical Reports Server record 19770009539 read on 2026-11-27 (title, both report numbers, date). The layer base pressures used in the tests (22632.1, 5474.89, 868.019 and 110.906 Pa at 11, 20, 32 and 47 km) and the sea-level density were cross-checked against a secondary tabulation of the 1976 standard, not against the report itself. Cited for the layer structure of the standard atmosphere up to 86 km (geopotential bases, base temperatures, lapse rates, sea-level pressure 101325 Pa and density 1.2250 kg/m^3, the hydrostatic and ideal-gas relations and the conversion between geometric and geopotential altitude) used by `uncertis.engineering.aerospace.ascent.atmosphere`.
-- Builds on:
+- See also:
   - [EQ-AERO-ENTRY-003](engineering.aerospace.md#eq-aero-entry-003--allen-eggers-velocity-altitude-relation) Allen-Eggers velocity-altitude relation (register Meaning)
-- Used by:
   - [EQ-AERO-ENTRY-009](engineering.aerospace.md#eq-aero-entry-009--probabilistic-entry-forward-map) Probabilistic entry forward map (register Meaning)
   - [EQ-AERO-RECON-001](engineering.aerospace.md#eq-aero-recon-001--entry-flight-with-a-corrected-density) Entry flight with a corrected density (register Meaning)
 - Registry: [EQ-AERO-ENTRY-001](../equation-registry.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere)
@@ -1189,9 +1189,10 @@ altitude `h_0`.
 - Source: [REF-ALLEN-EGGERS-1958].
   - [REF-ALLEN-EGGERS-1958](../references.md#ref-allen-eggers-1958): H. Julian Allen and A. J. Eggers Jr. "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds." NACA Report 1381, National Advisory Committee for Aeronautics, 1958. Record read on the NASA Technical Reports Server (19930091020) on 2026-11-27 (title, authors, report number, year); no DOI. The formulas used were derived again and are verified against quadrature and the integrator in `tests/test_aerospace_entry.py`. Cited for the closed-form ballistic-entry solution in an exponential atmosphere: the velocity-altitude relation, the peak deceleration and its altitude, and the steep-versus-shallow trade-off used in `uncertis.engineering.aerospace.entry`.
 - Used by:
-  - [EQ-AERO-ENTRY-001](engineering.aerospace.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere) Planar entry equations of motion and exponential atmosphere (register Meaning)
   - [EQ-AERO-ENTRY-004](engineering.aerospace.md#eq-aero-entry-004--allen-eggers-peak-deceleration) Allen-Eggers peak deceleration (register Domain)
   - [EQ-AERO-ENTRY-005](engineering.aerospace.md#eq-aero-entry-005--allen-eggers-peak-heating-and-heat-load) Allen-Eggers peak heating and heat load (register Domain)
+- See also:
+  - [EQ-AERO-ENTRY-001](engineering.aerospace.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere) Planar entry equations of motion and exponential atmosphere (register Meaning)
 - Registry: [EQ-AERO-ENTRY-003](../equation-registry.md#eq-aero-entry-003--allen-eggers-velocity-altitude-relation)
 
 ### EQ-AERO-ENTRY-004 — Allen-Eggers peak deceleration
@@ -1304,7 +1305,7 @@ with `c = H / (beta sin|gamma|)`, tending to the total
   - [REF-ALLEN-EGGERS-1958](../references.md#ref-allen-eggers-1958): H. Julian Allen and A. J. Eggers Jr. "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds." NACA Report 1381, National Advisory Committee for Aeronautics, 1958. Record read on the NASA Technical Reports Server (19930091020) on 2026-11-27 (title, authors, report number, year); no DOI. The formulas used were derived again and are verified against quadrature and the integrator in `tests/test_aerospace_entry.py`. Cited for the closed-form ballistic-entry solution in an exponential atmosphere: the velocity-altitude relation, the peak deceleration and its altitude, and the steep-versus-shallow trade-off used in `uncertis.engineering.aerospace.entry`.
   - [REF-SUTTON-GRAVES-1971](../references.md#ref-sutton-graves-1971): Kenneth Sutton and Randolph A. Graves Jr. "A General Stagnation-Point Convective-Heating Equation for Arbitrary Gas Mixtures." NASA Technical Report R-376, National Aeronautics and Space Administration, Washington, D.C., November 1971. Report read from the NASA Technical Reports Server copy (19720003329) on 2026-11-27: the definition of the heat-transfer coefficient (equation 33) and the air value `K = 0.1113 kg/(s m^1.5 atm^0.5)` (table II), from which the SI constant 1.7483e-4 kg^0.5/m is derived; no DOI. Cited for the stagnation-point convective heat-flux correlation `q = k sqrt(rho/R_n) V^3` used in `uncertis.engineering.aerospace.entry`.
   - [REF-AU-BECK-2001](../references.md#ref-au-beck-2001): Siu-Kui Au and James L. Beck. "Estimation of Small Failure Probabilities in High Dimensions by Subset Simulation." *Probabilistic Engineering Mechanics* 16(4), 263-277, 2001. DOI: [10.1016/s0266-8920(01)00019-4](https://doi.org/10.1016/s0266-8920(01)00019-4).
-- Builds on:
+- See also:
   - [EQ-AERO-ENTRY-001](engineering.aerospace.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere) Planar entry equations of motion and exponential atmosphere (register Meaning)
 - Registry: [EQ-AERO-ENTRY-009](../equation-registry.md#eq-aero-entry-009--probabilistic-entry-forward-map)
 
@@ -1360,11 +1361,11 @@ bisection on `|gamma|` to a tolerance `eps` after `ceil(log2(width/eps))` runs.
   - [REF-ALLEN-EGGERS-1958](../references.md#ref-allen-eggers-1958): H. Julian Allen and A. J. Eggers Jr. "A Study of the Motion and Aerodynamic Heating of Ballistic Missiles Entering the Earth's Atmosphere at High Supersonic Speeds." NACA Report 1381, National Advisory Committee for Aeronautics, 1958. Record read on the NASA Technical Reports Server (19930091020) on 2026-11-27 (title, authors, report number, year); no DOI. The formulas used were derived again and are verified against quadrature and the integrator in `tests/test_aerospace_entry.py`. Cited for the closed-form ballistic-entry solution in an exponential atmosphere: the velocity-altitude relation, the peak deceleration and its altitude, and the steep-versus-shallow trade-off used in `uncertis.engineering.aerospace.entry`.
   - [REF-US-STANDARD-ATMOSPHERE-1976](../references.md#ref-us-standard-atmosphere-1976): National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, and United States Air Force. *U.S. Standard Atmosphere, 1976.* NOAA-S/T 76-1562, NASA-TM-X-74335. U.S. Government Printing Office, Washington, D.C., October 1976 (no DOI). NASA Technical Reports Server record 19770009539 read on 2026-11-27 (title, both report numbers, date). The layer base pressures used in the tests (22632.1, 5474.89, 868.019 and 110.906 Pa at 11, 20, 32 and 47 km) and the sea-level density were cross-checked against a secondary tabulation of the 1976 standard, not against the report itself. Cited for the layer structure of the standard atmosphere up to 86 km (geopotential bases, base temperatures, lapse rates, sea-level pressure 101325 Pa and density 1.2250 kg/m^3, the hydrostatic and ideal-gas relations and the conversion between geometric and geopotential altitude) used by `uncertis.engineering.aerospace.ascent.atmosphere`.
   - [REF-KARLGAARD-KUTTY-SCHOENENBERGER-MUNK-2014](../references.md#ref-karlgaard-kutty-schoenenberger-munk-2014): Christopher D. Karlgaard, Prasad Kutty, Mark Schoenenberger, and Michael M. Munk. "Mars Science Laboratory Entry Atmospheric Data System Trajectory and Atmosphere Reconstruction." Journal of Spacecraft and Rockets 51(4), 1029-1047, 2014. Metadata checked against Crossref (2026-11-27). The article itself was not read. Cited only for the problem setting of `uncertis.engineering.aerospace.entry_reconstruction`: reconstructing the trajectory and the atmosphere of an entry after flight from flight data. No formula, algorithm or number of the paper is used; the models, filters and numbers in the module are this library's own and synthetic. DOI: [10.2514/1.a32770](https://doi.org/10.2514/1.a32770).
-- Builds on:
-  - [EQ-AERO-ENTRY-001](engineering.aerospace.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere) Planar entry equations of motion and exponential atmosphere (register Meaning)
 - Used by:
   - [EQ-AERO-RECON-002](engineering.aerospace.md#eq-aero-recon-002--sensed-deceleration-and-the-density-ballistic-degeneracy) Sensed deceleration and the density-ballistic degeneracy (register Source)
   - [EQ-AERO-RECON-003](engineering.aerospace.md#eq-aero-recon-003--augmented-state-filter-with-a-mean-reverting-density-correction) Augmented-state filter with a mean-reverting density correction (register formula; code `engineering.aerospace.entry_reconstruction.reconstruct_entry_filter` via `engineering.aerospace.entry_reconstruction.EntryReconstructionSetup.samples`)
+- See also:
+  - [EQ-AERO-ENTRY-001](engineering.aerospace.md#eq-aero-entry-001--planar-entry-equations-of-motion-and-exponential-atmosphere) Planar entry equations of motion and exponential atmosphere (register Meaning)
 - Registry: [EQ-AERO-RECON-001](../equation-registry.md#eq-aero-recon-001--entry-flight-with-a-corrected-density)
 
 ### EQ-AERO-RECON-002 — Sensed deceleration and the density-ballistic degeneracy
@@ -1412,7 +1413,7 @@ history `(h, V, gamma)(t)` depends on `(c, b)` only through `c(h) - b`.
   - [REF-KALMAN-1960](../references.md#ref-kalman-1960): R. E. Kalman. "A New Approach to Linear Filtering and Prediction Problems." *Transactions of the ASME, Journal of Basic Engineering* 82(1), 35-45, 1960. DOI: [10.1115/1.3662552](https://doi.org/10.1115/1.3662552).
   - [REF-RAUCH-TUNG-STRIEBEL-1965](../references.md#ref-rauch-tung-striebel-1965): H. E. Rauch, F. Tung, and C. T. Striebel. "Maximum Likelihood Estimates of Linear Dynamic Systems." *AIAA Journal* 3(8), 1445-1450, 1965. DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
   - [REF-JULIER-UHLMANN-2004](../references.md#ref-julier-uhlmann-2004): Simon J. Julier and Jeffrey K. Uhlmann. "Unscented Filtering and Nonlinear Estimation." *Proceedings of the IEEE* 92(3), 401-422, 2004. DOI: [10.1109/JPROC.2003.823141](https://doi.org/10.1109/JPROC.2003.823141).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-AERO-RECON-001](engineering.aerospace.md#eq-aero-recon-001--entry-flight-with-a-corrected-density) Entry flight with a corrected density (register formula; code `engineering.aerospace.entry_reconstruction.reconstruct_entry_filter` via `engineering.aerospace.entry_reconstruction.EntryReconstructionSetup.samples`)
 - Registry: [EQ-AERO-RECON-003](../equation-registry.md#eq-aero-recon-003--augmented-state-filter-with-a-mean-reverting-density-correction)
@@ -1435,7 +1436,7 @@ history `(h, V, gamma)(t)` depends on `(c, b)` only through `c(h) - b`.
   [REF-RASMUSSEN-WILLIAMS-2006], [REF-NOCEDAL-WRIGHT-2006].
   - [REF-TARANTOLA-2005](../references.md#ref-tarantola-2005): Albert Tarantola. *Inverse Problem Theory and Methods for Model Parameter Estimation*. Society for Industrial and Applied Mathematics, 2005. DOI: [10.1137/1.9780898717921](https://doi.org/10.1137/1.9780898717921).
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-NOCEDAL-WRIGHT-2006](../references.md#ref-nocedal-wright-2006): Jorge Nocedal and Stephen J. Wright. *Numerical Optimization*. 2nd edition. Springer, 2006.
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `engineering.aerospace.entry_reconstruction._prior_factor` via `numerics.linalg.dense.cholesky`)
@@ -1475,7 +1476,7 @@ nodes (second derivatives `y'' = M y`, `M` from the tridiagonal system
   `engineering.aerospace.entry_reconstruction.FilterReconstruction`.
 - Source: [REF-GOLUB-VANLOAN-2013] (tridiagonal system), [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-AERO-RECON-006](../equation-registry.md#eq-aero-recon-006--node-spline-for-the-correction-and-the-density-band)
 
 ### EQ-AERO-RECON-007 — Identifiability measures and band coverage
@@ -1517,7 +1518,7 @@ steady state `p = eta c*_ideal mdot / A_t`.
 - Source: [REF-SUTTON-BIBLARZ-2017], [REF-SAXENA-GOEBEL-SIMON-EKLUND-2008].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
   - [REF-SAXENA-GOEBEL-SIMON-EKLUND-2008](../references.md#ref-saxena-goebel-simon-eklund-2008): Abhinav Saxena, Kai Goebel, Don Simon, and Neil Eklund. "Damage propagation modeling for aircraft engine run-to-failure simulation." *2008 International Conference on Prognostics and Health Management*, 1-9, 2008. Cited for the construction of synthetic run-to-failure degradation records from a health index that decays towards a failure threshold, the pattern followed by the synthetic engine-efficiency degradation of the health-monitoring twin. Metadata checked against Crossref (2026-11-27). DOI: [10.1109/PHM.2008.4711414](https://doi.org/10.1109/PHM.2008.4711414).
-- Builds on:
+- See also:
   - [EQ-AERO-LRE-001](engineering.aerospace.md#eq-aero-lre-001--characteristic-velocity) Characteristic velocity (register Meaning)
 - Registry: [EQ-AERO-PHM-001](../equation-registry.md#eq-aero-phm-001--normalised-chamber-pressure-lag-with-efficiency-loss)
 
@@ -1664,11 +1665,11 @@ central `l`-interval covers with probability `l`.
 - Code: `engineering.aerospace.liquid_engine.characteristic_velocity`.
 - Source: [REF-SUTTON-BIBLARZ-2017].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
-- Builds on:
-  - [EQ-AERO-LRE-005](engineering.aerospace.md#eq-aero-lre-005--specific-impulse-thrust-and-mass-flow-with-c-efficiency) Specific impulse, thrust and mass flow with c* efficiency (register Meaning)
 - Used by:
   - [EQ-AERO-LRE-005](engineering.aerospace.md#eq-aero-lre-005--specific-impulse-thrust-and-mass-flow-with-c-efficiency) Specific impulse, thrust and mass flow with c* efficiency (code `engineering.aerospace.liquid_engine.ideal_rocket_performance` via `engineering.aerospace.liquid_engine.characteristic_velocity`)
   - [EQ-AERO-LRE-010](engineering.aerospace.md#eq-aero-lre-010--probabilistic-liquid-engine-model) Probabilistic liquid-engine model (register formula)
+- See also:
+  - [EQ-AERO-LRE-005](engineering.aerospace.md#eq-aero-lre-005--specific-impulse-thrust-and-mass-flow-with-c-efficiency) Specific impulse, thrust and mass flow with c* efficiency (register Meaning)
   - [EQ-AERO-PHM-001](engineering.aerospace.md#eq-aero-phm-001--normalised-chamber-pressure-lag-with-efficiency-loss) Normalised chamber-pressure lag with efficiency loss (register Meaning)
 - Registry: [EQ-AERO-LRE-001](../equation-registry.md#eq-aero-lre-001--characteristic-velocity)
 
@@ -1745,7 +1746,7 @@ with `g = gamma`. For `p_e/p_c -> 0` the momentum term tends to
   - [EQ-AERO-LRE-003](engineering.aerospace.md#eq-aero-lre-003--isentropic-exit-pressure-ratio) Isentropic exit pressure ratio (code `engineering.aerospace.liquid_engine.ideal_rocket_performance` via `engineering.aerospace.liquid_engine.exit_pressure_ratio`)
   - [EQ-AERO-LRE-004](engineering.aerospace.md#eq-aero-lre-004--thrust-coefficient-with-pressure-term) Thrust coefficient with pressure term (code `engineering.aerospace.liquid_engine.ideal_rocket_performance` via `engineering.aerospace.liquid_engine._momentum_coefficient`)
   - [EQ-AERO-LRE-007](engineering.aerospace.md#eq-aero-lre-007--summerfield-separation-criterion) Summerfield separation criterion (code `engineering.aerospace.liquid_engine.ideal_rocket_performance` via `engineering.aerospace.liquid_engine.separation_margin`)
-- Used by:
+- See also:
   - [EQ-AERO-LRE-001](engineering.aerospace.md#eq-aero-lre-001--characteristic-velocity) Characteristic velocity (register Meaning)
 - Registry: [EQ-AERO-LRE-005](../equation-registry.md#eq-aero-lre-005--specific-impulse-thrust-and-mass-flow-with-c-efficiency)
 
@@ -2040,9 +2041,7 @@ inputs, and `Y = (T_wg,max, x_peak, T_out, Q, m_T, q_max, m_c)`.
 - Code: `engineering.aerospace.orbit_uncertainty.semi_major_axis_gradient`, `engineering.aerospace.orbit_uncertainty.orbital_cubature_transform`.
 - Source: derived here; the use of the semi-major-axis gradient as a quadrature direction was not found in the sources read (literature verification incomplete); positive-weight rules for orbit propagation: [REF-ADURTHI-2018].
   - [REF-ADURTHI-2018](../references.md#ref-adurthi-2018): Nagavenkat Adurthi, Puneet Singla and Tarunraj Singh. "Conjugate Unscented Transformation: Applications to Estimation and Control." *Journal of Dynamic Systems, Measurement, and Control* 140 (3), 030907, 2018, DOI: [10.1115/1.4037783](https://doi.org/10.1115/1.4037783). Read: pages 1-3 (the introduction, which states positive weights as a design goal and a minimal positive rule in arbitrary dimension as open). Cited as prior work on positive-weight quadrature for orbit uncertainty propagation; the directional rule of [EQ-MEAS-FUS-156] is not taken from it.
-- Builds on:
-  - [EQ-MEAS-FUS-156](measurement.md#eq-meas-fus-156--directional-positive-gaussian-rule-gauss-hermite-along-one-whitened-direction-times-a-positive-rule-on-its-complement) Directional positive Gaussian rule: Gauss-Hermite along one whitened direction times a positive rule on its complement (register Meaning)
-- Used by:
+- See also:
   - [EQ-MEAS-FUS-156](measurement.md#eq-meas-fus-156--directional-positive-gaussian-rule-gauss-hermite-along-one-whitened-direction-times-a-positive-rule-on-its-complement) Directional positive Gaussian rule: Gauss-Hermite along one whitened direction times a positive rule on its complement (register Meaning)
 - Registry: [EQ-AERO-ORBUQ-001](../equation-registry.md#eq-aero-orbuq-001--semi-major-axis-direction-for-orbit-uncertainty-propagation)
 
@@ -2261,7 +2260,7 @@ with `r = a (1 - e cos E)`, `v^2 = mu (2/r - 1/a)`, `h = r - R_E`.
 - Meaning: multiplicative loss chain with a deterministic degradation law of uncertain rate and a failed-string fraction (a real number: a continuous surrogate of the binomial count, EQ-AERO-POWER-009). All coefficients are user inputs; none is shipped as data.
 - Code: `engineering.aerospace.power_budget.array_power`, `engineering.aerospace.power_budget.PowerDesign`.
 - Source: derived (loss chain); no coefficient source.
-- Builds on:
+- See also:
   - [EQ-AERO-POWER-009](engineering.aerospace.md#eq-aero-power-009--binomial-string-failures) Binomial string failures (register Meaning)
 - Registry: [EQ-AERO-POWER-003](../equation-registry.md#eq-aero-power-003--solar-array-power-at-mission-year-t)
 
@@ -2329,7 +2328,7 @@ with `r = a (1 - e cos E)`, `v^2 = mu (2/r - 1/a)`, `h = r - R_E`.
 - Meaning: exact mixture over the discrete failure count; counts with negligible mass are skipped and their total mass bounds the truncation error.
 - Code: `engineering.aerospace.power_budget.string_failure_pmf`, `engineering.aerospace.power_budget.binomial_mixture_probability`.
 - Source: derived (total probability).
-- Used by:
+- See also:
   - [EQ-AERO-POWER-003](engineering.aerospace.md#eq-aero-power-003--solar-array-power-at-mission-year-t) Solar-array power at mission year t (register Meaning)
 - Registry: [EQ-AERO-POWER-009](../equation-registry.md#eq-aero-power-009--binomial-string-failures)
 
@@ -2629,7 +2628,7 @@ FORM index of [EQ-AERO-BUCK-006] with lognormal thickness of mean `t`.
   `engineering.aerospace.solid_motor.burn_rate_coefficient`.
 - Source: [REF-SUTTON-BIBLARZ-2017].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
-- Builds on:
+- See also:
   - [EQ-AERO-SRM-002](engineering.aerospace.md#eq-aero-srm-002--klemmung-and-quasi-steady-equilibrium-chamber-pressure) Klemmung and quasi-steady equilibrium chamber pressure (register Meaning)
 - Registry: [EQ-AERO-SRM-001](../equation-registry.md#eq-aero-srm-001--saint-robert--vieille-burn-rate-with-temperature-sensitivity)
 
@@ -2652,9 +2651,7 @@ FORM index of [EQ-AERO-BUCK-006] with lognormal thickness of mean `t`.
   `engineering.aerospace.solid_motor.klemmung`.
 - Source: [REF-SUTTON-BIBLARZ-2017].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
-- Builds on:
-  - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
-- Used by:
+- See also:
   - [EQ-AERO-SRM-001](engineering.aerospace.md#eq-aero-srm-001--saint-robert--vieille-burn-rate-with-temperature-sensitivity) Saint-Robert / Vieille burn rate with temperature sensitivity (register Meaning)
   - [EQ-AERO-SRM-003](engineering.aerospace.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form) Transient chamber gas mass balance (pressure form) (register Meaning)
   - [EQ-AERO-SRM-005](engineering.aerospace.md#eq-aero-srm-005--linear-throat-erosion) Linear throat erosion (register Meaning)
@@ -2686,12 +2683,10 @@ exponential decay with time constant `tau = V c* / (R T_c A_t)`.
   `engineering.aerospace.solid_motor.chamber_rt`.
 - Source: [REF-SUTTON-BIBLARZ-2017].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
-- Builds on:
+- See also:
   - [EQ-AERO-SRM-002](engineering.aerospace.md#eq-aero-srm-002--klemmung-and-quasi-steady-equilibrium-chamber-pressure) Klemmung and quasi-steady equilibrium chamber pressure (register Meaning)
   - [EQ-NUM-ODE-001](numerics.md#eq-num-ode-001--explicit-one-step-methods) Explicit one-step methods (register Meaning)
   - [EQ-NUM-ODE-002](numerics.md#eq-num-ode-002--event-location-inside-the-last-step) Event location inside the last step (register Meaning)
-- Used by:
-  - [EQ-AERO-SRM-002](engineering.aerospace.md#eq-aero-srm-002--klemmung-and-quasi-steady-equilibrium-chamber-pressure) Klemmung and quasi-steady equilibrium chamber pressure (register Meaning)
 - Registry: [EQ-AERO-SRM-003](../equation-registry.md#eq-aero-srm-003--transient-chamber-gas-mass-balance-pressure-form)
 
 ### EQ-AERO-SRM-004 — Grain burning area, volume and web
@@ -2737,7 +2732,7 @@ tubular bore burner `A_b = 2 pi (r_i + e) L`, `w = r_o - r_i`,
 - Code: `engineering.aerospace.solid_motor.SolidMotorParameters.throat_area`.
 - Source: [REF-SUTTON-BIBLARZ-2017].
   - [REF-SUTTON-BIBLARZ-2017](../references.md#ref-sutton-biblarz-2017): George P. Sutton and Oscar Biblarz. *Rocket Propulsion Elements*, 9th ed. Wiley, 2017 (the publisher's page lists December 2016). ISBN 978-1-118-75365-1, confirmed on the publisher's page on 2026-11-27. Cited for ideal-rocket theory (characteristic velocity, thrust coefficient, isentropic nozzle flow, nozzle divergence factor, flow separation in over-expanded nozzles, turbopump power balance) used throughout `uncertis.engineering.aerospace`.
-- Builds on:
+- See also:
   - [EQ-AERO-SRM-002](engineering.aerospace.md#eq-aero-srm-002--klemmung-and-quasi-steady-equilibrium-chamber-pressure) Klemmung and quasi-steady equilibrium chamber pressure (register Meaning)
 - Registry: [EQ-AERO-SRM-005](../equation-registry.md#eq-aero-srm-005--linear-throat-erosion)
 
@@ -2878,8 +2873,9 @@ rev/min; `S = S* g0^(3/4) 60 / (2 pi)`; `NPSH_r = (w sqrt(Q) / S*)^(4/3) / g0`.
   - [REF-BRENNEN-1994](../references.md#ref-brennen-1994): Christopher E. Brennen. *Hydrodynamics of Pumps.* Oxford University Press and Concepts ETI, 1994. ISBN 0-19-856442-2, catalogue record (Open Library) read on 2026-11-27; no DOI. The book itself was not read. Cited for the concepts of net positive suction head, Thoma cavitation number and suction specific speed.
   - [REF-NASA-SP-8052-1971](../references.md#ref-nasa-sp-8052-1971): NASA. "Liquid rocket engine turbopump inducers." NASA SP-8052 (NASA Space Vehicle Design Criteria), May 1971. NASA Technical Reports Server 19710025474. Record read on the NASA Technical Reports Server on 2026-11-27 (title, report number, date); no DOI. The document itself was not read. Cited for the concept of the net positive suction head required by an inducer and the suction specific speed.
 - Used by:
-  - [EQ-AERO-PUMP-005](engineering.aerospace.md#eq-aero-pump-005--thoma-cavitation-number) Thoma cavitation number (register Meaning)
   - [EQ-AERO-PUMP-008](engineering.aerospace.md#eq-aero-pump-008--cavitation-limit-state-model) Cavitation limit-state model (register formula)
+- See also:
+  - [EQ-AERO-PUMP-005](engineering.aerospace.md#eq-aero-pump-005--thoma-cavitation-number) Thoma cavitation number (register Meaning)
 - Registry: [EQ-AERO-PUMP-004](../equation-registry.md#eq-aero-pump-004--suction-specific-speed-dimensionless-and-dimensional)
 
 ### EQ-AERO-PUMP-005 — Thoma cavitation number
@@ -2894,7 +2890,7 @@ rev/min; `S = S* g0^(3/4) 60 / (2 pi)`; `NPSH_r = (w sqrt(Q) / S*)^(4/3) / g0`.
 - Source: concept after [REF-BRENNEN-1994] (not read; to be checked against
   the source).
   - [REF-BRENNEN-1994](../references.md#ref-brennen-1994): Christopher E. Brennen. *Hydrodynamics of Pumps.* Oxford University Press and Concepts ETI, 1994. ISBN 0-19-856442-2, catalogue record (Open Library) read on 2026-11-27; no DOI. The book itself was not read. Cited for the concepts of net positive suction head, Thoma cavitation number and suction specific speed.
-- Builds on:
+- See also:
   - [EQ-AERO-PUMP-004](engineering.aerospace.md#eq-aero-pump-004--suction-specific-speed-dimensionless-and-dimensional) Suction specific speed (dimensionless and dimensional) (register Meaning)
 - Registry: [EQ-AERO-PUMP-005](../equation-registry.md#eq-aero-pump-005--thoma-cavitation-number)
 
@@ -3005,7 +3001,7 @@ altitude (m), `w` horizontal wind along downrange (m/s, positive = tail wind),
 - Code: `engineering.aerospace.wind_loads.SyntheticWindField`.
 - Source: [REF-GHANEM-SPANOS-1991].
   - [REF-GHANEM-SPANOS-1991](../references.md#ref-ghanem-spanos-1991): Roger G. Ghanem and Pol D. Spanos. *Stochastic Finite Elements: A Spectral Approach*. Springer-Verlag, 1991.
-- Used by:
+- See also:
   - [EQ-AERO-WIND-005](engineering.aerospace.md#eq-aero-wind-005--probabilistic-wind-load-model-and-margin) Probabilistic wind-load model and margin (register Meaning)
 - Registry: [EQ-AERO-WIND-001](../equation-registry.md#eq-aero-wind-001--synthetic-random-wind-profile-cosine-expansion)
 
@@ -3049,7 +3045,7 @@ points `i` with `v_i >= v_min`; maximum dynamic pressure `q_max = max_i q_i`.
   - [REF-US-STANDARD-ATMOSPHERE-1976](../references.md#ref-us-standard-atmosphere-1976): National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, and United States Air Force. *U.S. Standard Atmosphere, 1976.* NOAA-S/T 76-1562, NASA-TM-X-74335. U.S. Government Printing Office, Washington, D.C., October 1976 (no DOI). NASA Technical Reports Server record 19770009539 read on 2026-11-27 (title, both report numbers, date). The layer base pressures used in the tests (22632.1, 5474.89, 868.019 and 110.906 Pa at 11, 20, 32 and 47 km) and the sea-level density were cross-checked against a secondary tabulation of the 1976 standard, not against the report itself. Cited for the layer structure of the standard atmosphere up to 86 km (geopotential bases, base temperatures, lapse rates, sea-level pressure 101325 Pa and density 1.2250 kg/m^3, the hydrostatic and ideal-gas relations and the conversion between geometric and geopotential altitude) used by `uncertis.engineering.aerospace.ascent.atmosphere`.
 - Builds on:
   - [EQ-AERO-WIND-002](engineering.aerospace.md#eq-aero-wind-002--air-relative-velocity-and-angle-of-attack) Air-relative velocity and angle of attack (code `engineering.aerospace.wind_loads.wind_load_history` via `engineering.aerospace.wind_loads.relative_flow`)
-- Used by:
+- See also:
   - [EQ-AERO-WIND-005](engineering.aerospace.md#eq-aero-wind-005--probabilistic-wind-load-model-and-margin) Probabilistic wind-load model and margin (register Meaning)
 - Registry: [EQ-AERO-WIND-003](../equation-registry.md#eq-aero-wind-003--dynamic-pressure-and-the-q-alpha-load-indicator)
 
@@ -3091,7 +3087,7 @@ its altitude and the margin `m = L_design - L`; limit state `g = m`, failure
 - Source: [REF-CURTIS-2014], [REF-GHANEM-SPANOS-1991].
   - [REF-CURTIS-2014](../references.md#ref-curtis-2014): Howard D. Curtis. *Orbital Mechanics for Engineering Students*. Butterworth-Heinemann (Elsevier), 2014. ISBN 978-0-08-097747-8. Catalogue record read on Open Library on 2026-11-27 (title, author, publishers, ISBN; LC classification TL1050 .C87 2014); the record states no edition and lists the publication date as 2013. Cited for the planar two-body relations used by `uncertis.engineering.aerospace.ascent`: specific energy, angular momentum, eccentricity, perigee and apogee radii from a state given by radius, speed and flight-path angle, and the point-mass planar equations of motion of a launch vehicle in a central gravity field.
   - [REF-GHANEM-SPANOS-1991](../references.md#ref-ghanem-spanos-1991): Roger G. Ghanem and Pol D. Spanos. *Stochastic Finite Elements: A Spectral Approach*. Springer-Verlag, 1991.
-- Builds on:
+- See also:
   - [EQ-AERO-WIND-001](engineering.aerospace.md#eq-aero-wind-001--synthetic-random-wind-profile-cosine-expansion) Synthetic random wind profile (cosine expansion) (register Meaning)
   - [EQ-AERO-WIND-003](engineering.aerospace.md#eq-aero-wind-003--dynamic-pressure-and-the-q-alpha-load-indicator) Dynamic pressure and the q-alpha load indicator (register Meaning)
 - Registry: [EQ-AERO-WIND-005](../equation-registry.md#eq-aero-wind-005--probabilistic-wind-load-model-and-margin)

@@ -145,7 +145,7 @@ groups whose cell at exposure `e` was estimated.
   - [REF-HERNAN-ROBINS-2020](../references.md#ref-hernan-robins-2020): Miguel A. Hernán and James M. Robins. *Causal Inference: What If*. Chapman and Hall/CRC, 2020.
 - Builds on:
   - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Domain)
-- Used by:
+- See also:
   - [EQ-CAUSAL-BD-001](stats.causal.md#eq-causal-bd-001--backdoor-criterion) Backdoor criterion (register Meaning)
 - Registry: [EQ-CAUSAL-ADJ-001](../equation-registry.md#eq-causal-adj-001--backdoor-adjustment-formula)
 
@@ -162,7 +162,7 @@ groups whose cell at exposure `e` was estimated.
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
 - Builds on:
   - [EQ-CAUSAL-FDC-001](stats.causal.md#eq-causal-fdc-001--frontdoor-criterion) Frontdoor criterion (register Domain)
-- Used by:
+- See also:
   - [EQ-CAUSAL-FDC-001](stats.causal.md#eq-causal-fdc-001--frontdoor-criterion) Frontdoor criterion (register Meaning)
 - Registry: [EQ-CAUSAL-FD-001](../equation-registry.md#eq-causal-fd-001--frontdoor-adjustment-formula)
 
@@ -220,7 +220,7 @@ the folds not containing unit `i`; `tau = mean(psi)`,
   [REF-ROBINS-ROTNITZKY-ZHAO-1994].
   - [REF-CHERNOZHUKOV-ET-AL-2018](../references.md#ref-chernozhukov-et-al-2018): Victor Chernozhukov, Denis Chetverikov, Mert Demirer, Esther Duflo, Christian Hansen, Whitney Newey, and James Robins. "Double/Debiased Machine Learning for Treatment and Structural Parameters." *The Econometrics Journal* 21(1), C1-C68, 2018. Neyman-orthogonal scores combined with cross-fitting give root-n consistent, asymptotically normal estimates of a low-dimensional parameter when the nuisance functions are estimated by machine-learning methods that converge slowly. DOI: [10.1111/ectj.12097](https://doi.org/10.1111/ectj.12097).
   - [REF-ROBINS-ROTNITZKY-ZHAO-1994](../references.md#ref-robins-rotnitzky-zhao-1994): James M. Robins, Andrea Rotnitzky, and Lue Ping Zhao. "Estimation of Regression Coefficients When Some Regressors Are Not Always Observed." *Journal of the American Statistical Association* 89(427), 846-866, 1994. DOI: [10.1080/01621459.1994.10476818](https://doi.org/10.1080/01621459.1994.10476818).
-- Builds on:
+- See also:
   - [EQ-CAUSAL-AIPW-001](stats.causal.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator) Augmented IPW (doubly robust) estimator (register Meaning)
 - Registry: [EQ-CAUSAL-DML-003](../equation-registry.md#eq-causal-dml-003--cross-fitted-augmented-ipw-average-treatment-effect)
 
@@ -338,7 +338,7 @@ with `a <= e_i <= 1 - a`.
 - Builds on:
   - [EQ-CAUSAL-PS-001](stats.causal.md#eq-causal-ps-001--logistic-propensity-score) Logistic propensity score (register Domain; code `stats.causal.effects.estimate_aipw` via `stats.causal.effects._propensity`)
   - [EQ-CAUSAL-REG-001](stats.causal.md#eq-causal-reg-001--regression-adjustment-standardization) Regression adjustment (standardization) (register Domain)
-- Used by:
+- See also:
   - [EQ-CAUSAL-DML-003](stats.causal.md#eq-causal-dml-003--cross-fitted-augmented-ipw-average-treatment-effect) Cross-fitted augmented IPW average treatment effect (register Meaning)
 - Registry: [EQ-CAUSAL-AIPW-001](../equation-registry.md#eq-causal-aipw-001--augmented-ipw-doubly-robust-estimator)
 
@@ -393,10 +393,11 @@ edges leaving `X` removed). Every minimal such `Z` lies in
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
   - [REF-LAURITZEN-ETAL-1990](../references.md#ref-lauritzen-etal-1990): S. L. Lauritzen, A. P. Dawid, B. N. Larsen, and H.-G. Leimer. "Independence Properties of Directed Markov Fields." *Networks* 20(5), 491-505, 1990. DOI: [10.1002/net.3230200503](https://doi.org/10.1002/net.3230200503).
 - Builds on:
-  - [EQ-CAUSAL-ADJ-001](stats.causal.md#eq-causal-adj-001--backdoor-adjustment-formula) Backdoor adjustment formula (register Meaning)
   - [EQ-CAUSAL-DSEP-001](stats.causal.md#eq-causal-dsep-001--d-separation-via-the-moralized-ancestral-graph) d-separation via the moralized ancestral graph (register Domain)
 - Used by:
   - [EQ-CAUSAL-ADJ-001](stats.causal.md#eq-causal-adj-001--backdoor-adjustment-formula) Backdoor adjustment formula (register Domain)
+- See also:
+  - [EQ-CAUSAL-ADJ-001](stats.causal.md#eq-causal-adj-001--backdoor-adjustment-formula) Backdoor adjustment formula (register Meaning)
 - Registry: [EQ-CAUSAL-BD-001](../equation-registry.md#eq-causal-bd-001--backdoor-criterion)
 
 ### EQ-CAUSAL-FDC-001 — Frontdoor criterion
@@ -412,10 +413,10 @@ directed path `X -> ... -> Y` meets `M`; (ii) `X _||_ M` in
 - Code: `stats.causal.satisfies_frontdoor`.
 - Source: [REF-PEARL-2009, Definition 3.3.3 and Theorem 3.3.4].
   - [REF-PEARL-2009](../references.md#ref-pearl-2009): Judea Pearl. *Causality: Models, Reasoning, and Inference*. 2nd edition. Cambridge University Press, 2009.
-- Builds on:
-  - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Meaning)
 - Used by:
   - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Domain)
+- See also:
+  - [EQ-CAUSAL-FD-001](stats.causal.md#eq-causal-fd-001--frontdoor-adjustment-formula) Frontdoor adjustment formula (register Meaning)
 - Registry: [EQ-CAUSAL-FDC-001](../equation-registry.md#eq-causal-fdc-001--frontdoor-criterion)
 
 ## `uncertis.stats.causal.instrumental`
@@ -612,6 +613,7 @@ interval contains one.
   - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017. DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
 - Used by:
   - [EQ-CAUSAL-BIAS-001](stats.causal.md#eq-causal-bias-001--bounding-factor-for-unmeasured-confounding) Bounding factor for unmeasured confounding (register formula)
+- See also:
   - [EQ-CAUSAL-RRAPPROX-001](stats.causal.md#eq-causal-rrapprox-001--approximate-conversions-to-the-risk-ratio-scale) Approximate conversions to the risk-ratio scale (register Meaning)
 - Registry: [EQ-CAUSAL-EVALUE-001](../equation-registry.md#eq-causal-evalue-001--e-value)
 
@@ -643,7 +645,7 @@ interval contains one.
   `stats.causal.risk_ratio_from_standardized_difference`.
 - Source: [REF-VANDERWEELE-DING-2017].
   - [REF-VANDERWEELE-DING-2017](../references.md#ref-vanderweele-ding-2017): Tyler J. VanderWeele and Peng Ding. "Sensitivity Analysis in Observational Research: Introducing the E-Value." *Annals of Internal Medicine* 167(4), 268-274, 2017. DOI: [10.7326/m16-2607](https://doi.org/10.7326/m16-2607).
-- Builds on:
+- See also:
   - [EQ-CAUSAL-EVALUE-001](stats.causal.md#eq-causal-evalue-001--e-value) E-value (register Meaning)
 - Registry: [EQ-CAUSAL-RRAPPROX-001](../equation-registry.md#eq-causal-rrapprox-001--approximate-conversions-to-the-risk-ratio-scale)
 

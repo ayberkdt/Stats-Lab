@@ -821,7 +821,7 @@ def _logsumexp(values: Sequence[float]) -> float:
 @_source(
     "REF-CUTURI-2013",
     where="arXiv:1306.0895, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

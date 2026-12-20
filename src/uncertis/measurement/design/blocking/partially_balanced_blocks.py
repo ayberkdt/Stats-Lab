@@ -1445,7 +1445,13 @@ def ibd_reml_objective(
 @_equation("EQ-LMM-004")
 @_equation("EQ-MEAS-DOE-074")
 @_equation("EQ-MEAS-DOE-075")
-@_source("REF-PATTERSON-THOMPSON-1971", where=None, relation="background")
+@_source(
+    "REF-PATTERSON-THOMPSON-1971",
+    where="Section 5, Eq. (34)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def analyze_ibd_combined(
     blocks: Sequence[Sequence[Hashable]],
     response: Sequence[Sequence[float]],
@@ -1485,7 +1491,7 @@ def analyze_ibd_combined(
 
     References:
         [EQ-MEAS-DOE-074], [EQ-MEAS-DOE-075], [EQ-LMM-004],
-        [REF-PATTERSON-THOMPSON-1971].
+        [REF-PATTERSON-THOMPSON-1971, Section 5, Eq. (34)].
 
     """
     order, model, y = _build_model(blocks, response, treatments)

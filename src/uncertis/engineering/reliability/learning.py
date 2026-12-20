@@ -214,7 +214,13 @@ def _value_from_variance(function: str, mean: float, variance: float) -> float:
 @_equation("EQ-REL-AL-EFF-001")
 @_equation("EQ-REL-AL-H-001")
 @_source("REF-BICHON-ETAL-2008", where=None, relation="background")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 3.3, Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def select_learning_point(
     name: str,
@@ -245,7 +251,7 @@ def select_learning_point(
         [EQ-REL-AKMCS-001], [EQ-REL-AL-EFF-001], [EQ-REL-AL-H-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.3, Table 1], [REF-BICHON-ETAL-2008],
         [REF-LV-LU-WANG-2015].
 
     """
@@ -288,7 +294,13 @@ def select_learning_point(
     relation="background",
     note="Locator read in the archived open-access copy (f.oaes.cc).",
 )
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 3.3, Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-LV-LU-WANG-2015", where=None, relation="background")
 def stopping_satisfied(name: str, value: float, threshold: float | None = None) -> bool:
     """Return whether the best learning value allows learning to stop.
@@ -313,7 +325,7 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
         [EQ-REL-AKMCS-001], [EQ-REL-AL-EFF-001], [EQ-REL-AL-H-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011], [REF-BICHON-ETAL-2008],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.3, Table 1], [REF-BICHON-ETAL-2008],
         [REF-LV-LU-WANG-2015], [REF-DU-XU-2023, Table 1].
 
     """
@@ -333,7 +345,7 @@ def stopping_satisfied(name: str, value: float, threshold: float | None = None) 
 @_source(
     "REF-SCHOBI-SUDRET-MARELLI-2017",
     where="Eq. (23)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -394,7 +406,7 @@ def probability_bounds(
 @_source(
     "REF-SCHOBI-SUDRET-MARELLI-2017",
     where="Eq. (31)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

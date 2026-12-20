@@ -262,7 +262,7 @@ def _sample_standard_deviation(values: Sequence[float]) -> float:
 @_source(
     "REF-LECUYER-NAKAYAMA-OWEN-TUFFIN-2023",
     where="Eq. (2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (inria.hal.science).",
 )

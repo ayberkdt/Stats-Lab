@@ -196,6 +196,43 @@ class MathReferenceTests(unittest.TestCase):
                     self.assertIn(key, bibliography)
                     self.assertTrue(bibliography[key])
 
+    def test_a_mention_is_a_cross_reference_not_a_dependency(self) -> None:
+        """A ``registry_mention`` lists both records under ``see_also`` once.
+
+        References:
+            [REF-PYTHON-DATAMODEL]. No mathematical equation is evaluated.
+
+        """
+        import json
+        import tempfile
+
+        generator = self.generator
+        mention = {"relation": "registry_mention", "certain": False}
+        document = {
+            "equations": {
+                "EQ-B": [
+                    {"equation": "EQ-A", **mention, "register": ["Meaning"]},
+                    {"equation": "EQ-C", "relation": "uses_result", "certain": True},
+                ],
+                "EQ-A": [{"equation": "EQ-B", **mention, "register": ["Status"]}],
+            }
+        }
+        original = generator.DEPENDENCIES
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "dependencies.json"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            generator.DEPENDENCIES = path
+            try:
+                graph = generator.dependency_graph()
+            finally:
+                generator.DEPENDENCIES = original
+        self.assertEqual([i["equation"] for i in graph["EQ-A"]["see_also"]], ["EQ-B"])
+        self.assertEqual([i["equation"] for i in graph["EQ-B"]["see_also"]], ["EQ-A"])
+        self.assertEqual(graph["EQ-A"]["builds_on"], [])
+        self.assertEqual(graph["EQ-A"]["used_by"], [])
+        self.assertEqual([i["equation"] for i in graph["EQ-B"]["builds_on"]], ["EQ-C"])
+        self.assertNotIn("uncertain", generator._reason(graph["EQ-A"]["see_also"][0]))
+
     def test_target_rule(self) -> None:
         """Qualified paths, shorthands, call suffixes, and files follow the rule.
 

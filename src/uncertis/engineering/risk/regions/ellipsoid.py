@@ -487,7 +487,7 @@ def _ball_upper_tail(
 @_source(
     "REF-JCGM-106-2012",
     where="Sections 7.1.1 and 9.3.2, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Uses the guide's conditional conformance event with an ellipsoidal "

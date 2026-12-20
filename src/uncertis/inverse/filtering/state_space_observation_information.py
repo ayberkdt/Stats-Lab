@@ -1115,7 +1115,13 @@ class StateSpaceObservationModel:
 
     @_equation("EQ-MEAS-DES-091")
     @_equation("EQ-MEAS-DES-141")
-    @_source("REF-SARKKA-2013", where=None, relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 4.3, Eq. (4.17)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def at(
         self, theta: Sequence[float], step: int | None = None
     ) -> LinearGaussianStateSpace:
@@ -1140,7 +1146,8 @@ class StateSpaceObservationModel:
                 depends on the step and ``step`` is missing or out of range.
 
         References:
-            [EQ-MEAS-DES-091], [EQ-MEAS-DES-141], [REF-SARKKA-2013].
+            [EQ-MEAS-DES-091], [EQ-MEAS-DES-141],
+            [REF-SARKKA-2013, Section 4.3, Eq. (4.17)].
 
         """
         point = self._theta(theta)

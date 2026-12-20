@@ -203,7 +203,7 @@ class OnlineQuantileTracker:
     @_source(
         "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
         where="arXiv:2307.16895, Eq. (1)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -237,14 +237,14 @@ class OnlineQuantileTracker:
     @_source(
         "REF-ANGELOPOULOS-BARBER-BATES-2024",
         where="arXiv:2402.01139, Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
     @_source(
         "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
         where="arXiv:2307.16895, Section 2.1, Eq. (7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -283,7 +283,7 @@ class OnlineQuantileTracker:
     @_source(
         "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
         where="arXiv:2307.16895, Section 2.1, Eq. (7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -400,14 +400,14 @@ class OnlineQuantileResult:
 @_source(
     "REF-ANGELOPOULOS-BARBER-BATES-2024",
     where="arXiv:2402.01139, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-ANGELOPOULOS-CANDES-TIBSHIRANI-2023",
     where="arXiv:2307.16895, Section 2.1, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

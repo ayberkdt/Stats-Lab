@@ -147,8 +147,9 @@ standard space `u'_k = Phi^-1(w_k)`. The inverse solves each conditional for
   - [EQ-SAMP-INV-001](uq.modeling.md#eq-samp-inv-001--inverse-transform-sampling) Inverse-transform sampling (code `uq.modeling.inputs.JointInput.from_standard_normal` via `uq.modeling.inputs.JointInput._from_copula_point`)
 - Used by:
   - [EQ-MOD-VINE-001](uq.modeling.md#eq-mod-vine-001--rotated-pair-copulas-and-their-h-functions) Rotated pair copulas and their h-functions (register Domain)
-  - [EQ-MOD-VINE-005](uq.modeling.md#eq-mod-vine-005--vine-rosenblatt-transform-and-its-inverse) Vine Rosenblatt transform and its inverse (register Meaning)
   - [EQ-SUR-PCE-001](uq.surrogates.md#eq-sur-pce-001--polynomial-chaos-expansion) Polynomial chaos expansion (code `uq.surrogates.polynomial_chaos._standardize` via `uq.modeling.inputs.JointInput.to_standard_normal`)
+- See also:
+  - [EQ-MOD-VINE-005](uq.modeling.md#eq-mod-vine-005--vine-rosenblatt-transform-and-its-inverse) Vine Rosenblatt transform and its inverse (register Meaning)
 - Registry: [EQ-MOD-COP-ROSEN-001](../equation-registry.md#eq-mod-cop-rosen-001--rosenblatt-transformation)
 
 ### EQ-MOD-COP-TAU-001 — Population Kendall's tau of a copula
@@ -295,7 +296,7 @@ With `x = L y`, `q_k = sum_{j<k} y_j^2`:
 - Source: [REF-MARSHALL-OLKIN-1988], [REF-HOFERT-2008].
   - [REF-MARSHALL-OLKIN-1988](../references.md#ref-marshall-olkin-1988): Albert W. Marshall and Ingram Olkin. "Families of Multivariate Distributions." *Journal of the American Statistical Association* 83(403), 834-841, 1988. DOI: [10.1080/01621459.1988.10478671](https://doi.org/10.1080/01621459.1988.10478671).
   - [REF-HOFERT-2008](../references.md#ref-hofert-2008): Marius Hofert. "Sampling Archimedean Copulas." *Computational Statistics & Data Analysis* 52(12), 5163-5174, 2008. DOI: [10.1016/j.csda.2008.05.019](https://doi.org/10.1016/j.csda.2008.05.019).
-- Used by:
+- See also:
   - [EQ-MOD-COP-FRANK-002](uq.modeling.md#eq-mod-cop-frank-002--logarithmic-frailty-kemps-algorithm-lk) Logarithmic frailty (Kemp's algorithm LK) (register Meaning)
   - [EQ-MOD-COP-GUMBEL-002](uq.modeling.md#eq-mod-cop-gumbel-002--positive-stable-frailty-kanters-representation) Positive stable frailty (Kanter's representation) (register Meaning)
 - Registry: [EQ-MOD-COP-ARCH-003](../equation-registry.md#eq-mod-cop-arch-003--marshall-olkin-frailty-sampling)
@@ -347,7 +348,7 @@ non-negative for `a <= 1`); `tau = 1 - 1/theta`, `lambda_U = 2 - 2^(1/theta)`,
   - [REF-KANTER-1975](../references.md#ref-kanter-1975): Marek Kanter. "Stable Densities Under Change of Scale and Total Variation Inequalities." *The Annals of Probability* 3(4), 697-707, 1975. DOI: [10.1214/aop/1176996309](https://doi.org/10.1214/aop/1176996309).
   - [REF-CHAMBERS-MALLOWS-STUCK-1976](../references.md#ref-chambers-mallows-stuck-1976): J. M. Chambers, C. L. Mallows, and B. W. Stuck. "A Method for Simulating Stable Random Variables." *Journal of the American Statistical Association* 71(354), 340-344, 1976. DOI: [10.1080/01621459.1976.10480344](https://doi.org/10.1080/01621459.1976.10480344).
   - [REF-HOFERT-2008](../references.md#ref-hofert-2008): Marius Hofert. "Sampling Archimedean Copulas." *Computational Statistics & Data Analysis* 52(12), 5163-5174, 2008. DOI: [10.1016/j.csda.2008.05.019](https://doi.org/10.1016/j.csda.2008.05.019).
-- Builds on:
+- See also:
   - [EQ-MOD-COP-ARCH-003](uq.modeling.md#eq-mod-cop-arch-003--marshall-olkin-frailty-sampling) Marshall-Olkin frailty sampling (register Meaning)
 - Registry: [EQ-MOD-COP-GUMBEL-002](../equation-registry.md#eq-mod-cop-gumbel-002--positive-stable-frailty-kanters-representation)
 
@@ -386,7 +387,7 @@ return 1 if `V' >= p`; else `q = 1 - (1 - p)^U` and return
 - Source: [REF-KEMP-1981], [REF-DEVROYE-1986, Chapter X].
   - [REF-KEMP-1981](../references.md#ref-kemp-1981): A. W. Kemp. "Efficient Generation of Logarithmically Distributed Pseudo-Random Variables." *Journal of the Royal Statistical Society, Series C (Applied Statistics)* 30(3), 249-253, 1981. DOI: [10.2307/2346348](https://doi.org/10.2307/2346348).
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
-- Builds on:
+- See also:
   - [EQ-MOD-COP-ARCH-003](uq.modeling.md#eq-mod-cop-arch-003--marshall-olkin-frailty-sampling) Marshall-Olkin frailty sampling (register Meaning)
 - Registry: [EQ-MOD-COP-FRANK-002](../equation-registry.md#eq-mod-cop-frank-002--logarithmic-frailty-kemps-algorithm-lk)
 
@@ -501,6 +502,8 @@ use the average pairwise sample tau.
 - Source: [REF-MCNEIL-FREY-EMBRECHTS-2015], [REF-DEMARTA-MCNEIL-2005].
   - [REF-MCNEIL-FREY-EMBRECHTS-2015](../references.md#ref-mcneil-frey-embrechts-2015): Alexander J. McNeil, Rüdiger Frey, and Paul Embrechts. *Quantitative Risk Management: Concepts, Techniques and Tools*. Revised edition. Princeton University Press, 2015.
   - [REF-DEMARTA-MCNEIL-2005](../references.md#ref-demarta-mcneil-2005): Stefano Demarta and Alexander J. McNeil. "The t Copula and Related Copulas." *International Statistical Review* 73(1), 111-129, 2005.
+- Builds on:
+  - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `uq.modeling.inputs.JointInput._from_rank_targets` via `uq.modeling.inputs.JointInput.__post_init__`)
 - Registry: [EQ-MOD-COPULA-FIT-005](../equation-registry.md#eq-mod-copula-fit-005--kendalls-tau-to-elliptical-latent-correlation)
 
 ### EQ-MOD-COPULA-FIT-006 — Maximum pseudo-likelihood
@@ -573,10 +576,11 @@ with `h_k(z) = (F_k^-1(Phi(z)) - mu_k)/sigma_k`.
   - [REF-LIU-DERKIUREGHIAN-1986](../references.md#ref-liu-derkiureghian-1986): Pei-Ling Liu and Armen Der Kiureghian. "Multivariate Distribution Models with Prescribed Marginals and Covariances." *Probabilistic Engineering Mechanics* 1(2), 105-112, 1986. DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0).
 - Builds on:
   - [EQ-MOD-GH-001](uq.modeling.md#eq-mod-gh-001--probabilists-gauss-hermite-quadrature-golub-welsch) Probabilists' Gauss-Hermite quadrature (Golub-Welsch) (register Meaning; code `uq.modeling.inputs.nataf_correlation` via `uq.modeling.inputs.gauss_hermite`)
-  - [EQ-OPT-BRENT-001](numerics.optimize.md#eq-opt-brent-001--brent-root-finding) Brent root finding (register Meaning)
 - Used by:
   - [EQ-COST-SCURVE-001](engineering.cost.md#eq-cost-scurve-001--empirical-s-curve-and-contingency) Empirical S-curve and contingency (code `engineering.cost.cost_risk.cost_risk_analysis` via `uq.modeling.inputs.JointInput.from_pearson`)
   - [EQ-COST-SRA-001](engineering.cost.md#eq-cost-sra-001--criticality-cruciality-and-schedule-sensitivity-index) Criticality, cruciality, and schedule sensitivity index (code `engineering.cost.schedule_risk.simulate_schedule` via `uq.modeling.inputs.JointInput.from_pearson`)
+- See also:
+  - [EQ-OPT-BRENT-001](numerics.optimize.md#eq-opt-brent-001--brent-root-finding) Brent root finding (register Meaning)
 - Registry: [EQ-MOD-NATAF-002](../equation-registry.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation)
 
 ### EQ-MOD-COPULA-001 — Gaussian-copula joint density
@@ -613,9 +617,10 @@ the symmetric tridiagonal Jacobi matrix `J` with `J_(k,k+1) = sqrt(k)` and
 - Used by:
   - [EQ-MEAS-CONF-141](engineering.risk.md#eq-meas-conf-141--tensor-gauss-hermite-evaluation-of-the-shared-error-expectation-and-its-two-reported-errors) Tensor Gauss-Hermite evaluation of the shared-error expectation and its two reported errors (register Source, formula; code `engineering.risk.regions.polytope_lot_shared._nodes` via `uq.modeling.inputs.gauss_hermite`)
   - [EQ-MEAS-PLAN-080](measurement.design.md#eq-meas-plan-080--informative-dropout-the-selection-model-and-the-exact-probabilities-of-observing-a-visit) Informative dropout: the selection model and the exact probabilities of observing a visit (register Source)
-  - [EQ-MEAS-PLAN-100](measurement.design.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary) Marginal mean and variance of a binary or count cluster summary (register Meaning)
   - [EQ-MEAS-QC-061](measurement.md#eq-meas-qc-061--sampling-law-of-the-estimated-lag-one-autocorrelation-and-its-quadrature) Sampling law of the estimated lag-one autocorrelation and its quadrature (register formula)
   - [EQ-MOD-NATAF-002](uq.modeling.md#eq-mod-nataf-002--nataf-latent-correlation-integral-equation) Nataf latent-correlation integral equation (register Meaning; code `uq.modeling.inputs.nataf_correlation` via `uq.modeling.inputs.gauss_hermite`)
+- See also:
+  - [EQ-MEAS-PLAN-100](measurement.design.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary) Marginal mean and variance of a binary or count cluster summary (register Meaning)
 - Registry: [EQ-MOD-GH-001](../equation-registry.md#eq-mod-gh-001--probabilists-gauss-hermite-quadrature-golub-welsch)
 
 ### EQ-SAMP-INV-001 — Inverse-transform sampling
@@ -797,7 +802,7 @@ top tree down.
   [REF-ROSENBLATT-1952].
   - [REF-AAS-CZADO-FRIGESSI-BAKKEN-2009](../references.md#ref-aas-czado-frigessi-bakken-2009): Kjersti Aas, Claudia Czado, Arnoldo Frigessi, and Henrik Bakken. "Pair-Copula Constructions of Multiple Dependence." *Insurance: Mathematics and Economics* 44(2), 182-198, 2009. DOI: [10.1016/j.insmatheco.2007.02.001](https://doi.org/10.1016/j.insmatheco.2007.02.001).
   - [REF-ROSENBLATT-1952](../references.md#ref-rosenblatt-1952): Murray Rosenblatt. "Remarks on a Multivariate Transformation." *The Annals of Mathematical Statistics* 23(3), 470-472, 1952. DOI: [10.1214/aoms/1177729394](https://doi.org/10.1214/aoms/1177729394).
-- Builds on:
+- See also:
   - [EQ-MOD-COP-ROSEN-001](uq.modeling.md#eq-mod-cop-rosen-001--rosenblatt-transformation) Rosenblatt transformation (register Meaning)
 - Registry: [EQ-MOD-VINE-005](../equation-registry.md#eq-mod-vine-005--vine-rosenblatt-transform-and-its-inverse)
 

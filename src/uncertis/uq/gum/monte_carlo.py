@@ -1720,7 +1720,7 @@ def uniform_sum_quantile(halfwidths: Sequence[float], probability: float) -> flo
 @_source(
     "REF-JCGM-102-2011",
     where="Annex C.2.4, Eq. (C.2), Note 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Identifies the Rice marginal and parameters; the closed-form moment "

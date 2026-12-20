@@ -154,7 +154,7 @@ class UnbalancedSinkhornResult:
 @_source(
     "REF-CHIZAT-ETAL-2018",
     where="arXiv:1607.05816, Section 4.3, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

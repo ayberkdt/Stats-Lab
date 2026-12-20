@@ -1656,7 +1656,7 @@ def _penalty_parameters(
 @_source(
     "REF-ZHANG-2010",
     where="arXiv:1002.4734, Section 2, Eq. (2.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1934,7 +1934,7 @@ class NonconvexResult:
 @_source(
     "REF-ZHANG-2010",
     where="arXiv:1002.4734, Section 2, Eq. (2.6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

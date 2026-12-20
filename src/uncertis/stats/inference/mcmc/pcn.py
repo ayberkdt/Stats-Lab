@@ -174,7 +174,7 @@ def _run_pcn_chain(
 @_source(
     "REF-HAIRER-STUART-VOLLMER-2014",
     where="arXiv:1112.1392, Eq. (1.6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -278,7 +278,7 @@ differences of different models are uncorrelated.
   and checked against exact covariances of sample means in
   `tests/test_multifidelity.py`.
   - [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016](../references.md#ref-peherstorfer-willcox-gunzburger-2016): Benjamin Peherstorfer, Karen Willcox, and Max Gunzburger. "Optimal Model Management for Multifidelity Monte Carlo Estimation." *SIAM Journal on Scientific Computing* 38(5), A3163-A3194, 2016. Multifidelity Monte Carlo estimator on nested samples, its variance, the closed-form optimal coefficients and sample ratios for a cost budget, the ordering and cost-correlation conditions under which they are optimal, and the selection of a model subset (Section 3). DOI: [10.1137/15M1046472](https://doi.org/10.1137/15M1046472).
-- Used by:
+- See also:
   - [EQ-MC-MF-003](uq.monte_carlo.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation) Optimal MFMC coefficients and sample allocation (register Meaning)
 - Registry: [EQ-MC-MF-002](../equation-registry.md#eq-mc-mf-002--multifidelity-monte-carlo-estimator-and-its-variance)
 
@@ -300,10 +300,11 @@ Integer sample sizes are `floor(m_i)`.
 - Source: [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016, Section 3].
   - [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016](../references.md#ref-peherstorfer-willcox-gunzburger-2016): Benjamin Peherstorfer, Karen Willcox, and Max Gunzburger. "Optimal Model Management for Multifidelity Monte Carlo Estimation." *SIAM Journal on Scientific Computing* 38(5), A3163-A3194, 2016. Multifidelity Monte Carlo estimator on nested samples, its variance, the closed-form optimal coefficients and sample ratios for a cost budget, the ordering and cost-correlation conditions under which they are optimal, and the selection of a model subset (Section 3). DOI: [10.1137/15M1046472](https://doi.org/10.1137/15M1046472).
 - Builds on:
-  - [EQ-MC-MF-002](uq.monte_carlo.md#eq-mc-mf-002--multifidelity-monte-carlo-estimator-and-its-variance) Multifidelity Monte Carlo estimator and its variance (register Meaning)
-  - [EQ-MC-MF-004](uq.monte_carlo.md#eq-mc-mf-004--mfmc-admissibility-and-model-selection) MFMC admissibility and model selection (register Domain)
+  - [EQ-MC-MF-004](uq.monte_carlo.md#eq-mc-mf-004--mfmc-admissibility-and-model-selection) MFMC admissibility and model selection (register Domain; uncertain)
 - Used by:
-  - [EQ-MC-MF-004](uq.monte_carlo.md#eq-mc-mf-004--mfmc-admissibility-and-model-selection) MFMC admissibility and model selection (register formula)
+  - [EQ-MC-MF-004](uq.monte_carlo.md#eq-mc-mf-004--mfmc-admissibility-and-model-selection) MFMC admissibility and model selection (register formula; uncertain)
+- See also:
+  - [EQ-MC-MF-002](uq.monte_carlo.md#eq-mc-mf-002--multifidelity-monte-carlo-estimator-and-its-variance) Multifidelity Monte Carlo estimator and its variance (register Meaning)
 - Registry: [EQ-MC-MF-003](../equation-registry.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation)
 
 ### EQ-MC-MF-004 — MFMC admissibility and model selection
@@ -323,9 +324,9 @@ returns the one with the smallest value of
 - Source: [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016, Section 3].
   - [REF-PEHERSTORFER-WILLCOX-GUNZBURGER-2016](../references.md#ref-peherstorfer-willcox-gunzburger-2016): Benjamin Peherstorfer, Karen Willcox, and Max Gunzburger. "Optimal Model Management for Multifidelity Monte Carlo Estimation." *SIAM Journal on Scientific Computing* 38(5), A3163-A3194, 2016. Multifidelity Monte Carlo estimator on nested samples, its variance, the closed-form optimal coefficients and sample ratios for a cost budget, the ordering and cost-correlation conditions under which they are optimal, and the selection of a model subset (Section 3). DOI: [10.1137/15M1046472](https://doi.org/10.1137/15M1046472).
 - Builds on:
-  - [EQ-MC-MF-003](uq.monte_carlo.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation) Optimal MFMC coefficients and sample allocation (register formula)
+  - [EQ-MC-MF-003](uq.monte_carlo.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation) Optimal MFMC coefficients and sample allocation (register formula; uncertain)
 - Used by:
-  - [EQ-MC-MF-003](uq.monte_carlo.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation) Optimal MFMC coefficients and sample allocation (register Domain)
+  - [EQ-MC-MF-003](uq.monte_carlo.md#eq-mc-mf-003--optimal-mfmc-coefficients-and-sample-allocation) Optimal MFMC coefficients and sample allocation (register Domain; uncertain)
 - Registry: [EQ-MC-MF-004](../equation-registry.md#eq-mc-mf-004--mfmc-admissibility-and-model-selection)
 
 ## `uncertis.uq.monte_carlo.multilevel`
@@ -515,6 +516,7 @@ gives `p = d + d(d+1)/2`.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Builds on:
   - [EQ-LINALG-009](numerics.linalg.md#eq-linalg-009--householder-qr-factorization-and-least-squares) Householder QR factorization and least squares (code `uq.monte_carlo.stein._fit_control_coefficients` via `numerics.linalg.qr.HouseholderQR.solve`)
+- See also:
   - [EQ-MCMC-MCSE-001](stats.inference.md#eq-mcmc-mcse-001--monte-carlo-standard-error-of-a-posterior-mean) Monte Carlo standard error of a posterior mean (register Meaning)
 - Registry: [EQ-MC-STEIN-002](../equation-registry.md#eq-mc-stein-002--least-squares-zero-variance-estimator-and-variance-reduction-factor)
 
@@ -539,7 +541,7 @@ functionals); `mu_hat = n^-1 sum_i c_i` and `SE = sqrt(s_c^2 / n)`.
 - Source: [REF-OATES-GIROLAMI-CHOPIN-2017, Sections 2.2.1 and 2.3.2,
   Lemma 3, Eq. (3)].
   - [REF-OATES-GIROLAMI-CHOPIN-2017](../references.md#ref-oates-girolami-chopin-2017): Chris J. Oates, Mark Girolami, and Nicolas Chopin. "Control Functionals for Monte Carlo Integration." *Journal of the Royal Statistical Society: Series B (Statistical Methodology)* 79(3), 695-718, 2017. doi:10.1111/rssb.12185. Section numbers and equation numbers follow arXiv:1410.2392v5.
-- Used by:
+- See also:
   - [EQ-MC-STEIN-005](uq.monte_carlo.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights) Control-functional fit and kernel-quadrature weights (register Meaning)
 - Registry: [EQ-MC-STEIN-003](../equation-registry.md#eq-mc-stein-003--cross-fitted-split-sample-stein-estimator)
 
@@ -597,10 +599,11 @@ estimate is `c = w' f` with `w = A^-1 1 / (1' A^-1 1)`, `sum_i w_i = 1`.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Builds on:
   - [EQ-LINALG-001](numerics.linalg.md#eq-linalg-001--cholesky-factorization) Cholesky factorization (code `uq.monte_carlo.stein._fit_kernel` via `numerics.linalg.dense.cholesky`)
-  - [EQ-MC-STEIN-003](uq.monte_carlo.md#eq-mc-stein-003--cross-fitted-split-sample-stein-estimator) Cross-fitted (split-sample) Stein estimator (register Meaning)
   - [EQ-MC-STEIN-004](uq.monte_carlo.md#eq-mc-stein-004--stein-reproducing-kernel-of-a-radial-base-kernel) Stein reproducing kernel of a radial base kernel (register Domain)
 - Used by:
-  - [EQ-MC-STEIN-007](uq.monte_carlo.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics) Kernel Stein discrepancy V- and U-statistics (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._fit_kernel`)
+  - [EQ-MC-STEIN-007](uq.monte_carlo.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics) Kernel Stein discrepancy V- and U-statistics (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein.ControlFunctionalWeightsResult.__post_init__`)
+- See also:
+  - [EQ-MC-STEIN-003](uq.monte_carlo.md#eq-mc-stein-003--cross-fitted-split-sample-stein-estimator) Cross-fitted (split-sample) Stein estimator (register Meaning)
 - Registry: [EQ-MC-STEIN-005](../equation-registry.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights)
 
 ### EQ-MC-STEIN-006 — Length-scale selection by median heuristic and cross-validation
@@ -648,7 +651,7 @@ points.
   - [REF-LIU-LEE-JORDAN-2016](../references.md#ref-liu-lee-jordan-2016): Qiang Liu, Jason D. Lee, and Michael I. Jordan. "A Kernelized Stein Discrepancy for Goodness-of-fit Tests." In *Proceedings of the 33rd International Conference on Machine Learning*, Proceedings of Machine Learning Research 48, 276-284, 2016. Theorem and equation numbers follow the extended version, arXiv:1602.03253v2.
 - Builds on:
   - [EQ-MC-STEIN-004](uq.monte_carlo.md#eq-mc-stein-004--stein-reproducing-kernel-of-a-radial-base-kernel) Stein reproducing kernel of a radial base kernel (register Domain; code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._stein_gram`; code `uq.monte_carlo.stein.kernel_stein_discrepancy` via `uq.monte_carlo.stein._stein_gram`)
-  - [EQ-MC-STEIN-005](uq.monte_carlo.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights) Control-functional fit and kernel-quadrature weights (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein._fit_kernel`)
+  - [EQ-MC-STEIN-005](uq.monte_carlo.md#eq-mc-stein-005--control-functional-fit-and-kernel-quadrature-weights) Control-functional fit and kernel-quadrature weights (code `uq.monte_carlo.stein.estimate_control_functional_weights` via `uq.monte_carlo.stein.ControlFunctionalWeightsResult.__post_init__`)
 - Registry: [EQ-MC-STEIN-007](../equation-registry.md#eq-mc-stein-007--kernel-stein-discrepancy-v--and-u-statistics)
 
 ## `uncertis.uq.monte_carlo.two_phase_importance`
@@ -791,8 +794,9 @@ points.
 - Also names: [`stats.descriptive`](stats.descriptive.md)
 - Used by:
   - [EQ-GEN-DIAG-001](stats.generative.md#eq-gen-diag-001--normalizing-constant-by-quadrature-or-importance-sampling) Normalizing constant by quadrature or importance sampling (register formula)
-  - [EQ-RISK-OPE-005](engineering.risk.md#eq-risk-ope-005--standard-error-weight-clipping-and-effective-sample-size) Standard error, weight clipping, and effective sample size (register Meaning)
   - [EQ-STAT-STREAM-008](stats.descriptive.md#eq-stat-stream-008--shifted-log-weight-sums-effective-sample-size-and-merge) Shifted log-weight sums, effective sample size and merge (register Source)
+- See also:
+  - [EQ-RISK-OPE-005](engineering.risk.md#eq-risk-ope-005--standard-error-weight-clipping-and-effective-sample-size) Standard error, weight clipping, and effective sample size (register Meaning)
 - Registry: [EQ-MC-ESS-001](../equation-registry.md#eq-mc-ess-001--weight-only-effective-sample-size-diagnostic)
 
 ### EQ-MC-NEYMAN-001 — Stratified simulation-budget allocation

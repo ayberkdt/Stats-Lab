@@ -409,7 +409,7 @@ def initial_sequence_thinning_rule(
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 5.1, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the repeated-chain, ESS-based thinning and truncation workflow. "

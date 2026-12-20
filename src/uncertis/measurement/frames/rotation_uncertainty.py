@@ -819,7 +819,7 @@ def _by_degree(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The first-order cross-covariance law underlies the local chain of "

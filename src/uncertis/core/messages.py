@@ -115,7 +115,13 @@ def catalogue(locale: str = DEFAULT_LOCALE) -> Mapping[str, Entry]:
 
 
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
-@_source("REF-UNICODE-TR35", where=None, relation="background")
+@_source(
+    "REF-UNICODE-TR35",
+    where='Section "Language Plural Rules"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.unicode.org).",
+)
 def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     """Return the CLDR plural category of a count.
 
@@ -131,7 +137,8 @@ def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
         ``"one"`` or ``"other"``.
 
     References:
-        [REF-UNICODE-CLDR], [REF-UNICODE-TR35]. No equation is evaluated.
+        [REF-UNICODE-CLDR], [REF-UNICODE-TR35, Section "Language Plural Rules"]. No
+        equation is evaluated.
 
     """
     code = check_locale(locale)
@@ -140,7 +147,13 @@ def plural_category(count: float, locale: str = DEFAULT_LOCALE) -> str:
     return "one" if count == 1 else "other"
 
 
-@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+@_source(
+    "REF-PYTHON-FORMAT-SPEC",
+    where='Section "Format specification mini-language": grouping option',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
 def format_number(value: float, spec: str = "", locale: str = DEFAULT_LOCALE) -> str:
     """Format a number with a format specification and localized separators.
@@ -212,7 +225,13 @@ class _LocaleFormatter(string.Formatter):
 
 
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
-@_source("REF-UNICODE-TR35", where=None, relation="background")
+@_source(
+    "REF-UNICODE-TR35",
+    where='Section "Language Plural Rules"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.unicode.org).",
+)
 def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
     """Return the format string of a key, choosing a plural form if needed.
 
@@ -221,7 +240,8 @@ def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
         ValueError: If a plural entry is formatted without ``count``.
 
     References:
-        [REF-UNICODE-CLDR], [REF-UNICODE-TR35]. No equation is evaluated.
+        [REF-UNICODE-CLDR], [REF-UNICODE-TR35, Section "Language Plural Rules"]. No
+        equation is evaluated.
 
     """
     entry = catalogue(locale)[key]
@@ -235,7 +255,13 @@ def _template(key: str, locale: str, fields: Mapping[str, object]) -> str:
     return entry[plural_category(count, locale)]
 
 
-@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+@_source(
+    "REF-PYTHON-FORMAT-SPEC",
+    where='Section "Format string syntax"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 @_source("REF-UNICODE-CLDR", where=None, relation="background")
 def message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
     """Return one catalogue sentence with its fields filled in.
@@ -253,7 +279,8 @@ def message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) -> str:
         ValueError: If the locale is unknown.
 
     References:
-        [REF-UNICODE-CLDR], [REF-PYTHON-FORMAT-SPEC]. No equation is evaluated.
+        [REF-UNICODE-CLDR], [REF-PYTHON-FORMAT-SPEC, Section "Format string syntax"]. No
+        equation is evaluated.
 
     """
     return _LocaleFormatter(locale, escape=False).vformat(
@@ -316,7 +343,13 @@ def html_message(key: str, locale: str = DEFAULT_LOCALE, /, **fields: object) ->
     return "".join(parts)
 
 
-@_source("REF-PYTHON-FORMAT-SPEC", where=None, relation="background")
+@_source(
+    "REF-PYTHON-FORMAT-SPEC",
+    where='Section "Custom string formatting": string.Formatter.parse',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def placeholders(template: str) -> frozenset[str]:
     """Return the placeholder names of a format string with their specs.
 

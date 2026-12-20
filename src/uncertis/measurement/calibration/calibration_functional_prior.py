@@ -267,7 +267,7 @@ class FunctionalCalibrationPosterior:
     @_source(
         "REF-JCGM-100-2008",
         where="Section 5.1.2, Eq. (10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (www.bipm.org).",
     )

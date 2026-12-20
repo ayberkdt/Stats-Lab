@@ -483,7 +483,7 @@ class TriangularTransportMap:
     @_source(
         "REF-MARZOUK-ETAL-2017",
         where="arXiv:1602.05023, Section 4.3, Eq. (25)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -842,7 +842,7 @@ class SampleTransportFit:
     @_source(
         "REF-MARZOUK-ETAL-2017",
         where="arXiv:1602.05023, Section 3.1, Eq. (6)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -876,7 +876,7 @@ class SampleTransportFit:
     @_source(
         "REF-MARZOUK-ETAL-2017",
         where="arXiv:1602.05023, Section 4.3, Eq. (25)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1145,7 +1145,7 @@ def _fit_component(
 @_source(
     "REF-MARZOUK-ETAL-2017",
     where="arXiv:1602.05023, Section 4.1, Eq. (21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1384,7 +1384,7 @@ class DensityTransportFit:
     @_source(
         "REF-MARZOUK-ETAL-2017",
         where="arXiv:1602.05023, Section 3.1, Eq. (6)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1470,7 +1470,7 @@ def _reference_rule(
 @_source(
     "REF-MARZOUK-ETAL-2017",
     where="arXiv:1602.05023, Section 3.2, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

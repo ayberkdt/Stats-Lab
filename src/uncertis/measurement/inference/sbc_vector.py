@@ -278,7 +278,7 @@ def vector_sbc(
 @_source(
     "REF-TALTS-ETAL-2018",
     where="Section 4.1, Theorem 1 and Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Applies the rank argument to each scalar projection of a joint "

@@ -99,7 +99,7 @@ is `xi = 0`.
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
 - Builds on:
   - [EQ-NUM-STIRLING-001](stats.distributions.md#eq-num-stirling-001--stirling-difference-prefactors-for-large-parameters) Stirling-difference prefactors for large parameters (code `stats.information.differential.kl_normal` via `stats.distributions._special.log1pmx`)
-- Used by:
+- See also:
   - [EQ-INFO-KLG-002](stats.information.md#eq-info-klg-002--kl-divergence-between-multivariate-normals) KL divergence between multivariate normals (register Meaning)
 - Registry: [EQ-INFO-KLG-001](../equation-registry.md#eq-info-klg-001--kl-divergence-between-univariate-normals)
 
@@ -115,10 +115,11 @@ is `xi = 0`.
 - Source: [REF-COVER-THOMAS-2006, Section 8.5].
   - [REF-COVER-THOMAS-2006](../references.md#ref-cover-thomas-2006): Thomas M. Cover and Joy A. Thomas. *Elements of Information Theory*. 2nd edition. Wiley, 2006. DOI: [10.1002/047174882X](https://doi.org/10.1002/047174882X).
 - Builds on:
-  - [EQ-INFO-KLG-001](stats.information.md#eq-info-klg-001--kl-divergence-between-univariate-normals) KL divergence between univariate normals (register Meaning)
   - [EQ-LINALG-005](numerics.linalg.md#eq-linalg-005--cyclic-jacobi-eigenvalue-iteration) Cyclic Jacobi eigenvalue iteration (code `stats.information.differential._whitened_difference_eigenvalues` via `numerics.linalg.dense.symmetric_eigen`)
 - Used by:
   - [EQ-DIV-ALPHA-001](stats.information.md#eq-div-alpha-001--alpha-divergence) Alpha-divergence (code `stats.information.divergences.alpha_divergence_gaussian` via `stats.information.differential.kl_multivariate_normal`)
+- See also:
+  - [EQ-INFO-KLG-001](stats.information.md#eq-info-klg-001--kl-divergence-between-univariate-normals) KL divergence between univariate normals (register Meaning)
 - Registry: [EQ-INFO-KLG-002](../equation-registry.md#eq-info-klg-002--kl-divergence-between-multivariate-normals)
 
 ## `uncertis.stats.information.discrete`
@@ -459,11 +460,11 @@ contains `(c_{k-1}, c_k)`. For `n` equally weighted atoms each:
 - Source: [REF-PEYRE-CUTURI-2019]; [REF-VILLANI-2009, Chapter 6].
   - [REF-PEYRE-CUTURI-2019](../references.md#ref-peyre-cuturi-2019): Gabriel Peyré and Marco Cuturi. "Computational Optimal Transport." *Foundations and Trends in Machine Learning* 11(5-6), 355-607, 2019. arXiv: [1803.00567](https://arxiv.org/abs/1803.00567).
   - [REF-VILLANI-2009](../references.md#ref-villani-2009): Cédric Villani. *Optimal Transport: Old and New*. Grundlehren der mathematischen Wissenschaften 338. Springer, 2009. DOI: [10.1007/978-3-540-71050-9](https://doi.org/10.1007/978-3-540-71050-9).
-- Builds on:
-  - [EQ-OT-W1D-001](stats.information.md#eq-ot-w1d-001--one-dimensional-wasserstein-distance-by-quantiles) One-dimensional Wasserstein distance by quantiles (register Meaning)
 - Used by:
   - [EQ-INV-SBI-001](inverse.md#eq-inv-sbi-001--abc-target-insufficient-summaries-and-the-linear-gaussian-oracle) ABC target, insufficient summaries and the linear-Gaussian oracle (code `inverse.sampling.sbi._w1_to_normal` via `stats.information.sliced.empirical_wasserstein_1d`)
   - [EQ-OT-SW-002](stats.information.md#eq-ot-sw-002--sliced-wasserstein-distance) Sliced Wasserstein distance (code `stats.information.sliced.sliced_wasserstein` via `stats.information.sliced._quantile_coupling_cost`)
+- See also:
+  - [EQ-OT-W1D-001](stats.information.md#eq-ot-w1d-001--one-dimensional-wasserstein-distance-by-quantiles) One-dimensional Wasserstein distance by quantiles (register Meaning)
 - Registry: [EQ-OT-SW-001](../equation-registry.md#eq-ot-sw-001--one-dimensional-wasserstein-distance-between-discrete-laws)
 
 ### EQ-OT-SW-002 — Sliced Wasserstein distance
@@ -575,7 +576,7 @@ regularized cost is the dual value
   4.4].
   - [REF-CUTURI-2013](../references.md#ref-cuturi-2013): Marco Cuturi. "Sinkhorn Distances: Lightspeed Computation of Optimal Transport." *Advances in Neural Information Processing Systems 26* (NIPS 2013), 2013. arXiv: [1306.0895](https://arxiv.org/abs/1306.0895).
   - [REF-PEYRE-CUTURI-2019](../references.md#ref-peyre-cuturi-2019): Gabriel Peyré and Marco Cuturi. "Computational Optimal Transport." *Foundations and Trends in Machine Learning* 11(5-6), 355-607, 2019. arXiv: [1803.00567](https://arxiv.org/abs/1803.00567).
-- Used by:
+- See also:
   - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (register Meaning)
 - Registry: [EQ-OT-SINK-001](../equation-registry.md#eq-ot-sink-001--log-domain-sinkhorn-iterations)
 
@@ -612,7 +613,7 @@ with `KL(p | q) = sum_i (p_i log(p_i/q_i) - p_i + q_i)` and `0 log 0 = 0`.
 - Code: `stats.information.unbalanced_sinkhorn`,
   `stats.information.UnbalancedSinkhornResult`.
 - Source: [REF-CHIZAT-ETAL-2018].
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Used by:
   - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (register Domain, formula; code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced._generalized_kl`)
   - [EQ-OT-UB-003](stats.information.md#eq-ot-ub-003--dual-objective-and-translation-step) Dual objective and translation step (register Domain, formula)
@@ -641,13 +642,14 @@ the same steps give `u = (a/(K v))^lambda`, `v = (b/(K' u))^lambda`).
 - Code: `stats.information.unbalanced_sinkhorn`.
 - Source: [REF-CHIZAT-ETAL-2018]; derived as stated for the reference
   measure `a b'`.
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Builds on:
-  - [EQ-OT-SINK-001](stats.information.md#eq-ot-sink-001--log-domain-sinkhorn-iterations) Log-domain Sinkhorn iterations (register Meaning)
   - [EQ-OT-UB-001](stats.information.md#eq-ot-ub-001--unbalanced-entropic-transport-objective) Unbalanced entropic transport objective (register Domain, formula; code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced._generalized_kl`)
-  - [EQ-OT-UB-003](stats.information.md#eq-ot-ub-003--dual-objective-and-translation-step) Dual objective and translation step (code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced.unbalanced_sinkhorn.<locals>.shift`)
+  - [EQ-OT-UB-003](stats.information.md#eq-ot-ub-003--dual-objective-and-translation-step) Dual objective and translation step (code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced.unbalanced_sinkhorn.<locals>.shift`; uncertain)
 - Used by:
   - [EQ-OT-UB-003](stats.information.md#eq-ot-ub-003--dual-objective-and-translation-step) Dual objective and translation step (register formula)
+- See also:
+  - [EQ-OT-SINK-001](stats.information.md#eq-ot-sink-001--log-domain-sinkhorn-iterations) Log-domain Sinkhorn iterations (register Meaning)
 - Registry: [EQ-OT-UB-002](../equation-registry.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration)
 
 ### EQ-OT-UB-003 — Dual objective and translation step
@@ -668,12 +670,12 @@ exp(-g_j/rho)) - eps sum_ij a_i b_j (exp((f_i + g_j - C_ij)/eps) - 1)`;
   `stats.information.UnbalancedSinkhornResult.duality_gap`.
 - Source: [REF-CHIZAT-ETAL-2018] (dual formulation); the closed-form
   translation step is derived here.
-  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+  - [REF-CHIZAT-ETAL-2018](../references.md#ref-chizat-etal-2018): Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems." *Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where the preprint is titled "Scaling Algorithms for Unbalanced Transport Problems." Metadata checked against Crossref (2026-12-20). DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 - Builds on:
   - [EQ-OT-UB-001](stats.information.md#eq-ot-ub-001--unbalanced-entropic-transport-objective) Unbalanced entropic transport objective (register Domain, formula)
   - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (register formula)
 - Used by:
-  - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced.unbalanced_sinkhorn.<locals>.shift`)
+  - [EQ-OT-UB-002](stats.information.md#eq-ot-ub-002--unbalanced-sinkhorn-scaling-iteration) Unbalanced Sinkhorn (scaling) iteration (code `stats.information.unbalanced.unbalanced_sinkhorn` via `stats.information.unbalanced.unbalanced_sinkhorn.<locals>.shift`; uncertain)
 - Registry: [EQ-OT-UB-003](../equation-registry.md#eq-ot-ub-003--dual-objective-and-translation-step)
 
 ## `uncertis.stats.information.wasserstein`
@@ -695,7 +697,7 @@ quadrature on `[-z_max, z_max]`; upper-tail nodes use `isf(Phi(-z))`.
   [REF-DAVIS-RABINOWITZ-1984, Chapter 2].
   - [REF-PEYRE-CUTURI-2019](../references.md#ref-peyre-cuturi-2019): Gabriel Peyré and Marco Cuturi. "Computational Optimal Transport." *Foundations and Trends in Machine Learning* 11(5-6), 355-607, 2019. arXiv: [1803.00567](https://arxiv.org/abs/1803.00567).
   - [REF-DAVIS-RABINOWITZ-1984](../references.md#ref-davis-rabinowitz-1984): Philip J. Davis and Philip Rabinowitz. *Methods of Numerical Integration*. 2nd edition. Academic Press, 1984. ISBN 978-0-12-206360-2.
-- Used by:
+- See also:
   - [EQ-OT-SW-001](stats.information.md#eq-ot-sw-001--one-dimensional-wasserstein-distance-between-discrete-laws) One-dimensional Wasserstein distance between discrete laws (register Meaning)
 - Registry: [EQ-OT-W1D-001](../equation-registry.md#eq-ot-w1d-001--one-dimensional-wasserstein-distance-by-quantiles)
 

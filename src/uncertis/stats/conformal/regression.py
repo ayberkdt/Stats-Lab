@@ -123,7 +123,7 @@ class PredictionInterval:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def width(self) -> float:
@@ -138,7 +138,7 @@ class PredictionInterval:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def contains(self, value: float) -> bool:
@@ -218,7 +218,7 @@ class SplitConformalRegressor:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def interval(self, x: Sequence[float]) -> PredictionInterval:
@@ -250,7 +250,7 @@ class SplitConformalRegressor:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def intervals(
@@ -277,7 +277,7 @@ class SplitConformalRegressor:
 @_source(
     "REF-LEI-ETAL-2018",
     where="arXiv:1604.04173, Eq. (13)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -300,7 +300,7 @@ def _positive_scale(scale: PointPredictor, x: Sequence[float]) -> float:
 @_source(
     "REF-LEI-ETAL-2018",
     where="Section 2.2, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
@@ -413,7 +413,7 @@ class ConformalizedQuantileRegressor:
     @_source(
         "REF-ROMANO-PATTERSON-CANDES-2019",
         where="arXiv:1905.03222, Section 4, Eq. (10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -445,7 +445,7 @@ class ConformalizedQuantileRegressor:
     @_source(
         "REF-ROMANO-PATTERSON-CANDES-2019",
         where="arXiv:1905.03222, Section 4, Eq. (10)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -476,7 +476,7 @@ class ConformalizedQuantileRegressor:
 @_source(
     "REF-ROMANO-PATTERSON-CANDES-2019",
     where="arXiv:1905.03222, Section 4, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -572,7 +572,7 @@ class JackknifePlusRegressor:
     @_source(
         "REF-BARBER-ETAL-2021",
         where="arXiv:1905.02928, Eq. (9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -622,7 +622,7 @@ class JackknifePlusRegressor:
     @_source(
         "REF-BARBER-ETAL-2021",
         where="arXiv:1905.02928, Eq. (9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -651,7 +651,7 @@ class JackknifePlusRegressor:
 @_source(
     "REF-BARBER-ETAL-2021",
     where="arXiv:1905.02928, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

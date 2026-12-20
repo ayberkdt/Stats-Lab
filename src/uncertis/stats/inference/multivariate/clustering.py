@@ -65,7 +65,7 @@ class KMeansResult:
     @_source(
         "REF-LLOYD-1982",
         where="Section VI, Eq. (15)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (hal.science).",
     )
@@ -84,7 +84,7 @@ class KMeansResult:
 @_source(
     "REF-LLOYD-1982",
     where="Section VI, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -107,7 +107,7 @@ def _nearest(point: Vector, centers: Sequence[Vector]) -> int:
 @_source(
     "REF-LLOYD-1982",
     where="Section VI, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )
@@ -175,7 +175,7 @@ def _lloyd_run(
 @_source(
     "REF-LLOYD-1982",
     where="Section VI, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.science).",
 )

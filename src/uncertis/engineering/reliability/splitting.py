@@ -211,7 +211,7 @@ OPTIMAL_LEVELS_PER_LOG = 1.0 / OPTIMAL_LEVEL_EXPONENT
 @_source(
     "REF-WALTER-2015",
     where="arXiv:1405.2800, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

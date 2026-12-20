@@ -137,7 +137,7 @@ def _distance_row(points: Points, index: int, metric: str) -> list[float]:
 @_source(
     "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
     where="arXiv:cond-mat/0305641, Section II.A, Eq. (18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -170,7 +170,7 @@ def _log_unit_ball_volume(dimension: int, metric: str) -> float:
 @_source(
     "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
     where="arXiv:cond-mat/0305641, Section II.A, Eq. (20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -236,7 +236,7 @@ def kozachenko_leonenko_entropy(
 @_source(
     "REF-KRASKOV-STOGBAUER-GRASSBERGER-2004",
     where="arXiv:cond-mat/0305641, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

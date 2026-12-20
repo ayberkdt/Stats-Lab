@@ -391,7 +391,13 @@ def fit_gaussian_copula(
 @_equation("EQ-MOD-COPULA-FIT-002")
 @_source("REF-BURNHAM-ANDERSON-2002", where="Chapter 2", relation="background")
 @_source("REF-GENEST-GHOUDI-RIVEST-1995", where=None, relation="background")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def fit_joint_input(
     data: Mapping[str, Iterable[object]],
     *,
@@ -433,7 +439,8 @@ def fit_joint_input(
         [EQ-MOD-COPULA-FIT-002], [EQ-MOD-COPULA-001].
 
     References:
-        [REF-GENEST-GHOUDI-RIVEST-1995], [REF-LIU-DERKIUREGHIAN-1986],
+        [REF-GENEST-GHOUDI-RIVEST-1995],
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL"],
         [REF-BURNHAM-ANDERSON-2002, Chapter 2].
 
     """

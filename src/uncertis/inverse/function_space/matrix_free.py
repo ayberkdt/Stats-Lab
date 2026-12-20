@@ -308,7 +308,7 @@ def _hessian_operator(
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 4.4",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -459,7 +459,7 @@ def _project_out(
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.3",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -565,14 +565,14 @@ def _rayleigh_pairs(
 @_source(
     "REF-CUI-MARTIN-MARZOUK-SOLONEN-SPANTINI-2014",
     where="arXiv:1403.4680, Section 3.2, Eq. (8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.3",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

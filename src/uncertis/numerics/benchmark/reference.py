@@ -229,7 +229,16 @@ def _tolerance(precision: int) -> Decimal:
     return Decimal(1).scaleb(-precision)
 
 
-@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where=(
+        'Section "Floating-point notes": Mitigating round-off error with increased '
+        "precision"
+    ),
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def _magnitude_digits(value: Decimal) -> int:
     """Return extra digits needed to resolve an absolute error of size ``value``.
 
@@ -389,7 +398,13 @@ def _pi(precision: int) -> Decimal:
 
 @_equation("EQ-NUM-REFERENCE-001")
 @_source("REF-NIST-DLMF-ELEMENTARY", where="Equation 4.24.1", relation="background")
-@_source("REF-PYTHON-DECIMAL", where=None, relation="background")
+@_source(
+    "REF-PYTHON-DECIMAL",
+    where='Section "Recipes": pi()',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (docs.python.org).",
+)
 def reference_pi(*, digits: int | None = None) -> Decimal:
     """Return ``pi`` rounded to ``digits`` significant digits.
 
@@ -407,7 +422,8 @@ def reference_pi(*, digits: int | None = None) -> Decimal:
         [EQ-NUM-REFERENCE-001].
 
     References:
-        [REF-NIST-DLMF-ELEMENTARY, Equation 4.24.1], [REF-PYTHON-DECIMAL].
+        [REF-NIST-DLMF-ELEMENTARY, Equation 4.24.1],
+        [REF-PYTHON-DECIMAL, Section "Recipes": pi()].
 
     """
     requested = _requested_digits(digits)

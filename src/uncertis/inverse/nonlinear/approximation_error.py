@@ -122,7 +122,13 @@ class ApproximationErrorModel:
         return DenseCovariance(self.covariance)
 
     @_equation("EQ-INV-AE-003")
-    @_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+    @_source(
+        "REF-KAIPIO-SOMERSALO-2007",
+        where="Section 3, Eq. (11)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (doi.org).",
+    )
     def combined_noise(
         self, noise_covariance: Sequence[Sequence[float]]
     ) -> DenseCovariance:
@@ -140,7 +146,7 @@ class ApproximationErrorModel:
                 symmetric positive definite.
 
         References:
-            [EQ-INV-AE-003], [REF-KAIPIO-SOMERSALO-2007].
+            [EQ-INV-AE-003], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (11)].
 
         """
         gamma = as_matrix(noise_covariance, name="noise_covariance")

@@ -561,7 +561,7 @@ class InterpolatedAttitude:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "First-order correlated-input covariance is background for the "

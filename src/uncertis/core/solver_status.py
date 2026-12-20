@@ -425,12 +425,19 @@ class _Collector(ast.NodeVisitor):
                 StatusOccurrence(self.module, node.lineno, str(node.value), context)
             )
 
-    @_source("REF-PYTHON-AST", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-AST",
+        where='Section "Expressions": ast.Call',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def visit_Call(self, node: ast.Call) -> None:  # noqa: N802
         """Record ``status="x"`` keywords.
 
         References:
-            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+            [REF-PYTHON-AST, Section "Expressions": ast.Call]. No mathematical equation
+            is evaluated.
 
         """
         for keyword in node.keywords:
@@ -481,12 +488,19 @@ class _Collector(ast.NodeVisitor):
             self._add(_paired(node.target, node.value), context)
         self.generic_visit(node)
 
-    @_source("REF-PYTHON-AST", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-AST",
+        where='Section "Expressions": ast.Compare',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def visit_Compare(self, node: ast.Compare) -> None:  # noqa: N802
         """Record ``status == "x"``, ``status != "x"`` and ``status in (...)``.
 
         References:
-            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+            [REF-PYTHON-AST, Section "Expressions": ast.Compare]. No mathematical
+            equation is evaluated.
 
         """
         operands = [node.left, *node.comparators]
@@ -527,22 +541,36 @@ class _Collector(ast.NodeVisitor):
                     self._add(_strings(inner.value), "return")
         self.generic_visit(node)
 
-    @_source("REF-PYTHON-AST", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-AST",
+        where='Section "Function and class definitions": ast.FunctionDef',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802
         """Visit a function definition.
 
         References:
-            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+            [REF-PYTHON-AST, Section "Function and class definitions": ast.FunctionDef].
+            No mathematical equation is evaluated.
 
         """
         self._function(node)
 
-    @_source("REF-PYTHON-AST", where=None, relation="background")
+    @_source(
+        "REF-PYTHON-AST",
+        where='Section "Async and await": ast.AsyncFunctionDef',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (docs.python.org).",
+    )
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802
         """Visit an asynchronous function definition.
 
         References:
-            [REF-PYTHON-AST]. No mathematical equation is evaluated.
+            [REF-PYTHON-AST, Section "Async and await": ast.AsyncFunctionDef]. No
+            mathematical equation is evaluated.
 
         """
         self._function(node)

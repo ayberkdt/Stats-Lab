@@ -69,7 +69,7 @@ LogPrior = Callable[[Sequence[float]], float]
 @_source(
     "REF-HERMANS-BEGY-LOUPPE-2020",
     where="arXiv:1903.04057, Section 3.1, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

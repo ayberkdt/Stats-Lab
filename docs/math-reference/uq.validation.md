@@ -277,7 +277,7 @@ emulator `eta(x, t)(s_l) = mu_l + c (Phi w)_l` with variance
 - Source: [REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008],
   [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008](../references.md#ref-higdon-gattiker-williams-rightley-2008): David Higdon, James Gattiker, Brian Williams, and Maria Rightley. "Computer Model Calibration Using High-Dimensional Output." *Journal of the American Statistical Association* 103(482), 570-583, 2008. Cited for the principal- component basis representation of a field-valued simulator, the Gaussian-process emulation of the basis weights, and the calibration of the reduced (projected) data with a basis-represented discrepancy. Metadata checked against Crossref (2026-11-27). DOI: [10.1198/016214507000000888](https://doi.org/10.1198/016214507000000888).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-VAL-FUNCEM-005](uq.validation.md#eq-val-funcem-005--posterior-of-theta-and-hyperparameters) Posterior of `theta` and hyperparameters (register formula)
 - Registry: [EQ-VAL-FUNCEM-002](../equation-registry.md#eq-val-funcem-002--gaussian-emulator-of-the-basis-weights)
@@ -391,7 +391,7 @@ variance `c^2 sum_j v_j Phi_jl^2 + tau_l^2`.
 - Source: [REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008],
   [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-HIGDON-GATTIKER-WILLIAMS-RIGHTLEY-2008](../references.md#ref-higdon-gattiker-williams-rightley-2008): David Higdon, James Gattiker, Brian Williams, and Maria Rightley. "Computer Model Calibration Using High-Dimensional Output." *Journal of the American Statistical Association* 103(482), 570-583, 2008. Cited for the principal- component basis representation of a field-valued simulator, the Gaussian-process emulation of the basis weights, and the calibration of the reduced (projected) data with a basis-represented discrepancy. Metadata checked against Crossref (2026-11-27). DOI: [10.1198/016214507000000888](https://doi.org/10.1198/016214507000000888).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-VAL-FUNCEM-007](../equation-registry.md#eq-val-funcem-007--emulator-validation-on-held-out-runs)
 
 ### EQ-VAL-FUNCEM-008 — Contraction and comparison with the scalar calibration
@@ -435,7 +435,7 @@ fixed at the simulator-only maximum-likelihood fit to `z_j = eta(w_j)`.
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
   - [REF-HIGDON-ETAL-2004](../references.md#ref-higdon-etal-2004): Dave Higdon, Marc Kennedy, James C. Cavendish, John A. Cafeo, and Robert D. Ryne. "Combining Field Data and Computer Simulations for Calibration and Prediction." *SIAM Journal on Scientific Computing* 26(2), 448-466, 2004. DOI: [10.1137/S1064827503426693](https://doi.org/10.1137/S1064827503426693).
   - [REF-BAYARRI-ETAL-2007](../references.md#ref-bayarri-etal-2007): M. J. Bayarri, James O. Berger, Rui Paulo, Jerry Sacks, John A. Cafeo, James Cavendish, Chin-Hsu Lin, and Jian Tu. "A Framework for Validation of Computer Models." *Technometrics* 49(2), 138-154, 2007. Cited for the modular treatment of an emulated simulator with a bias (discrepancy) function and the validation of computer models against field data used by `uncertis.uq.validation.koh_emulator`. Metadata checked against Crossref (2026-11-27). DOI: [10.1198/004017007000000092](https://doi.org/10.1198/004017007000000092).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Registry: [EQ-VAL-KOHEM-001](../equation-registry.md#eq-val-kohem-001--emulator-prior-and-fixed-hyperparameters-modular)
 
 ### EQ-VAL-KOHEM-002 — Joint likelihood of simulator runs and field data
@@ -478,7 +478,7 @@ fixed at the simulator-only maximum-likelihood fit to `z_j = eta(w_j)`.
 - Code: `uq.validation.koh_emulator.KOHEmulatorCalibration.log_conditional_likelihood`,
   `uq.validation.koh_emulator.KOHEmulatorCalibration.log_joint_likelihood`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-KENNEDY-OHAGAN-2001].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
 - Builds on:
   - [EQ-VAL-KOHEM-002](uq.validation.md#eq-val-kohem-002--joint-likelihood-of-simulator-runs-and-field-data) Joint likelihood of simulator runs and field data (register Domain)
@@ -529,7 +529,7 @@ of `eta*` and `delta*` with `(z, y)`, `u = (z, y)`:
 - Code: `uq.validation.koh_emulator.KOHEmulatorCalibration.predict`.
 - Source: [REF-KENNEDY-OHAGAN-2001], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-KENNEDY-OHAGAN-2001](../references.md#ref-kennedy-ohagan-2001): Marc C. Kennedy and Anthony O'Hagan. "Bayesian Calibration of Computer Models." *Journal of the Royal Statistical Society: Series B* 63(3), 425-464, 2001. DOI: [10.1111/1467-9868.00294](https://doi.org/10.1111/1467-9868.00294).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-VAL-KOHEM-006](uq.validation.md#eq-val-kohem-006--predictive-variance-decomposition-over-posterior-draws) Predictive variance decomposition over posterior draws (code `uq.validation.koh_emulator.KOHEmulatorCalibration.predict` via `uq.validation.koh_emulator._mixture_quantile`)
 - Registry: [EQ-VAL-KOHEM-005](../equation-registry.md#eq-val-kohem-005--conditional-law-of-reality-given-a-posterior-draw)
@@ -631,10 +631,10 @@ form.
 - Code: `uq.validation.metrics.uniform_area`, `uq.validation.metrics.u_pooling`.
 - Source: [REF-FERSON-OBERKAMPF-GINZBURG-2008].
   - [REF-FERSON-OBERKAMPF-GINZBURG-2008](../references.md#ref-ferson-oberkampf-ginzburg-2008): Scott Ferson, William L. Oberkampf, and Lev Ginzburg. "Model Validation and Predictive Capability for the Thermal Challenge Problem." *Computer Methods in Applied Mechanics and Engineering* 197(29-32), 2408-2430, 2008. DOI: [10.1016/j.cma.2007.07.030](https://doi.org/10.1016/j.cma.2007.07.030).
-- Builds on:
-  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (register Meaning)
 - Used by:
   - [EQ-VAL-UPOOL-001](uq.validation.md#eq-val-upool-001--probability-integral-transform-for-u-pooling) Probability integral transform for u-pooling (code `uq.validation.metrics.u_pooling` via `uq.validation.metrics.uniform_area`)
+- See also:
+  - [EQ-INF-GOF-KS-001](stats.inference.md#eq-inf-gof-ks-001--one-sample-kolmogorov-smirnov-statistic) One-sample Kolmogorov-Smirnov statistic (register Meaning)
 - Registry: [EQ-VAL-UPOOL-002](../equation-registry.md#eq-val-upool-002--area-between-pooled-u-values-and-the-uniform-cdf)
 
 ### EQ-VAL-MAHAL-001 — Standardized residuals and Mahalanobis distance
@@ -691,6 +691,7 @@ standard error `sd(h_s)/sqrt(S)`, `h_s = (1/n) sum_i 1(|y_s - y_i| < epsilon)`.
   - [EQ-VAL-ASME-002](uq.validation.md#eq-val-asme-002--numerical-bound-to-standard-uncertainty) Numerical bound to standard uncertainty (code `uq.validation.metrics.asme_validation_comparison` via `uq.validation.metrics.budget_standard_uncertainty`)
 - Used by:
   - [EQ-VAL-DISC-002](uq.validation.md#eq-val-disc-002--moment-estimate-of-the-discrepancy-variance) Moment estimate of the discrepancy variance (register formula)
+- See also:
   - [EQ-VV-UNUM-001](uq.md#eq-vv-unum-001--numerical-uncertainty-statement-and-standard-uncertainty) Numerical-uncertainty statement and standard uncertainty (register Meaning)
 - Registry: [EQ-VAL-ASME-001](../equation-registry.md#eq-val-asme-001--vv-20-comparison-error-and-validation-uncertainty)
 
@@ -857,7 +858,7 @@ combined interval is the equal-tailed sample interval of `z`.
 - Builds on:
   - [EQ-STAT-QUANT-001](stats.descriptive.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7) Sample quantile (Hyndman-Fan types 1 and 7) (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
   - [EQ-VAL-DISC-001](uq.validation.md#eq-val-disc-001--distance-based-discrepancy-variance-extrapolation) Distance-based discrepancy-variance extrapolation (code `uq.validation.prediction.predict_with_uncertainty_components` via `uq.validation.prediction.DiscrepancyAtCondition.variance`)
-- Used by:
+- See also:
   - [EQ-VV-UNUM-001](uq.md#eq-vv-unum-001--numerical-uncertainty-statement-and-standard-uncertainty) Numerical-uncertainty statement and standard uncertainty (register Meaning)
 - Registry: [EQ-VAL-PRED-001](../equation-registry.md#eq-val-pred-001--probabilistic-combination-of-prediction-components)
 
@@ -917,12 +918,13 @@ with `X, X'` independent draws from `F`.
   - [REF-MATHESON-WINKLER-1976](../references.md#ref-matheson-winkler-1976): James E. Matheson and Robert L. Winkler. "Scoring Rules for Continuous Probability Distributions." *Management Science* 22(10), 1087-1096, 1976. DOI: [10.1287/mnsc.22.10.1087](https://doi.org/10.1287/mnsc.22.10.1087).
   - [REF-GNEITING-RAFTERY-2007](../references.md#ref-gneiting-raftery-2007): Tilmann Gneiting and Adrian E. Raftery. "Strictly Proper Scoring Rules, Prediction, and Estimation." *Journal of the American Statistical Association* 102(477), 359-378, 2007. DOI: [10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
 - Used by:
-  - [EQ-VAL-SCORE-CRPS-002](uq.validation.md#eq-val-score-crps-002--ensemble-crps-by-sorting) Ensemble CRPS by sorting (register Meaning)
-  - [EQ-VAL-SCORE-CRPS-004](uq.validation.md#eq-val-score-crps-004--crps-of-a-normal-law) CRPS of a normal law (register Meaning)
   - [EQ-VAL-SCORE-CRPS-005](uq.validation.md#eq-val-score-crps-005--crps-of-a-log-normal-law) CRPS of a log-normal law (register Source)
   - [EQ-VAL-SCORE-CRPS-006](uq.validation.md#eq-val-score-crps-006--crps-of-a-logistic-law) CRPS of a logistic law (register Source)
   - [EQ-VAL-SCORE-CRPS-007](uq.validation.md#eq-val-score-crps-007--crps-of-an-exponential-law) CRPS of an exponential law (register Source)
   - [EQ-VAL-SCORE-CRPS-008](uq.validation.md#eq-val-score-crps-008--crps-of-a-uniform-law) CRPS of a uniform law (register Source)
+- See also:
+  - [EQ-VAL-SCORE-CRPS-002](uq.validation.md#eq-val-score-crps-002--ensemble-crps-by-sorting) Ensemble CRPS by sorting (register Meaning)
+  - [EQ-VAL-SCORE-CRPS-004](uq.validation.md#eq-val-score-crps-004--crps-of-a-normal-law) CRPS of a normal law (register Meaning)
 - Registry: [EQ-VAL-SCORE-CRPS-001](../equation-registry.md#eq-val-score-crps-001--continuous-ranked-probability-score)
 
 ### EQ-VAL-SCORE-CRPS-002 — Ensemble CRPS by sorting
@@ -939,9 +941,8 @@ using `sum_i sum_j |x_i - x_j| = 2 sum_k (2k - m - 1) x_(k)`.
 - Source: [REF-HERSBACH-2000] and [REF-GNEITING-RAFTERY-2007].
   - [REF-HERSBACH-2000](../references.md#ref-hersbach-2000): Hans Hersbach. "Decomposition of the Continuous Ranked Probability Score for Ensemble Prediction Systems." *Weather and Forecasting* 15(5), 559-570, 2000. DOI: [10.1175/1520-0434(2000)015<0559:dotcrp>2.0.co;2](https://doi.org/10.1175/1520-0434(2000)015%3C0559:dotcrp%3E2.0.co;2).
   - [REF-GNEITING-RAFTERY-2007](../references.md#ref-gneiting-raftery-2007): Tilmann Gneiting and Adrian E. Raftery. "Strictly Proper Scoring Rules, Prediction, and Estimation." *Journal of the American Statistical Association* 102(477), 359-378, 2007. DOI: [10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
-- Builds on:
+- See also:
   - [EQ-VAL-SCORE-CRPS-001](uq.validation.md#eq-val-score-crps-001--continuous-ranked-probability-score) Continuous ranked probability score (register Meaning)
-- Used by:
   - [EQ-VAL-SCORE-ES-001](uq.validation.md#eq-val-score-es-001--energy-score) Energy score (register Meaning)
 - Registry: [EQ-VAL-SCORE-CRPS-002](../equation-registry.md#eq-val-score-crps-002--ensemble-crps-by-sorting)
 
@@ -969,7 +970,7 @@ using `sum_i sum_j |x_i - x_j| = 2 sum_k (2k - m - 1) x_(k)`.
   [REF-GNEITING-RAFTERY-2007].
   - [REF-GNEITING-RAFTERY-WESTVELD-GOLDMAN-2005](../references.md#ref-gneiting-raftery-westveld-goldman-2005): Tilmann Gneiting, Adrian E. Raftery, Anton H. Westveld III, and Tom Goldman. "Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation." *Monthly Weather Review* 133, 1098-1118, 2005. DOI: [10.1175/mwr2904.1](https://doi.org/10.1175/mwr2904.1).
   - [REF-GNEITING-RAFTERY-2007](../references.md#ref-gneiting-raftery-2007): Tilmann Gneiting and Adrian E. Raftery. "Strictly Proper Scoring Rules, Prediction, and Estimation." *Journal of the American Statistical Association* 102(477), 359-378, 2007. DOI: [10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
-- Builds on:
+- See also:
   - [EQ-VAL-SCORE-CRPS-001](uq.validation.md#eq-val-score-crps-001--continuous-ranked-probability-score) Continuous ranked probability score (register Meaning)
 - Registry: [EQ-VAL-SCORE-CRPS-004](../equation-registry.md#eq-val-score-crps-004--crps-of-a-normal-law)
 
@@ -1088,7 +1089,7 @@ With `w = b - a`: `CRPS = ((y - a)^2 + (b - y)^2)/(2w) - w/6` for
 - Source: [REF-GNEITING-RAFTERY-2007] and [REF-GNEITING-STANBERRY-ETAL-2008].
   - [REF-GNEITING-RAFTERY-2007](../references.md#ref-gneiting-raftery-2007): Tilmann Gneiting and Adrian E. Raftery. "Strictly Proper Scoring Rules, Prediction, and Estimation." *Journal of the American Statistical Association* 102(477), 359-378, 2007. DOI: [10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
   - [REF-GNEITING-STANBERRY-ETAL-2008](../references.md#ref-gneiting-stanberry-etal-2008): Tilmann Gneiting, Larissa I. Stanberry, Eric P. Grimit, Leonhard Held, and Nicholas A. Johnson. "Assessing Probabilistic Forecasts of Multivariate Quantities, with an Application to Ensemble Predictions of Surface Winds." *TEST* 17(2), 211-235, 2008. DOI: [10.1007/s11749-008-0114-x](https://doi.org/10.1007/s11749-008-0114-x).
-- Builds on:
+- See also:
   - [EQ-VAL-SCORE-CRPS-002](uq.validation.md#eq-val-score-crps-002--ensemble-crps-by-sorting) Ensemble CRPS by sorting (register Meaning)
 - Registry: [EQ-VAL-SCORE-ES-001](../equation-registry.md#eq-val-score-es-001--energy-score)
 

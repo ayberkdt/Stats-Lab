@@ -916,7 +916,13 @@ class GravityPosterior:
 
 
 @_equation("EQ-INV-APP-GRAV-009")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def gravity_posterior(
     design: GravityDesign,
     sigma: float,
@@ -948,7 +954,7 @@ def gravity_posterior(
             definite.
 
     References:
-        [EQ-INV-APP-GRAV-009], [REF-KAIPIO-SOMERSALO-2007].
+        [EQ-INV-APP-GRAV-009], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (9)].
 
     """
     if not isinstance(design, GravityDesign):

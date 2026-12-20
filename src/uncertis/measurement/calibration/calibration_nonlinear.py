@@ -680,7 +680,7 @@ def _invert_curve(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.1.2, Eq. (10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The first-order uncertainty law is used after local nonlinear "

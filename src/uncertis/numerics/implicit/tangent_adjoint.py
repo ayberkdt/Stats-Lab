@@ -622,12 +622,13 @@ def _combine(
 @_equation("EQ-IMPL-LIN-001")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 15.1",
+    review="locator_checked",
     relation="background",
     note=(
         "The chapter preview did not expose the tangent formula for a "
-        "parameter-dependent coefficient matrix and right-hand side."
+        "parameter-dependent coefficient matrix and right-hand side. Locator read in "
+        "the archived copy saved by hand."
     ),
 )
 def linear_implicit_tangent(
@@ -668,7 +669,7 @@ def linear_implicit_tangent(
         [EQ-IMPL-LIN-001], [EQ-IMPL-CERT-001].
 
     References:
-        [EQ-IMPL-LIN-001], [REF-GRIEWANK-WALTHER-2008].
+        [EQ-IMPL-LIN-001], [REF-GRIEWANK-WALTHER-2008, Section 15.1].
 
     """
     tol = _check_tolerance(tolerance)
@@ -841,13 +842,13 @@ def _adjoint_residual(
 @_equation("EQ-IMPL-LIN-002")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 15.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The publisher confirms the implicit differentiation chapter, but tool "
-        "access did not expose the linear-system adjoint formula in the cited "
-        "edition."
+        "The publisher confirms the implicit differentiation chapter, but tool access "
+        "did not expose the linear-system adjoint formula in the cited edition. "
+        "Locator read in the archived copy saved by hand."
     ),
 )
 def linear_implicit_adjoint(
@@ -897,7 +898,7 @@ def linear_implicit_adjoint(
         [EQ-IMPL-LIN-002], [EQ-IMPL-CERT-001].
 
     References:
-        [EQ-IMPL-LIN-002], [REF-GRIEWANK-WALTHER-2008].
+        [EQ-IMPL-LIN-002], [REF-GRIEWANK-WALTHER-2008, Section 15.1].
 
     """
     tol = _check_tolerance(tolerance)
@@ -1083,12 +1084,13 @@ def _residual_gate(
 @_equation("EQ-IMPL-RES-001")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 15.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The chapter preview did not expose the derivative of the converged "
-        "residual root or its invertibility assumptions."
+        "The chapter preview did not expose the derivative of the converged residual "
+        "root or its invertibility assumptions. Locator read in the archived copy "
+        "saved by hand."
     ),
 )
 def residual_implicit_tangent(
@@ -1141,7 +1143,7 @@ def residual_implicit_tangent(
         [EQ-IMPL-RES-001], [EQ-IMPL-CERT-001].
 
     References:
-        [EQ-IMPL-RES-001], [REF-GRIEWANK-WALTHER-2008].
+        [EQ-IMPL-RES-001], [REF-GRIEWANK-WALTHER-2008, Section 15.1].
 
     """
     tol = _check_tolerance(tolerance)
@@ -1189,12 +1191,13 @@ def residual_implicit_tangent(
 @_equation("EQ-IMPL-RES-002")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where=None,
-    review="pending",
+    where="Section 15.1",
+    review="locator_checked",
     relation="background",
     note=(
-        "The chapter preview did not expose the residual-adjoint formula to "
-        "verify its sign convention and direct objective term."
+        "The chapter preview did not expose the residual-adjoint formula to verify "
+        "its sign convention and direct objective term. Locator read in the archived "
+        "copy saved by hand."
     ),
 )
 def residual_implicit_adjoint(
@@ -1248,7 +1251,7 @@ def residual_implicit_adjoint(
         [EQ-IMPL-RES-002], [EQ-IMPL-CERT-001].
 
     References:
-        [EQ-IMPL-RES-002], [REF-GRIEWANK-WALTHER-2008].
+        [EQ-IMPL-RES-002], [REF-GRIEWANK-WALTHER-2008, Section 15.1].
 
     """
     tol = _check_tolerance(tolerance)

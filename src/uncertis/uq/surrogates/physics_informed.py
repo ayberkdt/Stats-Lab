@@ -1314,7 +1314,7 @@ def _scaled_back(value: float, exponent: int, what: str) -> float:
 @_source(
     "REF-BRUNTON-PROCTOR-KUTZ-2016",
     where="arXiv:1509.03580, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1492,7 +1492,7 @@ def distill_sparse_regression(
 @_source(
     "REF-LEI-ETAL-2018",
     where="Section 2.2, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 @_source("REF-VOVK-GAMMERMAN-SHAFER-2005", where=None, relation="background")
@@ -1646,7 +1646,7 @@ def _points(
 @_source(
     "REF-LEI-ETAL-2018",
     where="arXiv:1604.04173, Algorithm 2",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -65,9 +65,10 @@ search interval `[0.1 h_os, h_os]`, `h_os = 1.144 s n^(-1/5)`.
   - [REF-BOWMAN-1984](../references.md#ref-bowman-1984): Adrian W. Bowman. An alternative method of cross-validation for the smoothing of density estimates. *Biometrika*, 71(2):353-360, 1984. Least-squares cross-validation of the integrated squared error. DOI: [10.1093/biomet/71.2.353](https://doi.org/10.1093/biomet/71.2.353).
   - [REF-R-CORE-TEAM](../references.md#ref-r-core-team): R Core Team. *R: A Language and Environment for Statistical Computing*. R Foundation for Statistical Computing, Vienna, Austria. [https://www.R-project.org/](https://www.R-project.org/). Function defaults quoted in `docs/prerequisites/r-bridge.md` were read from the `stats` package R sources (development trunk) on 2026-10-11.
 - Used by:
-  - [EQ-LAB-INPUT-003](laboratories-and-tests.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate) Integrated squared error of a density estimate (register Meaning)
   - [EQ-STAT-KDE-001](stats.descriptive.md#eq-stat-kde-001--gaussian-kernel-density-estimate-and-rule-of-thumb-bandwidths) Gaussian kernel density estimate and rule-of-thumb bandwidths (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
   - [EQ-STAT-KDE-003](stats.descriptive.md#eq-stat-kde-003--rs-normal-reference-bandwidth-bwnrd) R's normal-reference bandwidth `bw.nrd` (code `stats.descriptive.density.kde_bandwidth` via `stats.descriptive.bandwidth_selection.select_kde_bandwidth`)
+- See also:
+  - [EQ-LAB-INPUT-003](laboratories-and-tests.md#eq-lab-input-003--integrated-squared-error-of-a-density-estimate) Integrated squared error of a density estimate (register Meaning)
 - Registry: [EQ-STAT-KDE-005](../equation-registry.md#eq-stat-kde-005--unbiased-and-biased-cross-validation-scores)
 
 ## `uncertis.stats.descriptive.density`
@@ -411,6 +412,7 @@ with zero-based `h = (n-1)p`. Type 1: `Q(p) = x_(ceil(np))` (inverse ECDF).
   - [EQ-VAL-PRED-001](uq.validation.md#eq-val-pred-001--probabilistic-combination-of-prediction-components) Probabilistic combination of prediction components (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
   - [EQ-VAL-PRED-002](uq.validation.md#eq-val-pred-002--interval-treatment-of-numerical-uncertainty) Interval treatment of numerical uncertainty (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
   - [EQ-VV-UNUM-001](uq.md#eq-vv-unum-001--numerical-uncertainty-statement-and-standard-uncertainty) Numerical-uncertainty statement and standard uncertainty (code `uq.validation.prediction.predict_with_uncertainty_components` via `stats.descriptive.order.quantile`)
+- See also:
   - [EQ-WF-EMPIRICAL-001](workflow.md#eq-wf-empirical-001--interpolated-empirical-law-of-posterior-draws) Interpolated empirical law of posterior draws (register Meaning)
 - Registry: [EQ-STAT-QUANT-001](../equation-registry.md#eq-stat-quant-001--sample-quantile-hyndman-fan-types-1-and-7)
 
@@ -439,6 +441,7 @@ normal consistency.
   - [REF-JOANES-GILL-1998](../references.md#ref-joanes-gill-1998): D. N. Joanes and C. A. Gill. "Comparing Measures of Sample Skewness and Kurtosis." *Journal of the Royal Statistical Society, Series D (The Statistician)* 47(1), 183-189, 1998. DOI: [10.1111/1467-9884.00122](https://doi.org/10.1111/1467-9884.00122).
 - Used by:
   - [EQ-STAT-SHAPE-002](stats.descriptive.md#eq-stat-shape-002--bias-adjusted-skewness-and-kurtosis-g1-g2-b1-b2) Bias-adjusted skewness and kurtosis (G1, G2, b1, b2) (register formula)
+- See also:
   - [EQ-STAT-STREAM-003](stats.descriptive.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums) Pairwise merge of third and fourth central sums (register Meaning)
 - Registry: [EQ-STAT-SHAPE-001](../equation-registry.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis)
 
@@ -653,7 +656,7 @@ reported mean is `K + a_n` and the variance `M2_n / (n - d)`.
   - [REF-WELFORD-1962](../references.md#ref-welford-1962): B. P. Welford. "Note on a Method for Calculating Corrected Sums of Squares and Products." *Technometrics* 4(3), 419-420, 1962. DOI: [10.2307/1266577](https://doi.org/10.2307/1266577).
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
 - Also names: [`uq.monte_carlo`](uq.monte_carlo.md)
-- Used by:
+- See also:
   - [EQ-STAT-STREAM-002](stats.descriptive.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments) Pairwise merge of means, second central sums, and co-moments (register Meaning)
 - Registry: [EQ-STAT-STREAM-001](../equation-registry.md#eq-stat-stream-001--shifted-welford-update-of-the-mean-and-second-central-sum)
 
@@ -672,10 +675,10 @@ For disjoint chunks `A`, `B` with counts `n_A`, `n_B`, `n = n_A + n_B`, and
 - Source: [REF-CHAN-GOLUB-LEVEQUE-1983], [REF-PEBAY-2008].
   - [REF-CHAN-GOLUB-LEVEQUE-1983](../references.md#ref-chan-golub-leveque-1983): Tony F. Chan, Gene H. Golub, and Randall J. LeVeque. "Algorithms for Computing the Sample Variance: Analysis and Recommendations." *The American Statistician* 37(3), 242-247, 1983. DOI: [10.1080/00031305.1983.10483115](https://doi.org/10.1080/00031305.1983.10483115).
   - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
-- Builds on:
-  - [EQ-STAT-STREAM-001](stats.descriptive.md#eq-stat-stream-001--shifted-welford-update-of-the-mean-and-second-central-sum) Shifted Welford update of the mean and second central sum (register Meaning)
 - Used by:
   - [EQ-STAT-STREAM-003](stats.descriptive.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums) Pairwise merge of third and fourth central sums (register Domain, formula)
+- See also:
+  - [EQ-STAT-STREAM-001](stats.descriptive.md#eq-stat-stream-001--shifted-welford-update-of-the-mean-and-second-central-sum) Shifted Welford update of the mean and second central sum (register Meaning)
 - Registry: [EQ-STAT-STREAM-002](../equation-registry.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments)
 
 ### EQ-STAT-STREAM-003 — Pairwise merge of third and fourth central sums
@@ -695,8 +698,9 @@ Then `g1 = sqrt(n) M3 / M2^(3/2)` and `g2 = n M4 / M2^2 - 3`.
 - Source: [REF-PEBAY-2008].
   - [REF-PEBAY-2008](../references.md#ref-pebay-2008): Philippe Pébay. "Formulas for Robust, One-Pass Parallel Computation of Covariances and Arbitrary-Order Statistical Moments." Sandia National Laboratories technical report SAND2008-6212, 2008. OSTI ID 1028931. [https://www.osti.gov/biblio/1028931](https://www.osti.gov/biblio/1028931).
 - Builds on:
-  - [EQ-STAT-SHAPE-001](stats.descriptive.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis) Moment skewness and excess kurtosis (register Meaning)
   - [EQ-STAT-STREAM-002](stats.descriptive.md#eq-stat-stream-002--pairwise-merge-of-means-second-central-sums-and-co-moments) Pairwise merge of means, second central sums, and co-moments (register Domain, formula)
+- See also:
+  - [EQ-STAT-SHAPE-001](stats.descriptive.md#eq-stat-shape-001--moment-skewness-and-excess-kurtosis) Moment skewness and excess kurtosis (register Meaning)
 - Registry: [EQ-STAT-STREAM-003](../equation-registry.md#eq-stat-stream-003--pairwise-merge-of-third-and-fourth-central-sums)
 
 ### EQ-STAT-STREAM-004 — West's weighted update and weighted-variance conventions

@@ -112,7 +112,13 @@ def relative_luminance(colour: str) -> float:
 
 @_equation("EQ-VIZ-WCAG-001")
 @_equation("EQ-VIZ-WCAG-002")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 6, Glossary: contrast ratio",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 def contrast_ratio(foreground: str, background: str) -> float:
     """Return the WCAG 2.1 contrast ratio of two sRGB colours.
 
@@ -132,7 +138,8 @@ def contrast_ratio(foreground: str, background: str) -> float:
         ValueError: If a colour is not a ``#RRGGBB`` token.
 
     References:
-        [EQ-VIZ-WCAG-002], [EQ-VIZ-WCAG-001], [REF-W3C-WCAG21-2018].
+        [EQ-VIZ-WCAG-002], [EQ-VIZ-WCAG-001],
+        [REF-W3C-WCAG21-2018, Section 6, Glossary: contrast ratio].
 
     """
     lighter, darker = sorted(
@@ -144,7 +151,13 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 @_equation("EQ-VIZ-WCAG-001")
 @_equation("EQ-VIZ-WCAG-002")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 1.4.3, Contrast (Minimum)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 def legible_colour(
     colour: str, background: str, toward: str, minimum: float = 4.5
 ) -> str:
@@ -170,7 +183,8 @@ def legible_colour(
         ValueError: If a colour is not a ``#RRGGBB`` token.
 
     References:
-        [EQ-VIZ-WCAG-002], [EQ-VIZ-WCAG-001], [REF-W3C-WCAG21-2018].
+        [EQ-VIZ-WCAG-002], [EQ-VIZ-WCAG-001],
+        [REF-W3C-WCAG21-2018, Section 1.4.3, Contrast (Minimum)].
 
     """
     start, end = _rgb(colour), _rgb(toward)

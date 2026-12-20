@@ -350,7 +350,7 @@ def _mean_error(values: Sequence[float]) -> tuple[float, float]:
 @_source(
     "REF-RAINFORTH-ETAL-2018",
     where="Eq. (4b)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (proceedings.mlr.press).",
 )
@@ -435,7 +435,7 @@ def nested_monte_carlo_eig(
 @_source(
     "REF-HUAN-MARZOUK-2013",
     where="Section 2.3, Eqs. (9)-(10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the nested estimator used as context and describes batch reuse "

@@ -142,8 +142,9 @@ independent.
 - Source: [REF-GILLESPIE-1996].
   - [REF-GILLESPIE-1996](../references.md#ref-gillespie-1996): Daniel T. Gillespie. "Exact Numerical Simulation of the Ornstein-Uhlenbeck Process and Its Integral." *Physical Review E* 54(2), 2084-2091, 1996. DOI: [10.1103/physreve.54.2084](https://doi.org/10.1103/physreve.54.2084).
 - Builds on:
-  - [EQ-PROC-KER-002](stats.processes.md#eq-proc-ker-002--exponential-covariance-kernel) Exponential covariance kernel (register Meaning)
   - [EQ-PROC-OU-001](stats.processes.md#eq-proc-ou-001--exact-ornstein-uhlenbeck-transition) Exact Ornstein-Uhlenbeck transition (register Domain)
+- See also:
+  - [EQ-PROC-KER-002](stats.processes.md#eq-proc-ker-002--exponential-covariance-kernel) Exponential covariance kernel (register Meaning)
 - Registry: [EQ-PROC-OU-002](../equation-registry.md#eq-proc-ou-002--stationary-ornstein-uhlenbeck-law)
 
 ## `uncertis.stats.processes.ctmc`
@@ -262,7 +263,7 @@ with pivot `s_k = sum_(j < k) r_kj + d_k` (off-diagonal rates `r`, exit rate
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
   - [REF-KEMENY-SNELL-1976](../references.md#ref-kemeny-snell-1976): John G. Kemeny and J. Laurie Snell. *Finite Markov Chains*. Undergraduate Texts in Mathematics. Springer-Verlag, 1976 (reprint of the 1960 Van Nostrand edition).
   - [REF-GRASSMANN-TAKSAR-HEYMAN-1985](../references.md#ref-grassmann-taksar-heyman-1985): Winfried K. Grassmann, Michael I. Taksar, and Daniel P. Heyman. "Regenerative Analysis and Steady State Distributions for Markov Chains." *Operations Research* 33(5), 1107-1116, 1985. DOI: [10.1287/opre.33.5.1107](https://doi.org/10.1287/opre.33.5.1107).
-- Used by:
+- See also:
   - [EQ-SYS-DFT-002](engineering.systems.md#eq-sys-dft-002--mean-time-to-the-top-event) Mean time to the top event (register Meaning)
 - Registry: [EQ-PROC-CTMC-006](../equation-registry.md#eq-proc-ctmc-006--absorption-fundamental-matrix-of-a-ctmc)
 
@@ -382,8 +383,9 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
   - [REF-KEMENY-SNELL-1976](../references.md#ref-kemeny-snell-1976): John G. Kemeny and J. Laurie Snell. *Finite Markov Chains*. Undergraduate Texts in Mathematics. Springer-Verlag, 1976 (reprint of the 1960 Van Nostrand edition).
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
 - Used by:
-  - [EQ-PROC-MC-007](laboratories-and-tests.md#eq-proc-mc-007--gamblers-ruin-validation-reference) Gambler's ruin (validation reference) (register Meaning)
   - [EQ-SYS-MKPM-002](engineering.systems.md#eq-sys-mkpm-002--discrete-mission-stages-with-absorbing-outcomes) Discrete mission stages with absorbing outcomes (register formula; code `engineering.systems.phased_markov.discrete_mission_outcome` via `stats.processes.markov.MarkovChain.absorption`)
+- See also:
+  - [EQ-PROC-MC-007](laboratories-and-tests.md#eq-proc-mc-007--gamblers-ruin-validation-reference) Gambler's ruin (validation reference) (register Meaning)
 - Registry: [EQ-PROC-MC-005](../equation-registry.md#eq-proc-mc-005--fundamental-matrix-of-an-absorbing-chain)
 
 ### EQ-PROC-MC-006 — Mean first passage and mean return times
@@ -416,7 +418,7 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
   [REF-KLOEDEN-PLATEN-1992, Section 10.2].
   - [REF-IACUS-2008](../references.md#ref-iacus-2008): Stefano M. Iacus. *Simulation and Inference for Stochastic Differential Equations: With R Examples*. Springer Series in Statistics. Springer, New York, 2008. ISBN 978-0-387-75838-1. DOI: [10.1007/978-0-387-75839-8](https://doi.org/10.1007/978-0-387-75839-8). Chapter 3 is "Parametric Estimation". Section and equation numbers follow the preprint, Technical Report 1358, Département d'Informatique et de Recherche Opérationnelle, Université de Montréal, 2010.
   - [REF-KLOEDEN-PLATEN-1992](../references.md#ref-kloeden-platen-1992): Peter E. Kloeden and Eckhard Platen. *Numerical Solution of Stochastic Differential Equations*. Applications of Mathematics 23. Springer-Verlag, 1992.
-- Builds on:
+- See also:
   - [EQ-PROC-SDE-001](stats.processes.md#eq-proc-sde-001--euler-maruyama-scheme) Euler-Maruyama scheme (register Meaning)
 - Registry: [EQ-PROC-NSDE-001](../equation-registry.md#eq-proc-nsde-001--euler-maruyama-gaussian-pseudo-likelihood)
 
@@ -451,7 +453,7 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
 - Meaning: infinitely smooth stationary field; very fast KL eigenvalue decay.
 - Code: `stats.processes.CovarianceKernel`, `stats.processes.covariance_matrix`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Used by:
   - [EQ-PROC-KER-002](stats.processes.md#eq-proc-ker-002--exponential-covariance-kernel) Exponential covariance kernel (register Domain)
   - [EQ-PROC-KER-003](stats.processes.md#eq-proc-ker-003--matern-32-covariance-kernel) Matern 3/2 covariance kernel (register Domain)
@@ -467,10 +469,10 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
   Ornstein-Uhlenbeck covariance in 1-D); slow KL eigenvalue decay.
 - Code: `stats.processes.CovarianceKernel`, `stats.processes.exponential_kernel_kl_modes`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-PROC-KER-001](stats.processes.md#eq-proc-ker-001--squared-exponential-covariance-kernel) Squared-exponential covariance kernel (register Domain)
-- Used by:
+- See also:
   - [EQ-PROC-OU-002](stats.processes.md#eq-proc-ou-002--stationary-ornstein-uhlenbeck-law) Stationary Ornstein-Uhlenbeck law (register Meaning)
 - Registry: [EQ-PROC-KER-002](../equation-registry.md#eq-proc-ker-002--exponential-covariance-kernel)
 
@@ -482,7 +484,7 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
 - Meaning: once mean-square differentiable field.
 - Code: `stats.processes.CovarianceKernel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-PROC-KER-001](stats.processes.md#eq-proc-ker-001--squared-exponential-covariance-kernel) Squared-exponential covariance kernel (register Domain)
 - Registry: [EQ-PROC-KER-003](../equation-registry.md#eq-proc-ker-003--matern-32-covariance-kernel)
@@ -495,7 +497,7 @@ Canonical form `P = [[Q, R], [0, I]]` (transient block `Q`); `N = (I - Q)^-1`,
 - Meaning: twice mean-square differentiable field.
 - Code: `stats.processes.CovarianceKernel`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-PROC-KER-001](stats.processes.md#eq-proc-ker-001--squared-exponential-covariance-kernel) Squared-exponential covariance kernel (register Domain)
 - Registry: [EQ-PROC-KER-004](../equation-registry.md#eq-proc-ker-004--matern-52-covariance-kernel)
@@ -538,7 +540,7 @@ the truncated covariance is `C_M(x, y) = sum_(k<=M) lambda_k phi_k(x) phi_k(y)`.
   `stats.processes.KarhunenLoeveExpansion.eigenfunction`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.3] and
   [REF-SUDRET-DERKIUREGHIAN-2000, Chapter 2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-SUDRET-DERKIUREGHIAN-2000](../references.md#ref-sudret-derkiureghian-2000): Bruno Sudret and Armen Der Kiureghian. *Stochastic Finite Element Methods and Reliability: A State-of-the-Art Report*. Report UCB/SEMM-2000/08, Department of Civil and Environmental Engineering, University of California, Berkeley, 2000.
 - Builds on:
   - [EQ-LINALG-005](numerics.linalg.md#eq-linalg-005--cyclic-jacobi-eigenvalue-iteration) Cyclic Jacobi eigenvalue iteration (code `stats.processes.random_fields.karhunen_loeve` via `numerics.linalg.dense.symmetric_eigen`)
@@ -592,7 +594,7 @@ For `C(x, y) = sigma^2 exp(-|x - y| / b)`, `c = 1 / b`:
 - Code: `stats.processes.KarhunenLoeveExpansion.eigenfunction_at`,
   `stats.processes.KarhunenLoeveExpansion.realize_at`, `uq.modeling.RandomFieldInput.field_at`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 4.3].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Also names: [`uq.modeling`](uq.modeling.md)
 - Registry: [EQ-PROC-KL-005](../equation-registry.md#eq-proc-kl-005--nystrom-interpolation-of-eigenfunctions)
 
@@ -725,11 +727,11 @@ to `t = epsilon`; with step `h`:
   - [REF-ANDERSON-1982](../references.md#ref-anderson-1982): Brian D. O. Anderson. "Reverse-Time Diffusion Equation Models." *Stochastic Processes and their Applications* 12(3), 313-326, 1982. DOI: [10.1016/0304-4149(82)90051-5](https://doi.org/10.1016/0304-4149(82)90051-5).
   - [REF-SONG-ETAL-2021](../references.md#ref-song-etal-2021): Yang Song, Jascha Sohl-Dickstein, Diederik P. Kingma, Abhishek Kumar, Stefano Ermon, and Ben Poole. "Score-Based Generative Modeling through Stochastic Differential Equations." In *International Conference on Learning Representations (ICLR)*, 2021. Equation, section, appendix, and algorithm numbers follow arXiv:2011.13456v2.
   - [REF-KLOEDEN-PLATEN-1992](../references.md#ref-kloeden-platen-1992): Peter E. Kloeden and Eckhard Platen. *Numerical Solution of Stochastic Differential Equations*. Applications of Mathematics 23. Springer-Verlag, 1992.
-- Builds on:
-  - [EQ-PROC-SDE-001](stats.processes.md#eq-proc-sde-001--euler-maruyama-scheme) Euler-Maruyama scheme (register Meaning)
 - Used by:
   - [EQ-PROC-DIFF-006](stats.processes.md#eq-proc-diff-006--langevin-corrector-with-signal-to-noise-step-size) Langevin corrector with signal-to-noise step size (code `stats.processes.score_diffusion.predictor_corrector_sample` via `stats.processes.score_diffusion._reverse_step`)
   - [EQ-PROC-DIFF-007](stats.processes.md#eq-proc-diff-007--probability-flow-ode-with-runge-kutta-and-heun-steps) Probability-flow ODE with Runge-Kutta and Heun steps (register Domain)
+- See also:
+  - [EQ-PROC-SDE-001](stats.processes.md#eq-proc-sde-001--euler-maruyama-scheme) Euler-Maruyama scheme (register Meaning)
 - Registry: [EQ-PROC-DIFF-005](../equation-registry.md#eq-proc-diff-005--reverse-time-sde-and-its-euler-maruyama-step)
 
 ### EQ-PROC-DIFF-006 — Langevin corrector with signal-to-noise step size
@@ -784,9 +786,10 @@ to `t = epsilon`; with step `h`:
   - [REF-KLOEDEN-PLATEN-1992](../references.md#ref-kloeden-platen-1992): Peter E. Kloeden and Eckhard Platen. *Numerical Solution of Stochastic Differential Equations*. Applications of Mathematics 23. Springer-Verlag, 1992.
   - [REF-HIGHAM-2001](../references.md#ref-higham-2001): Desmond J. Higham. "An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations." *SIAM Review* 43(3), 525-546, 2001. DOI: [10.1137/s0036144500378302](https://doi.org/10.1137/s0036144500378302).
 - Used by:
+  - [EQ-PROC-SDE-002](stats.processes.md#eq-proc-sde-002--milstein-scheme) Milstein scheme (register Domain)
+- See also:
   - [EQ-PROC-DIFF-005](stats.processes.md#eq-proc-diff-005--reverse-time-sde-and-its-euler-maruyama-step) Reverse-time SDE and its Euler-Maruyama step (register Meaning)
   - [EQ-PROC-NSDE-001](stats.processes.md#eq-proc-nsde-001--euler-maruyama-gaussian-pseudo-likelihood) Euler-Maruyama Gaussian pseudo-likelihood (register Meaning)
-  - [EQ-PROC-SDE-002](stats.processes.md#eq-proc-sde-002--milstein-scheme) Milstein scheme (register Domain)
 - Registry: [EQ-PROC-SDE-001](../equation-registry.md#eq-proc-sde-001--euler-maruyama-scheme)
 
 ### EQ-PROC-SDE-002 — Milstein scheme
@@ -887,7 +890,7 @@ are rewards with indicator vectors.
 - Builds on:
   - [EQ-PROC-SMP-001](stats.processes.md#eq-proc-smp-001--semi-markov-kernel-and-mean-sojourn-times) Semi-Markov kernel and mean sojourn times (register Domain)
   - [EQ-PROC-SMP-003](stats.processes.md#eq-proc-smp-003--trapezoidal-discretisation-and-richardson-extrapolation) Trapezoidal discretisation and Richardson extrapolation (code `stats.processes.semi_markov.SemiMarkovProcess.expected_reward_curve` via `stats.processes.semi_markov.SemiMarkovProcess._extrapolated`; code `stats.processes.semi_markov.SemiMarkovProcess.transient` via `stats.processes.semi_markov.SemiMarkovProcess._extrapolated`)
-- Used by:
+- See also:
   - [EQ-PROC-SMP-006](stats.processes.md#eq-proc-smp-006--simulation-of-a-semi-markov-path) Simulation of a semi-Markov path (register Meaning)
 - Registry: [EQ-PROC-SMP-002](../equation-registry.md#eq-proc-smp-002--markov-renewal-equation-for-interval-transition-probabilities-and-rewards)
 
@@ -956,8 +959,9 @@ reduction.
   - [REF-CINLAR-1969](../references.md#ref-cinlar-1969): Erhan Çinlar. "Markov Renewal Theory." *Advances in Applied Probability* 1(2), 123-187, 1969. DOI: [10.2307/1426216](https://doi.org/10.2307/1426216).
 - Also names: [`engineering.systems`](engineering.systems.md)
 - Used by:
-  - [EQ-PROC-SMP-006](stats.processes.md#eq-proc-smp-006--simulation-of-a-semi-markov-path) Simulation of a semi-Markov path (register Meaning)
   - [EQ-SYS-SMP-001](engineering.systems.md#eq-sys-smp-001--semi-markov-reliability-measures) Semi-Markov reliability measures (register Domain)
+- See also:
+  - [EQ-PROC-SMP-006](stats.processes.md#eq-proc-smp-006--simulation-of-a-semi-markov-path) Simulation of a semi-Markov path (register Meaning)
 - Registry: [EQ-PROC-SMP-005](../equation-registry.md#eq-proc-smp-005--limiting-law-of-a-semi-markov-process)
 
 ### EQ-PROC-SMP-006 — Simulation of a semi-Markov path
@@ -975,7 +979,7 @@ with standard error `sqrt(p (1 - p) / n)`.
 - Source: [REF-LIMNIOS-OPRISAN-2001, Chapter 3], [REF-DEVROYE-1986, Chapter II].
   - [REF-LIMNIOS-OPRISAN-2001](../references.md#ref-limnios-oprisan-2001): Nikolaos Limnios and Gheorghe Oprişan. *Semi-Markov Processes and Reliability*. Birkhäuser, Boston, 2001. ISBN 978-1-4612-6640-2 (print), 978-1-4612-0161-8 (online). DOI: [10.1007/978-1-4612-0161-8](https://doi.org/10.1007/978-1-4612-0161-8). Chapter 2 (Markov renewal processes, pp. 31-49), Chapter 3 (semi-Markov processes, pp. 51-83), Chapter 5 (reliability of semi-Markov systems, pp. 121-151).
   - [REF-DEVROYE-1986](../references.md#ref-devroye-1986): Luc Devroye. *Non-Uniform Random Variate Generation*. Springer, 1986. DOI: [10.1007/978-1-4613-8643-8](https://doi.org/10.1007/978-1-4613-8643-8).
-- Builds on:
+- See also:
   - [EQ-PROC-SMP-002](stats.processes.md#eq-proc-smp-002--markov-renewal-equation-for-interval-transition-probabilities-and-rewards) Markov renewal equation for interval transition probabilities and rewards (register Meaning)
   - [EQ-PROC-SMP-005](stats.processes.md#eq-proc-smp-005--limiting-law-of-a-semi-markov-process) Limiting law of a semi-Markov process (register Meaning)
 - Registry: [EQ-PROC-SMP-006](../equation-registry.md#eq-proc-smp-006--simulation-of-a-semi-markov-path)

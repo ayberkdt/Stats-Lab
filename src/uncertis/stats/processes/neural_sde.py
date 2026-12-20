@@ -655,7 +655,7 @@ class NeuralSDEFit:
 @_source(
     "REF-KINGMA-BA-2015",
     where="arXiv:1412.6980, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -453,7 +453,7 @@ Evidence: `p(x_1:n) = Gamma(a_0 + s) / Gamma(a_0) * b_0^a_0 /
   `stats.timeseries.GammaPoissonPrior.log_marginal_likelihood`,
   `stats.timeseries.bayesian_online_changepoint`.
 - Source: [REF-GELMAN-ETAL-2013].
-  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5.
+  - [REF-GELMAN-ETAL-2013](../references.md#ref-gelman-etal-2013): Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013. ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use: <https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 - Builds on:
   - [EQ-TS-BOCPD-001](stats.timeseries.md#eq-ts-bocpd-001--run-length-recursion-with-a-constant-hazard) Run-length recursion with a constant hazard (code `stats.timeseries.online_changepoint.bayesian_online_changepoint` via `stats.timeseries.online_changepoint._log_sum_exp`)
 - Registry: [EQ-TS-BOCPD-003](../equation-registry.md#eq-ts-bocpd-003--gamma-poisson-predictive-and-evidence)

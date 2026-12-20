@@ -309,7 +309,13 @@ class GammaPoissonPrior:
         object.__setattr__(self, "rate", _positive(self.rate, name="rate"))
 
     @_equation("EQ-TS-BOCPD-003")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def log_predictive(self, value: float) -> float:
         """Return the log prior predictive probability of one count.
 
@@ -327,13 +333,19 @@ class GammaPoissonPrior:
             [EQ-TS-BOCPD-003].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 2.6].
 
         """
         return _poisson_log_predictive(self._state(), _count(value, name="value"))
 
     @_equation("EQ-TS-BOCPD-003")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def log_marginal_likelihood(self, values: Iterable[float]) -> float:
         """Return the closed-form log evidence of one segment of counts.
 
@@ -354,7 +366,7 @@ class GammaPoissonPrior:
             [EQ-TS-BOCPD-003].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 2.6].
 
         """
         sample = tuple(
@@ -465,7 +477,13 @@ def _gaussian_update(state: _State, value: float) -> _State:
 
 
 @_equation("EQ-TS-BOCPD-003")
-@_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _poisson_log_predictive(state: _State, value: float) -> float:
     """Return the negative-binomial log predictive for a Gamma state.
 
@@ -478,7 +496,7 @@ def _poisson_log_predictive(state: _State, value: float) -> float:
         - x log(b + 1)``.
 
     References:
-        [EQ-TS-BOCPD-003], [REF-GELMAN-ETAL-2013].
+        [EQ-TS-BOCPD-003], [REF-GELMAN-ETAL-2013, Section 2.6].
 
     """
     shape, rate = state
@@ -492,7 +510,13 @@ def _poisson_log_predictive(state: _State, value: float) -> float:
 
 
 @_equation("EQ-TS-BOCPD-003")
-@_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _poisson_update(state: _State, value: float) -> _State:
     """Return the Gamma state after one more count.
 
@@ -504,7 +528,7 @@ def _poisson_update(state: _State, value: float) -> _State:
         ``(a + x, b + 1)``.
 
     References:
-        [EQ-TS-BOCPD-003], [REF-GELMAN-ETAL-2013].
+        [EQ-TS-BOCPD-003], [REF-GELMAN-ETAL-2013, Section 2.6].
 
     """
     return (state[0] + value, state[1] + 1.0)

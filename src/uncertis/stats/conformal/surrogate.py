@@ -94,7 +94,7 @@ class SurrogateConformalResult:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def half_width(self) -> float:
@@ -127,7 +127,7 @@ class SurrogateConformalResult:
     @_source(
         "REF-LEI-ETAL-2018",
         where="Section 2.2, Algorithm 2",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def interval(self, x: Sequence[float]) -> PredictionInterval:

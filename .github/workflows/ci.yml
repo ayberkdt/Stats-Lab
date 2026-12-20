@@ -25,6 +25,10 @@ jobs:
         run: python -m mypy src/uncertis
       - name: Test
         run: python tools/ci_test_report.py
+      - name: YKN pilot tests
+        # science/ykn lies outside tests/. The YKN validator and the Lean
+        # proof check skip themselves when YKN or Lean is not installed.
+        run: python -m pytest -q -rs science/ykn
       - name: Benchmarks (quick)
         run: python benchmarks/run.py --quick
       - name: Measurement benchmark (quick)

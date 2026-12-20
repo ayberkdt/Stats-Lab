@@ -106,12 +106,13 @@ For `y = J theta + e`, `theta ~ N(m, Sigma)`, `e ~ N(0, R)`:
 - Builds on:
   - [EQ-LINALG-006](numerics.linalg.md#eq-linalg-006--log-determinant-from-a-cholesky-factor) Log-determinant from a Cholesky factor (code `measurement.design.bayesian.expected_gain._half_log_det_identity_plus` via `numerics.linalg.dense.log_det_spd`)
 - Used by:
-  - [EQ-DES-LIN-002](measurement.design.md#eq-des-lin-002--d-optimality-and-expected-information-gain) D-optimality and expected information gain (register Meaning)
-  - [EQ-DES-NOED-003](measurement.design.md#eq-des-noed-003--gauss-newton-laplace-eig) Gauss-Newton Laplace EIG (register Meaning)
   - [EQ-MEAS-DES-093](measurement.design.md#eq-meas-des-093--gain-of-the-linearized-model-and-its-log-density-ratio-as-a-control) Gain of the linearized model and its log density ratio as a control (register Source)
   - [EQ-OED-LAP-001](measurement.design.md#eq-oed-lap-001--laplace-gauss-newton-eig-in-prior-standard-space) Laplace (Gauss-Newton) EIG in prior standard space (code `measurement.design.bayesian.expected_gain.linearized_information_gain` via `measurement.design.bayesian.expected_gain._half_log_det_identity_plus`)
   - [EQ-WF-CAMPAIGN-002](workflow.md#eq-wf-campaign-002--ranking-of-candidate-next-calibration-levels) Ranking of candidate next calibration levels (register Source, formula; code `workflow.campaign.ExperimentCampaign._search_ranking` via `measurement.design.bayesian.expected_gain.linear_gaussian_information_gain`)
   - [EQ-WF-CHAININV-002](workflow.md#eq-wf-chaininv-002--one-likelihood-adapter-for-the-inverse-study-and-the-measurement-aware-design) One likelihood adapter for the inverse study and the measurement-aware design (register Source)
+- See also:
+  - [EQ-DES-LIN-002](measurement.design.md#eq-des-lin-002--d-optimality-and-expected-information-gain) D-optimality and expected information gain (register Meaning)
+  - [EQ-DES-NOED-003](measurement.design.md#eq-des-noed-003--gauss-newton-laplace-eig) Gauss-Newton Laplace EIG (register Meaning)
 - Registry: [EQ-OED-EIG-LIN-001](../equation-registry.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment)
 
 ### EQ-OED-LAP-001 — Laplace (Gauss-Newton) EIG in prior standard space
@@ -186,7 +187,7 @@ With `u ~ N(0, I)`, `theta = T^-1(u)` (Nataf map) and whitened Jacobian
 - Source: derived here by the matrix determinant lemma; the closed gain of a linear-Gaussian experiment is EQ-OED-EIG-LIN-001. Experimental, no novelty is claimed.
 - Builds on:
   - [EQ-OED-EIG-LIN-001](measurement.design.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment) Closed-form EIG of a linear-Gaussian experiment (register Source)
-- Used by:
+- See also:
   - [EQ-MEAS-DES-095](measurement.design.md#eq-meas-des-095--control-variate-of-the-nested-gain-estimator-from-the-linearized-model) Control variate of the nested gain estimator from the linearized model (register Meaning)
 - Registry: [EQ-MEAS-DES-093](../equation-registry.md#eq-meas-des-093--gain-of-the-linearized-model-and-its-log-density-ratio-as-a-control)
 
@@ -213,6 +214,7 @@ With `u ~ N(0, I)`, `theta = T^-1(u)` (Nataf map) and whitened Jacobian
   - [REF-GLASSERMAN-2003](../references.md#ref-glasserman-2003): Paul Glasserman. *Monte Carlo Methods in Financial Engineering*. Applications of Mathematics 53. Springer, 2003.
 - Builds on:
   - [EQ-DES-NOED-001](measurement.design.md#eq-des-noed-001--nested-monte-carlo-eig-and-its-upward-bias) Nested Monte Carlo EIG and its upward bias (register Domain; code `measurement.design.bayesian.nested_control._terms` via `measurement.design.bayesian.nonlinear._log_kernel`)
+- See also:
   - [EQ-MEAS-DES-093](measurement.design.md#eq-meas-des-093--gain-of-the-linearized-model-and-its-log-density-ratio-as-a-control) Gain of the linearized model and its log density ratio as a control (register Meaning)
 - Registry: [EQ-MEAS-DES-095](../equation-registry.md#eq-meas-des-095--control-variate-of-the-nested-gain-estimator-from-the-linearized-model)
 
@@ -265,6 +267,7 @@ With `u ~ N(0, I)`, `theta = T^-1(u)` (Nataf map) and whitened Jacobian
 - Builds on:
   - [EQ-DES-NOED-001](measurement.design.md#eq-des-noed-001--nested-monte-carlo-eig-and-its-upward-bias) Nested Monte Carlo EIG and its upward bias (register Source; code `measurement.design.bayesian.nested_importance.nested_eig_importance` via `measurement.design.bayesian.nonlinear.NonlinearExperimentModel._draw`)
   - [EQ-MEAS-DES-101](measurement.design.md#eq-meas-des-101--importance-estimate-of-the-evidence-with-a-gaussian-proposal) Importance estimate of the evidence with a Gaussian proposal (register formula)
+- See also:
   - [EQ-MEAS-DES-103](measurement.design.md#eq-meas-des-103--bias-and-variance-of-the-importance-inner-loop-over-seeded-repetitions) Bias and variance of the importance inner loop over seeded repetitions (register Meaning)
 - Registry: [EQ-MEAS-DES-102](../equation-registry.md#eq-meas-des-102--nested-gain-estimator-with-an-importance-inner-loop)
 
@@ -278,7 +281,7 @@ With `u ~ N(0, I)`, `theta = T^-1(u)` (Nataf map) and whitened Jacobian
 - Source: derived here (the delta method of EQ-MEAS-DES-096). Experimental, no novelty is claimed.
 - Builds on:
   - [EQ-MEAS-DES-096](measurement.design.md#eq-meas-des-096--variance-ratio-of-reduced-estimators-over-seeded-repetitions-and-its-standard-error) Variance ratio of reduced estimators over seeded repetitions and its standard error (register Source; code `measurement.design.bayesian.nested_importance.importance_reduction_study` via `measurement.design.bayesian.nested_control._log_variance_se`)
-- Used by:
+- See also:
   - [EQ-MEAS-DES-102](measurement.design.md#eq-meas-des-102--nested-gain-estimator-with-an-importance-inner-loop) Nested gain estimator with an importance inner loop (register Meaning)
 - Registry: [EQ-MEAS-DES-103](../equation-registry.md#eq-meas-des-103--bias-and-variance-of-the-importance-inner-loop-over-seeded-repetitions)
 
@@ -338,10 +341,10 @@ with one pool `theta_1..theta_N ~ p(theta)`.
   - [REF-TIERNEY-KADANE-1986](../references.md#ref-tierney-kadane-1986): Luke Tierney and Joseph B. Kadane. "Accurate Approximations for Posterior Moments and Marginal Densities." *Journal of the American Statistical Association* 81(393), 82-86, 1986. DOI: [10.1080/01621459.1986.10478240](https://doi.org/10.1080/01621459.1986.10478240).
   - [REF-HUAN-MARZOUK-2013](../references.md#ref-huan-marzouk-2013): Xun Huan and Youssef M. Marzouk. "Simulation-Based Optimal Bayesian Experimental Design for Nonlinear Systems." *Journal of Computational Physics* 232(1), 288-317, 2013. DOI: [10.1016/j.jcp.2012.08.013](https://doi.org/10.1016/j.jcp.2012.08.013).
   - [REF-CHALONER-VERDINELLI-1995](../references.md#ref-chaloner-verdinelli-1995): Kathryn Chaloner and Isabella Verdinelli. "Bayesian Experimental Design: A Review." *Statistical Science* 10(3), 273-304, 1995. DOI: [10.1214/ss/1177009939](https://doi.org/10.1214/ss/1177009939).
-- Builds on:
-  - [EQ-OED-EIG-LIN-001](measurement.design.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment) Closed-form EIG of a linear-Gaussian experiment (register Meaning)
 - Used by:
   - [EQ-MEAS-DES-053](measurement.design.md#eq-meas-des-053--gauss-newton-laplace-gain-with-a-general-noise-covariance) Gauss-Newton Laplace gain with a general noise covariance (register Source)
+- See also:
+  - [EQ-OED-EIG-LIN-001](measurement.design.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment) Closed-form EIG of a linear-Gaussian experiment (register Meaning)
 - Registry: [EQ-DES-NOED-003](../equation-registry.md#eq-des-noed-003--gauss-newton-laplace-eig)
 
 ### EQ-DES-NOED-004 — Exhaustive and greedy design choice with common random numbers
@@ -507,7 +510,7 @@ For candidates `x_1..x_m`: `mean_i = mu(x_i)`,
 - Code: `measurement.design.gaussian_process_joint_posterior`,
   `measurement.design.thompson_sample`, `measurement.design.bayesian_optimization`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-SUR-GP-003](uq.surrogates.md#eq-sur-gp-003--gp-predictive-mean-and-variance) GP predictive mean and variance (code `measurement.design.bayesian.optimization.gaussian_process_joint_posterior` via `uq.surrogates.gaussian_process.GaussianProcessRegression.predict`)
 - Registry: [EQ-DES-BO-006](../equation-registry.md#eq-des-bo-006--joint-gp-posterior-draw-on-a-finite-set)
@@ -596,7 +599,7 @@ For `t` treatments the first sequence is `0, 1, t - 1, 2, t - 2, ...` and row `i
 - Code: `measurement.design.blocking.crossover.analyze_crossover`, `measurement.design.blocking.crossover.CrossoverFit`.
 - Source: derived here from the normal equations of ordinary least squares ([REF-MONTGOMERY-2017] for the general linear model, not re-read for crossover designs).
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
-- Used by:
+- See also:
   - [EQ-MEAS-DOE-052](measurement.design.md#eq-meas-doe-052--direct-first--and-second-order-carryover-effects-by-least-squares) Direct, first- and second-order carryover effects by least squares (register Meaning)
 - Registry: [EQ-MEAS-DOE-031](../equation-registry.md#eq-meas-doe-031--direct-and-carryover-effects-of-the-additive-crossover-model-by-least-squares)
 
@@ -624,7 +627,7 @@ Points are the cells `(i, j)` of an `n x n` grid, numbered `i n + j`. Lines: the
 - Code: `measurement.design.blocking.crossover.affine_plane_from_mols`.
 - Source: derived here; complements the prime-order planes of [EQ-MEAS-DOE-015] and satisfies its parameter conditions.
 - Builds on:
-  - [EQ-MEAS-DOE-015](measurement.design.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions) Balanced incomplete block design: conditions and constructions (register Source)
+  - [EQ-MEAS-DOE-015](measurement.design.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions) Balanced incomplete block design: conditions and constructions (register Source; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.__post_init__`)
   - [EQ-MEAS-DOE-032](measurement.design.md#eq-meas-doe-032--finite-fields-gfq-and-complete-sets-of-orthogonal-latin-squares) Finite fields GF(q) and complete sets of orthogonal Latin squares (register Domain; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.crossover.mols`)
 - Registry: [EQ-MEAS-DOE-033](../equation-registry.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares)
 
@@ -650,7 +653,7 @@ A BIBD has `v` treatments in `b` blocks of size `k < v`, no treatment twice in a
 - Source: [REF-MONTGOMERY-2017] for the definition (not re-read here); the constructions and the identities are derived here and every listed set is verified by counting differences and pairs in the test.
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
 - Used by:
-  - [EQ-MEAS-DOE-033](measurement.design.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares) Affine plane of order n from n - 1 orthogonal Latin squares (register Source)
+  - [EQ-MEAS-DOE-033](measurement.design.md#eq-meas-doe-033--affine-plane-of-order-n-from-n---1-orthogonal-latin-squares) Affine plane of order n from n - 1 orthogonal Latin squares (register Source; code `measurement.design.blocking.crossover.affine_plane_from_mols` via `measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.__post_init__`)
 - Registry: [EQ-MEAS-DOE-015](../equation-registry.md#eq-meas-doe-015--balanced-incomplete-block-design-conditions-and-constructions)
 
 ### EQ-MEAS-DOE-016 — Randomization of a balanced incomplete block design
@@ -675,7 +678,7 @@ Physical block `j` (declared order) runs standard block `pi(j)`; standard symbol
 - Code: `measurement.design.blocking.incomplete_blocks.analyze_bibd`, `measurement.design.blocking.incomplete_blocks.analyze_bibd_plan`, `measurement.design.blocking.incomplete_blocks.BibdAnova`, `measurement.design.blocking.incomplete_blocks.BalancedIncompleteBlockDesign.efficiency`.
 - Source: standard intrablock analysis [REF-MONTGOMERY-2017] (not re-read); derived here from the normal equations and checked against an exact fit.
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
-- Used by:
+- See also:
   - [EQ-MEAS-DOE-071](measurement.design.md#eq-meas-doe-071--two-efficiency-factors-of-a-group-divisible-design-equal-to-the-balanced-result-when-the-concurrences-are-equal) Two efficiency factors of a group divisible design; equal to the balanced result when the concurrences are equal (register Meaning)
 - Registry: [EQ-MEAS-DOE-017](../equation-registry.md#eq-meas-doe-017--intrablock-analysis-of-a-balanced-incomplete-block-design)
 
@@ -687,11 +690,11 @@ For an odd prime `n`: `L_1(i, j) = (i + j) mod n` and `L_2(i, j) = (2 i + j) mod
 - Meaning: `2 i + j` is a bijection of `(i, j)` onto the pair of symbols exactly when 2 is invertible mod `n`, so `n = 2` fails; the order-4 pair is `0123 / 2301 / 3210 / 1032` and `0123 / 3210 / 1032 / 2301`, from `2 * 2 = 3`, `2 * 3 = 1`, `3 * 3 = 2` in GF(4). Permutations keep orthogonality and the code checks it. As for [EQ-MEAS-DOE-012], only squares isotopic to the standard pair are reachable.
 - Code: `measurement.design.blocking.incomplete_blocks.orthogonal_latin_squares`, `measurement.design.blocking.incomplete_blocks.is_graeco_latin_square`, `measurement.design.blocking.incomplete_blocks.randomized_graeco_latin`, `measurement.design.blocking.incomplete_blocks.GraecoLatinPlan`.
 - Source: construction derived here and verified by enumeration for `n = 3, 4, 5, 7, 11, 13`; the nonexistence for `n = 2` follows from the invertibility argument above, and for `n = 6` it is a known result that is not re-derived or tested by search here (the order is refused).
-- Builds on:
-  - [EQ-MEAS-DOE-012](measurement.design.md#eq-meas-doe-012--cyclic-latin-square-and-its-randomization) Cyclic Latin square and its randomization (register Meaning)
 - Used by:
   - [EQ-MEAS-DOE-032](measurement.design.md#eq-meas-doe-032--finite-fields-gfq-and-complete-sets-of-orthogonal-latin-squares) Finite fields GF(q) and complete sets of orthogonal Latin squares (register Meaning, Source)
   - [EQ-MEAS-DOE-063](measurement.design.md#eq-meas-doe-063--graeco-latin-squares-of-composite-order-by-the-direct-product) Graeco-Latin squares of composite order by the direct product (code `measurement.design.blocking.mixture_crossover.graeco_latin_direct_product`)
+- See also:
+  - [EQ-MEAS-DOE-012](measurement.design.md#eq-meas-doe-012--cyclic-latin-square-and-its-randomization) Cyclic Latin square and its randomization (register Meaning)
 - Registry: [EQ-MEAS-DOE-018](../equation-registry.md#eq-meas-doe-018--orthogonal-latin-squares-and-graeco-latin-randomization)
 
 ### EQ-MEAS-DOE-019 — Analysis of variance of a Graeco-Latin square
@@ -715,11 +718,12 @@ Region `R = {x : L_i <= x_i <= U_i, sum_i x_i = 1}`. `R` is not empty exactly wh
 - Source: the extreme-vertices construction usually credited to McLean and Anderson was not read here; [REF-CORNELL-2002] (not read) treats constrained mixture regions; the construction is derived and enumerated here.
   - [REF-CORNELL-2002](../references.md#ref-cornell-2002): J. A. Cornell. *Experiments with Mixtures: Designs, Models, and the Analysis of Mixture Data*, 3rd edition. Wiley, 2002. Cited for the simplex-centroid design, the special and full cubic Scheffe models and pseudo-components. The roadmap ledger lists the entry as matching its Crossref record and as not read; no page of the book was consulted here. DOI: [10.1002/9781118204221](https://doi.org/10.1002/9781118204221).
 - Builds on:
-  - [EQ-MEAS-DOE-008](measurement.design.md#eq-meas-doe-008--simplex-lattice-and-simplex-centroid-designs) Simplex-lattice and simplex-centroid designs (register Meaning)
   - [EQ-MEAS-DOE-021](measurement.design.md#eq-meas-doe-021--centroids-of-a-constrained-mixture-region) Centroids of a constrained mixture region (code `measurement.design.blocking.incomplete_blocks.constrained_mixture_design` via `measurement.design.blocking.incomplete_blocks._affine_dimension`)
 - Used by:
   - [EQ-MEAS-DOE-060](measurement.design.md#eq-meas-doe-060--lower-pseudo-components-of-a-bounded-mixture-region) Lower pseudo-components of a bounded mixture region (register Domain)
   - [EQ-MEAS-DOE-062](measurement.design.md#eq-meas-doe-062--brute-force-enumeration-of-the-vertices-and-the-candidate-set-of-a-bounded-region) Brute-force enumeration of the vertices and the candidate set of a bounded region (register Domain, Meaning, Source)
+- See also:
+  - [EQ-MEAS-DOE-008](measurement.design.md#eq-meas-doe-008--simplex-lattice-and-simplex-centroid-designs) Simplex-lattice and simplex-centroid designs (register Meaning)
 - Registry: [EQ-MEAS-DOE-020](../equation-registry.md#eq-meas-doe-020--feasibility-and-extreme-vertices-of-a-bounded-mixture)
 
 ### EQ-MEAS-DOE-021 — Centroids of a constrained mixture region
@@ -785,10 +789,10 @@ For `a` levels of A, `r` whole plots per level and `b` levels of B, each whole p
 - Code: `measurement.design.blocking.kenward_roger.analyze_crossover_carryover`, `measurement.design.blocking.kenward_roger.CrossoverCarryoverFit`.
 - Source: derived here from the normal equations of ordinary least squares ([REF-MONTGOMERY-2017] for the general linear model, not re-read for crossover designs).
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
-- Builds on:
-  - [EQ-MEAS-DOE-031](measurement.design.md#eq-meas-doe-031--direct-and-carryover-effects-of-the-additive-crossover-model-by-least-squares) Direct and carryover effects of the additive crossover model by least squares (register Meaning)
 - Used by:
   - [EQ-MEAS-DOE-053](measurement.design.md#eq-meas-doe-053--extra-period-and-complete-crossover-designs-and-pair-counts-at-lag-1-and-2) Extra-period and complete crossover designs and pair counts at lag 1 and 2 (register Source)
+- See also:
+  - [EQ-MEAS-DOE-031](measurement.design.md#eq-meas-doe-031--direct-and-carryover-effects-of-the-additive-crossover-model-by-least-squares) Direct and carryover effects of the additive crossover model by least squares (register Meaning)
   - [EQ-MEAS-DOE-064](measurement.design.md#eq-meas-doe-064--crossover-with-random-subject-effects-equals-fixed-subject-least-squares-when-the-subject-means-of-the-effect-columns-agree) Crossover with random subject effects equals fixed-subject least squares when the subject means of the effect columns agree (register Meaning)
 - Registry: [EQ-MEAS-DOE-052](../equation-registry.md#eq-meas-doe-052--direct-first--and-second-order-carryover-effects-by-least-squares)
 
@@ -875,6 +879,7 @@ For orthogonal pairs `(A_1, A_2)` of order `m` and `(B_1, B_2)` of order `k`, in
 - Builds on:
   - [EQ-LMM-004](stats.inference.md#eq-lmm-004--profiled-reml-deviance) Profiled REML deviance (register Source)
   - [EQ-LMM-006](stats.inference.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom) Satterthwaite denominator degrees of freedom (register Source)
+- See also:
   - [EQ-MEAS-DOE-052](measurement.design.md#eq-meas-doe-052--direct-first--and-second-order-carryover-effects-by-least-squares) Direct, first- and second-order carryover effects by least squares (register Meaning)
 - Registry: [EQ-MEAS-DOE-064](../equation-registry.md#eq-meas-doe-064--crossover-with-random-subject-effects-equals-fixed-subject-least-squares-when-the-subject-means-of-the-effect-columns-agree)
 
@@ -931,7 +936,7 @@ For incidence `N` (treatments by blocks), replications `R = diag(r_i)` and block
   - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Source)
 - Used by:
   - [EQ-MEAS-DOE-071](measurement.design.md#eq-meas-doe-071--two-efficiency-factors-of-a-group-divisible-design-equal-to-the-balanced-result-when-the-concurrences-are-equal) Two efficiency factors of a group divisible design; equal to the balanced result when the concurrences are equal (register Domain)
-  - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Domain)
+  - [EQ-MEAS-DOE-072](measurement.design.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs) Transversal and cyclic constructions of group divisible designs (register Domain; code `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; code `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; uncertain)
   - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register formula)
 - Registry: [EQ-MEAS-DOE-070](../equation-registry.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design)
 
@@ -944,10 +949,11 @@ On the contrasts within groups (multiplicity `m (n - 1)`) the information matrix
 - Code: `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleEfficiency`, `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign`.
 - Source: derived here from the eigen-structure of `N N'` (`A_1` has eigenvalue `n - 1` on group-constant vectors and `-1` on vectors summing to zero within groups; `A_2` has `-n` and `0`); checked on explicit eigenvectors and by an exact trace.
 - Builds on:
-  - [EQ-MEAS-DOE-017](measurement.design.md#eq-meas-doe-017--intrablock-analysis-of-a-balanced-incomplete-block-design) Intrablock analysis of a balanced incomplete block design (register Meaning)
   - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Domain)
 - Used by:
   - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register formula)
+- See also:
+  - [EQ-MEAS-DOE-017](measurement.design.md#eq-meas-doe-017--intrablock-analysis-of-a-balanced-incomplete-block-design) Intrablock analysis of a balanced incomplete block design (register Meaning)
 - Registry: [EQ-MEAS-DOE-071](../equation-registry.md#eq-meas-doe-071--two-efficiency-factors-of-a-group-divisible-design-equal-to-the-balanced-result-when-the-concurrences-are-equal)
 
 ### EQ-MEAS-DOE-072 — Transversal and cyclic constructions of group divisible designs
@@ -959,7 +965,7 @@ Transversal: for a prime `n` and `2 <= m <= n`, treatments `(g, x)` numbered `g 
 - Code: `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible`, `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible`.
 - Source: derived here and verified by counting with `collections.Counter`; both constructions are classical and were not read for this record.
 - Builds on:
-  - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Domain)
+  - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Domain; code `measurement.design.blocking.partially_balanced_blocks.cyclic_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; code `measurement.design.blocking.partially_balanced_blocks.transversal_group_divisible` via `measurement.design.blocking.partially_balanced_blocks.GroupDivisibleDesign.__post_init__`; uncertain)
 - Used by:
   - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register Source)
 - Registry: [EQ-MEAS-DOE-072](../equation-registry.md#eq-meas-doe-072--transversal-and-cyclic-constructions-of-group-divisible-designs)
@@ -975,9 +981,9 @@ Transversal: for a prime `n` and `2 <= m <= n`, treatments `(g, x)` numbered `g 
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
 - Builds on:
   - [EQ-MEAS-DOE-070](measurement.design.md#eq-meas-doe-070--concurrence-and-information-matrices-of-an-incomplete-block-design-counting-check-of-a-group-divisible-design) Concurrence and information matrices of an incomplete block design; counting check of a group divisible design (register formula)
-  - [EQ-MEAS-DOE-074](measurement.design.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form) Combined intra- and inter-block estimate in a within/between form (register Domain)
+  - [EQ-MEAS-DOE-074](measurement.design.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form) Combined intra- and inter-block estimate in a within/between form (register Domain; uncertain)
 - Used by:
-  - [EQ-MEAS-DOE-074](measurement.design.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form) Combined intra- and inter-block estimate in a within/between form (register Domain)
+  - [EQ-MEAS-DOE-074](measurement.design.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form) Combined intra- and inter-block estimate in a within/between form (register Domain; uncertain)
   - [EQ-MEAS-DOE-144](measurement.design.md#eq-meas-doe-144--variance-of-an-elementary-contrast-of-each-class) Variance of an elementary contrast of each class (register Source)
 - Registry: [EQ-MEAS-DOE-073](../equation-registry.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size)
 
@@ -992,9 +998,9 @@ Transversal: for a prime `n` and `2 <= m <= n`, treatments `(g, x)` numbered `g 
   - [REF-BATES-ETAL-2015](../references.md#ref-bates-etal-2015): Douglas Bates, Martin Mächler, Ben Bolker, and Steve Walker. "Fitting Linear Mixed-Effects Models Using lme4." *Journal of Statistical Software* 67(1), 1-48, 2015. The relative covariance factor, penalized least squares by sparse Cholesky, the profiled ML and REML deviances, conditional modes and variances, and the penalized IRLS Laplace approximation for GLMMs. DOI: [10.18637/jss.v067.i01](https://doi.org/10.18637/jss.v067.i01).
 - Builds on:
   - [EQ-LMM-004](stats.inference.md#eq-lmm-004--profiled-reml-deviance) Profiled REML deviance (register Source)
-  - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register Domain)
+  - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register Domain; uncertain)
 - Used by:
-  - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register Domain)
+  - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register Domain; uncertain)
   - [EQ-MEAS-DOE-075](measurement.design.md#eq-meas-doe-075--reml-estimate-of-the-block-variance-ratio-of-an-incomplete-block-design) REML estimate of the block variance ratio of an incomplete block design (register formula; code `measurement.design.blocking.partially_balanced_blocks.analyze_ibd_combined` via `measurement.design.blocking.partially_balanced_blocks._BlockModel.solve`)
   - [EQ-MEAS-DOE-076](measurement.design.md#eq-meas-doe-076--seeded-comparison-of-the-variance-of-the-intra-block-and-the-combined-estimate) Seeded comparison of the variance of the intra-block and the combined estimate (register Meaning, formula; code `measurement.design.blocking.partially_balanced_blocks.ibd_recovery_study` via `measurement.design.blocking.partially_balanced_blocks._BlockModel.precision`)
 - Registry: [EQ-MEAS-DOE-074](../equation-registry.md#eq-meas-doe-074--combined-intra--and-inter-block-estimate-in-a-withinbetween-form)
@@ -1052,7 +1058,7 @@ For a contrast `c` (`sum c_i = 0`), the intra-block estimate has variance `sigma
 - Code: `measurement.design.blocking.protocols.cyclic_latin_square`, `measurement.design.blocking.protocols.is_latin_square`, `measurement.design.blocking.protocols.randomized_latin_square`, `measurement.design.blocking.protocols.LatinSquarePlan`.
 - Source: construction derived here; Latin squares as a restricted randomization are described in [REF-MONTGOMERY-2017] (not re-read).
   - [REF-MONTGOMERY-2017](../references.md#ref-montgomery-2017): Douglas C. Montgomery. *Design and Analysis of Experiments*, 9th edition. Wiley, Hoboken, 2017. ISBN 978-1-119-11347-8. Two-factor factorial designs, their ANOVA, and the battery-life example of Chapter 5.
-- Used by:
+- See also:
   - [EQ-MEAS-DOE-018](measurement.design.md#eq-meas-doe-018--orthogonal-latin-squares-and-graeco-latin-randomization) Orthogonal Latin squares and Graeco-Latin randomization (register Meaning)
 - Registry: [EQ-MEAS-DOE-012](../equation-registry.md#eq-meas-doe-012--cyclic-latin-square-and-its-randomization)
 
@@ -1092,8 +1098,6 @@ For `v` treatments let `A_1, A_2, A_3` be the 0-1 matrices of three symmetric re
 - Meaning: since `Q^2 = (n - 2) Q + (n - 1) I` and `P^2 = (m - 2) P + (m - 1) I`, the Kronecker products give `A_1^2 = (n - 2) A_1 + (n - 1) A_0`, `A_2^2 = (m - 2) A_2 + (m - 1) A_0`, `A_1 A_2 = A_3`, `A_1 A_3 = (n - 2) A_3 + (n - 1) A_2`, `A_2 A_3 = (m - 2) A_3 + (m - 1) A_1` and `A_3^2 = (m - 2)(n - 2) A_3 + (m - 2)(n - 1) A_2 + (m - 1)(n - 2) A_1 + (m - 1)(n - 1) A_0` (derived here). Checked in `tests/test_design_three_class_blocks.py`: the numbers `p^k_ij` of the rectangular schemes 2x2, 2x3, 3x4 and 4x5 and of the cubic schemes with `s = 2` and `s = 3` from matrix products equal a count over all triples of treatments, the closed forms above equal the counted numbers on six grids (2x2, 2x5, 3x3, 3x4, 4x5, 5x3), the cubic scheme with `s = 4` (64 treatments) satisfies the axioms with the same agreement, and a decomposition of the complete graph on 7 vertices into three 2-regular graphs whose matrices do not commute is refused.
 - Code: `measurement.design.blocking.three_class_blocks.AssociationScheme`, `measurement.design.blocking.three_class_blocks.rectangular_scheme`, `measurement.design.blocking.three_class_blocks.cubic_scheme`, `measurement.design.blocking.three_class_blocks.scheme_axioms`, `measurement.design.blocking.three_class_blocks.SchemeCheck`.
 - Source: derived here; the notion of an association scheme and its Bose-Mesner algebra are classical and were not read.
-- Builds on:
-  - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (code `measurement.design.blocking.three_class_blocks.cubic_scheme` via `measurement.design.blocking.three_class_blocks.cubic_scheme.<locals>.krawtchouk`)
 - Used by:
   - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (register Domain)
 - Registry: [EQ-MEAS-DOE-140](../equation-registry.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers)
@@ -1109,8 +1113,8 @@ The matrices `A_0, ..., A_3` of a three-class scheme commute and have four commo
 - Builds on:
   - [EQ-MEAS-DOE-140](measurement.design.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers) Association schemes with three classes and their intersection numbers (register Domain)
 - Used by:
-  - [EQ-MEAS-DOE-140](measurement.design.md#eq-meas-doe-140--association-schemes-with-three-classes-and-their-intersection-numbers) Association schemes with three classes and their intersection numbers (code `measurement.design.blocking.three_class_blocks.cubic_scheme` via `measurement.design.blocking.three_class_blocks.cubic_scheme.<locals>.krawtchouk`)
   - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register formula)
+- See also:
   - [EQ-MEAS-DOE-144](measurement.design.md#eq-meas-doe-144--variance-of-an-elementary-contrast-of-each-class) Variance of an elementary contrast of each class (register Meaning)
 - Registry: [EQ-MEAS-DOE-141](../equation-registry.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes)
 
@@ -1123,9 +1127,9 @@ A block design on `v` treatments with `b` blocks of one size `k >= 2` (no treatm
 - Code: `measurement.design.blocking.three_class_blocks.check_three_class`, `measurement.design.blocking.three_class_blocks.ThreeClassCheck`, `measurement.design.blocking.three_class_blocks.ThreeClassParameters`, `measurement.design.blocking.three_class_blocks.ThreeClassDesign`.
 - Source: derived here; the definition of a partially balanced incomplete block design is classical and was not read.
 - Builds on:
-  - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register Domain)
+  - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register Domain; uncertain)
 - Used by:
-  - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register Domain)
+  - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register Domain; uncertain)
   - [EQ-MEAS-DOE-145](measurement.design.md#eq-meas-doe-145--product-designs-on-the-rectangular-and-cubic-schemes) Product designs on the rectangular and cubic schemes (register Domain)
 - Registry: [EQ-MEAS-DOE-142](../equation-registry.md#eq-meas-doe-142--partial-balance-on-a-scheme-concurrences-and-the-offending-pair)
 
@@ -1141,9 +1145,10 @@ With equal block size, `C = r I - N N' / k` and `N N' = r I + sum_i lambda_i A_i
 - Builds on:
   - [EQ-MEAS-DOE-071](measurement.design.md#eq-meas-doe-071--two-efficiency-factors-of-a-group-divisible-design-equal-to-the-balanced-result-when-the-concurrences-are-equal) Two efficiency factors of a group divisible design; equal to the balanced result when the concurrences are equal (register formula)
   - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (register formula)
-  - [EQ-MEAS-DOE-142](measurement.design.md#eq-meas-doe-142--partial-balance-on-a-scheme-concurrences-and-the-offending-pair) Partial balance on a scheme, concurrences and the offending pair (register Domain)
+  - [EQ-MEAS-DOE-142](measurement.design.md#eq-meas-doe-142--partial-balance-on-a-scheme-concurrences-and-the-offending-pair) Partial balance on a scheme, concurrences and the offending pair (register Domain; uncertain)
 - Used by:
-  - [EQ-MEAS-DOE-142](measurement.design.md#eq-meas-doe-142--partial-balance-on-a-scheme-concurrences-and-the-offending-pair) Partial balance on a scheme, concurrences and the offending pair (register Domain)
+  - [EQ-MEAS-DOE-142](measurement.design.md#eq-meas-doe-142--partial-balance-on-a-scheme-concurrences-and-the-offending-pair) Partial balance on a scheme, concurrences and the offending pair (register Domain; uncertain)
+- See also:
   - [EQ-MEAS-DOE-144](measurement.design.md#eq-meas-doe-144--variance-of-an-elementary-contrast-of-each-class) Variance of an elementary contrast of each class (register Meaning)
 - Registry: [EQ-MEAS-DOE-143](../equation-registry.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme)
 
@@ -1157,6 +1162,7 @@ For `x != y` of class `c`, `Var(tau_x - tau_y) / sigma^2 = (e_x - e_y)' C^+ (e_x
 - Source: derived here; the intrablock analysis is [EQ-MEAS-DOE-073] and was not reimplemented.
 - Builds on:
   - [EQ-MEAS-DOE-073](measurement.design.md#eq-meas-doe-073--intra-block-estimate-of-an-incomplete-block-design-with-blocks-of-unequal-size) Intra-block estimate of an incomplete block design with blocks of unequal size (register Source)
+- See also:
   - [EQ-MEAS-DOE-141](measurement.design.md#eq-meas-doe-141--eigenvalues-and-idempotents-of-the-rectangular-and-cubic-schemes) Eigenvalues and idempotents of the rectangular and cubic schemes (register Meaning)
   - [EQ-MEAS-DOE-143](measurement.design.md#eq-meas-doe-143--eigenvalues-and-efficiency-factors-of-the-information-matrix-on-a-three-class-scheme) Eigenvalues and efficiency factors of the information matrix on a three-class scheme (register Meaning)
 - Registry: [EQ-MEAS-DOE-144](../equation-registry.md#eq-meas-doe-144--variance-of-an-elementary-contrast-of-each-class)
@@ -1184,11 +1190,12 @@ Factor `j` has `s_j` levels and `s_j - 1` contrasts `c_{j,a}(l)`, `a = 1 .. s_j 
 - Code: `measurement.design.factorial.mixed_aberration.mixed_word_length_pattern`, `measurement.design.factorial.mixed_aberration.MixedWordLength`, `measurement.design.factorial.mixed_aberration.orthonormal_contrasts`.
 - Source: classical definition of the generalized word-length pattern from orthonormal contrasts, not read for this record; the invariance and the reductions are checked in the test and proved in [EQ-MEAS-DOE-101] (derived here).
 - Builds on:
+  - [EQ-MEAS-DOE-101](measurement.design.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions) Coincidence form, total identity and regular prime-level fractions (register Source; uncertain)
+- Used by:
+  - [EQ-MEAS-DOE-101](measurement.design.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions) Coincidence form, total identity and regular prime-level fractions (register Domain, Meaning; uncertain)
+- See also:
   - [EQ-MEAS-DOE-083](measurement.design.md#eq-meas-doe-083--j-characteristics-of-a-two-level-design) J-characteristics of a two-level design (register Meaning)
   - [EQ-MEAS-DOE-084](measurement.design.md#eq-meas-doe-084--generalized-word-length-pattern-generalized-resolution-and-aberration) Generalized word-length pattern, generalized resolution and aberration (register Meaning)
-  - [EQ-MEAS-DOE-101](measurement.design.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions) Coincidence form, total identity and regular prime-level fractions (register Source)
-- Used by:
-  - [EQ-MEAS-DOE-101](measurement.design.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions) Coincidence form, total identity and regular prime-level fractions (register Domain, Meaning)
 - Registry: [EQ-MEAS-DOE-100](../equation-registry.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts)
 
 ### EQ-MEAS-DOE-101 — Coincidence form, total identity and regular prime-level fractions
@@ -1200,10 +1207,11 @@ For a pair of runs `(i, i')` put `w_j = s_j [x_ij = x_i'j] - 1`. Then `A_s = n^-
 - Code: `measurement.design.factorial.mixed_aberration.mixed_exact_pattern`.
 - Source: derived here; the scan of `GF(p)^k`, the naive contrast enumeration with other contrasts and the complete-set identity are the independent routes; the character argument for regular fractions is classical and was not read.
 - Builds on:
-  - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register Meaning)
-  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Domain, Meaning)
+  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Domain, Meaning; uncertain)
 - Used by:
-  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Source)
+  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Source; uncertain)
+- See also:
+  - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register Meaning)
 - Registry: [EQ-MEAS-DOE-101](../equation-registry.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions)
 
 ### EQ-MEAS-DOE-102 — Hadamard matrices by doubling and by the Paley constructions
@@ -1257,8 +1265,9 @@ Simplex lattice `{q, m}`: all `x` with `x_i in {0, 1/m, ..., 1}` and `sum_i x_i 
   - [REF-SCHEFFE-1958](../references.md#ref-scheffe-1958): H. Scheffe. "Experiments with mixtures." *Journal of the Royal Statistical Society, Series B* 20(2), 344-360, 1958. Cited for the simplex-lattice designs and the canonical polynomial without an intercept. The roadmap ledger lists the entry as matching its Crossref record and as compared with the abstract only; the paper was not read here, and the designs and the closed forms of the saturated fits are re-derived and checked by enumeration. DOI: [10.1111/j.2517-6161.1958.tb00299.x](https://doi.org/10.1111/j.2517-6161.1958.tb00299.x).
   - [REF-CORNELL-2002](../references.md#ref-cornell-2002): J. A. Cornell. *Experiments with Mixtures: Designs, Models, and the Analysis of Mixture Data*, 3rd edition. Wiley, 2002. Cited for the simplex-centroid design, the special and full cubic Scheffe models and pseudo-components. The roadmap ledger lists the entry as matching its Crossref record and as not read; no page of the book was consulted here. DOI: [10.1002/9781118204221](https://doi.org/10.1002/9781118204221).
 - Used by:
-  - [EQ-MEAS-DOE-020](measurement.design.md#eq-meas-doe-020--feasibility-and-extreme-vertices-of-a-bounded-mixture) Feasibility and extreme vertices of a bounded mixture (register Meaning)
   - [EQ-MEAS-DOE-060](measurement.design.md#eq-meas-doe-060--lower-pseudo-components-of-a-bounded-mixture-region) Lower pseudo-components of a bounded mixture region (register Source)
+- See also:
+  - [EQ-MEAS-DOE-020](measurement.design.md#eq-meas-doe-020--feasibility-and-extreme-vertices-of-a-bounded-mixture) Feasibility and extreme vertices of a bounded mixture (register Meaning)
 - Registry: [EQ-MEAS-DOE-008](../equation-registry.md#eq-meas-doe-008--simplex-lattice-and-simplex-centroid-designs)
 
 ### EQ-MEAS-DOE-009 — Scheffe polynomials
@@ -1373,6 +1382,7 @@ For a design `d` of `n` runs and `k` columns with entries `+-1` and a set `S` of
 - Source: classical definition, not read for this record; checked by direct enumeration of column products in the test.
 - Used by:
   - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register Domain)
+- See also:
   - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Meaning)
 - Registry: [EQ-MEAS-DOE-083](../equation-registry.md#eq-meas-doe-083--j-characteristics-of-a-two-level-design)
 
@@ -1388,9 +1398,10 @@ For a design `d` of `n` runs and `k` columns with entries `+-1` and a set `S` of
 - Builds on:
   - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register Source)
 - Used by:
-  - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register formula; code `measurement.design.factorial.word_length_pattern.projection_aberration_ranking` via `measurement.design.factorial.word_length_pattern._pattern_of`)
-  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Meaning)
+  - [EQ-MEAS-DOE-085](measurement.design.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections) Regular fractions, the total of the pattern and the ranking of projections (register formula; code `measurement.design.factorial.word_length_pattern.projection_aberration_ranking` via `measurement.design.factorial.word_length_pattern._pattern_of`; uncertain)
   - [EQ-MEAS-DOE-103](measurement.design.md#eq-meas-doe-103--exhaustive-search-of-column-subsets-of-a-hadamard-matrix-for-minimum-aberration) Exhaustive search of column subsets of a Hadamard matrix for minimum aberration (register Meaning, formula)
+- See also:
+  - [EQ-MEAS-DOE-100](measurement.design.md#eq-meas-doe-100--generalized-word-length-pattern-of-a-mixed-level-design-from-orthonormal-contrasts) Generalized word-length pattern of a mixed-level design from orthonormal contrasts (register Meaning)
 - Registry: [EQ-MEAS-DOE-084](../equation-registry.md#eq-meas-doe-084--generalized-word-length-pattern-generalized-resolution-and-aberration)
 
 ### EQ-MEAS-DOE-085 — Regular fractions, the total of the pattern and the ranking of projections
@@ -1403,9 +1414,10 @@ For a regular fraction, `A_s` is the number of words of length `s` of the defini
 - Source: derived here (the identity) and classical (the regular reduction); the existing regular-fraction code and an itertools enumeration are the independent routes.
 - Builds on:
   - [EQ-MEAS-DOE-083](measurement.design.md#eq-meas-doe-083--j-characteristics-of-a-two-level-design) J-characteristics of a two-level design (register Domain)
-  - [EQ-MEAS-DOE-084](measurement.design.md#eq-meas-doe-084--generalized-word-length-pattern-generalized-resolution-and-aberration) Generalized word-length pattern, generalized resolution and aberration (register formula; code `measurement.design.factorial.word_length_pattern.projection_aberration_ranking` via `measurement.design.factorial.word_length_pattern._pattern_of`)
+  - [EQ-MEAS-DOE-084](measurement.design.md#eq-meas-doe-084--generalized-word-length-pattern-generalized-resolution-and-aberration) Generalized word-length pattern, generalized resolution and aberration (register formula; code `measurement.design.factorial.word_length_pattern.projection_aberration_ranking` via `measurement.design.factorial.word_length_pattern._pattern_of`; uncertain)
 - Used by:
   - [EQ-MEAS-DOE-084](measurement.design.md#eq-meas-doe-084--generalized-word-length-pattern-generalized-resolution-and-aberration) Generalized word-length pattern, generalized resolution and aberration (register Source)
+- See also:
   - [EQ-MEAS-DOE-101](measurement.design.md#eq-meas-doe-101--coincidence-form-total-identity-and-regular-prime-level-fractions) Coincidence form, total identity and regular prime-level fractions (register Meaning)
 - Registry: [EQ-MEAS-DOE-085](../equation-registry.md#eq-meas-doe-085--regular-fractions-the-total-of-the-pattern-and-the-ranking-of-projections)
 
@@ -1447,9 +1459,10 @@ For a regular fraction, `A_s` is the number of words of length `s` of the defini
 - Source: the information is [EQ-MEAS-DES-002]; the score is derived here from the Gaussian log-density (derivative of `-1/2 ln det R - 1/2 r' R^-1 r`) and checked by central differences of a dense Gauss-Jordan log-density, the Hessian of the closed-form expected log-likelihood by Richardson-extrapolated differences, and seeded simulation within Monte Carlo standard errors. No external source was read for it.
 - Builds on:
   - [EQ-MEAS-DES-002](measurement.design.md#eq-meas-des-002--fisher-information-with-parameter-dependent-covariance) Fisher information with parameter-dependent covariance (register Source)
-  - [EQ-MEAS-SRC-012](uq.md#eq-meas-src-012--gaussian-likelihood-of-a-measured-vector-from-a-source-graph) Gaussian likelihood of a measured vector from a source graph (register Meaning)
 - Used by:
   - [EQ-MEAS-SRC-021](measurement.design.md#eq-meas-src-021--d-and-a-criteria-of-candidate-designs-with-a-parameter-dependent-covariance) D and A criteria of candidate designs with a parameter-dependent covariance (register Domain)
+- See also:
+  - [EQ-MEAS-SRC-012](uq.md#eq-meas-src-012--gaussian-likelihood-of-a-measured-vector-from-a-source-graph) Gaussian likelihood of a measured vector from a source graph (register Meaning)
 - Registry: [EQ-MEAS-SRC-020](../equation-registry.md#eq-meas-src-020--fisher-information-and-score-of-a-gaussian-model-with-a-parameter-dependent-covariance)
 
 ### EQ-MEAS-SRC-021 — D and A criteria of candidate designs with a parameter-dependent covariance
@@ -1513,7 +1526,7 @@ and the variance term is `T / 2`.
 - Code: `measurement.design.information.frequency.ArmaNoise`, `measurement.design.information.frequency.InputSpectrum`, `measurement.design.information.frequency.arma_input`, `measurement.design.information.frequency.multisine_input`.
 - Source: the moving-average representation of a causal ARMA process and the spectrum of a filtered white noise are classical and were not read for this entry ([REF-BROCKWELL-DAVIS-2016] named as a general reference only); the multisine second moment is derived here (independent uniform phases remove the cross terms). Experimental, no novelty is claimed.
   - [REF-BROCKWELL-DAVIS-2016](../references.md#ref-brockwell-davis-2016): Peter J. Brockwell and Richard A. Davis. *Introduction to Time Series and Forecasting*. 3rd edition. Springer Texts in Statistics. Springer, 2016.
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-071](measurement.design.md#eq-meas-des-071--exact-finite-horizon-information-of-an-arx-or-output-error-transfer-function) Exact finite-horizon information of an ARX or output-error transfer function (register Meaning)
   - [EQ-MEAS-DES-072](measurement.design.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample) Frequency-domain (Whittle-type) information per sample (register Meaning)
 - Registry: [EQ-MEAS-DES-070](../equation-registry.md#eq-meas-des-070--autocovariance-and-spectrum-of-stationary-noise-and-of-the-input)
@@ -1527,11 +1540,12 @@ and the variance term is `T / 2`.
 - Code: `measurement.design.information.frequency.TransferFunctionModel`, `measurement.design.information.frequency.TransferFunctionModel.information`.
 - Source: derived here and checked by the dense joint route and the closed form above; no source was read for it. Experimental, no novelty is claimed.
 - Used by:
-  - [EQ-MEAS-DES-070](measurement.design.md#eq-meas-des-070--autocovariance-and-spectrum-of-stationary-noise-and-of-the-input) Autocovariance and spectrum of stationary noise and of the input (register Meaning)
   - [EQ-MEAS-DES-072](measurement.design.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample) Frequency-domain (Whittle-type) information per sample (register Source, formula)
   - [EQ-MEAS-DES-073](measurement.design.md#eq-meas-des-073--gap-between-the-scaled-exact-information-and-the-frequency-domain-limit) Gap between the scaled exact information and the frequency-domain limit (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.information`)
   - [EQ-MEAS-DES-074](measurement.design.md#eq-meas-des-074--score-and-conditional-log-likelihood-of-one-record) Score and conditional log-likelihood of one record (register Domain)
   - [EQ-MEAS-DES-075](measurement.design.md#eq-meas-des-075--d-and-a-criteria-of-the-information-over-input-spectra) D and A criteria of the information over input spectra (register Domain; code `measurement.design.information.frequency.rank_input_spectra` via `measurement.design.information.frequency.TransferFunctionModel.information`)
+- See also:
+  - [EQ-MEAS-DES-070](measurement.design.md#eq-meas-des-070--autocovariance-and-spectrum-of-stationary-noise-and-of-the-input) Autocovariance and spectrum of stationary noise and of the input (register Meaning)
 - Registry: [EQ-MEAS-DES-071](../equation-registry.md#eq-meas-des-071--exact-finite-horizon-information-of-an-arx-or-output-error-transfer-function)
 
 ### EQ-MEAS-DES-072 — Frequency-domain (Whittle-type) information per sample
@@ -1546,9 +1560,10 @@ and the variance term is `T / 2`.
   - [EQ-MEAS-DES-071](measurement.design.md#eq-meas-des-071--exact-finite-horizon-information-of-an-arx-or-output-error-transfer-function) Exact finite-horizon information of an ARX or output-error transfer function (register Source, formula)
   - [EQ-MEAS-DES-073](measurement.design.md#eq-meas-des-073--gap-between-the-scaled-exact-information-and-the-frequency-domain-limit) Gap between the scaled exact information and the frequency-domain limit (register Source)
 - Used by:
-  - [EQ-MEAS-DES-070](measurement.design.md#eq-meas-des-070--autocovariance-and-spectrum-of-stationary-noise-and-of-the-input) Autocovariance and spectrum of stationary noise and of the input (register Meaning)
-  - [EQ-MEAS-DES-073](measurement.design.md#eq-meas-des-073--gap-between-the-scaled-exact-information-and-the-frequency-domain-limit) Gap between the scaled exact information and the frequency-domain limit (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.asymptotic_information`)
+  - [EQ-MEAS-DES-073](measurement.design.md#eq-meas-des-073--gap-between-the-scaled-exact-information-and-the-frequency-domain-limit) Gap between the scaled exact information and the frequency-domain limit (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.asymptotic_information`; uncertain)
   - [EQ-MEAS-DES-075](measurement.design.md#eq-meas-des-075--d-and-a-criteria-of-the-information-over-input-spectra) D and A criteria of the information over input spectra (register Domain; code `measurement.design.information.frequency.rank_input_spectra` via `measurement.design.information.frequency.TransferFunctionModel.asymptotic_information`)
+- See also:
+  - [EQ-MEAS-DES-070](measurement.design.md#eq-meas-des-070--autocovariance-and-spectrum-of-stationary-noise-and-of-the-input) Autocovariance and spectrum of stationary noise and of the input (register Meaning)
 - Registry: [EQ-MEAS-DES-072](../equation-registry.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample)
 
 ### EQ-MEAS-DES-073 — Gap between the scaled exact information and the frequency-domain limit
@@ -1561,7 +1576,7 @@ and the variance term is `T / 2`.
 - Source: derived here; a measurement. Experimental, no novelty is claimed.
 - Builds on:
   - [EQ-MEAS-DES-071](measurement.design.md#eq-meas-des-071--exact-finite-horizon-information-of-an-arx-or-output-error-transfer-function) Exact finite-horizon information of an ARX or output-error transfer function (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.information`)
-  - [EQ-MEAS-DES-072](measurement.design.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample) Frequency-domain (Whittle-type) information per sample (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.asymptotic_information`)
+  - [EQ-MEAS-DES-072](measurement.design.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample) Frequency-domain (Whittle-type) information per sample (register Domain; code `measurement.design.information.frequency.convergence_gaps` via `measurement.design.information.frequency.TransferFunctionModel.asymptotic_information`; uncertain)
 - Used by:
   - [EQ-MEAS-DES-072](measurement.design.md#eq-meas-des-072--frequency-domain-whittle-type-information-per-sample) Frequency-domain (Whittle-type) information per sample (register Source)
 - Registry: [EQ-MEAS-DES-073](../equation-registry.md#eq-meas-des-073--gap-between-the-scaled-exact-information-and-the-frequency-domain-limit)
@@ -1655,7 +1670,7 @@ and the variance term is `T / 2`.
 - Code: `measurement.design.information.quantized.bin_probabilities`, `measurement.design.information.quantized.quantized_point_information`, `measurement.design.information.quantized.quantized_information`, `measurement.design.information.quantized.Quantizer`, `measurement.design.information.quantized.BinLaw`, `measurement.design.information.quantized.QuantizedInformation`.
 - Source: derived here; the Gaussian density, the multinomial information identity and the derivatives of the normal distribution function are classical and were not read. Experimental, no novelty is claimed.
 - Builds on:
-  - [EQ-MEAS-DES-131](measurement.design.md#eq-meas-des-131--information-with-a-non-subtractive-uniform-dither-in-closed-form) Information with a non-subtractive uniform dither in closed form (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`)
+  - [EQ-MEAS-DES-131](measurement.design.md#eq-meas-des-131--information-with-a-non-subtractive-uniform-dither-in-closed-form) Information with a non-subtractive uniform dither in closed form (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`; uncertain)
   - [EQ-MEAS-DES-132](measurement.design.md#eq-meas-des-132--information-with-a-subtractive-uniform-dither-by-quadrature) Information with a subtractive uniform dither by quadrature (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._point_info_subtractive`)
   - [EQ-MEAS-DES-142](stats.distributions.md#eq-meas-des-142--log-mass-score-and-bin-law-of-the-non-subtractive-dithered-quantizer-by-tilted-box-integrals) Log mass, score and bin law of the non-subtractive dithered quantizer by tilted box integrals (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`)
 - Used by:
@@ -1673,7 +1688,7 @@ and the variance term is `T / 2`.
 - Builds on:
   - [EQ-MEAS-DES-130](measurement.design.md#eq-meas-des-130--information-of-a-gaussian-reading-through-a-uniform-quantizer) Information of a Gaussian reading through a uniform quantizer (register Domain)
 - Used by:
-  - [EQ-MEAS-DES-130](measurement.design.md#eq-meas-des-130--information-of-a-gaussian-reading-through-a-uniform-quantizer) Information of a Gaussian reading through a uniform quantizer (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`)
+  - [EQ-MEAS-DES-130](measurement.design.md#eq-meas-des-130--information-of-a-gaussian-reading-through-a-uniform-quantizer) Information of a Gaussian reading through a uniform quantizer (code `measurement.design.information.quantized.quantized_point_information` via `measurement.design.information.quantized._bin_law`; uncertain)
   - [EQ-MEAS-DES-139](measurement.md#eq-meas-des-139--far-tail-and-narrow-bin-repairs-of-the-quantizer-likelihood-information-and-score) Far-tail and narrow-bin repairs of the quantizer likelihood, information and score (register Domain)
   - [EQ-MEAS-DES-142](stats.distributions.md#eq-meas-des-142--log-mass-score-and-bin-law-of-the-non-subtractive-dithered-quantizer-by-tilted-box-integrals) Log mass, score and bin law of the non-subtractive dithered quantizer by tilted box integrals (register Domain, Meaning, Source)
 - Registry: [EQ-MEAS-DES-131](../equation-registry.md#eq-meas-des-131--information-with-a-non-subtractive-uniform-dither-in-closed-form)
@@ -1823,7 +1838,7 @@ and the variance term is `T / 2`.
 - Code: `measurement.design.metrology.gain.shared_offset_information_gain`, `measurement.design.metrology.gain.shared_offset_information_limit`, `measurement.design.metrology.gain.readings_for_information_fraction`, `measurement.design.metrology.gain.shared_offset_covariance`.
 - Source: [REF-LINDLEY-1956] for the definition of the information gain; the closed form is derived here and checked against the joint log-determinant.
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
-- Used by:
+- See also:
   - [EQ-MEAS-DES-006](measurement.design.md#eq-meas-des-006--information-gain-about-theta-with-calibration-readings) Information gain about theta with calibration readings (register Meaning)
   - [EQ-MEAS-DES-018](measurement.design.md#eq-meas-des-018--repeats-and-calibration-with-a-shared-nuisance-effective-variance-gain-and-saturation) Repeats and calibration with a shared nuisance: effective variance, gain and saturation (register Meaning)
   - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Meaning)
@@ -1839,10 +1854,11 @@ and the variance term is `T / 2`.
 - Code: `measurement.design.metrology.gain.gaussian_fisher_information`, `measurement.design.metrology.gain.GaussianFisherInformation`.
 - Source: derived here from the expected squared score of the Gaussian log-likelihood; checked by simulation.
 - Used by:
-  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning)
-  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning)
   - [EQ-MEAS-DES-140](measurement.design.md#eq-meas-des-140--probe-estimate-of-the-trace-term-of-the-gaussian-information-from-operators) Probe estimate of the trace term of the Gaussian information from operators (register Meaning, Source)
   - [EQ-MEAS-SRC-020](measurement.design.md#eq-meas-src-020--fisher-information-and-score-of-a-gaussian-model-with-a-parameter-dependent-covariance) Fisher information and score of a Gaussian model with a parameter-dependent covariance (register Source)
+- See also:
+  - [EQ-MEAS-DES-061](inverse.filtering.md#eq-meas-des-061--exact-fisher-information-of-parameters-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters of a linear Gaussian state-space model (register Meaning)
+  - [EQ-MEAS-DES-091](inverse.filtering.md#eq-meas-des-091--exact-fisher-information-of-parameters-in-every-object-of-a-linear-gaussian-state-space-model) Exact Fisher information of parameters in every object of a linear Gaussian state-space model (register Meaning)
 - Registry: [EQ-MEAS-DES-002](../equation-registry.md#eq-meas-des-002--fisher-information-with-parameter-dependent-covariance)
 
 ### EQ-MEAS-DES-003 — Information matrix and sensitivity function with condition-dependent noise
@@ -1891,11 +1907,11 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Source: derived here from the Gaussian posterior precision; [REF-LINDLEY-1956] for the information gain, [REF-NEMHAUSER-WOLSEY-FISHER-1978] for the submodularity setting.
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
   - [REF-NEMHAUSER-WOLSEY-FISHER-1978](../references.md#ref-nemhauser-wolsey-fisher-1978): G. L. Nemhauser, L. A. Wolsey and M. L. Fisher. "An analysis of approximations for maximizing submodular set functions - I." *Mathematical Programming* 14(1), 265-294, 1978. DOI: [10.1007/BF01588971](https://doi.org/10.1007/BF01588971). Cited for the greedy guarantee that requires a monotone submodular objective; the paper was not read, and the guarantee is not used here. Metadata checked against Crossref.
-- Builds on:
-  - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
 - Used by:
   - [EQ-MEAS-SRC-026](uq.md#eq-meas-src-026--expected-information-gain-about-the-parameters-or-a-linear-goal) Expected information gain about the parameters or a linear goal (register Source)
   - [EQ-MEAS-SRC-028](uq.md#eq-meas-src-028--allocation-of-a-budget-between-readings-and-calibration-readings-with-the-models-own-covariance) Allocation of a budget between readings and calibration readings with the model's own covariance (register Meaning, Source)
+- See also:
+  - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
 - Registry: [EQ-MEAS-DES-006](../equation-registry.md#eq-meas-des-006--information-gain-about-theta-with-calibration-readings)
 
 ## `uncertis.measurement.design.metrology.gain_estimators`
@@ -1912,10 +1928,11 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
   - [REF-RYAN-2003](../references.md#ref-ryan-2003): Kenneth J. Ryan. "Estimating Expected Information Gains for Experimental Designs with Application to the Random Fatigue-Limit Model." *Journal of Computational and Graphical Statistics* 12(3), 585-603, 2003. DOI: [10.1198/1061860032012](https://doi.org/10.1198/1061860032012).
   - [REF-FOSTER-ETAL-2020](../references.md#ref-foster-etal-2020): Adam Foster, Martin Jankowiak, Matthew O'Meara, Yee Whye Teh, and Tom Rainforth. "A Unified Stochastic Gradient Approach to Designing Bayesian-Optimal Experiments." *Proceedings of the 23rd International Conference on Artificial Intelligence and Statistics*, PMLR 108, 2959-2969, 2020.
 - Used by:
-  - [EQ-MEAS-DES-039](measurement.design.md#eq-meas-des-039--outer-loop-integrand-of-the-expected-information-gain-with-the-inner-expectation-exact) Outer-loop integrand of the expected information gain with the inner expectation exact (register Meaning)
-  - [EQ-MEAS-DES-051](measurement.design.md#eq-meas-des-051--noise-covariance-from-standard-deviations-a-correlation-matrix-and-a-shared-offset) Noise covariance from standard deviations, a correlation matrix and a shared offset (register Meaning)
   - [EQ-MEAS-DES-081](measurement.design.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature) Expected information gain with an unknown noise scale, in closed form and by quadrature (register Source)
   - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Source)
+- See also:
+  - [EQ-MEAS-DES-039](measurement.design.md#eq-meas-des-039--outer-loop-integrand-of-the-expected-information-gain-with-the-inner-expectation-exact) Outer-loop integrand of the expected information gain with the inner expectation exact (register Meaning)
+  - [EQ-MEAS-DES-051](measurement.design.md#eq-meas-des-051--noise-covariance-from-standard-deviations-a-correlation-matrix-and-a-shared-offset) Noise covariance from standard deviations, a correlation matrix and a shared offset (register Meaning)
 - Registry: [EQ-MEAS-DES-012](../equation-registry.md#eq-meas-des-012--gain-of-a-measurement-aware-design-by-existing-estimators-joint-and-offset-marginalized)
 
 ### EQ-MEAS-DES-013 — Bias of the nested estimator against the inner sample size
@@ -1941,9 +1958,10 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
 - Used by:
   - [EQ-MEAS-DES-015](measurement.design.md#eq-meas-des-015--goal-oriented-exchange-design) Goal-oriented exchange design (code `measurement.design.metrology.gain_estimators.goal_oriented_exchange_design` via `measurement.design.metrology.gain_estimators.goal_oriented_exchange_design.<locals>.precision`)
-  - [EQ-MEAS-DES-018](measurement.design.md#eq-meas-des-018--repeats-and-calibration-with-a-shared-nuisance-effective-variance-gain-and-saturation) Repeats and calibration with a shared nuisance: effective variance, gain and saturation (register Meaning)
   - [EQ-MEAS-DES-123](measurement.design.md#eq-meas-des-123--locally-optimal-and-pseudo-bayesian-criteria-and-the-exchange-search-for-a-nonlinear-forward-model) Locally optimal and pseudo-Bayesian criteria and the exchange search for a nonlinear forward model (register Source)
   - [EQ-WF-CAMPAIGN-002](workflow.md#eq-wf-campaign-002--ranking-of-candidate-next-calibration-levels) Ranking of candidate next calibration levels (register Source, formula; code `workflow.campaign.ExperimentCampaign._search_ranking` via `workflow.campaign.ExperimentCampaign._search_ranking.<locals>.goal_after`)
+- See also:
+  - [EQ-MEAS-DES-018](measurement.design.md#eq-meas-des-018--repeats-and-calibration-with-a-shared-nuisance-effective-variance-gain-and-saturation) Repeats and calibration with a shared nuisance: effective variance, gain and saturation (register Meaning)
 - Registry: [EQ-MEAS-DES-014](../equation-registry.md#eq-meas-des-014--posterior-variance-of-a-linear-quantity-of-interest)
 
 ### EQ-MEAS-DES-015 — Goal-oriented exchange design
@@ -1974,8 +1992,9 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
   - [REF-ATKINSON-DONEV-TOBIAS-2007](../references.md#ref-atkinson-donev-tobias-2007): A. C. Atkinson, A. N. Donev, and R. D. Tobias. *Optimum Experimental Designs, with SAS*. Oxford University Press, 2007.
 - Used by:
   - [EQ-MEAS-DES-017](measurement.design.md#eq-meas-des-017--exchange-design-with-changeover-cost-and-budget) Exchange design with changeover cost and budget (register formula)
-  - [EQ-MEAS-DES-055](measurement.design.md#eq-meas-des-055--cheapest-run-order-under-level-dependent-changeover-costs) Cheapest run order under level-dependent changeover costs (register Meaning)
   - [EQ-MEAS-DES-083](measurement.design.md#eq-meas-des-083--whole-plot-changeover-cost-and-the-cheapest-order-of-the-whole-plots) Whole-plot changeover cost and the cheapest order of the whole plots (register Source)
+- See also:
+  - [EQ-MEAS-DES-055](measurement.design.md#eq-meas-des-055--cheapest-run-order-under-level-dependent-changeover-costs) Cheapest run order under level-dependent changeover costs (register Meaning)
 - Registry: [EQ-MEAS-DES-016](../equation-registry.md#eq-meas-des-016--cost-of-a-run-order-with-setup-and-changeover)
 
 ### EQ-MEAS-DES-017 — Exchange design with changeover cost and budget
@@ -2053,10 +2072,9 @@ Readings `y_i = theta + b + e_i` (`n` of them) and calibration readings `c_k = b
 - Source: derived here from Gaussian conditioning and checked against the stacked covariance; [REF-LINDLEY-1956] for the information gain and [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for the goal-oriented variance. No novelty is claimed.
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
   - [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018](../references.md#ref-attia-alexanderian-saibaba-2018): A. Attia, A. Alexanderian and A. K. Saibaba. "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems." *Inverse Problems* 34(9), 095009, 2018. Cited for choosing an experiment to minimize the posterior uncertainty of a goal quantity that is a linear function of the parameters. The roadmap ledger lists the entry as matching its Crossref record and as compared with the abstract only; the paper was not read here, and the variance criterion in the code is derived independently for the linear-Gaussian case. DOI: [10.1088/1361-6420/aad210](https://doi.org/10.1088/1361-6420/aad210).
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
   - [EQ-MEAS-DES-014](measurement.design.md#eq-meas-des-014--posterior-variance-of-a-linear-quantity-of-interest) Posterior variance of a linear quantity of interest (register Meaning)
-- Used by:
   - [EQ-MEAS-DES-020](measurement.design.md#eq-meas-des-020--value-of-information-of-a-repeats-and-calibration-design) Value of information of a repeats-and-calibration design (register Meaning)
 - Registry: [EQ-MEAS-DES-018](../equation-registry.md#eq-meas-des-018--repeats-and-calibration-with-a-shared-nuisance-effective-variance-gain-and-saturation)
 
@@ -2082,7 +2100,7 @@ One more repeat lowers `r_eff` by `r / (n (n + 1))`, one more calibration by `s_
 - Source: [REF-RAIFFA-SCHLAIFER-1961] and [REF-HOWARD-1966] for EVSI; the effective-variance form is derived here and checked against the risk module, a quadrature and a seeded simulation of the joint model.
   - [REF-RAIFFA-SCHLAIFER-1961](../references.md#ref-raiffa-schlaifer-1961): Howard Raiffa and Robert Schlaifer. *Applied Statistical Decision Theory*. Division of Research, Graduate School of Business Administration, Harvard University, 1961.
   - [REF-HOWARD-1966](../references.md#ref-howard-1966): R. A. Howard. "Information value theory." *IEEE Transactions on Systems Science and Cybernetics* 2(1), 22–26, 1966. Metadata checked against Crossref. DOI: [10.1109/TSSC.1966.300074](https://doi.org/10.1109/TSSC.1966.300074).
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-018](measurement.design.md#eq-meas-des-018--repeats-and-calibration-with-a-shared-nuisance-effective-variance-gain-and-saturation) Repeats and calibration with a shared nuisance: effective variance, gain and saturation (register Meaning)
   - [EQ-MEAS-VOI-001](engineering.risk.md#eq-meas-voi-001--evpi-and-evsi-for-a-normal-acceptreject-choice) EVPI and EVSI for a normal accept/reject choice (register Meaning)
 - Registry: [EQ-MEAS-DES-020](../equation-registry.md#eq-meas-des-020--value-of-information-of-a-repeats-and-calibration-design)
@@ -2097,7 +2115,7 @@ One more repeat lowers `r_eff` by `r / (n (n + 1))`, one more calibration by `s_
 - Source: derived here from the Gaussian likelihood; [REF-PUKELSHEIM-2006] for Fisher information and design criteria and [REF-RAUE-ETAL-2009] for the profile-likelihood diagnostic. Parameters that enter the transition or the covariance are not covered (use `gaussian_fisher_information`). No novelty is claimed.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
   - [REF-RAUE-ETAL-2009](../references.md#ref-raue-etal-2009): A. Raue, C. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmüller, and J. Timmer. "Structural and Practical Identifiability Analysis of Partially Observed Dynamical Models by Exploiting the Profile Likelihood." *Bioinformatics* 25(15), 1923-1929, 2009. Cited for profile-likelihood confidence intervals and the distinction between structural and practical non-identifiability. Metadata checked against Crossref (2026-11-26). DOI: [10.1093/bioinformatics/btp358](https://doi.org/10.1093/bioinformatics/btp358).
-- Used by:
+- See also:
   - [EQ-MEAS-DES-022](measurement.design.md#eq-meas-des-022--first-order-sensor-lag-as-an-augmented-state-and-the-time-domain-sampling-criterion) First-order sensor lag as an augmented state, and the time-domain sampling criterion (register Meaning)
   - [EQ-MEAS-DES-023](measurement.design.md#eq-meas-des-023--infinite-horizon-modal-information-through-the-sensor-lag-in-the-time-and-the-frequency-domain) Infinite-horizon modal information through the sensor lag, in the time and the frequency domain (register Meaning)
 - Registry: [EQ-MEAS-DES-021](../equation-registry.md#eq-meas-des-021--stacked-fisher-information-of-a-linear-gaussian-state-space-model-with-a-shared-offset)
@@ -2112,7 +2130,7 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Source: derived here; [REF-PUKELSHEIM-2006] and [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018] for the criteria. No novelty is claimed.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
   - [REF-ATTIA-ALEXANDERIAN-SAIBABA-2018](../references.md#ref-attia-alexanderian-saibaba-2018): A. Attia, A. Alexanderian and A. K. Saibaba. "Goal-oriented optimal design of experiments for large-scale Bayesian linear inverse problems." *Inverse Problems* 34(9), 095009, 2018. Cited for choosing an experiment to minimize the posterior uncertainty of a goal quantity that is a linear function of the parameters. The roadmap ledger lists the entry as matching its Crossref record and as compared with the abstract only; the paper was not read here, and the variance criterion in the code is derived independently for the linear-Gaussian case. DOI: [10.1088/1361-6420/aad210](https://doi.org/10.1088/1361-6420/aad210).
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-021](measurement.design.md#eq-meas-des-021--stacked-fisher-information-of-a-linear-gaussian-state-space-model-with-a-shared-offset) Stacked Fisher information of a linear-Gaussian state-space model with a shared offset (register Meaning)
 - Registry: [EQ-MEAS-DES-022](../equation-registry.md#eq-meas-des-022--first-order-sensor-lag-as-an-augmented-state-and-the-time-domain-sampling-criterion)
 
@@ -2125,7 +2143,7 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `measurement.design.metrology.joint_calibration.lagged_modal_information`, `measurement.design.metrology.joint_calibration.lagged_modal_information_spectral`, `measurement.design.metrology.joint_calibration.sensor_gain`.
 - Source: derived here (a geometric series and Parseval's identity for a causal filter); [REF-PUKELSHEIM-2006] for the information matrix. No novelty is claimed.
   - [REF-PUKELSHEIM-2006](../references.md#ref-pukelsheim-2006): F. Pukelsheim. *Optimal Design of Experiments*. SIAM, Classics in Applied Mathematics 50, 2006. DOI: [10.1137/1.9780898719109](https://doi.org/10.1137/1.9780898719109). Cited for the general equivalence theorem and the c-optimality criterion; the book was not read and the results used are checked numerically here. Metadata checked against Crossref.
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-021](measurement.design.md#eq-meas-des-021--stacked-fisher-information-of-a-linear-gaussian-state-space-model-with-a-shared-offset) Stacked Fisher information of a linear-Gaussian state-space model with a shared offset (register Meaning)
 - Registry: [EQ-MEAS-DES-023](../equation-registry.md#eq-meas-des-023--infinite-horizon-modal-information-through-the-sensor-lag-in-the-time-and-the-frequency-domain)
 
@@ -2141,6 +2159,7 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
   - [REF-RAINFORTH-ETAL-2018](../references.md#ref-rainforth-etal-2018): Tom Rainforth, Rob Cornish, Hongseok Yang, Andrew Warrington, and Frank Wood. "On Nesting Monte Carlo Estimators." *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018. URL: <https://proceedings.mlr.press/v80/rainforth18a/rainforth18a.pdf>. Read from the text extraction of the PDF (main paper, 11 PDF pages; the supplement with Appendices A to I and their proofs is not part of the extraction and was not read). Used for Theorem 1 (mean squared error of the nested estimator of order `1/N + 1/M` when `f` is Lipschitz), Theorem 3 with its bounds (5) to (8) and the statement that the nested estimate is biased in general. In the two-column extraction the printed equations (5) to (8) are partly garbled (subscripts, hats and some constants are lost), so only their structure is quoted here, not their constants. The page numbers cited in this repository are PDF pages: Theorems 1, 2 and 3 start on PDF page 3 and Theorem 3 continues on page 4. They correspond to PMLR pages 4269 and 4270 if the PDF starts at page 4267, which was not checked against a printed page number.
 - Used by:
   - [EQ-MEAS-DES-025](measurement.design.md#eq-meas-des-025--probability-that-an-estimator-ranks-two-designs-correctly) Probability that an estimator ranks two designs correctly (register Source)
+- See also:
   - [EQ-MEAS-DES-026](measurement.design.md#eq-meas-des-026--measured-log-log-slope-of-an-error-against-a-budget) Measured log-log slope of an error against a budget (register Meaning)
 - Registry: [EQ-MEAS-DES-024](../equation-registry.md#eq-meas-des-024--bias-variance-and-cost-normalized-error-of-a-gain-estimator-over-replications)
 
@@ -2165,7 +2184,7 @@ Sensor `s_t = alpha s_{t-1} + (1 - alpha) h x_t`, `s_{-1} = 0`, reading `z_t = s
 - Code: `measurement.design.metrology.joint_calibration.log_log_slope`, `measurement.design.metrology.joint_calibration.LogLogSlope`.
 - Source: ordinary least squares on the logarithms; [REF-RAINFORTH-ETAL-2018] is cited for the estimator whose bias is measured and for the order it states, not for the value of the slope. Experimental, no novelty is claimed.
   - [REF-RAINFORTH-ETAL-2018](../references.md#ref-rainforth-etal-2018): Tom Rainforth, Rob Cornish, Hongseok Yang, Andrew Warrington, and Frank Wood. "On Nesting Monte Carlo Estimators." *Proceedings of the 35th International Conference on Machine Learning*, PMLR 80, 4267-4276, 2018. URL: <https://proceedings.mlr.press/v80/rainforth18a/rainforth18a.pdf>. Read from the text extraction of the PDF (main paper, 11 PDF pages; the supplement with Appendices A to I and their proofs is not part of the extraction and was not read). Used for Theorem 1 (mean squared error of the nested estimator of order `1/N + 1/M` when `f` is Lipschitz), Theorem 3 with its bounds (5) to (8) and the statement that the nested estimate is biased in general. In the two-column extraction the printed equations (5) to (8) are partly garbled (subscripts, hats and some constants are lost), so only their structure is quoted here, not their constants. The page numbers cited in this repository are PDF pages: Theorems 1, 2 and 3 start on PDF page 3 and Theorem 3 continues on page 4. They correspond to PMLR pages 4269 and 4270 if the PDF starts at page 4267, which was not checked against a printed page number.
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-024](measurement.design.md#eq-meas-des-024--bias-variance-and-cost-normalized-error-of-a-gain-estimator-over-replications) Bias, variance and cost-normalized error of a gain estimator over replications (register Meaning)
 - Registry: [EQ-MEAS-DES-026](../equation-registry.md#eq-meas-des-026--measured-log-log-slope-of-an-error-against-a-budget)
 
@@ -2241,13 +2260,13 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Source: derived here from the Gaussian marginal law of the data; [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the definition of the gain, not re-read for this entry. Checked against the dense log-determinant of the marginal covariance at 1e-12. Experimental, no novelty is claimed.
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
   - [REF-CHALONER-VERDINELLI-1995](../references.md#ref-chaloner-verdinelli-1995): Kathryn Chaloner and Isabella Verdinelli. "Bayesian Experimental Design: A Review." *Statistical Science* 10(3), 273-304, 1995. DOI: [10.1214/ss/1177009939](https://doi.org/10.1214/ss/1177009939).
-- Builds on:
-  - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
 - Used by:
-  - [EQ-MEAS-DES-051](measurement.design.md#eq-meas-des-051--noise-covariance-from-standard-deviations-a-correlation-matrix-and-a-shared-offset) Noise covariance from standard deviations, a correlation matrix and a shared offset (register Meaning)
-  - [EQ-MEAS-DES-052](measurement.design.md#eq-meas-des-052--gain-of-a-nonlinear-forward-model-linearized-at-the-prior-mean) Gain of a nonlinear forward model linearized at the prior mean (register Meaning)
   - [EQ-MEAS-DES-081](measurement.design.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature) Expected information gain with an unknown noise scale, in closed form and by quadrature (register Source)
   - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Source)
+- See also:
+  - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
+  - [EQ-MEAS-DES-051](measurement.design.md#eq-meas-des-051--noise-covariance-from-standard-deviations-a-correlation-matrix-and-a-shared-offset) Noise covariance from standard deviations, a correlation matrix and a shared offset (register Meaning)
+  - [EQ-MEAS-DES-052](measurement.design.md#eq-meas-des-052--gain-of-a-nonlinear-forward-model-linearized-at-the-prior-mean) Gain of a nonlinear forward model linearized at the prior mean (register Meaning)
 - Registry: [EQ-MEAS-DES-050](../equation-registry.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance)
 
 ### EQ-MEAS-DES-051 — Noise covariance from standard deviations, a correlation matrix and a shared offset
@@ -2258,7 +2277,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Meaning: the covariance of readings with condition-dependent standard deviations `d_i = sqrt(s(x_i))` of a `MeasurementAwareDesignProblem`, an arbitrary correlation between runs and the shared offset of EQ-MEAS-DES-001 as the special case `P = I`. The design adapter evaluates EQ-MEAS-DES-050 on it and with `P = I` equals the physics-only gain of EQ-MEAS-DES-012 at 1e-12.
 - Code: `measurement.design.metrology.nonlinear_gain.correlated_noise_covariance`, `measurement.design.metrology.nonlinear_gain.exact_correlated_design_gain`.
 - Source: derived here; a definition. Experimental, no novelty is claimed.
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-001](measurement.design.md#eq-meas-des-001--information-gain-with-a-shared-offset) Information gain with a shared offset (register Meaning)
   - [EQ-MEAS-DES-012](measurement.design.md#eq-meas-des-012--gain-of-a-measurement-aware-design-by-existing-estimators-joint-and-offset-marginalized) Gain of a measurement-aware design by existing estimators, joint and offset-marginalized (register Meaning)
   - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Meaning)
@@ -2272,10 +2291,10 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Meaning: the gain of the linear model `g(m) + J_m (theta - m)`, EQ-MEAS-DES-050 with `F = J_m`. It is exact when `g` is linear and is evaluated at one point, so it can be far from the gain of a nonlinear model: for `g = t x + 0.4 (t x)^2` at `x = 1, 2`, prior `N(0.5, 0.16)` and noise `0.3^2 [[1, 0.6], [0.6, 1]]` it is 1.62216 against the exact gain 1.56526 from quadrature.
 - Code: `measurement.design.metrology.nonlinear_gain.linearized_correlated_gain`, `measurement.design.metrology.nonlinear_gain.NonlinearGainEstimate`.
 - Source: derived here; checked against the hand formula `1/2 ln(1 + s |L^-1 J|^2)` for one parameter at 1e-8, against the dense closed form for a linear model at 1e-12 and against a quadrature of the exact gain. Experimental, no novelty is claimed.
-- Builds on:
-  - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Meaning)
 - Used by:
   - [EQ-MEAS-DES-053](measurement.design.md#eq-meas-des-053--gauss-newton-laplace-gain-with-a-general-noise-covariance) Gauss-Newton Laplace gain with a general noise covariance (register Domain, Meaning)
+- See also:
+  - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Meaning)
   - [EQ-MEAS-DES-054](measurement.design.md#eq-meas-des-054--nested-monte-carlo-gain-with-a-general-noise-covariance) Nested Monte Carlo gain with a general noise covariance (register Meaning)
 - Registry: [EQ-MEAS-DES-052](../equation-registry.md#eq-meas-des-052--gain-of-a-nonlinear-forward-model-linearized-at-the-prior-mean)
 
@@ -2305,6 +2324,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
   - [REF-HUAN-MARZOUK-2013](../references.md#ref-huan-marzouk-2013): Xun Huan and Youssef M. Marzouk. "Simulation-Based Optimal Bayesian Experimental Design for Nonlinear Systems." *Journal of Computational Physics* 232(1), 288-317, 2013. DOI: [10.1016/j.jcp.2012.08.013](https://doi.org/10.1016/j.jcp.2012.08.013).
 - Builds on:
   - [EQ-DES-NOED-001](measurement.design.md#eq-des-noed-001--nested-monte-carlo-eig-and-its-upward-bias) Nested Monte Carlo EIG and its upward bias (register Source)
+- See also:
   - [EQ-MEAS-DES-052](measurement.design.md#eq-meas-des-052--gain-of-a-nonlinear-forward-model-linearized-at-the-prior-mean) Gain of a nonlinear forward model linearized at the prior mean (register Meaning)
 - Registry: [EQ-MEAS-DES-054](../equation-registry.md#eq-meas-des-054--nested-monte-carlo-gain-with-a-general-noise-covariance)
 
@@ -2317,7 +2337,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Code: `measurement.design.metrology.nonlinear_gain.LevelChangeoverCosts`, `measurement.design.metrology.nonlinear_gain.RampCost`, `measurement.design.metrology.nonlinear_gain.level_run_order_cost`, `measurement.design.metrology.nonlinear_gain.best_level_run_order`.
 - Source: derived here (a dynamic programme over count vectors and the last point, the Held-Karp form for a multiset, not read); checked by enumeration of all distinct orders. [REF-ATKINSON-DONEV-TOBIAS-2007] for the exact-design setting. No reference for the cost model was read. Experimental, no novelty is claimed.
   - [REF-ATKINSON-DONEV-TOBIAS-2007](../references.md#ref-atkinson-donev-tobias-2007): A. C. Atkinson, A. N. Donev, and R. D. Tobias. *Optimum Experimental Designs, with SAS*. Oxford University Press, 2007.
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-016](measurement.design.md#eq-meas-des-016--cost-of-a-run-order-with-setup-and-changeover) Cost of a run order with setup and changeover (register Meaning)
 - Registry: [EQ-MEAS-DES-055](../equation-registry.md#eq-meas-des-055--cheapest-run-order-under-level-dependent-changeover-costs)
 
@@ -2334,8 +2354,9 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
   - [REF-CHALONER-VERDINELLI-1995](../references.md#ref-chaloner-verdinelli-1995): Kathryn Chaloner and Isabella Verdinelli. "Bayesian Experimental Design: A Review." *Statistical Science* 10(3), 273-304, 1995. DOI: [10.1214/ss/1177009939](https://doi.org/10.1214/ss/1177009939).
 - Used by:
-  - [EQ-MEAS-DES-121](measurement.design.md#eq-meas-des-121--nested-monte-carlo-gain-about-a-tail-event-of-any-target) Nested Monte Carlo gain about a tail event of any target (register Meaning)
   - [EQ-MEAS-DES-122](measurement.design.md#eq-meas-des-122--choice-of-a-design-for-a-tail-event-by-exhaustive-search) Choice of a design for a tail event by exhaustive search (register Source, formula)
+- See also:
+  - [EQ-MEAS-DES-121](measurement.design.md#eq-meas-des-121--nested-monte-carlo-gain-about-a-tail-event-of-any-target) Nested Monte Carlo gain about a tail event of any target (register Meaning)
 - Registry: [EQ-MEAS-DES-120](../equation-registry.md#eq-meas-des-120--expected-information-gain-about-a-tail-event-of-a-linear-quantity)
 
 ### EQ-MEAS-DES-121 — Nested Monte Carlo gain about a tail event of any target
@@ -2349,6 +2370,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
   - [REF-RYAN-2003](../references.md#ref-ryan-2003): Kenneth J. Ryan. "Estimating Expected Information Gains for Experimental Designs with Application to the Random Fatigue-Limit Model." *Journal of Computational and Graphical Statistics* 12(3), 585-603, 2003. DOI: [10.1198/1061860032012](https://doi.org/10.1198/1061860032012).
 - Builds on:
   - [EQ-MEAS-DES-116](measurement.design.md#eq-meas-des-116--nested-monte-carlo-gain-about-a-smoothed-nonlinear-target) Nested Monte Carlo gain about a smoothed nonlinear target (register Source)
+- See also:
   - [EQ-MEAS-DES-120](measurement.design.md#eq-meas-des-120--expected-information-gain-about-a-tail-event-of-a-linear-quantity) Expected information gain about a tail event of a linear quantity (register Meaning)
 - Registry: [EQ-MEAS-DES-121](../equation-registry.md#eq-meas-des-121--nested-monte-carlo-gain-about-a-tail-event-of-any-target)
 
@@ -2391,13 +2413,13 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Source: derived here by integrating the covariance out; the Wishart and inverse-Wishart densities and the matrix-variate normal law are classical ([REF-ANDERSON-2003], [REF-SMITH-HOCKING-1972]) and were not re-read for this entry. Experimental, no novelty is claimed.
   - [REF-ANDERSON-2003](../references.md#ref-anderson-2003): T. W. Anderson. *An Introduction to Multivariate Statistical Analysis*. 3rd edition. Wiley, Hoboken, New Jersey, 2003. ISBN 978-0-471-36091-9.
   - [REF-SMITH-HOCKING-1972](../references.md#ref-smith-hocking-1972): W. B. Smith and R. R. Hocking. "Algorithm AS 53: Wishart Variate Generator." *Journal of the Royal Statistical Society: Series C (Applied Statistics)* 21(3), 341-345, 1972. doi:10.2307/2346290.
-- Builds on:
-  - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Meaning)
 - Used by:
   - [EQ-MEAS-DES-081](measurement.design.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature) Expected information gain with an unknown noise scale, in closed form and by quadrature (register Source)
   - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Domain, Source)
   - [EQ-MEAS-DES-113](measurement.design.md#eq-meas-des-113--nested-monte-carlo-gain-with-an-unknown-noise-covariance-matrix) Nested Monte Carlo gain with an unknown noise covariance matrix (register Domain, Source)
   - [EQ-MEAS-DES-114](measurement.design.md#eq-meas-des-114--gain-with-a-prior-of-the-coefficients-independent-of-the-noise-covariance-by-simulation) Gain with a prior of the coefficients independent of the noise covariance, by simulation (register Source)
+- See also:
+  - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Meaning)
 - Registry: [EQ-MEAS-DES-110](../equation-registry.md#eq-meas-des-110--matrix-t-laws-of-the-data-under-an-inverse-wishart-noise-covariance)
 
 ### EQ-MEAS-DES-111 — Expected information gain with an unknown noise covariance matrix, in closed form
@@ -2413,12 +2435,13 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Builds on:
   - [EQ-MEAS-DES-012](measurement.design.md#eq-meas-des-012--gain-of-a-measurement-aware-design-by-existing-estimators-joint-and-offset-marginalized) Gain of a measurement-aware design by existing estimators, joint and offset-marginalized (register Source)
   - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Source)
-  - [EQ-MEAS-DES-081](measurement.design.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature) Expected information gain with an unknown noise scale, in closed form and by quadrature (register Meaning)
   - [EQ-MEAS-DES-110](measurement.design.md#eq-meas-des-110--matrix-t-laws-of-the-data-under-an-inverse-wishart-noise-covariance) Matrix-t laws of the data under an inverse-Wishart noise covariance (register Domain, Source)
 - Used by:
-  - [EQ-MEAS-DES-110](measurement.design.md#eq-meas-des-110--matrix-t-laws-of-the-data-under-an-inverse-wishart-noise-covariance) Matrix-t laws of the data under an inverse-Wishart noise covariance (register Meaning)
   - [EQ-MEAS-DES-112](measurement.design.md#eq-meas-des-112--excess-of-the-gain-over-the-known-covariance-gain-for-a-large-number-of-degrees-of-freedom) Excess of the gain over the known-covariance gain for a large number of degrees of freedom (register Domain, Meaning)
   - [EQ-MEAS-DES-114](measurement.design.md#eq-meas-des-114--gain-with-a-prior-of-the-coefficients-independent-of-the-noise-covariance-by-simulation) Gain with a prior of the coefficients independent of the noise covariance, by simulation (register Source)
+- See also:
+  - [EQ-MEAS-DES-081](measurement.design.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature) Expected information gain with an unknown noise scale, in closed form and by quadrature (register Meaning)
+  - [EQ-MEAS-DES-110](measurement.design.md#eq-meas-des-110--matrix-t-laws-of-the-data-under-an-inverse-wishart-noise-covariance) Matrix-t laws of the data under an inverse-Wishart noise covariance (register Meaning)
 - Registry: [EQ-MEAS-DES-111](../equation-registry.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form)
 
 ### EQ-MEAS-DES-112 — Excess of the gain over the known-covariance gain for a large number of degrees of freedom
@@ -2493,7 +2516,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
   - [EQ-MEAS-DES-050](measurement.design.md#eq-meas-des-050--expected-information-gain-of-a-linear-model-with-a-general-noise-covariance) Expected information gain of a linear model with a general noise covariance (register Source)
   - [EQ-MEAS-DES-080](measurement.design.md#eq-meas-des-080--predictive-laws-of-a-linear-gaussian-measurement-with-an-unknown-noise-scale) Predictive laws of a linear-Gaussian measurement with an unknown noise scale (register Domain, Source)
   - [EQ-MEAS-DES-110](measurement.design.md#eq-meas-des-110--matrix-t-laws-of-the-data-under-an-inverse-wishart-noise-covariance) Matrix-t laws of the data under an inverse-Wishart noise covariance (register Source)
-- Used by:
+- See also:
   - [EQ-MEAS-DES-111](measurement.design.md#eq-meas-des-111--expected-information-gain-with-an-unknown-noise-covariance-matrix-in-closed-form) Expected information gain with an unknown noise covariance matrix, in closed form (register Meaning)
 - Registry: [EQ-MEAS-DES-081](../equation-registry.md#eq-meas-des-081--expected-information-gain-with-an-unknown-noise-scale-in-closed-form-and-by-quadrature)
 
@@ -2564,7 +2587,7 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Source: derived here (minimizing a quadratic in `b`); [REF-OWEN-2013] and [REF-ROBERT-CASELLA-2004] are general references that were not read for this entry. Experimental, no novelty is claimed.
   - [REF-OWEN-2013](../references.md#ref-owen-2013): Art B. Owen. *Monte Carlo Theory, Methods and Examples*. 2013. [https://artowen.su.domains/mc/](https://artowen.su.domains/mc/).
   - [REF-ROBERT-CASELLA-2004](../references.md#ref-robert-casella-2004): Christian P. Robert and George Casella. *Monte Carlo Statistical Methods*. 2nd edition. Springer, 2004. DOI: [10.1007/978-1-4757-4145-2](https://doi.org/10.1007/978-1-4757-4145-2).
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-039](measurement.design.md#eq-meas-des-039--outer-loop-integrand-of-the-expected-information-gain-with-the-inner-expectation-exact) Outer-loop integrand of the expected information gain with the inner expectation exact (register Meaning)
 - Registry: [EQ-MEAS-DES-037](../equation-registry.md#eq-meas-des-037--control-variates-with-estimated-optimal-coefficients-and-the-closed-form-residual-variance)
 
@@ -2590,9 +2613,8 @@ Equal covariances: `P = Phi(d / 2)`, `d^2 = (mu_a - mu_b)' C^-1 (mu_a - mu_b)`; 
 - Source: derived here from the Gaussian density ratio; [REF-LINDLEY-1956] and [REF-CHALONER-VERDINELLI-1995] for the gain, not re-read for this entry. Only the zero-prior-mean linear-Gaussian case is covered; a nonlinear forward model has no exact inner expectation. Experimental, no novelty is claimed.
   - [REF-LINDLEY-1956](../references.md#ref-lindley-1956): D. V. Lindley. "On a measure of the information provided by an experiment." *The Annals of Mathematical Statistics* 27(4), 986-1005, 1956. DOI: [10.1214/aoms/1177728069](https://doi.org/10.1214/aoms/1177728069). Cited for the expected information gain as a design criterion; only the abstract was seen. Metadata checked against Crossref.
   - [REF-CHALONER-VERDINELLI-1995](../references.md#ref-chaloner-verdinelli-1995): Kathryn Chaloner and Isabella Verdinelli. "Bayesian Experimental Design: A Review." *Statistical Science* 10(3), 273-304, 1995. DOI: [10.1214/ss/1177009939](https://doi.org/10.1214/ss/1177009939).
-- Builds on:
+- See also:
   - [EQ-MEAS-DES-012](measurement.design.md#eq-meas-des-012--gain-of-a-measurement-aware-design-by-existing-estimators-joint-and-offset-marginalized) Gain of a measurement-aware design by existing estimators, joint and offset-marginalized (register Meaning)
-- Used by:
   - [EQ-MEAS-DES-037](measurement.design.md#eq-meas-des-037--control-variates-with-estimated-optimal-coefficients-and-the-closed-form-residual-variance) Control variates with estimated optimal coefficients and the closed-form residual variance (register Meaning)
 - Registry: [EQ-MEAS-DES-039](../equation-registry.md#eq-meas-des-039--outer-loop-integrand-of-the-expected-information-gain-with-the-inner-expectation-exact)
 
@@ -2787,7 +2809,7 @@ floor (K), `f >= 0` the relative noise fraction and `q_ref` a reference flux.
 - Code: `measurement.design.optimal.heat_flux_sensors.build_ihcp_design_problem`.
 - Source: [REF-BECK-BLACKWELL-STCLAIR-1985], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-BECK-BLACKWELL-STCLAIR-1985](../references.md#ref-beck-blackwell-stclair-1985): James V. Beck, Ben Blackwell, and Charles R. St. Clair Jr. *Inverse Heat Conduction: Ill-Posed Problems*. Wiley-Interscience, 1985. ISBN 0-471-08319-4. Cited for the sensitivity coefficients of the inverse heat conduction problem, the sequential function specification method with future time steps and the discussion of the time lag and smoothing caused by sensor depth. The book has no DOI; title, subtitle, the three authors, publisher, year and ISBN read from the Open Library catalogue record on 2026-11-27.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-INV-IHCP-001](inverse.md#eq-inv-ihcp-001--slab-conduction-finite-volume-implicit-euler-forward-model) Slab conduction, finite-volume implicit-Euler forward model (register Domain)
   - [EQ-INV-IHCP-010](inverse.md#eq-inv-ihcp-010--linear-gaussian-posterior-of-the-flux-with-a-matern-prior) Linear-Gaussian posterior of the flux with a Matern prior (code `measurement.design.optimal.heat_flux_sensors.build_ihcp_design_problem` via `inverse.identification.heat_flux.matern_covariance`)
@@ -2810,7 +2832,7 @@ sensors in `S`.
 - Code: `measurement.design.optimal.heat_flux_sensors.ihcp_design_criteria`.
 - Source: [REF-ALEXANDERIAN-2021], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-ALEXANDERIAN-2021](../references.md#ref-alexanderian-2021): Alen Alexanderian. "Optimal Experimental Design for Infinite-Dimensional Bayesian Inverse Problems Governed by PDEs: A Review." *Inverse Problems* 37(4), 043001, 2021. Cited for A-, D- and goal-oriented optimal design criteria of linear Gaussian inverse problems. Metadata checked against Crossref (2026-11-26). DOI: [10.1088/1361-6420/abe10c](https://doi.org/10.1088/1361-6420/abe10c).
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-DES-IHCPD-001](measurement.design.md#eq-des-ihcpd-001--candidate-reading-rows-and-exact-posterior-covariance) Candidate reading rows and exact posterior covariance (register Domain)
   - [EQ-DES-LIN-001](measurement.design.md#eq-des-lin-001--whitened-posterior-of-a-linear-gaussian-design) Whitened posterior of a linear Gaussian design (register Meaning; code `measurement.design.optimal.heat_flux_sensors.ihcp_design_criteria` via `measurement.design.optimal.linear.linear_design_criteria`)
@@ -2863,7 +2885,7 @@ sensors in `S`.
   design formulas and `bayesian_flux_posterior` must agree within that band.
 - Code: `measurement.design.optimal.heat_flux_sensors.posterior_error_monte_carlo`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006], [REF-KAIPIO-SOMERSALO-2007].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-KAIPIO-SOMERSALO-2007](../references.md#ref-kaipio-somersalo-2007): Jari Kaipio and Erkki Somersalo. "Statistical Inverse Problems: Discretization, Model Reduction and Inverse Crimes." *Journal of Computational and Applied Mathematics* 198(2), 493-504, 2007. Simulating data with the same discretization that inverts them (the inverse crime) hides the discretization and truncation error and makes reconstructions look better than they are; the approximation error should be modelled or the data generated with a finer model. DOI: [10.1016/j.cam.2005.09.027](https://doi.org/10.1016/j.cam.2005.09.027).
 - Registry: [EQ-DES-IHCPD-005](../equation-registry.md#eq-des-ihcpd-005--design-variance-equals-the-estimators-error-variance)
 
@@ -2879,7 +2901,7 @@ is `#{i : r_i >= 1/2}` with modes sorted by decreasing `lambda_i`.
 - Code: `measurement.design.optimal.heat_flux_sensors.sensor_frequency_profile`, `measurement.design.optimal.heat_flux_sensors.depth_frequency_study`.
 - Source: [REF-HANSEN-2008], [REF-RASMUSSEN-WILLIAMS-2006].
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 - Builds on:
   - [EQ-DES-IHCPD-001](measurement.design.md#eq-des-ihcpd-001--candidate-reading-rows-and-exact-posterior-covariance) Candidate reading rows and exact posterior covariance (register Domain)
 - Registry: [EQ-DES-IHCPD-006](../equation-registry.md#eq-des-ihcpd-006--resolved-share-of-the-prior-modes)
@@ -2946,9 +2968,10 @@ coordinates `x = m + L z` is `I + H`.
   - [EQ-DES-LIN-004](measurement.design.md#eq-des-lin-004--goal-oriented-criterion) Goal-oriented criterion (code `measurement.design.optimal.linear.greedy_linear_design` via `measurement.design.optimal.linear._trace_sandwich`; code `measurement.design.optimal.linear.linear_design_criteria` via `measurement.design.optimal.linear._trace_sandwich`)
   - [EQ-DES-LIN-005](measurement.design.md#eq-des-lin-005--classical-fisher-criteria-and-rank-deficiency) Classical Fisher criteria and rank deficiency (code `measurement.design.optimal.linear.linear_design_criteria` via `measurement.design.optimal.linear._classical`)
   - [EQ-DES-LIN-007](measurement.design.md#eq-des-lin-007--joint-formula-for-correlated-noise) Joint formula for correlated noise (code `measurement.design.optimal.linear.linear_design_criteria` via `measurement.design.optimal.linear._whiten_rows`)
-  - [EQ-OED-EIG-LIN-001](measurement.design.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment) Closed-form EIG of a linear-Gaussian experiment (register Meaning)
 - Used by:
   - [EQ-DES-LIN-008](measurement.design.md#eq-des-lin-008--exhaustive-subset-oracle) Exhaustive subset oracle (code `measurement.design.optimal.linear.exhaustive_linear_design` via `measurement.design.optimal.linear.linear_design_criteria`)
+- See also:
+  - [EQ-OED-EIG-LIN-001](measurement.design.md#eq-oed-eig-lin-001--closed-form-eig-of-a-linear-gaussian-experiment) Closed-form EIG of a linear-Gaussian experiment (register Meaning)
 - Registry: [EQ-DES-LIN-002](../equation-registry.md#eq-des-lin-002--d-optimality-and-expected-information-gain)
 
 ### EQ-DES-LIN-003 — A- and E-optimality
@@ -3195,12 +3218,12 @@ scenario with the least information), minimised or maximised over `S`.
 - Code: `measurement.design.power.assurance.posterior_probability_assurance`, `measurement.design.power.assurance.NormalMeanPriors`, `measurement.design.power.assurance.monte_carlo_posterior_probability_assurance`, `measurement.design.power.assurance.CriterionMonteCarlo`.
 - Source: the normal-normal conjugate update and the linearity of the normal law of `xbar` derived here; the success criterion is that of the assurance of [REF-OHAGAN-STEVENS-CAMPBELL-2005] (abstract read) with posterior probability instead of rejection.
   - [REF-OHAGAN-STEVENS-CAMPBELL-2005](../references.md#ref-ohagan-stevens-campbell-2005): A. O'Hagan, J. W. Stevens and M. J. Campbell. "Assurance in clinical trial design." *Pharmaceutical Statistics* 4(3), 187–201, 2005. DOI: [10.1002/pst.175](https://doi.org/10.1002/pst.175). Cited for assurance as the prior expectation of the power (abstract read); the normal closed form is derived in the equation record. Metadata checked against Crossref.
-- Builds on:
-  - [EQ-MEAS-PLAN-007](measurement.design.md#eq-meas-plan-007--assurance-of-a-one-sided-z-test-under-a-normal-prior) Assurance of a one-sided z test under a normal prior (register Meaning)
 - Used by:
-  - [EQ-MEAS-PLAN-016](measurement.design.md#eq-meas-plan-016--monte-carlo-assurance-for-non-normal-design-priors) Monte Carlo assurance for non-normal design priors (register Meaning)
   - [EQ-MEAS-PLAN-019](measurement.design.md#eq-meas-plan-019--assurance-under-a-width-criterion) Assurance under a width criterion (register Domain)
   - [EQ-MEAS-PLAN-020](measurement.design.md#eq-meas-plan-020--assurance-under-a-decision-loss-criterion) Assurance under a decision-loss criterion (register Domain)
+- See also:
+  - [EQ-MEAS-PLAN-007](measurement.design.md#eq-meas-plan-007--assurance-of-a-one-sided-z-test-under-a-normal-prior) Assurance of a one-sided z test under a normal prior (register Meaning)
+  - [EQ-MEAS-PLAN-016](measurement.design.md#eq-meas-plan-016--monte-carlo-assurance-for-non-normal-design-priors) Monte Carlo assurance for non-normal design priors (register Meaning)
 - Registry: [EQ-MEAS-PLAN-018](../equation-registry.md#eq-meas-plan-018--assurance-under-a-posterior-probability-criterion)
 
 ### EQ-MEAS-PLAN-019 — Assurance under a width criterion
@@ -3230,7 +3253,7 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
   - [REF-RAIFFA-SCHLAIFER-1961](../references.md#ref-raiffa-schlaifer-1961): Howard Raiffa and Robert Schlaifer. *Applied Statistical Decision Theory*. Division of Research, Graduate School of Business Administration, Harvard University, 1961.
 - Builds on:
   - [EQ-MEAS-PLAN-018](measurement.design.md#eq-meas-plan-018--assurance-under-a-posterior-probability-criterion) Assurance under a posterior-probability criterion (register Domain)
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-016](measurement.design.md#eq-meas-plan-016--monte-carlo-assurance-for-non-normal-design-priors) Monte Carlo assurance for non-normal design priors (register Meaning)
 - Registry: [EQ-MEAS-PLAN-020](../equation-registry.md#eq-meas-plan-020--assurance-under-a-decision-loss-criterion)
 
@@ -3256,10 +3279,11 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Source: the quadrature rule and the log-normal moments are classical and were not read; the decomposition, the distribution of the cluster total and the checks are derived here.
 - Builds on:
   - [EQ-MCMC-PCN-002](stats.inference.md#eq-mcmc-pcn-002--warm-up-adaptation-of-the-pcn-step-on-its-log-odds) Warm-up adaptation of the pCN step on its log-odds (code `measurement.design.power.mixed_cluster_response._inverse_link` via `core._scalar.logistic`)
-  - [EQ-MOD-GH-001](uq.modeling.md#eq-mod-gh-001--probabilists-gauss-hermite-quadrature-golub-welsch) Probabilists' Gauss-Hermite quadrature (Golub-Welsch) (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-101](measurement.design.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries) Cluster-level t test and Wald test of the treatment effect on the summaries (register Domain, formula)
+- See also:
   - [EQ-MEAS-PLAN-102](measurement.design.md#eq-meas-plan-102--simulated-power-of-the-cluster-level-tests-for-binary-and-count-readings) Simulated power of the cluster-level tests for binary and count readings (register Meaning)
+  - [EQ-MOD-GH-001](uq.modeling.md#eq-mod-gh-001--probabilists-gauss-hermite-quadrature-golub-welsch) Probabilists' Gauss-Hermite quadrature (Golub-Welsch) (register Meaning)
 - Registry: [EQ-MEAS-PLAN-100](../equation-registry.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary)
 
 ### EQ-MEAS-PLAN-101 — Cluster-level t test and Wald test of the treatment effect on the summaries
@@ -3275,6 +3299,7 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
   - [EQ-INF-DIST-NCT-002](stats.inference.md#eq-inf-dist-nct-002--adaptive-gauss-legendre-evaluation-of-the-noncentral-t) Adaptive Gauss-Legendre evaluation of the noncentral t (code `measurement.design.power.mixed_cluster_response.cluster_summary_power` via `stats.inference.testing.power.t_test_power`)
   - [EQ-INF-POWER-002](stats.inference.md#eq-inf-power-002--exact-power-of-t-tests) Exact power of t tests (code `measurement.design.power.mixed_cluster_response.cluster_summary_power` via `stats.inference.testing.power.t_test_power`)
   - [EQ-MEAS-PLAN-100](measurement.design.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary) Marginal mean and variance of a binary or count cluster summary (register Domain, formula)
+- See also:
   - [EQ-MEAS-PLAN-102](measurement.design.md#eq-meas-plan-102--simulated-power-of-the-cluster-level-tests-for-binary-and-count-readings) Simulated power of the cluster-level tests for binary and count readings (register Meaning)
 - Registry: [EQ-MEAS-PLAN-101](../equation-registry.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries)
 
@@ -3288,8 +3313,8 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Source: derived here, with the summary of EQ-MEAS-PLAN-010; the inversion order and the checks are derived here.
 - Builds on:
   - [EQ-MEAS-PLAN-010](measurement.design.md#eq-meas-plan-010--simulated-power-with-binomial-monte-carlo-error) Simulated power with binomial Monte Carlo error (register Source)
+- See also:
   - [EQ-MEAS-PLAN-100](measurement.design.md#eq-meas-plan-100--marginal-mean-and-variance-of-a-binary-or-count-cluster-summary) Marginal mean and variance of a binary or count cluster summary (register Meaning)
-- Used by:
   - [EQ-MEAS-PLAN-101](measurement.design.md#eq-meas-plan-101--cluster-level-t-test-and-wald-test-of-the-treatment-effect-on-the-summaries) Cluster-level t test and Wald test of the treatment effect on the summaries (register Meaning)
 - Registry: [EQ-MEAS-PLAN-102](../equation-registry.md#eq-meas-plan-102--simulated-power-of-the-cluster-level-tests-for-binary-and-count-readings)
 
@@ -3388,7 +3413,7 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
   - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (register Source)
   - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Source)
 - Used by:
-  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Domain, formula; code `measurement.design.power.mixed_unbalanced.simulate_unbalanced_mixed_power` via `measurement.design.power.mixed_unbalanced._known_analysis`)
+  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Domain, formula; code `measurement.design.power.mixed_unbalanced.simulate_unbalanced_mixed_power` via `measurement.design.power.mixed_unbalanced._known_analysis`; uncertain)
   - [EQ-MEAS-PLAN-080](measurement.design.md#eq-meas-plan-080--informative-dropout-the-selection-model-and-the-exact-probabilities-of-observing-a-visit) Informative dropout: the selection model and the exact probabilities of observing a visit (register Domain, Source)
   - [EQ-MEAS-PLAN-093](measurement.design.md#eq-meas-plan-093--generalised-least-squares-information-with-a-random-intercept-a-random-slope-and-arm-specific-variances) Generalised least squares information with a random intercept, a random slope and arm-specific variances (register Meaning, Source)
   - [EQ-MEAS-PLAN-094](measurement.design.md#eq-meas-plan-094--exact-and-simulated-power-of-the-arm-contrast-with-random-slopes-and-unequal-arm-variances) Exact and simulated power of the arm contrast with random slopes and unequal arm variances (register Domain)
@@ -3406,14 +3431,15 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
 - Builds on:
   - [EQ-LMM-004](stats.inference.md#eq-lmm-004--profiled-reml-deviance) Profiled REML deviance (register Source)
   - [EQ-LMM-006](stats.inference.md#eq-lmm-006--satterthwaite-denominator-degrees-of-freedom) Satterthwaite denominator degrees of freedom (register Source)
-  - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (register Meaning)
   - [EQ-MEAS-PLAN-010](measurement.design.md#eq-meas-plan-010--simulated-power-with-binomial-monte-carlo-error) Simulated power with binomial Monte Carlo error (register Domain, Source; code `measurement.design.power.mixed_unbalanced.simulate_unbalanced_mixed_power` via `measurement.design.power.spending_cost._summarize`)
-  - [EQ-MEAS-PLAN-072](measurement.design.md#eq-meas-plan-072--generalized-least-squares-for-an-unbalanced-random-intercept-design-and-the-exact-known-variance-power) Generalized least squares for an unbalanced random-intercept design and the exact known-variance power (register Domain, formula; code `measurement.design.power.mixed_unbalanced.simulate_unbalanced_mixed_power` via `measurement.design.power.mixed_unbalanced._known_analysis`)
+  - [EQ-MEAS-PLAN-072](measurement.design.md#eq-meas-plan-072--generalized-least-squares-for-an-unbalanced-random-intercept-design-and-the-exact-known-variance-power) Generalized least squares for an unbalanced random-intercept design and the exact known-variance power (register Domain, formula; code `measurement.design.power.mixed_unbalanced.simulate_unbalanced_mixed_power` via `measurement.design.power.mixed_unbalanced._known_analysis`; uncertain)
 - Used by:
   - [EQ-MEAS-PLAN-072](measurement.design.md#eq-meas-plan-072--generalized-least-squares-for-an-unbalanced-random-intercept-design-and-the-exact-known-variance-power) Generalized least squares for an unbalanced random-intercept design and the exact known-variance power (register Source)
   - [EQ-MEAS-PLAN-080](measurement.design.md#eq-meas-plan-080--informative-dropout-the-selection-model-and-the-exact-probabilities-of-observing-a-visit) Informative dropout: the selection model and the exact probabilities of observing a visit (register Source)
   - [EQ-MEAS-PLAN-081](measurement.design.md#eq-meas-plan-081--power-and-bias-of-the-arm-contrast-under-informative-dropout-analysed-as-if-missing-at-random) Power and bias of the arm contrast under informative dropout analysed as if missing at random (register Domain, Meaning)
   - [EQ-MEAS-PLAN-094](measurement.design.md#eq-meas-plan-094--exact-and-simulated-power-of-the-arm-contrast-with-random-slopes-and-unequal-arm-variances) Exact and simulated power of the arm contrast with random slopes and unequal arm variances (register Source)
+- See also:
+  - [EQ-MEAS-PLAN-009](measurement.design.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs) Analytic power of balanced cluster designs (register Meaning)
 - Registry: [EQ-MEAS-PLAN-073](../equation-registry.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml)
 
 ## `uncertis.measurement.design.power.sample_size`
@@ -3475,10 +3501,11 @@ Loss of acting `c_go (theta_0 - theta)^+`, loss of stopping `c_stop (theta - the
   - [REF-OBRIEN-FLEMING-1979](../references.md#ref-obrien-fleming-1979): P. C. O'Brien and T. R. Fleming. "A multiple testing procedure for clinical trials." *Biometrics* 35(3), 549–556, 1979. DOI: [10.2307/2530245](https://doi.org/10.2307/2530245). Cited for the boundary proportional to `1 / sqrt(t)` (abstract read); computed here as for Pocock's. Metadata checked against Crossref.
 - Used by:
   - [EQ-MEAS-PLAN-008](measurement.design.md#eq-meas-plan-008--alpha-spending-boundaries-by-recursive-integration) Alpha-spending boundaries by recursive integration (register Source, formula)
-  - [EQ-MEAS-PLAN-012](measurement.design.md#eq-meas-plan-012--futility-boundaries-from-a-beta-spending-function) Futility boundaries from a beta-spending function (register Meaning)
   - [EQ-MEAS-PLAN-013](measurement.design.md#eq-meas-plan-013--normal-mixture-confidence-sequence-for-a-mean) Normal-mixture confidence sequence for a mean (register Meaning; code `measurement.design.sequential.futility.confidence_sequence_horizon_miscoverage` via `measurement.design.power.sample_size.sequential_crossing_probability`)
-  - [EQ-MEAS-PLAN-015](measurement.design.md#eq-meas-plan-015--normal-mixture-e-process-for-a-mean-with-ville-stopping) Normal-mixture e-process for a mean with Ville stopping (register Meaning)
   - [EQ-MEAS-PLAN-017](measurement.design.md#eq-meas-plan-017--sequential-plan-fixed-in-the-protocol-fingerprint) Sequential plan fixed in the protocol fingerprint (register Source, formula)
+- See also:
+  - [EQ-MEAS-PLAN-012](measurement.design.md#eq-meas-plan-012--futility-boundaries-from-a-beta-spending-function) Futility boundaries from a beta-spending function (register Meaning)
+  - [EQ-MEAS-PLAN-015](measurement.design.md#eq-meas-plan-015--normal-mixture-e-process-for-a-mean-with-ville-stopping) Normal-mixture e-process for a mean with Ville stopping (register Meaning)
 - Registry: [EQ-MEAS-PLAN-005](../equation-registry.md#eq-meas-plan-005--group-sequential-crossing-probability)
 
 ### EQ-MEAS-PLAN-006 — Sample sizes for a mean shift and a proportion
@@ -3503,6 +3530,7 @@ Mean: `n_z = ((z_(1-alpha) + z_(1-beta)) / delta)^2`, iterated `n_(i+1) = ceil((
   - [REF-OHAGAN-STEVENS-CAMPBELL-2005](../references.md#ref-ohagan-stevens-campbell-2005): A. O'Hagan, J. W. Stevens and M. J. Campbell. "Assurance in clinical trial design." *Pharmaceutical Statistics* 4(3), 187–201, 2005. DOI: [10.1002/pst.175](https://doi.org/10.1002/pst.175). Cited for assurance as the prior expectation of the power (abstract read); the normal closed form is derived in the equation record. Metadata checked against Crossref.
 - Used by:
   - [EQ-MEAS-PLAN-016](measurement.design.md#eq-meas-plan-016--monte-carlo-assurance-for-non-normal-design-priors) Monte Carlo assurance for non-normal design priors (register Meaning; code `measurement.design.sequential.confidence_sequences.mixture_assurance` via `measurement.design.power.sample_size.normal_assurance`)
+- See also:
   - [EQ-MEAS-PLAN-018](measurement.design.md#eq-meas-plan-018--assurance-under-a-posterior-probability-criterion) Assurance under a posterior-probability criterion (register Meaning)
 - Registry: [EQ-MEAS-PLAN-007](../equation-registry.md#eq-meas-plan-007--assurance-of-a-one-sided-z-test-under-a-normal-prior)
 
@@ -3539,8 +3567,9 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
 - Used by:
   - [EQ-MEAS-PLAN-014](measurement.design.md#eq-meas-plan-014--expected-power-and-information-under-dropout) Expected power and information under dropout (register Meaning, Source)
   - [EQ-MEAS-PLAN-072](measurement.design.md#eq-meas-plan-072--generalized-least-squares-for-an-unbalanced-random-intercept-design-and-the-exact-known-variance-power) Generalized least squares for an unbalanced random-intercept design and the exact known-variance power (register Source)
-  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Meaning)
   - [EQ-MEAS-PLAN-103](measurement.design.md#eq-meas-plan-103--limit-of-the-cluster-summary-power-in-the-gaussian-random-intercept-power) Limit of the cluster-summary power in the Gaussian random-intercept power (register Source; code `measurement.design.power.mixed_cluster_response.gaussian_limit_power` via `measurement.design.power.spending_cost.cluster_treatment_power`)
+- See also:
+  - [EQ-MEAS-PLAN-073](measurement.design.md#eq-meas-plan-073--simulated-power-of-the-treatment-contrast-of-an-unbalanced-design-by-reml) Simulated power of the treatment contrast of an unbalanced design by REML (register Meaning)
 - Registry: [EQ-MEAS-PLAN-009](../equation-registry.md#eq-meas-plan-009--analytic-power-of-balanced-cluster-designs)
 
 ### EQ-MEAS-PLAN-010 — Simulated power with binomial Monte Carlo error
@@ -3580,10 +3609,10 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
 - Code: `measurement.design.sequential.betting.hoeffding_bets`, `measurement.design.sequential.betting.empirical_bernstein_bets`.
 - Source: equations (12), (15), (16), (26) and (27) of [REF-WAUDBY-SMITH-RAMDAS-2024], read from the text extraction of the arXiv version (arXiv:2010.09686v7).
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
-- Builds on:
-  - [EQ-MEAS-PLAN-032](measurement.design.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence) Hedged capital (betting) confidence sequence (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-032](measurement.design.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence) Hedged capital (betting) confidence sequence (register Domain)
+- See also:
+  - [EQ-MEAS-PLAN-032](measurement.design.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence) Hedged capital (betting) confidence sequence (register Meaning)
 - Registry: [EQ-MEAS-PLAN-030](../equation-registry.md#eq-meas-plan-030--predictable-plug-in-bets-for-bounded-observations)
 
 ### EQ-MEAS-PLAN-031 — Predictable plug-in Hoeffding and empirical-Bernstein confidence sequences
@@ -3610,7 +3639,7 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
 - Builds on:
   - [EQ-MEAS-PLAN-030](measurement.design.md#eq-meas-plan-030--predictable-plug-in-bets-for-bounded-observations) Predictable plug-in bets for bounded observations (register Domain)
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-030](measurement.design.md#eq-meas-plan-030--predictable-plug-in-bets-for-bounded-observations) Predictable plug-in bets for bounded observations (register Meaning)
   - [EQ-MEAS-PLAN-052](measurement.design.md#eq-meas-plan-052--hedged-capital-confidence-sequence-without-replacement) Hedged capital confidence sequence without replacement (register Meaning)
 - Registry: [EQ-MEAS-PLAN-032](../equation-registry.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence)
@@ -3626,8 +3655,9 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
   - [REF-WANG-RAMDAS-2024-TTEST](../references.md#ref-wang-ramdas-2024-ttest): Hongjian Wang and Aaditya Ramdas. "Anytime-valid t-tests and confidence sequences for Gaussian means with unknown variance." *Sequential Analysis* (to appear), 2024. [arXiv:2310.03722](https://arxiv.org/abs/2310.03722), version 5. Read from the text extraction of the PDF, and pages 14 and 15 (Theorem 4.9, equations (35) to (39), and the sentence on the range of the confidence sequence) also from page images rendered from the PDF, because the extraction garbles those formulas. Theorems 3.2 and 3.4 (universal inference) were read in the text extraction but are not implemented. The page images print "c = 0.01 and alpha = 0.05, the range of (37) is n >= 3"; with equation (36) as printed that holds for c^2 = 0.01, not for c = 0.01 (where the first informative n is 2). The journal pagination and a DOI were not seen.
 - Used by:
   - [EQ-MEAS-PLAN-034](measurement.design.md#eq-meas-plan-034--confidence-sequence-for-a-gaussian-mean-with-unknown-variance) Confidence sequence for a Gaussian mean with unknown variance (register Domain)
-  - [EQ-MEAS-PLAN-035](measurement.design.md#eq-meas-plan-035--approximately-optimal-mixing-scale-for-a-planned-sample-size) Approximately optimal mixing scale for a planned sample size (register Meaning)
   - [EQ-MEAS-PLAN-084](measurement.design.md#eq-meas-plan-084--seeded-type-i-error-coverage-and-power-of-the-universal-inference-sequence-against-the-t-sequence) Seeded type I error, coverage and power of the universal-inference sequence against the t sequence (register Domain, Source)
+- See also:
+  - [EQ-MEAS-PLAN-035](measurement.design.md#eq-meas-plan-035--approximately-optimal-mixing-scale-for-a-planned-sample-size) Approximately optimal mixing scale for a planned sample size (register Meaning)
 - Registry: [EQ-MEAS-PLAN-033](../equation-registry.md#eq-meas-plan-033--scale-invariant-t-test-martingale-for-a-gaussian-mean)
 
 ### EQ-MEAS-PLAN-034 — Confidence sequence for a Gaussian mean with unknown variance
@@ -3656,8 +3686,9 @@ Treatment effect: `d = delta / sqrt(sigma_b^2 + sigma_w^2 / m)`, power `= P(t'(2
 - Source: equations (38) and (39) of [REF-WANG-RAMDAS-2024-TTEST], page 15, read from the page image; substituting (38) into EQ-MEAS-PLAN-034 reproduces (39) algebraically and in the tests to 1e-10 relative.
   - [REF-WANG-RAMDAS-2024-TTEST](../references.md#ref-wang-ramdas-2024-ttest): Hongjian Wang and Aaditya Ramdas. "Anytime-valid t-tests and confidence sequences for Gaussian means with unknown variance." *Sequential Analysis* (to appear), 2024. [arXiv:2310.03722](https://arxiv.org/abs/2310.03722), version 5. Read from the text extraction of the PDF, and pages 14 and 15 (Theorem 4.9, equations (35) to (39), and the sentence on the range of the confidence sequence) also from page images rendered from the PDF, because the extraction garbles those formulas. Theorems 3.2 and 3.4 (universal inference) were read in the text extraction but are not implemented. The page images print "c = 0.01 and alpha = 0.05, the range of (37) is n >= 3"; with equation (36) as printed that holds for c^2 = 0.01, not for c = 0.01 (where the first informative n is 2). The journal pagination and a DOI were not seen.
 - Builds on:
-  - [EQ-MEAS-PLAN-033](measurement.design.md#eq-meas-plan-033--scale-invariant-t-test-martingale-for-a-gaussian-mean) Scale-invariant t-test martingale for a Gaussian mean (register Meaning)
   - [EQ-MEAS-PLAN-034](measurement.design.md#eq-meas-plan-034--confidence-sequence-for-a-gaussian-mean-with-unknown-variance) Confidence sequence for a Gaussian mean with unknown variance (register Meaning, Source)
+- See also:
+  - [EQ-MEAS-PLAN-033](measurement.design.md#eq-meas-plan-033--scale-invariant-t-test-martingale-for-a-gaussian-mean) Scale-invariant t-test martingale for a Gaussian mean (register Meaning)
 - Registry: [EQ-MEAS-PLAN-035](../equation-registry.md#eq-meas-plan-035--approximately-optimal-mixing-scale-for-a-planned-sample-size)
 
 ## `uncertis.measurement.design.sequential.betting_protocol`
@@ -3720,10 +3751,11 @@ For `m` in `(0, 1)`, `S = sum (X_i - m)`, `Q = sum (X_i - m)^2`: `log prod (1 + 
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
 - Builds on:
   - [EQ-MEAS-PLAN-050](measurement.design.md#eq-meas-plan-050--capital-process-for-sampling-without-replacement) Capital process for sampling without replacement (register Domain)
-  - [EQ-MEAS-PLAN-051](measurement.design.md#eq-meas-plan-051--grapa-and-approximate-grapa-bets-against-the-conditional-mean) GRAPA and approximate GRAPA bets against the conditional mean (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-061](measurement.design.md#eq-meas-plan-061--ons-m-the-online-newton-step-against-a-mean) ONS-m, the online Newton step against a mean (code `measurement.design.sequential.betting_variants._series_bets` via `measurement.design.sequential.betting_variants._moment_bet`)
   - [EQ-MEAS-PLAN-063](measurement.design.md#eq-meas-plan-063--conbo-the-confidence-boundary-bets) ConBo, the confidence-boundary bets (register Domain)
+- See also:
+  - [EQ-MEAS-PLAN-051](measurement.design.md#eq-meas-plan-051--grapa-and-approximate-grapa-bets-against-the-conditional-mean) GRAPA and approximate GRAPA bets against the conditional mean (register Meaning)
   - [EQ-MEAS-PLAN-064](measurement.design.md#eq-meas-plan-064--appendix-b-capital-processes-with-and-without-replacement-and-their-confidence-sequences) Appendix B capital processes with and without replacement and their confidence sequences (register Meaning)
 - Registry: [EQ-MEAS-PLAN-060](../equation-registry.md#eq-meas-plan-060--lbow-lower-bound-on-the-log-capital-the-hindsight-bet-and-the-lbow-bet)
 
@@ -3779,13 +3811,14 @@ For `m` in `(0, 1)`, `S = sum (X_i - m)`, `Q = sum (X_i - m)^2`: `log prod (1 + 
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
 - Builds on:
   - [EQ-MEAS-PLAN-050](measurement.design.md#eq-meas-plan-050--capital-process-for-sampling-without-replacement) Capital process for sampling without replacement (register Domain, Meaning, Source)
-  - [EQ-MEAS-PLAN-060](measurement.design.md#eq-meas-plan-060--lbow-lower-bound-on-the-log-capital-the-hindsight-bet-and-the-lbow-bet) LBOW: lower bound on the log capital, the hindsight bet and the LBOW bet (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-061](measurement.design.md#eq-meas-plan-061--ons-m-the-online-newton-step-against-a-mean) ONS-m, the online Newton step against a mean (register Source)
   - [EQ-MEAS-PLAN-062](measurement.design.md#eq-meas-plan-062--dkelly-gkelly-and-hedged-gkelly-capital-processes) dKelly, gKelly and hedged gKelly capital processes (register Source)
   - [EQ-MEAS-PLAN-063](measurement.design.md#eq-meas-plan-063--conbo-the-confidence-boundary-bets) ConBo, the confidence-boundary bets (register Source)
   - [EQ-MEAS-PLAN-070](measurement.design.md#eq-meas-plan-070--sequentially-rebalanced-portfolio-the-recursion-48-its-closed-form-special-case-and-the-tilted-weights) Sequentially rebalanced portfolio: the recursion (48), its closed-form special case and the tilted weights (register Domain)
   - [EQ-MEAS-PLAN-071](measurement.design.md#eq-meas-plan-071--confidence-sequence-of-a-rebalanced-portfolio-on-a-grid) Confidence sequence of a rebalanced portfolio on a grid (register Source; code `measurement.design.sequential.betting_rebalanced.srp_confidence_sequence` via `measurement.design.sequential.betting_rebalanced.srp_confidence_sequence.<locals>.log_path`)
+- See also:
+  - [EQ-MEAS-PLAN-060](measurement.design.md#eq-meas-plan-060--lbow-lower-bound-on-the-log-capital-the-hindsight-bet-and-the-lbow-bet) LBOW: lower bound on the log capital, the hindsight bet and the LBOW bet (register Meaning)
 - Registry: [EQ-MEAS-PLAN-064](../equation-registry.md#eq-meas-plan-064--appendix-b-capital-processes-with-and-without-replacement-and-their-confidence-sequences)
 
 ## `uncertis.measurement.design.sequential.betting_without_replacement`
@@ -3815,7 +3848,7 @@ GRAPA: `lambda_t` solves `(1/(t-1)) sum_{i<t} (X_i - m_t) / (1 + lambda (X_i - m
 - Code: `measurement.design.sequential.betting_without_replacement.grapa_bet`, `measurement.design.sequential.betting_without_replacement.agrapa_bet`, `measurement.design.sequential.betting_without_replacement.wor_bets`.
 - Source: [REF-WAUDBY-SMITH-RAMDAS-2024], Appendix B.2 and B.3 (pages 39 and 40, B.3 read from the page image; the constants of the regularised estimates are those of equation (26), as the text of B.3 says "as before" without restating them). Checks: the untruncated GRAPA bet zeroes the score at 1e-12; the unregularised aGRAPA equals `g(0)/(-g'(0))` at 1e-12; the relative gap between the two shrinks as the square of the offset of the sample mean from `m` (0.06744, 0.016668 and 0.004155 at offsets 0.03, 0.015 and 0.0075 on symmetric data); both vanish when the sample mean equals `m`; the capital at the true mean is a martingale for each by enumeration.
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-060](measurement.design.md#eq-meas-plan-060--lbow-lower-bound-on-the-log-capital-the-hindsight-bet-and-the-lbow-bet) LBOW: lower bound on the log capital, the hindsight bet and the LBOW bet (register Meaning)
 - Registry: [EQ-MEAS-PLAN-051](../equation-registry.md#eq-meas-plan-051--grapa-and-approximate-grapa-bets-against-the-conditional-mean)
 
@@ -3829,8 +3862,9 @@ GRAPA: `lambda_t` solves `(1/(t-1)) sum_{i<t} (X_i - m_t) / (1 + lambda (X_i - m
 - Source: [REF-WAUDBY-SMITH-RAMDAS-2024], Theorem 4 and Remark 4 (page 21, read from the page image). Checks: each one-sided product is a martingale and the maximum has expectation at most 1 by enumeration of all 120 orders of a five-point population; the bets equal those of `measurement.design.sequential.betting` exactly; with `N = 10^8` the log capital is within 1e-5 of `hedged_capital_log_process`; coverage over all 720 orders of a six-point population (0 misses at alpha 0.1, 15 of 720 at alpha 0.5) and a seeded simulation of 300 random orders of a population of 30 (299 of 300 cover at alpha 0.1, bound 0.9 minus three MCSE).
   - [REF-WAUDBY-SMITH-RAMDAS-2024](../references.md#ref-waudby-smith-ramdas-2024): Ian Waudby-Smith and Aaditya Ramdas. "Estimating means of bounded random variables by betting." *Journal of the Royal Statistical Society: Series B* 86(1), 1-27, 2024. Capital processes `prod (1 + lambda_i (X_i - m))` with predictable bets as test martingales for a bounded mean, the hedged capital process, confidence sequences and intervals obtained by inverting them, and predictable plug-in and approximate growth-rate-optimal bets. DOI: [10.1093/jrsssb/qkad009](https://doi.org/10.1093/jrsssb/qkad009). [arXiv:2010.09686](https://arxiv.org/abs/2010.09686), version 7, read from the text extraction of the PDF: Theorem 1, Propositions 1 and 2, Theorems 2 and 3, Remarks 1 and 3 and equations (11) to (16) and (23) to (27). Several formulas are garbled in the extraction (square roots and fractions); the bets were read through equations (15), (16), (26) and (27) together and the proofs of Theorems 2 and 3. The journal pagination was not seen. Section 5 (equations (28) to (34), Proposition 4, Theorem 4 and Remark 4, printed pages 19 to 21) and Appendix B.2 and B.3 (equations (41) to (44) and the aGRAPA bet, printed pages 39 and 40) were read from the text extraction and, for the garbled formulas, from rendered page images of PDF pages 20, 21 and 40 (printed page numbers equal PDF page numbers); the without-replacement versions of GRAPA and aGRAPA are not printed and were formed as Remark 4 describes. Appendix B.4 to B.7 (Lemma 3, equations (45) to (47), Algorithm 1, the dKelly, gKelly and hedged gKelly capital processes, Proposition 5, Algorithm 2 and Corollaries 1 and 2, printed pages 41 to 44) were read from rendered page images of PDF pages 41 to 44, the proofs of Lemma 3 and Proposition 5 (A.6 and A.7, printed pages 35 to 37) from the text extraction only, and the introduction of B.4 on page 40 from the text extraction. The sign of the update in Algorithm 1 as printed moves the bet against the data (see EQ-MEAS-PLAN-061); the cited works of Cutkosky and Orabona and of Fan et al. were not read. Appendix B.8 (the sequentially rebalanced portfolio, equation (48) and the martingale argument, printed pages 44 and 45) was read from rendered page images of PDF pages 44 and 45; page 45 prints the range of the bets in (48) as [1/(1 - m), 1/m] where page 44 prints [-1/(1 - m), 1/m], and the last line of the argument prints theta_t^{D_t} for theta_t^d (see EQ-MEAS-PLAN-070).
 - Builds on:
-  - [EQ-MEAS-PLAN-032](measurement.design.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence) Hedged capital (betting) confidence sequence (register Meaning)
   - [EQ-MEAS-PLAN-050](measurement.design.md#eq-meas-plan-050--capital-process-for-sampling-without-replacement) Capital process for sampling without replacement (register Domain)
+- See also:
+  - [EQ-MEAS-PLAN-032](measurement.design.md#eq-meas-plan-032--hedged-capital-betting-confidence-sequence) Hedged capital (betting) confidence sequence (register Meaning)
 - Registry: [EQ-MEAS-PLAN-052](../equation-registry.md#eq-meas-plan-052--hedged-capital-confidence-sequence-without-replacement)
 
 ## `uncertis.measurement.design.sequential.confidence_sequences`
@@ -3845,7 +3879,7 @@ GRAPA: `lambda_t` solves `(1/(t-1)) sum_{i<t} (X_i - m_t) / (1 + lambda (X_i - m
 - Source: Ville's inequality and test martingales as surveyed in [REF-RAMDAS-ETAL-2023] (abstract only read) and the Gaussian mixture of [REF-HOWARD-ETAL-2021] (abstract only read); the closed form is evaluated here and checked against numerical integration of the mixture.
   - [REF-RAMDAS-ETAL-2023](../references.md#ref-ramdas-etal-2023): Aaditya Ramdas, Peter Grünwald, Vladimir Vovk, and Glenn Shafer. "Game-theoretic statistics and safe anytime-valid inference." *Statistical Science* 38(4), 576-601, 2023. Survey of test martingales, e-processes, Ville's inequality, anytime-valid p-values, and optional stopping and continuation. DOI: [10.1214/23-STS894](https://doi.org/10.1214/23-STS894).
   - [REF-HOWARD-ETAL-2021](../references.md#ref-howard-etal-2021): Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. "Time-uniform, nonparametric, nonasymptotic confidence sequences." *The Annals of Statistics* 49(2), 1055-1080, 2021. Confidence sequences that hold simultaneously over all sample sizes, derived from non-negative supermartingales and Ville's inequality. DOI: [10.1214/20-AOS1991](https://doi.org/10.1214/20-AOS1991).
-- Builds on:
+- See also:
   - [EQ-MEAS-PLAN-005](measurement.design.md#eq-meas-plan-005--group-sequential-crossing-probability) Group-sequential crossing probability (register Meaning)
   - [EQ-MEAS-PLAN-013](measurement.design.md#eq-meas-plan-013--normal-mixture-confidence-sequence-for-a-mean) Normal-mixture confidence sequence for a mean (register Meaning)
 - Registry: [EQ-MEAS-PLAN-015](../equation-registry.md#eq-meas-plan-015--normal-mixture-e-process-for-a-mean-with-ville-stopping)
@@ -3861,6 +3895,7 @@ GRAPA: `lambda_t` solves `(1/(t-1)) sum_{i<t} (X_i - m_t) / (1 + lambda (X_i - m
   - [REF-OHAGAN-STEVENS-CAMPBELL-2005](../references.md#ref-ohagan-stevens-campbell-2005): A. O'Hagan, J. W. Stevens and M. J. Campbell. "Assurance in clinical trial design." *Pharmaceutical Statistics* 4(3), 187–201, 2005. DOI: [10.1002/pst.175](https://doi.org/10.1002/pst.175). Cited for assurance as the prior expectation of the power (abstract read); the normal closed form is derived in the equation record. Metadata checked against Crossref.
 - Builds on:
   - [EQ-MEAS-PLAN-007](measurement.design.md#eq-meas-plan-007--assurance-of-a-one-sided-z-test-under-a-normal-prior) Assurance of a one-sided z test under a normal prior (register Meaning; code `measurement.design.sequential.confidence_sequences.mixture_assurance` via `measurement.design.power.sample_size.normal_assurance`)
+- See also:
   - [EQ-MEAS-PLAN-018](measurement.design.md#eq-meas-plan-018--assurance-under-a-posterior-probability-criterion) Assurance under a posterior-probability criterion (register Meaning)
   - [EQ-MEAS-PLAN-020](measurement.design.md#eq-meas-plan-020--assurance-under-a-decision-loss-criterion) Assurance under a decision-loss criterion (register Meaning)
 - Registry: [EQ-MEAS-PLAN-016](../equation-registry.md#eq-meas-plan-016--monte-carlo-assurance-for-non-normal-design-priors)
@@ -3895,9 +3930,9 @@ Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation 
 - Source: spending approach of [REF-LAN-DEMETS-1983] applied to the type II error; the recursion, the binding and non-binding null integrals and the drift solution are derived here and checked against EQ-MEAS-PLAN-008 and by simulation.
   - [REF-LAN-DEMETS-1983](../references.md#ref-lan-demets-1983): K. K. G. Lan and D. L. DeMets. "Discrete sequential boundaries for clinical trials." *Biometrika* 70(3), 659–663, 1983. DOI: [10.1093/biomet/70.3.659](https://doi.org/10.1093/biomet/70.3.659). Cited for the alpha-spending approach, in which the error spent by each look is the increment of a nondecreasing function of the information fraction, so that look times need not be fixed in advance (abstract only). The two spending functions used here and the boundaries from the recursive integral are computed in this library from the formulas in the equation records; the printed values of the paper were not read. Metadata checked against Crossref.
 - Builds on:
-  - [EQ-MEAS-PLAN-005](measurement.design.md#eq-meas-plan-005--group-sequential-crossing-probability) Group-sequential crossing probability (register Meaning)
   - [EQ-MEAS-PLAN-008](measurement.design.md#eq-meas-plan-008--alpha-spending-boundaries-by-recursive-integration) Alpha-spending boundaries by recursive integration (register Meaning, Source)
-- Used by:
+- See also:
+  - [EQ-MEAS-PLAN-005](measurement.design.md#eq-meas-plan-005--group-sequential-crossing-probability) Group-sequential crossing probability (register Meaning)
   - [EQ-MEAS-PLAN-044](measurement.design.md#eq-meas-plan-044--conditional-power-futility-boundary-of-a-one-sided-group-sequential-plan) Conditional-power futility boundary of a one-sided group-sequential plan (register Meaning)
 - Registry: [EQ-MEAS-PLAN-012](../equation-registry.md#eq-meas-plan-012--futility-boundaries-from-a-beta-spending-function)
 
@@ -3912,7 +3947,7 @@ Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation 
   - [REF-HOWARD-ETAL-2021](../references.md#ref-howard-etal-2021): Steven R. Howard, Aaditya Ramdas, Jon McAuliffe, and Jasjeet Sekhon. "Time-uniform, nonparametric, nonasymptotic confidence sequences." *The Annals of Statistics* 49(2), 1055-1080, 2021. Confidence sequences that hold simultaneously over all sample sizes, derived from non-negative supermartingales and Ville's inequality. DOI: [10.1214/20-AOS1991](https://doi.org/10.1214/20-AOS1991).
 - Builds on:
   - [EQ-MEAS-PLAN-005](measurement.design.md#eq-meas-plan-005--group-sequential-crossing-probability) Group-sequential crossing probability (register Meaning; code `measurement.design.sequential.futility.confidence_sequence_horizon_miscoverage` via `measurement.design.power.sample_size.sequential_crossing_probability`)
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-015](measurement.design.md#eq-meas-plan-015--normal-mixture-e-process-for-a-mean-with-ville-stopping) Normal-mixture e-process for a mean with Ville stopping (register Meaning)
 - Registry: [EQ-MEAS-PLAN-013](../equation-registry.md#eq-meas-plan-013--normal-mixture-confidence-sequence-for-a-mean)
 
@@ -4008,10 +4043,10 @@ Score process `B(t)` with drift `theta`, `Z_k = B(t_k)/sqrt(t_k)`; continuation 
 - Meaning: the increment `B(1) - B(t_k)` is normal with mean `theta (1 - t_k)` and variance `1 - t_k` (derived here), so `CP` is the probability that the final look rejects given the current score; it counts the final look only, so with efficacy boundaries at interim looks the chance of rejecting later is at least `CP`. The exact stopping probabilities of the plan, its type I error, power and expected information come from the recursive integral of EQ-MEAS-PLAN-012. With no efficacy stop before the last look the power loss relative to the fixed-sample test is `E[CP; futility stop] <= gamma P(futility stop)` (checked in the tests against `1 - Phi(c_K - theta)`).
 - Code: `measurement.design.sequential.wald.conditional_power`, `measurement.design.sequential.wald.conditional_power_futility_boundaries`, `measurement.design.sequential.wald.one_sided_futility_plan`, `measurement.design.sequential.wald.FutilityPlan`.
 - Source: derived here; the conditional power at each boundary equals `gamma` at 1e-12 and a seeded conditional simulation (100000 draws per look) agrees within four MCSE; the exact stopping probabilities agree with a seeded simulation of the score process within four MCSE.
-- Builds on:
-  - [EQ-MEAS-PLAN-012](measurement.design.md#eq-meas-plan-012--futility-boundaries-from-a-beta-spending-function) Futility boundaries from a beta-spending function (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-053](measurement.design.md#eq-meas-plan-053--betting-plan-and-one-sided-futility-plan-in-the-protocol-fingerprint) Betting plan and one-sided futility plan in the protocol fingerprint (register Domain; code `measurement.design.sequential.betting_protocol.BettingPlan.reproduces_boundaries` via `measurement.design.sequential.wald.conditional_power_futility_boundaries`)
+- See also:
+  - [EQ-MEAS-PLAN-012](measurement.design.md#eq-meas-plan-012--futility-boundaries-from-a-beta-spending-function) Futility boundaries from a beta-spending function (register Meaning)
 - Registry: [EQ-MEAS-PLAN-044](../equation-registry.md#eq-meas-plan-044--conditional-power-futility-boundary-of-a-one-sided-group-sequential-plan)
 
 ## `uncertis.measurement.design.split_plot.ai_criteria`
@@ -4029,8 +4064,9 @@ With `M(eta)` of [EQ-MEAS-DOE-080], `Cov(beta_hat) = sigma^2 M^-1`. The A criter
   - [EQ-MEAS-DOE-080](measurement.design.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design) Generalized-least-squares information of a split-plot design (register formula)
   - [EQ-MEAS-DOE-091](measurement.design.md#eq-meas-doe-091--exact-moment-matrix-of-a-box-region-for-a-polynomial-model) Exact moment matrix of a box region for a polynomial model (register formula)
 - Used by:
-  - [EQ-MEAS-DOE-091](measurement.design.md#eq-meas-doe-091--exact-moment-matrix-of-a-box-region-for-a-polynomial-model) Exact moment matrix of a box region for a polynomial model (register Meaning)
   - [EQ-MEAS-DOE-092](measurement.design.md#eq-meas-doe-092--coordinate-exchange-for-the-a-i-and-d-criteria) Coordinate exchange for the A, I and D criteria (register Source; code `measurement.design.split_plot.ai_criteria.split_plot_criterion_exchange` via `measurement.design.split_plot.ai_criteria._exchange_loss`)
+- See also:
+  - [EQ-MEAS-DOE-091](measurement.design.md#eq-meas-doe-091--exact-moment-matrix-of-a-box-region-for-a-polynomial-model) Exact moment matrix of a box region for a polynomial model (register Meaning)
   - [EQ-MEAS-DOE-110](measurement.design.md#eq-meas-doe-110--e-g-and-c-criteria-of-a-split-plot-design) E, G and c criteria of a split-plot design (register Meaning)
 - Registry: [EQ-MEAS-DOE-090](../equation-registry.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design)
 
@@ -4044,9 +4080,10 @@ For model terms that are monomials `f_a(x) = prod_i x_i^(e_ai)` and `x` uniform 
 - Source: derived here (moments of a product of independent uniform variables).
 - Builds on:
   - [EQ-MEAS-DOE-080](measurement.design.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design) Generalized-least-squares information of a split-plot design (register Domain)
-  - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register Meaning)
 - Used by:
   - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register formula)
+- See also:
+  - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register Meaning)
 - Registry: [EQ-MEAS-DOE-091](../equation-registry.md#eq-meas-doe-091--exact-moment-matrix-of-a-box-region-for-a-polynomial-model)
 
 ### EQ-MEAS-DOE-092 — Coordinate exchange for the A, I and D criteria
@@ -4071,11 +4108,11 @@ Whole plot `j` has subplots `l` of `k_jl` runs; `V = I + eta_s Z_s Z_s' + eta_w 
 - Code: `measurement.design.split_plot.ai_criteria.split_split_plot_information`, `measurement.design.split_plot.ai_criteria.split_split_plot_d_criterion`.
 - Source: derived here (generalized least squares with a nested block-diagonal covariance); the dense route is the independent check. The strata are those of the split-plot model of [REF-JONES-NACHTSHEIM-2009] with one more level; its formulas were not read.
   - [REF-JONES-NACHTSHEIM-2009](../references.md#ref-jones-nachtsheim-2009): B. Jones and C. J. Nachtsheim. "Split-plot designs: What, why, and how." *Journal of Quality Technology* 41(4), 340-361, 2009. Cited for the split-plot structure (hard-to-change factors on whole plots, two error strata). The roadmap ledger lists the entry as matching its Crossref record and as compared with the abstract only; the paper was not read here, and the strata formulas of `measurement.design.split_plot.layout` are derived from the model and checked by the tests. DOI: [10.1080/00224065.2009.11917790](https://doi.org/10.1080/00224065.2009.11917790).
-- Builds on:
-  - [EQ-MEAS-DOE-080](measurement.design.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design) Generalized-least-squares information of a split-plot design (register Meaning)
 - Used by:
   - [EQ-MEAS-DOE-094](measurement.design.md#eq-meas-doe-094--generalized-least-squares-of-a-split-split-plot-layout-and-the-variance-of-the-fixed-effects) Generalized least squares of a split-split-plot layout and the variance of the fixed effects (register Domain)
   - [EQ-MEAS-DOE-112](measurement.design.md#eq-meas-doe-112--coordinate-exchange-over-split-split-plot-layouts-for-the-d-criterion) Coordinate exchange over split-split-plot layouts for the D criterion (register Meaning, Source, formula; code `measurement.design.split_plot.egc_criteria._exchange_layout` via `measurement.design.split_plot.egc_criteria._exchange_layout.<locals>.score`)
+- See also:
+  - [EQ-MEAS-DOE-080](measurement.design.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design) Generalized-least-squares information of a split-plot design (register Meaning)
 - Registry: [EQ-MEAS-DOE-093](../equation-registry.md#eq-meas-doe-093--information-and-d-criterion-of-a-split-split-plot-layout)
 
 ### EQ-MEAS-DOE-094 — Generalized least squares of a split-split-plot layout and the variance of the fixed effects
@@ -4115,11 +4152,12 @@ Factor A with `a` levels on whole plots, `n` whole plots per level, `s` subplots
   - [EQ-MEAS-DOE-081](measurement.design.md#eq-meas-doe-081--d-criterion-of-a-split-plot-design-and-its-reduction-to-the-completely-randomized-criterion) D criterion of a split-plot design and its reduction to the completely randomized criterion (register formula)
   - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register formula)
   - [EQ-MEAS-DOE-091](measurement.design.md#eq-meas-doe-091--exact-moment-matrix-of-a-box-region-for-a-polynomial-model) Exact moment matrix of a box region for a polynomial model (register Domain)
-  - [EQ-MEAS-DOE-093](measurement.design.md#eq-meas-doe-093--information-and-d-criterion-of-a-split-split-plot-layout) Information and D criterion of a split-split-plot layout (register Meaning)
   - [EQ-MEAS-DOE-110](measurement.design.md#eq-meas-doe-110--e-g-and-c-criteria-of-a-split-plot-design) E, G and c criteria of a split-plot design (register Meaning, Source, formula)
   - [EQ-MEAS-DOE-111](measurement.design.md#eq-meas-doe-111--the-completely-randomized-criteria-at-ratio-zero) The completely randomized criteria at ratio zero (register formula)
   - [EQ-MEAS-DOE-130](measurement.design.md#eq-meas-doe-130--value-comparison-coordinate-exchange-for-the-e-g-and-c-criteria-of-a-split-plot-design) Value-comparison coordinate exchange for the E, G and c criteria of a split-plot design (register Domain, formula)
   - [EQ-MEAS-DOE-131](measurement.design.md#eq-meas-doe-131--largest-prediction-variance-of-a-split-plot-design-over-a-box-or-a-ball-by-multistart-compass-search) Largest prediction variance of a split-plot design over a box or a ball by multistart compass search (register formula)
+- See also:
+  - [EQ-MEAS-DOE-093](measurement.design.md#eq-meas-doe-093--information-and-d-criterion-of-a-split-split-plot-layout) Information and D criterion of a split-split-plot layout (register Meaning)
 - Registry: [EQ-MEAS-DOE-080](../equation-registry.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design)
 
 ### EQ-MEAS-DOE-081 — D criterion of a split-plot design and its reduction to the completely randomized criterion
@@ -4148,8 +4186,9 @@ Start: draw each hard-to-change setting once per whole plot and each easy-to-cha
   - [EQ-MEAS-DOE-081](measurement.design.md#eq-meas-doe-081--d-criterion-of-a-split-plot-design-and-its-reduction-to-the-completely-randomized-criterion) D criterion of a split-plot design and its reduction to the completely randomized criterion (register Meaning, Source, formula)
 - Used by:
   - [EQ-MEAS-DOE-092](measurement.design.md#eq-meas-doe-092--coordinate-exchange-for-the-a-i-and-d-criteria) Coordinate exchange for the A, I and D criteria (register Domain, Meaning, formula)
-  - [EQ-MEAS-DOE-112](measurement.design.md#eq-meas-doe-112--coordinate-exchange-over-split-split-plot-layouts-for-the-d-criterion) Coordinate exchange over split-split-plot layouts for the D criterion (register Meaning)
   - [EQ-MEAS-DOE-130](measurement.design.md#eq-meas-doe-130--value-comparison-coordinate-exchange-for-the-e-g-and-c-criteria-of-a-split-plot-design) Value-comparison coordinate exchange for the E, G and c criteria of a split-plot design (register Source)
+- See also:
+  - [EQ-MEAS-DOE-112](measurement.design.md#eq-meas-doe-112--coordinate-exchange-over-split-split-plot-layouts-for-the-d-criterion) Coordinate exchange over split-split-plot layouts for the D criterion (register Meaning)
 - Registry: [EQ-MEAS-DOE-082](../equation-registry.md#eq-meas-doe-082--coordinate-exchange-over-hard-to-change-and-easy-to-change-factors)
 
 ## `uncertis.measurement.design.split_plot.egc_criteria`
@@ -4164,11 +4203,12 @@ With `M(eta) = X' V^-1 X` of [EQ-MEAS-DOE-080] and `Cov(beta_hat) = sigma^2 M^-1
 - Source: classical definitions, not read, with the split-plot information of [EQ-MEAS-DOE-080]; derived here for the split-plot forms and checked by the exact dense route.
 - Builds on:
   - [EQ-MEAS-DOE-080](measurement.design.md#eq-meas-doe-080--generalized-least-squares-information-of-a-split-plot-design) Generalized-least-squares information of a split-plot design (register Meaning, Source, formula)
-  - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register Meaning)
 - Used by:
   - [EQ-MEAS-DOE-111](measurement.design.md#eq-meas-doe-111--the-completely-randomized-criteria-at-ratio-zero) The completely randomized criteria at ratio zero (register Domain, Meaning)
   - [EQ-MEAS-DOE-130](measurement.design.md#eq-meas-doe-130--value-comparison-coordinate-exchange-for-the-e-g-and-c-criteria-of-a-split-plot-design) Value-comparison coordinate exchange for the E, G and c criteria of a split-plot design (register Meaning, Source, formula)
   - [EQ-MEAS-DOE-131](measurement.design.md#eq-meas-doe-131--largest-prediction-variance-of-a-split-plot-design-over-a-box-or-a-ball-by-multistart-compass-search) Largest prediction variance of a split-plot design over a box or a ball by multistart compass search (register Source, formula)
+- See also:
+  - [EQ-MEAS-DOE-090](measurement.design.md#eq-meas-doe-090--a-and-i-criteria-of-a-split-plot-design) A and I criteria of a split-plot design (register Meaning)
 - Registry: [EQ-MEAS-DOE-110](../equation-registry.md#eq-meas-doe-110--e-g-and-c-criteria-of-a-split-plot-design)
 
 ### EQ-MEAS-DOE-111 — The completely randomized criteria at ratio zero
@@ -4193,8 +4233,9 @@ Whole plot `j` has sub-plots of `k_jl` runs. The columns are whole-plot, sub-plo
 - Code: `measurement.design.split_plot.egc_criteria.split_split_plot_exchange`, `measurement.design.split_plot.egc_criteria.SplitSplitPlotExchangeResult`.
 - Source: derived here as a coordinate-exchange heuristic for the criterion of [EQ-MEAS-DOE-093]; enumeration is the independent route and exists only for small cases.
 - Builds on:
-  - [EQ-MEAS-DOE-082](measurement.design.md#eq-meas-doe-082--coordinate-exchange-over-hard-to-change-and-easy-to-change-factors) Coordinate exchange over hard-to-change and easy-to-change factors (register Meaning)
   - [EQ-MEAS-DOE-093](measurement.design.md#eq-meas-doe-093--information-and-d-criterion-of-a-split-split-plot-layout) Information and D criterion of a split-split-plot layout (register Meaning, Source, formula; code `measurement.design.split_plot.egc_criteria._exchange_layout` via `measurement.design.split_plot.egc_criteria._exchange_layout.<locals>.score`)
+- See also:
+  - [EQ-MEAS-DOE-082](measurement.design.md#eq-meas-doe-082--coordinate-exchange-over-hard-to-change-and-easy-to-change-factors) Coordinate exchange over hard-to-change and easy-to-change factors (register Meaning)
 - Registry: [EQ-MEAS-DOE-112](../equation-registry.md#eq-meas-doe-112--coordinate-exchange-over-split-split-plot-layouts-for-the-d-criterion)
 
 ## `uncertis.measurement.design.split_plot.egc_exchange`
@@ -4255,9 +4296,8 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. The gamma density `lambda^k x^(k-1) exp(-lambda x) / Gamma(k)` has the kernel `lambda^k exp(-lambda x)`, the kernel of EQ-MEAS-PLAN-110 with `(k_i, t_i) = (k, x_i)`, and the factor `x^(k-1) / Gamma(k)` cancels; the numerator routine of EQ-MEAS-PLAN-110 is called unchanged with the real event count `k` per reading and the denominator is coded here, in log form where `k n / T_n` would overflow (a reading near the smallest float with the null `lambda >= lambda_0`), and shape 1 is the exponential process. `l_j` is the mean of the Gamma(a, b) posterior after `j` readings. The mixture numerator is the product of the compound-gamma predictive densities `x^(k-1) / Gamma(k) * b'^(a') Gamma(a' + k) / Gamma(a') / (b' + x)^(a' + k)` with `a' = a + k (i - 1)` and `b' = b + T_(i-1)`, without the factor `x^(k-1) / Gamma(k)`. Both numerators are products of predictable conditional laws and the maximised null kernel is at least the kernel at the true rate of the null, so `E_n` is bounded by a nonnegative martingale with mean one and Ville's inequality bounds the crossing probability of `1/alpha` by `alpha` over the whole null; the tests check the bound by simulation and quadrature, not by proof.
 - Code: `measurement.design.universal_inference.gamma_negative_binomial.gamma_rate_log_e_process`, `measurement.design.universal_inference.gamma_negative_binomial.gamma_rate_e_process`, `measurement.design.universal_inference.gamma_negative_binomial.gamma_rate_log_numerator`.
 - Source: classical construction (not read) with the gamma form derived here. Checks: the log e-value against a direct product of full gamma densities (shapes 0.7, 2.5 and 6, two null rates, three directions, both numerators), largest absolute difference 1.6e-13; the compound-gamma density against a trapezoid quadrature over the rate to relative 1e-9 (0.384995 at `k` 2.5, `a` 3, `b` 2, `x` 0.9); shape 1 equal to `exponential_log_e_process` (largest difference 3.6e-15); shape 3 with the mixture numerator on block sums equal to the exponential process on the 36 pieces at the block ends (difference 1.4e-14); hand value `0.5 - 2 log 2 = -0.886294` for one reading 0.5 at `k` 2, `lambda_0` 2; the restricted maximum never exceeded by a 20001-point grid over the null; for one reading and `k` 2, `lambda_0` 1, prior (4, 4), `E[E_1]` of the simple null is 0.99999999999965 (plug-in) and 0.99999999999957 (mixture) by quadrature on `log x` and 0.894 and 0.812 for the null `lambda <= lambda_0`.
-- Builds on:
+- See also:
   - [EQ-MEAS-PLAN-110](measurement.design.md#eq-meas-plan-110--universal-inference-e-process-of-a-poisson-rate-and-of-an-exponential-rate) Universal-inference e-process of a Poisson rate and of an exponential rate (register Meaning)
-- Used by:
   - [EQ-MEAS-PLAN-121](measurement.design.md#eq-meas-plan-121--universal-inference-e-process-of-a-negative-binomial-mean-with-known-size) Universal-inference e-process of a negative binomial mean with known size (register Meaning)
 - Registry: [EQ-MEAS-PLAN-120](../equation-registry.md#eq-meas-plan-120--universal-inference-e-process-of-a-gamma-rate-with-known-shape)
 
@@ -4269,7 +4309,7 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. The probability `Gamma(x + r) / (x! Gamma(r)) p^r (1 - p)^x` has the kernel `p^r (1 - p)^x`, a Bernoulli kernel with `r` successes and `x` failures per reading, and the combinatorial factor cancels. `mu` decreases in `p`, so the null `mu <= mu_0` is `p >= p_0`. `p_j` is the mean of the Beta(a, b) posterior after `j` readings. The mixture numerator is the product of the beta negative binomial predictive probabilities `Gamma(x + r) / (x! Gamma(r)) B(a' + r, b' + x) / B(a', b')` with `a' = a + r (i - 1)` and `b' = b + S_(i-1)`, without the combinatorial factor, and depends on the readings only through `(n, S_n)`; the plug-in numerator depends on the path (counts `0, 0, 6` and `6, 0, 0` differ). The validity argument is that of EQ-MEAS-PLAN-120; the tests check it by enumeration and simulation, not by proof.
 - Code: `measurement.design.universal_inference.gamma_negative_binomial.negative_binomial_log_e_process`, `measurement.design.universal_inference.gamma_negative_binomial.negative_binomial_e_process`, `measurement.design.universal_inference.gamma_negative_binomial.negative_binomial_log_numerator`.
 - Source: classical construction (not read) with the negative binomial form derived here. Checks: the log e-value against a direct product of full negative binomial probabilities (sizes 0.8, 2 and 5.5, two null means, three directions, both numerators), largest absolute difference 3.6e-14; the beta negative binomial probability against a Simpson quadrature over the success probability to relative 1e-8; size 1 with the mixture numerator equal to `bernoulli_log_e_process` on the unrolled trials at the block ends with the alternative reversed and `p_0 = 1 / (1 + mu_0)` (difference 7.1e-15); hand value `-5 log 2 - 3 log 0.6 - 2 log 0.4 = -0.100678` for one count 2 at `r` 3, `mu_0` 2; the restricted maximum never exceeded by a 4001-point grid over the null; exact enumeration under `r` 2, `mu_0` 1 (counts up to 24, prior (14, 10), whose mean 0.583 differs from `p_0` 0.667): `E[E_n]` of the simple null is 0.99999999513 (`n` 1) and 0.99999995292 (`n` 2) for the plug-in and 0.99998620, 0.99997248 and 0.99995883 (`n` 1, 2, 3) for the mixture, the deficit being the omitted tail (polynomial for the mixture), and 0.8110, 0.8576 (plug-in) and 0.8055, 0.8531, 0.8752 (mixture) for the null `mu <= mu_0`. The denominator is evaluated through `log1p` and the mean form and the plug-in numerator through `-log1p(f / s)` and `-log1p(s / f)` (accurate for any ratio of the Beta parameters, checked against a 60-digit sum at priors (1e-8, 1), (1e-8, 1e4), (1e-12, 1e4) and (1e-4, 1e4) to 1e-12) so that a size of 1e17 stays finite (values agree with size 1e14 to 1e-9 when the prior is scaled with the size); the mixture numerator is refused when size times readings exceeds 1e8 because `lgamma` cancels, and a gamma shape whose product with the number of readings overflows is refused.
-- Builds on:
+- See also:
   - [EQ-MEAS-PLAN-120](measurement.design.md#eq-meas-plan-120--universal-inference-e-process-of-a-gamma-rate-with-known-shape) Universal-inference e-process of a gamma rate with known shape (register Meaning)
 - Registry: [EQ-MEAS-PLAN-121](../equation-registry.md#eq-meas-plan-121--universal-inference-e-process-of-a-negative-binomial-mean-with-known-size)
 
@@ -4350,7 +4390,7 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. The plug-in `p_k` is the mean of the Beta(a, b) posterior after `k` readings, so the numerator is the Beta-binomial marginal of the path and depends on it only through `(n, S_n)`. For any rate `p` in the null the maximised null likelihood is at least `p^S (1 - p)^(n - S)`, so `E_n <= M_n = prod_i p_{i-1}^(X_i) (1 - p_{i-1})^(1 - X_i) / (p^(X_i) (1 - p)^(1 - X_i))`, a nonnegative martingale with mean one, which gives `E[E_n] <= 1` and, by Ville's inequality, `P(E_n >= 1/alpha for some n) <= alpha` for every rate in the null; for the simple null `E[E_n] = 1`. The one-sided value equals the two-sided one while the running rate is on the alternative side and is never larger.
 - Code: `measurement.design.universal_inference.one_sided.bernoulli_log_e_process`, `measurement.design.universal_inference.one_sided.bernoulli_e_process`, `measurement.design.universal_inference.one_sided.bernoulli_log_numerator`.
 - Source: classical construction (not read) with the Bernoulli forms derived here. Checks: the numerator against `log B(a + S, b + n - S) - log B(a, b)` at 1e-12 for three priors; the restricted maximum against a 19999-point grid over the null (never exceeded, gap below 1e-6) for five null settings; the value for readings 1, 1, 0 at `p_0 = 0.5` by hand; exact enumeration of all 4096 paths of length 12 for rates 0.5 and 0.3 (two-sided), 0.05 to 0.4 (null `p <= 0.4`) and 0.6 to 0.9 (null `p >= 0.6`), with and without the projection: `E[E_k] <= 1` for `k = 1` to 12 (equal to one at 1e-12 for the simple null), and the crossing probability below `alpha` for `alpha` 0.05, 0.2 and 0.5 (largest 0.0820 at `alpha` 0.2, the simple null at rate 0.5, and 0.0447 for the one-sided null at its boundary 0.4); at rate 0.1, below the boundary 0.4, the two-sided process has `E[E_12] = 11.98`; mirror symmetry at 1e-12.
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-092](measurement.design.md#eq-meas-plan-092--exact-crossing-probability-and-seeded-power-of-the-bernoulli-process-and-the-seeded-study-of-the-one-sided-normal-process) Exact crossing probability and seeded power of the Bernoulli process, and the seeded study of the one-sided normal process (register Meaning)
 - Registry: [EQ-MEAS-PLAN-091](../equation-registry.md#eq-meas-plan-091--universal-inference-e-process-of-a-bernoulli-rate)
 
@@ -4362,7 +4402,7 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. Because `E_n` of EQ-MEAS-PLAN-091 is a function of `(n, S_n)`, the probability that the process has crossed by `n`, the first-crossing distribution and the expectation follow from `O(n^2)` operations; for a rate in the null this is the exact time-uniform type I error and for a shifted rate the exact power. The studies draw readings from `random.Random(seed)` and report the rate with its binomial standard error, the mean first crossing time, the rate of the two-sided process on the same draws and, for the Bernoulli process, the exact probability beside it.
 - Code: `measurement.design.universal_inference.one_sided.bernoulli_exact_crossing`, `measurement.design.universal_inference.one_sided.BernoulliExactCrossing`, `measurement.design.universal_inference.one_sided.simulate_bernoulli_study`, `measurement.design.universal_inference.one_sided.simulate_one_sided_t_study`, `measurement.design.universal_inference.one_sided.OneSidedStudy`.
 - Source: derived here. Checks: the recursion against the sum over all 4096 paths of length 12 at 1e-12 for three directions, five rates and two levels (crossing probability by time, expectation of `E_12` and the mean crossing time; largest difference 6.9e-18 in absolute value); the exact power at rate 0.75, horizon 60 and `alpha` 0.05 is 0.89125 (null `p <= 0.5`) and 0.89127 (two-sided); seeded runs of 1500 sequences, horizon 40 and `alpha` 0.1 give 0.0200, 0.0020, 0.5753, 0.5620, 0.0420 and 0.8000 against the exact 0.02379, 0.00281, 0.56059, 0.56059, 0.04759 and 0.79365 (all within four MCSE); the one-sided normal study at horizon 60 against the shift 0.6 (600 sequences, `sigma` 1) rejects at 0.695 (0.713 with the projection, MCSE 0.0188) with mean crossing time 33.4 (32.5), the same as the two-sided process on the draws; the Bernoulli process with the projection at rate 0.75 rejects at 0.89 against 0.87875 without it (800 sequences); at the true mean -1 (inside the null) the two-sided process rejects 0.9367 of 300 sequences and the one-sided process none; a replay of the streams from the process functions reproduces both studies.
-- Builds on:
+- See also:
   - [EQ-MEAS-PLAN-091](measurement.design.md#eq-meas-plan-091--universal-inference-e-process-of-a-bernoulli-rate) Universal-inference e-process of a Bernoulli rate (register Meaning)
 - Registry: [EQ-MEAS-PLAN-092](../equation-registry.md#eq-meas-plan-092--exact-crossing-probability-and-seeded-power-of-the-bernoulli-process-and-the-seeded-study-of-the-one-sided-normal-process)
 
@@ -4376,10 +4416,10 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. The Poisson probability `(t^x / x!) lambda^x exp(-lambda t)` and the exponential density `lambda exp(-lambda x)` share the kernel `lambda^k exp(-lambda t)` and the factor `t^x / x!` cancels, so one routine serves both models. `l_j` is the mean of the Gamma(a, b) posterior after `j` readings. The mixture numerator is the product of the predictive laws of the Gamma-mixed model (negative binomial counts, Lomax waiting times) and depends on the readings only through `(K_n, T_n)`; the plug-in numerator depends on the whole path (paths `0, 0, 6` and `6, 0, 0` differ), which is why the exact recursion of EQ-MEAS-PLAN-111 uses the mixture. Both numerators are products of predictable conditional laws and the maximised null kernel is at least the kernel at the true rate of the null, so `E_n` is bounded by a nonnegative martingale with mean one and Ville's inequality bounds the crossing probability of `1/alpha` by `alpha` over the whole null; the tests check the bound by simulation and by exact recursion, not by proof. The one-sided value equals the two-sided one while the running rate is on the alternative side and is never larger.
 - Code: `measurement.design.universal_inference.rates.poisson_log_e_process`, `measurement.design.universal_inference.rates.poisson_e_process`, `measurement.design.universal_inference.rates.poisson_log_numerator`, `measurement.design.universal_inference.rates.exponential_log_e_process`, `measurement.design.universal_inference.rates.exponential_e_process`, `measurement.design.universal_inference.rates.exponential_log_numerator`.
 - Source: classical construction (not read) with the Poisson and exponential forms derived here. Checks: the log e-value against a direct product of Poisson probabilities (with `lgamma`) or exponential densities, with the negative binomial or Lomax predictive laws for the mixture, for unequal exposures, three directions and two null rates each, largest absolute difference 4.4e-15 (Poisson) and 3.6e-15 (exponential); the hand value for counts 3, 0, 2 at `lambda_0 = 1` with `a = b = 1`, `log(120 / 4^6) + 3 = -0.530274423937` against -0.530274423937 computed; the restricted maximum never exceeded by a 20000-point grid over the null (gap below 1e-5); the one-sided value never above the two-sided one and equal on the alternative side (320 random records); exact enumeration of all count paths of length 3 gives `E[E_3] = 0.99999999999893` (plug-in) and 0.99999965 (mixture, the deficit being the omitted tail weighted by large e-values) for the simple null at rate 1.3 and at most 0.886 for the one-sided nulls at rates 1.3, 0.6 and 2.0.
-- Builds on:
-  - [EQ-MEAS-PLAN-111](measurement.design.md#eq-meas-plan-111--exact-crossing-probability-of-the-poisson-mixture-process) Exact crossing probability of the Poisson mixture process (register Meaning)
 - Used by:
   - [EQ-MEAS-PLAN-112](measurement.design.md#eq-meas-plan-112--confidence-sequence-of-a-poisson-or-exponential-rate-by-inverting-the-e-process) Confidence sequence of a Poisson or exponential rate by inverting the e-process (register Domain)
+- See also:
+  - [EQ-MEAS-PLAN-111](measurement.design.md#eq-meas-plan-111--exact-crossing-probability-of-the-poisson-mixture-process) Exact crossing probability of the Poisson mixture process (register Meaning)
   - [EQ-MEAS-PLAN-120](measurement.design.md#eq-meas-plan-120--universal-inference-e-process-of-a-gamma-rate-with-known-shape) Universal-inference e-process of a gamma rate with known shape (register Meaning)
 - Registry: [EQ-MEAS-PLAN-110](../equation-registry.md#eq-meas-plan-110--universal-inference-e-process-of-a-poisson-rate-and-of-an-exponential-rate)
 
@@ -4391,7 +4431,7 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. With the mixture numerator `E_n` is a function of `(n, S_n)`, so the probability that the process has crossed by `n` follows from a recursion over the running sum. The Poisson law has infinite support, so each step's pmf is cut at the smallest `K` whose upper tail is at most `tail_mass / horizon` (the pmf is evaluated to `mu + 40 sqrt(mu) + 60` and the mass beyond is below 1e-100); after each step the states with mass below `tail_mass / (1e4 horizon)` are dropped and the pmf is also cut at its lower end (mass at most `tail_mass / horizon` per end); the reported probability is the mass of the retained paths that cross, and the true probability lies between it and it plus `omitted_mass`, which accumulates the alive mass times the cut pmf mass and the mass of every dropped state. The number of (state, count) pairs visited is bounded by `max_work` and a call that would exceed it is refused before the step that would, so the cost is bounded (rate 100 over 60 readings takes 3.3 s, 17 s before the pruning; rate 500 over 400 readings is refused after 10.5 s at the default limit). The exponential model has continuous readings and no recursion.
 - Code: `measurement.design.universal_inference.rates.poisson_exact_crossing`, `measurement.design.universal_inference.rates.PoissonExactCrossing`.
 - Source: derived here. Checks: the recursion against a depth-first enumeration of all count paths of length 4 with counts capped at 15 (omitted mass below 7.5e-14), the numerator built as a product of negative binomial predictive probabilities and the denominator as a product of Poisson probabilities, for five settings (`mu`, `lambda_0`, direction, `alpha`): (1, 3, two-sided, 0.3) 0.856796552473 against 0.856796552473, (1, 3, null `lambda >= lambda_0`, 0.3) 0.856796538747 against the same, (1, 0.4, null `lambda <= lambda_0`, 0.3) 0.439083559032 against the same, (1, 1, two-sided, 0.2) 0.0364961961060 against 0.0364961961060 and (0.7, 1, null `lambda <= lambda_0`, 0.25) 0.00448070719313 against 0.00448070719329 (largest difference 1.6e-13, within the sum of the omitted masses); a coarse truncation (`tail_mass` 1e-3) differs from the fine one (1e-14) by less than its omitted mass; the time-uniform crossing probability over 60 readings at `lambda_0 = 2` is 0.00205 and 0.00937 (null `lambda <= lambda_0`, rate 2, `alpha` 0.05 and 0.2), 4.3e-8 and 1.5e-6 (rate 1), 0.0166 and 0.0712 (null `lambda >= lambda_0`, rate 2) and 0.0805 for the simple null at `alpha` 0.2, all below `alpha`; power 0.99997 at rate 4 against `lambda_0 = 2` over 40 readings with mean crossing time 9.24.
-- Used by:
+- See also:
   - [EQ-MEAS-PLAN-110](measurement.design.md#eq-meas-plan-110--universal-inference-e-process-of-a-poisson-rate-and-of-an-exponential-rate) Universal-inference e-process of a Poisson rate and of an exponential rate (register Meaning)
   - [EQ-MEAS-PLAN-113](measurement.design.md#eq-meas-plan-113--seeded-type-i-error-power-and-coverage-of-the-rate-processes) Seeded type I error, power and coverage of the rate processes (register Meaning)
 - Registry: [EQ-MEAS-PLAN-111](../equation-registry.md#eq-meas-plan-111--exact-crossing-probability-of-the-poisson-mixture-process)
@@ -4416,7 +4456,7 @@ For the information `M` of [EQ-MEAS-DOE-080] at a known `eta` and the prediction
 - Meaning: derived here. The studies draw readings from `random.Random(seed)` and report the rate with its binomial standard error, the mean first crossing time, the rate of the two-sided process on the same draws and, only when `exact=True` is passed and the readings are unit-exposure Poisson with the mixture numerator and a horizon of at most 400, the exact probability of EQ-MEAS-PLAN-111 beside it (otherwise `nan`).
 - Code: `measurement.design.universal_inference.rates.simulate_rate_study`, `measurement.design.universal_inference.rates.RateStudy`, `measurement.design.universal_inference.rates.simulate_rate_coverage`, `measurement.design.universal_inference.rates.RateCoverageStudy`.
 - Source: derived here. Checks: 500 sequences of 40 readings at `alpha` 0.1 with the true rate on the boundary (rate 2, `lambda_0` 2) cross at 0.008, 0.068 and 0.076 (Poisson plug-in, null `lambda <= lambda_0`, null `lambda >= lambda_0`, simple), 0.008, 0.066 and 0.074 (Poisson mixture), 0.010, 0.044 and 0.054 (exponential plug-in) and 0.006, 0.026 and 0.032 (exponential mixture), all below 0.1 and none above the two-sided rate; deeper inside the null (rate 1 against `lambda_0` 2, 1000 sequences) the one-sided process crosses in none while the two-sided one crosses in 0.992 (Poisson) and 0.956 (exponential); against the exact recursion (25 readings, `alpha` 0.1, 1500 sequences) 0.0040 (MCSE 0.0016) against 0.00272, 0.5813 (0.0127) against 0.5635 and the simple null 0.5833 (0.0127) against 0.5662; power at rate 3 against 1.5 over 40 readings (600 sequences, `alpha` 0.05) 0.998 (Poisson) and 0.898 (exponential), none for the opposite direction.
-- Builds on:
+- See also:
   - [EQ-MEAS-PLAN-111](measurement.design.md#eq-meas-plan-111--exact-crossing-probability-of-the-poisson-mixture-process) Exact crossing probability of the Poisson mixture process (register Meaning)
 - Registry: [EQ-MEAS-PLAN-113](../equation-registry.md#eq-meas-plan-113--seeded-type-i-error-power-and-coverage-of-the-rate-processes)
 

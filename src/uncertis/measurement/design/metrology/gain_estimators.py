@@ -465,7 +465,7 @@ def _gain_model(
 @_source(
     "REF-HUAN-MARZOUK-2013",
     where="Section 2.3, Eqs. (8)-(10)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Supports the nested information-gain estimator called by the "
@@ -1012,7 +1012,7 @@ def _prior_precision(
 @_source(
     "REF-ATTIA-ALEXANDERIAN-SAIBABA-2018",
     where="arXiv:1802.06517, Section 3.1, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

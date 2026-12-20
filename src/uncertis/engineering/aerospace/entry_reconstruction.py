@@ -1531,7 +1531,13 @@ class BatchReconstruction:
 
 
 @_equation("EQ-AERO-RECON-004")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where=None, relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section A.4, Eq. (A.17)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _prior_factor(setup: EntryReconstructionSetup, beta_sd: float) -> Matrix:
     """Return the lower Cholesky factor of the joint prior covariance.
 
@@ -1553,7 +1559,7 @@ def _prior_factor(setup: EntryReconstructionSetup, beta_sd: float) -> Matrix:
         [EQ-AERO-RECON-004].
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section A.4, Eq. (A.17)].
 
     """
     nodes = setup.node_altitudes

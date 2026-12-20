@@ -844,7 +844,7 @@ class TemperatureResponseStage(ChainStage):
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 5.1.2–5.1.3, Eqs. (10)–(11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def standard_uncertainty(

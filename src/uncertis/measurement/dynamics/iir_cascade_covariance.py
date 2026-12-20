@@ -269,7 +269,7 @@ def _input_covariance(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 5.2.2, Eq. (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the quadratic covariance form underlying each linear-filter "

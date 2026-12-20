@@ -261,7 +261,13 @@ class DiscrepancyExtrapolation:
 
     @_equation("EQ-VAL-DISC-001")
     @_equation("EQ-VAL-DOM-001")
-    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+    @_source(
+        "REF-ROY-OBERKAMPF-2011",
+        where="Section 4.5.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def at(self, condition: Mapping[str, float]) -> DiscrepancyAtCondition:
         """Evaluate the extrapolated discrepancy at one condition.
 
@@ -280,7 +286,7 @@ class DiscrepancyExtrapolation:
             [EQ-VAL-DISC-001], [EQ-VAL-DOM-001].
 
         References:
-            [REF-ROY-OBERKAMPF-2011].
+            [REF-ROY-OBERKAMPF-2011, Section 4.5.2].
 
         """
         check = self.domain.check(condition, distance_threshold=self.distance_threshold)
@@ -373,7 +379,13 @@ class ComponentPrediction:
             {name: value / total for name, value in self.variance_budget.items()}
         )
 
-    @_source("REF-ROY-OBERKAMPF-2011", where=None, relation="background")
+    @_source(
+        "REF-ROY-OBERKAMPF-2011",
+        where="Section 4.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def uncertainty_sources(self) -> str:
         """Return a sentence naming what the combined interval includes.
 
@@ -381,7 +393,7 @@ class ComponentPrediction:
             Text suitable for :class:`PredictionStatement`.
 
         References:
-            [REF-ROY-OBERKAMPF-2011]. No equation is evaluated.
+            [REF-ROY-OBERKAMPF-2011, Section 4.6]. No equation is evaluated.
 
         """
         included = ["parametric (propagated samples)"]
@@ -498,7 +510,7 @@ class ComponentPrediction:
 @_source(
     "REF-JCGM-100-2008",
     where="Sections 4.3.7 and 6.2, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Supports rectangular conversion of a bound and expanded uncertainty; "

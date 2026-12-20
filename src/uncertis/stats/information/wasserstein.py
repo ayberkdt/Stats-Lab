@@ -115,7 +115,7 @@ def _psd_power(matrix: Matrix, power: float, *, name: str) -> Matrix:
 @_source(
     "REF-PEYRE-CUTURI-2019",
     where="Section 2.6, Eq. (2.42), p. 34, arXiv v4",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the matrix square-root trace formula for positive definite "

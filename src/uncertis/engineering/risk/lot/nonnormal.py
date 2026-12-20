@@ -136,7 +136,7 @@ def _panels(
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The general risk events are carried over to a lot with a supplied "

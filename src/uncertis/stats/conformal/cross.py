@@ -107,7 +107,7 @@ class CVPlusRegressor:
     @_source(
         "REF-BARBER-ETAL-2021",
         where="arXiv:1905.02928, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -153,7 +153,7 @@ class CVPlusRegressor:
     @_source(
         "REF-BARBER-ETAL-2021",
         where="arXiv:1905.02928, Eq. (11)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -182,7 +182,7 @@ class CVPlusRegressor:
 @_source(
     "REF-BARBER-ETAL-2021",
     where="arXiv:1905.02928, Eq. (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

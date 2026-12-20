@@ -339,8 +339,9 @@ event is then avoided forever with positive probability).
   - [REF-NORRIS-1997](../references.md#ref-norris-1997): J. R. Norris. *Markov Chains*. Cambridge Series in Statistical and Probabilistic Mathematics. Cambridge University Press, 1997.
   - [REF-DUGAN-BAVUSO-BOYD-1992](../references.md#ref-dugan-bavuso-boyd-1992): Joanne Bechta Dugan, Salvatore J. Bavuso, and Mark A. Boyd. "Dynamic Fault-Tree Models for Fault-Tolerant Computer Systems." *IEEE Transactions on Reliability* 41(3), 363-377, 1992. doi:10.1109/24.159800.
 - Builds on:
-  - [EQ-PROC-CTMC-006](stats.processes.md#eq-proc-ctmc-006--absorption-fundamental-matrix-of-a-ctmc) Absorption: fundamental matrix of a CTMC (register Meaning)
   - [EQ-SYS-DFT-001](engineering.systems.md#eq-sys-dft-001--dynamic-fault-tree-as-an-absorbing-markov-chain) Dynamic fault tree as an absorbing Markov chain (register Domain)
+- See also:
+  - [EQ-PROC-CTMC-006](stats.processes.md#eq-proc-ctmc-006--absorption-fundamental-matrix-of-a-ctmc) Absorption: fundamental matrix of a CTMC (register Meaning)
 - Registry: [EQ-SYS-DFT-002](../equation-registry.md#eq-sys-dft-002--mean-time-to-the-top-event)
 
 ### EQ-SYS-DFT-003 — Event-time simulation of the gate semantics
@@ -431,6 +432,7 @@ is the shared-block model of EQ-SYS-MOM-002.
   - [EQ-SYS-MOM-002](engineering.systems.md#eq-sys-mom-002--moments-with-shared-epistemic-parameters) Moments with shared epistemic parameters (register formula)
 - Used by:
   - [EQ-SYS-ECCF-002](engineering.systems.md#eq-sys-eccf-002--exact-first-order-variance-shares) Exact first-order variance shares (register Domain, formula)
+- See also:
   - [EQ-SYS-ECCF-003](engineering.systems.md#eq-sys-eccf-003--monte-carlo-moments-and-centred-saltelli-first-order-estimator) Monte Carlo moments and centred Saltelli first-order estimator (register Meaning)
 - Registry: [EQ-SYS-ECCF-001](../equation-registry.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters)
 
@@ -472,10 +474,10 @@ variance over `A` and `B`, and
 - Source: [REF-SALTELLI-2010], [REF-SOBOL-1993].
   - [REF-SALTELLI-2010](../references.md#ref-saltelli-2010): Andrea Saltelli, Paola Annoni, Ivano Azzini, Francesca Campolongo, Marco Ratto, and Stefano Tarantola. "Variance Based Sensitivity Analysis of Model Output: Design and Estimator for the Total Sensitivity Index." *Computer Physics Communications* 181(2), 259-270, 2010. DOI: [10.1016/j.cpc.2009.09.018](https://doi.org/10.1016/j.cpc.2009.09.018).
   - [REF-SOBOL-1993](../references.md#ref-sobol-1993): Ilya M. Sobol'. "Sensitivity Estimates for Nonlinear Mathematical Models." *Mathematical Modelling and Computational Experiments* 1(4), 407-414, 1993.
-- Builds on:
-  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Meaning)
 - Used by:
   - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Domain)
+- See also:
+  - [EQ-SYS-ECCF-001](engineering.systems.md#eq-sys-eccf-001--exact-reliability-polynomial-in-uncertain-ccf-parameters) Exact reliability polynomial in uncertain CCF parameters (register Meaning)
 - Registry: [EQ-SYS-ECCF-003](../equation-registry.md#eq-sys-eccf-003--monte-carlo-moments-and-centred-saltelli-first-order-estimator)
 
 ### EQ-SYS-ECCF-004 — Interval CCF parameters: monotone bounds and probability box
@@ -554,7 +556,7 @@ zero (down states absorbing).
 - Source: [REF-TRIVEDI-2002] and [REF-RAUSAND-HOYLAND-2004].
   - [REF-TRIVEDI-2002](../references.md#ref-trivedi-2002): Kishor S. Trivedi. *Probability and Statistics with Reliability, Queuing, and Computer Science Applications*. 2nd edition. John Wiley & Sons, 2002.
   - [REF-RAUSAND-HOYLAND-2004](../references.md#ref-rausand-hoyland-2004): Marvin Rausand and Arnljot Høyland. *System Reliability Theory: Models, Statistical Methods, and Applications*. 2nd edition. Wiley, 2004.
-- Used by:
+- See also:
   - [EQ-SYS-SMP-001](engineering.systems.md#eq-sys-smp-001--semi-markov-reliability-measures) Semi-Markov reliability measures (register Meaning)
 - Registry: [EQ-SYS-MKV-001](../equation-registry.md#eq-sys-mkv-001--availability-and-reliability-from-a-markov-model)
 
@@ -751,6 +753,7 @@ process, and `A_inf = sum_(j in U) pi_j`.
   - [EQ-PROC-SMP-001](stats.processes.md#eq-proc-smp-001--semi-markov-kernel-and-mean-sojourn-times) Semi-Markov kernel and mean sojourn times (register Domain)
   - [EQ-PROC-SMP-005](stats.processes.md#eq-proc-smp-005--limiting-law-of-a-semi-markov-process) Limiting law of a semi-Markov process (register Domain)
   - [EQ-SYS-ADAPT-001](engineering.systems.md#eq-sys-adapt-001--modular-decomposition-of-a-coherent-system) Modular decomposition of a coherent system (register Domain)
+- See also:
   - [EQ-SYS-MKV-001](engineering.systems.md#eq-sys-mkv-001--availability-and-reliability-from-a-markov-model) Availability and reliability from a Markov model (register Meaning)
 - Registry: [EQ-SYS-SMP-001](../equation-registry.md#eq-sys-smp-001--semi-markov-reliability-measures)
 

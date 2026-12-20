@@ -521,7 +521,7 @@ def crps_quadrature(
 @_source(
     "REF-JORDAN-KRUGER-LERCH-2019",
     where="arXiv:1709.04743, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1000,7 +1000,7 @@ class WeightedIntervalScore:
 @_source(
     "REF-BRACHER-RAY-GNEITING-REICH-2021",
     where="arXiv:2005.12881, Section 2.2, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

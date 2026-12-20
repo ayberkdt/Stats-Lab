@@ -852,7 +852,7 @@ class AristoffBangerthForward:
     @_source(
         "REF-ARISTOFF-BANGERTH-2023",
         where="arXiv:2102.07263, Section 2.2.1, Eq. (2.4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1034,7 +1034,7 @@ def _default_forward() -> AristoffBangerthForward:
 @_source(
     "REF-ARISTOFF-BANGERTH-2023",
     where="arXiv:2102.07263, Eq. (2.6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1070,7 +1070,7 @@ def log_prior(theta: Sequence[float]) -> float:
 @_source(
     "REF-ARISTOFF-BANGERTH-2023",
     where="arXiv:2102.07263, Section 2.2.2, Eq. (2.5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1116,7 +1116,7 @@ def log_likelihood(
 @_source(
     "REF-ARISTOFF-BANGERTH-2023",
     where="arXiv:2102.07263, Eq. (2.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

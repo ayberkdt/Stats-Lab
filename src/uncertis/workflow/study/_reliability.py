@@ -268,7 +268,13 @@ class _ReliabilityStages(_StudyBase):
     )
     @_equation("EQ-REL-AKMCS-001")
     @_equation("EQ-REL-AKMCS-002")
-    @_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+    @_source(
+        "REF-ECHARD-GAYTON-LEMAIRE-2011",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def active_reliability(
         self,
         quantity: str,
@@ -310,7 +316,7 @@ class _ReliabilityStages(_StudyBase):
             [EQ-REL-AKMCS-001], [EQ-REL-AKMCS-002].
 
         References:
-            [REF-ECHARD-GAYTON-LEMAIRE-2011].
+            [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 3.2].
 
         """
         stream = self.stream("active_reliability")

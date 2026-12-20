@@ -104,7 +104,7 @@ def finite_vector(values: Sequence[object], name: str, width: int | None) -> Poi
 @_source(
     "REF-WILDBERGER-ETAL-2023",
     where="arXiv:2305.17161, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -272,7 +272,7 @@ class FlowMatchingPosterior:
     @_source(
         "REF-WILDBERGER-ETAL-2023",
         where="arXiv:2305.17161, Eq. (2)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -331,7 +331,7 @@ class FlowMatchingPosterior:
     @_source(
         "REF-WILDBERGER-ETAL-2023",
         where="arXiv:2305.17161, Eq. (2)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -397,14 +397,14 @@ class FlowMatchingPosterior:
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-WILDBERGER-ETAL-2023",
     where="arXiv:2305.17161, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

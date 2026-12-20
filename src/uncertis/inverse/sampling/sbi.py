@@ -663,7 +663,7 @@ def _moments(summaries: Sequence[Vector]) -> tuple[Vector, Matrix]:
 @_source(
     "REF-WOOD-2010",
     where="Eq. (2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
 )
@@ -3962,7 +3962,7 @@ def _frobenius_difference(a: Matrix, b: Matrix) -> float:
 @_source(
     "REF-CHUNG-ETAL-2023",
     where="arXiv:2209.14687, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

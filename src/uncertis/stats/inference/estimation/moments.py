@@ -912,7 +912,7 @@ def _rule_for(family: DistributionFamily) -> _MomentRule:
 @_source(
     "REF-DELIGNETTE-MULLER-DUTANG-2015",
     where="Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.jstatsoft.org).",
 )
@@ -1099,7 +1099,7 @@ def _delta_covariance(
 @_source(
     "REF-DELIGNETTE-MULLER-DUTANG-2015",
     where="Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.jstatsoft.org).",
 )

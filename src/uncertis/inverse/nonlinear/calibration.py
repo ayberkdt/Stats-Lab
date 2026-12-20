@@ -1812,7 +1812,13 @@ class CalibrationProblem:
         return likelihood - 0.5 * math.fsum(value * value for value in u) + noise_prior
 
     @_equation("EQ-MOD-NATAF-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def to_physical(self, coordinates: Sequence[float]) -> Vector:
         """Map sampling coordinates ``(u, log sigma)`` to ``(theta, sigma)``.
 
@@ -1820,7 +1826,7 @@ class CalibrationProblem:
             [EQ-MOD-NATAF-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)].
 
         """
         vector = as_vector(coordinates, name="coordinates")
@@ -2523,7 +2529,7 @@ class CalibrationProblem:
     @_source(
         "REF-COTTER-ROBERTS-STUART-WHITE-2013",
         where="arXiv:1202.0709, Section 4.2, Eq. (4.7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

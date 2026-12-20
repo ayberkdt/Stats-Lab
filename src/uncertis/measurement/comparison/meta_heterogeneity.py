@@ -362,7 +362,7 @@ def tau2_boundary_lr(
 @_source(
     "REF-PAULE-MANDEL-1982",
     where="Section 4, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )
@@ -617,7 +617,7 @@ def _tau2_standard_error(
 @_source(
     "REF-PAULE-MANDEL-1982",
     where="Section 4, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (doi.org).",
 )

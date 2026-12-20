@@ -623,7 +623,16 @@ def _covariance_matrix(covariance: Iterable[Iterable[float]], size: int) -> Matr
 
 @_equation("EQ-FILT-GMSPLIT-002")
 @_source("REF-DEMARS-BISHOP-JAH-2013", where=None, relation="background")
-@_source("REF-HUBER-ETAL-2008", where=None, relation="background")
+@_source(
+    "REF-HUBER-ETAL-2008",
+    where="Section IV.B, Variance Reduction via Splitting",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy "
+        "(publikationen.bibliothek.kit.edu)."
+    ),
+)
 @_source("REF-VITTALDEV-RUSSELL-2016", where=None, relation="background")
 def split_gaussian(
     mean: Iterable[float],
@@ -672,7 +681,7 @@ def split_gaussian(
 
     References:
         [REF-DEMARS-BISHOP-JAH-2013], [REF-VITTALDEV-RUSSELL-2016],
-        [REF-HUBER-ETAL-2008].
+        [REF-HUBER-ETAL-2008, Section IV.B, Variance Reduction via Splitting].
 
     """
     centre = as_vector(mean, name="mean")

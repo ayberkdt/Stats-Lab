@@ -1260,7 +1260,13 @@ class BetaMixture:
         )
 
     @_equation("EQ-AERO-REL-008")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-HAMADA-ETAL-2008", where=None, relation="background")
     def update(self, events: int, non_events: int) -> MixtureUpdate:
         """Condition on ``e`` events and ``n`` non-events (a Bernoulli sequence).
@@ -1280,7 +1286,7 @@ class BetaMixture:
             [EQ-AERO-REL-008].
 
         References:
-            [REF-GELMAN-ETAL-2013], [REF-HAMADA-ETAL-2008].
+            [REF-GELMAN-ETAL-2013, Section 2.1], [REF-HAMADA-ETAL-2008].
 
         """
         e = _count(events, name="events")
@@ -1944,12 +1950,18 @@ class ReliabilityDistribution:
     sobol_samples: int
 
     @property
-    @_source("REF-SALTELLI-2010", where=None, relation="background")
+    @_source(
+        "REF-SALTELLI-2010",
+        where="Section 2, Eq. (4)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def ranking(self) -> tuple[str, ...]:
         """Return the uncertain inputs sorted by total-effect index, largest first.
 
         References:
-            [REF-SALTELLI-2010].
+            [REF-SALTELLI-2010, Section 2, Eq. (4)].
 
         """
         if self.sobol_total is None:

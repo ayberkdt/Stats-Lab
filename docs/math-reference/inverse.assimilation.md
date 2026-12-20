@@ -248,7 +248,7 @@ updated with the local weights.
   `inverse.assimilation.Relaxation.apply`.
 - Source: [REF-ZHANG-SNYDER-SUN-2004, Equation 5].
   - [REF-ZHANG-SNYDER-SUN-2004](../references.md#ref-zhang-snyder-sun-2004): F. Zhang, Chris Snyder, and Juanzhen Sun. "Impacts of Initial Estimate and Observation Availability on Convective-Scale Data Assimilation with an Ensemble Kalman Filter." *Monthly Weather Review* 132(5), 1238-1253, 2004. Relaxation to prior perturbations, their Equation (5). DOI: [10.1175/1520-0493(2004)132<1238:IOIEAO>2.0.CO;2](https://doi.org/10.1175/1520-0493(2004)132%3C1238:IOIEAO%3E2.0.CO;2).
-- Used by:
+- See also:
   - [EQ-DA-ENKS-001](inverse.assimilation.md#eq-da-enks-001--ensemble-kalman-smoother-update) Ensemble Kalman smoother update (register Meaning)
 - Registry: [EQ-DA-RELAX-001](../equation-registry.md#eq-da-relax-001--relaxation-to-prior-perturbations-rtpp)
 
@@ -268,7 +268,7 @@ so that `sigma^a <- (1 - alpha) sigma^a + alpha sigma^f`.
   `inverse.assimilation.Relaxation.apply`.
 - Source: [REF-WHITAKER-HAMILL-2012, Equations 2-3].
   - [REF-WHITAKER-HAMILL-2012](../references.md#ref-whitaker-hamill-2012): Jeffrey S. Whitaker and Thomas M. Hamill. "Evaluating Methods to Account for System Errors in Ensemble Data Assimilation." *Monthly Weather Review* 140(9), 3078-3089, 2012. Relaxation to prior spread, their Equations (2) and (3). DOI: [10.1175/MWR-D-11-00276.1](https://doi.org/10.1175/MWR-D-11-00276.1).
-- Used by:
+- See also:
   - [EQ-DA-ENKS-001](inverse.assimilation.md#eq-da-enks-001--ensemble-kalman-smoother-update) Ensemble Kalman smoother update (register Meaning)
 - Registry: [EQ-DA-RELAX-002](../equation-registry.md#eq-da-relax-002--relaxation-to-prior-spread-rtps)
 
@@ -296,7 +296,7 @@ window are updated with the same combination:
   [REF-EVENSEN-2003, Appendix D].
   - [REF-EVENSEN-VANLEEUWEN-2000](../references.md#ref-evensen-vanleeuwen-2000): Geir Evensen and Peter Jan van Leeuwen. "An Ensemble Kalman Smoother for Nonlinear Dynamics." *Monthly Weather Review* 128(6), 1852-1867, 2000. DOI: [10.1175/1520-0493(2000)128<1852:AEKSFN>2.0.CO;2](https://doi.org/10.1175/1520-0493(2000)128%3C1852:AEKSFN%3E2.0.CO;2).
   - [REF-EVENSEN-2003](../references.md#ref-evensen-2003): Geir Evensen. "The Ensemble Kalman Filter: Theoretical Formulation and Practical Implementation." *Ocean Dynamics* 53(4), 343-367, 2003. DOI: [10.1007/s10236-003-0036-9](https://doi.org/10.1007/s10236-003-0036-9).
-- Builds on:
+- See also:
   - [EQ-DA-RELAX-001](inverse.assimilation.md#eq-da-relax-001--relaxation-to-prior-perturbations-rtpp) Relaxation to prior perturbations (RTPP) (register Meaning)
   - [EQ-DA-RELAX-002](inverse.assimilation.md#eq-da-relax-002--relaxation-to-prior-spread-rtps) Relaxation to prior spread (RTPS) (register Meaning)
 - Registry: [EQ-DA-ENKS-001](../equation-registry.md#eq-da-enks-001--ensemble-kalman-smoother-update)

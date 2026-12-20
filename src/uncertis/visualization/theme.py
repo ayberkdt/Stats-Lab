@@ -1681,7 +1681,13 @@ def fit_text_to_canvas(figure: Any) -> None:
 
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @_source("REF-PNG-SPEC-2003", where="Section 11.3.4", relation="background")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 1.1.1, Non-text Content",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 def save_figure(
     figure: Any,
     path: str | Path,
@@ -1707,8 +1713,9 @@ def save_figure(
         The written path.
 
     References:
-        [REF-MATPLOTLIB], [REF-PNG-SPEC-2003], [REF-W3C-WCAG21-2018].
-        No equation is evaluated.
+        [REF-MATPLOTLIB], [REF-PNG-SPEC-2003],
+        [REF-W3C-WCAG21-2018, Section 1.1.1, Non-text Content]. No equation is
+        evaluated.
 
     """
     from uncertis.visualization.accessibility import image_metadata

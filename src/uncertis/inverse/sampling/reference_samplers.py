@@ -806,7 +806,7 @@ def _discretised_target(
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
     where="Section 1.1, Fig. 1; Section 4.2, Eq. (4.8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Compares pCN and a random walk as a mesh is refined. The particular "

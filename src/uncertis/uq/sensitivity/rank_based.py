@@ -259,7 +259,7 @@ def _lag_one_ratio(centred: Sequence[float], order: Sequence[int]) -> float:
 @_source(
     "REF-GAMBOA-ETAL-2022",
     where="arXiv:2605.23760, Section 4.1, Eq. (17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -285,7 +285,7 @@ def _rank_index(values: Sequence[float], order: Sequence[int]) -> float:
 @_source(
     "REF-GAMBOA-ETAL-2022",
     where="arXiv:2605.23760, Section 4.1, Eq. (17)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -498,7 +498,7 @@ def _xi_from_ranks(ranks: Sequence[int], order: Sequence[int], scale: int) -> fl
 @_source(
     "REF-CHATTERJEE-2021",
     where="arXiv:1909.10140, Section 1, Eq. (1.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

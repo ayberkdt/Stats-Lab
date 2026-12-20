@@ -290,7 +290,7 @@ class LinearCurveMoments:
 @_source(
     "REF-JCGM-100-2008",
     where="Sections 5.1.2 and 5.2.2, Eqs. (10), (16)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The uncertainty laws supply linear variance propagation used for the "

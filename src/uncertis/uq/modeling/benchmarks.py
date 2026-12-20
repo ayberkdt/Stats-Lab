@@ -125,7 +125,7 @@ line with the ``7.30e-2`` reported in the literature."""
 @_source(
     "REF-IOOSS-LEMAITRE-2015",
     where="arXiv:1404.2405, Eq. (2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -170,7 +170,7 @@ def flood_overflow(parameters: Mapping[str, float]) -> float:
 @_source(
     "REF-IOOSS-LEMAITRE-2015",
     where="arXiv:1404.2405, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -291,7 +291,13 @@ def flood_model() -> ProbabilisticModel:
 
 
 @_equation("EQ-REL-WAARTS-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-WAARTS-2000", where=None, relation="background")
 def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
     """Return the four-branch series limit state (failure when ``<= 0``).
@@ -314,7 +320,7 @@ def four_branch(u1: float, u2: float, k: float = 7.0) -> float:
         [EQ-REL-WAARTS-001].
 
     References:
-        [REF-WAARTS-2000], [REF-ECHARD-GAYTON-LEMAIRE-2011].
+        [REF-WAARTS-2000], [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.1].
 
     """
     inner = 3.0 + (u1 - u2) ** 2 / 10.0 - abs(u1 + u2) / math.sqrt(2.0)
@@ -341,7 +347,13 @@ def _four_branch_response(parameters: Mapping[str, float]) -> Mapping[str, float
 
 
 @_equation("EQ-REL-WAARTS-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-WAARTS-2000", where=None, relation="background")
 def four_branch_model(k: float = 7.0) -> ProbabilisticModel:
     """Return the four-branch limit state on two independent standard normals.
@@ -360,7 +372,7 @@ def four_branch_model(k: float = 7.0) -> ProbabilisticModel:
         [EQ-REL-WAARTS-001].
 
     References:
-        [REF-WAARTS-2000], [REF-ECHARD-GAYTON-LEMAIRE-2011].
+        [REF-WAARTS-2000], [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.1].
 
     """
     offset = float(k)
@@ -474,7 +486,13 @@ def ishigami_model(a: float = 7.0, b: float = 0.1) -> ProbabilisticModel:
 
 
 @_equation("EQ-MOD-OSC-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
 def oscillator(m: float, c1: float, c2: float, r: float, f1: float, t1: float) -> float:
     """Return the non-linear oscillator limit state (failure when ``<= 0``).
@@ -503,7 +521,8 @@ def oscillator(m: float, c1: float, c2: float, r: float, f1: float, t1: float) -
         [EQ-MOD-OSC-001].
 
     References:
-        [REF-GAYTON-BOURINET-LEMAIRE-2003], [REF-ECHARD-GAYTON-LEMAIRE-2011].
+        [REF-GAYTON-BOURINET-LEMAIRE-2003],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.3].
 
     """
     if m <= 0.0 or c1 + c2 <= 0.0:
@@ -541,7 +560,13 @@ def _oscillator_response(parameters: Mapping[str, float]) -> Mapping[str, float]
 
 
 @_equation("EQ-MOD-OSC-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-ECHARD-GAYTON-LEMAIRE-RELUN-2013", where=None, relation="background")
 @_source("REF-GAYTON-BOURINET-LEMAIRE-2003", where=None, relation="background")
 def oscillator_model(
@@ -572,7 +597,8 @@ def oscillator_model(
         [EQ-MOD-OSC-001].
 
     References:
-        [REF-GAYTON-BOURINET-LEMAIRE-2003], [REF-ECHARD-GAYTON-LEMAIRE-2011],
+        [REF-GAYTON-BOURINET-LEMAIRE-2003],
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.3],
         [REF-ECHARD-GAYTON-LEMAIRE-RELUN-2013].
 
     """
@@ -598,7 +624,13 @@ def oscillator_model(
 
 
 @_equation("EQ-MOD-RASTRIGIN-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def rastrigin(x1: float, x2: float) -> float:
     """Return the modified Rastrigin limit state (failure when ``<= 0``).
 
@@ -618,7 +650,7 @@ def rastrigin(x1: float, x2: float) -> float:
         [EQ-MOD-RASTRIGIN-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011].
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.2].
 
     """
     two_pi = 2.0 * math.pi
@@ -626,7 +658,13 @@ def rastrigin(x1: float, x2: float) -> float:
 
 
 @_equation("EQ-MOD-RASTRIGIN-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _rastrigin_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
     """Return the modified Rastrigin value for one input mapping.
 
@@ -637,14 +675,20 @@ def _rastrigin_response(parameters: Mapping[str, float]) -> Mapping[str, float]:
         Mapping with the limit-state value ``g``.
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011]. Evaluates [EQ-MOD-RASTRIGIN-001].
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.2]. Evaluates [EQ-MOD-RASTRIGIN-001].
 
     """
     return {"g": rastrigin(parameters["x1"], parameters["x2"])}
 
 
 @_equation("EQ-MOD-RASTRIGIN-001")
-@_source("REF-ECHARD-GAYTON-LEMAIRE-2011", where=None, relation="background")
+@_source(
+    "REF-ECHARD-GAYTON-LEMAIRE-2011",
+    where="Section 4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def rastrigin_model() -> ProbabilisticModel:
     """Return the modified Rastrigin limit state on two independent standard normals.
 
@@ -657,7 +701,7 @@ def rastrigin_model() -> ProbabilisticModel:
         [EQ-MOD-RASTRIGIN-001].
 
     References:
-        [REF-ECHARD-GAYTON-LEMAIRE-2011].
+        [REF-ECHARD-GAYTON-LEMAIRE-2011, Section 4.2].
 
     """
     inputs = JointInput.independent(

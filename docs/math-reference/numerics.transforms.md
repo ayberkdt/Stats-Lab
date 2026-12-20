@@ -40,13 +40,13 @@ For `N = p_1 p_2 ... p_m` (stages in this order), reorder with `P_0 = (0)`, `P_s
   - [REF-COOLEY-TUKEY-1965](../references.md#ref-cooley-tukey-1965): J. W. Cooley and J. W. Tukey. "An algorithm for the machine calculation of complex Fourier series." *Mathematics of Computation* 19(90), 297–301, 1965. DOI: [10.1090/S0025-5718-1965-0178586-1](https://doi.org/10.1090/S0025-5718-1965-0178586-1). Cited for the radix-2 fast Fourier transform. Metadata matched against Crossref; only the abstract was consulted.
   - [REF-SINGLETON-1969](../references.md#ref-singleton-1969): R. C. Singleton. "An algorithm for computing the mixed radix fast Fourier transform." *IEEE Transactions on Audio and Electroacoustics* 17(2), 93–103, 1969. DOI: [10.1109/TAU.1969.1162042](https://doi.org/10.1109/TAU.1969.1162042). Cited for the attribution of the mixed-radix transform. Metadata matched against Crossref; the text was not read, and the identities used are derived in [EQ-NUM-FFT-003] and [EQ-NUM-FFT-004].
   - [REF-TEMPERTON-1983](../references.md#ref-temperton-1983): C. Temperton. "Self-sorting mixed-radix fast Fourier transforms." *Journal of Computational Physics* 52(1), 1–23, 1983. DOI: [10.1016/0021-9991(83)90013-X](https://doi.org/10.1016/0021-9991(83)90013-X). Cited for the attribution of mixed-radix stage organisation. Metadata matched against Crossref; the text was not read. The implementation uses a separate reordering pass and is not the self-sorting scheme of the title.
-- Builds on:
+- Used by:
+  - [EQ-NUM-FFT-004](numerics.transforms.md#eq-num-fft-004--butterflies-of-radix-2-radix-4-and-an-odd-prime) Butterflies of radix 2, radix 4 and an odd prime (register Domain, Source)
+- See also:
   - [EQ-NUM-FFT-002](numerics.transforms.md#eq-num-fft-002--roots-of-unity-by-exact-reduction-to-an-octant) Roots of unity by exact reduction to an octant (register Meaning)
   - [EQ-NUM-FFT-004](numerics.transforms.md#eq-num-fft-004--butterflies-of-radix-2-radix-4-and-an-odd-prime) Butterflies of radix 2, radix 4 and an odd prime (register Meaning)
   - [EQ-NUM-FFT-005](numerics.transforms.md#eq-num-fft-005--any-length-as-a-convolution-with-a-chirp) Any length as a convolution with a chirp (register Meaning)
   - [EQ-NUM-FFT-009](numerics.transforms.md#eq-num-fft-009--work-model-choice-of-kernel-and-bounded-plan-cache) Work model, choice of kernel and bounded plan cache (register Meaning)
-- Used by:
-  - [EQ-NUM-FFT-004](numerics.transforms.md#eq-num-fft-004--butterflies-of-radix-2-radix-4-and-an-odd-prime) Butterflies of radix 2, radix 4 and an odd prime (register Domain, Source)
 - Registry: [EQ-NUM-FFT-003](../equation-registry.md#eq-num-fft-003--mixed-radix-decimation-in-time)
 
 ### EQ-NUM-FFT-004 — Butterflies of radix 2, radix 4 and an odd prime
@@ -67,7 +67,7 @@ Radix 2: `(t_0 + t_1, t_0 - t_1)`. Radix 4: `((t_0 + t_2) + (t_1 + t_3), (t_0 - 
 - Source: derived here from [EQ-NUM-FFT-003].
 - Builds on:
   - [EQ-NUM-FFT-003](numerics.transforms.md#eq-num-fft-003--mixed-radix-decimation-in-time) Mixed-radix decimation in time (register Domain, Source)
-- Used by:
+- See also:
   - [EQ-NUM-FFT-003](numerics.transforms.md#eq-num-fft-003--mixed-radix-decimation-in-time) Mixed-radix decimation in time (register Meaning)
 - Registry: [EQ-NUM-FFT-004](../equation-registry.md#eq-num-fft-004--butterflies-of-radix-2-radix-4-and-an-odd-prime)
 
@@ -95,9 +95,8 @@ With `c_n = exp(-pi i n^2 / N)`: `X_k = c_k sum_(n=0)^(N-1) (x_n c_n) conj(c_(k-
   and, as the chirp z-transform, to [REF-RABINER-SCHAFER-RADER-1969].
   - [REF-BLUESTEIN-1970](../references.md#ref-bluestein-1970): L. I. Bluestein. "A linear filtering approach to the computation of discrete Fourier transform." *IEEE Transactions on Audio and Electroacoustics* 18(4), 451–455, 1970. DOI: [10.1109/TAU.1970.1162132](https://doi.org/10.1109/TAU.1970.1162132). Cited for the attribution of the transform of any length as a convolution with a chirp. Metadata matched against Crossref; the text was not read, and the identity is derived in [EQ-NUM-FFT-005].
   - [REF-RABINER-SCHAFER-RADER-1969](../references.md#ref-rabiner-schafer-rader-1969): L. R. Rabiner, R. W. Schafer, and C. M. Rader. "The chirp z-transform algorithm." *IEEE Transactions on Audio and Electroacoustics* 17(2), 86–92, 1969. DOI: [10.1109/TAU.1969.1162034](https://doi.org/10.1109/TAU.1969.1162034). Cited for the attribution of the chirp construction on a general contour. Metadata matched against Crossref; the text was not read.
-- Builds on:
+- See also:
   - [EQ-NUM-FFT-002](numerics.transforms.md#eq-num-fft-002--roots-of-unity-by-exact-reduction-to-an-octant) Roots of unity by exact reduction to an octant (register Meaning)
-- Used by:
   - [EQ-NUM-FFT-003](numerics.transforms.md#eq-num-fft-003--mixed-radix-decimation-in-time) Mixed-radix decimation in time (register Meaning)
 - Registry: [EQ-NUM-FFT-005](../equation-registry.md#eq-num-fft-005--any-length-as-a-convolution-with-a-chirp)
 
@@ -153,9 +152,10 @@ With `c_n = exp(-pi i n^2 / N)`: `X_k = c_k sum_(n=0)^(N-1) (x_n c_n) conj(c_(k-
   - [REF-POCKETFFT](../references.md#ref-pocketfft): M. Reinecke. *PocketFFT*, C++ version, README. [https://github.com/mreineck/pocketfft](https://github.com/mreineck/pocketfft). BSD 3-clause licence. Cited for two design points described in its README: roots of unity from angles reduced to `[0, pi/4]`, and Bluestein's algorithm for lengths with large prime factors. The README was read as a text extraction of the page; no source code was consulted or copied.
   - [REF-SCHATZMAN-1996](../references.md#ref-schatzman-1996): J. C. Schatzman. "Accuracy of the discrete Fourier transform and the fast Fourier transform." *SIAM Journal on Scientific Computing* 17(5), 1150–1166, 1996. DOI: [10.1137/S1064827593247023](https://doi.org/10.1137/S1064827593247023). Cited for the statement of its abstract that the accuracy of a fast transform depends on the accuracy of its roots of unity and that common recurrences for them are unstable. Metadata and abstract from the Crossref record; the analysis was not read.
 - Used by:
+  - [EQ-NUM-FFT-008](numerics.transforms.md#eq-num-fft-008--direct-sum-with-accurate-summation) Direct sum with accurate summation (register formula)
+- See also:
   - [EQ-NUM-FFT-003](numerics.transforms.md#eq-num-fft-003--mixed-radix-decimation-in-time) Mixed-radix decimation in time (register Meaning)
   - [EQ-NUM-FFT-005](numerics.transforms.md#eq-num-fft-005--any-length-as-a-convolution-with-a-chirp) Any length as a convolution with a chirp (register Meaning)
-  - [EQ-NUM-FFT-008](numerics.transforms.md#eq-num-fft-008--direct-sum-with-accurate-summation) Direct sum with accurate summation (register formula)
 - Registry: [EQ-NUM-FFT-002](../equation-registry.md#eq-num-fft-002--roots-of-unity-by-exact-reduction-to-an-octant)
 
 ## `uncertis.numerics.transforms.circulant`
@@ -189,12 +189,12 @@ With `c_n = exp(-pi i n^2 / N)`: `X_k = c_k sum_(n=0)^(N-1) (x_n c_n) conj(c_(k-
   eigenvalues in place of the singular values.
   - [REF-GOLUB-VANLOAN-2013](../references.md#ref-golub-vanloan-2013): Gene H. Golub and Charles F. Van Loan. *Matrix Computations*. 4th edition. Johns Hopkins University Press, 2013.
   - [REF-HANSEN-2008](../references.md#ref-hansen-2008): Per Christian Hansen. *Regularization Tools: A Matlab Package for Analysis and Solution of Discrete Ill-Posed Problems*, Version 4.1 for Matlab 7.3. Manual, Informatics and Mathematical Modelling, Technical University of Denmark, March 2008; the package is described in *Numerical Algorithms* 46(2), 189-194, 2007. Chapter 2 covers ill-posedness, Tikhonov regularization and its stacked least-squares form, filter factors, the discrete Picard condition, truncated SVD, the L-curve, generalized cross-validation, and the discrepancy principle; Chapter 4 documents the test problem `deriv2`.
-- Builds on:
-  - [EQ-NUM-TOEP-001](numerics.transforms.md#eq-num-toep-001--toeplitz-product-by-embedding-in-a-circular-convolution) Toeplitz product by embedding in a circular convolution (register Meaning)
-  - [EQ-NUM-TOEP-002](numerics.transforms.md#eq-num-toep-002--circulant-approximations-of-a-toeplitz-matrix) Circulant approximations of a Toeplitz matrix (register Meaning)
 - Used by:
   - [EQ-NUM-CIRC-002](numerics.transforms.md#eq-num-circ-002--circulant-covariance-square-root-whitening-and-log-determinant) Circulant covariance: square root, whitening and log-determinant (register Domain, Source)
   - [EQ-NUM-TOEP-002](numerics.transforms.md#eq-num-toep-002--circulant-approximations-of-a-toeplitz-matrix) Circulant approximations of a Toeplitz matrix (code `numerics.transforms.toeplitz.chan_circulant` via `numerics.transforms.circulant.CirculantOperator.__init__`; code `numerics.transforms.toeplitz.strang_circulant` via `numerics.transforms.circulant.CirculantOperator.__init__`)
+- See also:
+  - [EQ-NUM-TOEP-001](numerics.transforms.md#eq-num-toep-001--toeplitz-product-by-embedding-in-a-circular-convolution) Toeplitz product by embedding in a circular convolution (register Meaning)
+  - [EQ-NUM-TOEP-002](numerics.transforms.md#eq-num-toep-002--circulant-approximations-of-a-toeplitz-matrix) Circulant approximations of a Toeplitz matrix (register Meaning)
 - Registry: [EQ-NUM-CIRC-001](../equation-registry.md#eq-num-circ-001--circulant-matrix-eigenvalues-product-solve-and-filter)
 
 ### EQ-NUM-CIRC-002 — Circulant covariance: square root, whitening and log-determinant
@@ -453,13 +453,13 @@ Direct: `|fl(c_k) - c_k| <= 2 u sum_j |a_j| |b_(k-j)|` plus one subnormal spacin
   [REF-COOLEY-TUKEY-1965].
   - [REF-NUMPY-FFT](../references.md#ref-numpy-fft): NumPy Developers. "Discrete Fourier Transform (`numpy.fft`)." *NumPy reference*. [https://numpy.org/doc/stable/reference/routines.fft.html](https://numpy.org/doc/stable/reference/routines.fft.html). Cited for the names and meanings of the normalisation modes `backward`, `ortho` and `forward`, and as the optional backend. The page was read as a text extraction; see [REF-HARRIS-ETAL-2020] for the library.
   - [REF-COOLEY-TUKEY-1965](../references.md#ref-cooley-tukey-1965): J. W. Cooley and J. W. Tukey. "An algorithm for the machine calculation of complex Fourier series." *Mathematics of Computation* 19(90), 297–301, 1965. DOI: [10.1090/S0025-5718-1965-0178586-1](https://doi.org/10.1090/S0025-5718-1965-0178586-1). Cited for the radix-2 fast Fourier transform. Metadata matched against Crossref; only the abstract was consulted.
-- Builds on:
-  - [EQ-MEAS-SIG-001](measurement.md#eq-meas-sig-001--discrete-fourier-transform-inverse-and-parseval) Discrete Fourier transform, inverse and Parseval (register Meaning)
 - Used by:
   - [EQ-MEAS-SIG-001](measurement.md#eq-meas-sig-001--discrete-fourier-transform-inverse-and-parseval) Discrete Fourier transform, inverse and Parseval (code `measurement.signal.signal.dft` via `numerics.transforms.fourier.fft`)
   - [EQ-NUM-CONV-002](numerics.transforms.md#eq-num-conv-002--circular-convolution-and-the-length-that-does-not-wrap) Circular convolution and the length that does not wrap (register Domain)
   - [EQ-NUM-FFT-006](numerics.transforms.md#eq-num-fft-006--real-signal-of-even-length-through-a-transform-of-half-the-length) Real signal of even length through a transform of half the length (register Source; code `numerics.transforms.planning.RealTransformPlan.irfft` via `numerics.transforms.planning._divisor`)
   - [EQ-NUM-FFT-007](numerics.transforms.md#eq-num-fft-007--power-of-two-scaling-and-representable-results) Power-of-two scaling and representable results (register formula)
+- See also:
+  - [EQ-MEAS-SIG-001](measurement.md#eq-meas-sig-001--discrete-fourier-transform-inverse-and-parseval) Discrete Fourier transform, inverse and Parseval (register Meaning)
 - Registry: [EQ-NUM-FFT-001](../equation-registry.md#eq-num-fft-001--discrete-fourier-transform-of-any-length-and-its-scale-conventions)
 
 ### EQ-NUM-FFT-006 — Real signal of even length through a transform of half the length
@@ -546,8 +546,9 @@ With `m = max_n max(|Re x_n|, |Im x_n|) > 0` and `e` such that `m 2^(-e)` lies i
   is attributed to [REF-FRIGO-JOHNSON-2005].
   - [REF-FRIGO-JOHNSON-2005](../references.md#ref-frigo-johnson-2005): M. Frigo and S. G. Johnson. "The design and implementation of FFTW3." *Proceedings of the IEEE* 93(2), 216–231, 2005. DOI: [10.1109/JPROC.2004.840301](https://doi.org/10.1109/JPROC.2004.840301). Cited for the attribution of planning: choosing an algorithm for a length before transforming. Metadata matched against Crossref; the text was not read, and nothing about the FFTW planner is asserted. FFTW is not a dependency.
 - Used by:
-  - [EQ-MEAS-SIG-001](measurement.md#eq-meas-sig-001--discrete-fourier-transform-inverse-and-parseval) Discrete Fourier transform, inverse and Parseval (register Meaning)
   - [EQ-NUM-CONV-005](numerics.transforms.md#eq-num-conv-005--work-model-and-choice-of-route) Work model and choice of route (register Domain; code `numerics.transforms.convolution._transform_work` via `numerics.transforms.planning._bluestein_work`)
+- See also:
+  - [EQ-MEAS-SIG-001](measurement.md#eq-meas-sig-001--discrete-fourier-transform-inverse-and-parseval) Discrete Fourier transform, inverse and Parseval (register Meaning)
   - [EQ-NUM-FFT-003](numerics.transforms.md#eq-num-fft-003--mixed-radix-decimation-in-time) Mixed-radix decimation in time (register Meaning)
 - Registry: [EQ-NUM-FFT-009](../equation-registry.md#eq-num-fft-009--work-model-choice-of-kernel-and-bounded-plan-cache)
 
@@ -575,7 +576,7 @@ With `m = max_n max(|Re x_n|, |Im x_n|) > 0` and `e` such that `m 2^(-e)` lies i
 - Builds on:
   - [EQ-NUM-CONV-002](numerics.transforms.md#eq-num-conv-002--circular-convolution-and-the-length-that-does-not-wrap) Circular convolution and the length that does not wrap (register Domain, Source)
   - [EQ-NUM-CONV-005](numerics.transforms.md#eq-num-conv-005--work-model-and-choice-of-route) Work model and choice of route (code `numerics.transforms.toeplitz.ToeplitzOperator.__init__` via `numerics.transforms.convolution._direct_work`)
-- Used by:
+- See also:
   - [EQ-MEAS-COV-003](measurement.md#eq-meas-cov-003--symmetric-toeplitz-covariance-levinson-solve-and-log-determinant) Symmetric Toeplitz covariance: Levinson solve and log-determinant (register Meaning)
   - [EQ-NUM-CIRC-001](numerics.transforms.md#eq-num-circ-001--circulant-matrix-eigenvalues-product-solve-and-filter) Circulant matrix: eigenvalues, product, solve and filter (register Meaning)
 - Registry: [EQ-NUM-TOEP-001](../equation-registry.md#eq-num-toep-001--toeplitz-product-by-embedding-in-a-circular-convolution)
@@ -608,6 +609,6 @@ Strang: `s_j = t_j` for `0 <= j <= n // 2`, `s_j = t_(j-n)` for `n // 2 < j < n`
   - [REF-CHAN-NG-1996](../references.md#ref-chan-ng-1996): Raymond H. Chan and Michael K. Ng. "Conjugate gradient methods for Toeplitz systems." *SIAM Review* 38(3), 427-482, 1996. DOI: [10.1137/S0036144594276474](https://doi.org/10.1137/S0036144594276474). Cited for the definitions of Strang's and of T. Chan's circulant preconditioners and for the statement that a preconditioned conjugate gradient iteration on a Toeplitz system costs `O(n log n)` per step. Metadata matched against Crossref (2026-12-08). Read as a text extraction of the preprint (Australian National University technical report TR-CS-95-07), not of the published article, and in part only: the two definitions and the norms each minimizes. Its theorems on the clustering of the preconditioned spectrum are not restated in this library; iteration counts are measured.
 - Builds on:
   - [EQ-NUM-CIRC-001](numerics.transforms.md#eq-num-circ-001--circulant-matrix-eigenvalues-product-solve-and-filter) Circulant matrix: eigenvalues, product, solve and filter (code `numerics.transforms.toeplitz.chan_circulant` via `numerics.transforms.circulant.CirculantOperator.__init__`; code `numerics.transforms.toeplitz.strang_circulant` via `numerics.transforms.circulant.CirculantOperator.__init__`)
-- Used by:
+- See also:
   - [EQ-NUM-CIRC-001](numerics.transforms.md#eq-num-circ-001--circulant-matrix-eigenvalues-product-solve-and-filter) Circulant matrix: eigenvalues, product, solve and filter (register Meaning)
 - Registry: [EQ-NUM-TOEP-002](../equation-registry.md#eq-num-toep-002--circulant-approximations-of-a-toeplitz-matrix)

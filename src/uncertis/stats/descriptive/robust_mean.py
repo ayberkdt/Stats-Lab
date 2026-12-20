@@ -280,7 +280,7 @@ def median_of_means(
 @_source(
     "REF-CATONI-2012",
     where="arXiv:1009.2048, Section 2, Eq. (2.2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

@@ -380,7 +380,13 @@ class PolynomialChaosExpansion:
 
     @_equation("EQ-MOD-NATAF-001")
     @_equation("EQ-SUR-PCE-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def standardize(self, x: Sequence[float]) -> Vector:
         """Map a physical input to the expansion's standardized variables.
@@ -395,7 +401,8 @@ class PolynomialChaosExpansion:
             [EQ-MOD-NATAF-001], [EQ-SUR-PCE-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-XIU-KARNIADAKIS-2002].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-XIU-KARNIADAKIS-2002].
 
         """
         return _standardize(self.inputs, self.basis, x)
@@ -536,7 +543,13 @@ class PolynomialChaosExpansion:
 
 @_equation("EQ-MOD-NATAF-001")
 @_equation("EQ-SUR-PCE-001")
-@_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+@_source(
+    "REF-LIU-DERKIUREGHIAN-1986",
+    where='Section "THE NATAF MODEL", Eq. (10)',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
 def _standardize(inputs: JointInput, basis: str, x: Sequence[float]) -> Vector:
     """Map a physical vector to the standardized PCE variables.
@@ -556,7 +569,8 @@ def _standardize(inputs: JointInput, basis: str, x: Sequence[float]) -> Vector:
         [EQ-MOD-NATAF-001], [EQ-SUR-PCE-001].
 
     References:
-        [REF-LIU-DERKIUREGHIAN-1986], [REF-XIU-KARNIADAKIS-2002].
+        [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+        [REF-XIU-KARNIADAKIS-2002].
 
     """
     if basis == "hermite":

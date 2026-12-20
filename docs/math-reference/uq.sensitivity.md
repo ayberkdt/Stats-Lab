@@ -64,6 +64,7 @@ the first `k` eigenvectors.
 - Builds on:
   - [EQ-SENS-ACTIVE-001](uq.sensitivity.md#eq-sens-active-001--gradient-moment-matrix-and-active-subspace) Gradient moment matrix and active subspace (register Domain; code `uq.sensitivity.active_subspace.active_subspace_from_gradients` via `uq.sensitivity.active_subspace._moment_matrix`)
   - [EQ-SENS-ACTIVE-003](uq.sensitivity.md#eq-sens-active-003--bootstrap-subspace-distance-and-eigenvalue-intervals) Bootstrap subspace distance and eigenvalue intervals (code `uq.sensitivity.active_subspace.active_subspace_from_gradients` via `uq.sensitivity.active_subspace._subspace_distance`)
+- See also:
   - [EQ-SENS-DGSM-001](uq.sensitivity.md#eq-sens-dgsm-001--derivative-based-global-sensitivity-measure) Derivative-based global sensitivity measure (register Meaning)
 - Registry: [EQ-SENS-ACTIVE-002](../equation-registry.md#eq-sens-active-002--activity-scores)
 
@@ -109,7 +110,7 @@ For independent inputs `x_i = F_i^-1(Phi(u_i))` and `g(u) = f(x(u))`:
   transformation).
   - [REF-LIU-DERKIUREGHIAN-1986](../references.md#ref-liu-derkiureghian-1986): Pei-Ling Liu and Armen Der Kiureghian. "Multivariate Distribution Models with Prescribed Marginals and Covariances." *Probabilistic Engineering Mechanics* 1(2), 105-112, 1986. DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0).
   - [REF-CASELLA-BERGER-2002](../references.md#ref-casella-berger-2002): George Casella and Roger L. Berger. *Statistical Inference*. 2nd edition. Duxbury, 2002.
-- Builds on:
+- See also:
   - [EQ-CAL-AD-001](inverse.md#eq-cal-ad-001--first-derivative-of-the-priors-standard-normal-map) First derivative of the prior's standard-normal map (register Meaning)
 - Registry: [EQ-SENS-ACTIVE-004](../equation-registry.md#eq-sens-active-004--gradient-in-standard-normal-space)
 
@@ -144,12 +145,12 @@ For independent inputs `x_i = F_i^-1(Phi(u_i))` and `g(u) = f(x(u))`:
   - [REF-SOBOL-1993](../references.md#ref-sobol-1993): Ilya M. Sobol'. "Sensitivity Estimates for Nonlinear Mathematical Models." *Mathematical Modelling and Computational Experiments* 1(4), 407-414, 1993.
   - [REF-SALTELLI-2008](../references.md#ref-saltelli-2008): Andrea Saltelli, Marco Ratto, Terry Andres, Francesca Campolongo, Jessica Cariboni, Debora Gatelli, Michaela Saisana, and Stefano Tarantola. *Global Sensitivity Analysis: The Primer*. Wiley, 2008. DOI: [10.1002/9780470725184](https://doi.org/10.1002/9780470725184).
 - Builds on:
-  - [EQ-SENS-EST-001](uq.sensitivity.md#eq-sens-est-001--saltelli-2002-product-estimator-of-sobol-indices) Saltelli (2002) product estimator of Sobol indices (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
+  - [EQ-SENS-EST-001](uq.sensitivity.md#eq-sens-est-001--saltelli-2002-product-estimator-of-sobol-indices) Saltelli (2002) product estimator of Sobol indices (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`; uncertain)
   - [EQ-SENS-EST-002](uq.sensitivity.md#eq-sens-est-002--sobol-et-al-2007-estimator-of-sobol-indices) Sobol et al. (2007) estimator of Sobol indices (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
   - [EQ-SENS-EST-003](uq.sensitivity.md#eq-sens-est-003--jansen-estimators-of-first-order-and-total-indices) Jansen estimators of first-order and total indices (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
   - [EQ-SENS-EST-004](uq.sensitivity.md#eq-sens-est-004--martinez-correlation-estimator-of-sobol-indices) Martinez correlation estimator of Sobol indices (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
   - [EQ-SENS-EST-006](uq.sensitivity.md#eq-sens-est-006--janon-et-al-estimator-of-a-closed-sobol-index) Janon et al. estimator of a closed Sobol index (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
-  - [EQ-SENS-SECOND-001](uq.sensitivity.md#eq-sens-second-001--second-order-sobol-interaction) Second-order Sobol interaction (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
+  - [EQ-SENS-SECOND-001](uq.sensitivity.md#eq-sens-second-001--second-order-sobol-interaction) Second-order Sobol interaction (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`; uncertain)
 - Used by:
   - [EQ-SENS-EST-001](uq.sensitivity.md#eq-sens-est-001--saltelli-2002-product-estimator-of-sobol-indices) Saltelli (2002) product estimator of Sobol indices (register Domain)
   - [EQ-SENS-FIRST-001](uq.sensitivity.md#eq-sens-first-001--first-order-sobol-index) First-order Sobol index (register Domain)
@@ -181,6 +182,7 @@ For independent inputs `x_i = F_i^-1(Phi(u_i))` and `g(u) = f(x(u))`:
   - [EQ-SENS-SECOND-001](uq.sensitivity.md#eq-sens-second-001--second-order-sobol-interaction) Second-order Sobol interaction (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
 - Used by:
   - [EQ-SENS-BOOT-001](uq.sensitivity.md#eq-sens-boot-001--bootstrap-percentile-intervals-for-sobol-indices) Bootstrap percentile intervals for Sobol indices (register formula)
+- See also:
   - [EQ-SENS-KERNEL-001](uq.sensitivity.md#eq-sens-kernel-001--kernel-mmd-first-order-index) Kernel (MMD) first-order index (register Meaning)
 - Registry: [EQ-SENS-FIRST-001](../equation-registry.md#eq-sens-first-001--first-order-sobol-index)
 
@@ -198,7 +200,7 @@ closed two-input contribution.
 - Builds on:
   - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (register Domain)
 - Used by:
-  - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
+  - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`; uncertain)
   - [EQ-SENS-FIRST-001](uq.sensitivity.md#eq-sens-first-001--first-order-sobol-index) First-order Sobol index (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
   - [EQ-SENS-TOTAL-001](uq.sensitivity.md#eq-sens-total-001--total-effect-sobol-index) Total-effect Sobol index (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
 - Registry: [EQ-SENS-SECOND-001](../equation-registry.md#eq-sens-second-001--second-order-sobol-interaction)
@@ -260,7 +262,7 @@ With `y_A=f(A)`, `y_B=f(B)`, `y_i=f(A_B^(i))` (`A` with column `i` from
 - Builds on:
   - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (register Domain)
 - Used by:
-  - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
+  - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`; uncertain)
   - [EQ-SENS-EST-002](uq.sensitivity.md#eq-sens-est-002--sobol-et-al-2007-estimator-of-sobol-indices) Sobol et al. (2007) estimator of Sobol indices (register Domain, formula)
   - [EQ-SENS-EST-003](uq.sensitivity.md#eq-sens-est-003--jansen-estimators-of-first-order-and-total-indices) Jansen estimators of first-order and total indices (register Domain, formula)
   - [EQ-SENS-EST-004](uq.sensitivity.md#eq-sens-est-004--martinez-correlation-estimator-of-sobol-indices) Martinez correlation estimator of Sobol indices (register Domain)
@@ -366,8 +368,9 @@ For outputs `y, y'` that share the inputs `X_u`, with
   - [EQ-SENS-ANOVA-001](uq.sensitivity.md#eq-sens-anova-001--functional-anova-variance-decomposition) Functional ANOVA variance decomposition (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
   - [EQ-SENS-EST-007](uq.sensitivity.md#eq-sens-est-007--asymptotic-interval-of-the-janon-estimator) Asymptotic interval of the Janon estimator (register Domain)
   - [EQ-SENS-FIRST-001](uq.sensitivity.md#eq-sens-first-001--first-order-sobol-index) First-order Sobol index (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
-  - [EQ-SENS-KERNEL-002](uq.sensitivity.md#eq-sens-kernel-002--pooled-pick-freeze-estimator-of-the-kernel-index) Pooled pick-freeze estimator of the kernel index (register Meaning)
   - [EQ-SENS-TOTAL-001](uq.sensitivity.md#eq-sens-total-001--total-effect-sobol-index) Total-effect Sobol index (code `uq.sensitivity.analysis.estimate_sobol_indices` via `uq.sensitivity.analysis._alternative_sobol`)
+- See also:
+  - [EQ-SENS-KERNEL-002](uq.sensitivity.md#eq-sens-kernel-002--pooled-pick-freeze-estimator-of-the-kernel-index) Pooled pick-freeze estimator of the kernel index (register Meaning)
 - Registry: [EQ-SENS-EST-006](../equation-registry.md#eq-sens-est-006--janon-et-al-estimator-of-a-closed-sobol-index)
 
 ## `uncertis.uq.sensitivity.derivative_based`
@@ -386,7 +389,7 @@ points `x_k` of the input law.
 - Builds on:
   - [EQ-OPT-FD-001](numerics.optimize.md#eq-opt-fd-001--central-difference-derivative) Central difference derivative (code `uq.sensitivity.derivative_based.dgsm` via `numerics.optimize.finite_differences.central_gradient`)
   - [EQ-SENS-DGSM-002](uq.sensitivity.md#eq-sens-dgsm-002--poincare-upper-bound-on-the-total-sobol-index) Poincare upper bound on the total Sobol index (code `uq.sensitivity.derivative_based.dgsm` via `uq.sensitivity.derivative_based.poincare_constant`)
-- Used by:
+- See also:
   - [EQ-SENS-ACTIVE-002](uq.sensitivity.md#eq-sens-active-002--activity-scores) Activity scores (register Meaning)
 - Registry: [EQ-SENS-DGSM-001](../equation-registry.md#eq-sens-dgsm-001--derivative-based-global-sensitivity-measure)
 
@@ -671,7 +674,7 @@ with `Y^i` sharing only `X_i` with `Y` and `Y'` an independent copy.
   `uq.sensitivity.model_kernel_sobol_indices`.
 - Source: [REF-DA-VEIGA-2021].
   - [REF-DA-VEIGA-2021](../references.md#ref-da-veiga-2021): Sébastien da Veiga. "Kernel-Based ANOVA Decomposition and Shapley Effects - Application to Global Sensitivity Analysis." Preprint, 2021. Sensitivity indices based on the maximum mean discrepancy and their pick-freeze form. [arXiv:2101.05487](https://arxiv.org/abs/2101.05487).
-- Builds on:
+- See also:
   - [EQ-SENS-FIRST-001](uq.sensitivity.md#eq-sens-first-001--first-order-sobol-index) First-order Sobol index (register Meaning)
 - Registry: [EQ-SENS-KERNEL-001](../equation-registry.md#eq-sens-kernel-001--kernel-mmd-first-order-index)
 
@@ -695,7 +698,7 @@ pairwise distance of `y_B` by default.
   - [REF-DA-VEIGA-2021](../references.md#ref-da-veiga-2021): Sébastien da Veiga. "Kernel-Based ANOVA Decomposition and Shapley Effects - Application to Global Sensitivity Analysis." Preprint, 2021. Sensitivity indices based on the maximum mean discrepancy and their pick-freeze form. [arXiv:2101.05487](https://arxiv.org/abs/2101.05487).
   - [REF-JANON-ETAL-2014](../references.md#ref-janon-etal-2014): Alexandre Janon, Thierry Klein, Agnès Lagnoux, Maëlle Nodet, and Clémentine Prieur. "Asymptotic Normality and Efficiency of Two Sobol Index Estimators." *ESAIM: Probability and Statistics* 18, 342-364, 2014. The estimator `T_N` and its asymptotic variance (Proposition 2.2). DOI: [10.1051/ps/2013040](https://doi.org/10.1051/ps/2013040).
   - [REF-GRETTON-ETAL-2008](../references.md#ref-gretton-etal-2008): Arthur Gretton, Kenji Fukumizu, Choon Hui Teo, Le Song, Bernhard Schölkopf, and Alex J. Smola. "A Kernel Statistical Test of Independence." In *Advances in Neural Information Processing Systems 20 (NIPS 2007)*, 585-592, 2008. The HSIC independence test with the Gamma approximation to the null law of `n HSIC_b` and the median bandwidth heuristic.
-- Builds on:
+- See also:
   - [EQ-SENS-EST-006](uq.sensitivity.md#eq-sens-est-006--janon-et-al-estimator-of-a-closed-sobol-index) Janon et al. estimator of a closed Sobol index (register Meaning)
 - Registry: [EQ-SENS-KERNEL-002](../equation-registry.md#eq-sens-kernel-002--pooled-pick-freeze-estimator-of-the-kernel-index)
 
@@ -929,7 +932,7 @@ strictly monotone relation `sum |r_(j+1) - r_(j)| = n - 1` and
 - Source: [REF-CHATTERJEE-2021].
   - [REF-CHATTERJEE-2021](../references.md#ref-chatterjee-2021): Sourav Chatterjee. "A New Coefficient of Correlation." *Journal of the American Statistical Association* 116(536), 2009-2022, 2021. The rank correlation `xi_n`, its limit (0 under independence, 1 for a functional relation), and the `N(0, 2/5)` null law for a continuous response. DOI: [10.1080/01621459.2020.1758115](https://doi.org/10.1080/01621459.2020.1758115).
 - Builds on:
-  - [EQ-SENS-XI-002](uq.sensitivity.md#eq-sens-xi-002--chatterjees-rank-correlation-with-ties) Chatterjee's rank correlation with ties (code `uq.sensitivity.rank_based.chatterjee_indices` via `uq.sensitivity.rank_based._output_ranks`)
+  - [EQ-SENS-XI-002](uq.sensitivity.md#eq-sens-xi-002--chatterjees-rank-correlation-with-ties) Chatterjee's rank correlation with ties (code `uq.sensitivity.rank_based.chatterjee_indices` via `uq.sensitivity.rank_based._output_ranks`; uncertain)
 - Used by:
   - [EQ-SENS-XI-002](uq.sensitivity.md#eq-sens-xi-002--chatterjees-rank-correlation-with-ties) Chatterjee's rank correlation with ties (register Meaning, formula)
 - Registry: [EQ-SENS-XI-001](../equation-registry.md#eq-sens-xi-001--chatterjees-rank-correlation-without-ties)
@@ -954,7 +957,7 @@ Without ties `sum_j l_j (n - l_j) = n (n^2 - 1) / 6`, which gives
 - Builds on:
   - [EQ-SENS-XI-001](uq.sensitivity.md#eq-sens-xi-001--chatterjees-rank-correlation-without-ties) Chatterjee's rank correlation without ties (register Meaning, formula)
 - Used by:
-  - [EQ-SENS-XI-001](uq.sensitivity.md#eq-sens-xi-001--chatterjees-rank-correlation-without-ties) Chatterjee's rank correlation without ties (code `uq.sensitivity.rank_based.chatterjee_indices` via `uq.sensitivity.rank_based._output_ranks`)
+  - [EQ-SENS-XI-001](uq.sensitivity.md#eq-sens-xi-001--chatterjees-rank-correlation-without-ties) Chatterjee's rank correlation without ties (code `uq.sensitivity.rank_based.chatterjee_indices` via `uq.sensitivity.rank_based._output_ranks`; uncertain)
   - [EQ-SENS-XI-003](uq.sensitivity.md#eq-sens-xi-003--independence-null-law-and-p-value-of-xi) Independence null law and p-value of xi (code `uq.sensitivity.rank_based.chatterjee_indices` via `uq.sensitivity.rank_based._output_ranks`)
 - Registry: [EQ-SENS-XI-002](../equation-registry.md#eq-sens-xi-002--chatterjees-rank-correlation-with-ties)
 
@@ -1003,7 +1006,7 @@ correlation of inputs `i` and `j`.
 - Builds on:
   - [EQ-LM-INF-001](stats.inference.md#eq-lm-inf-001--coefficient-covariance-and-t-tests) Coefficient covariance and t tests (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`; code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
   - [EQ-LM-OLS-001](stats.inference.md#eq-lm-ols-001--ordinary-and-weighted-least-squares) Ordinary and weighted least squares (code `uq.sensitivity.regression_based._standardized_fit` via `stats.inference.regression.linear_models.fit_linear_model`)
-  - [EQ-SENS-PCC-001](uq.sensitivity.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic) Partial correlation coefficient from the t statistic (code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
+  - [EQ-SENS-PCC-001](uq.sensitivity.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic) Partial correlation coefficient from the t statistic (code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`; uncertain)
 - Used by:
   - [EQ-SENS-PCC-001](uq.sensitivity.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic) Partial correlation coefficient from the t statistic (register Domain)
   - [EQ-SENS-RANK-001](uq.sensitivity.md#eq-sens-rank-001--rank-transformed-coefficients-srrc-and-prcc) Rank-transformed coefficients SRRC and PRCC (register Domain, formula)
@@ -1031,7 +1034,7 @@ fit.
   - [EQ-SENS-SRC-001](uq.sensitivity.md#eq-sens-src-001--standardized-regression-coefficients-and-r-squared) Standardized regression coefficients and R squared (register Domain)
 - Used by:
   - [EQ-SENS-RANK-001](uq.sensitivity.md#eq-sens-rank-001--rank-transformed-coefficients-srrc-and-prcc) Rank-transformed coefficients SRRC and PRCC (register formula; code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
-  - [EQ-SENS-SRC-001](uq.sensitivity.md#eq-sens-src-001--standardized-regression-coefficients-and-r-squared) Standardized regression coefficients and R squared (code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`)
+  - [EQ-SENS-SRC-001](uq.sensitivity.md#eq-sens-src-001--standardized-regression-coefficients-and-r-squared) Standardized regression coefficients and R squared (code `uq.sensitivity.regression_based.regression_sensitivity` via `uq.sensitivity.regression_based._standardized_fit`; uncertain)
 - Registry: [EQ-SENS-PCC-001](../equation-registry.md#eq-sens-pcc-001--partial-correlation-coefficient-from-the-t-statistic)
 
 ### EQ-SENS-RANK-001 — Rank-transformed coefficients SRRC and PRCC
@@ -1111,7 +1114,7 @@ For latent `z ~ N(0, R)`:
   `uq.sensitivity.shapley_effects`.
 - Source: [REF-RASMUSSEN-WILLIAMS-2006, Appendix A.2] and
   [REF-LIU-DERKIUREGHIAN-1986].
-  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006.
+  - [REF-RASMUSSEN-WILLIAMS-2006](../references.md#ref-rasmussen-williams-2006): Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for Machine Learning*. MIT Press, 2006. The authors' electronic edition: <https://gaussianprocess.org/gpml/chapters/RW.pdf>.
   - [REF-LIU-DERKIUREGHIAN-1986](../references.md#ref-liu-derkiureghian-1986): Pei-Ling Liu and Armen Der Kiureghian. "Multivariate Distribution Models with Prescribed Marginals and Covariances." *Probabilistic Engineering Mechanics* 1(2), 105-112, 1986. DOI: [10.1016/0266-8920(86)90033-0](https://doi.org/10.1016/0266-8920(86)90033-0).
 - Builds on:
   - [EQ-SENS-SHAPLEY-001](uq.sensitivity.md#eq-sens-shapley-001--shapley-effect) Shapley effect (code `uq.sensitivity.shapley.shapley_effects` via `uq.sensitivity.shapley._subset_weight`)
@@ -1208,10 +1211,10 @@ At design point `x` with `R >= 2` independent runs `y_1..y_R`:
 - Source: [REF-IOOSS-RIBATET-MARREL-2009, Section 3.2] (dispersion
   component `Var(Y | X)`).
   - [REF-IOOSS-RIBATET-MARREL-2009](../references.md#ref-iooss-ribatet-marrel-2009): Bertrand Iooss, Mathieu Ribatet, and Amandine Marrel. "Global Sensitivity Analysis of Stochastic Computer Models with Joint Metamodels." Preprint arXiv:0802.0443v3, 2009. [https://arxiv.org/abs/0802.0443](https://arxiv.org/abs/0802.0443).
-- Builds on:
-  - [EQ-SENS-STOCH-003](uq.sensitivity.md#eq-sens-stoch-003--noise-corrected-pick-freeze-estimators) Noise-corrected pick-freeze estimators (register Meaning)
 - Used by:
   - [EQ-SENS-STOCH-003](uq.sensitivity.md#eq-sens-stoch-003--noise-corrected-pick-freeze-estimators) Noise-corrected pick-freeze estimators (register Source)
+- See also:
+  - [EQ-SENS-STOCH-003](uq.sensitivity.md#eq-sens-stoch-003--noise-corrected-pick-freeze-estimators) Noise-corrected pick-freeze estimators (register Meaning)
 - Registry: [EQ-SENS-STOCH-002](../equation-registry.md#eq-sens-stoch-002--replicate-mean-and-within-point-variance)
 
 ### EQ-SENS-STOCH-003 — Noise-corrected pick-freeze estimators
@@ -1236,7 +1239,7 @@ With design matrices `A`, `B`, `A_B^(i)` of `N` rows and `c` the mean of
 - Builds on:
   - [EQ-SENS-STOCH-001](uq.sensitivity.md#eq-sens-stoch-001--variance-decomposition-of-a-stochastic-simulator) Variance decomposition of a stochastic simulator (register Domain)
   - [EQ-SENS-STOCH-002](uq.sensitivity.md#eq-sens-stoch-002--replicate-mean-and-within-point-variance) Replicate mean and within-point variance (register Source)
-- Used by:
+- See also:
   - [EQ-SENS-STOCH-002](uq.sensitivity.md#eq-sens-stoch-002--replicate-mean-and-within-point-variance) Replicate mean and within-point variance (register Meaning)
 - Registry: [EQ-SENS-STOCH-003](../equation-registry.md#eq-sens-stoch-003--noise-corrected-pick-freeze-estimators)
 

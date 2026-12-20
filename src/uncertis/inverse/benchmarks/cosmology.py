@@ -936,7 +936,7 @@ def _project_truth(
 @_source(
     "REF-CHEVALLIER-POLARSKI-2001",
     where="arXiv:gr-qc/0009008, Eq. (30)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -944,7 +944,7 @@ def _project_truth(
 @_source(
     "REF-LINDER-2003",
     where="arXiv:astro-ph/0208512, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

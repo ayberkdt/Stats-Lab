@@ -499,7 +499,7 @@ def _same_frame(left: FramedVector, right: FramedVector) -> None:
 @_source(
     "REF-JCGM-100-2008",
     where="Annex H.2.3, Eq. (H.9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
 )
 def _combine(left: FramedVector, right: FramedVector, sign: float) -> FramedVector:
@@ -671,7 +671,7 @@ class FrameRotation:
     @_source(
         "REF-JCGM-100-2008",
         where="Annex H.2.3, Eq. (H.9)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
     )
     def apply(self, vector: FramedVector) -> FramedVector:

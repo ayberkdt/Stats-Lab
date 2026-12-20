@@ -858,7 +858,7 @@ class ReplicateGainInverse:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 4.2.3, Eq. (5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "A matching inverse calibration with replicate-level gain structure was not "

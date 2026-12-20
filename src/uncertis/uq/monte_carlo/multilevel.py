@@ -288,7 +288,7 @@ def _level_cost(path_cost: PathCost, level: int) -> float:
 @_source(
     "REF-GILES-2008",
     where="Section 5, Eq. (5.1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (ora.ox.ac.uk).",
 )

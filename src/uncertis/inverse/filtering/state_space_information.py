@@ -448,7 +448,13 @@ class StateSpaceParameterModel:
         return values
 
     @_equation("EQ-MEAS-DES-061")
-    @_source("REF-SARKKA-2013", where=None, relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Section 4.3, Eq. (4.17)",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def at(self, theta: Sequence[float]) -> LinearGaussianStateSpace:
         """Return the state-space model at one parameter value.
 
@@ -463,7 +469,7 @@ class StateSpaceParameterModel:
             ValueError: If ``theta`` or a matrix is invalid.
 
         References:
-            [EQ-MEAS-DES-061], [REF-SARKKA-2013].
+            [EQ-MEAS-DES-061], [REF-SARKKA-2013, Section 4.3, Eq. (4.17)].
 
         """
         point = self._theta(theta)

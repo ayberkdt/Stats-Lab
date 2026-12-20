@@ -714,7 +714,7 @@ def _check_common(
 @_source(
     "REF-CONRAD-MARZOUK-PILLAI-SMITH-2016",
     where="arXiv:1402.1694, Section 2.6, Algorithm 4",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

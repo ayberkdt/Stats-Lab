@@ -410,7 +410,13 @@ footer { color: var(--muted); font-size: 12px; margin-top: 32px; }
 
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @_source("REF-PNG-SPEC-2003", where="Section 11.3.4", relation="background")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 1.1.1, Non-text Content",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 def _encode_figure(axes: Any) -> tuple[str, str]:
     """Return a PNG data URI and text alternative for a figure, then close it.
 
@@ -425,8 +431,9 @@ def _encode_figure(axes: Any) -> tuple[str, str]:
         ``("data:image/png;base64,...", description)``.
 
     References:
-        [REF-MATPLOTLIB], [REF-PNG-SPEC-2003], [REF-W3C-WCAG21-2018].
-        No equation is evaluated.
+        [REF-MATPLOTLIB], [REF-PNG-SPEC-2003],
+        [REF-W3C-WCAG21-2018, Section 1.1.1, Non-text Content]. No equation is
+        evaluated.
 
     """
     import base64
@@ -577,7 +584,13 @@ def _stage_sections(
 
 
 @_source("REF-MATPLOTLIB", where=None, relation="background")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 3.1.2, Language of Parts",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 @_source("REF-WHATWG-HTML", where=None, relation="background")
 def _stage_figures(record: Any, study: UQStudy, locale: str = "en") -> list[str]:
     """Return light/dark ``<figure>`` elements for one stage record.
@@ -589,8 +602,8 @@ def _stage_figures(record: Any, study: UQStudy, locale: str = "en") -> list[str]
     technology reads them with English pronunciation (WCAG 2.1 SC 3.1.2).
 
     References:
-        [REF-MATPLOTLIB], [REF-W3C-WCAG21-2018], [REF-WHATWG-HTML].
-        No equation is evaluated.
+        [REF-MATPLOTLIB], [REF-W3C-WCAG21-2018, Section 3.1.2, Language of Parts],
+        [REF-WHATWG-HTML]. No equation is evaluated.
 
     """
     import html

@@ -1110,7 +1110,13 @@ def _matrix_rows(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
 
 
 @_equation("EQ-INV-BENCH3-006")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Appendix A.2, Eqs. (A.5)-(A.6)",
@@ -1157,7 +1163,7 @@ def gaussian_conditional_reference(
 
     References:
         [EQ-INV-BENCH3-006], [REF-RASMUSSEN-WILLIAMS-2006, Section 2.2],
-        [REF-KAIPIO-SOMERSALO-2007].
+        [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (11)].
 
     """
     h = _matrix_rows(design, "design")

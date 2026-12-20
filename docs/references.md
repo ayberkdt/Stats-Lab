@@ -18,7 +18,8 @@ DOI: [10.1088/0266-5611/30/11/114007](https://doi.org/10.1088/0266-5611/30/11/11
 
 Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, and
 Donald B. Rubin. *Bayesian Data Analysis*. 3rd edition. CRC Press, 2013.
-ISBN 978-1-4398-4095-5.
+ISBN 978-1-4398-4095-5. The authors' PDF for non-commercial use:
+<https://sites.stat.columbia.edu/gelman/book/BDA3.pdf>.
 
 ## REF-KENNEDY-OHAGAN-2001
 
@@ -711,7 +712,9 @@ DOI: [10.2514/3.3166](https://doi.org/10.2514/3.3166).
 ## REF-SARKKA-2013
 
 Simo Särkkä. *Bayesian Filtering and Smoothing*. Institute of Mathematical
-Statistics Textbooks. Cambridge University Press, 2013.
+Statistics Textbooks. Cambridge University Press, 2013. The author's PDF, made
+available with the publisher's permission for personal use:
+<https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf>.
 
 ## REF-SARKKA-2012-BOOKLET
 
@@ -1005,7 +1008,8 @@ DOI: [10.1016/j.jcp.2010.12.021](https://doi.org/10.1016/j.jcp.2010.12.021).
 ## REF-RASMUSSEN-WILLIAMS-2006
 
 Carl Edward Rasmussen and Christopher K. I. Williams. *Gaussian Processes for
-Machine Learning*. MIT Press, 2006.
+Machine Learning*. MIT Press, 2006. The authors' electronic edition:
+<https://gaussianprocess.org/gpml/chapters/RW.pdf>.
 
 ## REF-NIST-DLMF-ORTHOGONAL
 
@@ -3007,7 +3011,9 @@ Michael Stamatelatos, Homayoon Dezfuli, George Apostolakis, Chester Everline,
 Sergio Guarro, Donovan Mathias, Ali Mosleh, Todd Paulos, David Riha, and
 Curtis Smith. *Probabilistic Risk Assessment
 Procedures Guide for NASA Managers and Practitioners*, 2nd edition.
-NASA/SP-2011-3421. NASA, Washington, DC, December 2011.
+NASA/SP-2011-3421. NASA, Washington, DC, December 2011. NASA Technical Reports
+Server 20120001369:
+<https://ntrs.nasa.gov/api/citations/20120001369/downloads/20120001369.pdf>.
 
 ## REF-DENNIS-SCHNABEL-1996
 
@@ -5954,7 +5960,10 @@ DOI: [10.1007/s10851-014-0506-3](https://doi.org/10.1007/s10851-014-0506-3).
 
 Lénaïc Chizat, Gabriel Peyré, Bernhard Schmitzer, and François-Xavier
 Vialard. "Scaling Algorithms for Unbalanced Optimal Transport Problems."
-*Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816.
+*Mathematics of Computation* 87, 2563-2609, 2018. arXiv:1607.05816, where
+the preprint is titled "Scaling Algorithms for Unbalanced Transport
+Problems." Metadata checked against Crossref (2026-12-20).
+DOI: [10.1090/mcom/3303](https://doi.org/10.1090/mcom/3303).
 
 ## REF-PAPAIOANNOU-GEYER-STRAUB-2019
 
@@ -6039,7 +6048,10 @@ Begy, and Gilles Louppe. "A Crisis In Simulation-Based Inference? Beware,
 Your Posterior Approximations Can Be Unfaithful." *Transactions on Machine
 Learning Research*, 2022. Empirical evidence that neural posterior and
 ratio estimators can produce overconfident posteriors, and coverage checks
-to detect it. Preprint arXiv:2110.06581.
+to detect it. The title is the one TMLR published
+([OpenReview LHAbHkt6Aq](https://openreview.net/forum?id=LHAbHkt6Aq)); later
+versions of the preprint arXiv:2110.06581 are titled "A Trust Crisis In
+Simulation-Based Inference? Your Posterior Approximations Can Be Unfaithful."
 [https://arxiv.org/abs/2110.06581](https://arxiv.org/abs/2110.06581).
 
 ## REF-GARBUNO-INIGO-ETAL-2020
@@ -6942,8 +6954,8 @@ DOI: [10.1080/00401706.1973.10489103](https://doi.org/10.1080/00401706.1973.1048
 ## REF-LAWSON-HANSON-1995
 
 Charles L. Lawson and Richard J. Hanson. *Solving Least Squares Problems*.
-SIAM, Philadelphia, 1995 (republication of the Prentice-Hall edition of
-1974). Cited for the active-set non-negative least-squares algorithm (NNLS)
+SIAM, Philadelphia, 1995. A republication of the Prentice-Hall edition of
+1974. Cited for the active-set non-negative least-squares algorithm (NNLS)
 and least squares with linear equality constraints. Metadata checked
 against Crossref (2026-11-26).
 DOI: [10.1137/1.9781611971217](https://doi.org/10.1137/1.9781611971217).
@@ -7391,8 +7403,10 @@ DOI: [10.2514/2.4611](https://doi.org/10.2514/2.4611).
 
 ## REF-RAYLEIGH-1878
 
-Rayleigh, J. W. S. (Lord Rayleigh) (1878). The explanation of certain acoustical phenomena. *Nature*, 18, 319-321. Cited for the Rayleigh criterion: heat added in phase with the pressure oscillation drives it.
- Metadata checked against Crossref (2026-11-26).
+Lord Rayleigh (J. W. Strutt). "The Explanation of Certain Acoustical
+Phenomena." *Nature* 18, 319-321, 1878. Cited for the Rayleigh criterion:
+heat added in phase with the pressure oscillation drives it. Metadata checked
+against Crossref (2026-12-20).
 DOI: [10.1038/018319a0](https://doi.org/10.1038/018319a0).
 
 ## REF-CROCCO-1951

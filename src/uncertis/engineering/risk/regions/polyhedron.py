@@ -1175,7 +1175,7 @@ def _union_bracket(
 @_source(
     "REF-JCGM-106-2012",
     where="Sections 7.1.1 and 9.3.2, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Conditional mass in a polyhedron generalizes the scalar tolerance "
@@ -1456,7 +1456,7 @@ class PolyhedronGlobalRisks:
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The event integrals generalize to polyhedral tolerance and acceptance "

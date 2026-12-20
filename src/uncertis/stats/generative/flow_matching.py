@@ -115,7 +115,7 @@ def _unit_time(value: object) -> float:
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (21)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -350,7 +350,7 @@ def _ode_settings(steps: object, method: object) -> tuple[int, str]:
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -476,7 +476,7 @@ def _finite_difference_divergence(
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (27)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -761,7 +761,7 @@ class VelocityNetwork:
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -818,7 +818,7 @@ def flow_matching_loss_and_gradient(
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1095,7 +1095,7 @@ class FlowMatchingFit:
     @_source(
         "REF-LIPMAN-ETAL-2023",
         where="arXiv:2210.02747, Eq. (1)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1141,7 +1141,7 @@ class FlowMatchingFit:
     @_source(
         "REF-LIPMAN-ETAL-2023",
         where="arXiv:2210.02747, Eq. (27)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1194,14 +1194,14 @@ class FlowMatchingFit:
 @_source(
     "REF-KINGMA-BA-2015",
     where="arXiv:1412.6980, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

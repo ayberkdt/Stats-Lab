@@ -1074,7 +1074,7 @@ class AllConformance:
 @_source(
     "REF-JCGM-106-2012",
     where="Sections 7.1 and 7.4, Eqs. (4), (11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The source supplies scalar tolerance probability; the joint-normal "

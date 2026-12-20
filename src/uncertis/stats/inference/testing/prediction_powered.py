@@ -37,14 +37,14 @@ from uncertis.stats.inference.testing.confidence import ConfidenceInterval
 @_source(
     "REF-ANGELOPOULOS-DUCHI-ZRNIC-2023",
     where="arXiv:2311.01453, Section 4, Eq. (7)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-ANGELOPOULOS-ETAL-2023",
     where="arXiv:2301.09633, Section 2.1, Algorithm 1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -232,7 +232,7 @@ def _mean_and_centered(sample: tuple[float, ...]) -> tuple[float, tuple[float, .
 @_source(
     "REF-ANGELOPOULOS-DUCHI-ZRNIC-2023",
     where="arXiv:2311.01453, Section 2.2, Eq. (Pλ)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

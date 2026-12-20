@@ -267,7 +267,7 @@ class SlicedWassersteinResult:
 @_source(
     "REF-BONNEEL-ETAL-2015",
     where="Section 4.1, Eq. (35)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (hal.archives-ouvertes.fr).",
 )

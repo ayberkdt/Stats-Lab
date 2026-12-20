@@ -135,7 +135,7 @@ def _backward(lower: Sequence[Sequence[float]], target: Sequence[float]) -> list
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (26)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -189,7 +189,7 @@ def _resolve_regressors(regressors: Regressors | None) -> Callable[[Vector], Vec
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (26)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -382,7 +382,7 @@ def _correlation_rows(
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Section 3.2, Eq. (27)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -475,7 +475,7 @@ def _evaluate_state(
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (29)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -643,7 +643,7 @@ class UniversalKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (26)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -671,7 +671,7 @@ class UniversalKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (32)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -738,7 +738,7 @@ class UniversalKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (31)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -922,7 +922,7 @@ def _bound_hits(
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (29)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1131,7 +1131,7 @@ def _validate_common(kernel: str, nugget: float, restarts: int) -> float:
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (27)-(29)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1317,7 +1317,7 @@ class PCKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Section 3.2, Eq. (28)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1335,7 +1335,13 @@ class PCKriging:
 
     @_equation("EQ-MOD-NATAF-001")
     @_equation("EQ-SUR-PCE-001")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (10)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-XIU-KARNIADAKIS-2002", where=None, relation="background")
     def standardize(self, x: Sequence[float]) -> Vector:
         """Map a physical input to the standardized PCE variables.
@@ -1350,7 +1356,8 @@ class PCKriging:
             [EQ-MOD-NATAF-001], [EQ-SUR-PCE-001].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-XIU-KARNIADAKIS-2002].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
+            [REF-XIU-KARNIADAKIS-2002].
 
         """
         return self.expansion.standardize(x)
@@ -1360,7 +1367,7 @@ class PCKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (32)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1392,7 +1399,7 @@ class PCKriging:
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Section 4.1, Eq. (41)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

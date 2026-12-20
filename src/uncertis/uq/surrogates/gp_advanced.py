@@ -4262,14 +4262,14 @@ def _se_derivative(order: int, delta: float, scale: float, variance: float) -> f
 @_source(
     "REF-JIDLING-ETAL-2017",
     where="arXiv:1703.00787, Section 9.2, Eq. (23)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-RAISSI-ETAL-2017",
     where="arXiv:1701.02440, Eq. (2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -4406,7 +4406,7 @@ class OperatorGaussianProcess:
     @_source(
         "REF-JIDLING-ETAL-2017",
         where="arXiv:1703.00787, Section 9.2, Eq. (23)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -4508,7 +4508,7 @@ class OperatorGaussianProcess:
 @_source(
     "REF-JIDLING-ETAL-2017",
     where="arXiv:1703.00787, Section 9.2, Eq. (24)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -4558,7 +4558,7 @@ def _operator_matrix(
 @_source(
     "REF-RAISSI-ETAL-2017",
     where="arXiv:1701.02440, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

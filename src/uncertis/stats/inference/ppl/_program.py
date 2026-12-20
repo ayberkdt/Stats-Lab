@@ -1803,7 +1803,13 @@ class ModelHandle:
     @_equation("EQ-PPL-ENUM-001")
     @_equation("EQ-PPL-ENUM-003")
     @_source("REF-OBERMEYER-ETAL-2019", where=None, relation="background")
-    @_source("REF-STAN-USERS-GUIDE-2-36", where=None, relation="background")
+    @_source(
+        "REF-STAN-USERS-GUIDE-2-36",
+        where='Section "Marginalizing out the discrete parameter"',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
+    )
     def _discrete_site(
         self,
         site: str,
@@ -3824,7 +3830,7 @@ class ModelIR:
     @_source(
         "REF-KUCUKELBIR-ETAL-2017",
         where="arXiv:1603.00788, Section 2.5, Eq. (5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

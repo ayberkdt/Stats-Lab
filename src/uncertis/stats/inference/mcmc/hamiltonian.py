@@ -575,7 +575,7 @@ class _Metric:
     @_source(
         "REF-NEAL-2011",
         where="arXiv:1206.1901, Section 2, Eq. (2.7)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -597,7 +597,7 @@ class _Metric:
     @_source(
         "REF-NEAL-2011",
         where="arXiv:1206.1901, Section 2, Eq. (2.6)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -615,7 +615,7 @@ class _Metric:
     @_source(
         "REF-NEAL-2011",
         where="arXiv:1206.1901, Section 3, Eq. (3.5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -801,7 +801,7 @@ def _gradient_failure(target: _Target, where: str) -> str:
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 2, Eq. (2.28)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -832,7 +832,7 @@ def _leapfrog_step(
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 3, Eq. (3.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -886,7 +886,7 @@ def _optional_metric(
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 2, Eq. (2.5)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -941,7 +941,7 @@ def hamiltonian_energy(
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 2, Eq. (2.28)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1284,7 +1284,7 @@ class _Transition:
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 3, Eq. (3.6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2084,7 +2084,7 @@ def hamiltonian_warnings(result: HamiltonianResult) -> tuple[str, ...]:
 @_source(
     "REF-NEAL-2011",
     where="arXiv:1206.1901, Section 3, Eq. (3.6)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

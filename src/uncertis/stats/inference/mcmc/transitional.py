@@ -1103,7 +1103,13 @@ class HierarchicalCalibrationResult:
         return sigma_start, theta_start, theta_start + self.tests * d
 
     @_equation("EQ-INF-TMCMC-008")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def hyper_mean_draws(self) -> tuple[Vector, ...]:
         """Return the posterior draws of the population mean ``mu``.
 
@@ -1114,7 +1120,7 @@ class HierarchicalCalibrationResult:
             [EQ-INF-TMCMC-008].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 5.4].
 
         """
         self.tmcmc._require_converged()
@@ -1122,7 +1128,13 @@ class HierarchicalCalibrationResult:
         return tuple(p[:d] for p in self.tmcmc.particles)
 
     @_equation("EQ-INF-TMCMC-008")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def hyper_scale_draws(self) -> tuple[Vector, ...]:
         """Return the posterior draws of the population scale ``sigma``.
 
@@ -1133,7 +1145,7 @@ class HierarchicalCalibrationResult:
             [EQ-INF-TMCMC-008].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 5.4].
 
         """
         self.tmcmc._require_converged()
@@ -1145,7 +1157,13 @@ class HierarchicalCalibrationResult:
         )
 
     @_equation("EQ-INF-TMCMC-008")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def test_draws(self, index: int) -> tuple[Vector, ...]:
         """Return the posterior draws of the parameters of test ``index``.
 
@@ -1160,7 +1178,7 @@ class HierarchicalCalibrationResult:
             [EQ-INF-TMCMC-008].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 5.4].
 
         """
         self.tmcmc._require_converged()
@@ -1172,7 +1190,13 @@ class HierarchicalCalibrationResult:
         return tuple(p[lo : lo + d] for p in self.tmcmc.particles)
 
     @_equation("EQ-INF-TMCMC-008")
-    @_source("REF-GELMAN-ETAL-2013", where=None, relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def new_test_draws(
         self, count: int, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -1194,7 +1218,7 @@ class HierarchicalCalibrationResult:
             [EQ-INF-TMCMC-008].
 
         References:
-            [REF-GELMAN-ETAL-2013].
+            [REF-GELMAN-ETAL-2013, Section 5.4].
 
         """
         number = require_non_negative_integer(count, name="count")

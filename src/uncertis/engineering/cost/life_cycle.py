@@ -689,7 +689,13 @@ class LifeCycleCostModel:
         return total.mean, total.variance
 
     @_equation("EQ-MOD-NATAF-002")
-    @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
+    @_source(
+        "REF-LIU-DERKIUREGHIAN-1986",
+        where='Section "THE NATAF MODEL", Eq. (12)',
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-NASA-CEH-2015", where=None, relation="background")
     def joint_input(
         self,
@@ -717,7 +723,8 @@ class LifeCycleCostModel:
             [EQ-MOD-NATAF-002].
 
         References:
-            [REF-LIU-DERKIUREGHIAN-1986], [REF-NASA-CEH-2015].
+            [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (12)],
+            [REF-NASA-CEH-2015].
 
         """
         randoms = self.random_elements

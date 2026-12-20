@@ -1276,7 +1276,7 @@ class RandomSubjectCrossoverFit:
 @_source(
     "REF-BATES-ETAL-2015",
     where="arXiv:1406.5823, Section 1.1, Eq. (2)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

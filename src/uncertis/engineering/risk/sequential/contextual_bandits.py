@@ -152,7 +152,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Algorithm 1",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -254,7 +254,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Algorithm 1",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -280,7 +280,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Section 3, Eq. (3)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -308,7 +308,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Section 3, Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -349,7 +349,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Section 3, Eq. (5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -381,7 +381,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Section 3, Eq. (5)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -409,7 +409,7 @@ class LinUCB:
     @_source(
         "REF-LI-ETAL-2010",
         where="arXiv:1003.0146, Algorithm 1",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

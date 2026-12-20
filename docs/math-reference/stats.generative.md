@@ -107,7 +107,7 @@ estimated by
 - Builds on:
   - [EQ-AD-FOR-001](numerics.md#eq-ad-for-001--forward-over-reverse-hessian-and-hessian-vector-product) Forward-over-reverse Hessian and Hessian-vector product (register Code; code `stats.generative.energy.EnergyModel.energy_laplacian` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`; code `stats.generative.energy.score_matching_objective` via `numerics.autodiff.reverse.reverse_value_gradient_and_hessian`)
   - [EQ-GEN-EBM-005](stats.generative.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian) Forward propagation of value, gradient, and Laplacian (register Code; code `stats.generative.energy._implicit_term` via `stats.generative.energy.EnergyModel.jet`)
-- Used by:
+- See also:
   - [EQ-GEN-EBM-005](stats.generative.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian) Forward propagation of value, gradient, and Laplacian (register Meaning)
 - Registry: [EQ-GEN-EBM-002](../equation-registry.md#eq-gen-ebm-002--implicit-score-matching-objective)
 
@@ -163,10 +163,10 @@ with `tanh' = 1 - t^2`, `tanh'' = -2 t (1 - t^2)`, `exp'' = exp`,
 - Code: `stats.generative.EnergyModel.jet` (private module `stats.generative._jet`).
 - Source: [REF-GRIEWANK-WALTHER-2008, Chapter 13].
   - [REF-GRIEWANK-WALTHER-2008](../references.md#ref-griewank-walther-2008): Andreas Griewank and Andrea Walther. *Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation*. 2nd edition. Society for Industrial and Applied Mathematics (SIAM), Philadelphia, 2008. DOI: [10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761).
-- Builds on:
-  - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Meaning)
 - Used by:
   - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Code; code `stats.generative.energy._implicit_term` via `stats.generative.energy.EnergyModel.jet`)
+- See also:
+  - [EQ-GEN-EBM-002](stats.generative.md#eq-gen-ebm-002--implicit-score-matching-objective) Implicit score-matching objective (register Meaning)
 - Registry: [EQ-GEN-EBM-005](../equation-registry.md#eq-gen-ebm-005--forward-propagation-of-value-gradient-and-laplacian)
 
 ## `uncertis.stats.generative.flow_matching`
@@ -221,6 +221,7 @@ functions: `v*(t, x) = E[u | x_t = x]`. Sampling: `x(0) ~ N(0, I)`,
   - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Source; code `stats.generative.flow_matching.train_velocity_network` via `numerics.optimize.stochastic.adam.adam_minimize`)
 - Used by:
   - [EQ-GEN-FM-003](stats.generative.md#eq-gen-fm-003--marginal-velocity-field-for-gaussian-data) Marginal velocity field for Gaussian data (register Source)
+- See also:
   - [EQ-GEN-FMPE-001](stats.generative.md#eq-gen-fmpe-001--flow-matching-posterior-estimation) Flow-matching posterior estimation (register Meaning)
 - Registry: [EQ-GEN-FM-002](../equation-registry.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode)
 
@@ -289,8 +290,9 @@ Layers `z_l = W_l a_{l-1} + b_l`, `a_l = tanh(z_l)` for hidden layers and
 - Source: [REF-GOODFELLOW-BENGIO-COURVILLE-2016, Section 6.5].
   - [REF-GOODFELLOW-BENGIO-COURVILLE-2016](../references.md#ref-goodfellow-bengio-courville-2016): Ian Goodfellow, Yoshua Bengio, and Aaron Courville. *Deep Learning*. MIT Press, 2016. ISBN 978-0-262-03561-3. [https://www.deeplearningbook.org](https://www.deeplearningbook.org).
 - Builds on:
-  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register Meaning)
   - [EQ-NN-MLP-001](numerics.md#eq-nn-mlp-001--multilayer-perceptron) Multilayer perceptron (register Domain)
+- See also:
+  - [EQ-AD-REVERSE-001](numerics.md#eq-ad-reverse-001--reverse-mode-adjoint-sweep) Reverse-mode (adjoint) sweep (register Meaning)
 - Registry: [EQ-GEN-FM-005](../equation-registry.md#eq-gen-fm-005--backpropagation-through-a-tanh-network)
 
 ## `uncertis.stats.generative.flows`
@@ -432,6 +434,7 @@ to a constant.
   - [REF-PAPAMAKARIOS-ETAL-2021](../references.md#ref-papamakarios-etal-2021): George Papamakarios, Eric Nalisnick, Danilo Jimenez Rezende, Shakir Mohamed, and Balaji Lakshminarayanan. "Normalizing Flows for Probabilistic Modeling and Inference." *Journal of Machine Learning Research* 22(57), 1-64, 2021. [https://jmlr.org/papers/v22/19-1028.html](https://jmlr.org/papers/v22/19-1028.html).
 - Builds on:
   - [EQ-GEN-FLOW-001](stats.generative.md#eq-gen-flow-001--change-of-variables-for-a-composed-flow) Change of variables for a composed flow (register Domain)
+- See also:
   - [EQ-OPT-ADAM-002](numerics.optimize.md#eq-opt-adam-002--adam-descent-step) Adam descent step (register Meaning)
 - Registry: [EQ-GEN-FLOW-007](../equation-registry.md#eq-gen-flow-007--maximum-likelihood-objective-of-a-flow)
 
@@ -525,7 +528,7 @@ draw for `x_obs`: `theta(0) ~ N(0, I)`,
   [REF-LIPMAN-ETAL-2023].
   - [REF-WILDBERGER-ETAL-2023](../references.md#ref-wildberger-etal-2023): Wildberger et al. (with Dax, Buchholz, Green, Macke, and Schölkopf; the order of the authors differs between versions). "Flow Matching for Scalable Simulation-Based Inference." In *Advances in Neural Information Processing Systems 36* (NeurIPS 2023), 2023. Flow matching with the observation as a conditioning input, trained on simulated parameter/data pairs, as an amortized posterior estimator. Preprint arXiv:2305.17161. [https://arxiv.org/abs/2305.17161](https://arxiv.org/abs/2305.17161).
   - [REF-LIPMAN-ETAL-2023](../references.md#ref-lipman-etal-2023): Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le. "Flow Matching for Generative Modeling." In *International Conference on Learning Representations* (ICLR 2023), 2023. Regression of a velocity field on conditional probability paths, including the straight-line (optimal-transport) Gaussian path. Preprint arXiv:2210.02747. [https://arxiv.org/abs/2210.02747](https://arxiv.org/abs/2210.02747).
-- Builds on:
+- See also:
   - [EQ-GEN-FM-002](stats.generative.md#eq-gen-fm-002--conditional-flow-matching-loss-and-the-sampling-ode) Conditional flow-matching loss and the sampling ODE (register Meaning)
 - Registry: [EQ-GEN-FMPE-001](../equation-registry.md#eq-gen-fmpe-001--flow-matching-posterior-estimation)
 

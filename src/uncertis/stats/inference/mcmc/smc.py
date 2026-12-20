@@ -415,7 +415,7 @@ def _initial_particles(
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
     where="Section 4.2, Eqs. (4.8) and (4.11)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the optional pCN mutation applied to a stage's tempered target. "

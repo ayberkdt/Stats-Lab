@@ -442,7 +442,7 @@ def _grid_series(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section B.8, Eq. (48)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Appendix B.6 describes diversification; a matching per-step rebalanced "

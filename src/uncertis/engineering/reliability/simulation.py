@@ -1038,7 +1038,7 @@ def _require_unit_interval(value: object, name: str, *, closed_low: bool) -> flo
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
     where="Section 4.2, Eq. (4.8)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "Gives the prior-preserving proposal for pCN-based kernels. The nested "

@@ -320,13 +320,20 @@ def _slider(label: str, count: int, initial: Update, initial_index: int) -> str:
     )
 
 
-@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
+@_source(
+    "REF-W3C-WAI-ARIA-12-2023",
+    where='Section "aria-pressed state"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 @_source("REF-WHATWG-HTML", where=None, relation="background")
 def _modes(label: str, names: Sequence[str], initial_mode: int) -> str:
     """Return a labelled group of toggle buttons, one per mode.
 
     References:
-        [REF-WHATWG-HTML], [REF-W3C-WAI-ARIA-12-2023]. No equation is evaluated.
+        [REF-WHATWG-HTML], [REF-W3C-WAI-ARIA-12-2023, Section "aria-pressed state"]. No
+        equation is evaluated.
 
     """
     buttons = "".join(
@@ -392,8 +399,20 @@ def _key(items: Sequence[tuple[str, str]], extra: str = "") -> str:
     )
 
 
-@_source("REF-W3C-WAI-ARIA-12-2023", where=None, relation="background")
-@_source("REF-W3C-WCAG21-2018", where=None, relation="background")
+@_source(
+    "REF-W3C-WAI-ARIA-12-2023",
+    where='Section "aria-live property"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
+@_source(
+    "REF-W3C-WCAG21-2018",
+    where="Section 3.1.1, Language of Page",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
+)
 @_source("REF-WHATWG-HTML", where=None, relation="background")
 def _page(
     *,
@@ -426,8 +445,9 @@ def _page(
         HTML document text.
 
     References:
-        [REF-WHATWG-HTML], [REF-W3C-WAI-ARIA-12-2023], [REF-W3C-WCAG21-2018].
-        No equation is evaluated.
+        [REF-WHATWG-HTML], [REF-W3C-WAI-ARIA-12-2023],
+        [REF-W3C-WCAG21-2018, Section 3.1.1, Language of Page]. No equation is
+        evaluated.
 
     """
     say = _sayer(locale)

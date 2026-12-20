@@ -137,7 +137,7 @@ def _coerce_e_values(values: Iterable[object], *, name: str) -> tuple[float, ...
 @_source(
     "REF-VOVK-WANG-2021",
     where="arXiv:1912.06116, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -348,7 +348,7 @@ class EBenjaminiHochbergResult:
 @_source(
     "REF-WANG-RAMDAS-2022",
     where="arXiv:2009.02824, Section 2, Eq. (1)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -511,7 +511,7 @@ def _check_bet_rule(bet: object, fixed_bet: float | None) -> tuple[BetRule, floa
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section 3, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -553,7 +553,7 @@ def _predictable_moments(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section 3, Eq. (15)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -594,7 +594,7 @@ def _bet_sizes(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section 4.4, Eq. (25)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -703,7 +703,7 @@ class BettingTestResult:
     @_source(
         "REF-WAUDBY-SMITH-RAMDAS-2024",
         where="arXiv:2010.09686, Eq. (23)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1036,7 +1036,7 @@ class ConfidenceSequence:
     @_source(
         "REF-WAUDBY-SMITH-RAMDAS-2024",
         where="arXiv:2010.09686, Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1057,7 +1057,7 @@ class ConfidenceSequence:
     @_source(
         "REF-WAUDBY-SMITH-RAMDAS-2024",
         where="arXiv:2010.09686, Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -1248,7 +1248,7 @@ def betting_confidence_sequence(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="arXiv:2010.09686, Section 4.4, Eq. (24)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1419,7 +1419,7 @@ class SplitLikelihoodRatioResult:
 @_source(
     "REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020",
     where="arXiv:1912.11436, Eq. (3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -1465,7 +1465,7 @@ def _log_split_ratio(
 @_source(
     "REF-WASSERMAN-RAMDAS-BALAKRISHNAN-2020",
     where="arXiv:1912.11436, Eq. (9)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

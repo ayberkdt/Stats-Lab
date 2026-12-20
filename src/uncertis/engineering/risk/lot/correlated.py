@@ -1424,7 +1424,7 @@ def _plain_lot_risks(
 @_source(
     "REF-JCGM-106-2012",
     where="Section 9.5.2.2, Eqs. (17)-(18)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note=(
         "The source defines the global event risks; dependence among multiple "

@@ -2453,7 +2453,7 @@ def _student_t_normalizer(count: int, nu: float) -> float:
 @_source(
     "REF-SHAH-WILSON-GHAHRAMANI-2014",
     where="arXiv:1402.4306, Eq. (20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2486,7 +2486,7 @@ def _student_t_log_likelihood(
 @_source(
     "REF-SHAH-WILSON-GHAHRAMANI-2014",
     where="arXiv:1402.4306, Eq. (20)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -2615,7 +2615,7 @@ class StudentTProcessRegression:
     @_source(
         "REF-SHAH-WILSON-GHAHRAMANI-2014",
         where="arXiv:1402.4306, Eq. (13)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -2639,7 +2639,7 @@ class StudentTProcessRegression:
     @_source(
         "REF-SHAH-WILSON-GHAHRAMANI-2014",
         where="arXiv:1402.4306, Eq. (13)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -2684,7 +2684,7 @@ class StudentTProcessRegression:
     @_source(
         "REF-SHAH-WILSON-GHAHRAMANI-2014",
         where="arXiv:1402.4306, Eq. (13)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

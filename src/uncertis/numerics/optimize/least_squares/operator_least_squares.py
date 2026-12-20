@@ -422,7 +422,7 @@ def _adjoint_mismatch(res: Vector, jv: Vector, grad: Vector, vec: Vector) -> flo
 @_source(
     "REF-MORE-1978",
     where="Section 2, Eq. (2.4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived open-access copy (www.osti.gov).",
 )

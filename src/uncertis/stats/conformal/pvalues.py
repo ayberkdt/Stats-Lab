@@ -123,7 +123,7 @@ class ConformalOutlierResult:
     @_source(
         "REF-BATES-ETAL-2023",
         where="arXiv:2104.08279, Eq. (3)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )

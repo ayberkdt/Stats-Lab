@@ -188,7 +188,7 @@ class PenalizedProblem:
     @_source(
         "REF-WOOD-2011",
         where="Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived open-access copy (purehost.bath.ac.uk).",
     )

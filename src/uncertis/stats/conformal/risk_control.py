@@ -77,7 +77,7 @@ class ConformalRiskControlResult:
     @_source(
         "REF-ANGELOPOULOS-ETAL-2024",
         where="arXiv:2208.02814, Eq. (4)",
-        review="locator_checked",
+        review="equation_read",
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
@@ -96,7 +96,7 @@ class ConformalRiskControlResult:
 @_source(
     "REF-ANGELOPOULOS-ETAL-2024",
     where="arXiv:2208.02814, Eq. (4)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

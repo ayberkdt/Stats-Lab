@@ -573,7 +573,13 @@ def _check_dense_limit(size: int, limit: int) -> None:
 @_equation("EQ-INV-LG-002")
 @_equation("EQ-INV-LG-003")
 @_equation("EQ-INV-LG-004")
-@_source("REF-KAIPIO-SOMERSALO-2007", where=None, relation="background")
+@_source(
+    "REF-KAIPIO-SOMERSALO-2007",
+    where="Section 3, Eq. (8)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_source("REF-TARANTOLA-2005", where=None, relation="background")
 def linear_gaussian_posterior(
     operator: object,
@@ -626,7 +632,7 @@ def linear_gaussian_posterior(
 
     References:
         [EQ-INV-LG-001], [EQ-INV-LG-002], [EQ-INV-LG-003], [EQ-INV-LG-004],
-        [REF-TARANTOLA-2005], [REF-KAIPIO-SOMERSALO-2007].
+        [REF-TARANTOLA-2005], [REF-KAIPIO-SOMERSALO-2007, Section 3, Eq. (8)].
 
     """
     if method not in ("data_space", "parameter_space"):
@@ -820,7 +826,7 @@ class LowRankGaussianPosterior:
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="arXiv:0909.4061, Algorithm 5.1",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
@@ -988,7 +994,7 @@ class PriorWhitenedInformation:
 @_source(
     "REF-SPANTINI-ETAL-2015",
     where="arXiv:1407.3463, Eq. (2.3)",
-    review="locator_checked",
+    review="equation_read",
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )

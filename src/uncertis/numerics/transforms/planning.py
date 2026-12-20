@@ -561,7 +561,13 @@ def _unscale(value: float, shift: int) -> float:
 
 
 @_equation("EQ-NUM-FFT-001")
-@_source("REF-NUMPY-FFT", where=None, relation="background")
+@_source(
+    "REF-NUMPY-FFT",
+    where='Section "Normalization"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (numpy.org).",
+)
 def _divisor(norm: str, n: int, *, inverse: bool) -> float | None:
     """Return the scale divisor of a direction and convention.
 
@@ -578,7 +584,7 @@ def _divisor(norm: str, n: int, *, inverse: bool) -> float | None:
         [EQ-NUM-FFT-001].
 
     References:
-        [EQ-NUM-FFT-001], [REF-NUMPY-FFT].
+        [EQ-NUM-FFT-001], [REF-NUMPY-FFT, Section "Normalization"].
 
     """
     if norm == "ortho":
