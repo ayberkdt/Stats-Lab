@@ -179,7 +179,13 @@ class MinresQlpResult(KrylovResult):
     data_norm: float = math.nan
 
     @property
-    @_source("REF-CHOI-PAIGE-SAUNDERS-2011", where="Table 6.1", relation="background")
+    @_source(
+        "REF-CHOI-PAIGE-SAUNDERS-2011",
+        where="Table 6.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def status(self) -> str:
         """Return the document 01 status of the run.
 
@@ -215,7 +221,13 @@ _STATUS = {
 """Specification status of every stop reason of :func:`minres_qlp`."""
 
 
-@_source("REF-CHOI-PAIGE-SAUNDERS-2011", where="Section 6", relation="background")
+@_source(
+    "REF-CHOI-PAIGE-SAUNDERS-2011",
+    where="Section 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _assemble(
     counted: CountingOperator,
     pre: CountingOperator | None,
@@ -274,7 +286,9 @@ def _assemble(
 @_source(
     "REF-CHOI-PAIGE-SAUNDERS-2011",
     where="Algorithm 1, lines 12 to 21",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _reflections(
     beta_next: float,
@@ -320,7 +334,9 @@ def _reflections(
 @_source(
     "REF-CHOI-PAIGE-SAUNDERS-2011",
     where="Algorithm 1, Table 6.1, Theorem 5.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_scientific_method(
     "uncertis.minres_qlp", operation="numerics.linalg.symmetric_system_solve"

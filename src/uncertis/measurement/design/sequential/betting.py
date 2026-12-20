@@ -274,8 +274,13 @@ def hoeffding_bets(n: int, alpha: float = 0.05) -> tuple[float, ...]:
 @_equation("EQ-MEAS-PLAN-030")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Equations (12), (15), (16), (26) and (27)",
+    where="arXiv:2010.09686, Eq. (26)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Equations (12), "
+        "(15), (16), (26) and (27)."
+    ),
 )
 def _regularised_moments(x: tuple[float, ...]) -> tuple[list[float], list[float]]:
     """Return the predictable ``mu_hat_{t-1}`` and ``sigma2_hat_{t-1}``.
@@ -401,8 +406,13 @@ def empirical_bernstein_bets(
 @_equation("EQ-MEAS-PLAN-031")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Equations (11) to (16) and Remark 1",
+    where="arXiv:2010.09686, Eq. (14)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Equations (11) to "
+        "(16) and Remark 1."
+    ),
 )
 def _psi_e(lam: float) -> float:
     """Return ``psi_E(lambda) = (-log(1 - lambda) - lambda) / 4``.
@@ -423,8 +433,13 @@ def _psi_e(lam: float) -> float:
 @_equation("EQ-MEAS-PLAN-031")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Equations (11) to (16) and Remark 1",
+    where="arXiv:2010.09686, Theorem 2",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Equations (11) to "
+        "(16) and Remark 1."
+    ),
 )
 def _closed_form_path(
     x: tuple[float, ...],
@@ -651,7 +666,9 @@ def empirical_bernstein_log_supermartingale(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Equations (23) to (27), Theorem 3, Remark 3 and Lemma 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _hedged_setup(
     observations: Sequence[float],
@@ -947,7 +964,9 @@ def _scaled_deviations(
 @_source(
     "REF-WANG-RAMDAS-2024-TTEST",
     where="Theorem 4.9, equation (35)",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _shifted_sums(
     observations: Sequence[float], mu0: float
@@ -1000,7 +1019,9 @@ def _shifted_sums(
 @_source(
     "REF-WANG-RAMDAS-2024-TTEST",
     where="Equation (35); Theorem 4.9",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def gaussian_t_log_e_process(
     observations: Sequence[float],
@@ -1059,7 +1080,9 @@ def gaussian_t_log_e_process(
 @_source(
     "REF-WANG-RAMDAS-2024-TTEST",
     where="Equations (36) and (37); Theorem 4.9",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_scientific_method(
     "uncertis.gaussian_t_confidence_sequence",
@@ -1157,8 +1180,13 @@ def gaussian_t_confidence_sequence(
 @_equation("EQ-MEAS-PLAN-035")
 @_source(
     "REF-WANG-RAMDAS-2024-TTEST",
-    where="Section 4.5, page 15",
+    where="arXiv:2310.03722, Section 4.5, Eq. (38)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Section 4.5, page "
+        "15."
+    ),
 )
 @_scientific_method(
     "uncertis.gaussian_t_tuning_scale",
@@ -1195,7 +1223,13 @@ def gaussian_t_tuning_scale(n: int, alpha: float = 0.05) -> float:
 
 
 @_equation("EQ-MEAS-PLAN-035")
-@_source("REF-WANG-RAMDAS-2024-TTEST", where="Page 15", relation="background")
+@_source(
+    "REF-WANG-RAMDAS-2024-TTEST",
+    where="arXiv:2310.03722, Section 4.5, Eq. (39)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Page 15.",
+)
 @_scientific_method(
     "uncertis.gaussian_t_tuned_radius_factor",
     operation="stats.inference.confidence_sequence_tuning",

@@ -163,7 +163,13 @@ def _check_choice(value: object, choices: Sequence[str], name: str) -> str:
     return text
 
 
-@_source("REF-JCGM-100-2008", where="Annex G.3-G.4", relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Annex G.3-G.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _positive_dof(value: object) -> float:
     """Validate degrees of freedom: positive, infinity allowed.
 
@@ -199,7 +205,13 @@ class _InputLaw(Protocol):
 
     """
 
-    @_source("REF-JCGM-101-2008", where="Section 7.3", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 7.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -211,12 +223,21 @@ class _InputLaw(Protocol):
 
         """
 
-    @_source("REF-JCGM-101-2008", where="Section 7.3", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section C.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 7.3."
+        ),
+    )
     def quantile(self, probability: float) -> float:
         """Return the quantile function at ``probability``.
 
         References:
-            [REF-JCGM-101-2008, Section 7.3]. No mathematical equation is
+            [REF-JCGM-101-2008, Section C.2]. No mathematical equation is
             evaluated.
 
         """
@@ -307,7 +328,13 @@ class BudgetEntry:
 
     @property
     @_equation("EQ-UQ-BUDGET-001")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def contribution(self) -> float:
         """Return the signed contribution ``c u`` to the output.
 
@@ -322,7 +349,13 @@ class BudgetEntry:
 
     @property
     @_equation("EQ-UQ-BUDGET-001")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def variance_contribution(self) -> float:
         """Return ``(c u)^2``, the uncorrelated variance contribution.
 
@@ -356,7 +389,9 @@ class BudgetEntry:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 4.3.4, 4.3.7 and 4.3.9",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def _from_bound(
         cls,
@@ -407,8 +442,20 @@ class BudgetEntry:
 
     @classmethod
     @_equation("EQ-UQ-BUDGET-003")
-    @_source("REF-JCGM-100-2008", where="Section 4.3.7", relation="background")
-    @_source("REF-JCGM-101-2008", where="Section 6.4.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.3.7",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def rectangular(
         cls,
         name: str,
@@ -458,8 +505,20 @@ class BudgetEntry:
 
     @classmethod
     @_equation("EQ-UQ-BUDGET-003")
-    @_source("REF-JCGM-100-2008", where="Section 4.3.9", relation="background")
-    @_source("REF-JCGM-101-2008", where="Section 6.4.5", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.3.9",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def triangular(
         cls,
         name: str,
@@ -508,7 +567,13 @@ class BudgetEntry:
 
     @classmethod
     @_equation("EQ-UQ-BUDGET-003")
-    @_source("REF-JCGM-101-2008", where="Section 6.4.6", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def arcsine(
         cls,
         name: str,
@@ -556,7 +621,13 @@ class BudgetEntry:
 
     @classmethod
     @_equation("EQ-UQ-BUDGET-003")
-    @_source("REF-JCGM-100-2008", where="Section 4.3.4", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.3.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def normal(
         cls,
         name: str,
@@ -607,8 +678,20 @@ class BudgetEntry:
 
     @classmethod
     @_equation("EQ-UQ-BUDGET-003")
-    @_source("REF-JCGM-100-2008", where="Section 4.3.1", relation="background")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 4.3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def from_distribution(
         cls,
         name: str,
@@ -671,7 +754,9 @@ class BudgetEntry:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 4.2.1-4.2.3 and 4.2.6",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def from_observations(
         cls,
@@ -843,7 +928,13 @@ class ExpandedUncertainty:
     effective_dof: float
     warnings: tuple[str, ...] = ()
 
-    @_source("REF-JCGM-100-2008", where="Section 6.2.1", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 6.2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def interval(self, estimate: float) -> tuple[float, float]:
         """Return ``(y - U, y + U)`` for an output estimate ``y``.
 
@@ -862,7 +953,13 @@ class ExpandedUncertainty:
         return (y - self.value, y + self.value)
 
 
-@_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _checked_correlation(
     correlation: Sequence[Sequence[float]] | None, size: int
 ) -> tuple[tuple[float, ...], ...] | None:
@@ -1026,7 +1123,13 @@ class UncertaintyBudget:
 
     @_equation("EQ-UQ-BUDGET-001")
     @_equation("EQ-UQ-BUDGET-005")
-    @_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def _correlated_terms(self) -> tuple[float, ...]:
         """Return ``t_i = c_i u_i sum_j c_j u_j r_ij`` for every entry.
 
@@ -1058,7 +1161,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 5.1.2 and 5.2.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def combined_variance(self) -> float:
         """Return ``u_c^2`` of the law of propagation with correlation terms.
@@ -1079,7 +1184,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 5.1.2 and 5.2.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def combined_standard_uncertainty(self) -> float:
         """Return ``u_c`` of the law of propagation, correlations included.
@@ -1100,7 +1207,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 5.1.2 and 5.2.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def law_of_propagation(self) -> CombinedUncertainty:
         """Combine by GUM 5.2.2 and return the rule-tagged record.
@@ -1123,7 +1232,13 @@ class UncertaintyBudget:
         )
 
     @_equation("EQ-UQ-BUDGET-004")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def root_sum_square(self) -> CombinedUncertainty:
         """Combine as ``sqrt(sum (c_i u_i)^2)``, ignoring any correlation.
 
@@ -1278,7 +1393,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Section G.4.1, Equation G.2b",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     @_source("REF-SATTERTHWAITE-1946", where=None, relation="background")
     @_source("REF-WELCH-1947", where=None, relation="background")
@@ -1338,7 +1455,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Section G.4.1, Equation G.2b",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def _scaled_effective_dof(self, exponent: int) -> float:
         """Return ``nu_eff`` from contributions rescaled by ``2**-exponent``.
@@ -1381,7 +1500,13 @@ class UncertaintyBudget:
         return u_c**4 / denominator
 
     @_equation("EQ-UQ-BUDGET-002")
-    @_source("REF-JCGM-100-2008", where="Sections 6.2 and G.4.1", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 6.2 and G.4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def expanded_uncertainty(
         self,
         coverage: float = 0.95,
@@ -1442,7 +1567,9 @@ class UncertaintyBudget:
     @_source(
         "REF-JCGM-100-2008",
         where="Sections 5.1.3 and 5.2.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
     )
     def contributions(self) -> tuple[Contribution, ...]:
         """Return the contribution table, one :class:`Contribution` per entry.
@@ -1607,7 +1734,13 @@ class UncertaintyBudget:
         return groups
 
     @_equation("EQ-UQ-BUDGET-005")
-    @_source("REF-JCGM-100-2008", where="Section 5.1.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 5.1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def to_rows(self, precision: int = 4) -> tuple[tuple[str, ...], ...]:
         """Return the contribution table as text cells, header row first.
 
@@ -1676,7 +1809,16 @@ class UncertaintyBudget:
         return tuple(rows)
 
     @_equation("EQ-UQ-BUDGET-005")
-    @_source("REF-JCGM-100-2008", where="Clause 7", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 7.2.7",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Clause 7."
+        ),
+    )
     def to_markdown(self, precision: int = 4, *, coverage: float | None = None) -> str:
         """Render the budget as a GitHub-flavoured Markdown table.
 
@@ -1692,7 +1834,7 @@ class UncertaintyBudget:
             [EQ-UQ-BUDGET-005].
 
         References:
-            [REF-JCGM-100-2008, Clause 7].
+            [REF-JCGM-100-2008, Section 7.2.7].
 
         """
         rows = self.to_rows(precision)
@@ -1709,7 +1851,16 @@ class UncertaintyBudget:
             )
         return "\n".join(lines)
 
-    @_source("REF-JCGM-100-2008", where="Clause 7", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 7.2.7",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Clause 7."
+        ),
+    )
     def to_text(self, precision: int = 4) -> str:
         """Render the budget as an aligned plain-text table.
 
@@ -1720,7 +1871,7 @@ class UncertaintyBudget:
             The table text (no trailing newline).
 
         References:
-            [REF-JCGM-100-2008, Clause 7]. No mathematical equation is
+            [REF-JCGM-100-2008, Section 7.2.7]. No mathematical equation is
             evaluated.
 
         """
@@ -2080,7 +2231,13 @@ def sample_coverage_intervals(
 
 
 @_equation("EQ-UQ-BUDGET-007")
-@_source("REF-JCGM-101-2008", where="Section 7.7.2", relation="background")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.7.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _intervals_from_sorted(
     ordered: Sequence[float], p: float
 ) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -2257,7 +2414,13 @@ def _checked_stream(seed: int | RandomStream) -> RandomStream:
 
 @_equation("EQ-UQ-BUDGET-007")
 @_equation("EQ-UQ-BUDGET-008")
-@_source("REF-JCGM-101-2008", where="Sections 7.3-7.4", relation="background")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.3-7.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 @_source("REF-NELSEN-2006", where=None, relation="background")
 def _draw_points(
     laws: Sequence[_InputLaw],
@@ -2310,7 +2473,13 @@ def _draw_points(
 
 
 @_equation("EQ-UQ-BUDGET-007")
-@_source("REF-JCGM-101-2008", where="Sections 7.5-7.7", relation="background")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Sections 7.5-7.7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _summarize(
     outputs: Sequence[float], p: float, correlated: bool
 ) -> MonteCarloResult:
@@ -2601,7 +2770,13 @@ def adaptive_stopping_rule(deviations: Sequence[float], delta: float) -> bool:
 
 
 @_equation("EQ-UQ-BUDGET-010")
-@_source("REF-JCGM-101-2008", where="Section 7.9.4, step b", relation="background")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.4, step b",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _clause_batch_size(coverage: float) -> int:
     """Return ``M = max(J, 10^4)`` with ``J = ceil(100 / (1 - p))`` (step b).
 
@@ -2763,7 +2938,13 @@ def adaptive_monte_carlo_budget_procedure(
 
 
 @_equation("EQ-UQ-BUDGET-010")
-@_source("REF-JCGM-101-2008", where="Section 7.9.4", relation="background")
+@_source(
+    "REF-JCGM-101-2008",
+    where="Section 7.9.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _adaptive_batches(
     laws: Sequence[_InputLaw],
     ndig: int,

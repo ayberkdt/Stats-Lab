@@ -135,7 +135,13 @@ class GaussianObservationModel:
 
     @_equation("EQ-BAYES-LIKE-001")
     @_equation("EQ-INV-OBS-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def log_likelihood(
         self, forward_model: ForwardResponse, parameters: Iterable[object]
     ) -> float:

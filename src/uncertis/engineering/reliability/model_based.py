@@ -424,7 +424,13 @@ def _gradient_at(
 
 
 @_equation("EQ-REL-FORM-AD-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 @_source(
     "REF-LIU-DERKIUREGHIAN-1986",
     where='Section "THE NATAF MODEL", Eq. (10)',
@@ -449,7 +455,7 @@ def _dual_standard_gradient(
 
     References:
         [REF-LIU-DERKIUREGHIAN-1986, Section "THE NATAF MODEL", Eq. (10)],
-        [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
     model = limit_state.model

@@ -132,7 +132,13 @@ def _check_alpha(alpha: int, allowed: tuple[int, ...]) -> int:
 
 
 @_equation("EQ-MEAS-SIG-026")
-@_source("REF-RILEY-2008", where="Table 7", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Table 7",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def _linear_edf(b: float, c: float, record_over_tau: float) -> float:
     """Return ``b (T / tau) - c`` after checking the ratio and the result.
 
@@ -229,7 +235,13 @@ def total_variance_edf(
 
 
 @_equation("EQ-MEAS-SIG-027")
-@_source("REF-RILEY-2008", where="Table 8", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Table 8",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def modified_total_variance_edf(alpha: int, record_over_tau: float) -> float:
     """Return the SP 1065 degrees of freedom of the modified total variance.
 

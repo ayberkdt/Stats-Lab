@@ -87,8 +87,10 @@ def _identity_scaled(dimension: int, variance: float) -> Matrix:
 @_source("REF-ANDRIEU-THOMS-2008", where=None, relation="background")
 @_source(
     "REF-COTTER-ROBERTS-STUART-WHITE-2013",
-    where="Section 5",
+    where="arXiv:1202.0709, Section 4.2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 5.",
 )
 def _run_pcn_chain(
     log_likelihood: LogDensity,

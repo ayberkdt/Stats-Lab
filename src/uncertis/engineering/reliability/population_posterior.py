@@ -179,7 +179,9 @@ class GaussianProcessPopulationPosterior:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def __init__(
         self,
@@ -265,7 +267,13 @@ class GaussianProcessPopulationPosterior:
 
     @_equation("EQ-SUR-GP-001")
     @_equation("EQ-SUR-GP-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def covariance(self, left: Vector, right: Vector) -> float:
         """Return the standardized-unit kernel ``k`` between two inputs.
 
@@ -319,7 +327,9 @@ class GaussianProcessPopulationPosterior:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def add_training(self, point: Sequence[float], value: float) -> None:
         """Condition on one more observation and update the population.
@@ -345,7 +355,9 @@ class GaussianProcessPopulationPosterior:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def add_population(self, points: Sequence[Sequence[float]]) -> None:
         """Append population points with their full posterior state.
@@ -369,7 +381,9 @@ class GaussianProcessPopulationPosterior:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def replace_population(
         self, points: Sequence[Sequence[float]], *, reuse: bool = False

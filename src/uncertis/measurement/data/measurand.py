@@ -115,7 +115,16 @@ class Measurand:
     frame: str | None = None
     time_scale: str | None = None
 
-    @_source("REF-JCGM-200-2012", where="entry 2.27", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="Chapter 2, entry 2.3 Note 1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: entry 2.27."
+        ),
+    )
     def __post_init__(self) -> None:
         """Refuse an undefined measurand with an informative diagnostic.
 
@@ -139,7 +148,13 @@ class Measurand:
             )
 
     @property
-    @_source("REF-JCGM-200-2012", where="entries 1.30 and 2.1", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entries 1.30 and 2.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def is_measurement(self) -> bool:
         """Return whether a value of this quantity is a measurement result.
 

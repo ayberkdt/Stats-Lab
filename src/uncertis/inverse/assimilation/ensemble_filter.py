@@ -288,7 +288,9 @@ def _cycles(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-WHITAKER-HAMILL-2012", where="Equations 2-3", relation="background")
 def ensemble_kalman_filter(

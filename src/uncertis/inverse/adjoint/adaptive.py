@@ -2135,7 +2135,16 @@ class AdaptiveAdjointProvider:
 
     @_equation("EQ-NUM-ODE-007")
     @_equation("EQ-NUM-ODE-008")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def value_and_grad(self, x: Sequence[float]) -> GradientResult:
         """Return ``Q(theta)`` and the frozen-mesh ``dQ/dtheta`` for ``theta = x``.
 
@@ -2159,7 +2168,7 @@ class AdaptiveAdjointProvider:
             [EQ-NUM-ODE-007], [EQ-NUM-ODE-008].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         note = GRADIENT_MEANING

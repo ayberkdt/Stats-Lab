@@ -268,7 +268,13 @@ class BlandAltman:
     trend_slope_se: float
 
     @_equation("EQ-MEAS-AGR-001")
-    @_source("REF-POSSOLO-2015", where="Example E31", relation="background")
+    @_source(
+        "REF-POSSOLO-2015",
+        where="Example E31",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (doi.org).",
+    )
     def conversion(self) -> tuple[float, float, float]:
         """Solve the trend line for ``a`` as a function of ``b``.
 

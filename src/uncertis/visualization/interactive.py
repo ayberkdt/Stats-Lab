@@ -852,7 +852,16 @@ def bernoulli_outcomes(probability: float, trials: int, seed: int) -> tuple[int,
 @_equation("EQ-REL-DATA-001")
 @_equation("EQ-VIZ-LIK-001")
 @_source("REF-ATWOOD-NUREG-6823-2003", where=None, relation="background")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 2", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 2."
+    ),
+)
 @_source(
     "REF-WILSON-1927",
     where="pp. 209–210 (improved probable inference)",
@@ -901,7 +910,7 @@ def bayesian_updating_explainer(
         [EQ-INF-CI-WILSON-001], [EQ-VIZ-LIK-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 2], [REF-ATWOOD-NUREG-6823-2003],
+        [REF-GELMAN-ETAL-2013, Section 2.1], [REF-ATWOOD-NUREG-6823-2003],
         [REF-WILSON-1927].
 
     """

@@ -392,7 +392,13 @@ def _entropy(lower: Matrix) -> float:
         "estimator are separate."
     ),
 )
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-KUCUKELBIR-ETAL-2017",
     where="arXiv:1603.00788, Algorithm 1",

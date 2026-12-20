@@ -281,8 +281,10 @@ class ControlFunctionalWeightsResult:
     @_equation("EQ-MC-STEIN-005")
     @_source(
         "REF-OATES-GIROLAMI-CHOPIN-2017",
-        where="Section 2.3.4",
+        where="arXiv:1410.2392, Section 2.3.2, Remark 5",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 2.3.4.",
     )
     def __post_init__(self) -> None:
         """Validate weights, discrepancy, and cost invariants.
@@ -727,7 +729,13 @@ def _standard_error(
 
 
 @_equation("EQ-MC-STEIN-003")
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.1", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _fold_slices(size: int, folds: int) -> tuple[range, ...]:
     """Partition ``0..size-1`` into contiguous, nearly equal folds.
 
@@ -806,9 +814,17 @@ def _variance_ratio(raw: float, adjusted: float) -> float:
 @_source(
     "REF-MIRA-SOLGI-IMPARATO-2013",
     where="Section 4, Eq. (8)",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.2", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.stein_polynomial_controls",
     operation="uq.monte_carlo.zero_variance_controls",
@@ -865,7 +881,13 @@ def stein_polynomial_controls(
 @_equation("EQ-LINALG-009")
 @_equation("EQ-MC-STEIN-002")
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 5.3", relation="background")
-@_source("REF-MIRA-SOLGI-IMPARATO-2013", where="Section 4", relation="background")
+@_source(
+    "REF-MIRA-SOLGI-IMPARATO-2013",
+    where="Section 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _fit_control_coefficients(
     controls: Sequence[Vector], values: Sequence[float], ridge: float
 ) -> Vector:
@@ -933,9 +955,17 @@ def _fit_control_coefficients(
 @_source(
     "REF-MIRA-SOLGI-IMPARATO-2013",
     where="Sections 4 and 5",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.2.1", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="arXiv:1410.2392, Section 2.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.2.1.",
+)
 def estimate_zero_variance(
     samples: Iterable[object],
     integrand: Callable[..., object],
@@ -991,7 +1021,7 @@ def estimate_zero_variance(
     References:
         [REF-ASSARAF-CAFFAREL-1999, arXiv:cond-mat/9911396, Eq. (14)],
         [REF-MIRA-SOLGI-IMPARATO-2013, Sections 4 and 5],
-        [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.2.1].
+        [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Section 2.2.2].
 
     """
     if isinstance(degree, bool) or degree not in (1, 2):
@@ -1070,7 +1100,13 @@ def estimate_zero_variance(
 
 
 @_equation("EQ-MC-STEIN-004")
-@_source("REF-GORHAM-MACKEY-2017", where="Section 3.2", relation="background")
+@_source(
+    "REF-GORHAM-MACKEY-2017",
+    where="Section 3.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.1", relation="background")
 def _radial_derivatives(
     squared_distance: float, kernel: BaseKernel, length_scale: float, exponent: float
@@ -1113,9 +1149,17 @@ def _radial_derivatives(
 @_source(
     "REF-GORHAM-MACKEY-2017",
     where="Proposition 2, Eq. (3)",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Theorem 1", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _stein_kernel_value(
     x: Vector,
     y: Vector,
@@ -1166,7 +1210,13 @@ def _stein_kernel_value(
     )
 
 
-@_source("REF-GORHAM-MACKEY-2017", where="Theorem 8", relation="background")
+@_source(
+    "REF-GORHAM-MACKEY-2017",
+    where="Theorem 8",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
@@ -1205,9 +1255,27 @@ def _require_kernel(
 
 
 @_equation("EQ-MC-STEIN-004")
-@_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
-@_source("REF-LIU-LEE-JORDAN-2016", where="Theorem 3.6", relation="background")
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Theorem 1", relation="background")
+@_source(
+    "REF-GORHAM-MACKEY-2017",
+    where="Proposition 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-LIU-LEE-JORDAN-2016",
+    where="Theorem 3.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def stein_kernel(
     x: Sequence[float] | float,
     y: Sequence[float] | float,
@@ -1261,7 +1329,13 @@ def stein_kernel(
 
 
 @_equation("EQ-MC-STEIN-004")
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.1", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="arXiv:1410.2392, Section 2.3.1, Theorem 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.3.1.",
+)
 def _stein_gram(
     sample: _SteinSample, kernel: BaseKernel, length_scale: float, exponent: float
 ) -> Matrix:
@@ -1280,7 +1354,7 @@ def _stein_gram(
         [EQ-MC-STEIN-004].
 
     References:
-        [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.3.1].
+        [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Section 2.3.1, Theorem 1].
 
     """
     size = len(sample.points)
@@ -1305,7 +1379,9 @@ def _stein_gram(
 @_source(
     "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
     where="Section 2.2, Eq. (2)",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def median_heuristic_length_scale(samples: Iterable[object]) -> float:
     """Return the median-heuristic length-scale ``sqrt(H_n / 2)``.
@@ -1344,7 +1420,9 @@ def median_heuristic_length_scale(samples: Iterable[object]) -> float:
 @_source(
     "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
     where="Section 2.2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _median_length_scale(points: Sequence[Vector]) -> float:
     """Return ``sqrt(H_n / 2)`` for validated points.
@@ -1381,8 +1459,13 @@ def _median_length_scale(points: Sequence[Vector]) -> float:
 @_source("REF-GOLUB-VANLOAN-2013", where="Section 4.2", relation="background")
 @_source(
     "REF-OATES-GIROLAMI-CHOPIN-2017",
-    where="Sections 2.3.2 and 2.3.4",
+    where="arXiv:1410.2392, Eq. (2)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Sections 2.3.2 and "
+        "2.3.4."
+    ),
 )
 def _fit_kernel(
     gram: Matrix, rows: Sequence[int], values: Sequence[float], regularization: float
@@ -1410,7 +1493,7 @@ def _fit_kernel(
         [EQ-MC-STEIN-005], [EQ-LINALG-001].
 
     References:
-        [REF-OATES-GIROLAMI-CHOPIN-2017, Sections 2.3.2 and 2.3.4],
+        [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Eq. (2)],
         [REF-GOLUB-VANLOAN-2013, Section 4.2].
 
     """
@@ -1448,8 +1531,13 @@ def _fit_kernel(
 @_equation("EQ-MC-STEIN-005")
 @_source(
     "REF-OATES-GIROLAMI-CHOPIN-2017",
-    where="Section 2.3.2, Eq. (3)",
+    where="arXiv:1410.2392, Eq. (2)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Section 2.3.2, Eq. "
+        "(3)."
+    ),
 )
 def _predict(gram: Matrix, index: int, rows: Sequence[int], fit: _KernelFit) -> float:
     """Return ``psi(x_index) = sum_j a_j k0(x_index, x_rows[j])``.
@@ -1467,7 +1555,7 @@ def _predict(gram: Matrix, index: int, rows: Sequence[int], fit: _KernelFit) -> 
         [EQ-MC-STEIN-005].
 
     References:
-        [REF-OATES-GIROLAMI-CHOPIN-2017, Section 2.3.2, Eq. (3)].
+        [REF-OATES-GIROLAMI-CHOPIN-2017, arXiv:1410.2392, Eq. (2)].
 
     """
     return math.fsum(
@@ -1478,10 +1566,18 @@ def _predict(gram: Matrix, index: int, rows: Sequence[int], fit: _KernelFit) -> 
 @_equation("EQ-MC-STEIN-006")
 @_source(
     "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
-    where="Section 2.2",
+    where="arXiv:1707.07269, Section 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 2.2.",
 )
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _cross_validated_scale(
     sample: _SteinSample,
     rows: Sequence[int],
@@ -1558,9 +1654,17 @@ def _cross_validated_scale(
 @_source(
     "REF-GARREAU-JITKRITTUM-KANAGAWA-2017",
     where="Section 2.2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _resolve_scale(
     sample: _SteinSample,
     rows: Sequence[int],
@@ -1612,7 +1716,13 @@ def _resolve_scale(
     return value, "fixed"
 
 
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-UNCERTIS-VALIDATION",
     where="docs/references.md#ref-uncertis-validation",
@@ -1771,7 +1881,13 @@ def estimate_control_functional(
 @_equation("EQ-MC-STEIN-005")
 @_equation("EQ-MC-STEIN-007")
 @_source("REF-GORHAM-MACKEY-2017", where="Proposition 2", relation="background")
-@_source("REF-OATES-GIROLAMI-CHOPIN-2017", where="Section 2.3.4", relation="background")
+@_source(
+    "REF-OATES-GIROLAMI-CHOPIN-2017",
+    where="Section 2.3.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.estimate_control_functional_weights",
     operation="uq.monte_carlo.kernel_quadrature_weights",
@@ -1873,12 +1989,16 @@ def estimate_control_functional_weights(
 @_source(
     "REF-GORHAM-MACKEY-2017",
     where="Section 3.1, Proposition 2 and Theorem 8",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source(
     "REF-LIU-LEE-JORDAN-2016",
     where="Theorem 3.6 and Section 4, Eq. (14)",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_scientific_method(
     "uncertis.kernel_stein_discrepancy", operation="uq.monte_carlo.sample_discrepancy"

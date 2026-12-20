@@ -163,7 +163,13 @@ class GradientEvaluator:
 
     @_equation("EQ-AD-DUAL-001")
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Chapter 3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def _automatic(
         self, x: tuple[float, ...]
     ) -> tuple[float, tuple[float, ...] | None]:
@@ -190,7 +196,13 @@ class GradientEvaluator:
     @_equation("EQ-AD-DUAL-001")
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Chapter 3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_gradient(
         self, x: Sequence[float]

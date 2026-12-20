@@ -1753,7 +1753,16 @@ def _cost_value(
 
 @_equation("EQ-COST-LOAD-001")
 @_source("REF-GAO-16-89G", where=None, relation="background")
-@_source("REF-NASA-CEH-2015", where="Appendix J", relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Appendix J, Section J.1.6.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.nasa.gov). Earlier "
+        "locator: Appendix J."
+    ),
+)
 @_scientific_method(
     "uncertis.cost_schedule_samples", operation="engineering.cost.cost_loading_samples"
 )
@@ -1837,7 +1846,13 @@ def cost_schedule_samples(
 
 
 @_equation("EQ-COST-JCL-001")
-@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Appendix J, Section J.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.nasa.gov).",
+)
 def joint_cost_schedule_confidence(
     samples: ScheduleCostSamples, cost_target: float, deadline: float
 ) -> JointConfidenceLevel:
@@ -1934,7 +1949,16 @@ class IsoConfidenceFrontier:
 
 
 @_equation("EQ-COST-JCL-001")
-@_source("REF-NASA-CEH-2015", where="Appendix J, Section J.1", relation="background")
+@_source(
+    "REF-NASA-CEH-2015",
+    where="Appendix J, Section J.5.2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.nasa.gov). Earlier "
+        "locator: Appendix J, Section J.1."
+    ),
+)
 def cost_schedule_frontier(
     samples: ScheduleCostSamples,
     level: float,

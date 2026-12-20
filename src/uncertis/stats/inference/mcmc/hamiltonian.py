@@ -1507,7 +1507,13 @@ class _WeightedTree:
 
 @_equation("EQ-NUTS-MULTINOMIAL-001")
 @_equation("EQ-NUTS-UTURN-001")
-@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="Appendix A.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-HOFFMAN-GELMAN-2014", where=None, relation="background")
 def _multinomial_nuts_transition(
     target: _Target,
@@ -2225,7 +2231,13 @@ def hamiltonian_monte_carlo(
 @_equation("EQ-NUTS-MULTINOMIAL-001")
 @_equation("EQ-NUTS-SLICE-001")
 @_equation("EQ-NUTS-UTURN-001")
-@_source("REF-BETANCOURT-2017", where="Appendix A.3", relation="background")
+@_source(
+    "REF-BETANCOURT-2017",
+    where="Appendix A.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Sections 3.1-3.2, Table 3.4 and Eq. (3.12)",

@@ -704,7 +704,13 @@ _COVARIANCE_TOLERANCE = 1e-12
 
 
 @_equation("EQ-MEAS-GUM-003")
-@_source("REF-JCGM-100-2008", where="Section 5.2.2", relation="background")
+@_source(
+    "REF-JCGM-100-2008",
+    where="Section 5.2.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 @_source(
     "REF-JCGM-102-2011",
     where="Section 3.21",
@@ -1490,7 +1496,16 @@ class LinearizationTable:
 
 
 @_equation("EQ-MEAS-GUM-016")
-@_source("REF-JCGM-GUM-5-2026", where="Example 14", relation="background")
+@_source(
+    "REF-JCGM-GUM-5-2026",
+    where="Section 14.3.3, Table 14.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+        "locator: Example 14."
+    ),
+)
 @_scientific_method(
     "uncertis.linearization_table",
     operation="uq.sensitivity.linear_approximation_check",

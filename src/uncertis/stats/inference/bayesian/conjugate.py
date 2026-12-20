@@ -56,7 +56,13 @@ class GaussianLinearPosterior:
     _law: MultivariateNormal = field(init=False, repr=False, compare=False)
 
     @_equation("EQ-BAYES-LIN-POST-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def __post_init__(self) -> None:
         """Validate the posterior through the multivariate-normal contract.
 
@@ -76,7 +82,13 @@ class GaussianLinearPosterior:
         object.__setattr__(self, "_law", law)
 
     @property
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def dimension(self) -> int:
         """Return the number of calibrated parameters.
 
@@ -125,7 +137,13 @@ class PosteriorPredictive:
     _cholesky: Matrix = field(init=False, repr=False, compare=False)
 
     @_equation("EQ-BAYES-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def __post_init__(self) -> None:
         """Validate components and factor a positive-semidefinite covariance.
 
@@ -163,7 +181,13 @@ class PosteriorPredictive:
         object.__setattr__(self, "_cholesky", cholesky)
 
     @_equation("EQ-BAYES-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 6.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 6.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def sample(self, size: int = 1, *, seed: int | None = None) -> tuple[Vector, ...]:
         """Draw reproducible observations from the predictive distribution.
 
@@ -645,7 +669,13 @@ def _gamma_quantile(probability: float, shape: float) -> float:
     return Gamma(shape, 1.0).quantile(probability)
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _interval_tails(probability: object) -> tuple[float, float]:
     """Validate a central-interval probability and return its tail levels.
 
@@ -893,7 +923,16 @@ class NormalInverseGamma:
 
     @_equation("EQ-BAYES-NIG-002")
     @_equation("EQ-NUM-GAMMA-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     def noise_variance_interval(self, probability: float = 0.95) -> tuple[float, float]:
         """Return an equal-tailed credible interval for ``sigma^2``.
 
@@ -907,7 +946,7 @@ class NormalInverseGamma:
             [EQ-BAYES-NIG-002], [EQ-NUM-GAMMA-001].
 
         References:
-            [REF-GELMAN-ETAL-2013, Appendix A].
+            [REF-GELMAN-ETAL-2013, Table A.1].
 
         """
         lower_tail, upper_tail = _interval_tails(probability)
@@ -921,7 +960,13 @@ class NormalInverseGamma:
         )
 
     @_equation("EQ-BAYES-NIG-003")
-    @_source("REF-GELMAN-ETAL-2013", where="14.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="14.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-MURPHY-2012", where="Section 7.6.3", relation="background")
     def predictive(
         self, design_matrix: Iterable[Iterable[object]]

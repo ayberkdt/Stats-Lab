@@ -305,10 +305,12 @@ class PosteriorSamples:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            'Sections "Posterior distribution of the discrete change point" '
-            'and "The mathematics of recovering marginalized parameters"'
+            "Sections \"Posterior distribution of the discrete change point\" and \"The "
+            "mathematics of recovering marginalized parameters\""
         ),
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def discrete_probabilities(self, name: str) -> dict[object, float]:
         """Return the posterior probability of each value of a discrete site.
@@ -422,10 +424,12 @@ class PosteriorSamples:
     @_source(
         "REF-STAN-USERS-GUIDE-2-36",
         where=(
-            'Sections "Posterior distribution of the discrete change point" '
-            'and "The mathematics of recovering marginalized parameters"'
+            "Sections \"Posterior distribution of the discrete change point\" and \"The "
+            "mathematics of recovering marginalized parameters\""
         ),
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def mean(self, name: str) -> SiteValue:
         """Return the posterior mean of a site.
@@ -679,10 +683,12 @@ def _inference_program(model: Model) -> ModelIR:
 @_source(
     "REF-STAN-USERS-GUIDE-2-36",
     where=(
-        'Sections "Posterior distribution of the discrete change point" and '
-        '"The mathematics of recovering marginalized parameters"'
+        "Sections \"Posterior distribution of the discrete change point\" and \"The "
+        "mathematics of recovering marginalized parameters\""
     ),
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (mc-stan.org).",
 )
 def _with_constrained(
     program: ModelIR,
@@ -1246,7 +1252,16 @@ def _as_float(value: object) -> SiteValue:
 
 
 @_equation("EQ-PPL-PREDICTIVE-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 6", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 6.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 6."
+    ),
+)
 def _simulate(
     model: Model,
     fixed_draws: Iterable[Mapping[str, SiteValue] | None],
@@ -1255,7 +1270,7 @@ def _simulate(
     """Run a model in generate mode for each set of fixed latent values.
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 6]. Equation [EQ-PPL-PREDICTIVE-001].
+        [REF-GELMAN-ETAL-2013, Section 6.3]. Equation [EQ-PPL-PREDICTIVE-001].
 
     """
     if not callable(model):

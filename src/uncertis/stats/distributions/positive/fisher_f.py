@@ -296,7 +296,13 @@ class FisherF(ContinuousDistribution):
 
     @_equation("EQ-DIST-F-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate the F CDF ``I_y(nu1/2, nu2/2)``.
 
@@ -325,7 +331,13 @@ class FisherF(ContinuousDistribution):
 
     @_equation("EQ-DIST-F-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct F survival function ``I_(1-y)(nu2/2, nu1/2)``.
 
@@ -353,7 +365,13 @@ class FisherF(ContinuousDistribution):
         return regularized_beta_pair(second, first, 0.5 * self.nu2, 0.5 * self.nu1)
 
     @_equation("EQ-DIST-F-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _solver_log_cdf(self, point: float) -> float:
         """Return ``log F(point)`` for the inversion, past the limits of the CDF.
 
@@ -381,7 +399,13 @@ class FisherF(ContinuousDistribution):
         return safe_log(value) if value > 0.0 else self.log_cdf(point)
 
     @_equation("EQ-DIST-F-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _solver_log_sf(self, point: float) -> float:
         """Return ``log S(point)`` for the inversion, past the overflow of ``nu1 x``.
 
@@ -405,7 +429,13 @@ class FisherF(ContinuousDistribution):
 
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _invert(self, lower: float, upper: float) -> float:
         """Solve the tail equation on the log-coordinate ``t = log x``.
 
@@ -482,7 +512,13 @@ class FisherF(ContinuousDistribution):
         return a * b * (point - 1) / (a * point + b)
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _log_cdf_deep(self, x: float, value: float) -> float:
         """Return ``log I_y(nu1/2, nu2/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
 
@@ -522,7 +558,13 @@ class FisherF(ContinuousDistribution):
         return safe_log(value) if math.isnan(result) else result
 
     @_equation("EQ-NUM-LOGTAIL-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def _log_sf_deep(self, x: float, value: float) -> float:
         """Return ``log I_(1-y)(nu2/2, nu1/2)`` for ``y = nu1 x/(nu1 x + nu2)``.
 
@@ -561,7 +603,13 @@ class FisherF(ContinuousDistribution):
 
     @_equation("EQ-DIST-INV-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def quantile(self, probability: float) -> float:
         """Return the F quantile by tail-aware numerical inversion.
 
@@ -595,7 +643,13 @@ class FisherF(ContinuousDistribution):
     @_equation("EQ-DIST-INV-001")
     @_equation("EQ-DIST-ISF-001")
     @_source("REF-BRENT-1973", where="Chapter 4", relation="background")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def isf(self, probability: float) -> float:
         """Return the inverse survival function ``x`` with ``S(x) = q``.
 

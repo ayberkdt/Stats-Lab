@@ -256,8 +256,13 @@ class LowRankMeanBasis:
     @_equation("EQ-MEAS-FUS-140")
     @_source(
         "REF-SPANTINI-ETAL-2015",
-        where="Theorem 4.1 and Remark 4",
+        where="arXiv:1407.3463, Theorem 4.1, Eq. (4.4)",
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived arXiv copy. Earlier locator: Theorem 4.1 "
+            "and Remark 4."
+        ),
     )
     def low_rank_matrix(self, rank: int | None = None) -> Matrix:
         """Return the optimal map of rank at most ``r`` (Theorem 4.1).
@@ -295,8 +300,13 @@ class LowRankMeanBasis:
     @_equation("EQ-MEAS-FUS-141")
     @_source(
         "REF-SPANTINI-ETAL-2015",
-        where="Theorems 2.3 and 4.2",
+        where="arXiv:1407.3463, Theorem 2.3, Eq. (2.9)",
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived arXiv copy. Earlier locator: Theorems 2.3 "
+            "and 4.2."
+        ),
     )
     def update_covariance(self, rank: int | None = None) -> Matrix:
         """Return the covariance ``Gamma_r`` of Theorem 2.3.
@@ -335,7 +345,9 @@ class LowRankMeanBasis:
     @_source(
         "REF-SPANTINI-ETAL-2015",
         where="Theorems 2.3 and 4.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def low_rank_update_matrix(self, rank: int | None = None) -> Matrix:
         """Return the optimal low-rank update map (Theorem 4.2).
@@ -655,7 +667,13 @@ def _square(matrix: Sequence[Sequence[float]], name: str) -> Matrix:
         "mean under a probabilistic loss requires its separate source."
     ),
 )
-@_source("REF-SPANTINI-ETAL-2015", where="Remark 4", relation="background")
+@_source(
+    "REF-SPANTINI-ETAL-2015",
+    where="Remark 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.posterior_mean_low_rank",
     operation="inverse.linear.low_rank_posterior_mean",

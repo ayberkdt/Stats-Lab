@@ -464,7 +464,16 @@ class _Model:
         return self._slope_of(self.rhs(t, list(y), self.theta))
 
     @_equation("EQ-NUM-ODE-004")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def stage(self, t: float, y: Sequence[float]) -> tuple[list[float], Matrix, Matrix]:
         """Return ``f``, ``f_x`` (``n x n``) and ``f_theta`` (``n x p``) at ``(t, x)``.
 
@@ -478,7 +487,7 @@ class _Model:
                 real number or a first-order dual of the right length.
 
         References:
-            [EQ-NUM-ODE-004], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-NUM-ODE-004], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         n, p = self.size, self.parameters
@@ -571,7 +580,13 @@ class _Model:
         return value
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _split_dual(item: object, width: int, name: str) -> tuple[float, list[float]]:
     """Read the value and the tangent of a first-order dual (or a constant).
 

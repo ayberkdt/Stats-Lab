@@ -1166,7 +1166,13 @@ class SolutionVerification:
         return self.convergence is ConvergenceType.MONOTONE and not self.warnings
 
     @_equation("EQ-VV-UNUM-001")
-    @_source("REF-JCGM-100-2008", where="Sections 4.3.7 and 6.2", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Sections 4.3.7 and 6.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     @_source("REF-ROACHE-1998", where="Chapters 4-5", relation="background")
     def standard_uncertainty(
         self, distribution: NumericalErrorDistribution = "uniform"

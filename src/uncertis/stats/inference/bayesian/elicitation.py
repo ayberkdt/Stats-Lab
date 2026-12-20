@@ -2352,7 +2352,13 @@ class CookeResult:
 
 @_equation("EQ-INF-ELICIT-005")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.2.1, Eq. 1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.1, Eq. 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_bin_probabilities", operation="stats.elicitation.bin_probabilities"
 )
@@ -2426,7 +2432,16 @@ def _check_rows(
     ),
 )
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.1, Eq. (1)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.2.1."
+    ),
+)
 def cooke_calibration(
     quantiles: Sequence[Sequence[float]],
     realizations: Sequence[float],
@@ -2459,7 +2474,7 @@ def cooke_calibration(
         [EQ-INF-ELICIT-005].
 
     References:
-        [REF-COOKE-1991], [REF-HANEA-NANE-2021, Section 3.2.1],
+        [REF-COOKE-1991], [REF-HANEA-NANE-2021, Section 3.2.1, Eq. (1)],
         [REF-CASELLA-BERGER-2002, Section 10.3].
 
     """
@@ -2502,7 +2517,13 @@ def _background(background: str) -> Background:
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 def _fraction(
     background: Background, a: float, b: float, lower: float, upper: float
 ) -> float:
@@ -2522,7 +2543,13 @@ def _fraction(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_intrinsic_ranges", operation="stats.elicitation.intrinsic_range"
 )
@@ -2616,7 +2643,16 @@ def cooke_intrinsic_ranges(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.2, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.1."
+    ),
+)
 def _item_information(
     row: tuple[float, ...],
     bounds: tuple[float, float],
@@ -2649,7 +2685,16 @@ def _item_information(
 
 @_equation("EQ-INF-ELICIT-006")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Section 3.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.2.2, Eq. (2)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Section 3.1."
+    ),
+)
 def cooke_information(
     quantiles: Sequence[Sequence[float]],
     ranges: Sequence[tuple[float, float]],
@@ -2703,7 +2748,16 @@ def cooke_information(
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Section 3.3, Eq. (3)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (repository.tudelft.nl). "
+        "Earlier locator: Sections 3.3, 4 and 4.1."
+    ),
+)
 @_scientific_method(
     "uncertis.cooke_weights", operation="stats.elicitation.performance_weights"
 )
@@ -2832,7 +2886,13 @@ def _decision_maker_item(
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Sections 3.3, 4 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 def _decision_maker_score(
     weights: Sequence[float],
     expert_rows: Sequence[Sequence[tuple[float, ...]]],
@@ -3161,7 +3221,13 @@ class _LogUniformBin:
 
 @_equation("EQ-INF-ELICIT-007")
 @_source("REF-COOKE-1991", where=None, relation="background")
-@_source("REF-HANEA-NANE-2021", where="Sections 3.3, 4 and 4.1", relation="background")
+@_source(
+    "REF-HANEA-NANE-2021",
+    where="Sections 3.3, 4 and 4.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (repository.tudelft.nl).",
+)
 @_scientific_method(
     "uncertis.cooke_decision_maker_law",
     operation="stats.elicitation.decision_maker_law",

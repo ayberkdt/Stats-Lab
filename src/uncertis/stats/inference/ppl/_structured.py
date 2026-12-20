@@ -425,7 +425,9 @@ class StructuredSupport:
     @_source(
         "REF-STAN-REFERENCE-MANUAL-2-36",
         where='Section "Unit simplex"',
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def _simplex(self, u: Sequence[Any]) -> StructuredValue:
         """Stick-breaking map onto the ``K``-simplex.
@@ -458,7 +460,9 @@ class StructuredSupport:
     @_source(
         "REF-STAN-REFERENCE-MANUAL-2-36",
         where='Section "Ordered vector"',
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def _ordered(self, u: Sequence[Any]) -> StructuredValue:
         """Cumulative-exponential map onto strictly increasing vectors.
@@ -552,7 +556,9 @@ class StructuredSupport:
     @_source(
         "REF-STAN-REFERENCE-MANUAL-2-36",
         where='Section "Covariance matrices"',
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def _covariance(self, u: Sequence[Any]) -> StructuredValue:
         """Cholesky map with a log diagonal onto covariance matrices.
@@ -747,7 +753,9 @@ class OrderedVector:
     @_source(
         "REF-STAN-REFERENCE-MANUAL-2-36",
         where='Section "Ordered vector"',
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (mc-stan.org).",
     )
     def support(self) -> StructuredSupport:
         """Return the ordered support (bounded below if the base law is).

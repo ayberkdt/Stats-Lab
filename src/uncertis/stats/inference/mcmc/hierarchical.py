@@ -96,12 +96,21 @@ def half_cauchy_log_prior(scale: float) -> LogTauPrior:
     return log_prior
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 def _uniform_log_prior(tau: float) -> float:
     """Return the log-density of the improper uniform prior on ``tau >= 0``.
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5]. No equation is evaluated.
+        [REF-GELMAN-ETAL-2013, Section 5.5]. No equation is evaluated.
 
     """
     return 0.0
@@ -256,12 +265,21 @@ class HierarchicalNormalPosterior:
         return self.tail_exponent + order < -1.1
 
     @property
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def groups(self) -> int:
         """Return the number of groups ``J``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. No equation is evaluated.
+            [REF-GELMAN-ETAL-2013, Section 5.4]. No equation is evaluated.
 
         """
         return len(self.estimates)
@@ -282,7 +300,16 @@ class HierarchicalNormalPosterior:
         return ("mu", "tau") + tuple(f"theta_{j + 1}" for j in range(self.groups))
 
     @_equation("EQ-HIER-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def conditional_mu(self, tau: float) -> tuple[float, float]:
         """Return the mean and variance of ``mu | tau, y``.
 
@@ -290,14 +317,23 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-001].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.20)].
 
         """
         return _conditional_mu(self.estimates, self.standard_errors, tau, self.mu_prior)
 
     @_equation("EQ-HIER-001")
     @_equation("EQ-HIER-004")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.5",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def conditional_theta(self, tau: float) -> tuple[Vector, Vector]:
         """Return means and variances of ``theta_j | tau, y`` (``mu`` integrated).
 
@@ -308,7 +344,7 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-001], [EQ-HIER-004].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.5].
 
         """
         mu_hat, v_mu = self.conditional_mu(tau)
@@ -320,12 +356,21 @@ class HierarchicalNormalPosterior:
             variances.append((1.0 - b) * s * s + b * b * v_mu)
         return tuple(means), tuple(variances)
 
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def expectation(self, function: Callable[[float], float]) -> float:
         """Return ``E[g(tau) | y]`` by the stored quadrature rule.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. No new equation is introduced.
+            [REF-GELMAN-ETAL-2013, Section 5.4]. No new equation is introduced.
 
         """
         return math.fsum(
@@ -335,12 +380,21 @@ class HierarchicalNormalPosterior:
         )
 
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.21)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def tau_mean(self) -> float:
         """Return ``E[tau | y]``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. Equation [EQ-HIER-002].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.21)]. Equation [EQ-HIER-002].
 
         """
         if not self._moment_exists(1):
@@ -348,12 +402,21 @@ class HierarchicalNormalPosterior:
         return self.expectation(lambda t: t)
 
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.21)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def tau_sd(self) -> float:
         """Return ``sd(tau | y)``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. Equation [EQ-HIER-002].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.21)]. Equation [EQ-HIER-002].
 
         """
         if not self._moment_exists(2):
@@ -362,12 +425,21 @@ class HierarchicalNormalPosterior:
         return math.sqrt(max(self.expectation(lambda t: t * t) - mean * mean, 0.0))
 
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.21)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def tau_quantile(self, probability: float) -> float:
         """Return a quantile of ``tau | y`` from the piecewise-linear CDF in ``u``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. Equation [EQ-HIER-002].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.21)]. Equation [EQ-HIER-002].
 
         """
         p = require_probability(probability, name="probability")
@@ -375,7 +447,16 @@ class HierarchicalNormalPosterior:
 
     @_equation("EQ-HIER-001")
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.20)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def mu_moments(self) -> tuple[float, float]:
         """Return ``(E[mu | y], sd(mu | y))`` by total expectation and variance.
 
@@ -383,7 +464,7 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-001], [EQ-HIER-002].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.20)].
 
         """
         mean = self.expectation(lambda t: self.conditional_mu(t)[0])
@@ -398,7 +479,16 @@ class HierarchicalNormalPosterior:
 
     @_equation("EQ-HIER-001")
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.5, Table 5.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def theta_moments(self) -> tuple[Vector, Vector]:
         """Return posterior means and standard deviations of every ``theta_j``.
 
@@ -406,7 +496,7 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-001], [EQ-HIER-002].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.5, Table 5.3].
 
         """
         first = [0.0] * self.groups
@@ -424,7 +514,16 @@ class HierarchicalNormalPosterior:
         return tuple(first), sds
 
     @_equation("EQ-HIER-004")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4, Eq. (5.17)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def expected_shrinkage(self) -> tuple[float, ...]:
         """Return ``E[B_j | y]`` for every group.
 
@@ -432,7 +531,7 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-004].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.17)].
 
         """
 
@@ -447,12 +546,21 @@ class HierarchicalNormalPosterior:
 
         return tuple(self.expectation(factor(s)) for s in self.standard_errors)
 
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def _tau_from_cdf(self, p: float) -> float:
         """Invert the piecewise-linear CDF in ``u`` and map back to ``tau``.
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5]. No new equation is introduced.
+            [REF-GELMAN-ETAL-2013, Section 5.4]. No new equation is introduced.
 
         """
         cdf = self.cdf
@@ -470,7 +578,16 @@ class HierarchicalNormalPosterior:
 
     @_equation("EQ-HIER-001")
     @_equation("EQ-HIER-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 5.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 5."
+        ),
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[Vector, ...]:
@@ -491,7 +608,7 @@ class HierarchicalNormalPosterior:
             [EQ-HIER-001], [EQ-HIER-002].
 
         References:
-            [REF-GELMAN-ETAL-2013, Chapter 5].
+            [REF-GELMAN-ETAL-2013, Section 5.3].
 
         """
         count = require_non_negative_integer(size, name="size")
@@ -511,7 +628,16 @@ class HierarchicalNormalPosterior:
 
 
 @_equation("EQ-HIER-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.20)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 def _conditional_mu(
     y: Sequence[float],
     s: Sequence[float],
@@ -521,7 +647,7 @@ def _conditional_mu(
     """Return ``(mu_hat, V_mu)`` of ``mu | tau, y``.
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5]. Equation [EQ-HIER-001].
+        [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.20)]. Equation [EQ-HIER-001].
 
     """
     precision = 0.0
@@ -537,7 +663,16 @@ def _conditional_mu(
 
 
 @_equation("EQ-HIER-002")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 def _log_marginal_tau(
     y: Sequence[float],
     s: Sequence[float],
@@ -548,7 +683,7 @@ def _log_marginal_tau(
     """Return the unnormalized ``log p(tau | y)``.
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5]. Equation [EQ-HIER-002].
+        [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.21)]. Equation [EQ-HIER-002].
 
     """
     mu_hat, v_mu = _conditional_mu(y, s, tau, mu_prior)
@@ -946,7 +1081,13 @@ class BetaBinomialEmpiricalBayes:
     optimization: OptimizationResult
 
     @property
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def prior_mean(self) -> float:
         """Return ``alpha / (alpha + beta)``.
 

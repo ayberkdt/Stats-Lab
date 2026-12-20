@@ -268,7 +268,13 @@ class NoiseModel:
         return self.standard_deviation is not None
 
     @_equation("EQ-CAL-LIK-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 17.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 17.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     def log_density(self, residual: float, sigma: float) -> float:
         """Return the log-density of one residual under this noise law.
@@ -451,7 +457,13 @@ class CalibrationPosterior:
         """
         return self.mcmc.evaluations
 
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def draws(self) -> tuple[Mapping[str, float], ...]:
         """Return pooled physical draws keyed by name.
 
@@ -774,7 +786,16 @@ class _ErrorGroup:
 
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-CAL-CORR-002")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def traced_log_density(
         self, residuals: Sequence[float], sigma: float, length: float | None
     ) -> float:
@@ -784,7 +805,7 @@ class _ErrorGroup:
             [EQ-CAL-CORR-002], [EQ-AD-REVERSE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         count = self.size
@@ -1342,7 +1363,13 @@ class CalibrationProblem:
 
     @_equation("EQ-CAL-CORR-002")
     @_equation("EQ-CAL-LIK-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-LANGE-LITTLE-TAYLOR-1989", where=None, relation="background")
     @_source("REF-SEBER-WILD-2003", where="Chapter 6", relation="background")
     def log_likelihood(self, parameters: Sequence[float]) -> float:
@@ -1376,7 +1403,13 @@ class CalibrationProblem:
 
     @_equation("EQ-CAL-CORR-002")
     @_equation("EQ-CAL-LIK-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.2", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def _log_likelihood(
         self,
         theta: Vector,
@@ -1421,7 +1454,16 @@ class CalibrationProblem:
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-CAL-CORR-002")
     @_equation("EQ-CAL-LIK-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _traced_log_likelihood(
         self,
         theta: Sequence[float],
@@ -1436,7 +1478,7 @@ class CalibrationProblem:
 
         References:
             [EQ-CAL-LIK-001], [EQ-CAL-CORR-002], [EQ-AD-REVERSE-001],
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         named = dict(zip(self.model.inputs.names, theta, strict=True))
@@ -1592,7 +1634,16 @@ class CalibrationProblem:
         )
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _reverse(
         self, function: Callable[[Sequence[float]], float], point: Sequence[float]
     ) -> tuple[float, Vector]:
@@ -1603,7 +1654,7 @@ class CalibrationProblem:
                 forward model cannot be traced.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         reason = _traced.supports_prior_map(self.model.inputs)
@@ -1623,7 +1674,16 @@ class CalibrationProblem:
     @_equation("EQ-CAL-AD-001")
     @_equation("EQ-CAL-STD-001")
     @_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     @_source("REF-LIU-DERKIUREGHIAN-1986", where=None, relation="background")
     def standard_log_posterior_and_gradient(
         self, coordinates: Sequence[float]
@@ -1656,7 +1716,7 @@ class CalibrationProblem:
             [EQ-CAL-STD-001], [EQ-CAL-AD-001], [EQ-AD-REVERSE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3], [REF-BAYDIN-ETAL-2018,
+            [REF-GRIEWANK-WALTHER-2008, Section 3.3], [REF-BAYDIN-ETAL-2018,
             Section 3.2], [REF-LIU-DERKIUREGHIAN-1986].
 
         """
@@ -1668,7 +1728,16 @@ class CalibrationProblem:
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-CAL-AD-001")
     @_equation("EQ-CAL-POST-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     @_source("REF-NELSEN-2006", where="Section 2.3", relation="background")
     def log_posterior_and_gradient(
         self, parameters: Sequence[float]
@@ -1693,7 +1762,7 @@ class CalibrationProblem:
             [EQ-CAL-POST-001], [EQ-CAL-AD-001], [EQ-AD-REVERSE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3], [REF-NELSEN-2006,
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2], [REF-NELSEN-2006,
             Section 2.3].
 
         """
@@ -1751,7 +1820,13 @@ class CalibrationProblem:
 
     @_equation("EQ-BAYES-RULE-001")
     @_equation("EQ-CAL-POST-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def log_posterior(self, parameters: Sequence[float]) -> float:
         """Return the unnormalized log posterior of ``(theta, log sigma)``.
 
@@ -2041,7 +2116,16 @@ class CalibrationProblem:
         relation="background",
         note="Locator read in the archived arXiv copy.",
     )
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 7", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 7.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Chapter 7."
+        ),
+    )
     @_source("REF-LEE-WHITELEY-2018", where=None, relation="background")
     def log_evidence(
         self,
@@ -2082,7 +2166,7 @@ class CalibrationProblem:
 
         References:
             [REF-DELMORAL-DOUCET-JASRA-2006, arXiv:cond-mat/0212648, Section 2],
-            [REF-LEE-WHITELEY-2018], [REF-GELMAN-ETAL-2013, Chapter 7].
+            [REF-LEE-WHITELEY-2018], [REF-GELMAN-ETAL-2013, Section 7.4].
 
         """
         return self._run_smc(
@@ -2462,7 +2546,13 @@ class CalibrationProblem:
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-CAL-POST-001")
     @_equation("EQ-LAPLACE-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 4.1", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
     @_source("REF-TIERNEY-KADANE-1986", where=None, relation="background")
     def laplace_posterior(

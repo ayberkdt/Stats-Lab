@@ -237,7 +237,16 @@ class _CachedObjective:
         self._gradient: tuple[float, ...] = ()
         self.recordings = 0
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _evaluate(self, x: Sequence[float]) -> None:
         """Record the program at ``x`` unless it is the cached point.
 
@@ -245,7 +254,7 @@ class _CachedObjective:
             ValueError: If the loss or its gradient is not finite.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2]. No equation is evaluated.
 
         """
         point = tuple(float(value) for value in x)
@@ -388,12 +397,13 @@ def _require_scalar_tanh(network: MLP) -> None:
 @_equation("EQ-SUR-PIML-001")
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
-    where="Chapter 13",
-    review="pending",
+    where="Section 13.2",
+    review="locator_checked",
     relation="background",
     note=(
-        "The chapter 13 preview did not expose a passage supporting the"
-        " explicit second-order tanh recurrence used here."
+        "The chapter 13 preview did not expose a passage supporting the explicit "
+        "second-order tanh recurrence used here. Locator read in the archived copy "
+        "saved by hand. Earlier locator: Chapter 13."
     ),
 )
 @_source("REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019", where=None, relation="background")
@@ -432,7 +442,7 @@ def network_jet(
 
     References:
         [EQ-SUR-PIML-001], [REF-RAISSI-PERDIKARIS-KARNIADAKIS-2019],
-        [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+        [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
     """
     _require_scalar_tanh(network)

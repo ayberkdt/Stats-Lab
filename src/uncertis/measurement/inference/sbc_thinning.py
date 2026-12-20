@@ -77,7 +77,13 @@ class ThinningRule:
 
 
 @_equation("EQ-MEAS-FUS-042")
-@_source("REF-TALTS-ETAL-2018", where="Section 5.1", relation="background")
+@_source(
+    "REF-TALTS-ETAL-2018",
+    where="Section 5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _min_quantile_ess(chain: Sequence[float], quantiles: int) -> float:
     """Return the smallest effective sample size of the quantile indicators.
 

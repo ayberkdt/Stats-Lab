@@ -60,7 +60,13 @@ class ProbabilisticSurrogate(Surrogate, Protocol):
 
     """
 
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 2.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def predict_with_variance(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the predictive mean and non-negative variance at ``x``.
 

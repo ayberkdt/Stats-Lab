@@ -227,7 +227,16 @@ def _positive_df(value: float, name: str) -> float:
 
 
 @_equation("EQ-NUM-BETA-001")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17(ii)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+        "locator: Section 8.17."
+    ),
+)
 def _beta_at_small_argument(x: float, log_x: float, a: float, b: float) -> float:
     """Return ``I_x(a, b)`` when ``x`` may be too small to be a normal double.
 
@@ -240,7 +249,7 @@ def _beta_at_small_argument(x: float, log_x: float, a: float, b: float) -> float
         [EQ-NUM-BETA-001].
 
     References:
-        [REF-NIST-DLMF-BETA, Section 8.17].
+        [REF-NIST-DLMF-BETA, Section 8.17(ii)].
 
     """
     if x >= 2.0**-60:

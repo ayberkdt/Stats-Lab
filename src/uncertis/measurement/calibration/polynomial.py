@@ -111,7 +111,16 @@ class PolynomialCalibration:
         return c[i][j] / math.sqrt(c[i][i] * c[j][j])
 
     @_equation("EQ-MEAS-CAL-005")
-    @_source("REF-JCGM-100-2008", where="Section H.3", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section H.3.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section H.3."
+        ),
+    )
     def predict(self, x: float) -> CalibrationPrediction:
         """Evaluate the function and its standard uncertainty at ``x``.
 
@@ -122,7 +131,7 @@ class PolynomialCalibration:
             The prediction, flagged when ``x`` is outside the data range.
 
         References:
-            [EQ-MEAS-CAL-005], [REF-JCGM-100-2008, Section H.3].
+            [EQ-MEAS-CAL-005], [REF-JCGM-100-2008, Section H.3.4].
 
         """
         v = require_finite_real(x, name="x")

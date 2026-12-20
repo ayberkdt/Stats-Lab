@@ -983,7 +983,13 @@ class OrnsteinUhlenbeck:
         relation="background",
         note="Locator read in the archived open-access copy (zenodo.org).",
     )
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def stationary_covariance(self, lag: float) -> float:
         """Return ``Cov(X_t, X_(t+s)) = sigma^2 e^(-theta |s|) / (2 theta)``.
 

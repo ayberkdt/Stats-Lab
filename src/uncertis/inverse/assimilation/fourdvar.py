@@ -556,7 +556,16 @@ class FourDimensionalVariationalCost:
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-DA-4DVAR-002")
     @_equation("EQ-OPT-FD-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
     def value_and_gradient(
@@ -634,13 +643,22 @@ class FourDimensionalVariationalCost:
 
     @_equation("EQ-AD-REVERSE-001")
     @_equation("EQ-DA-4DVAR-002")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _jacobian_gradient(self, point: Vector) -> tuple[float, Vector]:
         """Return ``J`` and ``grad J`` with an analytic observation Jacobian.
 
         References:
             [EQ-DA-4DVAR-002], [EQ-AD-REVERSE-001],
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         n = self.state_dimension
@@ -840,7 +858,13 @@ class FourDimensionalVariationalCost:
 
 @_equation("EQ-DA-4DVAR-001")
 @_equation("EQ-DA-4DVAR-004")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-LE-DIMET-TALAGRAND-1986", where=None, relation="background")
 @_source("REF-TREMOLET-2006", where=None, relation="background")
 def four_dimensional_variational_cost(
@@ -1077,7 +1101,13 @@ def _bfgs_result(
 @_equation("EQ-DA-4DVAR-001")
 @_equation("EQ-DA-4DVAR-002")
 @_equation("EQ-OPT-BFGS-001")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Section 3.2, Eqs. (3.3), (3.12), pp. 38-41",
@@ -1173,7 +1203,13 @@ def four_dimensional_variational(
 
 @_equation("EQ-DA-4DVAR-003")
 @_equation("EQ-LINALG-009")
-@_source("REF-CARRASSI-ETAL-2018", where="Appendix D", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where='arXiv:1709.02798, Appendix D, "Incremental 4DVar and 3DVar"',
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Appendix D.",
+)
 @_source("REF-COURTIER-THEPAUT-HOLLINGSWORTH-1994", where=None, relation="background")
 @_source(
     "REF-GOLUB-VANLOAN-2013",
@@ -1315,7 +1351,13 @@ def incremental_four_dimensional_variational(
 
 @_equation("EQ-DA-4DVAR-004")
 @_equation("EQ-OPT-BFGS-001")
-@_source("REF-CARRASSI-ETAL-2018", where="Section 3.2.1", relation="background")
+@_source(
+    "REF-CARRASSI-ETAL-2018",
+    where="Section 3.2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-NOCEDAL-WRIGHT-2006",
     where="Section 6.1, Algorithm 6.1",

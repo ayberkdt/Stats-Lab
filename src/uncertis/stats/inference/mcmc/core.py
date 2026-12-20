@@ -147,7 +147,13 @@ class MarkovChain:
     evaluations: int
     seed: int
 
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def column(self, index: int) -> tuple[float, ...]:
         """Return the draws of one coordinate.
 
@@ -260,7 +266,13 @@ class MCMCResult:
     thin: int
     warnings: tuple[str, ...] = ()
 
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def __post_init__(self) -> None:
         """Validate chain shapes and coordinate names.
 
@@ -301,7 +313,13 @@ class MCMCResult:
         return len(self.names)
 
     @property
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def draws_per_chain(self) -> int:
         """Return the number of kept draws in each chain.
 
@@ -363,7 +381,13 @@ class MCMCResult:
             raise IndexError("parameter index out of range")
         return parameter
 
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def chain_columns(self, parameter: int | str) -> tuple[tuple[float, ...], ...]:
         """Return one coordinate as a tuple of per-chain draw sequences.
 
@@ -380,7 +404,13 @@ class MCMCResult:
         index = self.index(parameter)
         return tuple(chain.column(index) for chain in self.chains)
 
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def pooled(self) -> tuple[Vector, ...]:
         """Return all kept draws of all chains, chain after chain.
 
@@ -439,7 +469,13 @@ class MCMCResult:
     @_equation("EQ-MCMC-MCSE-001")
     @_equation("EQ-MCMC-RHAT-001")
     @_equation("EQ-MCMC-RHAT-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 11.5", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 11.5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source(
         "REF-VEHTARI-ETAL-2021",
         where="Sections 4.1–4.3 (author manuscript)",
@@ -1146,7 +1182,13 @@ def adaptive_metropolis(
 # ---------------------------------------------------------------------------
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 11.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _validated_chains(
     chains: Sequence[Sequence[float]], *, minimum: int
 ) -> tuple[tuple[float, ...], ...]:
@@ -1170,7 +1212,13 @@ def _validated_chains(
     return materialized
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Section 11.4", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 11.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _split_chains(
     chains: tuple[tuple[float, ...], ...],
 ) -> tuple[tuple[float, ...], ...]:
@@ -1509,7 +1557,13 @@ def effective_sample_size(
     where="function ``.ess`` in R/convergence.R",
     relation="background",
 )
-@_source("REF-GELMAN-ETAL-2013", where="Section 11.5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 11.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 @_source("REF-GEYER-1992", where=None, relation="background")
 @_source(
     "REF-VEHTARI-ETAL-2021",
@@ -1846,7 +1900,13 @@ def tail_effective_sample_size(chains: Sequence[Sequence[float]]) -> float:
 
 @_equation("EQ-MCMC-MCSE-002")
 @_source("REF-BURKNER-ETAL-POSTERIOR", where="``mcse_quantile``", relation="background")
-@_source("REF-VEHTARI-ETAL-2021", where="Section 4.4", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2021",
+    where="Section 4.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method("uncertis.mcse_quantile", operation="stats.inference.quantile_mcse")
 def mcse_quantile(chains: Sequence[Sequence[float]], probability: float) -> float:
     """Return the Monte Carlo standard error of a posterior quantile.

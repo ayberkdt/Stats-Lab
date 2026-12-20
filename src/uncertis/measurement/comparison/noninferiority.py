@@ -154,7 +154,13 @@ def _one_sided_alpha(alpha: float) -> float:
 # ------------------------------------------------- constrained estimates
 
 
-@_source("REF-ANDERSON-2022-FM", where="Section 5", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _cubic_real_roots(a: float, b: float, c: float, d: float) -> list[float]:
     """Return the real roots of ``a x^3 + b x^2 + c x + d`` with ``a > 0``.
 
@@ -235,7 +241,13 @@ def _xlogy(k: float, p: float) -> float:
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equations 1-13", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="arXiv:2205.03460, Section 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Equations 1-13.",
+)
 def _loglik(x1: int, n1: int, x2: int, n2: int, p1: float, p2: float) -> float:
     """Return the two-binomial log-likelihood up to a constant.
 
@@ -267,7 +279,9 @@ def _loglik(x1: int, n1: int, x2: int, n2: int, p1: float, p2: float) -> float:
 @_source(
     "REF-ANDERSON-2022-FM",
     where="Equations 5-12, pages 3-7",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _corner_candidates(
     x1: int, n1: int, x2: int, n2: int, s0: float
@@ -324,7 +338,13 @@ def _corner_candidates(
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equations 1-13", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Equations 1-13",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _concave_maximizer(x1: int, n1: int, x2: int, n2: int, s0: float) -> float:
     """Maximize the constrained log-likelihood by bisection on its slope.
 
@@ -388,7 +408,13 @@ def _concave_maximizer(x1: int, n1: int, x2: int, n2: int, s0: float) -> float:
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equation 4", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Equation 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _restricted(x1: int, n1: int, x2: int, n2: int, s0: float) -> tuple[float, float]:
     """Return the constrained maximum-likelihood proportions (unchecked).
 
@@ -445,7 +471,13 @@ def _restricted(x1: int, n1: int, x2: int, n2: int, s0: float) -> tuple[float, f
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equations 4-12", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Equations 4-12",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def restricted_proportions(
     x1: int, n1: int, x2: int, n2: int, difference: float
 ) -> tuple[float, float]:
@@ -493,7 +525,13 @@ def restricted_proportions(
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equations 1-3", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="Equations 1-3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _score_z(
     x1: int, n1: int, x2: int, n2: int, s0: float
 ) -> tuple[float, float, float, float]:
@@ -527,7 +565,13 @@ def _score_z(
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 4", relation="background")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equation 4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _invert_score(
     x1: int, n1: int, x2: int, n2: int, target: float, *, lower: bool
 ) -> float:
@@ -608,8 +652,20 @@ class ScoreDifferenceTest:
 
 
 @_equation("EQ-MEAS-INT-019")
-@_source("REF-ANDERSON-2022-FM", where="Equations 1-3", relation="background")
-@_source("REF-LAKKIS-LAKKIS-2022", where="Equations 2-4", relation="background")
+@_source(
+    "REF-ANDERSON-2022-FM",
+    where="arXiv:2205.03460, Section 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Equations 1-3.",
+)
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 2-4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def score_difference_test(
     x_test: int,
     n_test: int,
@@ -726,7 +782,13 @@ class DifferenceInterval:
 
 
 @_equation("EQ-MEAS-INT-020")
-@_source("REF-LAKKIS-LAKKIS-2022", where="Equations 16-18", relation="background")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equations 16-18",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-NEWCOMBE-1998", where=None, relation="background")
 def _wilson(x: int, n: int, z: float, correct: bool) -> tuple[float, float]:
     """Return Wilson score limits, optionally continuity corrected.
@@ -795,7 +857,9 @@ def _wilson(x: int, n: int, z: float, correct: bool) -> tuple[float, float]:
 @_source(
     "REF-LAKKIS-LAKKIS-2022",
     where="Equations 14-20, Table 4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-NEWCOMBE-1998", where=None, relation="background")
 def difference_interval(
@@ -928,7 +992,13 @@ class ExactScoreResult:
 
 
 @_equation("EQ-MEAS-INT-020")
-@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 5", relation="background")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equation 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _pmf_vector(n: int, p: float) -> list[float]:
     """Return the binomial probabilities ``P(K = k)`` for ``k = 0..n``.
 
@@ -958,7 +1028,13 @@ def _pmf_vector(n: int, p: float) -> list[float]:
 
 
 @_equation("EQ-MEAS-INT-020")
-@_source("REF-LAKKIS-LAKKIS-2022", where="Equation 2", relation="background")
+@_source(
+    "REF-LAKKIS-LAKKIS-2022",
+    where="Equation 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _z_grid(nt: int, nc: int, s0: float) -> list[list[float]]:
     """Return the score statistic at every table for a null difference.
 
@@ -983,7 +1059,9 @@ def _z_grid(nt: int, nc: int, s0: float) -> list[list[float]]:
 @_source(
     "REF-LAKKIS-LAKKIS-2022",
     where="Equations 7, 12 and 13",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _runs(
     grid: list[list[float]], z_obs: float, *, greater: bool
@@ -1026,7 +1104,9 @@ def _runs(
 @_source(
     "REF-LAKKIS-LAKKIS-2022",
     where="Equations 5, 7, 12, 13",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _region_probability(
     runs: list[list[tuple[int, int]]],
@@ -1071,7 +1151,9 @@ def _region_probability(
 @_source(
     "REF-LAKKIS-LAKKIS-2022",
     where="Equations 5, 7, 12, 13; Section 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def exact_likelihood_score_test(
     x_test: int,

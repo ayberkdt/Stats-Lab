@@ -105,7 +105,13 @@ class Theo1Estimate:
 
 
 @_equation("EQ-MEAS-SIG-028")
-@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.2.15",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_scientific_method(
     "uncertis.theo1_tau", operation="measurement.signal.theo1_averaging_time"
 )
@@ -136,7 +142,13 @@ def theo1_tau(m: int, tau0: float) -> float:
 
 
 @_equation("EQ-MEAS-SIG-028")
-@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.2.15",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_scientific_method(
     "uncertis.theo1_estimate", operation="measurement.signal.theo1_variance"
 )
@@ -195,7 +207,13 @@ def theo1_estimate(x: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
 
 
 @_equation("EQ-MEAS-SIG-028")
-@_source("REF-RILEY-2008", where="Section 5.2.15", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.2.15",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def theo1_from_frequency(y: Sequence[float], tau0: float, m: int) -> Theo1Estimate:
     """Return the Theo1 estimate of fractional frequency data.
 
@@ -252,7 +270,13 @@ def _check_alpha(alpha: int) -> int:
 
 
 @_equation("EQ-MEAS-SIG-032")
-@_source("REF-RILEY-2008", where="Section 5.13, Table 12", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.13, Table 12",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 @_scientific_method(
     "uncertis.theo1_bias", operation="measurement.signal.theo1_bias_factor"
 )
@@ -287,7 +311,13 @@ def theo1_bias(alpha: int, m: int) -> float:
 
 
 @_equation("EQ-MEAS-SIG-032")
-@_source("REF-RILEY-2008", where="Section 5.13", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.13",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
+)
 def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
     """Return the Theo1 variance multiplied by its bias factor.
 
@@ -314,7 +344,16 @@ def theo1_bias_corrected(estimate: Theo1Estimate, alpha: int) -> float:
 
 
 @_equation("EQ-MEAS-SIG-033")
-@_source("REF-RILEY-2008", where="Section 5.2.15, Table 3", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Table 3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (doi.org). Earlier locator: "
+        "Section 5.2.15, Table 3."
+    ),
+)
 @_scientific_method(
     "uncertis.theo1_edf", operation="measurement.signal.theo1_equivalent_dof"
 )
@@ -350,7 +389,7 @@ def theo1_edf(alpha: int, n_phase: int, m: int) -> float:
         [EQ-MEAS-SIG-033].
 
     References:
-        [REF-RILEY-2008, Section 5.2.15, Table 3].
+        [REF-RILEY-2008, Table 3].
 
     """
     _check_alpha(alpha)

@@ -190,7 +190,16 @@ class ArcsineLaw:
         return self.center - self.halfwidth * math.cos(math.pi * p)
 
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.6",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -204,7 +213,7 @@ class ArcsineLaw:
             The observations.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.6].
 
         """
         generator = resolve_stream(seed).generator()
@@ -271,7 +280,16 @@ class CurvilinearTrapezoid:
 
     @property
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.3.3",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def variance(self) -> float:
         """Return the variance ``(b - a)^2 / 12 + d^2 / 9`` (JCGM 101 Eq. 4).
 
@@ -279,7 +297,7 @@ class CurvilinearTrapezoid:
             The variance.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.3.3].
 
         """
         return (self.upper - self.lower) ** 2 / 12.0 + self.edge**2 / 9.0
@@ -364,7 +382,16 @@ class CurvilinearTrapezoid:
         return 0.5 * (lo + hi)
 
     @_equation("EQ-MEAS-GUM-011")
-    @_source("REF-JCGM-101-2008", where="Section 6.4", relation="background")
+    @_source(
+        "REF-JCGM-101-2008",
+        where="Section 6.4.3.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (www.bipm.org). Earlier "
+            "locator: Section 6.4."
+        ),
+    )
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
     ) -> tuple[float, ...]:
@@ -378,7 +405,7 @@ class CurvilinearTrapezoid:
             The observations.
 
         References:
-            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4].
+            [EQ-MEAS-GUM-011], [REF-JCGM-101-2008, Section 6.4.3.4].
 
         """
         generator = resolve_stream(seed).generator()

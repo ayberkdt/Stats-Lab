@@ -200,7 +200,13 @@ class RandomFieldInput:
 
     @_equation("EQ-MOD-RF-001")
     @_equation("EQ-PROC-KL-005")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.3", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def field_at(
         self, parameters: Mapping[str, float], location: float | Sequence[float]
     ) -> float:

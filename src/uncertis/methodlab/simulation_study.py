@@ -257,7 +257,13 @@ class Performance:
     measures: Mapping[str, tuple[float, float]]
     estimates: tuple[float, ...]
 
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="Table 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def value(self, measure: str) -> float:
         """Return the estimate of one performance measure.
 
@@ -274,7 +280,13 @@ class Performance:
         """
         return self.measures[measure][0]
 
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="Table 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def standard_error(self, measure: str) -> float:
         """Return the Monte Carlo standard error of one measure.
 
@@ -312,7 +324,13 @@ def _variance(values: Sequence[float]) -> float:
 @_equation("EQ-MLAB-ADEMP-004")
 @_equation("EQ-MLAB-ADEMP-005")
 @_equation("EQ-MLAB-ADEMP-006")
-@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source(
+    "REF-MORRIS-WHITE-CROWTHER-2019",
+    where="Table 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.performance_measures", operation="uq.simulation.estimator_performance"
 )
@@ -499,7 +517,13 @@ class SimulationStudyResult:
         raise KeyError((mechanism, method))
 
     @_equation("EQ-MLAB-ADEMP-007")
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="Table 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def compare_precision(
         self, mechanism: str, method: str, reference: str
     ) -> PrecisionComparison:
@@ -785,7 +809,13 @@ def run_simulation_study(
 
 @_equation("EQ-MLAB-ADEMP-001")
 @_equation("EQ-MLAB-ADEMP-006")
-@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source(
+    "REF-MORRIS-WHITE-CROWTHER-2019",
+    where="Table 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.repetitions_for_standard_error",
     operation="uq.simulation.repetition_planning",

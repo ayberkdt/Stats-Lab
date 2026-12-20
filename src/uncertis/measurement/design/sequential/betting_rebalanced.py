@@ -561,11 +561,12 @@ def srp_grid_log_capital(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.8, equation (48)",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "The manuscript provides equal-capital diversification, but an exact "
-        "rule for these predictable power-tilted weights was not located."
+        "The manuscript provides equal-capital diversification, but an exact rule for "
+        "these predictable power-tilted weights was not located. Locator read in the "
+        "archived arXiv copy."
     ),
 )
 def srp_weights(
@@ -613,11 +614,11 @@ def srp_weights(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.8, equation (48)",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "No matching arbitrary predictable rule for reallocating capital "
-        "among bets was located in the manuscript."
+        "No matching arbitrary predictable rule for reallocating capital among bets "
+        "was located in the manuscript. Locator read in the archived arXiv copy."
     ),
 )
 def srp_log_capital_from_rule(

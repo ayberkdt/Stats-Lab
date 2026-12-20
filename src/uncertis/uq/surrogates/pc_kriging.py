@@ -331,7 +331,9 @@ def _pair_data(points: Sequence[Vector]) -> _PairData:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Sections 4.2 and 5.4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
 )
 def _correlation_rows(
     data: _PairData, scales: Sequence[float], nugget: float, kernel: str
@@ -472,7 +474,16 @@ def _evaluate_state(
 
 @_equation("EQ-SUR-GP-007")
 @_equation("EQ-SUR-UK-002")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 5.4, Eqs. (5.8) and (5.9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Section 5.4."
+    ),
+)
 @_source(
     "REF-SCHOBI-SUDRET-WIART-2015",
     where="arXiv:1502.03939, Eq. (29)",
@@ -506,7 +517,7 @@ def _objective(
 
     References:
         [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (29)],
-        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 5.4, Eqs. (5.8) and (5.9)].
 
     """
     scales = tuple(math.exp(value) for value in theta[:dimension])
@@ -668,7 +679,16 @@ class UniversalKriging:
         return _sumprod(self.regressor(point), self.trend_coefficients)
 
     @_equation("EQ-SUR-UK-003")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Eq. (2.42)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     @_source(
         "REF-SCHOBI-SUDRET-WIART-2015",
         where="arXiv:1502.03939, Eq. (32)",
@@ -704,7 +724,7 @@ class UniversalKriging:
 
         References:
             [REF-SCHOBI-SUDRET-WIART-2015, arXiv:1502.03939, Eq. (32)],
-            [REF-RASMUSSEN-WILLIAMS-2006, Chapter 2].
+            [REF-RASMUSSEN-WILLIAMS-2006, Eq. (2.42)].
 
         """
         point = as_vector(x, name="x")

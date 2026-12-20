@@ -58,7 +58,13 @@ class _CalibrationStages(_StudyBase):
 
     @_stage("calibration")
     @_equation("EQ-CAL-NL-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Chapter 11",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def calibrate(
         self,
@@ -363,7 +369,13 @@ class _CalibrationStages(_StudyBase):
     @_stage("prediction")
     @_equation("EQ-BAYES-PRED-001")
     @_equation("EQ-KOH-PRED-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 1.3", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 1.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-KENNEDY-OHAGAN-2001", where=None, relation="background")
     def predict(
         self,

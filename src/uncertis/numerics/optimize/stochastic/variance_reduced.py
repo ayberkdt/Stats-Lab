@@ -936,7 +936,9 @@ def svrg_minimize(
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
     where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def saga_minimize(
     component: ComponentFunction,
@@ -1299,7 +1301,9 @@ def svrg_theorem_check(
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
     where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def saga_theorem_check(
     *,
@@ -1402,8 +1406,13 @@ def saga_theorem_check(
 @_equation("EQ-OPT-VR-002")
 @_source(
     "REF-DEFAZIO-BACH-LACOSTE-JULIEN-2014",
-    where="Section 2, Theorem 1, Corollary 1, Theorem 2",
+    where="arXiv:1407.0202, Corollary 1",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Section 2, Theorem "
+        "1, Corollary 1, Theorem 2."
+    ),
 )
 def saga_initial_quantity(
     *,

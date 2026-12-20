@@ -44,7 +44,16 @@ class VarianceSurrogate(Protocol):
 
     """
 
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.25)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def predict(self, x: Sequence[float]) -> float:
         """Return the predictive mean at ``x``.
 
@@ -54,7 +63,16 @@ class VarianceSurrogate(Protocol):
         """
         ...
 
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 2.2, Eq. (2.26)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Chapter 2."
+        ),
+    )
     def predict_with_variance(
         self, x: Sequence[float], *, include_noise: bool = False
     ) -> tuple[float, float]:

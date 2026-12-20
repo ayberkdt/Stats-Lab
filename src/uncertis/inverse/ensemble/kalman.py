@@ -263,11 +263,22 @@ class EnsembleInversionResult:
 
 @_equation("EQ-INV-EKI-001")
 @_equation("EQ-INV-EKI-002")
-@_source("REF-IGLESIAS-2016", where="Algorithm 1, Eq. (6)", relation="background")
+@_source(
+    "REF-IGLESIAS-2016",
+    where="arXiv:1505.03876, Algorithm 1, Eq. (9)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Algorithm 1, Eq. "
+        "(6)."
+    ),
+)
 @_source(
     "REF-IGLESIAS-LAW-STUART-2013",
     where="Section 2, Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-SCHILLINGS-STUART-2017", where=None, relation="background")
 def ensemble_kalman_inversion(
@@ -470,7 +481,13 @@ def ensemble_smoother_mda(
 @_equation("EQ-CAL-LIK-001")
 @_equation("EQ-INV-EKI-001")
 @_source("REF-EMERICK-REYNOLDS-2013", where=None, relation="background")
-@_source("REF-IGLESIAS-LAW-STUART-2013", where="Algorithm 1", relation="background")
+@_source(
+    "REF-IGLESIAS-LAW-STUART-2013",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _observation_variances(problem: CalibrationProblem) -> Vector:
     """Return the diagonal of ``Gamma`` aligned with ``problem.observed``.
 
@@ -668,7 +685,9 @@ def _whitened_gain(
 @_source(
     "REF-IGLESIAS-LAW-STUART-2013",
     where="Section 2, Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _run(
     problem: CalibrationProblem,

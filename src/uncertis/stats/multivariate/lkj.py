@@ -267,8 +267,16 @@ class LKJCholesky:
     @_source("REF-LEWANDOWSKI-KUROWICKA-JOE-2009", where=None, relation="background")
     @_source(
         "REF-STAN-FUNCTIONS-REFERENCE-2-36",
-        where='Section "Cholesky LKJ correlation distribution"',
+        where=(
+            "Section \"Cholesky LKJ correlation distribution\", subsection \"Probability "
+            "density function\""
+        ),
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived open-access copy (mc-stan.org). Earlier "
+            "locator: Section \"Cholesky LKJ correlation distribution\"."
+        ),
     )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the log-density at a Cholesky factor of a correlation matrix.

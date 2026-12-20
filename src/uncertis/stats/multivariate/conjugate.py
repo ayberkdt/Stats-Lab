@@ -64,7 +64,13 @@ class DirichletPosterior:
 
     @property
     @_equation("EQ-CONJ-DIR-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.4", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def total(self) -> int:
         """Return the number of observations ``n = sum_i counts_i``.
 
@@ -209,7 +215,13 @@ class NormalInverseWishart:
     dof: float
 
     @_equation("EQ-CONJ-NIW-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def __post_init__(self) -> None:
         """Validate the hyperparameters.
 
@@ -237,7 +249,13 @@ class NormalInverseWishart:
 
     @property
     @_equation("EQ-CONJ-NIW-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def dimension(self) -> int:
         """Return the vector dimension ``p``.
 
@@ -249,7 +267,13 @@ class NormalInverseWishart:
 
     @property
     @_equation("EQ-CONJ-NIW-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def covariance_marginal(self) -> InverseWishart:
         """Return the marginal law ``Sigma ~ InverseWishart_p(Psi, nu)``.
 
@@ -261,7 +285,13 @@ class NormalInverseWishart:
 
     @property
     @_equation("EQ-CONJ-NIW-003")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-MURPHY-2012", where="Section 4.6.3", relation="background")
     def mean_marginal(self) -> MultivariateStudentT:
         """Return the marginal law of ``mu``, ``t_(nu-p+1)(m, Psi / (kappa (nu-p+1)))``.
@@ -278,7 +308,13 @@ class NormalInverseWishart:
 
     @property
     @_equation("EQ-CONJ-NIW-003")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source(
         "REF-MURPHY-2007",
         where="Section \"Normal-inverse-Wishart prior\"",
@@ -301,7 +337,13 @@ class NormalInverseWishart:
     @_equation("EQ-CONJ-NIW-001")
     @_equation("EQ-DIST-IWISH-001")
     @_equation("EQ-DIST-MVN-001")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source(
         "REF-MURPHY-2007",
         where="Section \"Normal-inverse-Wishart prior\"",
@@ -348,7 +390,13 @@ class NormalInverseWishart:
     @_equation("EQ-CONJ-NIW-001")
     @_equation("EQ-DIST-IWISH-003")
     @_equation("EQ-DIST-MVN-005")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     @_source("REF-SMITH-HOCKING-1972", where=None, relation="background")
     def sample(
         self, size: int = 1, *, seed: int | RandomStream | None = None
@@ -420,7 +468,13 @@ class NormalInverseWishartPosterior:
 
     @property
     @_equation("EQ-CONJ-NIW-003")
-    @_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Section 3.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+    )
     def predictive(self) -> MultivariateStudentT:
         """Return the posterior predictive law of one new observation.
 

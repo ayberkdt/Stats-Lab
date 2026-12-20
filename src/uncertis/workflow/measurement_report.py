@@ -266,7 +266,13 @@ class CalibrationReport:
         """
         return json.dumps(self.to_dict(), indent=2, sort_keys=True, allow_nan=False)
 
-    @_source("REF-JCGM-100-2008", where="Section 7.2.6", relation="background")
+    @_source(
+        "REF-JCGM-100-2008",
+        where="Section 7.2.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def to_markdown(self) -> str:
         """Return a human-readable Markdown summary.
 

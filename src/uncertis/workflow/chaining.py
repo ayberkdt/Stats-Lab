@@ -275,7 +275,13 @@ def input_law_hash(inputs: JointInput) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
 
 
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Chapter 11",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def _thin(count: int, limit: int) -> list[int]:
     """Return at most ``limit`` evenly spaced indices of ``range(count)``.
 

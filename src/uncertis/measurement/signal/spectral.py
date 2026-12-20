@@ -775,8 +775,13 @@ def multitaper_psd(
 @_equation("EQ-MEAS-SIG-013")
 @_source(
     "REF-RILEY-2008",
-    where="Equations (44) and (45) and Table 5",
+    where="Table 5",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (doi.org). Earlier locator: "
+        "Equations (44) and (45) and Table 5."
+    ),
 )
 @_scientific_method(
     "uncertis.allan_edf",
@@ -863,7 +868,9 @@ def allan_edf(n_phase: int, m: int, alpha: int) -> float:
 @_source(
     "REF-RILEY-2008",
     where="Equations (44) and (45) and Table 5",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (doi.org).",
 )
 @_scientific_method(
     "uncertis.allan_confidence_interval",
@@ -941,7 +948,16 @@ class NoiseIdentification:
 
 
 @_equation("EQ-MEAS-SIG-014")
-@_source("REF-RILEY-2008", where="Section 5.5", relation="background")
+@_source(
+    "REF-RILEY-2008",
+    where="Section 5.5.6, Figure 21",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (doi.org). Earlier locator: "
+        "Section 5.5."
+    ),
+)
 @_scientific_method(
     "uncertis.identify_noise_lag1",
     operation="measurement.signal.noise_type_identification",

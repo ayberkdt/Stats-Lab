@@ -2098,7 +2098,13 @@ class EigBudgetStudy:
 
 
 @_equation("EQ-MEAS-DES-024")
-@_source("REF-RAINFORTH-ETAL-2018", where="Theorems 1 and 3", relation="background")
+@_source(
+    "REF-RAINFORTH-ETAL-2018",
+    where="Theorems 1 and 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (proceedings.mlr.press).",
+)
 @_source("REF-RYAN-2003", where=None, relation="background")
 @_scientific_method(
     "uncertis.eig_budget_study", operation="measurement.design.estimator_budget_study"

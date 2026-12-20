@@ -52,7 +52,16 @@ from uncertis.visualization.theme import (
 @_equation("EQ-HIER-001")
 @_equation("EQ-HIER-002")
 @_equation("EQ-VIZ-MIXQ-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.5, Table 5.3",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 def theta_intervals(
     posterior: HierarchicalNormalPosterior, probability: float = 0.95
 ) -> tuple[tuple[float, float], ...]:
@@ -74,7 +83,7 @@ def theta_intervals(
         [EQ-HIER-001], [EQ-HIER-002], [EQ-VIZ-MIXQ-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5].
+        [REF-GELMAN-ETAL-2013, Section 5.5, Table 5.3].
 
     """
     largest = max(posterior.weights)
@@ -98,7 +107,16 @@ def theta_intervals(
 
 @_equation("EQ-HIER-002")
 @_source("REF-DAVIS-RABINOWITZ-1984", where=None, relation="background")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.4, Eq. (5.21)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 @_scientific_method(
     "uncertis.tau_density", operation="stats.inference.hierarchical_scale_density"
 )
@@ -118,7 +136,7 @@ def tau_density(posterior: HierarchicalNormalPosterior) -> tuple[float, ...]:
         [EQ-HIER-002].
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5], [REF-DAVIS-RABINOWITZ-1984].
+        [REF-GELMAN-ETAL-2013, Section 5.4, Eq. (5.21)], [REF-DAVIS-RABINOWITZ-1984].
 
     """
     peak = max(posterior.log_density)
@@ -135,7 +153,16 @@ def tau_density(posterior: HierarchicalNormalPosterior) -> tuple[float, ...]:
 @_equation("EQ-HIER-001")
 @_equation("EQ-HIER-004")
 @_equation("EQ-VIZ-MIXQ-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.3, Figure 5.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 @_source("REF-RUBIN-1981", where=None, relation="background")
 def plot_shrinkage(
@@ -268,7 +295,16 @@ def plot_shrinkage(
 @_equation("EQ-HIER-002")
 @_source("REF-BETANCOURT-GIROLAMI-2013", where=None, relation="background")
 @_source("REF-GELMAN-2006", where=None, relation="background")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 5", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 5.5, Figure 5.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Chapter 5."
+    ),
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_tau_posterior(
     posterior: HierarchicalNormalPosterior,
@@ -302,7 +338,7 @@ def plot_tau_posterior(
         [EQ-HIER-002].
 
     References:
-        [REF-GELMAN-ETAL-2013, Chapter 5], [REF-GELMAN-2006],
+        [REF-GELMAN-ETAL-2013, Section 5.5, Figure 5.5], [REF-GELMAN-2006],
         [REF-BETANCOURT-GIROLAMI-2013], [REF-MATPLOTLIB].
 
     """

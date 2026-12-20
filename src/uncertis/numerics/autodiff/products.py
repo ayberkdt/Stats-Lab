@@ -373,12 +373,12 @@ def value_and_hvp(
 @_source(
     "REF-GRIEWANK-WALTHER-2008",
     where="Chapter 14",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "The chapter concerns nonsmooth differentiation. No passage was"
-        " accessible that supported raising Python exceptions for both of"
-        " these kinks."
+        "The chapter concerns nonsmooth differentiation. No passage was accessible "
+        "that supported raising Python exceptions for both of these kinks. Locator "
+        "read in the archived copy saved by hand."
     ),
 )
 @contextmanager

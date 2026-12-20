@@ -549,12 +549,21 @@ class NominalModel:
     stop_reason: str
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 4", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 4.2, Eq. (4.31)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Chapter 4."
+    ),
+)
 def _replace_period(kernel: Kernel, period: float) -> Kernel:
     """Return the orbital kernel with its periodic period replaced.
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Chapter 4].
+        [REF-RASMUSSEN-WILLIAMS-2006, Section 4.2, Eq. (4.31)].
 
     """
     core, white, _ = _split_fitted(kernel)
@@ -956,7 +965,9 @@ class SlidingWindowGP:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def predict(self, t: float) -> tuple[float, float]:
         """Return the predictive mean and latent variance at time ``t``.

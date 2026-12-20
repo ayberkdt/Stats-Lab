@@ -237,8 +237,13 @@ def _classify(m_t: float, x_t: float) -> tuple[float, bool, bool]:
 @_equation("EQ-MEAS-PLAN-051")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Appendix B.2 and B.3",
+    where="arXiv:2010.09686, Appendix B.2, Eq. (42)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Appendix B.2 and "
+        "B.3."
+    ),
 )
 def _score(previous: Sequence[float], m_t: float, lam: float) -> float:
     """Return the left side of equation (42) at ``lam``.
@@ -263,8 +268,13 @@ def _score(previous: Sequence[float], m_t: float, lam: float) -> float:
 @_equation("EQ-MEAS-PLAN-051")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Appendix B.2 and B.3",
+    where="arXiv:2010.09686, Appendix B.2, Eq. (42)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Appendix B.2 and "
+        "B.3."
+    ),
 )
 def _grapa(previous: Sequence[float], m_t: float, c: float) -> float:
     """Return the truncated root of equation (42) for the previous draws.
@@ -314,8 +324,13 @@ def _grapa(previous: Sequence[float], m_t: float, c: float) -> float:
 @_equation("EQ-MEAS-PLAN-051")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Appendix B.2 and B.3",
+    where="arXiv:2010.09686, Appendix B.3",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Appendix B.2 and "
+        "B.3."
+    ),
 )
 def _agrapa(mu_hat: float, var_hat: float, m_t: float, c: float) -> float:
     """Return the truncated aGRAPA bet from a mean and variance estimate.
@@ -885,7 +900,9 @@ def wor_confidence_sequence(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Theorem 4 and Remark 4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _hedged_path(
     x: tuple[float, ...],
@@ -940,7 +957,9 @@ def _hedged_path(
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Theorem 4 and Remark 4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _hedged_setup(
     observations: Sequence[float],

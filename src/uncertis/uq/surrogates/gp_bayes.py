@@ -291,7 +291,13 @@ class _Conditioned:
     quad: float
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _condition(
     kernel: str,
     points: tuple[Vector, ...],
@@ -332,7 +338,13 @@ def _condition(
     )
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 2.1", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Algorithm 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _predict_point(core: _Conditioned, x: Sequence[float]) -> tuple[float, float]:
     """Return the latent predictive mean and variance in standardized units.
 
@@ -349,14 +361,23 @@ def _predict_point(core: _Conditioned, x: Sequence[float]) -> tuple[float, float
     return mean, max(core.signal - _dot(whitened, whitened), 0.0)
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Eq. 2.19", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Eqs. (2.23) and (2.24)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Eq. 2.19."
+    ),
+)
 def _predict_joint(
     core: _Conditioned, xs: Sequence[Vector], *, include_noise: bool
 ) -> tuple[list[float], list[list[float]]]:
     """Return the joint latent predictive mean and covariance (standardized).
 
     References:
-        [REF-RASMUSSEN-WILLIAMS-2006, Eq. 2.19].
+        [REF-RASMUSSEN-WILLIAMS-2006, Eqs. (2.23) and (2.24)].
 
     """
     cross = [
@@ -532,7 +553,13 @@ class GPHyperPrior:
         return (self.log_signal_sd, *self.log_length_sds, self.log_noise_sd)
 
     @_equation("EQ-SUR-GPB-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def log_density(self, theta: Sequence[float]) -> float:
         """Return the log prior density of ``theta`` (with constants).
 
@@ -562,7 +589,13 @@ class GPHyperPrior:
         )
 
     @_equation("EQ-SUR-GPB-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 5.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 5.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def sample(self, stream: RandomStream) -> Vector:
         """Draw one hyperparameter vector from the prior.
 
@@ -590,11 +623,12 @@ class GPHyperPrior:
 @_source(
     "REF-RASMUSSEN-WILLIAMS-2006",
     where="Section 5.2",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "Section 5.2 explains Bayesian model selection. It does not define"
-        " the range-derived prior used by this function."
+        "Section 5.2 explains Bayesian model selection. It does not define the "
+        "range-derived prior used by this function. Locator read in the archived "
+        "open-access copy (gaussianprocess.org)."
     ),
 )
 @_scientific_method(
@@ -794,7 +828,9 @@ class BayesianGPRegression:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def __post_init__(self) -> None:
         """Condition one GP per posterior draw.
@@ -825,7 +861,9 @@ class BayesianGPRegression:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def predict(
         self, x: Sequence[float], *, include_noise: bool = False
@@ -878,7 +916,13 @@ class BayesianGPRegression:
         )
 
     @_equation("EQ-SUR-GPB-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def predictive_cdf(
         self, x: Sequence[float], value: float, *, include_noise: bool = False
     ) -> float:
@@ -922,7 +966,13 @@ class BayesianGPRegression:
         return total / len(prediction.component_means)
 
     @_equation("EQ-SUR-GPB-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def predictive_quantile(
         self, x: Sequence[float], probability: float, *, include_noise: bool = False
     ) -> float:
@@ -980,7 +1030,13 @@ class BayesianGPRegression:
         return 0.5 * (low + high)
 
     @_equation("EQ-SUR-GPB-002")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Chapter 5", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def predictive_interval(
         self, x: Sequence[float], level: float = 0.95, *, include_noise: bool = False
     ) -> tuple[float, float]:
@@ -1885,7 +1941,13 @@ class _LaplaceMode:
 
 
 @_equation("EQ-SUR-GPB-007")
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Algorithm 3.1", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _laplace_mode(
     kernel_matrix: Sequence[Sequence[float]],
     signs: Sequence[float],
@@ -1960,7 +2022,16 @@ def _laplace_mode(
     )
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Section 2.2, Eq. (2.20)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (gaussianprocess.org). Earlier "
+        "locator: Section 4.2."
+    ),
+)
 def _kernel_matrix(
     kernel: str,
     points: Sequence[Vector],
@@ -1985,7 +2056,13 @@ def _kernel_matrix(
     return matrix
 
 
-@_source("REF-RASMUSSEN-WILLIAMS-2006", where="Eq. 3.25", relation="background")
+@_source(
+    "REF-RASMUSSEN-WILLIAMS-2006",
+    where="Eq. 3.25",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (gaussianprocess.org).",
+)
 def _sigmoid_expectation_dual(mean: float, spread: float) -> float:
     """Return ``E[sigmoid(f)]`` for ``f ~ N(mean, spread^2)``, large ``spread``.
 
@@ -2048,7 +2125,9 @@ class LaplaceGPClassifier:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 3.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def __post_init__(self) -> None:
         """Rebuild the factor ``B = I + W^1/2 K W^1/2`` at the stored mode.
@@ -2086,7 +2165,9 @@ class LaplaceGPClassifier:
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
         where="Algorithm 3.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
     )
     def predict_latent(self, x: Sequence[float]) -> tuple[float, float]:
         """Return the Gaussian predictive mean and variance of the latent value.
@@ -2133,8 +2214,13 @@ class LaplaceGPClassifier:
     @_equation("EQ-SUR-GPB-008")
     @_source(
         "REF-RASMUSSEN-WILLIAMS-2006",
-        where="Algorithm 3.2",
+        where="Section 3.4, Eq. (3.25)",
+        review="locator_checked",
         relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Algorithm 3.2."
+        ),
     )
     def predict_proba(self, x: Sequence[float]) -> float:
         """Return the predictive probability of class one at ``x``.
@@ -2159,7 +2245,7 @@ class LaplaceGPClassifier:
             [EQ-SUR-GPB-008].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Algorithm 3.2].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 3.4, Eq. (3.25)].
 
         """
         mean, variance = self.predict_latent(x)
@@ -2178,7 +2264,16 @@ class LaplaceGPClassifier:
         return total * (step / spread) / 3.0 / math.sqrt(2.0 * math.pi)
 
     @_equation("EQ-SUR-GPB-008")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 3.4", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 3.4, Eq. (3.25)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (gaussianprocess.org). "
+            "Earlier locator: Section 3.4."
+        ),
+    )
     def predict_class(self, x: Sequence[float], threshold: float = 0.5) -> int:
         """Return ``1`` when the predictive probability reaches ``threshold``.
 
@@ -2196,7 +2291,7 @@ class LaplaceGPClassifier:
             [EQ-SUR-GPB-008].
 
         References:
-            [REF-RASMUSSEN-WILLIAMS-2006, Section 3.4].
+            [REF-RASMUSSEN-WILLIAMS-2006, Section 3.4, Eq. (3.25)].
 
         """
         if not 0.0 < threshold < 1.0:

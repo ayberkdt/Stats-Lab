@@ -1339,7 +1339,13 @@ class NormalInverseWishartPrior:
 
 
 @_equation("EQ-MISS-006")
-@_source("REF-GELMAN-ETAL-2013", where="Section 3.6", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 3.6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 @_source("REF-SCHAFER-1997", where=None, relation="background")
 def _posterior_step(
     completed: Sequence[Vector],

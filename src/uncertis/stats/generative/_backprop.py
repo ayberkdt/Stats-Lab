@@ -89,7 +89,13 @@ def forward(layers: Sequence[Layer], inputs: Sequence[float]) -> list[float]:
 
 
 @_equation("EQ-GEN-FM-004")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def forward_with_divergence(
     layers: Sequence[Layer], inputs: Sequence[float], count: int
 ) -> tuple[list[float], float]:
@@ -108,7 +114,7 @@ def forward_with_divergence(
         ``(output, divergence)``.
 
     References:
-        [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
     values: Sequence[float] = inputs

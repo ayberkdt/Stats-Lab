@@ -174,7 +174,13 @@ class NegativeBinomial(DiscreteDistribution):
         return 0.0 if log_mass == -math.inf else math.exp(log_mass)
 
     @_equation("EQ-DIST-NBIN-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def cdf(self, x: float) -> float:
         """Evaluate cumulative probability through ``floor(x)``.
 
@@ -203,7 +209,13 @@ class NegativeBinomial(DiscreteDistribution):
         return regularized_beta(self.p, float(self.r), cutoff + 1.0)
 
     @_equation("EQ-DIST-NBIN-002")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+    )
     def sf(self, x: float) -> float:
         """Evaluate the direct survival probability ``P(X > x)``.
 

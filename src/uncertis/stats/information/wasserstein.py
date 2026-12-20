@@ -436,7 +436,13 @@ class QuantileBarycenter:
     weights: Vector
 
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="arXiv:1803.00567, Section 9.2, Remark 9.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 9.2.",
+    )
     def quantile(self, probability: float) -> float:
         """Return the barycenter quantile ``sum_k w_k Q_k(u)``.
 
@@ -450,7 +456,7 @@ class QuantileBarycenter:
             [EQ-OT-BARY-001].
 
         References:
-            [REF-PEYRE-CUTURI-2019, Section 9.2].
+            [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 9.2, Remark 9.6].
 
         """
         return math.fsum(
@@ -459,7 +465,13 @@ class QuantileBarycenter:
         )
 
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="arXiv:1803.00567, Section 9.2, Remark 9.6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 9.2.",
+    )
     def isf(self, probability: float) -> float:
         """Return the barycenter upper quantile ``sum_k w_k Q_k(1 - u)``.
 
@@ -475,7 +487,7 @@ class QuantileBarycenter:
             [EQ-OT-BARY-001].
 
         References:
-            [REF-PEYRE-CUTURI-2019, Section 9.2].
+            [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 9.2, Remark 9.6].
 
         """
         terms = []
@@ -491,7 +503,13 @@ class QuantileBarycenter:
 
     @property
     @_equation("EQ-OT-BARY-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 9.2", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="Section 9.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def mean(self) -> float:
         """Return ``sum_k w_k E[X_k]``, since ``E[X] = int_0^1 Q(u) du``.
 

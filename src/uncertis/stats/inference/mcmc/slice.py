@@ -325,7 +325,13 @@ def slice_sampler(
 
 
 @_equation("EQ-INF-SLICE-002")
-@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
+@_source(
+    "REF-MURRAY-ADAMS-MACKAY-2010",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _run_elliptical_chain(
     log_likelihood: LogDensity,
     start: Vector,
@@ -392,7 +398,13 @@ def _run_elliptical_chain(
 
 
 @_equation("EQ-INF-SLICE-002")
-@_source("REF-MURRAY-ADAMS-MACKAY-2010", where="Figure 2", relation="background")
+@_source(
+    "REF-MURRAY-ADAMS-MACKAY-2010",
+    where="Figure 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def elliptical_slice_sampler(
     log_likelihood: LogDensity,
     initial: Sequence[float] | Sequence[Sequence[float]],

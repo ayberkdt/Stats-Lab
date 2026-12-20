@@ -49,7 +49,13 @@ class AdditiveGaussianModel(Protocol):
     """
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def state_dimension(self) -> int:
         """Return the state dimension.
 
@@ -60,7 +66,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observation_dimension(self) -> int:
         """Return the observation dimension.
 
@@ -71,7 +83,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def process_covariance(self) -> Matrix:
         """Return the process-noise covariance ``Q``.
 
@@ -82,7 +100,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observation_covariance(self) -> Matrix:
         """Return the measurement-noise covariance ``R``.
 
@@ -93,7 +117,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def initial_mean(self) -> Vector:
         """Return the prior mean ``m_0``.
 
@@ -104,7 +134,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def initial_covariance(self) -> Matrix:
         """Return the prior covariance ``P_0``.
 
@@ -115,7 +151,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -128,7 +170,13 @@ class AdditiveGaussianModel(Protocol):
         ...
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation of one state.
 

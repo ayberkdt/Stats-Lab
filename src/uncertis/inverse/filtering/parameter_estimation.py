@@ -143,7 +143,13 @@ class StateSpaceFit:
         return self.optimization.converged
 
 
-@_source("REF-SARKKA-2013", where="Chapters 4, 5, and 12", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Chapters 4, 5, and 12",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (users.aalto.fi).",
+)
 def _run_gaussian_filter(
     model: StateSpaceModel,
     observations: Sequence[Observation],
@@ -371,7 +377,13 @@ class EMResult:
 
     @property
     @_equation("EQ-FILT-KF-004")
-    @_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 12",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def log_likelihood(self) -> float:
         """Return the log-likelihood of the returned model.
 
@@ -534,7 +546,16 @@ def _residual_covariance(
 
 
 @_equation("EQ-FILT-EM-001")
-@_source("REF-SARKKA-2013", where="Chapter 12", relation="background")
+@_source(
+    "REF-SARKKA-2013",
+    where="Section 12.3, Theorem 12.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (users.aalto.fi). Earlier "
+        "locator: Chapter 12."
+    ),
+)
 @_source("REF-SHUMWAY-STOFFER-1982", where=None, relation="background")
 def _em_step(
     model: LinearGaussianStateSpace,
@@ -561,7 +582,7 @@ def _em_step(
         [EQ-FILT-EM-001].
 
     References:
-        [REF-SHUMWAY-STOFFER-1982], [REF-SARKKA-2013, Chapter 12].
+        [REF-SHUMWAY-STOFFER-1982], [REF-SARKKA-2013, Section 12.3, Theorem 12.5].
 
     """
     smoothed = smoother.smoothed

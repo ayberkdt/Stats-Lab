@@ -7,7 +7,13 @@ from collections.abc import Sequence
 from uncertis._scimeta import source as _source
 
 
-@_source("REF-RUSSO-ETAL-2018", where="Algorithm 3.1", relation="background")
+@_source(
+    "REF-RUSSO-ETAL-2018",
+    where="Algorithm 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def argmax(values: Sequence[float]) -> int:
     """Return the first index of the largest value.
 

@@ -140,7 +140,13 @@ class SVGDResult:
 
 
 @_equation("EQ-INF-SVGD-002")
-@_source("REF-LIU-WANG-2016", where="Section 5", relation="background")
+@_source(
+    "REF-LIU-WANG-2016",
+    where="Section 5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.median_bandwidth", operation="stats.inference.kernel_bandwidth"
 )
@@ -205,7 +211,13 @@ def _checked_particles(particles: Sequence[Sequence[float]]) -> tuple[Vector, ..
 
 @_equation("EQ-INF-SVGD-001")
 @_equation("EQ-INF-SVGD-002")
-@_source("REF-LIU-WANG-2016", where="Algorithm 1", relation="background")
+@_source(
+    "REF-LIU-WANG-2016",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def svgd_direction(
     particles: Sequence[Sequence[float]],
     scores: Sequence[Sequence[float]],
@@ -252,7 +264,13 @@ def svgd_direction(
 
 
 @_equation("EQ-INF-SVGD-001")
-@_source("REF-LIU-WANG-2016", where="Algorithm 1", relation="background")
+@_source(
+    "REF-LIU-WANG-2016",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _direction(
     points: tuple[Vector, ...], gradients: tuple[Vector, ...], h: float
 ) -> tuple[Vector, ...]:

@@ -971,7 +971,13 @@ class PolynomialResponse:
 
 
 @_equation("EQ-MEAS-INST-003")
-@_source("REF-JCGM-200-2012", where="entry 4.17", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 4.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 @_scientific_method(
     "uncertis.dead_band", operation="measurement.signal.dead_band_response"
 )

@@ -874,7 +874,13 @@ def plot_active_learning(
 @themed
 @_equation("EQ-CAL-NL-001")
 @_equation("EQ-MC-MEAN-001")
-@_source("REF-GELMAN-ETAL-2013", where="Chapter 11", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Chapter 11",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_posterior_marginals(
     posterior: CalibrationPosterior,

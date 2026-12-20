@@ -125,7 +125,13 @@ def _open_probability(value: float, *, name: str) -> float:
         "deviation."
     ),
 )
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 4.4.1, Eq. (4.11)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 4.4.1.",
+)
 @_scientific_method(
     "uncertis.normal_fisher_information",
     operation="stats.information.fisher_information_matrix",
@@ -156,7 +162,13 @@ def normal_fisher_information(sigma: float) -> Matrix:
 
 
 @_equation("EQ-IG-FISHER-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 4.1, Eq. (4.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 4.1.",
+)
 def exponential_fisher_information(rate: float) -> Matrix:
     """Return ``I(lambda) = 1/lambda^2`` for ``Exponential(lambda)``.
 
@@ -173,7 +185,7 @@ def exponential_fisher_information(rate: float) -> Matrix:
         [EQ-IG-FISHER-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 4.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 4.1, Eq. (4.1)].
 
     """
     lam = _positive(rate, name="rate")
@@ -284,7 +296,13 @@ def beta_fisher_information(alpha: float, beta: float) -> Matrix:
 
 
 @_equation("EQ-IG-FISHER-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.1, Eq. (3.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def bernoulli_fisher_information(p: float) -> Matrix:
     """Return ``I(p) = 1/(p (1 - p))`` for ``Bernoulli(p)``.
 
@@ -301,7 +319,7 @@ def bernoulli_fisher_information(p: float) -> Matrix:
         [EQ-IG-FISHER-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.1, Eq. (3.1)].
 
     """
     probability = _open_probability(p, name="p")
@@ -309,7 +327,13 @@ def bernoulli_fisher_information(p: float) -> Matrix:
 
 
 @_equation("EQ-IG-FISHER-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.1, Eq. (3.1)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def binomial_fisher_information(n: int, p: float) -> Matrix:
     """Return ``I(p) = n/(p (1 - p))`` for ``Binomial(n, p)`` with ``n`` known.
 
@@ -327,7 +351,7 @@ def binomial_fisher_information(n: int, p: float) -> Matrix:
         [EQ-IG-FISHER-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.1, Eq. (3.1)].
 
     """
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
@@ -337,7 +361,13 @@ def binomial_fisher_information(n: int, p: float) -> Matrix:
 
 
 @_equation("EQ-IG-FISHER-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.2", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.2, Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.2.",
+)
 def poisson_fisher_information(lam: float) -> Matrix:
     """Return ``I(lambda) = 1/lambda`` for ``Poisson(lambda)``.
 
@@ -354,7 +384,7 @@ def poisson_fisher_information(lam: float) -> Matrix:
         [EQ-IG-FISHER-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.2].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.2, Eq. (3.3)].
 
     """
     return ((1.0 / _positive(lam, name="lam"),),)
@@ -390,7 +420,13 @@ def _pmf(values: Iterable[object], *, name: str) -> Vector:
 
 
 @_equation("EQ-IG-FISHER-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.5, Eq. (3.10)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.5.",
+)
 @_scientific_method(
     "uncertis.categorical_fisher_information",
     operation="stats.information.fisher_information_matrix",
@@ -413,7 +449,7 @@ def categorical_fisher_information(probabilities: Iterable[object]) -> Matrix:
         [EQ-IG-FISHER-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.5].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.5, Eq. (3.10)].
 
     """
     p = _pmf(probabilities, name="probabilities")
@@ -475,7 +511,9 @@ def multivariate_normal_mean_fisher_information(
 @_source(
     "REF-MIYAMOTO-ETAL-2024",
     where="Sections 3.1, 3.2, 3.5, 4.1 and 4.4.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def fisher_information(law: object) -> Matrix:
     """Return the closed-form Fisher information of a supported law.
@@ -713,7 +751,13 @@ def numerical_fisher_information(
 
 @_equation("EQ-IG-FR-001")
 @_source("REF-ATKINSON-MITCHELL-1981", where=None, relation="background")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.4.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 4.4.1, Eq. (4.12)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 4.4.1.",
+)
 @_scientific_method(
     "uncertis.fisher_rao_normal", operation="stats.information.fisher_rao_distance"
 )
@@ -754,7 +798,13 @@ def fisher_rao_normal(mu0: float, sigma0: float, mu1: float, sigma1: float) -> f
 
 
 @_equation("EQ-IG-FR-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.5", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.5, Eq. (3.12)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.5.",
+)
 @_scientific_method(
     "uncertis.fisher_rao_categorical", operation="stats.information.fisher_rao_distance"
 )
@@ -782,7 +832,7 @@ def fisher_rao_categorical(
         [EQ-IG-FR-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.5].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.5, Eq. (3.12)].
 
     """
     p = as_vector(probabilities0, name="probabilities0")
@@ -807,7 +857,13 @@ def fisher_rao_categorical(
 
 
 @_equation("EQ-IG-FR-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.1, Eq. (3.2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def fisher_rao_bernoulli(p0: float, p1: float) -> float:
     """Return ``2 |asin sqrt(p0) - asin sqrt(p1)|`` between Bernoulli laws.
 
@@ -825,14 +881,20 @@ def fisher_rao_bernoulli(p0: float, p1: float) -> float:
         [EQ-IG-FR-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.1, Eq. (3.2)].
 
     """
     return fisher_rao_binomial(1, p0, p1)
 
 
 @_equation("EQ-IG-FR-002")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.1, Eq. (3.2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.1.",
+)
 def fisher_rao_binomial(n: int, p0: float, p1: float) -> float:
     """Return ``2 sqrt(n) |asin sqrt(p0) - asin sqrt(p1)|`` (``n`` known).
 
@@ -851,7 +913,7 @@ def fisher_rao_binomial(n: int, p0: float, p1: float) -> float:
         [EQ-IG-FR-002].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.1, Eq. (3.2)].
 
     """
     if isinstance(n, bool) or not isinstance(n, int) or n < 1:
@@ -862,7 +924,13 @@ def fisher_rao_binomial(n: int, p0: float, p1: float) -> float:
 
 
 @_equation("EQ-IG-FR-003")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 3.2", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 3.2, Eq. (3.4)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.2.",
+)
 def fisher_rao_poisson(lam0: float, lam1: float) -> float:
     """Return ``2 |sqrt(lambda0) - sqrt(lambda1)|`` between Poisson laws.
 
@@ -880,7 +948,7 @@ def fisher_rao_poisson(lam0: float, lam1: float) -> float:
         [EQ-IG-FR-003].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 3.2].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 3.2, Eq. (3.4)].
 
     """
     a = require_finite_real(lam0, name="lam0")
@@ -891,7 +959,13 @@ def fisher_rao_poisson(lam0: float, lam1: float) -> float:
 
 
 @_equation("EQ-IG-FR-003")
-@_source("REF-MIYAMOTO-ETAL-2024", where="Section 4.1", relation="background")
+@_source(
+    "REF-MIYAMOTO-ETAL-2024",
+    where="arXiv:2304.14885, Section 4.1, Eq. (4.2)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 4.1.",
+)
 def fisher_rao_exponential(rate0: float, rate1: float) -> float:
     """Return ``|log(lambda0/lambda1)|`` between exponential laws.
 
@@ -909,7 +983,7 @@ def fisher_rao_exponential(rate0: float, rate1: float) -> float:
         [EQ-IG-FR-003].
 
     References:
-        [REF-MIYAMOTO-ETAL-2024, Section 4.1].
+        [REF-MIYAMOTO-ETAL-2024, arXiv:2304.14885, Section 4.1, Eq. (4.2)].
 
     """
     a = _positive(rate0, name="rate0")

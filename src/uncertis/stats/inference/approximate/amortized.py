@@ -84,7 +84,13 @@ class AmortizedGaussianPosterior:
         return len(self.parameter_location)
 
     @_equation("EQ-INF-NPE-001")
-    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.3", relation="background")
+    @_source(
+        "REF-PAPAMAKARIOS-MURRAY-2016",
+        where="Section 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def moments(
         self, summary: Sequence[object]
     ) -> tuple[tuple[float, ...], tuple[float, ...]]:
@@ -124,7 +130,13 @@ class AmortizedGaussianPosterior:
         return means, sds
 
     @_equation("EQ-INF-NPE-001")
-    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.3", relation="background")
+    @_source(
+        "REF-PAPAMAKARIOS-MURRAY-2016",
+        where="Section 2.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def log_density(
         self, theta: Sequence[object], summary: Sequence[object]
     ) -> float:
@@ -157,7 +169,13 @@ class AmortizedGaussianPosterior:
         )
 
     @_equation("EQ-INF-NPE-001")
-    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.2", relation="background")
+    @_source(
+        "REF-PAPAMAKARIOS-MURRAY-2016",
+        where="Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def sample(
         self,
         summary: Sequence[object],
@@ -194,7 +212,13 @@ class AmortizedGaussianPosterior:
         )
 
     @_equation("EQ-INF-NPE-001")
-    @_source("REF-PAPAMAKARIOS-MURRAY-2016", where="Section 2.2", relation="background")
+    @_source(
+        "REF-PAPAMAKARIOS-MURRAY-2016",
+        where="Section 2.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def credible_intervals(
         self, summary: Sequence[object], level: float = 0.9
     ) -> tuple[tuple[float, float], ...]:
@@ -275,11 +299,19 @@ def _finite_vector(
 @_equation("EQ-INF-NPE-001")
 @_equation("EQ-NN-MLP-001")
 @_equation("EQ-OPT-ADAM-002")
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-PAPAMAKARIOS-MURRAY-2016",
     where="Proposition 1 and Algorithm 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def fit_amortized_gaussian_posterior(
     prior_sampler: PriorSampler,

@@ -281,7 +281,13 @@ class Unit:
     offset: float = 0.0
     name: str = ""
 
-    @_source("REF-JCGM-200-2012", where="entry 1.9", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 1.9",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def __post_init__(self) -> None:
         """Validate the unit fields.
 
@@ -498,7 +504,13 @@ def unit(symbol: str) -> Unit:
         raise KeyError(f"unit {symbol!r} is not registered") from None
 
 
-@_source("REF-JCGM-200-2012", where="entry 1.9", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 1.9",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def _resolve(value: Unit | str) -> Unit:
     """Return a :class:`Unit` from a unit or a registered symbol.
 
@@ -524,7 +536,13 @@ def _resolve(value: Unit | str) -> Unit:
 
 
 @_source("REF-BIPM-SI-2019", where=None, relation="background")
-@_source("REF-JCGM-200-2012", where="entry 1.2", relation="background")
+@_source(
+    "REF-JCGM-200-2012",
+    where="entry 1.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.bipm.org).",
+)
 def check_compatible(source: Unit | str, target: Unit | str) -> tuple[Unit, Unit]:
     """Require that two units measure the same kind of quantity.
 
@@ -689,7 +707,13 @@ class QuantityValue:
     value: float
     unit: Unit
 
-    @_source("REF-JCGM-200-2012", where="entry 1.19", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 1.19",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def __post_init__(self) -> None:
         """Validate the value and resolve the unit.
 

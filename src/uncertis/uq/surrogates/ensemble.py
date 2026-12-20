@@ -233,7 +233,9 @@ def _forward(
 @_source(
     "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
     where="Section 2.2.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _gaussian_terms(
     target: float, mean: float, raw_log_variance: float
@@ -283,7 +285,9 @@ def _gaussian_terms(
 @_source(
     "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
     where="Section 2.2.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _member_loss_and_gradient(
     network: MLP,
@@ -607,7 +611,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.2.1",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def member_predictions(self, x: Sequence[float]) -> tuple[tuple[float, float], ...]:
         """Return each member's mean and variance at one input (original units).
@@ -658,7 +664,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.4",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def predict_decomposed(self, x: Sequence[float]) -> DeepEnsemblePrediction:
         """Return the mixture mean and the split of its variance.
@@ -702,7 +710,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.4",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def predict_with_variance(
         self, x: Sequence[float], *, include_aleatoric: bool = True
@@ -737,7 +747,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.4",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def predict(self, x: Sequence[float]) -> float:
         """Return the mixture mean at one input.
@@ -764,7 +776,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.4",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def epistemic_variance(self, x: Sequence[float]) -> float:
         """Return the spread of the member means at one input.
@@ -791,7 +805,9 @@ class DeepEnsemble:
     @_source(
         "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
         where="Section 2.4",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def aleatoric_variance(self, x: Sequence[float]) -> float:
         """Return the average member variance at one input.
@@ -868,11 +884,19 @@ def _validated_data(
 @_equation("EQ-OPT-ADAM-002")
 @_equation("EQ-SUR-DE-001")
 @_equation("EQ-SUR-DE-002")
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
     where="Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def fit_deep_ensemble(
     points: Sequence[Sequence[float]],
@@ -1105,7 +1129,9 @@ def fit_deep_ensemble(
 @_source(
     "REF-LAKSHMINARAYANAN-PRITZEL-BLUNDELL-2017",
     where="Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def fit_deep_ensemble_to_model(
     model: ProbabilisticModel,

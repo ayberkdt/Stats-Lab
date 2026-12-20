@@ -165,8 +165,13 @@ class BetSpec:
 @_equation("EQ-MEAS-PLAN-060")
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
-    where="Appendix B.4, Lemma 3",
+    where="arXiv:2010.09686, Appendix B.4, Eq. (47)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived arXiv copy. Earlier locator: Appendix B.4, "
+        "Lemma 3."
+    ),
 )
 def _lbow(mu_hat: float, var_hat: float, m: float, c: float) -> float:
     """Return the truncated LBOW bet of equation (47) from moment estimates.
@@ -388,7 +393,9 @@ def lbow_log_lower_bound(bet: float, observations: Sequence[float], m: float) ->
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.5, Algorithm 1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _ons_series(xs: Sequence[float], ms: Sequence[float], spec: BetSpec) -> list[float]:
     """Return the ONS-m bets ``lambda_1, ..., lambda_{k+1}`` of Algorithm 1.
@@ -1192,7 +1199,9 @@ class ConBoRun:
 @_source(
     "REF-WAUDBY-SMITH-RAMDAS-2024",
     where="Appendix B.7, Algorithm 2, Corollaries 1 and 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _boundary_bet(
     prefix: tuple[float, ...],

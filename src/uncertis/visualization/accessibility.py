@@ -33,7 +33,9 @@ _COLORBAR_LABEL = "<colorbar>"
 @_source(
     "REF-W3C-WCAG21-2018",
     where='Definition "relative luminance"',
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
 )
 def _channel(value: int) -> float:
     """Return the linear-light value of one 8-bit sRGB channel.
@@ -86,7 +88,9 @@ def _rgb(colour: str) -> tuple[int, int, int]:
 @_source(
     "REF-W3C-WCAG21-2018",
     where='Definition "relative luminance"',
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
 )
 @_scientific_method(
     "uncertis.relative_luminance",
@@ -211,7 +215,9 @@ def legible_colour(
 @_source(
     "REF-W3C-WCAG21-2018",
     where='Definition "contrast ratio"',
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (www.w3.org).",
 )
 def palette_contrast(palette: ChartPalette) -> dict[str, float]:
     """Return the contrast of every text and mark token against the canvas.

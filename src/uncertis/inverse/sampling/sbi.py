@@ -1343,7 +1343,9 @@ def _train(
 @_source(
     "REF-PAPAMAKARIOS-MURRAY-2016",
     where="Proposition 1, Section 2.3, and Algorithm 2",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def train_npe(
     contract: SimulatorContract,

@@ -144,12 +144,13 @@ class MeanPosterior:
 @_equation("EQ-MEAS-GUM-020")
 @_source(
     "REF-JCGM-101-2008",
-    where="Section 6.4.9",
-    review="pending",
+    where="Section 6.4.9.2",
+    review="locator_checked",
     relation="background",
     note=(
-        "The supplement gives the resulting t distribution. The exact"
-        " improper prior density used by this function was not located."
+        "The supplement gives the resulting t distribution. The exact improper prior "
+        "density used by this function was not located. Locator read in the archived "
+        "open-access copy (www.bipm.org). Earlier locator: Section 6.4.9."
     ),
 )
 def reference_prior() -> NormalInverseGamma:
@@ -163,7 +164,7 @@ def reference_prior() -> NormalInverseGamma:
         The improper limit law (``proper`` is ``False``).
 
     References:
-        [EQ-MEAS-GUM-020], [REF-JCGM-101-2008, Section 6.4.9].
+        [EQ-MEAS-GUM-020], [REF-JCGM-101-2008, Section 6.4.9.2].
 
     """
     return NormalInverseGamma(0.0, 0.0, -0.5, 0.0)
@@ -323,12 +324,12 @@ def normal_inverse_gamma_update(
 @_source(
     "REF-JCGM-101-2008",
     where="Section 6.4.9",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "The repeated-indication t-law was found, but the proper"
-        " normal-inverse-gamma prior parameterization used here was not"
-        " established."
+        "The repeated-indication t-law was found, but the proper normal-inverse-gamma "
+        "prior parameterization used here was not established. Locator read in the "
+        "archived open-access copy (www.bipm.org)."
     ),
 )
 @_scientific_method(

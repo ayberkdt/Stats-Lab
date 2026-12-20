@@ -197,7 +197,13 @@ class ErrorCorrelation:
         return self.length_prior is None
 
     @_equation("EQ-CAL-CORR-001")
-    @_source("REF-RASMUSSEN-WILLIAMS-2006", where="Section 4.2", relation="background")
+    @_source(
+        "REF-RASMUSSEN-WILLIAMS-2006",
+        where="Section 4.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (gaussianprocess.org).",
+    )
     def correlation_matrix(
         self, values: Sequence[float], length: float | None = None
     ) -> Matrix:

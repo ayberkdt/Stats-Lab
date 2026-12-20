@@ -299,7 +299,16 @@ def plot_sobol_indices(
 
 @themed
 @_equation("EQ-BAYES-PRED-001")
-@_source("REF-GELMAN-ETAL-2013", where="Section 3.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.5",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+        "Earlier locator: Section 3.3."
+    ),
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_calibration_prediction(
     observed_x: Sequence[float],
@@ -344,7 +353,7 @@ def plot_calibration_prediction(
         [EQ-BAYES-PRED-001].
 
     References:
-        [REF-GELMAN-ETAL-2013, Section 3.3], [REF-MATPLOTLIB].
+        [REF-GELMAN-ETAL-2013, Section 2.5], [REF-MATPLOTLIB].
 
     """
     axes = new_axes(ax)
@@ -1010,7 +1019,13 @@ def plot_reliability_comparison(
 
 
 @_equation("EQ-STAT-QUANT-001")
-@_source("REF-GELMAN-ETAL-2013", where="Section 2.3", relation="background")
+@_source(
+    "REF-GELMAN-ETAL-2013",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (sites.stat.columbia.edu).",
+)
 def credible_band(
     samples: Sequence[Sequence[float]], level: float = 0.95
 ) -> tuple[tuple[float, ...], tuple[float, ...], tuple[float, ...]]:

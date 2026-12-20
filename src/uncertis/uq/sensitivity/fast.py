@@ -741,8 +741,13 @@ def fast_analysis(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23), (26) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23), (26) and (31)."
+    ),
 )
 def _rbd(
     function: UnitFunction,
@@ -800,8 +805,13 @@ def _rbd(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
 )
 def _rbd_result(
     names: tuple[str, ...],
@@ -864,8 +874,13 @@ def _rbd_result(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
 )
 def rbd_fast_indices(
     function: Callable[[tuple[float, ...]], float],
@@ -930,8 +945,13 @@ def rbd_fast_indices(
 @_source("REF-TARANTOLA-GATELLI-MARA-2006", where=None, relation="background")
 @_source(
     "REF-TISSOT-PRIEUR-2012",
-    where="Eqs. (21)–(23) and (31)",
+    where="Section 3.3, Eqs. (21)–(23)",
+    review="locator_checked",
     relation="background",
+    note=(
+        "Locator read in the archived open-access copy (hal.science). Earlier "
+        "locator: Eqs. (21)–(23) and (31)."
+    ),
 )
 def rbd_fast_analysis(
     model: ProbabilisticModel,

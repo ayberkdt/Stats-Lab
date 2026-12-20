@@ -492,7 +492,16 @@ class CredibilityScale:
             raise ValueError(f"unknown category {category!r} for scale {self.key!r}")
         return tuple(f for f in self.factors if f.category == category)
 
-    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.1", relation="background")
+    @_source(
+        "REF-NASA-STD-7009B-2024",
+        where="Appendix E.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (standards.nasa.gov). "
+            "Earlier locator: Appendix E.1."
+        ),
+    )
     @_source(
         "REF-OBERKAMPF-PILCH-TRUCANO-2007",
         where="Section 4.1",
@@ -515,7 +524,7 @@ class CredibilityScale:
                 a multiple of the scale's ``resolution``.
 
         References:
-            [REF-NASA-STD-7009B-2024, Appendix E.1],
+            [REF-NASA-STD-7009B-2024, Appendix E.2],
             [REF-OBERKAMPF-PILCH-TRUCANO-2007, Section 4.1].
 
         """
@@ -915,7 +924,13 @@ class CredibilityAssessment:
         relation="background",
         note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
     )
-    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.2", relation="background")
+    @_source(
+        "REF-NASA-STD-7009B-2024",
+        where="Appendix E.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (standards.nasa.gov).",
+    )
     def category_minimum(self, *, allow_partial: bool = False) -> dict[str, float]:
         """Return the lowest assessed level in each category.
 
@@ -1024,7 +1039,13 @@ class CredibilityAssessment:
             "mean and maximum together",
         )
 
-    @_source("REF-NASA-STD-7009B-2024", where="Appendix E.2", relation="background")
+    @_source(
+        "REF-NASA-STD-7009B-2024",
+        where="Appendix E.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (standards.nasa.gov).",
+    )
     def _require_rollup(self) -> None:
         """Raise if the scale's source forbids combining factors.
 
@@ -1158,7 +1179,16 @@ def pcmm_aggregate_triple(scores: Sequence[float]) -> tuple[float, float, float]
 
 
 @_equation("EQ-VAL-CRED-004")
-@_source("REF-BABULA-ETAL-2009", where="Roll-up Processes", relation="background")
+@_source(
+    "REF-BABULA-ETAL-2009",
+    where="Section IV, Figure 2",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (ntrs.nasa.gov). Earlier "
+        "locator: Roll-up Processes."
+    ),
+)
 @_scientific_method(
     "uncertis.weighted_evidence_review_level",
     operation="uq.validation.factor_level_rollup",
@@ -1189,7 +1219,7 @@ def weighted_evidence_review_level(
         [EQ-VAL-CRED-004].
 
     References:
-        [REF-BABULA-ETAL-2009, Roll-up Processes].
+        [REF-BABULA-ETAL-2009, Section IV, Figure 2].
 
     """
     e = require_finite_real(evidence, name="evidence")
@@ -1434,7 +1464,9 @@ def _validated_requirements(
 @_source(
     "REF-NASA-STD-7009B-2024",
     where="Appendix E.5; Section 4.3.8.4",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
 )
 @_scientific_method(
     "uncertis.level_gaps", operation="uq.validation.credibility_gap_analysis"
@@ -1493,7 +1525,13 @@ def level_gaps(
 
 
 @_equation("EQ-VAL-CRED-005")
-@_source("REF-NASA-STD-7009B-2024", where="Appendix E.5", relation="background")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Appendix E.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 def is_sufficient(assessment: CredibilityAssessment, profile: TargetProfile) -> bool:
     """Return whether every constrained factor meets its required level.
 
@@ -1642,7 +1680,13 @@ class CriticalityAssessment:
     meaning: str
 
     @property
-    @_source("REF-NASA-STD-7009B-2024", where="Appendix D.2", relation="background")
+    @_source(
+        "REF-NASA-STD-7009B-2024",
+        where="Appendix D.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (standards.nasa.gov).",
+    )
     def consequence_label(self) -> str:
         """Return the consequence level name.
 
@@ -1653,7 +1697,13 @@ class CriticalityAssessment:
         return CONSEQUENCE_LABELS[self.consequence]
 
     @property
-    @_source("REF-NASA-STD-7009B-2024", where="Appendix D.3", relation="background")
+    @_source(
+        "REF-NASA-STD-7009B-2024",
+        where="Appendix D.3",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (standards.nasa.gov).",
+    )
     def influence_label(self) -> str:
         """Return the influence level name.
 
@@ -1665,7 +1715,13 @@ class CriticalityAssessment:
 
 
 @_equation("EQ-VAL-CRED-006")
-@_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Appendix D, Figure 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 @_scientific_method(
     "uncertis.criticality_assessment", operation="uq.validation.criticality_rating"
 )
@@ -1710,7 +1766,13 @@ def criticality_assessment(consequence: int, influence: int) -> CriticalityAsses
 
 
 @_equation("EQ-VAL-CRED-006")
-@_source("REF-NASA-STD-7009B-2024", where="Appendix D, Figure 1", relation="background")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Appendix D, Figure 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 @_scientific_method(
     "uncertis.credibility_scale.criticality_matrix",
     operation="uq.validation.criticality_rating",
@@ -1893,7 +1955,13 @@ def _table(rows: list[list[str]], *, markdown: bool) -> str:
     return "\n".join(lines)
 
 
-@_source("REF-NASA-STD-7009B-2024", where="Appendix E.5", relation="background")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Appendix E.5",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 def render_assessment(
     assessment: CredibilityAssessment,
     profile: TargetProfile | None = None,
@@ -1973,7 +2041,13 @@ def render_assessment(
     return "\n".join(out)
 
 
-@_source("REF-NASA-STD-7009B-2024", where="Section 4.3.8.4", relation="background")
+@_source(
+    "REF-NASA-STD-7009B-2024",
+    where="Section 4.3.8.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 def render_gaps(gaps: Sequence[LevelGap], *, markdown: bool = False) -> str:
     """Render a gap list as text or Markdown.
 
@@ -2069,7 +2143,13 @@ _STD_SECTIONS: Final = (
 )
 
 
-@_source("REF-NASA-HDBK-7009B-2026", where="Appendix D.2", relation="background")
+@_source(
+    "REF-NASA-HDBK-7009B-2026",
+    where="Appendix D.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (standards.nasa.gov).",
+)
 @_source("REF-NASA-STD-7009B-2024", where="Appendix E", relation="background")
 def nasa_std_7009b_scale() -> CredibilityScale:
     """Return the credibility scale of NASA-STD-7009B (approved 2024-03-05).
@@ -2456,7 +2536,13 @@ def pcmm_scale() -> CredibilityScale:
     )
 
 
-@_source("REF-BABULA-ETAL-2009", where="Section IV and Table 1", relation="background")
+@_source(
+    "REF-BABULA-ETAL-2009",
+    where="Section IV and Table 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (ntrs.nasa.gov).",
+)
 def nasa_cas_2008_scale() -> CredibilityScale:
     """Return the eight-factor credibility scale of the 2008 NASA M&S standard.
 

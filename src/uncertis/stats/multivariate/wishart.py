@@ -38,7 +38,16 @@ from uncertis.stats.multivariate._support import (
 
 @_equation("EQ-NUM-MVLGAMMA-001")
 @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
-@_source("REF-NIST-DLMF-MATRIX-ARGUMENT", where="Section 35.3", relation="background")
+@_source(
+    "REF-NIST-DLMF-MATRIX-ARGUMENT",
+    where="Section 35.3(ii), Eq. 35.3.4",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+        "locator: Section 35.3."
+    ),
+)
 @_scientific_method(
     "uncertis.multivariate_log_gamma",
     operation="stats.distributions.normalizing_constant",
@@ -64,7 +73,7 @@ def multivariate_log_gamma(a: float, dimension: int) -> float:
         [EQ-NUM-MVLGAMMA-001].
 
     References:
-        [REF-NIST-DLMF-MATRIX-ARGUMENT, Section 35.3],
+        [REF-NIST-DLMF-MATRIX-ARGUMENT, Section 35.3(ii), Eq. 35.3.4],
         [REF-ANDERSON-2003, Section 7.2].
 
     """
@@ -222,7 +231,16 @@ class Wishart:
     @_equation("EQ-DIST-WISH-001")
     @_equation("EQ-NUM-MVLGAMMA-001")
     @_source("REF-ANDERSON-2003", where="Section 7.2", relation="background")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Appendix A, Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the Wishart log-density at a symmetric matrix.
 
@@ -290,12 +308,21 @@ class Wishart:
 
     @property
     @_equation("EQ-DIST-WISH-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Appendix A, Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     def mean(self) -> Matrix:
         """Return ``E[W] = nu S``.
 
         References:
-            [EQ-DIST-WISH-002], [REF-GELMAN-ETAL-2013, Appendix A].
+            [EQ-DIST-WISH-002], [REF-GELMAN-ETAL-2013, Appendix A, Table A.1].
 
         """
         return scaled(self.scale, self.dof)
@@ -411,7 +438,16 @@ class InverseWishart:
     @_equation("EQ-DIST-IWISH-001")
     @_equation("EQ-NUM-MVLGAMMA-001")
     @_source("REF-ANDERSON-2003", where="Section 7.7", relation="background")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Appendix A, Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     def log_pdf(self, value: Iterable[Iterable[object]]) -> float:
         """Evaluate the inverse-Wishart log-density at a symmetric matrix.
 
@@ -478,7 +514,16 @@ class InverseWishart:
 
     @property
     @_equation("EQ-DIST-IWISH-002")
-    @_source("REF-GELMAN-ETAL-2013", where="Appendix A", relation="background")
+    @_source(
+        "REF-GELMAN-ETAL-2013",
+        where="Appendix A, Table A.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (sites.stat.columbia.edu). "
+            "Earlier locator: Appendix A."
+        ),
+    )
     def mean(self) -> Matrix:
         """Return ``Psi / (nu - p - 1)`` for ``nu > p + 1``.
 
@@ -486,7 +531,7 @@ class InverseWishart:
         and the off-diagonal entries are reported as ``nan``.
 
         References:
-            [EQ-DIST-IWISH-002], [REF-GELMAN-ETAL-2013, Appendix A].
+            [EQ-DIST-IWISH-002], [REF-GELMAN-ETAL-2013, Appendix A, Table A.1].
 
         """
         excess = self.dof - self.dimension - 1.0

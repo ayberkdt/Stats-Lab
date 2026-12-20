@@ -388,7 +388,16 @@ class EnergyModel:
         return list(parameters[:d]), precision, trace
 
     @_equation("EQ-GEN-EBM-005")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 13.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 13."
+        ),
+    )
     def jet(
         self,
         parameters: Sequence[Any],
@@ -418,7 +427,7 @@ class EnergyModel:
             ValueError: On a length mismatch.
 
         References:
-            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+            [EQ-GEN-EBM-005], [REF-GRIEWANK-WALTHER-2008, Section 13.2].
 
         """
         d = self.dimension

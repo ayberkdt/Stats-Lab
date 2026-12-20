@@ -226,7 +226,13 @@ class LinearGaussianStateSpace:
     _observation_factor: Matrix = field(init=False, repr=False, compare=False)
     _initial_factor: Matrix = field(init=False, repr=False, compare=False)
 
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def __post_init__(self) -> None:
         """Validate dimensions and covariance definiteness once.
 
@@ -283,7 +289,13 @@ class LinearGaussianStateSpace:
         object.__setattr__(self, "_initial_factor", initial_factor)
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def state_dimension(self) -> int:
         """Return the state dimension ``n``.
 
@@ -294,7 +306,13 @@ class LinearGaussianStateSpace:
         return len(self.transition_matrix)
 
     @property
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observation_dimension(self) -> int:
         """Return the observation dimension ``m``.
 
@@ -336,7 +354,13 @@ class LinearGaussianStateSpace:
         return matvec(self.control_matrix, vector)
 
     @_equation("EQ-FILT-SSM-001")
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -366,7 +390,13 @@ class LinearGaussianStateSpace:
         )
 
     @_equation("EQ-FILT-SSM-001")
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation ``H x``.
 
@@ -389,7 +419,13 @@ class LinearGaussianStateSpace:
         return matvec(self.observation_matrix, vector)
 
     @_equation("EQ-FILT-SSM-001")
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def _propagate(self, state: Vector, control: Sequence[float] | None) -> Vector:
         """Return ``F x + B u`` without re-validating an internal state.
 
@@ -411,7 +447,13 @@ class LinearGaussianStateSpace:
         return _affine(self.transition_matrix, state, shift)
 
     @_equation("EQ-FILT-SSM-001")
-    @_source("REF-SARKKA-2013", where="Chapter 4", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 4",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def _measure(self, state: Vector) -> Vector:
         """Return ``H x`` without re-validating an internal state.
 
@@ -430,7 +472,13 @@ class LinearGaussianStateSpace:
         """
         return _affine(self.observation_matrix, state)
 
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def transition_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return the exact transition Jacobian ``F``.
 
@@ -446,7 +494,13 @@ class LinearGaussianStateSpace:
         """
         return self.transition_matrix
 
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observation_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return the exact observation Jacobian ``H``.
 
@@ -464,7 +518,13 @@ class LinearGaussianStateSpace:
 
     @_equation("EQ-FILT-SSM-001")
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapters 4-5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapters 4-5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def as_nonlinear(self) -> NonlinearStateSpace:
         """Return the same model expressed as a :class:`NonlinearStateSpace`.
 
@@ -585,7 +645,13 @@ class NonlinearStateSpace:
     _observation_factor: Matrix = field(init=False, repr=False, compare=False)
     _initial_factor: Matrix = field(init=False, repr=False, compare=False)
 
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def __post_init__(self) -> None:
         """Validate callables, dimensions, and covariances once.
 
@@ -640,7 +706,13 @@ class NonlinearStateSpace:
         object.__setattr__(self, "_initial_factor", initial_factor)
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def transition(
         self, state: Sequence[float], control: Sequence[float] | None = None
     ) -> Vector:
@@ -676,7 +748,13 @@ class NonlinearStateSpace:
         )
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observe(self, state: Sequence[float]) -> Vector:
         """Return the noise-free observation ``h(x)``.
 
@@ -706,7 +784,13 @@ class NonlinearStateSpace:
         )
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def _propagate(self, state: Vector, control: Sequence[float] | None) -> Vector:
         """Return ``f(x)`` with a cheap output check for inner loops.
 
@@ -734,7 +818,13 @@ class NonlinearStateSpace:
         )
 
     @_equation("EQ-FILT-SSM-002")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def _measure(self, state: Vector) -> Vector:
         """Return ``h(x)`` with a cheap output check for inner loops.
 
@@ -761,7 +851,13 @@ class NonlinearStateSpace:
     @_equation("EQ-FILT-EKF-001")
     @_equation("EQ-OPT-FD-001")
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def transition_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return ``df/dx`` analytically or by central differences.
 
@@ -797,7 +893,13 @@ class NonlinearStateSpace:
     @_equation("EQ-FILT-EKF-001")
     @_equation("EQ-OPT-FD-001")
     @_source("REF-NOCEDAL-WRIGHT-2006", where="Section 8.1", relation="background")
-    @_source("REF-SARKKA-2013", where="Chapter 5", relation="background")
+    @_source(
+        "REF-SARKKA-2013",
+        where="Chapter 5",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (users.aalto.fi).",
+    )
     def observation_jacobian(self, state: Sequence[float]) -> Matrix:
         """Return ``dh/dx`` analytically or by central differences.
 

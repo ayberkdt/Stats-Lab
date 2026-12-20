@@ -257,7 +257,13 @@ def _wald(
 
 @_equation("EQ-MLAB-MCSE-001")
 @_equation("EQ-MLAB-VERDICT-001")
-@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source(
+    "REF-MORRIS-WHITE-CROWTHER-2019",
+    where="Table 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def check_unbiasedness(
     estimator: Estimator,
     truth: float,
@@ -521,7 +527,13 @@ IntervalProcedure = Callable[[RandomStream], tuple[float, float]]
         "local."
     ),
 )
-@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source(
+    "REF-MORRIS-WHITE-CROWTHER-2019",
+    where="Table 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def check_coverage(
     name: str,
     procedure: IntervalProcedure,

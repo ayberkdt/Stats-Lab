@@ -584,7 +584,13 @@ def log_gamma_ratio(a: float, b: float) -> float:
 @_equation("EQ-NUM-BETA-001")
 @_equation("EQ-NUM-STIRLING-001")
 @_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def log_beta_kernel(
     a: float,
     b: float,
@@ -1396,7 +1402,16 @@ def regularized_beta_pair(x: float, complement: float, a: float, b: float) -> fl
 
 @_equation("EQ-NUM-BETA-001")
 @_equation("EQ-NUM-BETA-003")
-@_source("REF-NIST-DLMF-BETA", where="Sections 8.17 and 8.18", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17(v), Eq. (8.17.22)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+        "locator: Sections 8.17 and 8.18."
+    ),
+)
 def _beta_expansions(
     point: float, other: float, first_shape: float, second_shape: float
 ) -> float:
@@ -1418,7 +1433,7 @@ def _beta_expansions(
         [EQ-NUM-BETA-001], [EQ-NUM-BETA-003].
 
     References:
-        [REF-NIST-DLMF-BETA, Sections 8.17 and 8.18].
+        [REF-NIST-DLMF-BETA, Section 8.17(v), Eq. (8.17.22)].
 
     """
     series = _beta_large_shape(first_shape, second_shape, point, other)
@@ -1540,7 +1555,9 @@ def _log_gamma_difference(a: float, b: float) -> float:
 @_source(
     "REF-NIST-DLMF-BETA",
     where="Sections 8.17(ii) and 8.17.7",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
 )
 def _beta_small_shape_complement(a: float, b: float, y: float) -> float | None:
     """Return ``I_(1-y)(a, b) = 1 - I_y(b, a)`` for small ``b`` and ``y``.
@@ -1655,7 +1672,13 @@ def _gauss_legendre_rule(order: int) -> tuple[tuple[float, ...], tuple[float, ..
 @_equation("EQ-NUM-BETA-003")
 @_equation("EQ-NUM-STIRLING-001")
 @_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def _beta_density_exponent(a: float, b: float, offset: float) -> float:
     """Return ``a log(t/m) + b log((1-t)/(1-m))`` for ``t - m = offset``.
 
@@ -1757,7 +1780,13 @@ def _beta_density_integral(
 @_equation("EQ-NUM-BETA-003")
 @_equation("EQ-NUM-STIRLING-001")
 @_source("REF-DAVIS-RABINOWITZ-1984", where="Section 2.7", relation="background")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def _beta_density_quadrature(x: float, complement: float, a: float, b: float) -> float:
     """Return ``I_x(a, b)`` by integrating the smaller tail of the density.
 
@@ -1910,7 +1939,13 @@ _log_sinhc_cache: list[float] = []
 
 @_equation("EQ-NUM-BETA-002")
 @_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def _beta_large_shape(a: float, b: float, x: float, y: float) -> float | None:
     """Return ``I_x(a, b)`` from the large-shape gamma series when it applies.
 
@@ -2016,7 +2051,13 @@ def _log_sinhc_coefficients() -> list[float]:
 @_equation("EQ-NUM-GAMMA-001")
 @_equation("EQ-NUM-STIRLING-001")
 @_source("REF-DIDONATO-MORRIS-1992", where=None, relation="background")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def _beta_gamma_series(
     large: float, small: float, point: float, complement: float, *, upper: bool
 ) -> float | None:
@@ -2191,7 +2232,16 @@ def _beta_continued_fraction(
 
 @_equation("EQ-NUM-BETA-001")
 @_equation("EQ-NUM-LOGTAIL-002")
-@_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+@_source(
+    "REF-NIST-DLMF-BETA",
+    where="Section 8.17(v), Eq. (8.17.22)",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+        "locator: Section 8.17."
+    ),
+)
 def beta_continued_fraction(
     a: float, b: float, x: float, complement: float | None = None
 ) -> float:
@@ -2218,7 +2268,7 @@ def beta_continued_fraction(
         [EQ-NUM-BETA-001], [EQ-NUM-LOGTAIL-002].
 
     References:
-        [REF-NIST-DLMF-BETA, Section 8.17].
+        [REF-NIST-DLMF-BETA, Section 8.17(v), Eq. (8.17.22)].
 
     """
     return _beta_continued_fraction(a, b, x, complement)

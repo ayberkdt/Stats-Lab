@@ -346,7 +346,13 @@ def renyi_divergence(
 
 
 @_equation("EQ-DIV-ALPHA-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Equation 25",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_scientific_method(
     "uncertis.alpha_divergence", operation="stats.information.divergence"
 )
@@ -546,7 +552,13 @@ def renyi_divergence_gaussian(
 
 @_equation("EQ-DIV-ALPHA-001")
 @_equation("EQ-DIV-GAUSS-001")
-@_source("REF-CICHOCKI-CRUCES-AMARI-2011", where="Equation 25", relation="background")
+@_source(
+    "REF-CICHOCKI-CRUCES-AMARI-2011",
+    where="Equation 25",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (www.mdpi.com).",
+)
 @_source("REF-GIL-ALAJAJI-LINDER-2013", where=None, relation="background")
 @_scientific_method(
     "uncertis.alpha_divergence_gaussian", operation="stats.information.divergence"

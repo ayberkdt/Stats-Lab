@@ -170,7 +170,16 @@ class Binomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-BIN-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(i), Eq. (8.17.5)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def cdf(self, x: float) -> float:
         """Evaluate the binomial cumulative distribution function.
@@ -224,7 +233,16 @@ class Binomial(DiscreteDistribution):
 
     @_equation("EQ-DIST-BIN-002")
     @_equation("EQ-NUM-BETA-001")
-    @_source("REF-NIST-DLMF-BETA", where="Section 8.17", relation="background")
+    @_source(
+        "REF-NIST-DLMF-BETA",
+        where="Section 8.17(i), Eq. (8.17.5)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived open-access copy (dlmf.nist.gov). Earlier "
+            "locator: Section 8.17."
+        ),
+    )
     @_source("REF-ROSS-2019", where="Section 4.3", relation="background")
     def sf(self, x: float) -> float:
         """Evaluate the direct binomial survival probability ``P(X>x)``.

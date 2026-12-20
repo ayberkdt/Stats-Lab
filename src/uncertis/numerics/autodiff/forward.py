@@ -176,7 +176,13 @@ def _new(value: float | Dual, tangent: tuple[float | Dual, ...], order: int) -> 
 
 
 @_equation("EQ-AD-DUAL-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Chapter 3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _scaled(
     tangent: tuple[float | Dual, ...], factor: float | Dual
 ) -> tuple[float | Dual, ...]:
@@ -249,14 +255,23 @@ class Dual:
     tangent: tuple[float | Dual, ...]
     order: int
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __init__(
         self, value: float | Dual, tangent: Iterable[float | Dual] = ()
     ) -> None:
         """Validate and store the value and tangent.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 3.1]. No equation is evaluated.
 
         """
         if isinstance(value, Dual):
@@ -332,12 +347,21 @@ class Dual:
         """
         raise _unsupported("round()")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __trunc__(self) -> int:
         """Refuse truncation.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("math.trunc()")
@@ -561,18 +585,33 @@ class Dual:
         return self
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __neg__(self) -> Dual:
         """Return ``-a - b eps``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         return _new(-self.value, tuple([-t for t in self.tangent]), self.order)
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Section 14.1", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 14.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __abs__(self) -> Dual:
         """Return ``|a| + sign(a) b eps`` (derivative 0 at ``a = 0``).
 
@@ -607,12 +646,21 @@ class Dual:
         return _is_real(other)
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __add__(self, other: float | Dual) -> Dual:
         """Return ``(a + c) + (b + d) eps``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if isinstance(other, Dual) and other.order == self.order:
@@ -630,12 +678,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __radd__(self, other: float | Dual) -> Dual:
         """Return ``c + (a + b eps)`` for a constant ``c``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if self._constant_side(other):
@@ -643,12 +700,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __sub__(self, other: float | Dual) -> Dual:
         """Return ``(a - c) + (b - d) eps``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if isinstance(other, Dual) and other.order == self.order:
@@ -666,12 +732,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rsub__(self, other: float | Dual) -> Dual:
         """Return ``c - (a + b eps)`` for a constant ``c``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if self._constant_side(other):
@@ -681,12 +756,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __mul__(self, other: float | Dual) -> Dual:
         """Return ``a c + (b c + a d) eps``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if isinstance(other, Dual) and other.order == self.order:
@@ -710,12 +794,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rmul__(self, other: float | Dual) -> Dual:
         """Return ``c (a + b eps)`` for a constant ``c``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if self._constant_side(other):
@@ -723,12 +816,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __truediv__(self, other: float | Dual) -> Dual:
         """Return ``a / c + (b - (a / c) d) / c eps``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if isinstance(other, Dual) and other.order == self.order:
@@ -757,12 +859,21 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rtruediv__(self, other: float | Dual) -> Dual:
         """Return ``c / a - (c / a^2) b eps`` for a constant ``c``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if self._constant_side(other):
@@ -772,7 +883,16 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __pow__(self, other: float | Dual) -> Dual:
         """Return ``a^c`` with the power rule, or ``exp(c log a)`` for a dual ``c``.
 
@@ -780,7 +900,7 @@ class Dual:
         integer ``c``); a dual exponent of the same order needs ``a > 0``.
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if isinstance(other, Dual) and other.order == self.order:
@@ -812,14 +932,23 @@ class Dual:
         return NotImplemented
 
     @_equation("EQ-AD-DUAL-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rpow__(self, other: float | Dual) -> Dual:
         """Return ``c^(a + b eps) = c^a + c^a log(c) b eps`` for a constant ``c``.
 
         ``c = 0`` gives ``0`` with derivative ``0`` (for ``a > 0``).
 
         References:
-            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         if self._constant_side(other):
@@ -837,7 +966,13 @@ class Dual:
 
 
 @_equation("EQ-AD-DUAL-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _unary(
     x: Dual,
     function: Callable[[float | Dual], float | Dual],
@@ -846,19 +981,25 @@ def _unary(
     """Apply ``f`` to a dual by the chain rule ``f(a) + f'(a) b eps``.
 
     References:
-        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
     return _new(function(x.value), _scaled(x.tangent, derivative(x.value)), x.order)
 
 
 @_equation("EQ-AD-DUAL-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _exp(x: float | Dual) -> float | Dual:
     """Return ``exp(x)``; the derivative is the value itself.
 
     References:
-        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-DUAL-001], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
     if isinstance(x, Dual):
@@ -1675,7 +1816,13 @@ def _point(x: Sequence[float], name: str = "x") -> tuple[float, ...]:
 
 
 @_equation("EQ-AD-DUAL-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     """Return the first-order seeds ``x_i + e_i eps``.
 
@@ -1690,7 +1837,13 @@ def _seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     )
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Section 3.1", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _first_order(output: object, size: int) -> tuple[float, tuple[float, ...]]:
     """Read value and gradient from the output of a first-order evaluation.
 
@@ -1874,12 +2027,20 @@ def jacobian(
 
 
 @_equation("EQ-AD-HESSIAN-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 13", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 13.1",
+    review="locator_checked",
+    relation="background",
+    note=(
+        "Locator read in the archived copy saved by hand. Earlier locator: Chapter 13."
+    ),
+)
 def _second_order_seeds(point: tuple[float, ...]) -> tuple[Dual, ...]:
     """Return seeds ``(x_i + e_i eps1) + (e_i + 0 eps1) eps2`` for Hessians.
 
     References:
-        [EQ-AD-HESSIAN-001], [REF-GRIEWANK-WALTHER-2008, Chapter 13].
+        [EQ-AD-HESSIAN-001], [REF-GRIEWANK-WALTHER-2008, Section 13.1].
 
     """
     size = len(point)

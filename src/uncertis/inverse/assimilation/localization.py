@@ -414,7 +414,9 @@ def _local_sets(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def _letkf(
     ensemble: Ensemble,
@@ -470,7 +472,9 @@ def _letkf(
 @_source(
     "REF-HUNT-KOSTELICH-SZUNYOGH-2007",
     where="Sections 2.3 and 3",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 def letkf_analysis(
     ensemble: Ensemble,

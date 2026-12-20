@@ -108,7 +108,13 @@ class GeneralizedParetoFit:
     regularized: bool
 
     @_equation("EQ-INF-PSIS-001")
-    @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2024",
+        where="Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def quantile(self, probability: float) -> float:
         """Return ``F^-1(p) = sigma ((1 - p)^(-k) - 1) / k``.
 
@@ -240,7 +246,13 @@ def fit_generalized_pareto(
 
 
 @_equation("EQ-INF-PSIS-001")
-@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.psis_tail_size", operation="stats.inference.smoothing_tail_size"
 )
@@ -387,7 +399,13 @@ class PSISResult:
 
     @property
     @_equation("EQ-INF-PSIS-001")
-    @_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+    @_source(
+        "REF-VEHTARI-ETAL-2024",
+        where="Algorithm 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def weights(self) -> tuple[float, ...]:
         """Return the normalized smoothed weights ``w~_s`` (they sum to one).
 
@@ -463,7 +481,13 @@ class PSISResult:
 
 @_equation("EQ-INF-PSIS-001")
 @_equation("EQ-INF-PSIS-003")
-@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.pareto_smooth", operation="stats.inference.importance_weight_smoothing"
 )
@@ -538,7 +562,13 @@ def pareto_smooth(log_ratios: Sequence[float]) -> PSISResult:
 
 @_equation("EQ-INF-PSIS-001")
 @_equation("EQ-INF-PSIS-003")
-@_source("REF-VEHTARI-ETAL-2024", where="Algorithm 1", relation="background")
+@_source(
+    "REF-VEHTARI-ETAL-2024",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def psis_expectation(
     log_ratios: Sequence[float], values: Sequence[float]
 ) -> ImportanceEstimate:

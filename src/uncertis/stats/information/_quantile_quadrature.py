@@ -43,7 +43,13 @@ def lower_tail(z: float) -> float:
 
 
 @_equation("EQ-OT-W1D-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Remark 2.30", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Remark 2.30",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def quantile_at(law: object, z: float) -> float:
     """Return ``Q(Phi(z))`` using ``isf`` for upper-tail nodes when available.
 

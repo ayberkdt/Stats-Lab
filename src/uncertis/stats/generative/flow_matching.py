@@ -406,7 +406,13 @@ def integrate_flow(
 
 
 @_equation("EQ-GEN-FM-004")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _autodiff_divergence(velocity: VelocityField) -> DivergenceFunction:
     """Return ``(t, x) -> div v`` computed with forward-mode duals.
 
@@ -414,7 +420,7 @@ def _autodiff_divergence(velocity: VelocityField) -> DivergenceFunction:
     divergence is the sum of the matching tangent entries of the outputs.
 
     References:
-        [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
     """
 
@@ -730,7 +736,16 @@ class VelocityNetwork:
         return _backprop.forward(layers, self.inputs(t, x, condition))
 
     @_equation("EQ-GEN-FM-004")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def divergence(
         self,
         parameters: Sequence[float],
@@ -757,7 +772,7 @@ class VelocityNetwork:
             ValueError: If a length does not match the architecture.
 
         References:
-            [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-GEN-FM-004], [REF-GRIEWANK-WALTHER-2008, Section 3.1].
 
         """
         layers = _backprop.split_layers(self.network.layer_sizes, parameters)
@@ -824,7 +839,13 @@ def flow_matching_loss_and_gradient(
 @_equation("EQ-GEN-FM-001")
 @_equation("EQ-GEN-FM-002")
 @_equation("EQ-OPT-ADAM-002")
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source(
     "REF-LIPMAN-ETAL-2023",
     where="arXiv:2210.02747, Eq. (9)",

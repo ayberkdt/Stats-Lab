@@ -489,7 +489,13 @@ class RatioEstimator:
     relation="background",
     note="Locator read in the archived arXiv copy.",
 )
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_scientific_method(
     "uncertis.fit_ratio_estimator",
     operation="stats.inference.likelihood_ratio_estimation",

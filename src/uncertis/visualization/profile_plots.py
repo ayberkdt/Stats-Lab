@@ -107,7 +107,13 @@ def _step_points(
 @themed
 @_equation("EQ-NUM-PROFILE-002")
 @_equation("EQ-NUM-PROFILE-003")
-@_source("REF-DOLAN-MORE-2002", where="Section 2", relation="background")
+@_source(
+    "REF-DOLAN-MORE-2002",
+    where="Section 2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-MATPLOTLIB", where=None, relation="background")
 def plot_performance_profile(
     profile: PerformanceProfile,

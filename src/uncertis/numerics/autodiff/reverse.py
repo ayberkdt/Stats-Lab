@@ -112,7 +112,13 @@ _ONE_ONE: tuple[Scalar, ...] = (1.0, 1.0)
 _ONE_MINUS_ONE: tuple[Scalar, ...] = (1.0, -1.0)
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Chapter 14",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand.",
+)
 def _not_differentiable(operation: str, point: object) -> NonDifferentiableError:
     """Return the error for an operation without a bounded derivative.
 
@@ -199,7 +205,16 @@ class _Tape:
         return len(self.nodes)
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def push(
         self,
         value: Scalar,
@@ -209,7 +224,7 @@ class _Tape:
         """Append one node and return the variable that refers to it.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)].
 
         """
         nodes = self.nodes
@@ -222,7 +237,16 @@ class _Tape:
 
     @_equation("EQ-AD-REVERSE-001")
     @_source("REF-BAYDIN-ETAL-2018", where="Section 3.2", relation="background")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def sweep(self, seeds: dict[int, Scalar]) -> list[Scalar]:
         """Run the backward sweep from the seeded adjoints.
 
@@ -241,7 +265,7 @@ class _Tape:
             [EQ-AD-REVERSE-001].
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3], [REF-BAYDIN-ETAL-2018,
+            [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)], [REF-BAYDIN-ETAL-2018,
             Section 3.2].
 
         """
@@ -325,18 +349,36 @@ class ReverseVariable(_TapeOperand):
         return self.tape
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _unary(self, value: Scalar, partial: Scalar) -> ReverseVariable:
         """Record ``v = phi(self)`` with local derivative ``partial``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)].
 
         """
         return self.tape.push(value, (self.index,), (partial,))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def _admath(self, name: str, arguments: tuple[object, ...]) -> Scalar:
         """Evaluate ``admath.<name>(*arguments)`` on the tape.
 
@@ -344,7 +386,7 @@ class ReverseVariable(_TapeOperand):
             AutodiffUnsupportedError: For a function without a reverse rule.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)].
 
         """
         if name == "atan2":
@@ -400,12 +442,21 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("complex()")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __round__(self, ndigits: int | None = None) -> float:
         """Refuse rounding (piecewise constant, derivative discarded).
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("round()")
@@ -420,62 +471,116 @@ class ReverseVariable(_TapeOperand):
         """
         raise _unsupported("math.trunc()")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __floor__(self) -> int:
         """Refuse ``math.floor``.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("math.floor()")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __ceil__(self) -> int:
         """Refuse ``math.ceil``.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("math.ceil()")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __floordiv__(self, other: object) -> ReverseVariable:
         """Refuse floor division.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("floor division")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rfloordiv__(self, other: object) -> ReverseVariable:
         """Refuse floor division.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("floor division")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __mod__(self, other: object) -> ReverseVariable:
         """Refuse the modulo operation.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("the % operator")
 
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 2.4",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rmod__(self, other: object) -> ReverseVariable:
         """Refuse the modulo operation.
 
         References:
-            [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+            [REF-GRIEWANK-WALTHER-2008, Section 2.4]. No equation is evaluated.
 
         """
         raise _unsupported("the % operator")
@@ -639,18 +744,33 @@ class ReverseVariable(_TapeOperand):
         return self
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __neg__(self) -> ReverseVariable:
         """Record ``-a`` (partial ``-1``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         return self.tape.push(-self.value, (self.index,), _MINUS_ONE)
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 14", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Chapter 14",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived copy saved by hand.",
+    )
     def __abs__(self) -> ReverseVariable:
         """Record ``|a|`` (partial ``sign(a)``, 0 at ``a = 0``).
 
@@ -668,12 +788,21 @@ class ReverseVariable(_TapeOperand):
         return self._unary(cast(Scalar, abs(self.value)), 0.0)
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __add__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a + c`` (partials ``1, 1``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if isinstance(other, ReverseVariable):
@@ -686,12 +815,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __radd__(self, other: float) -> ReverseVariable:
         """Record ``c + a`` for a constant ``c``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if _is_constant(other):
@@ -699,12 +837,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __sub__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a - c`` (partials ``1, -1``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)].
 
         """
         if isinstance(other, ReverseVariable):
@@ -717,12 +864,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rsub__(self, other: float) -> ReverseVariable:
         """Record ``c - a`` for a constant ``c``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if _is_constant(other):
@@ -730,12 +886,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __mul__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a c`` (partials ``c, a``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if isinstance(other, ReverseVariable):
@@ -747,12 +912,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rmul__(self, other: float) -> ReverseVariable:
         """Record ``c a`` for a constant ``c``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if _is_constant(other):
@@ -760,12 +934,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2, Eq. (3.12)",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __truediv__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``q = a / c`` (partials ``1/c, -q/c``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.12)].
 
         """
         if isinstance(other, ReverseVariable):
@@ -781,12 +964,21 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rtruediv__(self, other: float) -> ReverseVariable:
         """Record ``q = c / a`` for a constant ``c`` (partial ``-q/a``).
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if _is_constant(other):
@@ -795,7 +987,16 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __pow__(self, other: float | ReverseVariable) -> ReverseVariable:
         """Record ``a ** c`` by the power rule (constant ``c``) or ``exp(c log a)``.
 
@@ -809,7 +1010,7 @@ class ReverseVariable(_TapeOperand):
                 ``c < 0``, and for a variable exponent with ``a <= 0``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if isinstance(other, ReverseVariable):
@@ -848,7 +1049,16 @@ class ReverseVariable(_TapeOperand):
         return cast(ReverseVariable, _foreign(other))
 
     @_equation("EQ-AD-REVERSE-001")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 3.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 3."
+        ),
+    )
     def __rpow__(self, other: float) -> ReverseVariable:
         """Record ``c ** a`` for a constant ``c`` (partial ``c^a log c``).
 
@@ -858,7 +1068,7 @@ class ReverseVariable(_TapeOperand):
             NonDifferentiableError: For a negative base ``c``.
 
         References:
-            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+            [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2].
 
         """
         if _is_constant(other):
@@ -1406,7 +1616,13 @@ ScalarFunction = Callable[[tuple[ReverseVariable, ...]], object]
 VectorFunction = Callable[[tuple[ReverseVariable, ...]], Sequence[object]]
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eq. (3.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _record(
     function: Callable[[tuple[ReverseVariable, ...]], object],
     values: Sequence[Scalar],
@@ -1414,7 +1630,7 @@ def _record(
     """Create a tape with one input per value and run ``function`` on it.
 
     References:
-        [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+        [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.5)]. No equation is evaluated.
 
     """
     tape = _Tape()
@@ -1450,7 +1666,13 @@ def _output(output: object, tape: _Tape) -> tuple[Scalar, int | None]:
 
 
 @_equation("EQ-AD-REVERSE-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _record_scalar(
     function: ScalarFunction, point: tuple[float, ...]
 ) -> tuple[float, _Tape, int | None]:
@@ -1460,7 +1682,7 @@ def _record_scalar(
         ``(f(x), tape, output index)``.
 
     References:
-        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.3)].
 
     """
     tape, output = _record(function, point)
@@ -1469,14 +1691,20 @@ def _record_scalar(
 
 
 @_equation("EQ-AD-REVERSE-001")
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eq. (3.3)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _input_adjoints(
     tape: _Tape, index: int | None, size: int
 ) -> tuple[float, ...]:
     """Return the input adjoints of a scalar output (zeros for a constant).
 
     References:
-        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Chapter 3].
+        [EQ-AD-REVERSE-001], [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.3)].
 
     """
     if index is None:
@@ -1575,7 +1803,13 @@ def reverse_gradient(function: ScalarFunction, x: Sequence[float]) -> tuple[floa
     return reverse_value_and_gradient(function, x)[1]
 
 
-@_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 3", relation="background")
+@_source(
+    "REF-GRIEWANK-WALTHER-2008",
+    where="Section 3.2, Eq. (3.5)",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived copy saved by hand. Earlier locator: Chapter 3.",
+)
 def _vector_outputs(
     function: VectorFunction, point: tuple[float, ...]
 ) -> tuple[_Tape, list[tuple[Scalar, int | None]]]:
@@ -1585,7 +1819,7 @@ def _vector_outputs(
         TypeError: If the function does not return a sequence.
 
     References:
-        [REF-GRIEWANK-WALTHER-2008, Chapter 3]. No equation is evaluated.
+        [REF-GRIEWANK-WALTHER-2008, Section 3.2, Eq. (3.5)]. No equation is evaluated.
 
     """
     tape, outputs = _record(function, point)

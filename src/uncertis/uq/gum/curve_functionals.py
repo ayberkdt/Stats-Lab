@@ -1011,22 +1011,23 @@ def _level(level: float, replications: int) -> float:
 @_source(
     "REF-JCGM-100-2008",
     where="Section 6",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "Section 6 defines expanded uncertainty. No matching"
-        " repeated-coverage study for an integral of a sampled curve was"
-        " located."
+        "Section 6 defines expanded uncertainty. No matching repeated-coverage study "
+        "for an integral of a sampled curve was located. Locator read in the archived "
+        "open-access copy (www.bipm.org)."
     ),
 )
 @_source(
     "REF-JCGM-101-2008",
     where="Sections 8.1–8.2",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
         "The GUM comparison procedure does not supply this curve-integral "
-        "repeated-coverage experiment."
+        "repeated-coverage experiment. Locator read in the archived open-access copy "
+        "(www.bipm.org)."
     ),
 )
 def integral_coverage_study(
@@ -1081,21 +1082,23 @@ def integral_coverage_study(
 @_source(
     "REF-JCGM-100-2008",
     where="Section 6",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
-        "Section 6 gives coverage guidance. A matching repeated-coverage"
-        " study for a sampled curve peak was not located."
+        "Section 6 gives coverage guidance. A matching repeated-coverage study for a "
+        "sampled curve peak was not located. Locator read in the archived open-access "
+        "copy (www.bipm.org)."
     ),
 )
 @_source(
     "REF-JCGM-101-2008",
     where="Sections 8.1–8.2",
-    review="pending",
+    review="locator_checked",
     relation="background",
     note=(
         "The GUM comparison procedure does not supply this curve-peak "
-        "repeated-coverage experiment."
+        "repeated-coverage experiment. Locator read in the archived open-access copy "
+        "(www.bipm.org)."
     ),
 )
 def peak_coverage_study(

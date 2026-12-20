@@ -36,7 +36,13 @@ _STAGE_TOLERANCE = 1e-3
 Point = tuple[float, ...]
 
 
-@_source("REF-PEYRE-CUTURI-2019", where="Section 2.1", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _weights(values: Iterable[object], *, name: str) -> Vector:
     """Validate a non-negative weight vector with positive total mass.
 
@@ -68,7 +74,13 @@ def _weights(values: Iterable[object], *, name: str) -> Vector:
     return weights
 
 
-@_source("REF-PEYRE-CUTURI-2019", where="Section 2.3", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 2.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _problem(
     source_weights: Iterable[object],
     target_weights: Iterable[object],
@@ -397,7 +409,13 @@ class TransportPlan:
     cost_matrix: Matrix = field(repr=False)
 
     @_equation("EQ-OT-LP-001")
-    @_source("REF-PEYRE-CUTURI-2019", where="Section 3.3", relation="background")
+    @_source(
+        "REF-PEYRE-CUTURI-2019",
+        where="arXiv:1803.00567, Section 3.3, Proposition 3.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy. Earlier locator: Section 3.3.",
+    )
     def certificate(self, *, tolerance: float = 1e-9) -> OptimalityCertificate:
         """Return the complementary-slackness certificate of this plan.
 
@@ -411,7 +429,7 @@ class TransportPlan:
             [EQ-OT-LP-001].
 
         References:
-            [REF-PEYRE-CUTURI-2019, Section 3.3].
+            [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 3.3, Proposition 3.2].
 
         """
         return transport_certificate(
@@ -426,7 +444,13 @@ class TransportPlan:
 
 
 @_equation("EQ-OT-SIMPLEX-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 3.4", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Section 3.4.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.4.",
+)
 def _north_west_corner(
     a: Vector, b: Vector
 ) -> tuple[list[list[float]], list[tuple[int, int]]]:
@@ -444,7 +468,7 @@ def _north_west_corner(
         [EQ-OT-SIMPLEX-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Section 3.4].
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 3.4.2].
 
     """
     m, n = len(a), len(b)
@@ -477,7 +501,13 @@ def _north_west_corner(
 
 
 @_equation("EQ-OT-SIMPLEX-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 3.5", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Section 3.5.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.5.",
+)
 def _potentials(
     matrix: Matrix, basis: Sequence[tuple[int, int]], m: int, n: int
 ) -> tuple[list[float], list[float]]:
@@ -499,7 +529,7 @@ def _potentials(
         [EQ-OT-SIMPLEX-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Section 3.5].
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 3.5.1].
 
     """
     row_cells: list[list[int]] = [[] for _ in range(m)]
@@ -529,7 +559,13 @@ def _potentials(
 
 
 @_equation("EQ-OT-SIMPLEX-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 3.5", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="arXiv:1803.00567, Section 3.5.2",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy. Earlier locator: Section 3.5.",
+)
 def _tree_path(
     basis: Sequence[tuple[int, int]], m: int, n: int, row: int, column: int
 ) -> list[tuple[int, int]]:
@@ -552,7 +588,7 @@ def _tree_path(
         [EQ-OT-SIMPLEX-001].
 
     References:
-        [REF-PEYRE-CUTURI-2019, Section 3.5].
+        [REF-PEYRE-CUTURI-2019, arXiv:1803.00567, Section 3.5.2].
 
     """
     adjacency: list[list[tuple[int, tuple[int, int]]]] = [[] for _ in range(m + n)]
@@ -805,7 +841,13 @@ class SinkhornResult:
 
 
 @_equation("EQ-OT-SINK-001")
-@_source("REF-PEYRE-CUTURI-2019", where="Section 4.4", relation="background")
+@_source(
+    "REF-PEYRE-CUTURI-2019",
+    where="Section 4.4",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _logsumexp(values: Sequence[float]) -> float:
     """Return ``log sum exp(values)`` stably, ``-inf`` for all ``-inf``.
 

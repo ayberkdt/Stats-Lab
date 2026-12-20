@@ -363,7 +363,13 @@ def _complement(compute: Callable[[int], Decimal], precision: int) -> Decimal:
 
 
 @_equation("EQ-NUM-REFERENCE-001")
-@_source("REF-NIST-DLMF-ELEMENTARY", where="Equation 4.24.1", relation="background")
+@_source(
+    "REF-NIST-DLMF-ELEMENTARY",
+    where="Equation 4.24.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 @_source("REF-PYTHON-DECIMAL", where="Recipes", relation="background")
 def _pi(precision: int) -> Decimal:
     """Return ``pi`` to ``precision`` digits from ``pi = 6 arcsin(1/2)``.
@@ -398,7 +404,13 @@ def _pi(precision: int) -> Decimal:
 
 
 @_equation("EQ-NUM-REFERENCE-001")
-@_source("REF-NIST-DLMF-ELEMENTARY", where="Equation 4.24.1", relation="background")
+@_source(
+    "REF-NIST-DLMF-ELEMENTARY",
+    where="Equation 4.24.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 @_source(
     "REF-PYTHON-DECIMAL",
     where='Section "Recipes": pi()',
@@ -954,7 +966,13 @@ def reference_normal_quantile(
 
 
 @_equation("EQ-NUM-REFERENCE-005")
-@_source("REF-NIST-DLMF-BERNOULLI", where="Equation 24.5.3", relation="background")
+@_source(
+    "REF-NIST-DLMF-BERNOULLI",
+    where="Equation 24.5.3",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
+)
 def _bernoulli(index: int) -> Fraction:
     """Return the Bernoulli number ``B_index`` exactly.
 
@@ -1431,7 +1449,9 @@ def reference_regularized_gamma_q(
 @_source(
     "REF-NIST-DLMF-BETA",
     where="Equations 8.17.22 and 8.17.23",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived open-access copy (dlmf.nist.gov).",
 )
 def _beta_fraction(x: Decimal, a: Decimal, b: Decimal, precision: int) -> Decimal:
     """Return ``I_x(a, b)`` from its continued fraction (``x`` below the mode).

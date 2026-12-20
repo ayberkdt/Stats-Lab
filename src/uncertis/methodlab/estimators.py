@@ -229,7 +229,13 @@ class ReplicateSummary:
     fourth_central_moment: float
 
     @property
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="Table 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def standard_deviation(self) -> float:
         """Return the empirical standard deviation of the estimator.
 
@@ -242,7 +248,13 @@ class ReplicateSummary:
 
     @property
     @_equation("EQ-MLAB-MCSE-001")
-    @_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+    @_source(
+        "REF-MORRIS-WHITE-CROWTHER-2019",
+        where="Table 6",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def mean_standard_error(self) -> float:
         """Return the Monte Carlo standard error of the replicate mean.
 
@@ -297,7 +309,13 @@ class ReplicateSummary:
 
 
 @_equation("EQ-MLAB-MCSE-001")
-@_source("REF-MORRIS-WHITE-CROWTHER-2019", where="Table 6", relation="background")
+@_source(
+    "REF-MORRIS-WHITE-CROWTHER-2019",
+    where="Table 6",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def summarize_draws(name: str, draws: Sequence[Draw]) -> ReplicateSummary:
     """Summarize replicate draws by their sample moments.
 

@@ -2222,7 +2222,9 @@ def _orthonormal_columns(columns: list[list[float]]) -> list[list[float]]:
 @_source(
     "REF-HALKO-MARTINSSON-TROPP-2011",
     where="Algorithms 4.4 and 5.1",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_scientific_method(
     "uncertis.randomized_svd", operation="numerics.linalg.truncated_svd_approximation"

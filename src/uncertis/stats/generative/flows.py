@@ -311,7 +311,13 @@ class PlanarFlow:
 
     @_equation("EQ-GEN-FLOW-002")
     @_equation("EQ-GEN-FLOW-008")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.1", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Appendix A.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _constrained(
         self, parameters: Sequence[Any]
     ) -> tuple[list[Any], list[Any], Any, Any, Any]:
@@ -346,7 +352,13 @@ class PlanarFlow:
         return u_hat, w, b, projected, margin
 
     @_equation("EQ-GEN-FLOW-002")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 10-12", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Equations 10-12",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``x = z + u_hat tanh(w'z + b)`` and its log-determinant.
 
@@ -371,8 +383,23 @@ class PlanarFlow:
         return x, admath.log(t * t + margin * sech_squared)
 
     @_equation("EQ-GEN-FLOW-003")
-    @_source("REF-GRIEWANK-WALTHER-2008", where="Chapter 15", relation="background")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 21-23", relation="background")
+    @_source(
+        "REF-GRIEWANK-WALTHER-2008",
+        where="Section 15.2",
+        review="locator_checked",
+        relation="background",
+        note=(
+            "Locator read in the archived copy saved by hand. Earlier locator: "
+            "Chapter 15."
+        ),
+    )
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Equations 21-23",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``z = T^{-1}(x)`` and ``log |det dz/dx|``.
 
@@ -413,7 +440,13 @@ class PlanarFlow:
 
 
 @_equation("EQ-GEN-FLOW-008")
-@_source("REF-REZENDE-MOHAMED-2015", where="Equation 12", relation="background")
+@_source(
+    "REF-REZENDE-MOHAMED-2015",
+    where="Equation 12",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _tanh_and_sech_squared(value: Any) -> tuple[Any, Any]:
     """Return ``tanh(s)`` and ``1 - tanh(s)^2 = sech(s)^2`` without cancellation.
 
@@ -432,7 +465,13 @@ def _tanh_and_sech_squared(value: Any) -> tuple[Any, Any]:
 
 @_equation("EQ-GEN-FLOW-003")
 @_equation("EQ-GEN-FLOW-008")
-@_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.1", relation="background")
+@_source(
+    "REF-REZENDE-MOHAMED-2015",
+    where="Appendix A.1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 def _planar_root(c: float, b: float, target: float, margin: float) -> float:
     """Solve ``a + c tanh(a + b) = target`` for ``c > -1`` in floating point.
 
@@ -551,7 +590,13 @@ class RadialFlow:
 
     @_equation("EQ-GEN-FLOW-004")
     @_equation("EQ-GEN-FLOW-008")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Appendix A.2", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Appendix A.2",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _constrained(
         self, parameters: Sequence[Any]
     ) -> tuple[list[Any], Any, Any, Any]:
@@ -579,7 +624,13 @@ class RadialFlow:
 
     @_equation("EQ-GEN-FLOW-004")
     @_equation("EQ-GEN-FLOW-008")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Section 4.1", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Section 4.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def _log_determinant(self, alpha: Any, margin: Any, radius: Any) -> Any:
         """Return ``log |det dx/dz|`` at base-side radius ``r``.
 
@@ -606,7 +657,13 @@ class RadialFlow:
         return total
 
     @_equation("EQ-GEN-FLOW-004")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Equation 14", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Equation 14",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return the radial map of ``z`` and its log-determinant.
 
@@ -633,7 +690,13 @@ class RadialFlow:
         return x, self._log_determinant(alpha, margin, radius)
 
     @_equation("EQ-GEN-FLOW-004")
-    @_source("REF-REZENDE-MOHAMED-2015", where="Equations 24-26", relation="background")
+    @_source(
+        "REF-REZENDE-MOHAMED-2015",
+        where="Equations 24-26",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return the closed-form inverse and ``log |det dz/dx|``.
 
@@ -707,7 +770,9 @@ class AffineCoupling:
     @_source(
         "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
         where="Section 3.2",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def __post_init__(self) -> None:
         """Validate the settings and build the conditioner network.
@@ -802,7 +867,9 @@ class AffineCoupling:
     @_source(
         "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
         where="Equations 4-6",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``x`` with ``x_j = z_j exp(s_j) + t_j`` and ``sum_j s_j``.
@@ -839,7 +906,9 @@ class AffineCoupling:
     @_source(
         "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
         where="Equations 7-8",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``z`` with ``z_j = (x_j - t_j) exp(-s_j)`` and ``-sum_j s_j``.
@@ -941,7 +1010,13 @@ class ActNorm:
         return (0.0,) * self.parameter_count
 
     @_equation("EQ-GEN-FLOW-006")
-    @_source("REF-KINGMA-DHARIWAL-2018", where="Table 1", relation="background")
+    @_source(
+        "REF-KINGMA-DHARIWAL-2018",
+        where="Table 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def forward(self, parameters: Sequence[Any], z: Sequence[Any]) -> LayerOutput:
         """Return ``b + exp(l) * z`` and ``sum_i l_i``.
 
@@ -962,7 +1037,13 @@ class ActNorm:
         return x, total
 
     @_equation("EQ-GEN-FLOW-006")
-    @_source("REF-KINGMA-DHARIWAL-2018", where="Table 1", relation="background")
+    @_source(
+        "REF-KINGMA-DHARIWAL-2018",
+        where="Table 1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def inverse(self, parameters: Sequence[Any], x: Sequence[Any]) -> LayerOutput:
         """Return ``(x - b) * exp(-l)`` and ``-sum_i l_i``.
 
@@ -1023,7 +1104,9 @@ class Permutation:
     @_source(
         "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
         where="Section 3.5",
+        review="locator_checked",
         relation="background",
+        note="Locator read in the archived arXiv copy.",
     )
     def reverse(cls, dimension: int) -> Permutation:
         """Return the coordinate reversal of ``dimension`` coordinates.
@@ -1378,7 +1461,13 @@ class NormalizingFlow:
         return self.sample_with_log_density(parameters, n, seed)[0]
 
     @_equation("EQ-GEN-FLOW-006")
-    @_source("REF-KINGMA-DHARIWAL-2018", where="Section 3.1", relation="background")
+    @_source(
+        "REF-KINGMA-DHARIWAL-2018",
+        where="Section 3.1",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived arXiv copy.",
+    )
     def data_initialization(
         self, parameters: Sequence[float], data: object
     ) -> tuple[float, ...]:
@@ -1440,7 +1529,9 @@ class NormalizingFlow:
 @_source(
     "REF-DINH-SOHL-DICKSTEIN-BENGIO-2017",
     where="Section 3.5",
+    review="locator_checked",
     relation="background",
+    note="Locator read in the archived arXiv copy.",
 )
 @_source("REF-KINGMA-DHARIWAL-2018", where="Section 3.1", relation="background")
 def real_nvp_flow(

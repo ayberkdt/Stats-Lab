@@ -128,7 +128,13 @@ class TraceabilityNode:
     traced_to: str | None = None
     description: str = ""
 
-    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 2.41",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def __post_init__(self) -> None:
         """Validate the fields.
 
@@ -347,7 +353,13 @@ class TraceabilityGraph:
     nodes: Sequence[TraceabilityNode]
     certificates: Sequence[CalibrationCertificate] = ()
 
-    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 2.41",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def __post_init__(self) -> None:
         """Validate identifiers, cycles, units and certificate links.
 
@@ -393,7 +405,13 @@ class TraceabilityGraph:
         object.__setattr__(self, "nodes", nodes)
         object.__setattr__(self, "certificates", certs)
 
-    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 2.41",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def _node(self, node_id: str) -> TraceabilityNode:
         """Return a node by identifier.
 
@@ -416,7 +434,13 @@ class TraceabilityGraph:
                 return node
         raise ValueError(f"unknown node {node_id}")
 
-    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 2.41",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def missing_links(self) -> tuple[tuple[str, str], ...]:
         """Return ``(child, parent)`` pairs whose parent is not a node.
 
@@ -490,7 +514,13 @@ class TraceabilityGraph:
         return max(found, key=lambda c: (c.issued, c.certificate_id))
 
     @_source("REF-ISO-IEC-17025-2017", where=None, relation="background")
-    @_source("REF-JCGM-200-2012", where="entry 2.41", relation="background")
+    @_source(
+        "REF-JCGM-200-2012",
+        where="entry 2.41",
+        review="locator_checked",
+        relation="background",
+        note="Locator read in the archived open-access copy (www.bipm.org).",
+    )
     def assess(
         self, instrument_id: str, when: date, value: float | None = None
     ) -> ValidityAssessment:

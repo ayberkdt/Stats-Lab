@@ -81,7 +81,13 @@ class AdamResult:
 
 
 @_equation("EQ-OPT-ADAM-002")
-@_source("REF-KINGMA-BA-2015", where="Algorithm 1", relation="background")
+@_source(
+    "REF-KINGMA-BA-2015",
+    where="Algorithm 1",
+    review="locator_checked",
+    relation="background",
+    note="Locator read in the archived arXiv copy.",
+)
 @_source("REF-POLYAK-JUDITSKY-1992", where=None, relation="background")
 @_scientific_method(
     "uncertis.adam_minimize", operation="numerics.optimize.stochastic_minimize"
